@@ -55,6 +55,14 @@ coded/display dimensions, rotation, pixel aspect, color hints, HDR capability,
 alpha capability, and audio metadata. Older projects keep these fields optional
 and lazily probe missing ISOBMFF metadata.
 
+Alpha capability is judged by codec, not taken from the container probe alone:
+the probe only reads VP8/VP9 alpha and answers "opaque" for ProRes 4444/XQ and
+HAP Alpha. `resolveVideoCanBeTransparent()`
+(`src/services/mediaMetadata/videoAlphaCapability.ts`) reports opaque only for
+codecs without an alpha plane (H.264, ProRes 422, HAP/HAP Q, MPEG-4, AV1).
+Occlusion culling uses the same check, so a full-frame ProRes 4444 overlay never
+hides the tracks beneath it, also in projects saved with the old value.
+
 Project restore rebinds runtime IDs to restored video and audio clips while
 keeping runtime-only handles outside serialized state.
 
