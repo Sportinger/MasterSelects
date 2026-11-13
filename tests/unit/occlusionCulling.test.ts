@@ -43,7 +43,10 @@ function context(clips: TimelineClip[], tracks: TimelineTrack[], playheadPositio
     isPlaying: true,
     playbackSpeed: 1,
     mediaFileById: new Map([
-      ['hd', { id: 'hd', width: 1920, height: 1080, canBeTransparent: false }],
+      ['hd', { id: 'hd', width: 1920, height: 1080, canBeTransparent: false, videoCodecId: 'avc1' }],
+      // The container probe answers false for ProRes 4444 although it carries alpha.
+      ['prores4444', { id: 'prores4444', width: 3840, height: 2160, canBeTransparent: false, videoCodecId: 'ap4h' }],
+      ['unknownCodec', { id: 'unknownCodec', width: 3840, height: 2160, canBeTransparent: false }],
       ['alpha', { id: 'alpha', width: 3840, height: 2160, canBeTransparent: true }],
     ]) as never,
     compositionById: new Map([['sub', { id: 'sub', width: 3840, height: 2160 }]]) as never,
@@ -60,6 +63,17 @@ describe('occlusion culling', () => {
     const tracks = [track('top'), track('mid'), track('low')];
     const clips = [videoClip('a', 'top', 0, 100), videoClip('b', 'mid', 0, 100), videoClip('c', 'low', 0, 100)];
     expect(ids(computeRenderVisibleVideoTrackIds(context(clips, tracks, 10), FRAME))).toEqual(['top']);
+  });
+
+  it('never culls beneath ProRes 4444 or a codec it cannot judge, even when the probe said opaque', () => {
+    const tracks = [track('top'), track('low')];
+    for (const mediaFileId of ['prores4444', 'unknownCodec']) {
+      const clips = [
+        videoClip('a', 'top', 0, 100, { source: { type: 'video', mediaFileId } as TimelineClip['source'] }),
+        videoClip('c', 'low', 0, 100),
+      ];
+      expect(ids(computeRenderVisibleVideoTrackIds(context(clips, tracks, 10), FRAME))).toEqual(['low', 'top']);
+    }
   });
 
   it('keeps lower tracks when the top clip ends inside the lookahead window', () => {

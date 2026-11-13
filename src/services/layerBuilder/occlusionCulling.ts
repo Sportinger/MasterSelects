@@ -12,6 +12,7 @@
 
 import type { TimelineClip, TimelineTrack } from '../../types';
 import type { FrameContext } from './types';
+import { resolveVideoCanBeTransparent } from '../mediaMetadata/videoAlphaCapability';
 
 export const OCCLUSION_LOOKAHEAD_SECONDS = 2;
 const MAX_NESTING_DEPTH = 4;
@@ -71,7 +72,9 @@ function videoSourceIsOpaque(ctx: OcclusionContext, clip: TimelineClip): FrameSi
   const mediaFileId = clip.source.mediaFileId ?? clip.mediaFileId;
   const media = mediaFileId ? ctx.mediaFileById.get(mediaFileId) : undefined;
   if (!media?.width || !media.height) return null;
-  if (media.canBeTransparent !== false) return null;
+  // Projects saved before the codec check may still hold the probe's raw `false`
+  // for ProRes 4444 or HAP Alpha; re-judge it by codec so alpha overlays never cull.
+  if (resolveVideoCanBeTransparent(media.videoCodecId, media.canBeTransparent) !== false) return null;
   return { width: media.width, height: media.height };
 }
 

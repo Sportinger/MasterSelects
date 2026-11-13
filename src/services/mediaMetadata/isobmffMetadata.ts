@@ -3,6 +3,7 @@ import type {
   MediaVideoTrackMetadata,
 } from '../../types/mediaMetadata';
 import { Logger } from '../logger';
+import { resolveVideoCanBeTransparent } from './videoAlphaCapability';
 
 const log = Logger.create('IsobmffMetadata');
 const ISOBMFF_EXTENSIONS = new Set(['mp4', 'm4v', 'mov', '3gp', 'mp4v']);
@@ -122,7 +123,11 @@ async function readMetadata(file: File): Promise<IsobmffMediaMetadata | null> {
       }
       metadata.videoColorSpace = normalizeColorSpace(colorSpace);
       if (typeof highDynamicRange === 'boolean') metadata.hasHighDynamicRange = highDynamicRange;
-      if (typeof transparent === 'boolean') metadata.canBeTransparent = transparent;
+      const canBeTransparent = resolveVideoCanBeTransparent(
+        metadata.videoCodecId,
+        typeof transparent === 'boolean' ? transparent : undefined,
+      );
+      if (canBeTransparent !== undefined) metadata.canBeTransparent = canBeTransparent;
     }
 
     if (audioTrack) {
