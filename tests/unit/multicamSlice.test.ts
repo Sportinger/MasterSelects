@@ -68,12 +68,13 @@ describe('multicam store actions', () => {
     useTimelineStore.getState().enableMulticam();
     expect(useTimelineStore.getState().switchMulticamAngle(1, 'segment')).toBe(true);
     expect(programOf('jonas')).toEqual([]);
-    expect(programOf('total')).toEqual([[50, 100], [100, 500], [500, 950]]);
+    // The switched segment continues the total shot on both sides, so no cut is left.
+    expect(programOf('total')).toEqual([[50, 950]]);
 
     useTimelineStore.setState({ playheadPosition: 300 });
     expect(useTimelineStore.getState().switchMulticamAngle(0, 'cut')).toBe(true);
     expect(programOf('jonas')).toEqual([[300, 500]]);
-    expect(programOf('total')).toEqual([[50, 100], [100, 300], [500, 950]]);
+    expect(programOf('total')).toEqual([[50, 300], [500, 950]]);
     const cutPiece = useTimelineStore.getState().clips.find((candidate) => candidate.trackId === 'jonas')!;
     expect(cutPiece).toMatchObject({ inPoint: 200, outPoint: 400, mediaFileId: 'media-jonas' });
   });

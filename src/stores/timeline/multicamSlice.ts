@@ -24,6 +24,11 @@ import { applyRangeEditOperation } from './editOperations/rangeOperations';
 import { cleanupDeletedClipResources } from './deletedClipResources';
 import { generateClipId, generateManualLinkedGroupId } from './helpers/idGenerator';
 import { cameraGradeForNewClip } from '../../services/colorGrades/cameraColorGradeQueries';
+import { mergeContinuousProgramPieces } from '../../services/multicam/mergeProgramPieces';
+
+function keyframedIds(clipKeyframes: ReadonlyMap<string, readonly unknown[]>): Set<string> {
+  return new Set([...clipKeyframes].filter(([, keyframes]) => keyframes.length > 0).map(([id]) => id));
+}
 
 const log = Logger.create('Multicam');
 
@@ -157,8 +162,16 @@ export const createMulticamSlice: SliceCreator<MulticamActions> = (set, get) => 
       nextSelection = lifted.selectedClipIds;
       deleted.push(...lifted.deletedClips);
     });
-    set({ clips: [...nextClips, ...buildProgramClips(pieces, multicam, clips)], selectedClipIds: nextSelection });
-    cleanupDeletedClipResources(deleted, { stopAudioPlayback: false });
+    // A switch to the camera already on air next to it leaves no cut: continuous pieces join.
+    const merged = mergeContinuousProgramPieces([...nextClips, ...buildProgramClips(pieces, multicam, clips)], {
+      trackIds: new Set(trackIds), groupId: multicam.groupId, keyframedClipIds: keyframedIds(get().clipKeyframes),
+    });
+    if (merged.removed.length > 0) {
+      nextSelection = new Set([...nextSelection].map((id) => merged.kept.get(id) ?? id));
+      log.debug('Joined continuous multicam pieces', { removed: merged.removed.length });
+    }
+    set({ clips: merged.clips, selectedClipIds: nextSelection });
+    cleanupDeletedClipResources([...deleted, ...merged.removed], { stopAudioPlayback: false });
     updateDuration();
     invalidateCache();
     renderHostPort.requestNewFrameRender();
