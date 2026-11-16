@@ -31,7 +31,8 @@ export function isTimelineClipCanvasTrimPreviewClip(
   if (!clipTrim) return false;
   const includeLinked = clipTrim.singleClip === true ? false : clipTrim.includeLinked === true;
   return clip.id === clipTrim.clipId || (includeLinked && clip.linkedClipId === clipTrim.clipId)
-    || clipTrim.followerClipIds?.includes(clip.id) === true;
+    || clipTrim.followerClipIds?.includes(clip.id) === true
+    || clipTrim.rollClipIds?.includes(clip.id) === true;
 }
 
 export function resolveClipGeometry(
@@ -101,7 +102,10 @@ export function resolveClipGeometry(
   }
 
   if (clipTrim && isTimelineClipCanvasTrimPreviewClip(clip, clipTrim)) {
-    trimEdge = clipTrim.edge;
+    // A rolled multicam neighbor moves its opposite edge with the cut.
+    const rolled = clipTrim.rollClipIds?.includes(clip.id) === true;
+    const trimEdgeForClip = rolled ? (clipTrim.edge === 'left' ? 'right' : 'left') : clipTrim.edge;
+    trimEdge = trimEdgeForClip;
     const deltaTime = clipTrim.appliedDelta;
     const isPrimaryTrimClip = clip.id === clipTrim.clipId;
     const originalStartTime = isPrimaryTrimClip ? clipTrim.originalStartTime : clip.startTime;
@@ -110,7 +114,7 @@ export function resolveClipGeometry(
     const originalOutPoint = isPrimaryTrimClip ? clipTrim.originalOutPoint : outPoint;
     const timing = computeTrimTiming({ ...clip,
       speed: clip.speed ?? (originalOutPoint - originalInPoint) / originalDuration,
-    }, clipTrim.edge, {
+    }, trimEdgeForClip, {
       startTime: originalStartTime, duration: originalDuration,
       inPoint: originalInPoint, outPoint: originalOutPoint,
     }, deltaTime);

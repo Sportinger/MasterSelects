@@ -1,6 +1,7 @@
 // useClipTrim - Clip edge trimming (in/out point adjustment)
 // Extracted from Timeline.tsx for better maintainability
 
+import { multicamRollDeltaLimits, multicamRollNeighborTrim, multicamRollNeighbors } from './multicamRollTrim';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { ClipTrimState } from '../types';
@@ -391,6 +392,11 @@ export function useClipTrim({
         if (linkedClip && isClipLocked(linkedClip)) return;
       }
 
+      // Multicam: the piece of the other camera meeting this edge rolls with it (the cut point moves).
+      const rollClipIds = activeTimelineToolId === 'select' || activeTimelineToolId === 'edge-trim'
+        ? multicamRollNeighbors(clip, edge, clipMap.values(), frameRate) : [];
+      const rollNeighbors = rollClipIds.flatMap(id => clipMap.get(id) ?? []);
+      const rollLimits = rollNeighbors.length > 0 ? multicamRollDeltaLimits(clip, edge, rollNeighbors, frameRate) : null;
       const trimSnapTimes = getTrimSnapTimes(
         clipMap,
         clipId,
@@ -417,6 +423,10 @@ export function useClipTrim({
             threshold: trimSnapThreshold,
           },
         );
+        if (rollLimits && (activeTimelineToolId === 'select' || activeTimelineToolId === 'edge-trim')) {
+          const delta = Math.min(rollLimits.max, Math.max(rollLimits.min, adjusted.delta));
+          return { delta, snapTime: delta === adjusted.delta ? adjusted.snapTime : null };
+        }
         if (trim.edge !== 'right' || (activeTimelineToolId !== 'select' && activeTimelineToolId !== 'edge-trim')) return adjusted;
         let delta = clampTrimExtensionToNextClip({ ...trimClip,
           startTime: trim.originalStartTime, duration: trim.originalDuration }, clipMap.values(), adjusted.delta);
@@ -453,6 +463,7 @@ export function useClipTrim({
         isSnapping: false,
         appliedDelta: 0,
         followerClipIds: alignedTrimFollowers(clip, edge, selectedClipIds, clipMap, tracks, frameRate),
+        ...(rollClipIds.length > 0 ? { rollClipIds } : {}),
       };
       setClipTrim(initialTrim);
       clipTrimRef.current = initialTrim;
@@ -574,6 +585,11 @@ export function useClipTrim({
           }
         }
 
+        for (const neighborId of commitTrim.rollClipIds ?? []) {
+          const neighbor = clipMap.get(neighborId);
+          if (neighbor && deltaTime !== 0) extraClips.push(multicamRollNeighborTrim(neighbor, commitTrim.edge, deltaTime));
+        }
+
         if (activeTimelineToolId === 'ripple-trim') {
           applyTimelineEditOperation({
             id: `ripple-trim:${clipToTrim.id}:${edge}:${targetTime}`,
@@ -612,7 +628,7 @@ export function useClipTrim({
             ...(trim.edge === 'left' ? { startTime: Math.max(0, newStartTime) } : {}),
             includeLinked,
             ...(extraClips.length > 0 ? { extraClips } : {}),
-          }, { source: 'ui', historyLabel: extraClips.length > 0 ? 'Trim clips' : 'Trim clip edge' });
+          }, { source: 'ui', historyLabel: commitTrim.rollClipIds?.length ? 'Roll multicam cut' : extraClips.length > 0 ? 'Trim clips' : 'Trim clip edge' });
         }
 
         setClipTrim(null);
