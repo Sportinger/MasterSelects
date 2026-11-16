@@ -194,6 +194,9 @@ export interface ProjectClip {
   /** Own pixel size of a solid; absent = the composition size (every older project). */
   solidSize?: { width: number; height: number };
 
+  // Clip color label (timeline only, independent of the media file)
+  labelColor?: string;
+
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
 

@@ -124,6 +124,7 @@ export interface HistoryTimelineClipEditState {
   threeDEffectorsEnabled?: boolean;
   solidColor?: string;
   solidSize?: TimelineClip['solidSize'];
+  labelColor?: TimelineClip['labelColor'];
   transitionOverlay?: TimelineClip['transitionOverlay'];
   midiData?: TimelineClip['midiData'];
   automation?: TimelineClip['automation'];
@@ -623,6 +624,7 @@ export function toHistoryTimelineClipEditState(
     threeDEffectorsEnabled: clip.source?.threeDEffectorsEnabled,
     solidColor: clip.solidColor,
     solidSize: clip.solidSize ? { ...clip.solidSize } : undefined,
+    labelColor: clip.labelColor,
     transitionOverlay: clip.transitionOverlay ?? clip.source?.transitionOverlay,
     midiData: clip.midiData,
     automation: clip.automation,

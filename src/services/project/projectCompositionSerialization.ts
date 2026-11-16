@@ -234,6 +234,7 @@ export function convertProjectClip(c: ProjectSaveClip): ProjectClip {
       // Solid clip support
       solidColor: c.solidColor || undefined,
       solidSize: normalizeSolidClipSize(c.solidSize),
+      labelColor: c.labelColor && c.labelColor !== 'none' ? c.labelColor : undefined,
       storyboardProperties: cloneStoryboardClipProperties(c.storyboardProperties),
       // Generated transition overlay support
       transitionOverlay: c.transitionOverlay || c.source?.transitionOverlay

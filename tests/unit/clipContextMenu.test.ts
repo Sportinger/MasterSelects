@@ -491,22 +491,25 @@ describe('clip context menu model', () => {
     expect(downloadRawFile).not.toHaveBeenCalled();
   });
 
-  it('executes label color writes through an injected store facade', () => {
-    const setLabelColor = vi.fn();
+  it('colors the target clips themselves, independent of their media files', () => {
+    const setClipLabelColor = vi.fn();
 
     expect(executeClipContextMenuLabelColor({
-      mediaItemId: 'media-video',
+      clipIds: ['adjustment-a', 'adjustment-b'],
       color: 'green',
-      labelStore: { setLabelColor },
+      setClipLabelColor,
     })).toBe(true);
-    expect(setLabelColor).toHaveBeenCalledWith(['media-video'], 'green');
+    expect(setClipLabelColor).toHaveBeenCalledWith(['adjustment-a', 'adjustment-b'], 'green');
 
-    expect(executeClipContextMenuLabelColor({
-      mediaItemId: null,
-      color: 'none',
-      labelStore: { setLabelColor },
-    })).toBe(false);
-    expect(setLabelColor).toHaveBeenCalledTimes(1);
+    expect(executeClipContextMenuLabelColor({ clipIds: [], color: 'none', setClipLabelColor })).toBe(false);
+    expect(setClipLabelColor).toHaveBeenCalledTimes(1);
+  });
+
+  it('paints a labelled clip in its own color over the track color', async () => {
+    const { resolveTimelineClipCanvasBodyFill } = await import('../../src/components/timeline/utils/timelineClipCanvasAppearance');
+    expect(resolveTimelineClipCanvasBodyFill({ id: 'a', trackId: 't', labelColor: 'green' } as never, 'track')).toMatch(/^rgba\(109, 184, 73, 0\.72\)$/);
+    expect(resolveTimelineClipCanvasBodyFill({ id: 'b', trackId: 't', labelColor: 'none' } as never, 'track')).toBe('track');
+    expect(resolveTimelineClipCanvasBodyFill({ id: 'c', trackId: 't' } as never, 'track')).toBe('track');
   });
 
   it('executes audio analysis regeneration on the resolved audible clip', () => {

@@ -228,6 +228,8 @@ export interface TimelineClip {
   solidColor?: string;
   /** Own pixel size of a solid; absent = the composition size. */
   solidSize?: SolidClipSize;
+  /** Color label of this clip on the timeline, independent of its media file. */
+  labelColor?: import('../stores/mediaStore/types').LabelColor;
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
   // Generated transition overlay support
@@ -359,6 +361,8 @@ export interface SerializableClip {
   // Solid clip support
   solidColor?: string;
   solidSize?: SolidClipSize;
+  /** Color label of this clip on the timeline, independent of its media file. */
+  labelColor?: import('../stores/mediaStore/types').LabelColor;
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
   // Generated transition overlay support

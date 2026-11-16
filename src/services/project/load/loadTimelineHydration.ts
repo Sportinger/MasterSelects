@@ -416,6 +416,7 @@ export function convertProjectCompositionToStore(
         text3DProperties: c.text3DProperties,
         solidColor: c.solidColor,
         solidSize: normalizeSolidClipSize(c.solidSize),
+        labelColor: c.labelColor as TimelineClip['labelColor'],
         storyboardProperties: cloneStoryboardClipProperties(c.storyboardProperties),
         transitionOverlay: c.transitionOverlay ? structuredClone(c.transitionOverlay) : undefined,
         mathScene: c.mathScene ? structuredClone(c.mathScene) : undefined,

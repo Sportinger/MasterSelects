@@ -31,6 +31,8 @@ export interface TimelinePaintSourceClip {
   sceneGraphOutput?: import('../../types/sharedSceneGraph').SceneGraphOutput;
   id: string;
   trackId: string;
+  /** Clip color label; overrides the track color of the clip body. */
+  labelColor?: string;
   trackType?: 'video' | 'audio' | 'midi' | 'score';
   startTime: number;
   duration: number;

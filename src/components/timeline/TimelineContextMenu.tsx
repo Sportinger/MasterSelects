@@ -13,6 +13,7 @@ import { Logger } from '../../services/logger';
 import { downloadBlob } from '../../engine/export';
 import { flashBoardMediaBridge } from '../../services/flashboard/FlashBoardMediaBridge';
 import { LABEL_COLORS, getLabelHex } from '../panels/media/labelColors';
+import { startBatch, endBatch } from '../../stores/historyStore';
 import { resolveAudibleAudioClip, resolveAudibleAudioClipId } from '../../services/audio/audioClipResolution';
 import { isManualLinkedGroupId } from '../../stores/timeline/helpers/idGenerator';
 import { isActiveStemJobPhase } from '../../stores/timeline/helpers/stemSeparationJobPhases';
@@ -110,6 +111,7 @@ export function TimelineContextMenu({
   const showFaceRanges = useTimelineStore((state) => state.showFaceRanges);
   const toggleFaceRanges = useTimelineStore((state) => state.toggleFaceRanges);
   const setClipRenameId = useTimelineStore((state) => state.setClipRenameId);
+  const updateClip = useTimelineStore((state) => state.updateClip);
   const [showCopiedPromptToast, setShowCopiedPromptToast] = useState(false);
   const copiedPromptTimeoutRef = useRef<number | null>(null);
   const confirmPromptCopied = useCallback(() => {
@@ -252,8 +254,10 @@ export function TimelineContextMenu({
     mediaObjectUrlManager.get(mediaFile.id, getPrimaryMediaObjectUrlKey())
   ));
 
-  const { mediaItemId, currentColor } = resolveClipContextMenuLabelTarget(clip, useMediaStore.getState());
-  const canSetLabelColor = Boolean(mediaItemId);
+  const { mediaItemId, currentColor: mediaLabelColor } = resolveClipContextMenuLabelTarget(clip, useMediaStore.getState());
+  // Every clip can carry its own label color; the media file's color only shows until it has one.
+  const currentColor = clip?.labelColor ?? mediaLabelColor;
+  const canSetLabelColor = Boolean(clip);
   const clipboardActions = {
     copyClips: () => useTimelineStore.getState().copyClips(),
     copyClipEffects,
@@ -290,6 +294,14 @@ export function TimelineContextMenu({
     }),
     proxyStore: useMediaStore.getState(),
     labelStore: useMediaStore.getState(),
+    setClipLabelColor: (clipIds, color) => {
+      const batch = startBatch('Clip label color');
+      try {
+        for (const id of clipIds) updateClip(id, { labelColor: color === 'none' ? undefined : color });
+      } finally {
+        if (batch.opened) endBatch();
+      }
+    },
     clipboardActions,
     timelineActions,
     resolveAudioClipId: (clips, clipId) => resolveAudibleAudioClipId(clips as TimelineClip[], clipId),
@@ -643,7 +655,7 @@ export function TimelineContextMenu({
         }}
       />
 
-      {/* Clip color picker — sets the media item's label color (synced between timeline and media panel) */}
+      {/* Clip color picker — colors the clip(s) themselves, independent of the media file */}
       <div className="context-menu-separator" />
       <div className={`context-menu-item has-submenu ${!canSetLabelColor ? 'disabled' : ''}`} onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
