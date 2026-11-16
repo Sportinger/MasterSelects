@@ -407,3 +407,5 @@ canvas dimensions. This avoids transparent/blank GPU canvases that expose stale
 window contents on Mesa. Android and other desktop platforms retain native GPU
 presentation. It adds a final readback cost on Linux; rendering and export quality
 are unchanged. WebGPU must still be available to perform the rendering.
+
+- While the editor is paused and nothing changes (playhead, clips, render targets, compositions), the Multi Preview and other independent render targets refresh only four times a second instead of every frame; playback, scrubbing and any edit render them at full rate again. Four 4K camera slots previously kept CPU and GPU busy while idle (`renderScheduler.ts`).

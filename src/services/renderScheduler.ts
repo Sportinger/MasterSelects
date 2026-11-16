@@ -96,12 +96,18 @@ export function normalizeIsolatedLayerPreview(layers: Layer[]): Layer[] {
   ));
 }
 
+/** Refresh interval of independent render targets while the editor is paused and unchanged. */
+const PAUSED_TARGET_REFRESH_MS = 250;
+
 class RenderSchedulerService {
   private registeredTargets: Set<string> = new Set();
   private preparedCompositions: Set<string> = new Set();
   // Track compositions currently being prepared (to avoid duplicate prepareComposition calls)
   private preparingCompositions: Set<string> = new Set();
   private rafId: number | null = null;
+  /** What the independent targets showed last; a paused, unchanged editor re-renders them only rarely. */
+  private idleSignature: readonly unknown[] = [];
+  private lastTargetRender = 0;
   private isRunning = false;
   private lastFrameTime = 0;
 
@@ -112,6 +118,8 @@ class RenderSchedulerService {
   private multicamAnglesLive = false;
   /** Program shift the camera views of this frame use (see programSyncShift). */
   private multicamProgramShift = 0;
+  /** Program clips of the last angle sync; camera grades of the Multi Preview slots read them. */
+  private multicamClips: readonly import('../types').TimelineClip[] = [];
   private readonly CACHE_INVALIDATION_MS = 100;
 
   // Reuse the main loop's pre-built layers for the active composition
@@ -317,7 +325,21 @@ class RenderSchedulerService {
         this.lastFrameTime = now;
         if (!renderHostPort.getIsExporting()) {
           try {
-            this.renderAllTargets();
+            // Paused and unchanged (playhead, clips, targets, compositions): refresh the targets
+            // only every PAUSED_TARGET_REFRESH_MS instead of 60 times a second. Four 4K Multi
+            // Preview cameras otherwise kept CPU and GPU busy while nothing moved (2026-11-16).
+            const timeline = useTimelineStore.getState();
+            const targetStore = useRenderTargetStore.getState();
+            const media = useMediaStore.getState();
+            const signature = [getPlayheadPosition(timeline.playheadPosition), timeline.clips, targetStore.targets,
+              this.registeredTargets.size, media.compositions, media.activeCompositionId];
+            const changed = signature.some((value, index) => value !== this.idleSignature[index]);
+            const moving = timeline.isPlaying || timeline.isDraggingPlayhead;
+            if (moving || changed || now - this.lastTargetRender >= PAUSED_TARGET_REFRESH_MS) {
+              this.idleSignature = signature;
+              this.lastTargetRender = now;
+              this.renderAllTargets(timeline, targetStore, media.activeCompositionId);
+            }
           } catch (error) {
             log.error('Independent render target pass failed; scheduler will continue', error);
           }
@@ -348,18 +370,19 @@ class RenderSchedulerService {
   /**
    * Render all registered independent targets
    */
-  private renderAllTargets(): void {
+  private renderAllTargets(
+    timeline: ReturnType<typeof useTimelineStore.getState>,
+    store: ReturnType<typeof useRenderTargetStore.getState>,
+    activeCompId: string | null,
+  ): void {
     const now = Date.now();
     if (now - this.nestedCompCacheTime >= this.CACHE_INVALIDATION_MS) {
       this.nestedCompCache.clear();
     }
 
-    const activeCompId = useMediaStore.getState().activeCompositionId;
-    const store = useRenderTargetStore.getState();
-
     // Per-frame evaluation cache: evaluate each composition only once
     const evalCache = new Map<string, { layers: Layer[]; time: number }>();
-    const multicamTime = this.syncMulticamAngleViews(activeCompId);
+    const multicamTime = this.syncMulticamAngleViews(activeCompId, timeline);
 
     for (const targetId of this.registeredTargets) {
       const target = store.targets.get(targetId);
@@ -516,7 +539,7 @@ class RenderSchedulerService {
    * Multicam camera views: advances every angle decoder of the active multicam
    * composition while a camera slot is shown. Returns the timeline time, or null.
    */
-  private syncMulticamAngleViews(activeCompId: string | null): number | null {
+  private syncMulticamAngleViews(activeCompId: string | null, timeline: ReturnType<typeof useTimelineStore.getState>): number | null {
     const targets = useRenderTargetStore.getState().targets;
     const hasAngleTargets = [...this.registeredTargets].some((id) => targets.get(id)?.source.type === 'multicam-angle');
     const composition = useMediaStore.getState().compositions.find((comp) => comp.id === activeCompId);
@@ -526,10 +549,10 @@ class RenderSchedulerService {
       this.multicamAnglesLive = false;
       return null;
     }
-    const timeline = useTimelineStore.getState();
     const time = this.getMainPlayheadTime();
     const programFrame = this.activeCompFrame;
     this.multicamProgramShift = programSyncShift(multicam, timeline.clips, time);
+    this.multicamClips = timeline.clips;
     syncMulticamAngles({
       programShift: this.multicamProgramShift,
       compositionId: activeCompId,
@@ -550,7 +573,7 @@ class RenderSchedulerService {
   private renderMulticamAngleTarget(targetId: string, compositionId: string, angleIndex: number, time: number | null): void {
     const multicam = useMediaStore.getState().compositions.find((comp) => comp.id === compositionId)?.multicam;
     const layer = multicam && time !== null ? getMulticamAngleLayer(compositionId, multicam, angleIndex, time, this.multicamProgramShift,
-      (mediaFileId) => cameraRuntimeGrade(mediaFileId, useTimelineStore.getState().clips)) : null;
+      (mediaFileId) => cameraRuntimeGrade(mediaFileId, this.multicamClips)) : null;
     // A decoder still catching up keeps the slot on its last picture.
     if (layer && !isMulticamAngleLayerReady(layer)) return;
     renderHostPort.renderToPreviewCanvas(targetId, layer ? [layer] : [], { compositionId, timelineTimeSeconds: time ?? 0 });
@@ -587,7 +610,9 @@ class RenderSchedulerService {
    */
   forceRender(): void {
     this.nestedCompCache.clear();
-    this.renderAllTargets();
+    // The next scheduler tick (at most one frame away) renders every target.
+    this.idleSignature = [];
+    this.lastTargetRender = 0;
   }
 
   /**

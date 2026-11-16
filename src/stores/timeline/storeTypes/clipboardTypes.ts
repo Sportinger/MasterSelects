@@ -63,6 +63,8 @@ export interface ClipboardClipData {
   captionLayerBinding?: CaptionLayerBinding;
   text3DProperties?: import('../../../types').Text3DProperties;
   solidColor?: string;
+  /** The clip's own color label; pasted copies keep it. */
+  labelColor?: TimelineClip['labelColor'];
   storyboardProperties?: StoryboardClipProperties;
   transitionOverlay?: TransitionOverlayClipDefinition;
   mathScene?: MathSceneDefinition;

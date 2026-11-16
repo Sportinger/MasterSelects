@@ -128,6 +128,7 @@ export function createPastedClipboardClipsPlan(
         : undefined,
       text3DProperties,
       solidColor: clipData.solidColor,
+      labelColor: clipData.labelColor,
       // Copy/paste gives the clip a new id but deliberately retains sceneId.
       storyboardProperties: cloneStoryboardClipProperties(clipData.storyboardProperties),
       transitionOverlay: clipData.transitionOverlay ? structuredClone(clipData.transitionOverlay) : undefined,
