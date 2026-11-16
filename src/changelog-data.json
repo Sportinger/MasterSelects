@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-11-16",
+    "type": "new",
+    "title": "MasterSelects 3.4.5",
+    "description": "Grade a whole camera at once: one look for every clip of a camera file, with named looks as versions, followed by new multicam switches and the Multi Preview. Correction nodes get a soft ellipse or box window that shows in the preview and can be dragged, and MXF camera files can keep their superwhites, so blown-out faces and dark projections on stage can be recovered. Reconnecting media remembers the old folders and re-allows them with one click, opening a project no longer re-hashes or re-decodes its media, and the toolbar shows hashing, decoder and thumbnail work. Hold a track header to move the whole track, trim edge-aligned selected clips together, and multicam switches and the Multi Preview stay in sync after the program moves. Transitions between MXF clips decode correctly, track-select tools work from any press on the row, and zooming large timelines is smoother.",
+    "section": "Release"
+  },
+  {
     "date": "2026-11-13",
     "type": "fix",
     "title": "MasterSelects 3.4.4",
