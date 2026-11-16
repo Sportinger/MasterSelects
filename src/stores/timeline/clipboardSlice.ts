@@ -131,6 +131,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
             : undefined,
         solidColor: dataOnlySource?.type === 'solid' ? (clip.solidColor || clip.name.replace('Solid ', '')) : undefined,
         solidSize: dataOnlySource?.type === 'solid' && clip.solidSize ? { ...clip.solidSize } : undefined,
+        labelColor: clip.labelColor,
         transitionOverlay: dataOnlySource?.type === 'transition-overlay'
           ? structuredClone(clip.transitionOverlay ?? dataOnlySource.transitionOverlay)
           : undefined,

@@ -406,7 +406,13 @@ class RenderSchedulerService {
       if (!target || !isRenderTargetRenderable(target)) continue;
 
       if (target.source.type === 'multicam-angle') {
-        this.renderMulticamAngleTarget(targetId, target.source.compositionId, target.source.angleIndex, multicamTime);
+        // Paused and unchanged, a camera slot keeps its picture: four 4K Multi Preview cameras
+        // otherwise redrew every frame while nothing moved. Program edits and grades change the key.
+        const angleKey = `angle|${target.source.compositionId}|${target.source.angleIndex}|${multicamTime ?? '-'}|${this.multicamProgramShift}|${relatedKey},${mediaFilesKey}|${this.getTargetFrameKeyBase(target)}`;
+        if (!gate(targetId, angleKey, INDEPENDENT_TARGET_SETTLE_MS)) continue;
+        if (this.renderMulticamAngleTarget(targetId, target.source.compositionId, target.source.angleIndex, multicamTime)) {
+          markRendered(targetId, angleKey);
+        }
         continue;
       }
 
@@ -610,14 +616,16 @@ class RenderSchedulerService {
     return time;
   }
 
-  private renderMulticamAngleTarget(targetId: string, compositionId: string, angleIndex: number, time: number | null): void {
+  /** False while the angle's decoder is still catching up; the slot then keeps its last picture. */
+  private renderMulticamAngleTarget(targetId: string, compositionId: string, angleIndex: number, time: number | null): boolean {
     const multicam = useMediaStore.getState().compositions.find((comp) => comp.id === compositionId)?.multicam;
     const layer = multicam && time !== null ? getMulticamAngleLayer(compositionId, multicam, angleIndex, time, this.multicamProgramShift,
       (mediaFileId) => cameraRuntimeGrade(mediaFileId, useTimelineStore.getState().clips)) : null;
     // A decoder still catching up keeps the slot on its last picture.
-    if (layer && !isMulticamAngleLayerReady(layer)) return;
+    if (layer && !isMulticamAngleLayerReady(layer)) return false;
     renderHostPort.renderToPreviewCanvas(targetId, layer ? [layer] : [], { compositionId, timelineTimeSeconds: time ?? 0 });
     this.recordRuntimeJob({ targetId, compositionId, state: 'completed', reason: 'multicam-angle' });
+    return true;
   }
 
   private recordRuntimeJob(input: Omit<IndependentRenderSchedulerRuntimeJob, 'jobId' | 'queuedAtMs' | 'startedAtMs' | 'finishedAtMs'>): void {
