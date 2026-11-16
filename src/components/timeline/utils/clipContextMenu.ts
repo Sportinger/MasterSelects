@@ -10,7 +10,6 @@ import type {
   ClipContextMenuCommandExecutionContext,
   ClipContextMenuLabelItemLike,
   ClipContextMenuLabelStateLike,
-  ClipContextMenuLabelStoreLike,
   ClipContextMenuLabelTarget,
   ClipContextMenuMediaFileLike,
   ClipContextMenuModel,
@@ -342,13 +341,17 @@ export function downloadClipContextMenuRawFile(file: File | Blob, name: string):
   }
 }
 
+/**
+ * Timeline Label Color colors the clips themselves: the right-clicked clip and the other selected
+ * ones, each on its own, also two clips of the same media file differently (2026-11-16, Roman).
+ */
 export function executeClipContextMenuLabelColor(input: {
-  mediaItemId: string | null | undefined;
+  clipIds: readonly string[];
   color: LabelColor;
-  labelStore: ClipContextMenuLabelStoreLike;
+  setClipLabelColor: (clipIds: readonly string[], color: LabelColor) => void;
 }): boolean {
-  if (!input.mediaItemId) return false;
-  input.labelStore.setLabelColor([input.mediaItemId], input.color);
+  if (input.clipIds.length === 0) return false;
+  input.setClipLabelColor(input.clipIds, input.color);
   return true;
 }
 
@@ -673,9 +676,9 @@ export async function executeClipContextMenuCommand(
       });
     case 'label-color':
       return executeClipContextMenuLabelColor({
-        mediaItemId: context.mediaItemId,
+        clipIds: context.targetClipIds.length > 0 ? context.targetClipIds : context.clipId ? [context.clipId] : [],
         color: command.color,
-        labelStore: context.labelStore,
+        setClipLabelColor: context.setClipLabelColor,
       });
     case 'export-current-frame':
       return context.exportCurrentFrame();

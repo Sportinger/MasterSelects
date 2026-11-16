@@ -122,6 +122,7 @@ export interface HistoryTimelineClipEditState {
   cameraSettings?: SerializableClip['cameraSettings'];
   threeDEffectorsEnabled?: boolean;
   solidColor?: string;
+  labelColor?: TimelineClip['labelColor'];
   transitionOverlay?: TimelineClip['transitionOverlay'];
   midiData?: TimelineClip['midiData'];
   automation?: TimelineClip['automation'];
@@ -616,6 +617,7 @@ export function toHistoryTimelineClipEditState(
     cameraSettings: clip.source?.cameraSettings,
     threeDEffectorsEnabled: clip.source?.threeDEffectorsEnabled,
     solidColor: clip.solidColor,
+    labelColor: clip.labelColor,
     transitionOverlay: clip.transitionOverlay ?? clip.source?.transitionOverlay,
     midiData: clip.midiData,
     automation: clip.automation,

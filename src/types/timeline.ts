@@ -215,6 +215,8 @@ export interface TimelineClip {
   text3DProperties?: Text3DProperties;
   // Solid clip support
   solidColor?: string;
+  /** Color label of this clip on the timeline, independent of its media file. */
+  labelColor?: import('../stores/mediaStore/types').LabelColor;
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
   // Generated transition overlay support
@@ -344,6 +346,8 @@ export interface SerializableClip {
   text3DProperties?: Text3DProperties;
   // Solid clip support
   solidColor?: string;
+  /** Color label of this clip on the timeline, independent of its media file. */
+  labelColor?: import('../stores/mediaStore/types').LabelColor;
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
   // Generated transition overlay support

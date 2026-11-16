@@ -265,6 +265,7 @@ function createRestoredClip(
       captionLayerBinding: clonePlain(clip.captionLayerBinding),
       text3DProperties: clonePlain(clip.text3DProperties),
       solidColor: clip.solidColor,
+      labelColor: clip.labelColor,
       transitionOverlay: clonePlain(clip.transitionOverlay),
       midiData: clonePlain(clip.midiData),
       automation: clonePlain(clip.automation),

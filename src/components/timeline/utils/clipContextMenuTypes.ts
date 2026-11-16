@@ -243,6 +243,8 @@ export interface ClipContextMenuCommandExecutionContext {
   createPrimarySourceUrl?: (mediaFileId: string, file: File | Blob) => string;
   proxyStore: ClipContextMenuProxyStoreLike;
   labelStore: ClipContextMenuLabelStoreLike;
+  /** Colors the given clips themselves (independent of their media files); 'none' clears it. */
+  setClipLabelColor: (clipIds: readonly string[], color: LabelColor) => void;
   clipboardActions: ClipContextMenuClipboardActions;
   timelineActions: ClipContextMenuTimelineActions;
   resolveAudioClipId: ClipContextMenuAudioClipIdResolver;

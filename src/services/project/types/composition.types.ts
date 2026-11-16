@@ -175,6 +175,9 @@ export interface ProjectClip {
   // Solid clip support
   solidColor?: string;
 
+  // Clip color label (timeline only, independent of the media file)
+  labelColor?: string;
+
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
 

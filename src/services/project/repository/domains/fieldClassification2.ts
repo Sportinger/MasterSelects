@@ -352,6 +352,7 @@ export const ProjectClipFields = {
   "captionLayerBinding": { class: 'content', owner: 'timeline' },
   "text3DProperties": { class: 'content', owner: 'timeline' },
   "solidColor": { class: 'content', owner: 'timeline' },
+  "labelColor": { class: 'content', owner: 'timeline' },
   "storyboardProperties": { class: 'content', owner: 'timeline' },
   "transitionOverlay": { class: 'content', owner: 'timeline' },
   "mathScene": { class: 'content', owner: 'timeline' },
