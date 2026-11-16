@@ -77,6 +77,8 @@ export interface ClipTrimState {
   appliedDelta: number;
   /** Other selected clips whose same edge lines up with the grabbed one; they trim along (live and on commit). */
   followerClipIds?: string[];
+  /** Multicam pieces of other cameras meeting the grabbed edge; they take the opposite edge (rolling the cut). */
+  rollClipIds?: string[];
 }
 
 // Clip fade state (for fade-in/out handles)

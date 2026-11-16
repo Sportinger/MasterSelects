@@ -378,6 +378,8 @@ User guide with pictures: [Dissolve Transitions](./Transitions-Dissolve.md).
 - A switch follows the program where it is now: if the cut was moved after multicam was enabled (for example everything shifted right with Track Select Forward All Tracks), the piece on air at the playhead tells how far (in a gap the nearest piece, the one after the gap on a tie; a lead-in ending exactly at the cut does not count, since it comes from another moment), and the new camera cuts in material from the same moment (`withProgramSync`).
 
 - A switch leaves no unnecessary cut: when the new piece continues the same camera shot on either side (same camera track and source file, seamless on the timeline and in the source, same transform, effects, masks and grade, no keyframes), the pieces join into one clip. Each switch also joins any other such leftover cuts of the program (`mergeContinuousProgramPieces`).
+
+- Dragging the edge of a program piece rolls the multicam cut: the piece of the other camera that meets it there takes the opposite edge along, so the program stays gapless and only the cut point moves (Premiere-style rolling edit across camera tracks). The roll stops where either side would drop below one frame or run out of material; the live preview shows both pieces, and one undo step reverts it (`multicamRollTrim.ts`). Pieces without a neighbor at that edge trim as before.
 - Program pieces are ordinary clips that keep the camera clip's transform, effects, and masks, so trimming, grading, and export work unchanged. Turning the toggle off keeps the edit and gives the number keys back to their normal shortcuts; turning it on again continues on the same program without rebuilding it.
 
 ### Pick Whip Parenting
