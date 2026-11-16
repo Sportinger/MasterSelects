@@ -1,4 +1,21 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+
+const VIEWPORT_MARGIN_PX = 160;
+const HIDDEN_RECHECK_MS = 1000;
+
+/**
+ * Whether the lane lies in (or near) its scrolling section right now, from live geometry; null
+ * before layout (zero size). IntersectionObserver events alone can be missed, for example when
+ * the section element is replaced or a lane is resized or reordered, which left lanes in view
+ * stuck as empty placeholders.
+ */
+function laneInView(element: HTMLElement): boolean | null {
+  const rect = element.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return null;
+  const root = element.closest('.timeline-section-viewport');
+  const bounds = root ? root.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+  return rect.bottom > bounds.top - VIEWPORT_MARGIN_PX && rect.top < bounds.bottom + VIEWPORT_MARGIN_PX;
+}
 
 interface TimelineTrackViewportProps {
   enabled: boolean;
@@ -29,13 +46,26 @@ export function TimelineTrackViewport({
         setVisible(true);
       } else {
         // Brief reversals at the viewport edge should reuse the canvas/worker.
-        // Sustained scrolling still releases resources shortly after exit.
-        releaseTimer = setTimeout(() => setVisible(false), 200);
+        // Sustained scrolling still releases resources shortly after exit,
+        // unless the lane is in fact in view by then.
+        releaseTimer = setTimeout(() => { if (laneInView(element) !== true) setVisible(false); }, 200);
       }
-    }, { root, rootMargin: '160px 0px' });
+    }, { root, rootMargin: `${VIEWPORT_MARGIN_PX}px 0px` });
     observer.observe(element);
+    if (laneInView(element) === true) setVisible(true);
     return () => { clearTimeout(releaseTimer); observer.disconnect(); };
   }, [canObserve, enabled]);
+
+  // A placeholder re-checks its geometry now and then, so a missed observer event cannot hide a
+  // lane that is on screen for good (reading one rect per hidden lane and second is cheap).
+  useEffect(() => {
+    if (!enabled || !canObserve || visible) return;
+    const timer = setInterval(() => {
+      const element = ref.current;
+      if (element && laneInView(element) === true) setVisible(true);
+    }, HIDDEN_RECHECK_MS);
+    return () => clearInterval(timer);
+  }, [canObserve, enabled, visible]);
 
   if (!enabled) return children;
   return (
