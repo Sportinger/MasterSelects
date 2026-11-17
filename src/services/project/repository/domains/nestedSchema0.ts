@@ -54,7 +54,7 @@ export const schemas0: Record<string, DomainSchema> = {
 "n51": {"element":"n52"},
 "n52": {"fields":{"id":{"class":"content","owner":"timeline","node":null},"name":{"class":"content","owner":"timeline","node":null},"nodes":{"class":"content","owner":"timeline","node":"n53"},"edges":{"class":"content","owner":"timeline","node":"n60"},"outputNodeId":{"class":"content","owner":"timeline","node":null}}},
 "n53": {"element":"n54"},
-"n54": {"fields":{"id":{"class":"content","owner":"timeline","node":null},"type":{"class":"content","owner":"timeline","node":"n55"},"name":{"class":"content","owner":"timeline","node":null},"enabled":{"class":"content","owner":"timeline","node":null},"params":{"class":"content","owner":"timeline","node":"n56"},"position":{"class":"content","owner":"timeline","node":"n58"},"preview":{"class":"content","owner":"timeline","node":"n59"}}},
+"n54": {"fields":{"id":{"class":"content","owner":"timeline","node":null},"type":{"class":"content","owner":"timeline","node":"n55"},"name":{"class":"content","owner":"timeline","node":null},"enabled":{"class":"content","owner":"timeline","node":null},"params":{"class":"content","owner":"timeline","node":"n56"},"position":{"class":"content","owner":"timeline","node":"n58"},"preview":{"class":"content","owner":"timeline","node":"n59"},"scope":{"class":"content","owner":"timeline","node":null}}},
 "n55": {"variants":[]},
 "n56": {"dictionary":"n57"},
 "n57": {"variants":[]},

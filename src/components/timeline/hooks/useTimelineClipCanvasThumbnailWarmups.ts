@@ -10,6 +10,7 @@ import {
   type VisibleTimelineThumbnailRef,
 } from '../../../services/timeline/timelineThumbnailDbWarmup';
 import { scheduleVisibleTimelineThumbnailGeneration } from '../../../services/timeline/timelineThumbnailGenerationWarmup';
+import { useTimelineZoomActivity } from './useTimelineZoomActivity';
 import type { TimelinePaintSourceClip } from '../../../timeline';
 import {
   collectTimelineClipCanvasVisibleThumbnailSecondRanges,
@@ -141,13 +142,15 @@ export function useTimelineClipCanvasThumbnailWarmups(
     };
   }, [requestRedraw]);
 
+  // Every zoom step changes the visible set; warm up once the zoom has settled.
+  const zooming = useTimelineZoomActivity();
   useEffect(() => {
-    if (visibleThumbnailRefs.length === 0) return;
+    if (zooming || visibleThumbnailRefs.length === 0) return;
     return scheduleVisibleTimelineThumbnailDbWarmup(visibleThumbnailRefs);
-  }, [visibleThumbnailRefs]);
+  }, [visibleThumbnailRefs, zooming]);
 
   useEffect(() => {
-    if (visibleThumbnailRefs.length === 0) return;
+    if (zooming || visibleThumbnailRefs.length === 0) return;
     return scheduleVisibleTimelineThumbnailGeneration(visibleThumbnailRefs);
-  }, [visibleThumbnailRefs]);
+  }, [visibleThumbnailRefs, zooming]);
 }

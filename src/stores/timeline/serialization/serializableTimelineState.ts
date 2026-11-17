@@ -129,6 +129,7 @@ function createSerializableClip(
     transitionRecipeBlendWindows: clip.transitionRecipeBlendWindows ? structuredClone(clip.transitionRecipeBlendWindows) : undefined,
     colorCorrection: clip.colorCorrection ? structuredClone(clip.colorCorrection) : undefined,
     colorGradeMode: clip.colorGradeMode,
+    labelColor: clip.labelColor,
     localColorCorrection: clip.localColorCorrection
       ? structuredClone(clip.localColorCorrection)
       : undefined,

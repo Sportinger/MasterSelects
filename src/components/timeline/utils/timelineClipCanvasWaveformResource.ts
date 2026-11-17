@@ -5,6 +5,7 @@ import { getPreferredWaveformPyramidRef } from '../../../utils/audioWaveformPres
 import {
   buildWaveformLod,
   normalizeWaveformColumnsForDisplay,
+  quantizeWaveformLodRequest,
   resolveWaveformDisplayReferencePeak,
   smoothWaveformColumns,
   type TimelineWaveformPyramid,
@@ -92,10 +93,12 @@ export function createTimelineClipCanvasWorkerWaveformResource(
   const inPoint = Math.max(0, Math.min(naturalDuration, clip.inPoint ?? 0));
   const outPoint = Math.max(inPoint + 0.001, Math.min(naturalDuration, clip.outPoint ?? inPoint + clip.duration));
   const workerMode = mode === 'compact' ? 'compact' : 'detailed';
-  const pixelsPerSecond = Math.max(1, timeToPixel(1) - timeToPixel(0));
+  // Computed at a power-of-two width so zoom steps within one doubling reuse the prepared columns.
+  const request = quantizeWaveformLodRequest(width, Math.max(1, timeToPixel(1) - timeToPixel(0)));
+  const pixelsPerSecond = request.pixelsPerSecond;
   const dependencies = [
-    clip.waveform, clip.waveformChannels, pyramid, workerMode, height < 42, width,
-    naturalDuration, inPoint, outPoint, pixelsPerSecond,
+    clip.waveform, clip.waveformChannels, pyramid, workerMode, height < 42, request.width,
+    naturalDuration, inPoint, outPoint, Math.round(pixelsPerSecond * 1e6),
   ];
   const sourceKey = pyramid ?? clip.waveformChannels ?? clip.waveform ?? cacheKey;
   const variants = sourceKey ? preparedWaveforms.get(sourceKey) : undefined;
@@ -113,7 +116,7 @@ export function createTimelineClipCanvasWorkerWaveformResource(
       waveform: clip.waveform ?? [],
       waveformChannels: clip.waveformChannels,
       pyramid,
-      width,
+      width: request.width,
       inPoint,
       outPoint,
       naturalDuration,

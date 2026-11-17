@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { TimelineClip } from '../../src/types/timeline';
 import { createDefaultColorCorrectionState } from '../../src/types/colorCorrection';
 const state = vi.hoisted(() => ({ writable: true, listeners: new Set<() => void>(),
-  actions: { setColorCorrectionEnabled: vi.fn(), setColorCorrectionStackIndex: vi.fn(), removeColorCorrection: vi.fn(), setColorNodeEnabled: vi.fn(), activatePanelType: vi.fn() },
+  actions: { setColorCorrectionEnabled: vi.fn(), setColorCorrectionStackIndex: vi.fn(), removeColorCorrection: vi.fn(), setColorNodeEnabled: vi.fn(), activatePanelType: vi.fn(), clips: [] },
 }));
 vi.mock('../../src/stores/timeline', () => ({ useTimelineStore: (pick: (s: unknown) => unknown) => pick(state.actions) }));
 vi.mock('../../src/stores/dockStore', () => ({ useDockStore: (pick: (s: unknown) => unknown) => pick(state.actions) }));
@@ -17,8 +17,9 @@ vi.mock('../../src/components/panels/color/ColorNodeParameterControls', () => ({
   ColorNodeParameterControls: ({ disabled }: { disabled: boolean }) => <input aria-label="Color value" disabled={disabled} />,
 }));
 vi.mock('../../src/components/panels/properties/resolveInspector/ResolveInspectorPrimitives', () => ({
-  ResolveInspectorSection: ({ children, onEnabledChange }: { children: ReactNode; onEnabledChange?: (value: boolean) => void }) =>
-    <section><button disabled={!onEnabledChange} onClick={() => onEnabledChange?.(false)}>Toggle node</button>{children}</section>,
+  ResolveInspectorSection: ({ children, headerActions }: { children: ReactNode; headerActions?: ReactNode }) =>
+    <section>{headerActions}{children}</section>,
+  ResolveInspectorRow: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 import { ColorGraphEffectEntry } from '../../src/components/panels/properties/ColorGraphEffectEntry';
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -33,7 +34,11 @@ it('disables grade mutations when the writer is lost but allows inspecting the g
     expect(button(name).disabled).toBe(true); fireEvent.click(button(name));
   }
   for (const input of screen.getAllByRole('textbox')) expect((input as HTMLInputElement).disabled).toBe(true);
-  for (const node of screen.getAllByText('Toggle node')) expect((node as HTMLButtonElement).disabled).toBe(true);
+  // Every node header carries the same bypass switch as the Color card.
+  const nodeBypasses = screen.getAllByRole('button', { name: /^Bypass (?!Color$)/ });
+  expect(nodeBypasses.length).toBeGreaterThan(0);
+  for (const node of nodeBypasses) { expect((node as HTMLButtonElement).disabled).toBe(true); fireEvent.click(node); }
+  expect(state.actions.setColorNodeEnabled).not.toHaveBeenCalled();
   expect(state.actions.removeColorCorrection).not.toHaveBeenCalled();
   expect(state.actions.setColorCorrectionEnabled).not.toHaveBeenCalled();
   fireEvent.click(button('Open Color Graph in Nodes'));

@@ -1,3 +1,4 @@
+import { ColorLabelGroupInfo } from './ColorLabelGroupInfo';
 import { EffectStyleRow } from './EffectStyleRow';
 import { EffectPresetRow } from './EffectPresetRow';
 import { ChromaKeyControls } from './ChromaKeyControls';
@@ -504,6 +505,7 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
         </div>
         <span className="effect-mode-label">{audioMode ? 'Audio effects' : 'Video effects'}</span>
       </div>
+      {!audioMode && <ColorLabelGroupInfo clipId={clipId} subject="effects" />}
       {!audioMode && clip && <LandmarkTrackingControls clipId={clipId} />}
       {!audioMode && (
         <EffectsTabCatalog clipId={clipId} groups={effectCategories} footnote={unavailableNote} onSelect={handleCatalogSelect} />

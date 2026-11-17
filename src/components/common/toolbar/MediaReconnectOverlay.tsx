@@ -4,7 +4,7 @@ import { IconFolder } from '@tabler/icons-react';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { mediaNeedsRelink } from '../../../services/project/relinkMedia';
 import { requestRelinkDialog } from '../../../services/project/relinkDialogRuntime';
-import { getMediaReconnectProgress, mediaFoldersNeedingAccess, reconnectMedia, subscribeMediaReconnect, type MediaReconnectOptions, type MediaReconnectProgress } from '../../../services/project/mediaReconnect';
+import { getMediaReconnectProgress, mediaFoldersNeedingAccess, offlineMediaFiles, reconnectMedia, subscribeMediaReconnect, type MediaReconnectOptions, type MediaReconnectProgress } from '../../../services/project/mediaReconnect';
 import { folderPickerId, offlineMediaFolders, type OfflineMediaFolder } from '../../../services/project/mediaReconnectFolders';
 import { mediaPickerStart, rememberPickerIdUsed } from '../../../services/project/pickerMemory';
 import { getProjectMediaPickerContext } from '../../../services/project/projectMediaPicker';
@@ -48,7 +48,7 @@ export function MediaReconnectHost() {
   useEffect(() => subscribeMediaReconnect(() => {
     const progress = getMediaReconnectProgress();
     setExternalBusy((previous) => {
-      if (!previous && progress) searchBaseline.current = useMediaStore.getState().files.filter(mediaNeedsRelink).length;
+      if (!previous && progress) searchBaseline.current = offlineMediaFiles().length;
       return progress;
     });
     if (!progress) setRefresh(value => value + 1);
@@ -113,7 +113,7 @@ export function MediaReconnectHost() {
     catch (error) { if (error instanceof DOMException && error.name === 'AbortError') return; throw error; }
     rememberPickerIdUsed(id);
     if (!await run(folder, group?.rootId ? { forRootId: group.rootId } : {}) || !group) return;
-    const stillMissing = new Set(useMediaStore.getState().files.filter(mediaNeedsRelink).map(file => file.name));
+    const stillMissing = new Set(offlineMediaFiles().map(file => file.name));
     if (group.files.some(name => stillMissing.has(name))) setNotes(previous => ({ ...previous, [group.key]: `Not in “${folder.name}”` }));
   }
   const allow = (group: OfflineMediaFolder) => { void run(undefined, group.rootId ? { rootIds: [group.rootId] } : { requestFileAccess: true, rootIds: [] }); };

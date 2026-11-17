@@ -489,6 +489,7 @@ export const ColorNodeFields = {
   "params": { class: 'content', owner: 'timeline' },
   "position": { class: 'content', owner: 'timeline' },
   "preview": { class: 'content', owner: 'timeline' },
+  "scope": { class: 'content', owner: 'timeline' },
 } as const satisfies FieldOwnershipMap<ColorNode>;
 
 export const CommonsSourceAssetFields = {

@@ -16,6 +16,10 @@ import {
 import type { ClipDragState, ClipTrimState } from './types';
 import type { TimelinePaintSourceClip } from '../../timeline';
 import { TimelineClipCanvasChromeLayer } from './components/TimelineClipCanvasChromeLayer';
+import { useTimelineZoomActivity } from './hooks/useTimelineZoomActivity';
+import type { TimelineClipCanvasChromeOverlay } from './utils/timelineClipCanvasChromeOverlays';
+
+const NO_CHROME_OVERLAYS: readonly TimelineClipCanvasChromeOverlay[] = [];
 import { useTimelineClipCanvasAudioWarmups } from './hooks/useTimelineClipCanvasAudioWarmups';
 import { useTimelineClipCanvasMainThreadDraw } from './hooks/useTimelineClipCanvasMainThreadDraw';
 import { useTimelineClipCanvasThumbnailWarmups } from './hooks/useTimelineClipCanvasThumbnailWarmups';
@@ -282,7 +286,10 @@ function TimelineClipCanvasComponent(props: TimelineClipCanvasProps) {
     return ids;
   }, [mediaFileStatusById, workerDrawableClips]);
   const hasPassiveDecorations = passiveDecorationClipIds.size > 0;
+  // While zooming the per-clip DOM chrome is skipped; it returns once the zoom settles.
+  const zooming = useTimelineZoomActivity();
   const chromeOverlays = useMemo(() => {
+    if (zooming) return NO_CHROME_OVERLAYS;
     return createTimelineClipCanvasChromeOverlays({
       chromeScrollX,
       chromeViewportWidth,
@@ -293,7 +300,7 @@ function TimelineClipCanvasComponent(props: TimelineClipCanvasProps) {
       thumbnailVisibleClipIds: workerThumbnailPreparation.visibleBitmapClipIds,
       timeToPixel,
     });
-  }, [chromeScrollX, chromeViewportWidth, clips, geometryProps, mediaFileStatusById, timeToPixel, workerThumbnailPreparation.visibleBitmapClipIds]);
+  }, [chromeScrollX, chromeViewportWidth, clips, geometryProps, mediaFileStatusById, timeToPixel, workerThumbnailPreparation.visibleBitmapClipIds, zooming]);
   const workerEligibility = useMemo(() => getTimelineClipCanvasWorkerEligibility({
     clips: workerPaintClips,
     canvasOffsetX,

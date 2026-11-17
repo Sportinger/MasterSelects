@@ -294,6 +294,7 @@ export const getStateAccessPolicyBaselines = {
   // October integration adds 17 exact targets (43 reads) and 12 action-time
   // reads for export quality, driven transforms, text selection and composition sync.
   // 2026-10-20: +9 classified targets (52 reads, Image workspace, reconnect), +3 reads on two ceilings; 10-22: +2 (presets, Style); 10-29: +1 (app update).
-  classCHardTargetFileCount: 575,
-  classCHardTargetMaxHits: 1991,
+  // 2026-11-16: +3 targets (7 reads): camera grades and the track-select tool.
+  classCHardTargetFileCount: 578,
+  classCHardTargetMaxHits: 1998,
 } as const;

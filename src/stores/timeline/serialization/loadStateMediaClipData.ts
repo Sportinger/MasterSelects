@@ -110,6 +110,7 @@ export function createRestoredMediaClip(params: {
     transitionRecipeBlendWindows: serializedClip.transitionRecipeBlendWindows ? structuredClone(serializedClip.transitionRecipeBlendWindows) : undefined,
     colorCorrection: serializedClip.colorCorrection ? structuredClone(serializedClip.colorCorrection) : undefined,
     colorGradeMode: serializedClip.colorGradeMode,
+    labelColor: serializedClip.labelColor,
     localColorCorrection: serializedClip.localColorCorrection
       ? structuredClone(serializedClip.localColorCorrection)
       : undefined,

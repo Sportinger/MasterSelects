@@ -3,7 +3,7 @@ import { migratePersistedEffectOperatorGraph, migrateProjectEffectOperatorGraph,
 import { createInitialSlitScanGraph } from '../../src/services/operators/slitScanGraphUpgrade';
 import { subscribeEditRejections } from '../../src/services/editRejection';
 import { getDefaultParams } from '../../src/effects';
-import type { Effect } from '../../src/types';
+import type { Effect } from '../../src/types/effects';
 
 function slitScan(graph: unknown): Effect {
   return { id: 'e1', name: 'Slit Scan', type: 'slit-scan', enabled: true, params: getDefaultParams('slit-scan'), operatorGraph: graph } as unknown as Effect;

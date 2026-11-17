@@ -157,8 +157,11 @@ export function projectLayerUvToCanvas(
   const scaleY = finiteNumber(params.scale.y, 1) * sourcePixelScale;
   const perspective = Math.max(finiteNumber(params.perspective, 2), 0.5);
 
-  let correctedX = uv.x - 0.5 + posX;
-  let correctedY = uv.y - 0.5 + posY;
+  // The compositor (composite.wgsl) subtracts position * 0.5 in composition space before it undoes
+  // rotation, scale and aspect; forward, position is the final offset. Adding it here in source
+  // space, unhalved, drew mask and color-window outlines off target on moved clips (2026-11-17).
+  let correctedX = uv.x - 0.5;
+  let correctedY = uv.y - 0.5;
 
   if (aspectRatio > 1) {
     correctedY /= aspectRatio;
@@ -185,8 +188,8 @@ export function projectLayerUvToCanvas(
   const outputPoint = multiplyMatrixVector(inverseRotationMatrix, rotatedPoint);
 
   return {
-    x: (0.5 + outputPoint[0]) * safeCanvasWidth,
-    y: (0.5 + outputPoint[1] * outputAspect) * safeCanvasHeight,
+    x: (0.5 + outputPoint[0] + posX * 0.5) * safeCanvasWidth,
+    y: (0.5 + outputPoint[1] * outputAspect + posY * 0.5) * safeCanvasHeight,
   };
 }
 

@@ -101,6 +101,14 @@ export function useMediaBoardLayoutController({
     () => createMediaBoardLayoutSignature(mediaBoardItems, mediaBoardLayouts),
     [mediaBoardItems, mediaBoardLayouts],
   );
+  // Item objects are replaced by every timeline edit mirrored into the compositions (a grade drag
+  // replaced them 60 times a second). Placement only depends on the layout signature; the current
+  // items are mapped back into the placements below (restoreMediaBoardLayoutItems).
+  const layoutMediaBoardItems = useMemo(
+    () => mediaBoardItems,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshed only when placement can change
+    [mediaBoardLayoutSignature],
+  );
   const mediaBoardInsertionPreviewKey = useMemo(() => {
     if (!mediaBoardInsertionPreview) return '';
     return JSON.stringify([
@@ -168,19 +176,20 @@ export function useMediaBoardLayoutController({
     // Synchronous reconciliation preserves same-cycle board mounting for tests and user interactions.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMediaBoardLayouts((current) => {
-      const { next, changed } = reconcileMediaBoardLayouts(current, mediaBoardItems, sortItems);
+      const { next, changed } = reconcileMediaBoardLayouts(current, layoutMediaBoardItems, sortItems);
       return changed ? next : current;
     });
-  }, [mediaBoardItems, mediaBoardLayoutSignature, sortItems]);
+  }, [layoutMediaBoardItems, sortItems]);
 
   const mediaBoardLayoutGeometry = useMemo<MediaBoardLayoutResult>(() => {
+    const mediaBoardItems = layoutMediaBoardItems;
     const itemsById = new Map(mediaBoardItems.map((item) => [item.id, item]));
     if (!mediaBoardInsertionPreviewKey) {
       const snapshot = loadMediaBoardLayoutSnapshot(mediaBoardLayoutSignature, itemsById, folders);
       if (snapshot) return snapshot;
     }
     return buildMediaBoardLayoutGeometry({ mediaBoardItems, folders, mediaBoardLayouts, mediaBoardInsertionPreview });
-  }, [folders, mediaBoardInsertionPreview, mediaBoardInsertionPreviewKey, mediaBoardItems, mediaBoardLayoutSignature, mediaBoardLayouts]);
+  }, [folders, layoutMediaBoardItems, mediaBoardInsertionPreview, mediaBoardInsertionPreviewKey, mediaBoardLayoutSignature, mediaBoardLayouts]);
 
   const mediaBoardLayout = useMemo(() => (
     restoreMediaBoardLayoutItems(mediaBoardLayoutGeometry, mediaBoardItemsById, folders)

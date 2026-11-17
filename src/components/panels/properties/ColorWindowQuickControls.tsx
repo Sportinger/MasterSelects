@@ -1,0 +1,49 @@
+import type { ColorNode } from '../../../types/colorCorrection';
+import { useTimelineStore } from '../../../stores/timeline';
+import { startBatch, endBatch } from '../../../stores/historyStore';
+import { DEFAULT_COLOR_WINDOW_PARAMS } from '../../../types/colorWindow';
+import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
+
+const SHAPES = [
+  { value: 0, label: 'Whole', title: 'Correct the whole picture' },
+  { value: 1, label: 'Ellipse', title: 'Limit the correction to an ellipse; drag it in the preview' },
+  { value: 2, label: 'Rect', title: 'Limit the correction to a rectangle; drag it in the preview' },
+] as const;
+
+function paramOf(node: ColorNode, key: 'windowShape' | 'windowOutside'): number {
+  const value = (node.params as Record<string, unknown> | undefined)?.[key];
+  return typeof value === 'number' ? value : DEFAULT_COLOR_WINDOW_PARAMS[key];
+}
+
+/**
+ * Window shape and invert for one correction node, in the compact segmented style of the Effects
+ * tab. Choosing a shape selects the node, so the preview shows its window to move and resize.
+ */
+export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: {
+  clipId: string; versionId: string; node: ColorNode; disabled?: boolean;
+}) {
+  const updateParam = useTimelineStore(state => state.updateColorNodeParam);
+  const selectNode = useTimelineStore(state => state.selectColorNode);
+  const shape = Math.round(paramOf(node, 'windowShape'));
+  const outside = paramOf(node, 'windowOutside') >= 0.5;
+  const apply = (label: string, key: string, value: number) => {
+    const batch = startBatch(label);
+    selectNode(clipId, node.id);
+    updateParam(clipId, versionId, node.id, key, value);
+    if (batch.opened) endBatch();
+  };
+  return (
+    <ResolveInspectorRow label="Window" disabled={disabled}>
+      <div className="effect-mode-toggle color-window-quick" role="group" aria-label={`${node.name} window`}>
+        {SHAPES.map(option => (
+          <button key={option.value} type="button" disabled={disabled} title={option.title}
+            className={`effect-mode-btn${shape === option.value ? ' active' : ''}`} aria-pressed={shape === option.value}
+            onClick={() => apply('Color window shape', 'windowShape', option.value)}>{option.label}</button>
+        ))}
+        <button type="button" disabled={disabled || shape === 0} title="Correct the other side of the window"
+          className={`effect-mode-btn${outside ? ' active' : ''}`} aria-pressed={outside}
+          onClick={() => apply('Invert color window', 'windowOutside', outside ? 0 : 1)}>Invert</button>
+      </div>
+    </ResolveInspectorRow>
+  );
+}

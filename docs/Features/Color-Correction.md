@@ -240,11 +240,27 @@ A clip of a video file with more than one clip in the composition shows a **Whol
 the top of the Color tab (outside multicam: **All clips of this file**). Turning it on makes the clip's
 current look the shared, source-owned (remote) grade and lets every clip of that file follow it, for
 example all program pieces of the Totale camera in a multicam cut. Editing any of them edits the camera;
-its grade versions are the camera's looks, and switching the active version switches all pieces. New
+its grade versions are the camera's looks. Every piece keeps its own active version, so one camera can
+run a "Projektion" look in projection scenes and a "Normal" look elsewhere: the **Version** row at the
+top of the Color card chooses it for the selected piece, and **+** copies the active version into a new
+one. Editing a version's nodes changes every piece that uses that version. New
 pieces from multicam camera switches take the camera grade over, and the camera's Multi Preview slot
 shows it. Turning the switch off keeps the current look on every clip as its own grade. A single clip can
 still leave the camera grade through the clip strip's grade mode (local) and keeps its own color.
 (`src/services/colorGrades/cameraColorGrade.ts`, `ColorCameraGradeToggle.tsx`.)
+
+Each node of a shared grade (whole camera or label group) shows its reach in its header: **All N**
+means its changes apply to every clip of the grade, **This clip** keeps it on the selected clip only,
+after the shared nodes. Clicking switches it; a node switched to **This clip** disappears from the other
+clips, and switching it back gives it to all of them. Each node header also carries the same bypass
+switch as the Color card and a **Name** row, so a stack reads as "Highlight recovery", "Camera match",
+and so on. (`colorGradeOwnership.ts`, `ColorNodeScopeButton.tsx`, `ColorVersionPicker.tsx`; tests
+`colorNodeScope.test.ts`.)
+
+The renderer grades only nodes on the path from Input to Output. A node added from the inspector is
+spliced in front of the Output, a node switched to **This clip** is bridged out of the shared chain and
+spliced back in on its own clip, and a node that is still off the path shows **not connected** in its
+header instead of silently doing nothing. (`colorGraphChain.ts`; tests `colorGraphChain.test.ts`.)
 
 ## Node Windows
 

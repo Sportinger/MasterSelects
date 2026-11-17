@@ -102,6 +102,10 @@ function createRestoredNestedClipCommon(
     transitionSourceMap: serializedClip.transitionSourceMap ? structuredClone(serializedClip.transitionSourceMap) : undefined,
     transitionRecipeBlendWindows: serializedClip.transitionRecipeBlendWindows ? structuredClone(serializedClip.transitionRecipeBlendWindows) : undefined,
     colorCorrection: serializedClip.colorCorrection ? structuredClone(serializedClip.colorCorrection) : undefined,
+    // Motion, flock and nested clips restore here; adjustment layers lost their label colour (2026-11-16).
+    colorGradeMode: serializedClip.colorGradeMode,
+    localColorCorrection: serializedClip.localColorCorrection ? structuredClone(serializedClip.localColorCorrection) : undefined,
+    labelColor: serializedClip.labelColor,
     sceneGraphOutput: serializedClip.sceneGraphOutput,
     nodeGraph: cloneClipNodeGraph(serializedClip.nodeGraph),
     masks: serializedClip.masks || [],

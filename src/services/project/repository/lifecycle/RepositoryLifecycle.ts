@@ -123,6 +123,8 @@ export class RepositoryLifecycle {
         timer.enter('target');
         await prepared.prepareTarget?.();
         timer.enter('storage_open');
+        // Until the storage worker answers nothing else reports; this stage makes that wait visible.
+        this.hooks.progress?.({ phase: 'storage' });
         candidate = await RepositorySession.open({ ...prepared.options, ...(abortable ? { signal: prepared.options.signal ?? abortable } : {}), onOpenProgress: progress => {
           // The first progress comes from the started worker: the time before it is its script load.
           timer.noteStorageWorkerStarted();

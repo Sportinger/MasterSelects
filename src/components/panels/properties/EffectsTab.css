@@ -79,3 +79,52 @@
 }
 
 }
+
+/* A bypassed correction node inside the Color card dims like a bypassed effect card. */
+.color-graph-effect-entry .color-node-section.is-bypassed > :not(:first-child) {
+  opacity: 0.45;
+}
+.color-graph-effect-entry .color-node-section.is-bypassed .inspector-section-header span {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+/* Scope of a node in a shared grade: all clips (neutral) or this clip only (accent). */
+.color-graph-effect-entry .color-node-scope-btn {
+  font-size: 10px;
+  padding: 0 6px;
+  color: var(--text-secondary);
+}
+.color-graph-effect-entry .color-node-scope-btn.is-clip-only {
+  color: var(--accent, #f0a020);
+  border-color: currentColor;
+}
+
+/* A node that is not routed from Input to Output does not render; say so in its header. */
+.color-graph-effect-entry .color-node-unconnected {
+  font-size: 10px;
+  color: var(--warning, #e0a030);
+  white-space: nowrap;
+}
+
+/* Version actions and adding/removing corrections in the Color card. */
+.color-graph-effect-entry .color-version-action,
+.color-graph-effect-entry .color-node-scope-btn {
+  width: auto;
+  min-width: max-content;
+  padding: 0 6px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.color-graph-effect-entry .color-node-add {
+  width: auto;
+  margin: 6px 0 2px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.color-graph-effect-entry .color-node-remove {
+  color: var(--text-secondary);
+}
+.color-graph-effect-entry .color-node-remove:hover:not(:disabled) {
+  color: var(--danger, #e05050);
+}

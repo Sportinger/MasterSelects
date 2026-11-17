@@ -25,6 +25,7 @@ export function applyCommonRestoredClipFields(serializedClip: SerializableClip):
   | 'transitionRecipeBlendWindows'
   | 'colorCorrection'
   | 'colorGradeMode'
+  | 'labelColor'
   | 'localColorCorrection'
   | 'nodeGraph'
   | 'sceneGraphOutput'
@@ -57,6 +58,7 @@ export function applyCommonRestoredClipFields(serializedClip: SerializableClip):
     transitionRecipeBlendWindows: serializedClip.transitionRecipeBlendWindows ? structuredClone(serializedClip.transitionRecipeBlendWindows) : undefined,
     colorCorrection: serializedClip.colorCorrection ? structuredClone(serializedClip.colorCorrection) : undefined,
     colorGradeMode: serializedClip.colorGradeMode,
+    labelColor: serializedClip.labelColor,
     localColorCorrection: serializedClip.localColorCorrection
       ? structuredClone(serializedClip.localColorCorrection)
       : undefined,

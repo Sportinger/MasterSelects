@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { alignedTrimFollowers } from '../../src/components/timeline/hooks/useClipTrim';
 import { withProgramSync, planAngleSwitch } from '../../src/services/multicam/multicamPlan';
 import { isTimelineClipCanvasTrimPreviewClip } from '../../src/components/timeline/utils/timelineClipCanvasClipGeometry';
-import type { TimelineClip, TimelineTrack } from '../../src/types';
+import type { TimelineClip, TimelineTrack } from '../../src/types/timeline';
 import type { CompositionMulticam } from '../../src/types/multicam';
 
 const clip = (id: string, trackId: string, startTime: number, duration: number, extra: Partial<TimelineClip> = {}) =>

@@ -6,6 +6,7 @@ import type { Layer, TimelineClip, TimelineTrack } from '../../types';
 import type { FrameContext } from './types';
 import type { TimelineLayerTransformPreview } from '../../stores/timeline/storeTypes/toolTypes';
 import { liveInputRuntime } from '../mediaRuntime/liveInputRuntime';
+import { getLiveColorPreviewRevision } from '../colorGrades/liveColorPreview';
 import { getLazyImageStatusRevision } from '../timeline/lazyImageElements';
 import { getMIDILiveValueRevision } from '../midi/midiLiveValues';
 import { freeRunClock } from '../freeRun/freeRunClock';
@@ -45,6 +46,7 @@ export class LayerCache {
   private lastFreeRunSignature = '';
   private lastFrameProviderRevision = -1;
   private lastScrubSettleRevision = -1;
+  private lastLiveColorRevision = -1;
 
   // Stats for debugging
   private cacheHits = 0;
@@ -94,6 +96,9 @@ export class LayerCache {
     // the paused playback session that frame steps actually seek.
     const scrubSettleRevision = scrubSettleState.getPresenceRevision();
     const scrubSettleChanged = scrubSettleRevision !== this.lastScrubSettleRevision;
+    // A live grade of a running gesture changes layer colour without any store change.
+    const liveColorRevision = getLiveColorPreviewRevision();
+    const liveColorChanged = liveColorRevision !== this.lastLiveColorRevision;
 
     const needsRebuild = !this.cacheValid ||
       clipsChanged ||
@@ -110,6 +115,7 @@ export class LayerCache {
       freeRunChanged ||
       frameProviderChanged ||
       scrubSettleChanged ||
+      liveColorChanged ||
       frameChanged;
 
     // Log cache stats periodically
@@ -139,6 +145,7 @@ export class LayerCache {
     this.lastFreeRunSignature = freeRunSignature;
     this.lastFrameProviderRevision = frameProviderRevision;
     this.lastScrubSettleRevision = scrubSettleRevision;
+    this.lastLiveColorRevision = liveColorRevision;
 
     return { useCache: false, layers: [] };
   }

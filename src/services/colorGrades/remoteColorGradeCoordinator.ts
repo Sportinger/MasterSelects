@@ -14,6 +14,9 @@ export interface RemoteColorGradeTimelineAdapter {
     listener: (clips: TimelineClip[], previousClips: TimelineClip[]) => void,
   ) => () => void;
   invalidateCache: () => void;
+  /** While a gesture is open, edits are only collected; they are resolved once when it ends. */
+  isGestureOpen?: () => boolean;
+  onGestureEnd?: (hook: () => void) => () => void;
 }
 
 export interface RemoteColorGradeMediaAdapter {
@@ -41,6 +44,19 @@ export function initializeRemoteColorGradeCoordinator(
       synchronizing = false;
     }
   };
+
+  // Clips before the first change of an open gesture; the gesture end compares against them.
+  let deferredBase: TimelineClip[] | null = null;
+  const onClipsChanged = (clips: TimelineClip[], previousClips: TimelineClip[]) => {
+    if (synchronizing) return;
+    if (timeline.isGestureOpen?.()) { deferredBase ??= previousClips; return; }
+    handleClipsChanged(clips, previousClips);
+  };
+  const stopGestureHook = timeline.onGestureEnd?.(() => {
+    const base = deferredBase;
+    deferredBase = null;
+    if (base) handleClipsChanged(timeline.getClips(), base);
+  });
 
   const handleClipsChanged = (clips: TimelineClip[], previousClips: TimelineClip[]) => {
     if (synchronizing) return;
@@ -90,7 +106,7 @@ export function initializeRemoteColorGradeCoordinator(
     setSynchronizedClips(synchronizedClips);
   };
 
-  const unsubscribe = timeline.subscribeClips(handleClipsChanged);
+  const unsubscribe = timeline.subscribeClips(onClipsChanged);
   handleClipsChanged(timeline.getClips(), []);
-  return unsubscribe;
+  return () => { unsubscribe(); stopGestureHook?.(); };
 }

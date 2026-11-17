@@ -62,6 +62,8 @@ export interface TimelineClipCanvasMainThreadDrawInput {
   resolveGeometry: (clip: TimelinePaintSourceClip) => TimelineClipCanvasTrimGeometry;
   getMediaStatus: (clip: TimelinePaintSourceClip) => TimelineClipCanvasMediaStatus | undefined;
   requestRedraw: () => void;
+  /** Zoom gesture in progress: reuse previous waveform rasters instead of repainting them. */
+  preferStaleWaveforms?: boolean;
 }
 
 export function drawTimelineClipCanvasMainThread(
@@ -97,6 +99,7 @@ export function drawTimelineClipCanvasMainThread(
     resolveGeometry,
     getMediaStatus,
     requestRedraw,
+    preferStaleWaveforms = false,
   } = input;
   ctx.clearRect(0, 0, Math.max(0, cssWidth), Math.max(0, height));
   const diagnostics: TimelineCanvasDrawDiagnostics = {
@@ -240,6 +243,7 @@ export function drawTimelineClipCanvasMainThread(
           audioDisplayMode,
           timeToPixel(1),
           resolveStyle,
+          preferStaleWaveforms,
         );
       }
     }

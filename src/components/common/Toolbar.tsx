@@ -64,6 +64,7 @@ import { CreditBurnMeter } from './CreditBurnMeter';
 import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
+import { isHistoryBatchOpen } from '../../stores/historyStore';
 
 const log = Logger.create('Toolbar');
 
@@ -164,6 +165,8 @@ export function Toolbar({
 
   useEffect(() => {
     const updateProjectState = () => {
+      // Decoding the whole project for its name stalls a drag in large projects; wait until it ends.
+      if (isHistoryBatchOpen()) return;
       const data = projectFileService.getProjectData();
       // The startup recovery scratch has project data too; it must not hide the pending
       // "Restore" action of the real project that is waiting for folder access.

@@ -45,6 +45,11 @@ export interface ColorNode {
   params: Record<string, ColorParamValue>;
   position: { x: number; y: number };
   preview?: { collapsed?: boolean };
+  /**
+   * Where a node of a shared grade (whole camera, label group) belongs: 'clip' keeps it on this clip
+   * only, after the shared nodes; absent means it is shared like the rest of the grade.
+   */
+  scope?: 'clip';
 }
 
 export interface ColorEdge {

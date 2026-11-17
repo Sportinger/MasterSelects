@@ -339,7 +339,7 @@ describe('ClipPreparation image export state', () => {
 
     await expect(
       prepareClipsForExport(exportSettings, 'fast', 'strict-fast-run'),
-    ).rejects.toThrow('FAST export failed');
+    ).rejects.toThrow('FAST export could not parse clip "Video.mp4"');
 
     expect(createdImages.length).toBeGreaterThanOrEqual(1);
     expect(arrayBuffer).toHaveBeenCalledTimes(1);

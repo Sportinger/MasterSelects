@@ -9,6 +9,7 @@ import {
 import { ColorToolDock, type ColorAuxMode } from '../color-workspace/ColorToolDock';
 import { ColorCameraGradeToggle } from './ColorCameraGradeToggle';
 import { ColorDataLevelsToggle } from './ColorDataLevelsToggle';
+import { ColorLabelGroupInfo } from './ColorLabelGroupInfo';
 import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
 import '../color-workspace/ColorWorkspacePanel.css';
 import './ColorTab.css';
@@ -29,10 +30,12 @@ export function ColorTab({ clipId }: ColorTabProps) {
     ?? editableNodes[0];
   useEffect(() => { ensureColorCorrection(clipId); }, [clipId, ensureColorCorrection]);
   // The preview shows the selected node's window while this tab is open.
+  const setWindowTarget = useColorWindowTarget(state => state.setClipId);
+  const releaseWindowTarget = useColorWindowTarget(state => state.release);
   useEffect(() => {
-    useColorWindowTarget.getState().setClipId(clipId);
-    return () => { if (useColorWindowTarget.getState().clipId === clipId) useColorWindowTarget.getState().setClipId(null); };
-  }, [clipId]);
+    setWindowTarget(clipId);
+    return () => releaseWindowTarget(clipId);
+  }, [clipId, releaseWindowTarget, setWindowTarget]);
   const openAuxPanel = (mode: ColorAuxMode) => {
     setAuxMode(mode);
     activatePanelType(mode === 'scopes' ? 'color-scopes' : 'color-keyframes');
@@ -42,6 +45,7 @@ export function ColorTab({ clipId }: ColorTabProps) {
     <div className="properties-tab-content color-tab properties-color-controls">
       <ColorCameraGradeToggle clipId={clipId} />
       <ColorDataLevelsToggle clipId={clipId} />
+      <ColorLabelGroupInfo clipId={clipId} />
       <div className="properties-color-node-picker">
         <label htmlFor={`properties-color-node-${clipId}`}>Correction node</label>
         <select
