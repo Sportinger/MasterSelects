@@ -10,10 +10,12 @@ import { GIB, getReportedMemoryGB } from '../scrubCacheMemory';
  * Heap budget of the export policy. The audio export holds whole-length PCM buffers (source,
  * processed clip and mix: 48 kHz stereo float is ~1.4 GB per hour, two of them at a time), so
  * a fixed 1.5 GiB refused audio longer than ~35 minutes on any machine. It grows with the
- * reported RAM (Chrome reports at most 8): half of it, from 1.5 to 4 GiB.
+ * reported RAM: half of it, from 1.5 to 16 GiB. Chrome now reports up to 32; the former 4 GiB cap
+ * refused the audio of a 112-minute show on a 60 GB machine (4.33 GB needed, 2026-11-17).
+ * PCM lives in ArrayBuffer backing stores outside the JS heap limit, so RAM is the real bound.
  */
 export function getExportHeapBudgetBytes(reported = getReportedMemoryGB()): number {
-  const gib = reported === null ? 1.5 : Math.min(4, Math.max(1.5, reported / 2));
+  const gib = reported === null ? 1.5 : Math.min(16, Math.max(1.5, reported / 2));
   return Math.round(gib * GIB);
 }
 
