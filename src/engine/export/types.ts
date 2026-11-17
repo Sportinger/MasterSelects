@@ -85,6 +85,16 @@ export interface ExportClipState {
   exportImageElement?: HTMLImageElement | null;
   exportImageObjectUrl?: string | null;
   hasDedicatedExportImageElement?: boolean;
+  /**
+   * Codec-provider clips start their decoder only when the export reaches them and release it once
+   * they are no longer rendered, so a show with hundreds of cuts stays within the export's frame
+   * provider budget (24); preparing all of them up front failed at the 25th (2026-11-17).
+   */
+  lazyFrameProvider?: {
+    start: () => Promise<void>;
+    release: () => void;
+    pending?: Promise<void> | null;
+  };
 }
 
 // ============ PRESETS ============

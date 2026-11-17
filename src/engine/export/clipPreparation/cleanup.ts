@@ -6,6 +6,18 @@ import type { ExportClipState } from '../ClipPreparation';
 
 const log = Logger.create('ClipPreparation');
 
+/** Releases one clip's runtime session and owner (a lazily started codec provider). */
+export function releaseExportClipRuntime(state: ExportClipState): void {
+  if (state.runtimeSource?.runtimeSourceId && state.runtimeSource.runtimeSessionKey) {
+    releaseRuntimePlaybackSession(state.runtimeSource);
+  }
+  if (state.runtimeSource?.runtimeSourceId && state.runtimeOwnerId) {
+    mediaRuntimeRegistry.releaseRuntime(state.runtimeSource.runtimeSourceId, state.runtimeOwnerId);
+  }
+  state.frameProvider = null;
+  state.runtimeSource = undefined;
+}
+
 export function cleanupExportMode(
   clipStates: Map<string, ExportClipState>,
   parallelDecoder: ParallelDecodeManager | null

@@ -7,6 +7,7 @@ import type { RuntimeFrameProvider } from '../../../services/mediaRuntime/types'
 import { flags } from '../../featureFlags';
 import { describeUnsupportedProviderPlan, isCodecProviderBackend, isCodecProviderPlan, selectRuntimeFrameProviderPlan } from '../../../services/mediaRuntime/providerSelection';
 import { ensureRuntimeFrameProvider } from '../../../services/mediaRuntime/runtimePlayback';
+import { releaseExportClipRuntime } from './cleanup';
 import type { ClipPreparationModeResult, ExportClipState } from '../ClipPreparation';
 import {
   createExportPreparationAdmissionError,
@@ -81,6 +82,33 @@ export async function initializeFastMode(
     }
 
     const clipTime = getClipWarmupSourceTime(clip, startTime);
+
+    if (isCodecProviderPlan(providerPlan) && !shareSourceResources) {
+      const state: ExportClipState = {
+        clipId: clip.id,
+        frameProvider: null,
+        webCodecsPlayer: null,
+        lastSampleIndex: 0,
+        isSequential: false,
+        runtimeOwnerId,
+      };
+      state.lazyFrameProvider = {
+        start: async () => {
+          const runtimeSource = createExportRuntimeSource(clip, runtimeOwnerId, null, exportRunId);
+          state.runtimeSource = runtimeSource;
+          const frameProvider = await ensureRuntimeFrameProvider(runtimeSource, 'export', clipTime);
+          if (!frameProvider?.seekExact) {
+            releaseExportClipRuntime(state);
+            throw new Error(`Codec-provider export failed to initialize for clip "${clip.name}".`);
+          }
+          state.frameProvider = frameProvider;
+        },
+        release: () => releaseExportClipRuntime(state),
+      };
+      clipStates.set(clip.id, state);
+      log.debug(`Clip ${clip.name}: codec-provider export starts when the export reaches it`);
+      return;
+    }
 
     if (isCodecProviderPlan(providerPlan)) {
       const runtimeSource = createExportRuntimeSource(
