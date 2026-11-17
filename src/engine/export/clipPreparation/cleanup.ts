@@ -14,6 +14,10 @@ export function releaseExportClipRuntime(state: ExportClipState): void {
   if (state.runtimeSource?.runtimeSourceId && state.runtimeOwnerId) {
     mediaRuntimeRegistry.releaseRuntime(state.runtimeSource.runtimeSourceId, state.runtimeOwnerId);
   }
+  // A lazily started clip also returns its session reservation, or a long show runs out of the
+  // export's session budget (48) after that many cuts (2026-11-17, failed at frame ~19000).
+  state.lazyFrameProvider?.releaseAdmission?.();
+  if (state.lazyFrameProvider) state.lazyFrameProvider.releaseAdmission = null;
   state.frameProvider = null;
   state.runtimeSource = undefined;
 }

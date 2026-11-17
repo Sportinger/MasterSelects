@@ -94,6 +94,8 @@ export interface ExportClipState {
     start: () => Promise<void>;
     release: () => void;
     pending?: Promise<void> | null;
+    /** Returns the clip's runtime-binding reservation in the export run's session budget. */
+    releaseAdmission?: (() => void) | null;
   };
 }
 
