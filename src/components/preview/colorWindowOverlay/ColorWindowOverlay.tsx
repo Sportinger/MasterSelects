@@ -1,9 +1,12 @@
-import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { useCanvasBoxStyle } from '../useCanvasBox';
 import { renderHostPort } from '../../../services/render/renderHostPort';
 import { clearLiveColorPreview, getLiveColorPreview, setLiveColorPreview, subscribeLiveColorPreview } from '../../../services/colorGrades/liveColorPreview';
 import { useTimelineStore } from '../../../stores/timeline';
 import { startBatch, endBatch } from '../../../stores/historyStore';
-import { ensureColorCorrectionState, getActiveColorVersion, getEditableColorNodes, setColorNodeParamValue, type ColorCorrectionState } from '../../../types/colorCorrection';
+import { createColorProperty, ensureColorCorrectionState, getActiveColorVersion, getEditableColorNodes, setColorNodeParamValue, type ColorCorrectionState } from '../../../types/colorCorrection';
+import type { AnimatableProperty } from '../../../types';
+import { interpolateKeyframes } from '../../../utils/keyframeInterpolation';
 import { projectLayerUvToCanvas, unprojectCanvasToLayerUv } from '../editModeOverlayMath';
 import { getClipProjectionParams } from '../maskOverlay/maskOverlayProjectionPlans';
 import { useClipSourceSize } from '../maskOverlay/useClipSourceSize';
@@ -13,6 +16,7 @@ import {
   dragColorWindow,
   hasColorWindow,
   nodesSharingWindow,
+  COLOR_WINDOW_KEYS,
   readColorWindow,
   type ColorWindowDragMode,
   type UvPoint,
@@ -22,6 +26,8 @@ import './ColorWindowOverlay.css';
 interface ColorWindowOverlayProps {
   canvasWidth: number;
   canvasHeight: number;
+  /** The preview canvas: the outline is laid over its box, not over the (letterboxed) wrapper. */
+  canvasRef?: RefObject<HTMLCanvasElement | null>;
 }
 
 /**
@@ -29,14 +35,16 @@ interface ColorWindowOverlayProps {
  * the edge, dashed where the soft edge starts and ends. Drag inside to move it, the right and bottom
  * handles to resize. Nodes with the same window (an inside/outside pair) move together.
  */
-export function ColorWindowOverlay({ canvasWidth, canvasHeight }: ColorWindowOverlayProps) {
+export function ColorWindowOverlay({ canvasWidth, canvasHeight, canvasRef }: ColorWindowOverlayProps) {
+  const boxStyle = useCanvasBoxStyle(canvasRef);
   const svgRef = useRef<SVGSVGElement>(null);
-  const clipId = useColorWindowTarget(state => state.clipId);
+  const clipId = useColorWindowTarget(state => (state.visible ? state.clipId : null));
   const clip = useTimelineStore(state => clipId ? state.clips.find(candidate => candidate.id === clipId) : undefined);
   const layers = useTimelineStore(state => state.layers);
   const playheadPosition = useTimelineStore(state => state.playheadPosition);
   const getInterpolatedTransform = useTimelineStore(state => state.getInterpolatedTransform);
   const updateColorCorrection = useTimelineStore(state => state.updateColorCorrection);
+  const addKeyframe = useTimelineStore(state => state.addKeyframe);
 
   // During a drag the outline follows the live grade, which reaches the store only on release.
   const liveColor = useSyncExternalStore(subscribeLiveColorPreview, () => (clipId ? getLiveColorPreview(clipId) : undefined), () => undefined);
@@ -45,7 +53,21 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight }: ColorWindowOve
   const version = colorState ? getActiveColorVersion(colorState) : undefined;
   const editable = colorState ? getEditableColorNodes(colorState) : [];
   const node = editable.find(candidate => candidate.id === colorState?.ui.selectedNodeId) ?? editable[0];
-  const window = node ? readColorWindow(node) : null;
+  // A window animated on this clip (keyframes, e.g. a mask following a performer) is shown where it is
+  // at the playhead; a drag sets keyframes there instead of moving the static value.
+  const keyframes = useTimelineStore(state => (clipId ? state.clipKeyframes.get(clipId) : undefined));
+  const localTime = clip ? playheadPosition - clip.startTime : 0;
+  const [dragWindow, setDragWindow] = useState<ReturnType<typeof readColorWindow> | null>(null);
+  const animatedKeys = useMemo(() => {
+    if (!version || !node || !keyframes?.length) return new Set<string>();
+    return new Set(COLOR_WINDOW_KEYS.filter(key => keyframes.some(kf => kf.property === createColorProperty(version.id, node.id, key))));
+  }, [keyframes, node, version]);
+  const baseWindow = node ? readColorWindow(node) : null;
+  const window = dragWindow ?? (baseWindow && version && node && animatedKeys.size > 0 && keyframes
+    ? Object.fromEntries(COLOR_WINDOW_KEYS.map(key => [key, animatedKeys.has(key)
+      ? interpolateKeyframes(keyframes, createColorProperty(version.id, node.id, key) as AnimatableProperty, localTime, baseWindow[key])
+      : baseWindow[key]])) as unknown as ReturnType<typeof readColorWindow>
+    : baseWindow);
 
   const sourceSize = useClipSourceSize(clip);
   const projection = useMemo(() => {
@@ -77,6 +99,7 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight }: ColorWindowOve
     // The open batch marks the gesture (draft preview resolution); the store changes only on release.
     const batch = startBatch('Move color window');
     const base = ensureColorCorrectionState(clip.colorCorrection);
+    const animated = animatedKeys.size > 0;
     const applyPatch = (state: ColorCorrectionState, patch: Record<string, number>) => targets.reduce(
       (current, target) => Object.entries(patch).reduce(
         (next, [key, value]) => setColorNodeParamValue(next, version.id, target.id, key, value), current),
@@ -95,6 +118,7 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight }: ColorWindowOve
       const current = pointerToUv(move.clientX, move.clientY);
       if (!current) return;
       latest = dragColorWindow(window, mode, start, current) as Record<string, number>;
+      if (animated) setDragWindow({ ...window, ...latest });
       if (frame === null) frame = requestAnimationFrame(showLive);
     };
     const onUp = () => {
@@ -102,15 +126,24 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight }: ColorWindowOve
       globalThis.removeEventListener('pointerup', onUp);
       if (frame !== null) cancelAnimationFrame(frame);
       const patch = latest;
-      // Inside the open batch this lands in the live grade; ending the batch writes it to the project.
-      if (patch) updateColorCorrection(clip.id, current => applyPatch(current, patch));
+      setDragWindow(null);
+      if (patch && animated) {
+        // Animated values get a keyframe at the playhead on this clip; the rest stays static.
+        const stillStatic: Record<string, number> = {};
+        for (const [key, value] of Object.entries(patch)) {
+          if (animatedKeys.has(key)) for (const target of targets) addKeyframe(clip.id, createColorProperty(version.id, target.id, key) as AnimatableProperty, value, localTime);
+          else stillStatic[key] = value;
+        }
+        if (Object.keys(stillStatic).length) updateColorCorrection(clip.id, current => applyPatch(current, stillStatic));
+        clearLiveColorPreview(clip.id);
+      } else if (patch) updateColorCorrection(clip.id, current => applyPatch(current, patch));
       else clearLiveColorPreview(clip.id);
       if (batch.opened) endBatch();
       else clearLiveColorPreview(clip.id);
     };
     globalThis.addEventListener('pointermove', onMove);
     globalThis.addEventListener('pointerup', onUp);
-  }, [clip, node, pointerToUv, updateColorCorrection, version, window]);
+  }, [addKeyframe, animatedKeys, clip, localTime, node, pointerToUv, updateColorCorrection, version, window]);
 
   // The label flips which side of the window the node corrects.
   const invert = useCallback(() => {
@@ -128,7 +161,7 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight }: ColorWindowOve
   const center = toCanvas({ x: window.windowX, y: window.windowY });
   const handleRadius = Math.max(canvasWidth, canvasHeight) * 0.006;
   return (
-    <svg ref={svgRef} className="color-window-overlay" viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} preserveAspectRatio="none" aria-label="Color window">
+    <svg ref={svgRef} className="color-window-overlay" style={boxStyle} viewBox={`0 0 ${canvasWidth} ${canvasHeight}`} preserveAspectRatio="none" aria-label="Color window">
       {softness > 0.0001 && <path className="color-window-soft" d={path(1 - softness)} />}
       {softness > 0.0001 && <path className="color-window-soft" d={path(1 + softness)} />}
       <path className="color-window-edge" d={path(1)} onPointerDown={event => startDrag('move', event)} />

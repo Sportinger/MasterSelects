@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useCanvasBoxStyle } from '../useCanvasBox';
 import { useColorReferenceStore } from '../../../services/colorGrades/colorReference';
 import './ColorReferenceOverlay.css';
 
@@ -14,18 +15,8 @@ export function ColorReferenceOverlay({ canvasRef }: { canvasRef: RefObject<HTML
   const rootRef = useRef<HTMLDivElement>(null);
   const active = Boolean(reference) && !hidden;
   const side = active && mode === 'side';
-  // The preview wrapper is taller than the picture (letterbox), so the overlay follows the canvas box.
-  const [box, setBox] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || typeof ResizeObserver === 'undefined') return;
-    const measure = () => setBox({ top: canvas.offsetTop, left: canvas.offsetLeft, width: canvas.offsetWidth, height: canvas.offsetHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(canvas);
-    if (canvas.parentElement) observer.observe(canvas.parentElement);
-    return () => observer.disconnect();
-  }, [canvasRef]);
+  // The wrapper is letterboxed around the picture; the overlay follows the canvas box.
+  const boxStyle = useCanvasBoxStyle(canvasRef);
 
   // Side by side: move the live canvas into its half for as long as the mode is on.
   useEffect(() => {
@@ -71,7 +62,7 @@ export function ColorReferenceOverlay({ canvasRef }: { canvasRef: RefObject<HTML
 
   return (
     <div ref={rootRef} className={`color-reference-overlay${side ? ' is-side' : ''}`}
-      style={box && box.width > 0 ? { inset: 'auto', top: box.top, left: box.left, width: box.width, height: box.height } : undefined}>
+      style={boxStyle}>
       {active && reference && <img className="color-reference-image" src={reference.url} alt={`Color reference ${reference.label}`} style={imageStyle} draggable={false} />}
       {active && !side && (
         <div className="color-reference-wipe" style={{ left: percent }} onPointerDown={startWipeDrag}

@@ -3,6 +3,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { startBatch, endBatch } from '../../../stores/historyStore';
 import { DEFAULT_COLOR_WINDOW_PARAMS } from '../../../types/colorWindow';
 import { ResolveInspectorRow } from './resolveInspector/ResolveInspectorPrimitives';
+import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
 
 const SHAPES = [
   { value: 0, label: 'Whole', title: 'Correct the whole picture' },
@@ -24,6 +25,8 @@ export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: 
 }) {
   const updateParam = useTimelineStore(state => state.updateColorNodeParam);
   const selectNode = useTimelineStore(state => state.selectColorNode);
+  const overlayVisible = useColorWindowTarget(state => state.visible);
+  const setOverlayVisible = useColorWindowTarget(state => state.setVisible);
   const shape = Math.round(paramOf(node, 'windowShape'));
   const outside = paramOf(node, 'windowOutside') >= 0.5;
   const apply = (label: string, key: string, value: number) => {
@@ -33,7 +36,15 @@ export function ColorWindowQuickControls({ clipId, versionId, node, disabled }: 
     if (batch.opened) endBatch();
   };
   return (
-    <ResolveInspectorRow label="Window" disabled={disabled}>
+    <ResolveInspectorRow label="Window" disabled={disabled}
+      actions={<button type="button" className={`effect-bypass-btn color-window-visibility${overlayVisible ? ' is-on' : ''}`}
+        aria-pressed={overlayVisible} title={overlayVisible ? 'Hide the window outline in the preview' : 'Show the window outline in the preview'}
+        aria-label={overlayVisible ? 'Hide window outline' : 'Show window outline'}
+        onClick={() => { if (!overlayVisible) selectNode(clipId, node.id); setOverlayVisible(!overlayVisible); }}>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />{overlayVisible ? <circle cx="12" cy="12" r="3" /> : <line x1="3" y1="3" x2="21" y2="21" />}
+        </svg>
+      </button>}>
       <div className="effect-mode-toggle color-window-quick" role="group" aria-label={`${node.name} window`}>
         {SHAPES.map(option => (
           <button key={option.value} type="button" disabled={disabled} title={option.title}
