@@ -262,6 +262,21 @@ spliced in front of the Output, a node switched to **This clip** is bridged out 
 spliced back in on its own clip, and a node that is still off the path shows **not connected** in its
 header instead of silently doing nothing. (`colorGraphChain.ts`; tests `colorGraphChain.test.ts`.)
 
+## Color Reference
+
+To match one clip to another, right-click the reference clip in the timeline and choose **Set as Color
+Reference**. The editor renders that clip (at the playhead when it is inside the clip, else at its
+middle) with all grades and effects, keeps the still, and puts the playhead back. The preview then shows
+the reference against the live picture:
+
+- **Wipe**: the reference on the left of a draggable line (arrow keys move it too).
+- **Side by side**: the live picture shrinks into one half, the reference fills the other.
+- **⇄** swaps the sides, **Hide** shows the live picture alone, **×** removes the reference.
+
+The still is runtime only (not saved in the project) and the live canvas keeps rendering at full size,
+so grading and scopes are unaffected. (`services/colorGrades/colorReference.ts`,
+`preview/colorReference/ColorReferenceOverlay.tsx`; tests `colorReferenceOverlay.test.tsx`.)
+
 ## Node Windows
 
 Every Corrector and Wheels node has a **Window** section (Resolve-style power window). **Shape** 1 limits the

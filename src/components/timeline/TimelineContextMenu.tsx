@@ -38,6 +38,7 @@ import {
 import { openMuscriptorDialog } from '../common/muscriptorSetup/dialogController';
 import type { TimelineContextMenuProps } from './timelineContextMenuTypes';
 import { ClipOriginContextMenuItem } from './ClipOriginContextMenuItem';
+import { ClipColorReferenceContextMenuItem } from './ClipColorReferenceContextMenuItem';
 import { TimelineRetimeContextMenuItems } from './TimelineRetimeContextMenuItems';
 
 const log = Logger.create('TimelineContextMenu');
@@ -631,6 +632,7 @@ export function TimelineContextMenu({
         onDone={() => setContextMenu(null)}
       />}
       <ClipOriginContextMenuItem clip={clip} canModify={canModifyTargets} onDone={() => setContextMenu(null)} />
+      <ClipColorReferenceContextMenuItem clip={clip} onDone={() => setContextMenu(null)} />
       <div
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'create-subcomposition', canExecute: canModifyTargets })}

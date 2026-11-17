@@ -18,6 +18,7 @@ import type { PreviewQuality } from '../../stores/settingsStore';
 import type { SceneCameraConfig, SceneViewport } from '../../engine/scene/types';
 import { MaskOverlay } from './MaskOverlay';
 import { ColorWindowOverlay } from './colorWindowOverlay/ColorWindowOverlay';
+import { ColorReferenceOverlay } from './colorReference/ColorReferenceOverlay';
 import { FaceAnalysisOverlay } from './FaceAnalysisOverlay';
 import { PreciseFaceOverlay } from './PreciseFaceOverlay';
 import { PreviewBottomControls } from './PreviewBottomControls';
@@ -373,6 +374,7 @@ export function PreviewCanvasMount({
               {isEditableSource && !isExporting && !maskPanelActive && (
                 <ColorWindowOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height} />
               )}
+              {!isExporting && !sourceMonitorActive && <ColorReferenceOverlay canvasRef={canvasRef} />}
               {isEditableSource && sam2Active && (
                 <SAM2Overlay
                   canvasWidth={effectiveResolution.width}

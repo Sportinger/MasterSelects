@@ -1,0 +1,19 @@
+@layer features {
+  .color-reference-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+  .color-reference-overlay.is-side { background: transparent; }
+  .color-reference-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+  .color-reference-wipe { position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; cursor: ew-resize; pointer-events: all; touch-action: none; }
+  .color-reference-wipe::before { content: ''; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px; background: #f0c35a; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); }
+  .color-reference-wipe:focus { outline: none; }
+  .color-reference-wipe:focus-visible::before { background: #ffffff; }
+  .color-reference-divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(240, 195, 90, 0.6); }
+  .color-reference-bar { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 3px 6px;
+    background: rgba(20, 20, 20, 0.82); border: 1px solid var(--border-color, #3a3a3a); border-radius: var(--radius-md, 4px); pointer-events: all; font-size: 11px; color: var(--text-primary, #ddd); white-space: nowrap; }
+  .color-reference-label { color: #f0c35a; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  .color-reference-label.is-error { color: var(--danger, #e05050); }
+  .color-reference-bar button { background: none; border: 1px solid transparent; border-radius: var(--radius-sm, 3px); color: inherit; font-size: 11px; padding: 1px 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .color-reference-bar button:hover { background: var(--bg-tertiary, #333); }
+  .color-reference-bar button.is-on { border-color: #f0c35a; color: #f0c35a; }
+  .color-reference-bar button:focus { outline: none; }
+  .color-reference-bar button:focus-visible { border-color: #ffffff; }
+}
