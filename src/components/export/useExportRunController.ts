@@ -4,6 +4,7 @@ import { useCallback, useRef } from 'react';
 import { ExportSubmissionGate } from './ExportSubmissionGate';
 import { Logger } from '../../services/logger';
 import { downloadBlob } from '../../engine/export';
+import { clearExportFileTarget, isExportSavedToFile } from '../../engine/export/exportFileTarget';
 import type { AudioExportPipeline } from '../../engine/audio';
 import { getFFmpegBridge } from '../../engine/ffmpeg';
 import { ExportRenderSessionImpl } from '../../engine/export/ExportRenderSessionImpl';
@@ -186,7 +187,8 @@ export function useExportRunController({
 
       if (result) {
         analyticsRun.trace?.stage('download');
-        downloadBlob(result.blob, result.filename);
+        // An export written straight into a picked file is already saved.
+        if (!isExportSavedToFile(result.blob)) downloadBlob(result.blob, result.filename);
         completeExportAnalytics(analyticsRun);
       } else {
         cancelExportAnalytics(analyticsRun);
@@ -196,6 +198,7 @@ export function useExportRunController({
       failExportAnalytics(analyticsRun, e);
       setError(e instanceof Error ? e.message : 'Export failed');
     } finally {
+      clearExportFileTarget();
       clearAnalyticsRun(analyticsRun);
       setIsExporting(false);
       setExporter(null);

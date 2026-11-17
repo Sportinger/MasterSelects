@@ -9,6 +9,7 @@
 import type { StreamTargetChunk } from 'mediabunny';
 import { Logger } from '../../services/logger';
 import { openPersistentBrowserRoot } from '../../services/project/core/browserStorageRoot';
+import { getExportFileTarget, markDirectSpill } from './exportFileTarget';
 
 const log = Logger.create('ExportDiskSpill');
 
@@ -172,12 +173,21 @@ async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | 
     log.warn('This browser cannot stream a file into its private storage');
     return null;
   }
+  return spillIntoFile(handle, () => folder.removeEntry(name), () => finishedThisTab.add(name));
+}
+
+/** Streams the export into a file handle: the OPFS spill file or a file the person picked on disk. */
+export async function spillIntoFile(
+  handle: FileSystemFileHandle,
+  removeFile: () => Promise<void>,
+  onFinished?: () => void,
+): Promise<ExportDiskSpill> {
   const file = await handle.createWritable();
   let written = 0;
   let closed = false;
   let finished = false;
-  const remove = () => folder.removeEntry(name).catch((error: unknown) => {
-    log.debug('Could not remove the export file', { name, error });
+  const remove = () => removeFile().catch((error: unknown) => {
+    log.debug('Could not remove the export file', { name: handle.name, error });
   });
 
   const writable = new WritableStream<StreamTargetChunk>({
@@ -204,7 +214,7 @@ async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | 
         await file.close();
       }
       finished = true;
-      finishedThisTab.add(name);
+      onFinished?.();
       // A Blob around the file references it on disk; nothing is read into memory here.
       return new Blob([await handle.getFile()], { type });
     },
@@ -224,6 +234,13 @@ async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | 
  * memory and without usable disk storage stops here, before the encode, not when it would finish.
  */
 export async function openExportDiskSpill(estimatedBytes: number): Promise<ExportDiskSpill | null> {
+  const picked = getExportFileTarget();
+  if (picked) {
+    log.info(`Export of about ${formatGb(estimatedBytes)} is written straight to the chosen file ${picked.name}`);
+    return markDirectSpill(await spillIntoFile(picked, async () => {
+      await (picked as FileSystemFileHandle & { remove?: () => Promise<void> }).remove?.();
+    }));
+  }
   if (estimatedBytes < diskMinBytes()) return null;
   let spill: ExportDiskSpill | null = null;
   try {
