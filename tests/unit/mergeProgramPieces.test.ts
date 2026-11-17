@@ -34,4 +34,25 @@ describe('mergeContinuousProgramPieces', () => {
     const both = [piece('a', 'holger', 10, 2, 100, { colorGradeMode: 'remote' }), piece('b', 'holger', 12, 5, 102, { colorGradeMode: 'remote' })];
     expect(mergeContinuousProgramPieces(both, options).removed).toHaveLength(1);
   });
+
+  it('joins keyframed pieces by moving the second piece\'s keyframes, and keeps different grade versions apart', () => {
+    const remote = (version: string) => ({ colorGradeMode: 'remote' as const, colorCorrection: { activeVersionId: version } as never });
+    const pieces = [piece('a', 'holger', 10, 2, 100, remote('v1')), piece('b', 'holger', 12, 5, 102, remote('v1'))];
+    const clipKeyframes = new Map([
+      ['a', [{ id: 'k1', clipId: 'a', time: 1, property: 'color.v1.n.windowX', value: 0.4 }]],
+      ['b', [{ id: 'k2', clipId: 'b', time: 0.5, property: 'color.v1.n.windowX', value: 0.6 }]],
+    ]) as never;
+    const joined = mergeContinuousProgramPieces(pieces, { ...options, clipKeyframes });
+    expect(joined.removed.map(clip => clip.id)).toEqual(['b']);
+    expect(joined.keyframes?.get('a')?.map(key => [key.clipId, key.time, key.value])).toEqual([['a', 1, 0.4], ['a', 2.5, 0.6]]);
+    const versions = [piece('a', 'holger', 10, 2, 100, remote('beamer')), piece('b', 'holger', 12, 5, 102, remote('normal'))];
+    expect(mergeContinuousProgramPieces(versions, options).removed).toHaveLength(0);
+  });
+
+  it('joins unlinked pieces on camera tracks (copied compositions) but not pieces of another group', () => {
+    const unlinked = [piece('a', 'holger', 10, 2, 100, { linkedGroupId: undefined }), piece('b', 'holger', 12, 5, 102, { linkedGroupId: undefined })];
+    expect(mergeContinuousProgramPieces(unlinked, options).removed).toHaveLength(1);
+    const foreign = [piece('a', 'holger', 10, 2, 100, { linkedGroupId: 'other' }), piece('b', 'holger', 12, 5, 102, { linkedGroupId: 'other' })];
+    expect(mergeContinuousProgramPieces(foreign, options).removed).toHaveLength(0);
+  });
 });
