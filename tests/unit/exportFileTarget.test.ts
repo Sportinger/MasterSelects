@@ -37,6 +37,16 @@ describe('export straight into a picked file', () => {
     expect(isExportSavedToFile(blob)).toBe(true);
   });
 
+  it('keeps the picked file when the export fails', async () => {
+    vi.stubGlobal('navigator', { storage: { estimate: async () => ({ quota: 10 * 1024 ** 3, usage: 0 }) } });
+    const { handle, writable } = pickedFile();
+    setExportFileTarget(handle);
+    const spill = await openExportDiskSpill(27 * 1024 ** 3);
+    await spill!.discard();
+    expect(writable.abort).toHaveBeenCalled();
+    expect((handle as unknown as { remove: ReturnType<typeof vi.fn> }).remove).not.toHaveBeenCalled();
+  });
+
   it('still refuses a too-large export without a picked file', async () => {
     vi.stubGlobal('navigator', { storage: { estimate: async () => ({ quota: 10 * 1024 ** 3, usage: 0 }), getDirectory: async () => { throw new Error('no opfs'); } } });
     await expect(openExportDiskSpill(27 * 1024 ** 3)).rejects.toThrow();

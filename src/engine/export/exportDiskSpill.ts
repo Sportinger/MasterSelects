@@ -237,9 +237,9 @@ export async function openExportDiskSpill(estimatedBytes: number): Promise<Expor
   const picked = getExportFileTarget();
   if (picked) {
     log.info(`Export of about ${formatGb(estimatedBytes)} is written straight to the chosen file ${picked.name}`);
-    return markDirectSpill(await spillIntoFile(picked, async () => {
-      await (picked as FileSystemFileHandle & { remove?: () => Promise<void> }).remove?.();
-    }));
+    // A failed or cancelled export only drops its unfinished write: the picked file may be one the
+    // person already had (an earlier export of the same name) and must not be deleted (2026-11-17).
+    return markDirectSpill(await spillIntoFile(picked, async () => undefined));
   }
   if (estimatedBytes < diskMinBytes()) return null;
   let spill: ExportDiskSpill | null = null;
