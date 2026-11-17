@@ -30,6 +30,7 @@ import { ExportActionFooter } from './panel/ExportActionFooter';
 import { ExportPresetSection } from './panel/ExportPresetSection';
 import { useLinuxAacExportNotice } from './useLinuxAacExportNotice';
 import { useExportStorageCheck } from './useExportStorageCheck';
+import { ExportStorageNotice } from './ExportStorageNotice';
 import { GlyphArtifactExportSection } from './panel/GlyphArtifactExportSection';
 import type {
   ExportBasicsActions,
@@ -346,7 +347,7 @@ export function ExportPanel() {
       ? { bitrate, audioBitrate, includeAudio: includeAudio && !browserAudioUnavailable, startTime, endTime }
       : null
   ), [audioBitrate, batchActive, bitrate, browserAudioUnavailable, endTime, includeAudio, isGifMode, isVideoMode, isWebCodecsEncoder, startTime]);
-  const storageNotice = useExportStorageCheck(storageCheckSettings);
+  const { storageShortfall, confirmExportFits } = useExportStorageCheck(storageCheckSettings);
   const compositionMatchingAvailable = !batchActive && !!composition;
   const {
     match: { resolution: matchCompositionResolution, frameRate: matchCompositionFrameRate },
@@ -688,8 +689,8 @@ export function ExportPanel() {
       void runBatch();
       return;
     }
-    handlePrimaryExport();
-  }, [batchActive, handlePrimaryExport, runBatch]);
+    void confirmExportFits().then(fits => { if (fits) handlePrimaryExport(); });
+  }, [batchActive, confirmExportFits, handlePrimaryExport, runBatch]);
 
   const handleToggleBatchMode = useCallback(() => {
     if (isBatchRunning) return;
@@ -804,10 +805,10 @@ export function ExportPanel() {
             </div>
           </div>
           <div className="export-bottom-stack">
-            {storageNotice && <div className="export-error" role="alert" data-testid="export-storage-notice">{storageNotice}</div>}
-            {error && error !== storageNotice && <div className="export-error" role="alert">{error}</div>}
+            {storageShortfall && <ExportStorageNotice shortfall={storageShortfall} />}
+            {error && <div className="export-error" role="alert">{error}</div>}
             <ExportActionFooter
-              disabled={exportDisabled || Boolean(storageNotice) || (!batchActive && isVideoMode && storyboardExportGuard.blocked)}
+              disabled={exportDisabled || (!batchActive && isVideoMode && storyboardExportGuard.blocked)}
               estimatedSizeLabel={estimatedSizeLabel}
               label={batchActive ? batchPrimaryLabel : primaryExportLabel}
               onExport={handlePanelPrimaryExport}

@@ -87,9 +87,9 @@ packets nor the finished file have to fit into memory.
   until the next app start once it is an hour old, because the browser reads it while saving.
 - An export up to 4 GB that does not fit into the free browser storage stays in memory. A larger
   one stops before encoding and says how much is missing.
-- The export panel checks this while you set it up: when a browser export will not fit, a notice above
-  the Export button names the size, the storage the browser still grants and the highest video bitrate
-  that fits, and the button stays disabled until the settings fit. Chrome grants only part of the free
+- The export panel checks this when Export is clicked: a browser export that will not fit does not
+  start, and a notice above the Export button names the size, the storage the browser still grants and
+  the highest video bitrate that fits. The notice disappears as soon as the export settings change. Chrome grants only part of the free
   disk space (about 10 GB of 33 GB free in one measurement), so freeing space helps less than lowering
   the bitrate.
 - A private window cannot be told apart beforehand: Chrome reports 10 GB of storage there and refuses
