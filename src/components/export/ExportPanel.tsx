@@ -689,8 +689,8 @@ export function ExportPanel() {
       void runBatch();
       return;
     }
-    void confirmExportFits().then(fits => { if (fits) handlePrimaryExport(); });
-  }, [batchActive, confirmExportFits, handlePrimaryExport, runBatch]);
+    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); });
+  }, [batchActive, confirmExportFits, containerFormat, filename, handlePrimaryExport, runBatch]);
 
   const handleToggleBatchMode = useCallback(() => {
     if (isBatchRunning) return;

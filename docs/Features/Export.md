@@ -87,11 +87,12 @@ packets nor the finished file have to fit into memory.
   until the next app start once it is an hour old, because the browser reads it while saving.
 - An export up to 4 GB that does not fit into the free browser storage stays in memory. A larger
   one stops before encoding and says how much is missing.
-- The export panel checks this when Export is clicked: a browser export that will not fit does not
-  start, and a notice above the Export button names the size, the storage the browser still grants and
-  the highest video bitrate that fits. The notice disappears as soon as the export settings change. Chrome grants only part of the free
-  disk space (about 10 GB of 33 GB free in one measurement), so freeing space helps less than lowering
-  the bitrate.
+- The export panel checks this when Export is clicked. Chrome grants a site only about 10 GB, also
+  with far more free disk space and after a restart, so a browser export that will not fit opens a save
+  dialog instead and is written straight into the chosen file (`engine/export/exportFileTarget.ts`);
+  nothing is downloaded afterwards. Only when no file can be picked, or the dialog is cancelled, does a
+  short notice above the Export button name the size, the granted storage and the highest video bitrate
+  that fits. The notice disappears as soon as the export settings change. Chrome grants only part of the free
 - A private window cannot be told apart beforehand: Chrome reports 10 GB of storage there and refuses
   writes at about 1 GB (measured). When the disk fills up during the export, one that fits into memory
   starts over there; a larger one stops at once and suggests a normal window.
