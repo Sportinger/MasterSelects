@@ -140,3 +140,6 @@
 .color-graph-effect-entry .color-node-section .inspector-header-actions > * {
   flex-shrink: 0;
 }
+.color-graph-effect-entry .color-version-action + .color-version-action {
+  margin-left: 6px;
+}
