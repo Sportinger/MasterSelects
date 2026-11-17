@@ -70,6 +70,9 @@ export function initializeRemoteColorGradeCoordinator(
       if (!isRemoteClip(previous) || getColorGradeSourceId(previous) !== getColorGradeSourceId(clip)) {
         continue;
       }
+      // Clip updates keep an untouched grade by reference. Comparing every remote clip's extracted
+      // grade on each change cost ~130 ms per text drag step in a 469-clip show (2026-11-17).
+      if (previous.colorCorrection === clip.colorCorrection) continue;
       const previousGrade = extractRemoteColorGrade(previous.colorCorrection);
       const nextGrade = extractRemoteColorGrade(clip.colorCorrection);
       if (remoteColorGradesEqual(previousGrade, nextGrade)) continue;
