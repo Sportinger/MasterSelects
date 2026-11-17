@@ -1522,3 +1522,14 @@
   }
 }
 }
+
+/* Storage shortfall after an Export click: short words, the numbers large and bold. */
+.export-storage-notice {
+  display: grid;
+  gap: 2px;
+}
+
+.export-storage-notice strong {
+  font-size: 15px;
+  font-weight: 700;
+}
