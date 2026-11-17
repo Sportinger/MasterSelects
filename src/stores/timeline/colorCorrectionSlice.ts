@@ -1,3 +1,4 @@
+import { appendNodeToChain } from '../../types/colorGraphChain';
 import { checkGraphConnection } from '../../services/nodeGraph/graphConnections';
 import { colorNodePorts, colorPortSignal } from '../../services/nodeGraph/colorGraphPorts';
 import {
@@ -17,9 +18,14 @@ import {
   type ColorViewMode,
 } from '../../types/colorCorrection';
 import type { ColorCorrectionActions, Keyframe, SliceCreator } from './types';
-import { updateClipColorCorrectionWithRemoteSync } from '../../types/colorGradeOwnership';
+import { synchronizeLabelGroupGrade, updateClipColorCorrectionWithRemoteSync } from '../../types/colorGradeOwnership';
 import { duplicateColorParameterSources, reconcileRemovedParameterTargets } from '../../services/parameterSources/parameterSourceLifecycle';
-import { startBatch, endBatch } from '../historyStore';
+import { startBatch, endBatch, isHistoryBatchOpen, onBeforeHistoryBatchEnd } from '../historyStore';
+import { clearLiveColorPreview, getLiveColorPreview, setLiveColorPreview } from '../../services/colorGrades/liveColorPreview';
+import { renderHostPort } from '../../services/render/renderHostPort';
+
+/** Set while a gesture's live grades are written on release, so those writes take the normal path. */
+let committingLive = false;
 
 function updateClipColorState(
   state: ColorCorrectionState | undefined,
@@ -97,7 +103,31 @@ function cleanupClipColorKeyframes(
   };
 }
 
-export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = (set, get) => ({
+export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = (set, get) => {
+  // Edits made during a gesture, per clip in order. They are replayed on the clip's state at commit
+  // time, not written as the preview snapshot: when several clips share one grade (whole camera,
+  // label group), each commit re-shares the grade, and a snapshot taken before an earlier clip's
+  // commit would overwrite that edit (a rename and a version switch in one step lost the rename).
+  const pendingLive = new Map<string, Array<(current: ColorCorrectionState) => ColorCorrectionState>>();
+  let unhook: (() => void) | null = null;
+  const deferLiveCommit = (clipId: string, updater: (current: ColorCorrectionState) => ColorCorrectionState) => {
+    pendingLive.set(clipId, [...(pendingLive.get(clipId) ?? []), updater]);
+    unhook ??= onBeforeHistoryBatchEnd(() => {
+      if (pendingLive.size === 0) return;
+      const pending = [...pendingLive];
+      pendingLive.clear();
+      committingLive = true;
+      try {
+        for (const [id, updaters] of pending) {
+          get().updateColorCorrection(id, current => updaters.reduce((state, update) => update(state), current));
+        }
+      } finally {
+        committingLive = false;
+        for (const [id] of pending) clearLiveColorPreview(id);
+      }
+    });
+  };
+  return {
   ensureColorCorrection: (clipId) => {
     const { clips, invalidateCache } = get();
     const clip = clips.find(c => c.id === clipId);
@@ -146,12 +176,26 @@ export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = 
 
   updateColorCorrection: (clipId, updater) => {
     const { clips, invalidateCache } = get();
+    // During a gesture (slider, wheel or window drag) the change is shown live: the renderer and the
+    // dragged control read it, the project does not change. On release it is written once, with its
+    // camera-wide and label-group copies. Writing every step synchronised dozens of clips, saved the
+    // project and rebuilt the timeline per pointer move, which made every drag stutter (2026-11-17).
+    if (isHistoryBatchOpen() && !committingLive) {
+      const target = clips.find(clip => clip.id === clipId);
+      if (target) {
+        const next = updateClipColorState(getLiveColorPreview(clipId) ?? target.colorCorrection, updater);
+        setLiveColorPreview(clipId, next);
+        renderHostPort.requestNewFrameRender();
+        deferLiveCommit(clipId, updater);
+        return;
+      }
+    }
     set({
-      clips: updateClipColorCorrectionWithRemoteSync(
+      clips: synchronizeLabelGroupGrade(updateClipColorCorrectionWithRemoteSync(
         clips,
         clipId,
         current => updateClipColorState(current, updater),
-      ).map((clip, index) => reconcileRemovedParameterTargets(clips[index], clip)),
+      ).map((clip, index) => reconcileRemovedParameterTargets(clips[index], clip)), clipId),
     });
     invalidateCache();
   },
@@ -236,19 +280,20 @@ export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = 
 
       return {
         ...current,
-        versions: current.versions.map(version => (
-          version.id !== activeVersion.id
-            ? version
-            : {
-                ...version,
-                nodes: [
-                  ...version.nodes.filter(candidate => candidate.type !== 'output'),
-                  { ...node, position: nodePosition },
-                  ...version.nodes.filter(candidate => candidate.type === 'output'),
-                ],
-                edges: [...version.edges],
-              }
-        )),
+        versions: current.versions.map(version => {
+          if (version.id !== activeVersion.id) return version;
+          const withNode = {
+            ...version,
+            nodes: [
+              ...version.nodes.filter(candidate => candidate.type !== 'output'),
+              { ...node, position: nodePosition },
+              ...version.nodes.filter(candidate => candidate.type === 'output'),
+            ],
+            edges: [...version.edges],
+          };
+          // A grade node joins the chain in front of the output; unconnected it would not render.
+          return isColorGradeNode(node) ? appendNodeToChain(withNode, node.id) : withNode;
+        }),
         ui: { ...current.ui, selectedNodeId: node.id },
       };
     });
@@ -412,6 +457,22 @@ export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = 
         ),
       })),
     }));
+  },
+
+  setColorNodeScope: (clipId, nodeId, scope) => {
+    get().updateColorCorrection(clipId, current => ({
+      ...current,
+      versions: current.versions.map(version => ({
+        ...version,
+        nodes: version.nodes.map(node => {
+          if (node.id !== nodeId) return node;
+          if (scope === 'clip') return { ...node, scope: 'clip' as const };
+          const { scope: _clipOnly, ...shared } = node;
+          return shared;
+        }),
+      })),
+    }));
+    get().invalidateCache();
   },
 
   renameColorNode: (clipId, nodeId, name) => {
@@ -618,10 +679,18 @@ export const createColorCorrectionSlice: SliceCreator<ColorCorrectionActions> = 
     }
   },
 
+  renameColorVersion: (clipId, versionId, name) => {
+    get().updateColorCorrection(clipId, current => ({
+      ...current,
+      versions: current.versions.map(version => version.id === versionId ? { ...version, name } : version),
+    }));
+  },
+
   setActiveColorVersion: (clipId, versionId) => {
     get().updateColorCorrection(clipId, current => ({
       ...current,
       activeVersionId: versionId,
     }));
   },
-});
+};
+};

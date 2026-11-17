@@ -3,6 +3,7 @@ import type { TimelinePaintSourceClip } from '../../../timeline';
 import {
   buildWaveformLod,
   normalizeWaveformColumnsForDisplay,
+  quantizeWaveformLodRequest,
   resolveWaveformDisplayReferencePeak,
   smoothWaveformColumns,
   type TimelineWaveformPyramid,
@@ -14,7 +15,7 @@ import {
 } from './timelineClipCanvasWaveformEnvelopePath';
 import { resolveTimelineClipCanvasWaveformChannelIndexes } from './timelineClipCanvasWaveformResource';
 import { drawTransientPeakSpikes } from './timelineClipCanvasWaveformSpikes';
-import { drawCachedTimelineWaveformRaster, getWaveformRasterObjectId } from './timelineClipCanvasWaveformRasterCache';
+import { drawCachedTimelineWaveformRaster, drawStaleTimelineWaveformRaster, getWaveformRasterObjectId } from './timelineClipCanvasWaveformRasterCache';
 
 function drawCanvasWaveformCenterLine(
   ctx: CanvasRenderingContext2D,
@@ -77,19 +78,75 @@ export function drawTimelineClipCanvasAudioWaveform(
   pyramid: TimelineWaveformPyramid | null,
   x: number, top: number, w: number, h: number,
   mode: TimelineAudioDisplayMode, pixelsPerSecond: number, resolveStyle = false,
+  preferStale = false,
 ): void {
   const source = pyramid ?? clip.waveformChannels ?? clip.waveform;
+  const range = { start: clip.inPoint ?? 0, end: clip.outPoint ?? (clip.inPoint ?? 0) + clip.duration };
+  // During a zoom gesture the previous raster is moved and stretched instead of repainted.
+  if (preferStale && source && drawStaleTimelineWaveformRaster({ ctx, source, key: clip.id, x, top, width: w, height: h, range })) return;
+  const raster = quantizeWaveformLodRequest(w, pixelsPerSecond);
   if (source && w >= 2 && drawCachedTimelineWaveformRaster({
-    ctx, source, x, top, width: w, height: h,
+    ctx, source, key: clip.id, x, top, width: w, height: h, rasterWidth: raster.width, range,
     dependencies: [
       getWaveformRasterObjectId(pyramid), getWaveformRasterObjectId(clip.waveform),
       getWaveformRasterObjectId(clip.waveformChannels), clip.inPoint, clip.outPoint,
-      clip.source?.naturalDuration, clip.duration, mode, pixelsPerSecond, resolveStyle,
+      clip.source?.naturalDuration, clip.duration, mode, Math.round(raster.pixelsPerSecond * 1e6), resolveStyle,
       clip.waveformGenerating, clip.waveformProgress,
     ],
-    paint: rasterCtx => paintTimelineClipCanvasAudioWaveform(rasterCtx, clip, pyramid, 0, 0, w, h, mode, pixelsPerSecond, resolveStyle),
+    paint: rasterCtx => paintTimelineClipCanvasAudioWaveform(rasterCtx, clip, pyramid, 0, 0, raster.width, h, mode, raster.pixelsPerSecond, resolveStyle),
   })) return;
   paintTimelineClipCanvasAudioWaveform(ctx, clip, pyramid, x, top, w, h, mode, pixelsPerSecond, resolveStyle);
+}
+
+const displayColumnCache = new WeakMap<object, Map<string, WaveformColumn[]>>();
+const DISPLAY_COLUMN_CACHE_PER_SOURCE = 12;
+
+/** Normalized display columns, computed at a power-of-two width and cached across zoom steps. */
+function computeDisplayColumns(
+  clip: TimelinePaintSourceClip,
+  pyramid: TimelineWaveformPyramid | null,
+  w: number,
+  inPoint: number,
+  outPoint: number,
+  naturalDuration: number,
+  pixelsPerSecond: number,
+  channelIndex: number,
+  mode: TimelineAudioDisplayMode,
+): WaveformColumn[] | null {
+  const request = quantizeWaveformLodRequest(w, pixelsPerSecond);
+  const source = (pyramid ?? clip.waveformChannels ?? clip.waveform) as object | undefined;
+  const key = `${channelIndex}|${mode}|${inPoint}|${outPoint}|${naturalDuration}|${request.width}|${request.pixelsPerSecond.toFixed(6)}`;
+  const bucket = source ? displayColumnCache.get(source) : undefined;
+  const hit = bucket?.get(key);
+  if (hit) return hit;
+  const lod = buildWaveformLod({
+    waveform: clip.waveform ?? [],
+    waveformChannels: clip.waveformChannels,
+    pyramid,
+    width: request.width,
+    inPoint,
+    outPoint,
+    naturalDuration,
+    pixelsPerSecond: request.pixelsPerSecond,
+    channelIndex,
+  });
+  if (!lod || lod.columns.length === 0) return null;
+  const smoothed = smoothWaveformColumns(lod.columns, lod.source === 'pyramid' ? 1 : 2, 0.45);
+  const normalized = normalizeWaveformColumnsForDisplay(smoothed, {
+    targetPeak: mode === 'compact' ? 0.52 : 0.66,
+    minReferencePeak: mode === 'spectral' ? 0.025 : 0.032,
+    maxGain: mode === 'spectral' ? 20 : 16,
+    referencePeak: resolveWaveformDisplayReferencePeak(smoothed, { minReferencePeak: mode === 'spectral' ? 0.025 : 0.032 }),
+    perceptualScale: mode !== 'compact',
+    noiseFloorDb: mode === 'spectral' ? -42 : -30,
+  });
+  if (source) {
+    const map = bucket ?? new Map<string, WaveformColumn[]>();
+    if (!bucket) displayColumnCache.set(source, map);
+    map.set(key, normalized);
+    if (map.size > DISPLAY_COLUMN_CACHE_PER_SOURCE) map.delete(map.keys().next().value!);
+  }
+  return normalized;
 }
 
 function paintTimelineClipCanvasAudioWaveform(
@@ -156,34 +213,14 @@ function paintTimelineClipCanvasAudioWaveform(
       ctx.stroke();
     }
 
-    const lod = buildWaveformLod({
-      waveform: clip.waveform ?? [],
-      waveformChannels: clip.waveformChannels,
-      pyramid,
-      width: w,
-      inPoint,
-      outPoint,
-      naturalDuration,
-      pixelsPerSecond,
-      channelIndex,
-    });
-    if (!lod || lod.columns.length === 0) {
+    const normalized = computeDisplayColumns(clip, pyramid, w, inPoint, outPoint, naturalDuration, pixelsPerSecond, channelIndex, mode);
+    if (!normalized) {
       ctx.save();
       ctx.translate(0, laneTop);
       drawCanvasWaveformCenterLine(ctx, w, laneHeight, 0.18);
       ctx.restore();
       return;
     }
-
-    const smoothed = smoothWaveformColumns(lod.columns, lod.source === 'pyramid' ? 1 : 2, 0.45);
-    const normalized = normalizeWaveformColumnsForDisplay(smoothed, {
-      targetPeak: mode === 'compact' ? 0.52 : 0.66,
-      minReferencePeak: mode === 'spectral' ? 0.025 : 0.032,
-      maxGain: mode === 'spectral' ? 20 : 16,
-      referencePeak: resolveWaveformDisplayReferencePeak(smoothed, { minReferencePeak: mode === 'spectral' ? 0.025 : 0.032 }),
-      perceptualScale: mode !== 'compact',
-      noiseFloorDb: mode === 'spectral' ? -42 : -30,
-    });
 
     ctx.save();
     ctx.translate(0, laneTop);

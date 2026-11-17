@@ -78,7 +78,7 @@ describe('repository lifecycle handoff', () => {
       expect(events).not.toContain('barrier');
       return prepared('next')();
     });
-    expect(events).toEqual(['opening', 'source', 'importing', 'barrier', 'worker', 'recovery', 'activation', 'ready']);
+    expect(events).toEqual(['opening', 'source', 'importing', 'barrier', 'storage', 'worker', 'recovery', 'activation', 'ready']);
     expect(lifecycle.getSession()).toBe(next);
   });
   it.each(['prepare', 'worker', 'activation'] as const)('publishes a terminal failure if %s fails', async stage => {

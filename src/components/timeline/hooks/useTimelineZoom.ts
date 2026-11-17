@@ -226,6 +226,8 @@ export function useTimelineZoom({
   const scrollYRef = useRef(scrollY);
   const zoomRef = useRef(zoom);
   const scrollXRef = useRef(scrollX);
+  const pendingWheelZoomRef = useRef<{ zoom: number; scrollX: number } | null>(null);
+  const wheelZoomFrameRef = useRef<number | null>(null);
   const lastZoomWheelTimeRef = useRef<number | null>(null);
   const markAltWheelGesture = useAltWheelBrowserFocusGuard(timelineBodyRef);
 
@@ -589,6 +591,10 @@ export function useTimelineZoom({
         lastZoomWheelTimeRef.current = now;
         const wheelDeltaPx = normalizeWheelDeltaPx(e);
         const zoomMultiplier = getTimelineZoomWheelMultiplier(wheelDeltaPx, elapsedMs);
+        // Wheel events arrive faster than frames; continue from a zoom not yet applied.
+        const pending = pendingWheelZoomRef.current;
+        const zoom = pending?.zoom ?? zoomRef.current;
+        const scrollX = pending?.scrollX ?? scrollXRef.current;
         const newZoom = Math.max(dynamicMinZoom, Math.min(MAX_ZOOM,
           wheelDeltaPx > 0 ? zoom / zoomMultiplier : zoom * zoomMultiplier
         ));
@@ -618,8 +624,21 @@ export function useTimelineZoom({
           newScrollX = Math.max(0, Math.min(maxScrollX, playheadPixel - viewportWidth / 2));
         }
 
-        setZoom(newZoom);
-        setScrollX(newScrollX);
+        // One store update per frame: each update re-renders the whole timeline, so several
+        // wheel events inside one frame used to cost several full renders.
+        pendingWheelZoomRef.current = { zoom: newZoom, scrollX: newScrollX };
+        if (wheelZoomFrameRef.current === null) {
+          wheelZoomFrameRef.current = requestAnimationFrame(() => {
+            wheelZoomFrameRef.current = null;
+            const next = pendingWheelZoomRef.current;
+            pendingWheelZoomRef.current = null;
+            if (!next) return;
+            zoomRef.current = next.zoom;
+            scrollXRef.current = next.scrollX;
+            setZoom(next.zoom);
+            setScrollX(next.scrollX);
+          });
+        }
       } else if (e.shiftKey && !isOverTrackHeaders) {
         // Shift+scroll = horizontal scroll (use deltaY since mouse wheel is vertical)
         e.preventDefault();

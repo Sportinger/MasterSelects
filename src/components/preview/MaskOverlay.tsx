@@ -28,7 +28,7 @@ import {
   buildShapePreviewPath,
   buildVisibleMaskPaths,
   getProjectionParams,
-  withClipProjectionTransform,
+  getClipProjectionParams,
 } from './maskOverlay/maskOverlayProjectionPlans';
 import type { PenEdgeInsertPreview } from './maskOverlay/maskOverlayTypes';
 import { usePenMaskDraw } from './maskOverlay/usePenMaskDraw';
@@ -45,6 +45,7 @@ import {
   transformMaskPoint,
 } from '../../utils/maskTransform';
 import { buildProjectedMaskBounds } from './maskOverlay/maskBoundsGeometry';
+import { useClipSourceSize } from './maskOverlay/useClipSourceSize';
 
 interface MaskOverlayProps {
   canvasWidth: number;
@@ -155,16 +156,16 @@ function MaskOverlayComponent({ canvasWidth, canvasHeight, displayWidth, display
   const selectedClipLocalTime = selectedClip
     ? playheadPosition - selectedClip.startTime
     : 0;
-  const projectionLayer = useMemo(() => {
-    if (!selectedClip) return activeLayer;
-    return withClipProjectionTransform(
-      activeLayer,
-      getInterpolatedTransform(selectedClip.id, selectedClipLocalTime),
-    );
-  }, [activeLayer, getInterpolatedTransform, selectedClip, selectedClipLocalTime]);
+  const selectedClipSourceSize = useClipSourceSize(selectedClip);
   const projectionParams = useMemo(
-    () => getProjectionParams(projectionLayer, canvasWidth, canvasHeight),
-    [canvasHeight, canvasWidth, projectionLayer],
+    () => selectedClip
+      ? getClipProjectionParams({
+          layer: activeLayer,
+          transform: getInterpolatedTransform(selectedClip.id, selectedClipLocalTime),
+          canvasWidth, canvasHeight, sourceSize: selectedClipSourceSize,
+        })
+      : getProjectionParams(activeLayer, canvasWidth, canvasHeight),
+    [activeLayer, canvasHeight, canvasWidth, getInterpolatedTransform, selectedClip, selectedClipLocalTime, selectedClipSourceSize],
   );
   const maskSourceSize = useMemo(() => ({
     width: projectionParams?.sourceWidth ?? canvasWidth,

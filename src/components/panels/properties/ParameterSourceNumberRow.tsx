@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
+import { getLiveColorPreview, subscribeLiveColorPreview } from '../../../services/colorGrades/liveColorPreview';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useDockStore } from '../../../stores/dockStore';
 import { createParameterSourceEvaluator } from '../../../services/parameterSources/parameterSourceEvaluation';
@@ -18,7 +19,10 @@ import './ParameterSourceControls.css';
 export function ParameterSourceNumberRow({ clipId, property, disabled = false, display }: {
   clipId: string; property: string; disabled?: boolean; display?: ParamDisplay;
 }) {
-  const clip = useTimelineStore(state => state.clips.find(item => item.id === clipId));
+  const storedClip = useTimelineStore(state => state.clips.find(item => item.id === clipId));
+  // A slider being dragged shows its live grade, which reaches the store on release.
+  const liveColor = useSyncExternalStore(subscribeLiveColorPreview, () => getLiveColorPreview(clipId), () => undefined);
+  const clip = useMemo(() => storedClip && liveColor ? { ...storedClip, colorCorrection: liveColor } : storedClip, [liveColor, storedClip]);
   const keys = useTimelineStore(state => state.clipKeyframes.get(clipId));
   const playhead = useTimelineStore(state => state.playheadPosition);
   const locked = useTimelineStore(state => state.isExporting || state.tracks.some(track => track.id === clip?.trackId && track.locked));

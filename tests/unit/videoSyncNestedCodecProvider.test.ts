@@ -17,7 +17,7 @@ vi.mock('../../src/services/mediaRuntime/runtimePlayback', () => ({
 }));
 
 import { syncNestedCodecProviderClip } from '../../src/services/layerBuilder/videoSyncNestedCodecProvider';
-import type { TimelineClip } from '../../src/types';
+import type { TimelineClip } from '../../src/types/timeline';
 
 // An MXF piece inside a transition composition: comp 0–5 s shows source 512.655 onward.
 const clip = { id: 'out', trackId: 'transition-comp-track:t:outgoing', startTime: 0, duration: 5, inPoint: 512.655, outPoint: 517.655, source: { type: 'video', codec: 'mxf' } } as unknown as TimelineClip;

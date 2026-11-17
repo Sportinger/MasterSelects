@@ -11,7 +11,17 @@ beforeEach(() => {
   request = { transaction: Object.assign(new EventTarget(), { abort: vi.fn() }) };
   vi.stubGlobal('indexedDB', { open: () => request });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+// The project database retries an open that finishes without a connection after growing
+// pauses (browserStorageFailure); answer every attempt the same way until it gives up.
+async function answerEveryAttempt(answer: () => void) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    answer();
+    for (let i = 0; i < 8; i += 1) await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(2000);
+  }
+}
 
 for (const database of ['project', 'youtube']) {
   async function begin() {
@@ -25,17 +35,19 @@ for (const database of ['project', 'youtube']) {
 
   describe(`${database} database open callbacks`, () => {
     it('rejects a missing upgrade result without throwing globally', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       const { pending } = await begin();
       const rejected = expect(pending).rejects.toMatchObject({ name: 'InvalidStateError' });
-      expect(() => request.onupgradeneeded?.({ target: request, oldVersion: 0 })).not.toThrow();
+      await answerEveryAttempt(() => expect(() => request.onupgradeneeded?.({ target: request, oldVersion: 0 })).not.toThrow());
       await rejected;
-      expect(request.transaction.abort).toHaveBeenCalledOnce();
+      expect(request.transaction.abort).toHaveBeenCalled();
     });
 
     it('rejects a missing successful-open result without throwing globally', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       const { pending } = await begin();
       const rejected = expect(pending).rejects.toMatchObject({ name: 'InvalidStateError' });
-      expect(() => request.onsuccess?.()).not.toThrow();
+      await answerEveryAttempt(() => expect(() => request.onsuccess?.()).not.toThrow());
       await rejected;
     });
 

@@ -5,14 +5,20 @@ const MAX_EDGE = 4096;
 
 /** Strip WebGPU row padding and convert BGRA to the software canvas's RGBA layout. */
 export function softwareCanvasPixels(source: Uint8Array, width: number, height: number, bytesPerRow: number,
-  bgra: boolean): Uint8ClampedArray<ArrayBuffer> {
-  const pixels = new Uint8ClampedArray(width * height * 4);
-  for (let y = 0; y < height; y++) {
+  bgra: boolean, target?: Uint8ClampedArray<ArrayBuffer>): Uint8ClampedArray<ArrayBuffer> {
+  const pixels = target && target.length === width * height * 4 ? target : new Uint8ClampedArray(width * height * 4);
+  if (bytesPerRow === width * 4) pixels.set(source.subarray(0, width * height * 4));
+  else for (let y = 0; y < height; y++) {
     const row = source.subarray(y * bytesPerRow, y * bytesPerRow + width * 4);
     pixels.set(row, y * width * 4);
   }
-  if (bgra) for (let i = 0; i < pixels.length; i += 4) {
-    const blue = pixels[i]; pixels[i] = pixels[i + 2]; pixels[i + 2] = blue;
+  if (bgra) {
+    // One 32-bit swap per pixel (little-endian: BGRA reads as 0xAARRGGBB) instead of four byte accesses.
+    const words = new Uint32Array(pixels.buffer, pixels.byteOffset, width * height);
+    for (let i = 0; i < words.length; i++) {
+      const value = words[i]!;
+      words[i] = (value & 0xff00ff00) | ((value & 0xff) << 16) | ((value >>> 16) & 0xff);
+    }
   }
   return pixels;
 }
@@ -30,6 +36,10 @@ export class SoftwareOutputCanvas implements GPUCanvasContext {
   private configuration: GPUCanvasConfigurationOut | null = null;
   private texture: GPUTexture | null = null;
   private readback: GPUBuffer | null = null;
+  // Reused between frames: a new readback buffer, pixel array and ImageData per frame (8 MB at
+  // Full HD, 33 MB at 4K) dominated garbage collection while dragging (2026-11-17).
+  private pixels: Uint8ClampedArray<ArrayBuffer> | null = null;
+  private imageData: ImageData | null = null;
   private epoch = 0;
   private frame = 0;
   private busy = false;
@@ -92,23 +102,30 @@ export class SoftwareOutputCanvas implements GPUCanvasContext {
       if (!configuration || !texture) return;
       const { width, height } = texture;
       const bytesPerRow = Math.ceil(width * 4 / 256) * 256;
-      buffer = configuration.device.createBuffer({ label: 'software-preview-readback', size: bytesPerRow * height,
-        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-      this.readback = buffer;
+      if (!this.readback || this.readback.size !== bytesPerRow * height) {
+        this.readback?.destroy();
+        this.readback = configuration.device.createBuffer({ label: 'software-preview-readback', size: bytesPerRow * height,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      }
+      buffer = this.readback;
       const encoder = configuration.device.createCommandEncoder({ label: 'software-preview-copy' });
       encoder.copyTextureToBuffer({ texture }, { buffer, bytesPerRow, rowsPerImage: height }, [width, height]);
       configuration.device.queue.submit([encoder.finish()]);
       await buffer.mapAsync(GPUMapMode.READ);
       if (epoch !== this.epoch || texture !== this.texture || width !== this.canvas.width || height !== this.canvas.height) return;
       const pixels = softwareCanvasPixels(new Uint8Array(buffer.getMappedRange()), width, height, bytesPerRow,
-        configuration.format === 'bgra8unorm');
-      this.paint.putImageData(new ImageData(pixels, width, height, { colorSpace: configuration.colorSpace }), 0, 0);
+        configuration.format === 'bgra8unorm', this.pixels ?? undefined);
+      if (pixels !== this.pixels || !this.imageData) {
+        this.pixels = pixels;
+        this.imageData = new ImageData(pixels, width, height, { colorSpace: configuration.colorSpace });
+      }
+      this.paint.putImageData(this.imageData, 0, 0);
     } catch (error) {
       if (epoch === this.epoch && this.configuration) log.warn('Software preview presentation failed', error);
     } finally {
       if (buffer?.mapState === 'mapped') buffer.unmap();
-      buffer?.destroy();
-      if (this.readback === buffer) this.readback = null;
+      // The readback buffer stays for the next frame unless it was replaced or the canvas unconfigured.
+      if (buffer && buffer !== this.readback) buffer.destroy();
       this.busy = false;
       if (this.configuration && this.frame !== frame) this.schedule();
     }
@@ -119,6 +136,7 @@ export class SoftwareOutputCanvas implements GPUCanvasContext {
     this.configuration = null;
     this.texture?.destroy(); this.texture = null;
     this.readback?.destroy(); this.readback = null;
+    this.pixels = null; this.imageData = null;
     return undefined;
   }
 }

@@ -22,6 +22,16 @@ const inflight = new Set<string>();
 const invalidatedUrls = new Set<string>();
 const sourceUrls = new Map<string, Set<string>>();
 const urlSources = new Map<string, Set<string>>();
+// A refused decode is asked again on every paint of every visible thumbnail; with a full budget
+// that cost ~40 ms per zoom frame in a 950-clip project. Refusals wait briefly before a retry.
+const REFUSAL_RETRY_MS = 500;
+const refusedUntil = new Map<string, number>();
+const MAX_REFUSALS_TRACKED = 4096;
+
+function noteRefusal(url: string): void {
+  if (refusedUntil.size >= MAX_REFUSALS_TRACKED) refusedUntil.clear();
+  refusedUntil.set(url, performance.now() + REFUSAL_RETRY_MS);
+}
 
 export function getThumbnailBitmap(url: string): ImageBitmap | null {
   const bmp = cache.get(url);
@@ -44,6 +54,11 @@ export function ensureThumbnailBitmap(
 ): void {
   registerThumbnailBitmapSource(url, mediaFileId);
   if (cache.has(url) || inflight.has(url) || invalidatedUrls.has(url)) return;
+  const retryAt = refusedUntil.get(url);
+  if (retryAt !== undefined) {
+    if (performance.now() < retryAt) return;
+    refusedUntil.delete(url);
+  }
 
   const jobId = getThumbnailBitmapDecodeJobId(url);
   const jobAdmission = canRetainThumbnailJob({
@@ -54,6 +69,7 @@ export function ensureThumbnailBitmap(
   });
   if (!jobAdmission.admitted) {
     unlinkUrl(url);
+    noteRefusal(url);
     return;
   }
 
@@ -61,6 +77,7 @@ export function ensureThumbnailBitmap(
   const bitmapAdmission = timelineRuntimeCoordinator.canRetainResource(resource);
   if (!bitmapAdmission.admitted) {
     unlinkUrl(url);
+    noteRefusal(url);
     return;
   }
 
@@ -144,6 +161,7 @@ export function clearThumbnailBitmapCache(): void {
   inflight.clear();
   sourceUrls.clear();
   urlSources.clear();
+  refusedUntil.clear();
 }
 
 export function getThumbnailBitmapCacheSize(): number {

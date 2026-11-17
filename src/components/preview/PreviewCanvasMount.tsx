@@ -239,6 +239,8 @@ export function PreviewCanvasMount({
   const canvasBacking = renderHostPort.getTelemetry().mode === 'main'
     ? (() => {
         const quality = resolvePreviewRenderQuality(
+          // Editing drafts lower only the render resolution: resizing the canvas here cleared it to black
+          // at the start and end of every drag (2026-11-17).
           effectiveResolution.width, effectiveResolution.height, previewQuality, previewInMotion,
         );
         return {

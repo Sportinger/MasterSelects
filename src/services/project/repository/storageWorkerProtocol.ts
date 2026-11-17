@@ -60,7 +60,7 @@ export interface StorageFailure { requestId: string; sessionEpoch: string; ok: f
 export interface NativeCommandRequest { type: 'native-command'; requestId: string; sessionEpoch: string; command: Omit<RepositoryCommand, 'id'>; }
 export interface NativeBlobRequest { type: 'native-blob'; requestId: string; sessionEpoch: string; path: string; }
 export interface NativeCommandResponse { type: 'native-response'; requestId: string; sessionEpoch: string; data?: OkResponse; error?: string; }
-export interface RepositoryOpenProgress { phase: 'opening' | 'source' | 'importing' | 'recovery' | 'projection' | 'activation' | 'ready' | 'failed'; processedRecords?: number; error?: string; }
+export interface RepositoryOpenProgress { phase: 'opening' | 'source' | 'storage' | 'importing' | 'recovery' | 'projection' | 'activation' | 'ready' | 'failed'; processedRecords?: number; error?: string; }
 export interface StorageOpenProgress { type: 'open-progress'; sessionEpoch: string; progress: RepositoryOpenProgress; }
 /** Bytes read so far by a running blob-hash or blob-store-file request (throttled; the response follows). */
 export interface StorageRequestProgress { type: 'request-progress'; requestId: string; sessionEpoch: string; bytes: number; }

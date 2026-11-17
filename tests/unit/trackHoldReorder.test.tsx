@@ -7,7 +7,7 @@ vi.mock('../../src/stores/timeline', () => ({
 }));
 
 import { TRACK_HOLD_TO_REORDER_MS, trackReorderSection, useTrackReorderDrag } from '../../src/components/timeline/hooks/useTrackReorderDrag';
-import type { TimelineTrack } from '../../src/types';
+import type { TimelineTrack } from '../../src/types/timeline';
 
 function Header({ track, onSelect }: { track: TimelineTrack; onSelect: () => void }) {
   const { onHoldPointerDown } = useTrackReorderDrag(track);

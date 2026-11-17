@@ -8,6 +8,7 @@ import {
   getCustomNodeParamDefaults,
 } from './nodeCameraKeyframeValues';
 import { findClipById } from './keyframeClipLookup';
+import { getLiveColorPreview } from '../../../services/colorGrades/liveColorPreview';
 import { appendSurfaceEffects } from '../../../services/planarTracking/surfaceEffects';
 import { bindCableRenderTime } from '../../../services/faceCables/cableRenderTime';
 import { pauseIncompleteOperatorEffects } from '../../../services/operators/editableOperatorGraph';
@@ -91,7 +92,10 @@ export const createKeyframeEffectInterpolationActions: SliceCreator<KeyframeEffe
 
   getInterpolatedColorCorrection: (clipId, clipLocalTime) => {
     const { clips, clipKeyframes } = get();
-    const clip = clips.find(c => c.id === clipId);
+    const stored = clips.find(c => c.id === clipId);
+    // A running gesture (color-window drag) renders its live grade before it is committed.
+    const live = stored ? getLiveColorPreview(clipId) : undefined;
+    const clip = live && stored ? { ...stored, colorCorrection: live } : stored;
     if (!clip?.colorCorrection) {
       return undefined;
     }

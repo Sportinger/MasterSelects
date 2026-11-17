@@ -6,5 +6,8 @@
   .color-window-overlay .color-window-handle { cursor: ew-resize; }
   .color-window-overlay .color-window-handle:last-of-type { cursor: ns-resize; }
   .color-window-overlay .color-window-center { cursor: move; }
-  .color-window-overlay .color-window-label { fill: #f0c35a; font-size: 22px; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.7); stroke-width: 3px; pointer-events: none; }
+  .color-window-overlay .color-window-label { fill: #f0c35a; font-size: 22px; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.7); stroke-width: 3px; pointer-events: all; cursor: pointer; }
+  .color-window-overlay .color-window-label:hover { fill: #ffd97a; }
+  .color-window-overlay .color-window-label:focus { outline: none; }
+  .color-window-overlay .color-window-label:focus-visible { fill: #ffffff; text-decoration: underline; }
 }

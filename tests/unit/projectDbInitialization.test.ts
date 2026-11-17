@@ -10,7 +10,7 @@ beforeEach(async () => {
   vi.stubGlobal('indexedDB', { open });
   projectDB = (await import('../../src/services/projectDB')).projectDB;
 });
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 function fail(index: number, name = 'AbortError') {
   requests[index].error = new DOMException('Storage open failed', name);
@@ -112,11 +112,16 @@ describe('project database initialization recovery', () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
-  it('retries an aborted open once and shares recovery among concurrent callers', async () => {
+  // Transient opens retry after growing pauses (browserStorageFailure RETRY_DELAYS_MS: 200, 600, 1500 ms).
+  it('retries an aborted open after a pause and shares recovery among concurrent callers', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const first = projectDB.init();
     const second = projectDB.init();
     const results = Promise.allSettled([first, second]);
     fail(0);
+    await flush();
+    expect(open).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(200);
     await flush();
     expect(open).toHaveBeenCalledTimes(2);
     const db = succeed(1);
@@ -127,19 +132,24 @@ describe('project database initialization recovery', () => {
   it('bounds persistent failures but allows a later operation to recover', async () => {
     let now = 100_000;
     vi.spyOn(Date, 'now').mockImplementation(() => now);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const pending = expect(projectDB.init()).rejects.toMatchObject({ name: 'AbortError' });
-    fail(0);
-    await flush();
-    expect(open).toHaveBeenCalledTimes(2);
-    fail(1);
+    for (const [attempt, delay] of [200, 600, 1500].entries()) {
+      fail(attempt);
+      await flush();
+      await vi.advanceTimersByTimeAsync(delay);
+      await flush();
+    }
+    expect(open).toHaveBeenCalledTimes(4);
+    fail(3);
     await pending;
     expect(projectDB.hasInitFailed()).toBe(true);
     await expect(projectDB.init()).rejects.toMatchObject({ name: 'AbortError' });
-    expect(open).toHaveBeenCalledTimes(2);
+    expect(open).toHaveBeenCalledTimes(4);
     now += 5000;
     const recovered = projectDB.init();
-    expect(open).toHaveBeenCalledTimes(3);
-    const db = succeed(2);
+    expect(open).toHaveBeenCalledTimes(5);
+    const db = succeed(4);
     expect(await recovered).toBe(db);
     expect(projectDB.isAvailable()).toBe(true);
   });

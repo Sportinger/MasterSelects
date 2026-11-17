@@ -48,8 +48,16 @@ function continues(a: TimelineClip, b: TimelineClip, tolerance: number): boolean
   return sameLook(a, b);
 }
 
+/** JSON with sorted object keys: two equal transforms written in a different key order are one look. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, inner: unknown) => (inner && typeof inner === 'object' && !Array.isArray(inner)
+    ? Object.fromEntries(Object.entries(inner as Record<string, unknown>).toSorted(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)))
+    : inner));
+}
+
 function sameLook(a: TimelineClip, b: TimelineClip): boolean {
-  const look = (clip: TimelineClip) => JSON.stringify({
+  // Key order differs between pieces built by a switch and pieces restored from the project (2026-11-16).
+  const look = (clip: TimelineClip) => stableJson({
     transform: clip.transform, effects: clip.effects, masks: clip.masks ?? null,
     gradeMode: clip.colorGradeMode ?? null,
     // Clips following a camera grade share it; a local grade must match exactly.

@@ -1,5 +1,6 @@
 // Clip effect actions slice - extracted from clipSlice
 
+import { synchronizeLabelGroupEffects } from '../../types/labelGroupEffects';
 import type { AudioEffectInstance, Effect, EffectType, Keyframe, TimelineClip } from '../../types';
 import type { ClipEffectActions, SliceCreator, TimelineStore } from './types';
 import { captureSnapshot } from '../historyStore';
@@ -141,7 +142,14 @@ function withoutParams(params: Effect['params'], omit: readonly string[] | undef
   return omit?.length ? Object.fromEntries(Object.entries(params).filter(([id]) => !omit.includes(id))) : params;
 }
 
-export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get) => ({
+export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get) => {
+  // Label-colored adjustment layers on one track share their effect stack.
+  const syncLabelGroupEffects = (clipId: string) => {
+    const clips = get().clips;
+    const synced = synchronizeLabelGroupEffects(clips, clipId);
+    if (synced !== clips) { set({ clips: synced }); get().invalidateCache(); }
+  };
+  return {
   addClipEffect: (clipId, effectType, options) => {
     const { clipKeyframes, invalidateCache } = get();
     const clips = get().clips;
@@ -182,6 +190,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
         : c),
     });
     invalidateCache();
+    syncLabelGroupEffects(clipId);
     captureSnapshot('Add effect');
     return effect.id;
   },
@@ -218,6 +227,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     });
     invalidateCache();
     get().updateDuration();
+    syncLabelGroupEffects(clipId);
     captureSnapshot('Remove effect');
   },
 
@@ -252,6 +262,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     });
     invalidateCache();
     get().updateDuration();
+    syncLabelGroupEffects(clipId);
     captureSnapshot('Adjust effect');
   },
 
@@ -293,6 +304,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     });
     invalidateCache();
     get().updateDuration();
+    syncLabelGroupEffects(clipId);
     captureSnapshot(enabled ? 'Enable effect' : 'Bypass effect');
   },
 
@@ -316,6 +328,7 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
       }),
     });
     invalidateCache();
+    syncLabelGroupEffects(clipId);
     captureSnapshot('Reorder effect');
   },
 
@@ -465,4 +478,5 @@ export const createClipEffectSlice: SliceCreator<ClipEffectActions> = (set, get)
     invalidateCache();
     captureSnapshot('Reorder audio effect');
   },
-});
+};
+};

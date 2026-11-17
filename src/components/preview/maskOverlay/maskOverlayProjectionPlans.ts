@@ -33,6 +33,44 @@ export function withClipProjectionTransform(
   };
 }
 
+/**
+ * Projection of a clip's source UVs onto the preview. Clips that render without their own layer in
+ * the timeline layer list (multicam program pieces are drawn by the angle runtime) still need their
+ * transform: without it a rotated or scaled camera showed its mask and color-window outlines
+ * unrotated and unscaled, far from where the effect really applies (2026-11-17).
+ */
+export function getClipProjectionParams(input: {
+  layer: Layer | undefined;
+  transform: ClipTransform | null | undefined;
+  canvasWidth: number;
+  canvasHeight: number;
+  sourceSize?: { width?: number; height?: number } | null;
+}): LayerUvProjectionParams | null {
+  const { layer, transform, canvasWidth, canvasHeight, sourceSize } = input;
+  if (layer) return getProjectionParams(withClipProjectionTransform(layer, transform), canvasWidth, canvasHeight);
+  if (!transform) return null;
+  const width = sourceSize?.width && sourceSize.width > 0 ? sourceSize.width : canvasWidth;
+  const height = sourceSize?.height && sourceSize.height > 0 ? sourceSize.height : canvasHeight;
+  return {
+    sourceWidth: width,
+    sourceHeight: height,
+    outputWidth: canvasWidth,
+    outputHeight: canvasHeight,
+    canvasWidth,
+    canvasHeight,
+    position: { ...transform.position },
+    scale: getEffectiveScale(transform.scale),
+    rotation: {
+      x: (transform.rotation.x * Math.PI) / 180,
+      y: (transform.rotation.y * Math.PI) / 180,
+      z: (transform.rotation.z * Math.PI) / 180,
+    },
+    perspective: 2,
+    uvClampMin: -1000,
+    uvClampMax: 1001,
+  };
+}
+
 export function getLayerSourceSize(
   layer: Layer | undefined,
   fallback: { width: number; height: number },

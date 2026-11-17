@@ -14,7 +14,7 @@ const useMediaStore = media.store;
 import { useTimelineStore } from '../../src/stores/timeline';
 import { gradeWholeCamera, releaseCameraGrade, getCameraGradeStatus, cameraGradeForNewClip, cameraRuntimeGrade } from '../../src/services/colorGrades/cameraColorGrade';
 import { createDefaultColorCorrectionState } from '../../src/types/colorCorrection';
-import type { TimelineClip } from '../../src/types';
+import type { TimelineClip } from '../../src/types/timeline';
 
 const piece = (id: string, mediaFileId: string, startTime: number) => ({
   id, trackId: 'v-totale', name: id, startTime, duration: 5, inPoint: startTime, outPoint: startTime + 5,

@@ -43,6 +43,12 @@ export const currentWorkflowGetStateHardTargets = [
   { path: 'src/components/timeline/hooks/useTransitionCompositionOpen.ts', maxCurrentHits: 2 },
   { path: 'src/components/timeline/utils/audioRegionClipCommands.ts', maxCurrentHits: 7 },
   { path: 'src/services/colorGrades/remoteColorGradeCommands.ts', maxCurrentHits: 9 },
+  // 2026-11-16: camera grades (whole-camera remote grade commands and the lookups new multicam
+  // pieces and Multi Preview slots read at switch/render time) and the track-select tool's
+  // press-time edit operation.
+  { path: 'src/services/colorGrades/cameraColorGrade.ts', maxCurrentHits: 5 },
+  { path: 'src/services/colorGrades/cameraColorGradeQueries.ts', maxCurrentHits: 1 },
+  { path: 'src/components/timeline/hooks/useTimelineTrackSelectTool.ts', maxCurrentHits: 1 },
   { path: 'src/services/liveStream/localRecorder.ts', maxCurrentHits: 1 },
   { path: 'src/services/liveStream/streamSession.ts', maxCurrentHits: 5 },
   { path: 'src/services/liveStream/__tests__/streamStore.test.ts', maxCurrentHits: 18 },

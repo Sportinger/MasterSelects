@@ -18,6 +18,12 @@ describe('mergeContinuousProgramPieces', () => {
     expect(result.clips.map(clip => clip.id)).toEqual(['a', 'c', 'd']);
   });
 
+  it('treats equal transforms written in another key order as one look', () => {
+    const a = piece('a', 'holger', 10, 2, 100, { transform: { opacity: 1, scale: { x: 1, y: 1 }, position: { x: 0, y: 0, z: 0 } } as never });
+    const b = piece('b', 'holger', 12, 5, 102, { transform: { position: { z: 0, y: 0, x: 0 }, scale: { y: 1, x: 1 }, opacity: 1 } as never });
+    expect(mergeContinuousProgramPieces([a, b], options).removed.map(clip => clip.id)).toEqual(['b']);
+  });
+
   it('keeps cuts that change the source time, the look, or carry keyframes', () => {
     const jump = [piece('a', 'holger', 10, 2, 100), piece('b', 'holger', 12, 5, 140)];
     expect(mergeContinuousProgramPieces(jump, options).removed).toHaveLength(0);

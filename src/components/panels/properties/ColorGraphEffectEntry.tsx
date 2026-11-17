@@ -1,16 +1,31 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { TimelineClip } from '../../../types/timeline';
-import { getActiveColorVersion, isColorGradeNode } from '../../../types/colorCorrection';
+import { getActiveColorVersion, getOrderedRuntimeNodes, isColorGradeNode } from '../../../types/colorCorrection';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useDockStore } from '../../../stores/dockStore';
 import { requestNodeWorkspaceView } from '../../../services/nodeGraph/nodeWorkspaceNavigation';
 import { ColorNodeParameterControls } from '../color/ColorNodeParameterControls';
 import { ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
+import { ColorWindowQuickControls } from './ColorWindowQuickControls';
+import { ColorVersionPicker } from './ColorVersionPicker';
+import { InspectorNameRow } from './InspectorNameRow';
+import { startBatch, endBatch } from '../../../stores/historyStore';
+import { EffectBypassButton } from './EffectBypassButton';
+import { ColorNodeScopeButton } from './ColorNodeScopeButton';
+import { getCameraGradeStatus } from '../../../services/colorGrades/cameraColorGrade';
+import { countLabelGroupPeers } from '../../../types/labelGroupEffects';
+import { useColorWindowTarget } from '../../preview/colorWindowOverlay/colorWindowTarget';
 import { isEditorRepositoryWritable, subscribeEditorWriteAvailability } from '../../../services/project/repository/transaction/editorWriteAvailability';
 
 /** A view of the existing clip grade, not another entry in clip.effects. */
 export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: TimelineClip; visualEffectCount: number }) {
   const writable = useSyncExternalStore(subscribeEditorWriteAvailability, isEditorRepositoryWritable);
+  // How many clips share this clip's grade (whole camera or label group); 0 when it is its own.
+  const sharedWith = useTimelineStore(state => {
+    if (clip.colorGradeMode === 'remote') return getCameraGradeStatus(clip, state.clips)?.following ?? 0;
+    const peers = countLabelGroupPeers(state.clips, clip.id);
+    return peers > 0 ? peers + 1 : 0;
+  });
   const setEnabled = useTimelineStore(state => state.setColorCorrectionEnabled);
   const setStackIndex = useTimelineStore(state => state.setColorCorrectionStackIndex);
   const removeColor = useTimelineStore(state => state.removeColorCorrection);
@@ -19,9 +34,23 @@ export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: Timel
   const enabled = clip.colorCorrection?.enabled === true;
   const [collapsed, setCollapsed] = useState(!enabled);
   useEffect(() => { if (!enabled) setCollapsed(true); }, [enabled]);
+  // While the card is open the preview shows the selected node's window, as in the Color tab.
+  const setWindowTarget = useColorWindowTarget(state => state.setClipId);
+  const releaseWindowTarget = useColorWindowTarget(state => state.release);
+  const selectNode = useTimelineStore(state => state.selectColorNode);
+  const addNode = useTimelineStore(state => state.addColorNode);
+  const removeNode = useTimelineStore(state => state.removeColorNode);
+  const renameNode = useTimelineStore(state => state.renameColorNode);
+  useEffect(() => {
+    if (collapsed) return;
+    setWindowTarget(clip.id);
+    return () => releaseWindowTarget(clip.id);
+  }, [clip.id, collapsed, releaseWindowTarget, setWindowTarget]);
   if (!clip.colorCorrection && !clip.nodeGraph?.forcedBuiltIns?.includes('color')) return null;
   const version = clip.colorCorrection && getActiveColorVersion(clip.colorCorrection);
   const nodes = version?.nodes.filter(isColorGradeNode) ?? [];
+  // Nodes the renderer actually grades (on the path from Input to Output); others are flagged.
+  const renderedNodeIds = new Set(version ? getOrderedRuntimeNodes(version).map(node => node.id) : []);
   const stackIndex = Math.min(visualEffectCount, Math.max(0, Math.trunc(clip.colorCorrection?.stackIndex ?? 0)));
 
   return <div className={`effect-item color-graph-effect-entry ${!enabled ? 'bypassed' : ''}`}
@@ -36,15 +65,7 @@ export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: Timel
         <span className="effect-collapse-chevron" aria-hidden="true">{collapsed ? '\u25B6' : '\u25BC'}</span>
         <span className="effect-name">Color</span>
       </button>
-      <button type="button" className={`effect-bypass-btn ${!enabled ? 'bypassed' : ''}`}
-        disabled={!writable}
-        aria-label={enabled ? 'Bypass Color' : 'Enable Color'} aria-pressed={enabled}
-        title={enabled ? 'Bypass Color' : 'Enable Color'} onClick={() => setEnabled(clip.id, !enabled)}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
-          {enabled ? <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>
-            : <circle cx="12" cy="12" r="10" strokeDasharray="4 4" />}
-        </svg>
-      </button>
+      <EffectBypassButton enabled={enabled} label="Color" disabled={!writable} onToggle={next => setEnabled(clip.id, next)} />
       <button type="button" className="effect-bypass-btn" aria-label="Open Color Graph in Nodes" title="Open Color Graph in Nodes"
         onClick={() => { requestNodeWorkspaceView(clip.id, 'color'); activatePanelType('node-workspace'); }}>Nodes</button>
       <button type="button" className="effect-bypass-btn" disabled={!writable || stackIndex === 0} aria-label="Move Color up"
@@ -56,11 +77,35 @@ export function ColorGraphEffectEntry({ clip, visualEffectCount }: { clip: Timel
         onClick={() => removeColor(clip.id)}>&times;</button>
     </div>
     {!collapsed && <div className="effect-params">
+      <ColorVersionPicker clip={clip} disabled={!writable || !enabled} />
       {version && nodes.map(node => <ResolveInspectorSection key={`${version.id}:${node.id}`} title={node.name}
-        enabled={node.enabled !== false} onEnabledChange={writable ? next => setNodeEnabled(clip.id, node.id, next) : undefined}>
+        indicator="none" className={`color-node-section${node.enabled === false ? ' is-bypassed' : ''}`}
+        headerActions={<>
+          {!renderedNodeIds.has(node.id) && <span className="color-node-unconnected" role="status"
+            title="This node is not on the path from Input to Output in the color graph, so it does not change the picture. Connect it in Nodes.">not connected</span>}
+          <ColorNodeScopeButton clip={clip} node={node} sharedWith={sharedWith} disabled={!writable} />
+          <EffectBypassButton enabled={node.enabled !== false} label={node.name} disabled={!writable || !enabled}
+            onToggle={next => setNodeEnabled(clip.id, node.id, next)} />
+          <button type="button" className="effect-bypass-btn color-node-remove" disabled={!writable || nodes.length < 2}
+            aria-label={`Remove ${node.name}`} title={nodes.length < 2 ? 'The last correction cannot be removed; bypass it instead' : `Remove ${node.name}`}
+            onClick={event => { event.stopPropagation(); removeNode(clip.id, node.id); }}>&times;</button>
+        </>}>
+        <div onPointerDownCapture={() => { if (clip.colorCorrection?.ui?.selectedNodeId !== node.id) selectNode(clip.id, node.id); }}>
+        <InspectorNameRow key={node.name} label="Name" ariaLabel="Node name" name={node.name} disabled={!writable}
+          onCommit={name => renameNode(clip.id, node.id, name)} />
+        <ColorWindowQuickControls clipId={clip.id} versionId={version.id} node={node} disabled={!writable || !enabled || node.enabled === false} />
         <ColorNodeParameterControls clip={clip} versionId={version.id} node={node} disabled={!writable || !enabled || node.enabled === false} />
+        </div>
       </ResolveInspectorSection>)}
-      {!nodes.length && <p className="effect-info">{version ? 'No correction nodes. Add one in Nodes.' : 'Enable Color to initialize the grade.'}</p>}
+      {!nodes.length && <p className="effect-info">{version ? 'No correction nodes yet.' : 'Enable Color to initialize the grade.'}</p>}
+      {version && <button type="button" className="effect-bypass-btn color-node-add" disabled={!writable}
+        title="Add a correction after the others (in this version)" onClick={() => {
+          const batch = startBatch('Add color correction');
+          try {
+            const nodeId = addNode(clip.id, 'primary');
+            renameNode(clip.id, nodeId, `Correction ${nodes.length + 1}`);
+          } finally { if (batch.opened) endBatch(); }
+        }}>+ Correction</button>}
     </div>}
   </div>;
 }

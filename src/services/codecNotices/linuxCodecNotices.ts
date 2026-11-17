@@ -41,11 +41,12 @@ export function reportLinuxCodecSupport(
   }
   const show = shouldShowLinuxCodecNotice({ platform, supported, dismissed: isLinuxCodecNoticeDismissed(id) });
   if (show) {
-    useLinuxCodecNoticeStore.getState().show({ id, context });
+    const notices = useLinuxCodecNoticeStore.getState();
+    notices.show({ id, context });
     // A passive notice (no choice to make) is shown once per browser and fades out; the log keeps it.
     if (PASSIVE_NOTICES.has(id)) {
-      useUiSettingsStore.getState().dismissCodecNotice(id);
-      setTimeout(() => useLinuxCodecNoticeStore.getState().hide(id), PASSIVE_NOTICE_MS);
+      dismissLinuxCodecNotice(id, { keepVisible: true });
+      setTimeout(() => notices.hide(id), PASSIVE_NOTICE_MS);
     }
   }
   return show;
@@ -61,9 +62,9 @@ export function withdrawLinuxCodecNotice(id: LinuxCodecNoticeId): void {
 }
 
 /** The user closed the notice: it stays closed, also after a reload. */
-export function dismissLinuxCodecNotice(id: LinuxCodecNoticeId): void {
+export function dismissLinuxCodecNotice(id: LinuxCodecNoticeId, options: { keepVisible?: boolean } = {}): void {
   useUiSettingsStore.getState().dismissCodecNotice(id);
-  useLinuxCodecNoticeStore.getState().hide(id);
+  if (!options.keepVisible) withdrawLinuxCodecNotice(id);
 }
 
 export function resetLinuxCodecNoticeLogForTests(): void {

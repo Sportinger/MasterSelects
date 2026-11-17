@@ -237,6 +237,9 @@ export interface ColorCorrectionActions {
   duplicateColorVersion: (clipId: string) => string;
   deleteColorVersion: (clipId: string, versionId: string) => void;
   setActiveColorVersion: (clipId: string, versionId: string) => void;
+  renameColorVersion: (clipId: string, versionId: string, name: string) => void;
+  /** 'clip' keeps a node of a shared grade on this clip only; 'shared' gives it to every clip of the grade. */
+  setColorNodeScope: (clipId: string, nodeId: string, scope: 'shared' | 'clip') => void;
 }
 
 export interface LinkedGroupActions {

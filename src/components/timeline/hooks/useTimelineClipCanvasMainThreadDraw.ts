@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { useTimelineZoomActivity } from './useTimelineZoomActivity';
 import { flags } from '../../../engine/featureFlags';
 import {
   reportTimelineCanvasDrawDiagnostics,
@@ -101,6 +102,8 @@ export function useTimelineClipCanvasMainThreadDraw(input: TimelineClipCanvasMai
     thumbnailSlotPx,
   } = input;
   const rafRef = useRef<number | null>(null);
+  // Also a dependency below: the settle after a zoom gesture repaints the waveforms sharp.
+  const zooming = useTimelineZoomActivity();
 
   useEffect(() => {
     return () => {
@@ -153,6 +156,7 @@ export function useTimelineClipCanvasMainThreadDraw(input: TimelineClipCanvasMai
         resolveGeometry,
         getMediaStatus,
         requestRedraw,
+        preferStaleWaveforms: zooming,
       });
       reportTimelineCanvasDrawDiagnostics(trackId, {
         ...diagnostics,
@@ -193,5 +197,5 @@ export function useTimelineClipCanvasMainThreadDraw(input: TimelineClipCanvasMai
     };
     // scrollX intentionally excluded; scrollBucket drives viewport-thumbnail redraws.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workerMode, clips, trackId, height, cssWidth, canvasOffsetX, timeToPixel, selectedClipIds, hoveredClipId, trackColor, selectionBorderColor, scrollBucket, viewportWidth, thumbnailsEnabled, waveformsEnabled, audioDisplayMode, showFaceRanges, clipDrag, clipDragPreview, clipTrim, waveformPyramids, spectrogramTileSets, mediaFileStatusById, mediaThumbnailUrlsById, redrawNonce, workerEligibility, workerRuntimeFallbackReason, workerCanvasGeneration, markMainThreadCanvasContextInitialized]);
+  }, [workerMode, clips, trackId, height, cssWidth, canvasOffsetX, timeToPixel, selectedClipIds, hoveredClipId, trackColor, selectionBorderColor, scrollBucket, viewportWidth, thumbnailsEnabled, waveformsEnabled, audioDisplayMode, showFaceRanges, clipDrag, clipDragPreview, clipTrim, waveformPyramids, spectrogramTileSets, mediaFileStatusById, mediaThumbnailUrlsById, redrawNonce, workerEligibility, workerRuntimeFallbackReason, workerCanvasGeneration, markMainThreadCanvasContextInitialized, zooming]);
 }

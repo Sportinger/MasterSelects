@@ -27,6 +27,7 @@ vi.mock('../../src/services/project/mediaReconnect', () => ({
   reconnectMedia: mocks.reconnectMedia,
   getMediaReconnectProgress: () => mocks.external,
   subscribeMediaReconnect: () => () => {},
+  offlineMediaFiles: () => (mocks.folders as Array<{ files: string[] }>).flatMap(folder => folder.files.map(name => ({ id: name, name }))),
 }));
 vi.mock('../../src/services/project/mediaReconnectFolders', () => ({
   offlineMediaFolders: async () => mocks.folders,

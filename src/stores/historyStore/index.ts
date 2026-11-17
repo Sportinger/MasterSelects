@@ -87,7 +87,7 @@ export const useHistoryStore = create<HistoryState>()(subscribeWithSelector((set
   recordEvent: (type,label) => { if (isHistoryDisabledForDebug() || type === 'autosave') return; const timestamp=Date.now(); const trimmed=label.trim(); const event: HistoryTimelineEvent={ id:`event:${type}:${timestamp}:${Math.random().toString(36).slice(2,8)}`,type,label:trimmed || 'History event',timestamp }; set(s=>({eventLog:[...s.eventLog,event].slice(-MAX_HISTORY_EVENT_LOG_SIZE)})); },
   restoreEntry: entry => restoreHistoryEntryAction(entry, restoreContext(set,get)), restoreBranch: (id,index) => restoreHistoryBranchAction(id,index,restoreContext(set,get)),
   startBatch: label => { if (getEditorRepositorySession()) { if (getEditorTransactionToken()) return { opened:false, batchId:null }; /* A batch started inside a running editor transaction joins it: a second gesture would stay open and block Undo. */ const opened = beginEditorGesture(label); if (opened.opened) set({ batchId: opened.batchId, batchLabel: label }); return opened; } const existing=get().batchId; if (isHistoryDisabledForDebug() || existing !== null) return { opened:false,batchId:existing }; flushPendingCapture(); if (get().batchId !== null) return { opened:false,batchId:get().batchId }; if (!get().activeNodeId) { const initial=createSnapshot('initial'); set(appendNode(get(),initial)); } const batchId=nextBatchId++; set({batchId,batchLabel:label}); return {opened:true,batchId}; },
-  endBatch: () => { const state=get(); if (getEditorRepositorySession()) { const id = getCurrentEditorGestureId() ?? state.batchId; if (id !== null) finishEditorGesture(id); if (id === state.batchId) set({batchId:null,batchLabel:null}); return; } if (state.batchId === null) return; assertExclusiveTimelineMutationAllowed(); if (isHistoryDisabledForDebug()) { set({batchId:null,batchLabel:null}); return; } const started=typeof performance !== 'undefined'?performance.now():Date.now(); const snapshot=createSnapshot(state.batchLabel || 'batch',state.nodes[state.activeNodeId ?? '']?.snapshot ?? null); const elapsed=(typeof performance !== 'undefined'?performance.now():Date.now())-started; if(elapsed>HISTORY_CAPTURE_WARN_MS)log.warn('Slow history batch capture',{label:state.batchLabel||'batch',durationMs:Math.round(elapsed)}); set({...appendNode(get(),snapshot),batchId:null,batchLabel:null}); suppressCaptures(); },
+  endBatch: () => { if (get().batchId !== null || getCurrentEditorGestureId() !== null) runBeforeBatchEndHooks(); const state=get(); if (getEditorRepositorySession()) { const id = getCurrentEditorGestureId() ?? state.batchId; if (id !== null) finishEditorGesture(id); if (id === state.batchId) set({batchId:null,batchLabel:null}); return; } if (state.batchId === null) return; assertExclusiveTimelineMutationAllowed(); if (isHistoryDisabledForDebug()) { set({batchId:null,batchLabel:null}); return; } const started=typeof performance !== 'undefined'?performance.now():Date.now(); const snapshot=createSnapshot(state.batchLabel || 'batch',state.nodes[state.activeNodeId ?? '']?.snapshot ?? null); const elapsed=(typeof performance !== 'undefined'?performance.now():Date.now())-started; if(elapsed>HISTORY_CAPTURE_WARN_MS)log.warn('Slow history batch capture',{label:state.batchLabel||'batch',durationMs:Math.round(elapsed)}); set({...appendNode(get(),snapshot),batchId:null,batchLabel:null}); suppressCaptures(); },
   cancelBatch: () => { if (getEditorRepositorySession()) { const id=getCurrentEditorGestureId() ?? get().batchId; if(id!==null)finishEditorGesture(id,true); if(id===get().batchId)set({batchId:null,batchLabel:null}); return; } if (get().batchId === null) return; assertExclusiveTimelineMutationAllowed(); const snapshot=get().getActiveSnapshot(); if (snapshot) { set({isApplying:true}); applySnapshot(deepClone(snapshot)); set({isApplying:false}); suppressCaptures(); } set({batchId:null,batchLabel:null}); },
   setIsApplying: value => set({isApplying:value}), clearHistory: () => set({nodes:{},rootId:null,activeNodeId:null,lastVisitedChildByNodeId:{}}),
   serializeForProject: () => { if (getEditorRepositorySession()) return null; const s=get(); return serializeHistoryForProject({ nodes:s.nodes,rootId:s.rootId,activeNodeId:s.activeNodeId,lastVisitedChildByNodeId:s.lastVisitedChildByNodeId,eventLog:s.eventLog,isHistoryDisabled:isHistoryDisabledForDebug(),persistHistorySnapshots:PERSIST_HISTORY_SNAPSHOTS,maxEventLogSize:MAX_HISTORY_EVENT_LOG_SIZE }); },
@@ -101,6 +101,23 @@ export const useHistoryStore = create<HistoryState>()(subscribeWithSelector((set
  * for diagnostics and callers that need stack-shaped data while they migrate
  * from the former v1 history model.
  */
+// Work deferred during one gesture (a drag) runs right before its batch ends, inside it, so it
+// lands in the same undo step and repository transaction.
+const beforeBatchEndHooks = new Set<() => void>();
+export function onBeforeHistoryBatchEnd(hook: () => void): () => void {
+  beforeBatchEndHooks.add(hook);
+  return () => { beforeBatchEndHooks.delete(hook); };
+}
+function runBeforeBatchEndHooks(): void {
+  for (const hook of [...beforeBatchEndHooks]) {
+    try { hook(); } catch (error) { log.warn('Deferred gesture work failed', error); }
+  }
+}
+let historyBatchOpen = false;
+useHistoryStore.subscribe(state => state.batchId, batchId => { historyBatchOpen = batchId !== null; });
+/** Whether a history batch (one gesture such as a slider or window drag) is open. */
+export function isHistoryBatchOpen(): boolean { return historyBatchOpen; }
+
 export function getHistoryStateView() {
   const state = useHistoryStore.getState();
   const currentNode = state.activeNodeId ? state.nodes[state.activeNodeId] : undefined;

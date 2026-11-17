@@ -105,6 +105,8 @@ import {
 } from './editOperations/transitionCompositionMaintenance';
 import { isVectorAnimationSourceType } from '../../types/vectorAnimation';
 import { useMediaStore } from '../mediaStore';
+import { adoptLabelGroupLook } from '../../types/labelGroupEffects';
+import { applyRemoteColorGrade, extractRemoteColorGrade } from '../../types/colorGradeOwnership';
 
 export const createClipSlice: SliceCreator<CoreClipActions> = (set, get) => ({
   addClip: (...args) => applyAddClipAction({ set, get }, ...args),
@@ -623,10 +625,15 @@ export const createClipSlice: SliceCreator<CoreClipActions> = (set, get) => ({
       log.warn('Cannot update clip on locked track', { id });
       return;
     }
-    setClipsAndCleanupTransitionComps(set, clips, {
-      clips: clips.map(c => c.id === id ? applyClipUpdatesWithAudioAnalysisInvalidation(c, updates) : c),
-    });
+    let nextClips = clips.map(c => c.id === id ? applyClipUpdatesWithAudioAnalysisInvalidation(c, updates) : c);
+    // A new label color on an adjustment layer switches it to that color group's grade and effects.
+    if ('labelColor' in updates) {
+      nextClips = adoptLabelGroupLook(nextClips, id,
+        (target, source) => applyRemoteColorGrade(target, extractRemoteColorGrade(source)));
+    }
+    setClipsAndCleanupTransitionComps(set, clips, { clips: nextClips });
     ensureTransitionCompositionsForChangedClips(set, get, [id], clips);
+    if ('labelColor' in updates) get().invalidateCache();
     updateDuration();
   },
 

@@ -19,4 +19,5 @@ describe('explicit full preview quality', () => {
     expect(resolvePreviewRenderQuality(3840, 2160, 0.5, true)).toBe(0.5);
     expect(resolvePreviewRenderQuality(3840, 2160, 0.25, true)).toBe(0.25);
   });
+
 });

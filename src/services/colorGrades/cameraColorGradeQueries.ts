@@ -1,5 +1,5 @@
 import { useMediaStore } from '../../stores/mediaStore';
-import type { TimelineClip } from '../../types';
+import type { TimelineClip } from '../../types/timeline';
 import { compileRuntimeColorGrade, type RuntimeColorGrade } from '../../types/colorCorrection';
 import { applyRemoteColorGrade, getColorGradeSourceId, type RemoteColorGradeState } from '../../types/colorGradeOwnership';
 

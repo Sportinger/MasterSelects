@@ -6,6 +6,7 @@ import type { Layer, TimelineClip, TimelineTrack } from '../../types';
 import type { FrameContext } from './types';
 import type { TimelineLayerTransformPreview } from '../../stores/timeline/storeTypes/toolTypes';
 import { liveInputRuntime } from '../mediaRuntime/liveInputRuntime';
+import { getLiveColorPreviewRevision } from '../colorGrades/liveColorPreview';
 import { getLazyImageStatusRevision } from '../timeline/lazyImageElements';
 
 const log = Logger.create('LayerCache');
@@ -36,6 +37,7 @@ export class LayerCache {
   private lastLayerTransformPreview: TimelineLayerTransformPreview | null = null;
   private lastLiveInputRevision = -1;
   private lastLazyImageRevision = -1;
+  private lastLiveColorRevision = -1;
 
   // Stats for debugging
   private cacheHits = 0;
@@ -69,6 +71,9 @@ export class LayerCache {
     // An image that finished loading (or failed) after the last build must enter the layer list.
     const lazyImageRevision = getLazyImageStatusRevision();
     const lazyImageChanged = lazyImageRevision !== this.lastLazyImageRevision;
+    // A live grade of a running gesture changes layer colour without any store change.
+    const liveColorRevision = getLiveColorPreviewRevision();
+    const liveColorChanged = liveColorRevision !== this.lastLiveColorRevision;
 
     const needsRebuild = !this.cacheValid ||
       clipsChanged ||
@@ -80,6 +85,7 @@ export class LayerCache {
       layerTransformPreviewChanged ||
       liveInputChanged ||
       lazyImageChanged ||
+      liveColorChanged ||
       frameChanged;
 
     // Log cache stats periodically
@@ -104,6 +110,7 @@ export class LayerCache {
     this.lastLayerTransformPreview = ctx.layerTransformPreview;
     this.lastLiveInputRevision = liveInputRevision;
     this.lastLazyImageRevision = lazyImageRevision;
+    this.lastLiveColorRevision = liveColorRevision;
 
     return { useCache: false, layers: [] };
   }

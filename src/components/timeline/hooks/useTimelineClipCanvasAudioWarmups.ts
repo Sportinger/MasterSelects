@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useTimelineZoomActivity } from './useTimelineZoomActivity';
 import type { TimelineSpectrogramTileSet } from '../../../services/audio/timelineSpectrogramCache';
 import {
   collectTimelineAudioAnalysisArtifactRefs,
@@ -252,8 +253,10 @@ export function useTimelineClipCanvasAudioWarmups(
     );
   }, [visibleSourceWaveformGenerationKey, visibleSourceWaveformGenerationRequests, waveformsEnabled]);
 
+  // Every zoom step changes the visible set; derive artifacts once the zoom has settled.
+  const zooming = useTimelineZoomActivity();
   useEffect(() => {
-    if (!waveformsEnabled || !visibleAudioArtifactClipIdKey) return;
+    if (zooming || !waveformsEnabled || !visibleAudioArtifactClipIdKey) return;
     const cleanups = visibleAudioArtifactClipIds.map((clipId) => (
       audioDisplayMode === 'spectral'
         ? scheduleTimelineSpectrogramTileGeneration({
@@ -268,7 +271,7 @@ export function useTimelineClipCanvasAudioWarmups(
     return () => {
       cleanups.forEach((cleanup) => cleanup());
     };
-  }, [audioDisplayMode, visibleAudioArtifactClipIdKey, visibleAudioArtifactClipIds, waveformsEnabled]);
+  }, [audioDisplayMode, visibleAudioArtifactClipIdKey, visibleAudioArtifactClipIds, waveformsEnabled, zooming]);
 
   return {
     waveformPyramids,

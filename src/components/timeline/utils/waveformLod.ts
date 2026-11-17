@@ -472,3 +472,26 @@ export function resolveWaveformDisplayReferencePeak(
     minReferencePeak,
   );
 }
+
+/**
+ * Width rounded up to the next quarter octave (steps of ~19 %). Waveforms are computed and rastered
+ * at this width and drawn stretched to the real one, so zoom steps inside one step reuse them.
+ */
+export function quantizeWaveformWidth(width: number): number {
+  const safeWidth = Math.max(1, Math.floor(width));
+  // Smallest rounded quarter-octave step that is at least the width; idempotent for step values.
+  let step = Math.floor(Math.log2(safeWidth) * 4) - 1;
+  while (Math.round(2 ** (step / 4)) < safeWidth) step += 1;
+  return Math.round(2 ** (step / 4));
+}
+
+/**
+ * Width and pixels-per-second a waveform is computed at: the quantized width (capped), the rate
+ * scaled with it, so zoom steps reuse the same columns instead of renormalizing them every step.
+ */
+export function quantizeWaveformLodRequest(width: number, pixelsPerSecond: number): { width: number; pixelsPerSecond: number } {
+  const safeWidth = Math.max(1, Math.floor(width));
+  const quantized = Math.min(MAX_WAVEFORM_LOD_COLUMNS, quantizeWaveformWidth(safeWidth));
+  const scale = quantized / safeWidth;
+  return { width: quantized, pixelsPerSecond: pixelsPerSecond * scale };
+}

@@ -274,6 +274,7 @@ export async function createLoadStateGeneratedClip(params: {
       transitionRecipeBlendWindows: serializedClip.transitionRecipeBlendWindows ? structuredClone(serializedClip.transitionRecipeBlendWindows) : undefined,
       masks: serializedClip.masks,
       colorGradeMode: serializedClip.colorGradeMode,
+      labelColor: serializedClip.labelColor,
       localColorCorrection: serializedClip.localColorCorrection
         ? structuredClone(serializedClip.localColorCorrection)
         : undefined,

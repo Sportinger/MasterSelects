@@ -75,6 +75,41 @@ function publicationFor(session: RepositorySession) {
   }); publications.set(session, host); return host;
 }
 const log = Logger.create('EditorRepositoryLifecycle');
+
+/**
+ * What each opening stage is doing, shown under the progress bar together with how long it has run.
+ * A stage that waited silently (the storage worker took minutes to start after a system restart,
+ * 2026-11-17) looked like a hang; now the card says what it waits for and that it is still waiting.
+ */
+const LOAD_STAGE_HINTS: Partial<Record<string, string>> = {
+  opening: 'Checking the project folder',
+  source: 'Reading the project description and backups',
+  storage: 'Waiting for the browser to start the background reader',
+  importing: 'Converting old project files',
+  recovery: 'Replaying the saved history',
+  projection: 'Reading clips, media and compositions',
+  activation: 'Building timeline and preview',
+};
+const SLOW_STAGE_HINTS: Partial<Record<string, string>> = {
+  storage: 'Right after a computer restart or under heavy load the browser can take minutes to start it.',
+  recovery: 'Large histories take longer the first time after a restart.',
+};
+let loadStageTicker: ReturnType<typeof setInterval> | null = null;
+function stopLoadStageTicker(): void { if (loadStageTicker) clearInterval(loadStageTicker); loadStageTicker = null; }
+function showLoadStage(stage: Parameters<typeof setProjectLoadProgress>[0] & object, phase: string, detail?: string): void {
+  stopLoadStageTicker();
+  const startedAt = Date.now();
+  const render = () => {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    const parts = [detail ?? LOAD_STAGE_HINTS[phase]];
+    if (seconds >= 2) parts.push(`${seconds} s`);
+    if (seconds >= 10 && SLOW_STAGE_HINTS[phase]) parts.push(SLOW_STAGE_HINTS[phase]);
+    // Load progress is editor UI state, never a project change.
+    withRepositoryHydration(() => setProjectLoadProgress({ ...stage, detail: parts.filter(Boolean).join(' · ') }));
+  };
+  render();
+  loadStageTicker = setInterval(render, 1000);
+}
 /** Set when a project open cancelled the background scratch open; a failed open brings it back. */
 let scratchSuperseded = false;
 const lifecycle = createLifecycle({
@@ -82,6 +117,7 @@ const lifecycle = createLifecycle({
   progress(progress) {
     withRepositoryHydration(() => {
       if (progress.phase === 'ready') {
+        stopLoadStageTicker();
         completeProjectLoadProgress();
         startScheduledLinkedMediaConnection();
         // A copy into this project that a closed page interrupted is reported now (after hydration: it writes a view).
@@ -90,18 +126,19 @@ const lifecycle = createLifecycle({
         if (timeline) scheduleMediaSourceArtifactProjectionForClips(timeline.clips);
         return;
       }
-      if (progress.phase === 'failed') { failProjectLoadProgress(new Error(progress.error ?? 'Project could not be opened')); return; }
+      if (progress.phase === 'failed') { stopLoadStageTicker(); failProjectLoadProgress(new Error(progress.error ?? 'Project could not be opened')); return; }
       const stages = {
         opening: { phase: 'opening', percent: 8, message: 'Opening saved project' },
         source: { phase: 'opening', percent: 10, message: 'Reading selected project' },
+        storage: { phase: 'opening', percent: 15, message: 'Starting project storage' },
         importing: { phase: 'opening', percent: 12, message: 'Importing legacy project' },
         recovery: { phase: 'opening', percent: 25, message: 'Restoring project history' },
         projection: { phase: 'media', percent: 60, message: 'Reading saved project' },
         activation: { phase: 'timeline', percent: 80, message: 'Restoring editor' },
       } as const;
-      setProjectLoadProgress({ ...stages[progress.phase], blocking: true,
-        detail: !progress.processedRecords ? undefined : progress.phase === 'recovery' ? `${progress.processedRecords.toLocaleString()} saved items recovered`
-          : progress.phase === 'importing' ? `${progress.processedRecords.toLocaleString()} project files converted` : undefined });
+      const detail = !progress.processedRecords ? undefined : progress.phase === 'recovery' ? `${progress.processedRecords.toLocaleString()} saved items recovered`
+        : progress.phase === 'importing' ? `${progress.processedRecords.toLocaleString()} project files converted` : undefined;
+      showLoadStage({ ...stages[progress.phase], blocking: true }, progress.phase, detail);
     });
   },
   async beforeReceipt(session) {
@@ -153,9 +190,16 @@ export async function flushEditorRepository(): Promise<boolean> {
   await lifecycle.flush({ retry: true, measure: true }); return true;
 }
 export async function retryEditorRepository(): Promise<void> { await lifecycle.flush({ retry: true }); }
+// Decoding the whole project is costly in large projects (~30 ms at 950 clips) and the toolbar
+// asks every two seconds; an unchanged projection returns the previous decode.
+let decodedProject: { entities: unknown; workspace: unknown; project: ProjectFile } | null = null;
 export function readEditorRepositoryProject(): ProjectFile | null {
   const session = getActiveRepositorySession(); if (!session) return null;
-  return decodeProjectDomains(session.coordinator.getProjection().entities, projectWorkspace);
+  const entities = session.coordinator.getProjection().entities;
+  if (decodedProject && decodedProject.entities === entities && decodedProject.workspace === projectWorkspace) return decodedProject.project;
+  const project = decodeProjectDomains(entities, projectWorkspace);
+  decodedProject = { entities, workspace: projectWorkspace, project };
+  return project;
 }
 export async function flushEditorWorkspace(project: ProjectFile): Promise<void> {
   const session = getActiveRepositorySession(); if (!session || !session.opening.writable) return;
