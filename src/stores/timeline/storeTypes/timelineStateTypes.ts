@@ -54,6 +54,9 @@ export interface TimelineState {
   scrollX: number;
   trackHeaderWidth: number;
   timelineSplitRatio: number | null;
+  /** Vertical scroll of the video and audio track sections (view state, saved per composition). */
+  videoScrollY: number;
+  audioScrollY: number;
   snappingEnabled: boolean;
   // Musical division the bars grid draws and snaps to (issue #299). View state:
   // persisted per user in localStorage, never in the project.

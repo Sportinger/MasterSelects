@@ -272,6 +272,13 @@ export const createPlaybackSlice: SliceCreator<PlaybackActions> = (set, get) => 
     set({ timelineSplitRatio: nextRatio });
   },
 
+  setTimelineSectionScroll: (section, scrollY) => {
+    const value = Number.isFinite(scrollY) ? Math.max(0, Math.round(scrollY)) : 0;
+    const key = section === 'video' ? 'videoScrollY' : 'audioScrollY';
+    if (get()[key] === value) return;
+    set(section === 'video' ? { videoScrollY: value } : { audioScrollY: value });
+  },
+
   toggleSnapping: () => {
     set((state) => {
       const snappingEnabled = !state.snappingEnabled;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTimelineStore } from '../../../stores/timeline';
 import type { Dispatch, SetStateAction, WheelEvent as ReactWheelEvent } from 'react';
 
 import {
@@ -62,10 +63,58 @@ export function useTimelineSectionScroll({
   setForceVideoBottomScroll,
 }: UseTimelineSectionScrollProps): UseTimelineSectionScrollReturn {
   const [scrollY, setScrollY] = useState(0);
-  const [videoScrollY, setVideoScrollY] = useState(0);
-  const [audioScrollY, setAudioScrollY] = useState(0);
+  // The section scroll positions live in the timeline store as view state, so the project restores
+  // them on reopen and per composition (2026-11-17). Scrolling writes there once it settles.
+  const [videoScrollY, setVideoScrollY] = useState(() => useTimelineStore.getState().videoScrollY);
+  const [audioScrollY, setAudioScrollY] = useState(() => useTimelineStore.getState().audioScrollY);
   const videoScrollYRef = useRef(videoScrollY);
   const audioScrollYRef = useRef(audioScrollY);
+  const storedScrollRef = useRef({ video: videoScrollY, audio: audioScrollY });
+  // A restored position can exceed the section while its tracks are still loading; it is kept as a
+  // target and applied as the content grows, and not saved back clamped (that lost it on reload).
+  const restoreTargetRef = useRef<Record<TrackSectionKind, number | null>>({ video: videoScrollY || null, audio: audioScrollY || null });
+  const restore = useCallback((section: TrackSectionKind, value: number) => {
+    restoreTargetRef.current[section] = value > 0 ? value : null;
+    window.setTimeout(() => { restoreTargetRef.current[section] = null; }, 5_000);
+  }, []);
+  useEffect(() => {
+    restore('video', restoreTargetRef.current.video ?? 0);
+    restore('audio', restoreTargetRef.current.audio ?? 0);
+  }, [restore]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const store = useTimelineStore.getState();
+      if (restoreTargetRef.current.video === null) {
+        storedScrollRef.current.video = Math.round(videoScrollY);
+        store.setTimelineSectionScroll('video', videoScrollY);
+      }
+      if (restoreTargetRef.current.audio === null) {
+        storedScrollRef.current.audio = Math.round(audioScrollY);
+        store.setTimelineSectionScroll('audio', audioScrollY);
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [videoScrollY, audioScrollY]);
+  useEffect(() => useTimelineStore.subscribe(
+    state => [state.videoScrollY, state.audioScrollY] as const,
+    ([video, audio]) => {
+      // Only outside changes (project open, composition switch) move the sections.
+      if (video !== storedScrollRef.current.video) { storedScrollRef.current.video = video; restore('video', video); videoScrollYRef.current = video; setVideoScrollY(video); }
+      if (audio !== storedScrollRef.current.audio) { storedScrollRef.current.audio = audio; restore('audio', audio); audioScrollYRef.current = audio; setAudioScrollY(audio); }
+    },
+    { equalityFn: (left, right) => left[0] === right[0] && left[1] === right[1] },
+  ), [restore]);
+  useEffect(() => {
+    const apply = (section: TrackSectionKind, contentHeight: number, viewportHeight: number) => {
+      const target = restoreTargetRef.current[section];
+      if (target === null || viewportHeight <= 0) return;
+      const next = clampScrollY(target, contentHeight, viewportHeight);
+      if (section === 'video') { videoScrollYRef.current = next; setVideoScrollY(next); } else { audioScrollYRef.current = next; setAudioScrollY(next); }
+      if (next >= target - 1) restoreTargetRef.current[section] = null;
+    };
+    apply('video', videoSectionMetrics.contentHeight, videoViewportHeight);
+    apply('audio', audioScrollableContentHeight, audioViewportHeight);
+  }, [videoSectionMetrics.contentHeight, videoViewportHeight, audioScrollableContentHeight, audioViewportHeight]);
   const sectionScrollAnimationFrameRef = useRef<Record<TrackSectionKind, number | null>>({
     video: null,
     audio: null,
@@ -88,6 +137,7 @@ export function useTimelineSectionScroll({
   }, [audioScrollY]);
 
   const setSectionScrollY = useCallback((sectionKind: TrackSectionKind, nextScrollY: number) => {
+    restoreTargetRef.current[sectionKind] = null;
     if (sectionKind === 'video') {
       videoScrollYRef.current = nextScrollY;
       setVideoScrollY(nextScrollY);

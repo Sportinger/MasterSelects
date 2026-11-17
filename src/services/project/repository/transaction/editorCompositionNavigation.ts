@@ -1,3 +1,4 @@
+import { TIMELINE_VIEW_FIELDS, restoredTrackFocus } from './timelineViewFields';
 import type { MediaState } from '../../../../stores/mediaStore/types';
 import type { TimelineStore } from '../../../../stores/timeline/types';
 import { RepositoryError } from '../contracts';
@@ -37,13 +38,13 @@ export async function navigateEditorComposition(id: string | null): Promise<void
   const started = performance.now();
   const position = playheadState.isUsingInternalPosition ? playheadState.position : timeline.playheadPosition;
   if (media.activeCompositionId) {
-    for (const [field, value] of Object.entries({ playheadPosition: position, zoom: timeline.zoom, scrollX: timeline.scrollX })) {
+    for (const [field, value] of Object.entries({ playheadPosition: position, zoom: timeline.zoom, scrollX: timeline.scrollX, videoScrollY: timeline.videoScrollY, audioScrollY: timeline.audioScrollY, trackFocusMode: timeline.trackFocusMode, ...(timeline.timelineSplitRatio === null ? {} : { timelineSplitRatio: timeline.timelineSplitRatio }) })) {
       queueEditorRepositoryView(`timeline/${media.activeCompositionId}/${field}`, value);
     }
   }
   const workspace = getEditorRepositoryWorkspace() as Record<string, unknown>;
-  const view = { playheadPosition: 0, zoom: 50, scrollX: 0 };
-  for (const field of ['playheadPosition', 'zoom', 'scrollX'] as const) {
+  const view: Record<string, number> = { playheadPosition: 0, zoom: 50, scrollX: 0 };
+  for (const field of TIMELINE_VIEW_FIELDS) {
     const value = workspace[`timeline/${id}/${field}`];
     if (typeof value === 'number' && Number.isFinite(value)) view[field] = value;
   }
@@ -63,7 +64,7 @@ export async function navigateEditorComposition(id: string | null): Promise<void
     swapped = true;
     withRepositoryHydration(() => {
       mediaStore.setState({ activeCompositionId: id });
-      timelineStore.setState({ ...staged!.state, ...view, isDraggingPlayhead: false,
+      timelineStore.setState({ ...staged!.state, ...view, ...(restoredTrackFocus(workspace[`timeline/${id}/trackFocusMode`]) ?? {}), isDraggingPlayhead: false,
         clipAnimationPhase: 'idle', compositionSwitchSourceTracks: null, compositionSwitchTargetTracks: null });
     });
     staged.activate();

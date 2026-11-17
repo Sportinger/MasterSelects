@@ -1404,7 +1404,9 @@ describe('timeline architecture registry', () => {
     expect(canvasSource).not.toContain('resolveWaveformDisplayReferencePeak');
     expect(canvasSource).not.toContain('smoothWaveformColumns');
     expect(painterSource).toContain('export function drawTimelineClipCanvasAudioWaveform');
-    expect(painterSource).toContain('buildWaveformLod');
+    // Level of detail and its zoom cache live in the columns module the painter imports.
+    expect(painterSource).toContain("from './timelineClipCanvasWaveformColumns'");
+    expect(readRepoFile('src/components/timeline/utils/timelineClipCanvasWaveformColumns.ts')).toContain('buildWaveformLod');
     expect(painterSource).toContain("from './timelineClipCanvasWaveformEnvelopePath'");
     expect(envelopeSource).toContain('export function buildCanvasSignedEnvelopePath');
     expect(envelopeSource).toContain('export function buildCanvasSmoothEnvelopePath');
@@ -1659,7 +1661,8 @@ describe('timeline architecture registry', () => {
     expect(bodyPainterSource).toContain('paintStoryboardCardMainThread');
     expect(lineCount(canvasSource)).toBeLessThanOrEqual(435);
     expect(lineCount(hookSource)).toBeLessThanOrEqual(220);
-    expect(lineCount(drawSource)).toBeLessThanOrEqual(342);
+    // +4: the zoom gesture's stale-waveform flag (preferStaleWaveforms) is threaded through the draw.
+    expect(lineCount(drawSource)).toBeLessThanOrEqual(346);
     expect(lineCount(bodyPainterSource)).toBeLessThanOrEqual(100);
   });
 
@@ -2788,8 +2791,9 @@ describe('timeline architecture registry', () => {
     expect(linkedSpeedRestoreSource).toContain('restoreLoadStateLinkedSpeedState');
     expect(sourceThumbnailRestoreSource).toContain('restoreLoadStateSourceThumbnails');
     expect(lineCount(serializationSource)).toBeLessThanOrEqual(340);
-    expect(lineCount(serializableStateSource)).toBeLessThanOrEqual(211);
-    expect(lineCount(generatedRestoreSource)).toBeLessThanOrEqual(313);
+    // +1 each: clip label colors are serialized and restored (labelColor), next to solid sizes.
+    expect(lineCount(serializableStateSource)).toBeLessThanOrEqual(212);
+    expect(lineCount(generatedRestoreSource)).toBeLessThanOrEqual(314);
     expect(lineCount(storyboardRestoreSource)).toBeLessThanOrEqual(100);
     expect(lineCount(compositionRestoreSource)).toBeLessThanOrEqual(300);
     expect(lineCount(mediaRestoreSource)).toBeLessThanOrEqual(380);
@@ -2894,6 +2898,7 @@ describe('timeline architecture registry', () => {
       'audioActionTypes',
       'clipboardTypes',
       'clipActionTypes',
+      'colorCorrectionActionTypes',
       'clipSpeedActionTypes',
       'feedbackTypes',
       'maskActionTypes',
