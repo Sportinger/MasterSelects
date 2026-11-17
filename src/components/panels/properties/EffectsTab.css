@@ -143,3 +143,5 @@
 .color-graph-effect-entry .color-version-action + .color-version-action {
   margin-left: 6px;
 }
+.color-graph-effect-entry .color-window-visibility { color: var(--text-secondary); }
+.color-graph-effect-entry .color-window-visibility.is-on { color: #f0c35a; }

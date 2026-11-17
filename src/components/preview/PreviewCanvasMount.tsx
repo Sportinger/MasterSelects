@@ -363,7 +363,7 @@ export function PreviewCanvasMount({
                 />
               )}
               {isEditableSource && !isExporting && !maskPanelActive && (
-                <ColorWindowOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height} />
+                <ColorWindowOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height} canvasRef={canvasRef} />
               )}
               {!isExporting && !sourceMonitorActive && <ColorReferenceOverlay canvasRef={canvasRef} />}
               {isEditableSource && sam2Active && (

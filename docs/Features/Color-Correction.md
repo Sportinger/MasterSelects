@@ -295,6 +295,13 @@ lower handle for the height. Nodes with the same window, such as an inside/outsi
 one undo step (`src/components/preview/colorWindowOverlay/`). The overlay hides while the Masks panel edits
 clip masks.
 
+Window values can be keyframed per clip (for example a mask that follows a performer). The preview
+outline shows the window where it is at the playhead, and dragging an animated window sets keyframes
+there instead of moving the static value. Keyframes live on the clip, so an animated window stays on
+that clip even when the node is shared by the whole camera. The eye button in a node's **Window** row
+shows or hides the outline (remembered per browser). The outline is laid over the picture itself, not
+over the letterboxed preview area. (`ColorWindowOverlay.tsx`, `preview/useCanvasBox.ts`.)
+
 ## Superwhites
 
 Blown-out highlights in camera MXF files are often superwhites: detail above legal white that video-range
