@@ -256,4 +256,25 @@ describe('remote color grade ownership', () => {
     expect(exposure(clips[1].colorCorrection)).toBe(5);
     expect(clips[1].colorCorrection?.ui.workspaceViewport?.x).toBe(20);
   });
+
+  it('does not re-extract grades when a change leaves the grade object untouched', async () => {
+    const ownership = await import('../../src/types/colorCorrection');
+    let clips = [timelineClip('clip-a', correction(1)), timelineClip('clip-b', correction(1))];
+    let listener: ((next: TimelineClip[], previous: TimelineClip[]) => void) | undefined;
+    const commitGrade = vi.fn();
+    initializeRemoteColorGradeCoordinator({
+      getClips: () => clips,
+      setClips: next => { clips = next; },
+      subscribeClips: nextListener => { listener = nextListener; return () => { listener = undefined; }; },
+      invalidateCache: vi.fn(),
+    }, { getGrade: () => undefined, commitGrade });
+    commitGrade.mockClear();
+    const clone = vi.spyOn(ownership, 'cloneColorCorrectionState');
+    const previous = clips;
+    clips = [{ ...clips[0], name: 'moved text' }, clips[1]];
+    listener?.(clips, previous);
+    expect(clone).not.toHaveBeenCalled();
+    expect(commitGrade).not.toHaveBeenCalled();
+    clone.mockRestore();
+  });
 });
