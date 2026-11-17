@@ -1,3 +1,4 @@
+import { TIMELINE_VIEW_FIELDS } from './timelineViewFields';
 import type { ArtifactManifest } from '../../../../artifacts/types';
 import type { RepositorySession } from '../RepositorySession';
 import type { RecordReference } from '../contracts';
@@ -34,7 +35,8 @@ export async function readEditorRepositoryWorkspace(session: RepositorySession, 
     }
     const match = /^composition\/project\/([^/]+)$/u.exec(key); if (!match) continue;
     const id = decodeURIComponent(match[1]);
-    for (const field of ['playheadPosition', 'zoom', 'scrollX', 'selectedClipIds', 'selectedKeyframeIds']) keys.push(`timeline/${id}/${field}`);
+    // Every per-composition view field the timeline adapter writes must be read back here, or it is lost on reopen.
+    for (const field of [...TIMELINE_VIEW_FIELDS, 'trackFocusMode', 'loopPlayback', 'selectedClipIds', 'selectedKeyframeIds']) keys.push(`timeline/${id}/${field}`);
   }
   // Candidate keys are filtered by one listing of stored views: ~3 candidates per entity mostly do not exist.
   const stored = await session.viewKeys();

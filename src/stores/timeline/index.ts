@@ -201,6 +201,8 @@ const createTimelineStore = () => create<TimelineStore>()(
         MAX_TRACK_HEADER_WIDTH,
       ),
       timelineSplitRatio: readStoredTimelineSplitRatio(null),
+      videoScrollY: 0,
+      audioScrollY: 0,
       snappingEnabled: readStoredTimelineSnappingEnabled(false),
       timelineGridSubdivision: readStoredTimelineGridSubdivision('beat'),
       pianoRollSnapEnabled: readStoredPianoRollSnapEnabled(true),

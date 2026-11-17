@@ -1,3 +1,4 @@
+import { TIMELINE_VIEW_FIELDS, restoredTrackFocus } from './timelineViewFields';
 import { entityKey } from '../domains/jsonBoundary';
 import { createEmptySeedancePreproductionState } from '../../../seedancePreproduction/contracts';
 import type { CoordinatorActivation } from './ProjectTransactionCoordinator';
@@ -134,9 +135,10 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
       mediaStore.setState(nextMedia); timelineStore.setState(staged!.state);
       if (initialOpen) {
         const restoreView: Record<string, unknown> = { playheadPosition: 0, zoom: 50, scrollX: 0, ...(activeCompositionId ? project.uiState?.compositionViewState?.[activeCompositionId] : {}) };
-        for (const field of ['playheadPosition', 'zoom', 'scrollX']) {
+        for (const field of TIMELINE_VIEW_FIELDS) {
           const value = object(workspace)[`timeline/${activeCompositionId}/${field}`]; if (typeof value === 'number') restoreView[field] = value;
         }
+        Object.assign(restoreView, restoredTrackFocus(object(workspace)[`timeline/${activeCompositionId}/trackFocusMode`]) ?? {});
         const loop = object(workspace)[`timeline/${activeCompositionId}/loopPlayback`]; if (typeof loop === 'boolean') restoreView.loopPlayback = loop;
         timelineStore.setState(restoreView);
         if (object(workspace)['dock/layout']) getRepositoryStore('dock')?.setState({ layout: object(workspace)['dock/layout'] });

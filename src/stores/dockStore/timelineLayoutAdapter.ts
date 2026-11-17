@@ -110,8 +110,10 @@ export function applySavedTimelineLayout(timeline: SavedDockTimelineLayout | und
   if (typeof cleaned.trackHeaderWidth === 'number') {
     timelineStore.setTrackHeaderWidth(cleaned.trackHeaderWidth);
   }
-  if ('timelineSplitRatio' in cleaned) {
-    timelineStore.setTimelineSplitRatio(cleaned.timelineSplitRatio ?? null);
+  // A layout without its own split (null, the factory default) keeps the current one, which the
+  // project restores; overwriting it reset the video/audio split on every reload.
+  if (typeof cleaned.timelineSplitRatio === 'number') {
+    timelineStore.setTimelineSplitRatio(cleaned.timelineSplitRatio);
   }
 
   const exactTrackHeightIds = new Set(Object.keys(cleaned.trackHeights ?? {}));

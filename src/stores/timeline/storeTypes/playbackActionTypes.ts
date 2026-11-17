@@ -56,6 +56,7 @@ export interface PlaybackActions {
   setDuration: (duration: number) => void;
   setTrackHeaderWidth: (width: number) => void;
   setTimelineSplitRatio: (ratio: number | null) => void;
+  setTimelineSectionScroll: (section: 'video' | 'audio', scrollY: number) => void;
   setToolMode: (mode: TimelineToolMode) => void;
   toggleCutTool: () => void;
   setClipAnimationPhase: (phase: 'idle' | 'exiting' | 'entering') => void;
