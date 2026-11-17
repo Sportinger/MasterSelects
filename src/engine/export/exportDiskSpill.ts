@@ -112,6 +112,44 @@ async function missingStorageSpace(estimatedBytes: number): Promise<number | nul
 
 class ExportStorageRefusal extends Error {}
 
+export interface ExportStorageShortfall {
+  estimatedBytes: number;
+  /** Browser storage this origin may still use; Chrome grants only part of the free disk space. */
+  freeBytes: number;
+  /** Highest video bitrate (bps, 0.5 Mbps steps) that fits; 0 when not even 1 Mbps fits. */
+  maxVideoBitrate: number;
+}
+
+export function maxFittingVideoBitrate(settings: ExportSizeSettings, freeBytes: number): number {
+  const seconds = Math.max(0, settings.endTime - settings.startTime);
+  if (seconds === 0) return 0;
+  const audio = settings.includeAudio ? settings.audioBitrate ?? DEFAULT_AUDIO_BITRATE : 0;
+  const total = (freeBytes / QUOTA_ESTIMATE_MARGIN) * 8 / seconds;
+  return Math.max(0, Math.floor((total - audio) / 500_000) * 500_000);
+}
+
+/**
+ * Checks before an export starts whether it fits into browser storage, so the panel can say so next to the
+ * Export button instead of failing after the click with a console-only error (2026-11-17). Exports that
+ * still fit into memory never need the disk and return null.
+ */
+export async function checkExportStorage(settings: ExportSizeSettings): Promise<ExportStorageShortfall | null> {
+  const estimatedBytes = estimateExportBytes(settings);
+  if (estimatedBytes < Math.max(diskMinBytes(), EXPORT_MEMORY_MAX_BYTES)) return null;
+  const freeBytes = await missingStorageSpace(estimatedBytes).catch(() => null);
+  if (freeBytes === null) return null;
+  return { estimatedBytes, freeBytes, maxVideoBitrate: maxFittingVideoBitrate(settings, freeBytes) };
+}
+
+export function describeExportStorageShortfall(shortfall: ExportStorageShortfall): string {
+  const bitrate = shortfall.maxVideoBitrate >= 1_000_000
+    ? `Set the video bitrate to ${shortfall.maxVideoBitrate / 1_000_000} Mbps or less, export a shorter range`
+    : 'Export a shorter range';
+  return `Not enough disk space for this export: it needs about ${formatGb(shortfall.estimatedBytes)}, `
+    + `but the browser may only use ${formatGb(shortfall.freeBytes)} more on this disk. `
+    + `${bitrate} or free disk space (the browser grants only part of the free space).`;
+}
+
 async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | null> {
   const root = await openPersistentBrowserRoot();
   const folder = await root.getDirectoryHandle(EXPORT_SPILL_FOLDER, { create: true }) as SpillDirectory;
@@ -120,8 +158,8 @@ async function openSpillFile(estimatedBytes: number): Promise<ExportDiskSpill | 
   const free = await missingStorageSpace(estimatedBytes);
   if (free !== null) {
     if (estimatedBytes >= EXPORT_MEMORY_MAX_BYTES) {
-      throw new ExportStorageRefusal(`This export needs about ${formatGb(estimatedBytes)} of browser storage, but only ${formatGb(free)} is free. `
-        + 'Lower the bitrate, export a shorter range or free some disk space, then export again.');
+      throw new ExportStorageRefusal(`Not enough disk space for this export: it needs about ${formatGb(estimatedBytes)}, `
+        + `but the browser may only use ${formatGb(free)} more on this disk. Lower the bitrate, export a shorter range or free disk space, then export again.`);
     }
     log.warn(`Only ${formatGb(free)} of browser storage is free; keeping this export in memory`);
     return null;

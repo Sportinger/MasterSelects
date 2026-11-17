@@ -90,7 +90,7 @@ describe('export disk spill', () => {
 
   it('stops before encoding when an export fits neither on disk nor in memory', async () => {
     fakeStorage({ quota: 10 * 1024 ** 3, usage: 8 * 1024 ** 3 });
-    await expect(openExportDiskSpill(6 * 1024 ** 3)).rejects.toThrow('only 2.0 GB is free');
+    await expect(openExportDiskSpill(6 * 1024 ** 3)).rejects.toThrow('Not enough disk space for this export: it needs about 6.0 GB, but the browser may only use 2.0 GB more');
   });
 
   it('keeps an export in memory when it fits there but not on disk', async () => {
