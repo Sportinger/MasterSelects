@@ -1,6 +1,7 @@
 import { PickWhip } from '../PickWhip';
 import { useTimelinePickWhipContext } from '../TimelinePickWhipContext';
 import type { ClipInteractionShellCommandContext } from './types';
+import { NARROW_CLIP_PX } from '../utils/timelineNarrowClip';
 
 export function ClipParentingControls({ context }: { context: ClipInteractionShellCommandContext }) {
   const pickWhip = useTimelinePickWhipContext();
@@ -8,6 +9,9 @@ export function ClipParentingControls({ context }: { context: ClipInteractionShe
   if (!pickWhip || !module?.enabled) return null;
 
   const drag = pickWhip.drag;
+  // Narrow clips keep their width for moving; the pick whip returns once the clip is wider or while a
+  // parenting drag is running (it is then a drop target).
+  if (context.geometry.clip.width < NARROW_CLIP_PX && !drag) return null;
   const isSource = drag?.sourceClipId === context.clip.id;
   const isTarget = drag?.targetClipId === context.clip.id;
   const targetStatus = isTarget ? drag.status : 'idle';
