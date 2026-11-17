@@ -128,3 +128,15 @@
 .color-graph-effect-entry .color-node-remove:hover:not(:disabled) {
   color: var(--danger, #e05050);
 }
+
+/* Node header actions (scope, bypass, remove) in one row with room between them. */
+.color-graph-effect-entry .color-node-section .inspector-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+.color-graph-effect-entry .color-node-section .inspector-header-actions > * {
+  flex-shrink: 0;
+}
