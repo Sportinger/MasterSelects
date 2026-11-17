@@ -1,5 +1,5 @@
 import type { TimelineTrackProps } from '../types';
-import { narrowClipFadeHandleSize } from './timelineNarrowClip';
+import { narrowClipFadeHandleSize, narrowClipTrimHandleWidth } from './timelineNarrowClip';
 import type {
   ClipInteractionShellGeometry,
   ClipInteractionShellRect,
@@ -262,6 +262,7 @@ export function buildTimelineTrackClipShellGeometry({
   const fadeInPx = Math.max(0, Math.min(width, timeToPixel(fade.fadeInDuration)));
   const fadeOutPx = Math.max(0, Math.min(width, timeToPixel(fade.fadeOutDuration)));
   const fadeHandleSize = narrowClipFadeHandleSize(width, fadeHandleSizePx);
+  const trimW = narrowClipTrimHandleWidth(width, shellHandleWidthPx);
   const fadeHandleOffset = fadeHandleSize / 2;
   const leftFadeHandleX = left + (fade.fadeInDuration > 0 ? fadeInPx - fadeHandleOffset : 0);
   const rightFadeHandleX = left + width - (
@@ -283,10 +284,10 @@ export function buildTimelineTrackClipShellGeometry({
     track: createTimelineTrackShellRect(0, 0, canvasContentWidth, baseHeight),
     viewport: viewportRect,
     trimHandles: {
-      left: createTimelineTrackShellRect(left - shellHandleWidthPx / 2, top, shellHandleWidthPx, height),
-      right: createTimelineTrackShellRect(left + width - shellHandleWidthPx / 2, top, shellHandleWidthPx, height),
+      left: createTimelineTrackShellRect(left - trimW / 2, top, trimW, height),
+      right: createTimelineTrackShellRect(left + width - trimW / 2, top, trimW, height),
     },
-    fadeHandles: {
+    fadeHandles: fadeHandleSize === 0 ? {} : {
       left: createTimelineTrackShellRect(leftFadeHandleX, top, fadeHandleSize, fadeHandleSize),
       right: createTimelineTrackShellRect(rightFadeHandleX, top, fadeHandleSize, fadeHandleSize),
     },
