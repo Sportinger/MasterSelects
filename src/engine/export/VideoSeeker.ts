@@ -218,6 +218,15 @@ async function seekSequentialMode(
 ): Promise<void> {
   const { time, trackMap } = ctx;
   const seekPromises: Promise<void>[] = [];
+  const usedLazy = new Set<ExportClipState>();
+  const startLazy = async (state: ExportClipState | undefined): Promise<void> => {
+    const lazy = state?.lazyFrameProvider;
+    if (!state || !lazy) return;
+    usedLazy.add(state);
+    if (state.frameProvider) return;
+    lazy.pending ??= lazy.start().finally(() => { lazy.pending = null; });
+    await lazy.pending;
+  };
 
   for (const clip of getRenderableClips(ctx)) {
     const track = trackMap.get(clip.trackId);
@@ -232,6 +241,7 @@ async function seekSequentialMode(
         if (nestedClip.source?.type === 'video') {
           if (isLiveInputClip(nestedClip)) continue;
           const nestedState = clipStates.get(nestedClip.id);
+          await startLazy(nestedState);
 
           if (nestedState?.frameProvider?.seekExact) {
             seekPromises.push(nestedState.frameProvider.seekExact(nestedClipTime).then(() => {
@@ -277,6 +287,7 @@ async function seekSequentialMode(
       }
 
       const clipState = clipStates.get(clip.id);
+      await startLazy(clipState);
 
       if (clipState?.frameProvider?.seekExact) {
         seekPromises.push(clipState.frameProvider.seekExact(clipTime).then(() => {
@@ -306,6 +317,13 @@ async function seekSequentialMode(
 
   if (seekPromises.length > 0) {
     await Promise.all(seekPromises);
+  }
+
+  // Export time only moves forward: a lazily started decoder not rendered in this frame is done.
+  for (const state of clipStates.values()) {
+    if (state.lazyFrameProvider && state.frameProvider && !usedLazy.has(state)) {
+      state.lazyFrameProvider.release();
+    }
   }
 }
 

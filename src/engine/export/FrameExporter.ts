@@ -3,6 +3,7 @@ import { exportDiagnostics } from '../../services/export/exportDiagnostics';
 
 const log = Logger.create('FrameExporter');
 import { AudioExportPipeline, DEFAULT_AUDIO_BITRATE, type EncodedAudioResult } from '../audio';
+import { computeExportAudioFingerprint, loadCachedExportAudio, storeExportAudio } from '../audio/exportAudioCache';
 import { ParallelDecodeManager } from '../ParallelDecodeManager';
 import { useTimelineStore } from '../../stores/timeline';
 import { resolveEffectiveTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
@@ -390,7 +391,16 @@ export class FrameExporter {
       if (shouldExportAudio && this.audioPipeline) {
         log.info('Starting audio export before video decoder preparation...');
         const audioStart = performance.now();
-        audioResult = await this.audioPipeline.exportAudio(startTime, endTime, (audioProgress) => {
+        const audioCacheKey = await computeExportAudioFingerprint(startTime, endTime, {
+          sampleRate: this.settings.audioSampleRate ?? 48000,
+          bitrate: this.settings.audioBitrate ?? DEFAULT_AUDIO_BITRATE,
+          normalize: this.settings.normalizeAudio ?? false,
+        }).catch(() => null);
+        audioResult = audioCacheKey ? await loadCachedExportAudio(audioCacheKey) : null;
+        const reusedAudio = audioResult !== null;
+        if (audioResult) {
+          onProgress({ phase: 'audio', currentFrame: 0, totalFrames, percent: 5, estimatedTimeRemaining: 0, currentTime: startTime, audioPhase: 'complete', audioPercent: 100 });
+        } else audioResult = await this.audioPipeline.exportAudio(startTime, endTime, (audioProgress) => {
           if (this.isCancelled) return;
           const progress: ExportProgress = {
             phase: 'audio',
@@ -406,6 +416,7 @@ export class FrameExporter {
           onProgress(progress);
         });
         exportDiagnostics.recordPhase('audio', performance.now() - audioStart);
+        if (audioResult && audioCacheKey && !reusedAudio) await storeExportAudio(audioCacheKey, audioResult);
         if (this.isCancelled) {
           finalStatus = 'cancelled';
           return null;
