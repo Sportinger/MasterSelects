@@ -11,5 +11,9 @@ describe('export heap budget', () => {
     // Chrome reports at most 8: two 48-minute stereo PCM copies (~2.1 GB) fit.
     expect(getExportHeapBudgetBytes(8)).toBe(4 * GIB);
     expect(getExportHeapBudgetBytes(8)).toBeGreaterThan(2114270032);
+    // Chrome reports 32 on large machines: a 112-minute show needs more than 4 GiB of PCM.
+    expect(getExportHeapBudgetBytes(32)).toBe(16 * GIB);
+    expect(getExportHeapBudgetBytes(32)).toBeGreaterThan(4328437392);
+    expect(getExportHeapBudgetBytes(64)).toBe(16 * GIB);
   });
 });
