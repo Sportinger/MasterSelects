@@ -356,7 +356,10 @@ function hydrateTransitionClip(
     transform: buildHydratedTransform(clip, composition, mediaFile),
     sourceRect: optionalClone(clip.sourceRect),
     effects: clone(clip.effects ?? []),
-    colorCorrection: optionalClone(clip.colorCorrection),
+    // The grade comes from the live clip: the transition composition stores a copy taken when the
+    // transition was made, so later grade edits (another version, new values, a camera-wide grade)
+    // would show only after the transition and the picture jumped at its end (2026-11-17).
+    colorCorrection: optionalClone(runtimeClip?.colorCorrection ?? clip.colorCorrection),
     nodeGraph: clip.nodeGraph ? { ...optionalClone(clip.nodeGraph)!, parameterSources: cloneAudioParameterSources(clip.nodeGraph.parameterSources) } : undefined,
     masks: optionalClone(clip.masks),
     transcript: optionalClone(clip.transcript),
