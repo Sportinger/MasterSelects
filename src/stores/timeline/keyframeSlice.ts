@@ -45,6 +45,7 @@ import {
 } from './keyframes/nodeCameraKeyframeValues';
 import { createKeyframeAssetInterpolationActions } from './keyframes/keyframeAssetInterpolationActions';
 import { createKeyframeBasicActions } from './keyframes/keyframeBasicActions';
+import { createKeyframeBulkActions } from './keyframes/keyframeBulkActions';
 import { createKeyframeEffectInterpolationActions } from './keyframes/keyframeEffectInterpolationActions';
 import { createKeyframePathActions } from './keyframes/keyframePathActions';
 import { createKeyframeTransformInterpolationActions } from './keyframes/keyframeTransformInterpolationActions';
@@ -56,6 +57,7 @@ import { parseTextProperty } from '../../services/text/textAnimation';
 
 export const createKeyframeSlice: SliceCreator<KeyframeActions> = (set, get) => ({
   ...createKeyframeBasicActions(set, get),
+  ...createKeyframeBulkActions(set, get),
   ...createKeyframePathActions(set, get),
   ...createKeyframeTransformInterpolationActions(set, get),
   ...createKeyframeEffectInterpolationActions(set, get),

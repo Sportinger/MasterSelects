@@ -104,6 +104,12 @@ export interface SelectionActions {
 export interface KeyframeActions {
   addKeyframe: (clipId: string, property: AnimatableProperty, value: number, time?: number, easing?: string | null) => void;
   removeKeyframe: (keyframeId: string) => void;
+  /** Replaces the keyframes whose property starts with one of `replacePrefixes`, for many clips in one update. */
+  replaceClipKeyframes: (changes: ReadonlyArray<{
+    clipId: string;
+    replacePrefixes: readonly string[];
+    keyframes: ReadonlyArray<{ property: AnimatableProperty; time: number; value: number; easing?: string | null }>;
+  }>) => { written: number; skipped: string[] };
   updateKeyframe: (keyframeId: string, updates: Partial<Omit<Keyframe, 'id' | 'clipId' | 'easing'>> & { easing?: string | null }) => void;
   updateKeyframes: (keyframeIds: readonly string[], updates: Partial<Omit<Keyframe, 'id' | 'clipId' | 'easing'>> & { easing?: string | null }) => void;
   moveKeyframe: (keyframeId: string, newTime: number) => void;
