@@ -52,10 +52,19 @@ export function ColorWindowOverlay({ canvasWidth, canvasHeight, canvasRef }: Col
   const colorState = colorSource ? ensureColorCorrectionState(colorSource) : null;
   const version = colorState ? getActiveColorVersion(colorState) : undefined;
   const editable = colorState ? getEditableColorNodes(colorState) : [];
-  const node = editable.find(candidate => candidate.id === colorState?.ui.selectedNodeId) ?? editable[0];
+  // The selected node's window; when it has none (e.g. after switching to another clip), the clip's
+  // first node that has a window, so the outline always shows the mask of the clip being looked at.
+  const selected = editable.find(candidate => candidate.id === colorState?.ui.selectedNodeId);
+  // An animated window (keyframes on this clip, e.g. a tracked mask) wins over a static one.
+  const clipKeys = useTimelineStore(state => (clipId ? state.clipKeyframes.get(clipId) : undefined));
+  const windowed = editable.filter(candidate => candidate.enabled !== false && hasColorWindow(readColorWindow(candidate)));
+  const animatedWindow = version ? windowed.find(candidate => clipKeys?.some(kf => kf.property.startsWith(`color.${version.id}.${candidate.id}.window`))) : undefined;
+  const node = selected && hasColorWindow(readColorWindow(selected))
+    ? selected
+    : animatedWindow ?? windowed.at(-1) ?? selected ?? editable[0];
   // A window animated on this clip (keyframes, e.g. a mask following a performer) is shown where it is
   // at the playhead; a drag sets keyframes there instead of moving the static value.
-  const keyframes = useTimelineStore(state => (clipId ? state.clipKeyframes.get(clipId) : undefined));
+  const keyframes = clipKeys;
   const localTime = clip ? playheadPosition - clip.startTime : 0;
   const [dragWindow, setDragWindow] = useState<ReturnType<typeof readColorWindow> | null>(null);
   const animatedKeys = useMemo(() => {
