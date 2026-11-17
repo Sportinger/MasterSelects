@@ -92,7 +92,7 @@ packets nor the finished file have to fit into memory.
   dialog instead and is written straight into the chosen file (`engine/export/exportFileTarget.ts`);
   nothing is downloaded afterwards. Only when no file can be picked, or the dialog is cancelled, does a
   short notice above the Export button name the size, the granted storage and the highest video bitrate
-  that fits. The notice disappears as soon as the export settings change. Chrome grants only part of the free
+  that fits. The notice disappears as soon as the export settings change.
 - A private window cannot be told apart beforehand: Chrome reports 10 GB of storage there and refuses
   writes at about 1 GB (measured). When the disk fills up during the export, one that fits into memory
   starts over there; a larger one stops at once and suggests a normal window.
