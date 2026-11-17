@@ -29,6 +29,7 @@ import { ExportRenderQualitySection } from './panel/ExportRenderQualitySection';
 import { ExportActionFooter } from './panel/ExportActionFooter';
 import { ExportPresetSection } from './panel/ExportPresetSection';
 import { useLinuxAacExportNotice } from './useLinuxAacExportNotice';
+import { useExportStorageCheck } from './useExportStorageCheck';
 import { GlyphArtifactExportSection } from './panel/GlyphArtifactExportSection';
 import type {
   ExportBasicsActions,
@@ -340,6 +341,12 @@ export function ExportPanel() {
     detectedAudioCodec: audioCodec,
     ffmpegAvailable,
   });
+  const storageCheckSettings = useMemo(() => (
+    !batchActive && isVideoMode && !isGifMode && isWebCodecsEncoder
+      ? { bitrate, audioBitrate, includeAudio: includeAudio && !browserAudioUnavailable, startTime, endTime }
+      : null
+  ), [audioBitrate, batchActive, bitrate, browserAudioUnavailable, endTime, includeAudio, isGifMode, isVideoMode, isWebCodecsEncoder, startTime]);
+  const storageNotice = useExportStorageCheck(storageCheckSettings);
   const compositionMatchingAvailable = !batchActive && !!composition;
   const {
     match: { resolution: matchCompositionResolution, frameRate: matchCompositionFrameRate },
@@ -794,12 +801,13 @@ export function ExportPanel() {
               />
 
               <GlyphArtifactExportSection />
-              {error && <div className="export-error" role="alert">{error}</div>}
             </div>
           </div>
           <div className="export-bottom-stack">
+            {storageNotice && <div className="export-error" role="alert" data-testid="export-storage-notice">{storageNotice}</div>}
+            {error && error !== storageNotice && <div className="export-error" role="alert">{error}</div>}
             <ExportActionFooter
-              disabled={exportDisabled || (!batchActive && isVideoMode && storyboardExportGuard.blocked)}
+              disabled={exportDisabled || Boolean(storageNotice) || (!batchActive && isVideoMode && storyboardExportGuard.blocked)}
               estimatedSizeLabel={estimatedSizeLabel}
               label={batchActive ? batchPrimaryLabel : primaryExportLabel}
               onExport={handlePanelPrimaryExport}
