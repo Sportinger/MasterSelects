@@ -12,10 +12,13 @@ export function createExportRuntimeSource(
   clip: TimelineClip,
   runtimeOwnerId: string,
   overridePlayer?: WebCodecsPlayer | null,
-  exportRunId?: string
+  exportRunId?: string,
+  /** Receives the run's budget reservation so a clip released before the run ends can return it. */
+  onAdmission?: (release: () => void) => void,
 ): TimelineClip['source'] {
   const runtimePlan = createRuntimeBindingPlan(clip, runtimeOwnerId);
   const admissionReport = reserveExportRuntimeBindingForClip(exportRunId, clip, runtimePlan);
+  if (admissionReport && onAdmission) onAdmission(() => releaseReservedExportRuntimeBinding(admissionReport));
   const runtimeSource = bindSourceRuntimeForOwner({
     ownerId: runtimeOwnerId,
     source: clip.source,

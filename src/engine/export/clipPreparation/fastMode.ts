@@ -94,7 +94,9 @@ export async function initializeFastMode(
       };
       state.lazyFrameProvider = {
         start: async () => {
-          const runtimeSource = createExportRuntimeSource(clip, runtimeOwnerId, null, exportRunId);
+          const runtimeSource = createExportRuntimeSource(clip, runtimeOwnerId, null, exportRunId, release => {
+            if (state.lazyFrameProvider) state.lazyFrameProvider.releaseAdmission = release;
+          });
           state.runtimeSource = runtimeSource;
           const frameProvider = await ensureRuntimeFrameProvider(runtimeSource, 'export', clipTime);
           if (!frameProvider?.seekExact) {
