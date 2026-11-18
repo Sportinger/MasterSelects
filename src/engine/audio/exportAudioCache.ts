@@ -5,6 +5,7 @@
 // everything the audio depends on, and an export of unchanged audio reuses it (2026-11-17).
 
 import { Logger } from '../../services/logger';
+import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import type { EncodedAudioResult } from './AudioEncoder';
 
@@ -18,23 +19,80 @@ export interface ExportAudioCacheSettings {
   normalize: boolean;
 }
 
-/** Runtime handles and derived display data never change what the export sounds like. */
-const SKIPPED_KEYS = new Set([
-  'audioElement', 'videoElement', 'imageElement', 'textCanvas', 'webCodecsPlayer', 'mixdownBuffer',
-  'waveform', 'waveformData', 'waveformPeaks', 'thumbnails', 'filmstrip', 'runtimeSourceId', 'runtimeSessionKey',
-]);
+/**
+ * Only what changes the sound goes into the fingerprint. A list of what to skip let reload-dependent
+ * fields (loading and analysis status, track height and name, transcripts) change the key, so a reload
+ * rendered unchanged audio again (2026-11-18).
+ */
+const CLIP_SOUND_KEYS = [
+  'id', 'trackId', 'startTime', 'duration', 'inPoint', 'outPoint', 'speed', 'reversed', 'preservesPitch',
+  'followsLinkedVideoSpeed', 'freeRun', 'timeRemap', 'transitionIn', 'transitionOut', 'effects', 'mediaFileId',
+  'isComposition', 'compositionId', 'hasMixdownAudio', 'linkedClipId',
+] as const;
+const SOURCE_SOUND_KEYS = ['type', 'mediaFileId', 'filePath', 'naturalDuration'] as const;
+const TRACK_SOUND_KEYS = ['id', 'type', 'muted', 'solo', 'audioState'] as const;
+/** Analysis results describe the sound; they do not change it. */
+const AUDIO_STATE_SKIPPED = new Set(['sourceAnalysisRefs', 'processedAnalysisRefs']);
+const MAX_NESTING = 4;
 
-function stableReplacer(key: string, value: unknown): unknown {
-  if (SKIPPED_KEYS.has(key)) return undefined;
-  if (typeof value === 'function') return undefined;
+type Fields = Record<string, unknown>;
+
+function pick(source: unknown, keys: readonly string[]): Fields {
+  const result: Fields = {};
+  if (!source || typeof source !== 'object') return result;
+  for (const key of keys) {
+    const value = (source as Fields)[key];
+    if (value !== undefined) result[key] = value;
+  }
+  return result;
+}
+
+function soundValue(value: unknown): unknown {
   if (typeof File !== 'undefined' && value instanceof File) return { file: value.name, size: value.size, modified: value.lastModified };
   if (typeof Blob !== 'undefined' && value instanceof Blob) return { blob: value.size };
   if (typeof AudioBuffer !== 'undefined' && value instanceof AudioBuffer) return { audioBuffer: value.length };
-  if (typeof HTMLElement !== 'undefined' && value instanceof HTMLElement) return undefined;
   if (ArrayBuffer.isView(value)) return { typed: (value as ArrayBufferView).byteLength };
+  if (typeof value === 'function') return undefined;
+  if (typeof HTMLElement !== 'undefined' && value instanceof HTMLElement) return undefined;
   if (value instanceof Map) return [...value.entries()];
   if (value instanceof Set) return [...value.values()];
   return value;
+}
+
+const stableReplacer = (_key: string, value: unknown): unknown => soundValue(value);
+
+function compositionTimeline(compositionId: unknown): { tracks: unknown[]; clips: unknown[] } | null {
+  if (typeof compositionId !== 'string') return null;
+  const composition = useMediaStore.getState().compositions.find(entry => entry.id === compositionId);
+  const data = composition?.timelineData;
+  return data ? { tracks: data.tracks ?? [], clips: data.clips ?? [] } : null;
+}
+
+function soundOfClip(clip: unknown, keyframes: (clipId: string) => unknown, depth: number): Fields {
+  const fields = pick(clip, CLIP_SOUND_KEYS);
+  const source = (clip as Fields).source;
+  if (source) fields.source = pick(source, SOURCE_SOUND_KEYS);
+  const file = (clip as Fields).file;
+  if (file) fields.file = soundValue(file);
+  const audioState = (clip as Fields).audioState;
+  if (audioState && typeof audioState === 'object') {
+    const sound = Object.entries(audioState).filter(([key, value]) => !AUDIO_STATE_SKIPPED.has(key) && value !== undefined);
+    if (sound.length > 0) fields.audioState = Object.fromEntries(sound);
+  }
+  if (typeof fields.id === 'string') fields.keyframes = keyframes(fields.id);
+  if (fields.isComposition && depth < MAX_NESTING) {
+    const nested = compositionTimeline(fields.compositionId);
+    if (nested) {
+      fields.nested = {
+        tracks: nested.tracks.map(track => pick(track, TRACK_SOUND_KEYS)),
+        clips: nested.clips.map(child => soundOfClip(child, childId => {
+          const stored = (child as Fields).keyframes;
+          return (child as Fields).id === childId && stored ? stored : [];
+        }, depth + 1)),
+      };
+    }
+  }
+  return fields;
 }
 
 /** Everything the exported audio depends on: audio clips in range, their keyframes, tracks, master bus and settings. */
@@ -53,10 +111,9 @@ export async function computeExportAudioFingerprint(
     format: FORMAT,
     range: [startTime, endTime],
     settings,
-    tracks: tracks.filter(track => audioTrackIds.has(track.id)),
+    tracks: tracks.filter(track => audioTrackIds.has(track.id)).map(track => pick(track, TRACK_SOUND_KEYS)),
     masterAudioState,
-    clips: inRange,
-    keyframes: inRange.map(clip => [clip.id, clipKeyframes.get(clip.id) ?? []]),
+    clips: inRange.map(clip => soundOfClip(clip, clipId => clipKeyframes.get(clipId) ?? [], 0)),
   }, stableReplacer);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');

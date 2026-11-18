@@ -13,7 +13,7 @@ function setTimeline(audioGain: number, videoName: string) {
   useTimelineStore.setState({
     tracks: [audioTrack, videoTrack] as never,
     clips: [
-      createMockClip({ id: 'mix', trackId: 'a1', startTime: 0, duration: 100, file: mixFile, source: { type: 'audio' } as never, volume: audioGain } as never),
+      createMockClip({ id: 'mix', trackId: 'a1', startTime: 0, duration: 100, file: mixFile, source: { type: 'audio' } as never, effects: [{ id: 'vol', type: 'audio-volume', enabled: true, params: { volume: audioGain } }] } as never),
       createMockClip({ id: 'cam', trackId: 'v1', startTime: 0, duration: 100, name: videoName, file: camFile }),
     ],
     clipKeyframes: new Map(),
@@ -32,5 +32,16 @@ describe('export audio reuse fingerprint', () => {
     setTimeline(1, 'Totale');
     expect(await computeExportAudioFingerprint(0, 90, settings)).not.toBe(base);
     expect(await computeExportAudioFingerprint(0, 100, { ...settings, bitrate: 128000 })).not.toBe(base);
+  });
+
+  it('stays the same across a reload: loading, analysis and track layout do not change the sound', async () => {
+    const base = await computeExportAudioFingerprint(0, 100, settings);
+    const { clips, tracks } = useTimelineStore.getState();
+    useTimelineStore.setState({
+      tracks: tracks.map(track => ({ ...track, height: 80, name: 'Renamed', locked: true })) as never,
+      clips: clips.map(clip => ({ ...clip, isLoading: true, needsReload: true, analysisStatus: 'ready', transcriptStatus: 'done',
+        audioState: { sourceAnalysisRefs: { waveformPyramidId: 'p2' } } })) as never,
+    });
+    expect(await computeExportAudioFingerprint(0, 100, settings)).toBe(base);
   });
 });

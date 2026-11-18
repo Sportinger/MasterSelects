@@ -5,6 +5,7 @@ import { ExportSubmissionGate } from './ExportSubmissionGate';
 import { Logger } from '../../services/logger';
 import { downloadBlob } from '../../engine/export';
 import { clearExportFileTarget, isExportSavedToFile } from '../../engine/export/exportFileTarget';
+import { ExportStoppedEarlyError } from '../../engine/export/exportStoppedEarly';
 import type { AudioExportPipeline } from '../../engine/audio';
 import { getFFmpegBridge } from '../../engine/ffmpeg';
 import { ExportRenderSessionImpl } from '../../engine/export/ExportRenderSessionImpl';
@@ -195,6 +196,8 @@ export function useExportRunController({
       }
     } catch (e) {
       log.error('Export failed', e);
+      // The frames encoded before the failure are a usable file: keep it like a finished export.
+      if (e instanceof ExportStoppedEarlyError && !isExportSavedToFile(e.blob)) downloadBlob(e.blob, `${filename}.${containerFormat === 'webm' ? 'webm' : 'mp4'}`);
       failExportAnalytics(analyticsRun, e);
       setError(e instanceof Error ? e.message : 'Export failed');
     } finally {

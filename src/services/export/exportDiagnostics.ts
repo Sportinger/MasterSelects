@@ -179,7 +179,9 @@ function summarizeFrames(values: number[]): Record<string, number> {
     count: values.length,
     avgMs: round(average(values)),
     p95Ms: round(percentile(values, 95)),
-    maxMs: round(values.length > 0 ? Math.max(...values) : 0),
+    // A loop, not Math.max(...values): spreading a full-length show's ~130,000 frame times overflows
+    // the call stack and killed a 113-minute export at 77 % (2026-11-18).
+    maxMs: round(values.reduce((max, value) => (value > max ? value : max), 0)),
   };
 }
 
@@ -437,14 +439,20 @@ class ExportDiagnosticsService {
       this.currentRun.error = error instanceof Error ? error.message : String(error);
     }
 
-    this.lastRun = summarizeRun(this.currentRun);
-    publishExportDiagnostics(this.lastRun);
+    // Diagnostics never decide whether an export succeeds: a failure here once replaced the real
+    // result of a 113-minute export (2026-11-18).
+    try {
+      this.lastRun = summarizeRun(this.currentRun);
+      publishExportDiagnostics(this.lastRun);
+    } catch (error) {
+      log.warn('Export diagnostics could not be summarized', error);
+    }
     log.info('Export diagnostics finished', {
       runId: this.currentRun.runId,
       status,
       elapsedMs: this.currentRun.elapsedMs,
-      frames: (this.lastRun.frames as Record<string, unknown> | undefined)?.all,
-      cuts: (this.lastRun.frames as Record<string, unknown> | undefined)?.cuts,
+      frames: (this.lastRun?.frames as Record<string, unknown> | undefined)?.all,
+      cuts: (this.lastRun?.frames as Record<string, unknown> | undefined)?.cuts,
       error: this.currentRun.error,
     });
     this.currentRun = null;

@@ -50,6 +50,7 @@ import { ExportPreviewPublisher } from './frameExporter/ExportPreviewPublisher';
 import { prepareTransitionCompositionsForExport } from './prepareTransitionCompositionsForExport';
 import { resolveRequestedExportMode } from './exportModeSelection';
 import { isFastSourceUnreadable } from './clipPreparation/fastSourceContainer';
+import { ExportStoppedEarlyError } from './exportStoppedEarly';
 import { estimateExportBytes, EXPORT_MEMORY_MAX_BYTES, ExportDiskFullError } from './exportDiskSpill';
 import { captureExportParameterState } from './frameExporter/parameterSourceSnapshot';
 import { createExportFrameContext } from './frameExporter/createExportFrameContext';
@@ -463,159 +464,169 @@ export class FrameExporter {
 
       // Phase 1: Encode video frames
       let encodedFrames = 0;
-      for (let frame = 0; frame < totalFrames; frame++) {
-        if (this.isCancelled) {
-          log.info('Export cancelled');
-          this.encoder.cancel();
-          this.audioPipeline?.cancel();
-          finalStatus = 'cancelled';
-          return null;
-        }
+      // A failure deep into a long export keeps what is encoded: the file is closed after the last good
+      // frame like Finish File Early, so only the rest needs another run (2026-11-18, a 113-minute show
+      // lost 85 minutes of video to one error at 77 %).
+      let stoppedBy: unknown = null;
+      try {
+        for (let frame = 0; frame < totalFrames; frame++) {
+          if (this.isCancelled) {
+            log.info('Export cancelled');
+            this.encoder.cancel();
+            this.audioPipeline?.cancel();
+            finalStatus = 'cancelled';
+            return null;
+          }
 
-        if (this.finishEarlyRequested && encodedFrames > 0) break;
-        const frameStart = performance.now();
-        const time = startTime + frame * frameDuration;
+          if (this.finishEarlyRequested && encodedFrames > 0) break;
+          const frameStart = performance.now();
+          const time = startTime + frame * frameDuration;
 
-        // Create FrameContext once per frame - avoids repeated getState() calls
-        const ctx = createExportFrameContext(time, fps, frameTolerance, width, height,
-          this.parameterSnapshot!.timeline, this.parameterSnapshot!.media);
-        const activeVideoClips = ctx.clipsAtTime.filter((clip) => {
-          const track = ctx.trackMap.get(clip.trackId);
-          return track?.visible && clip.source?.type === 'video';
-        });
-        const activeClipIds = activeVideoClips.map((clip) => clip.id).sort();
-        const activeClipNames = activeVideoClips.map((clip) => clip.name);
-        const clipSignature = activeClipIds.join('|');
-        const cutBoundary = previousClipSignature !== null && clipSignature !== previousClipSignature;
-        previousClipSignature = clipSignature;
-
-        if (frame % 30 === 0 || frame < 5) {
-          log.debug(`Processing frame ${frame}/${totalFrames} at time ${time.toFixed(3)}s`);
-        }
-
-        const seekStart = performance.now();
-        await seekAllClipsToTime(ctx, this.clipStates, this.parallelDecoder, this.useParallelDecode);
-        const seekMs = performance.now() - seekStart;
-        this.reportExportRuntimeState(exportRunId);
-
-        const waitStart = performance.now();
-        await waitForAllVideosReady(ctx, this.clipStates, this.parallelDecoder, this.useParallelDecode);
-        const waitMs = performance.now() - waitStart;
-
-        const buildLayersStart = performance.now();
-        const layers = buildLayersAtTime(ctx, this.clipStates, this.parallelDecoder, this.useParallelDecode);
-        const buildLayersMs = performance.now() - buildLayersStart;
-
-        if (layers.length === 0 && frame === 0) {
-          log.warn(`No layers at time ${time}`);
-        }
-
-        // Calculate timestamp and duration in microseconds
-        const timestampMicros = Math.round(frame * (1_000_000 / fps));
-        const durationMicros = Math.round(1_000_000 / fps);
-
-        let frameSampling: ExportFrameSampling | undefined;
-        let capture: ExportRenderSessionFrameCapture;
-        try {
-          capture = await renderSession.renderFrame({
-            time,
-            layers,
-            timestampMicros,
-            durationMicros,
-            frameStepSeconds: 1 / fps,
-            framesRemaining: totalFrames - frame,
-            frameIndex: frame,
-            renderQuality: this.settings.renderQuality,
-            layersAtTime: async (subTime) => {
-              const subContext = createExportFrameContext(subTime, fps, frameTolerance, width, height,
-                this.parameterSnapshot!.timeline, this.parameterSnapshot!.media);
-              await seekAllClipsToTime(subContext, this.clipStates, this.parallelDecoder, this.useParallelDecode);
-              await waitForAllVideosReady(subContext, this.clipStates, this.parallelDecoder, this.useParallelDecode);
-              return buildLayersAtTime(subContext, this.clipStates, this.parallelDecoder, this.useParallelDecode);
-            },
-            onSampling: (sampling) => {
-              frameSampling = sampling;
-              onProgress(this.samplingProgress(frame, totalFrames, time, frameStart, sampling, shouldExportAudio));
-            },
+          // Create FrameContext once per frame - avoids repeated getState() calls
+          const ctx = createExportFrameContext(time, fps, frameTolerance, width, height,
+            this.parameterSnapshot!.timeline, this.parameterSnapshot!.media);
+          const activeVideoClips = ctx.clipsAtTime.filter((clip) => {
+            const track = ctx.trackMap.get(clip.trackId);
+            return track?.visible && clip.source?.type === 'video';
           });
-        } catch (error) {
-          if (error instanceof ExportFrameCaptureUnavailableError) {
-            if (error.captureKind === 'video-frame') {
-              log.error(`Failed to create VideoFrame at frame ${frame}`);
-            } else {
-              log.error(`Failed to read pixels at frame ${frame}`);
-            }
-            throw new Error(`Export frame capture failed at frame ${frame} (${error.captureKind})`);
-          }
-          throw error;
-        }
-        const { maskSyncMs, ensureLayersMs, renderMs, captureMs } = capture.metrics;
+          const activeClipIds = activeVideoClips.map((clip) => clip.id).sort();
+          const activeClipNames = activeVideoClips.map((clip) => clip.name);
+          const clipSignature = activeClipIds.join('|');
+          const cutBoundary = previousClipSignature !== null && clipSignature !== previousClipSignature;
+          previousClipSignature = clipSignature;
 
-        let encodeMs = 0;
-        if (capture.kind === 'video-frame') {
-          const videoFrame = capture.frame;
+          if (frame % 30 === 0 || frame < 5) {
+            log.debug(`Processing frame ${frame}/${totalFrames} at time ${time.toFixed(3)}s`);
+          }
+
+          const seekStart = performance.now();
+          await seekAllClipsToTime(ctx, this.clipStates, this.parallelDecoder, this.useParallelDecode);
+          const seekMs = performance.now() - seekStart;
+          this.reportExportRuntimeState(exportRunId);
+
+          const waitStart = performance.now();
+          await waitForAllVideosReady(ctx, this.clipStates, this.parallelDecoder, this.useParallelDecode);
+          const waitMs = performance.now() - waitStart;
+
+          const buildLayersStart = performance.now();
+          const layers = buildLayersAtTime(ctx, this.clipStates, this.parallelDecoder, this.useParallelDecode);
+          const buildLayersMs = performance.now() - buildLayersStart;
+
+          if (layers.length === 0 && frame === 0) {
+            log.warn(`No layers at time ${time}`);
+          }
+
+          // Calculate timestamp and duration in microseconds
+          const timestampMicros = Math.round(frame * (1_000_000 / fps));
+          const durationMicros = Math.round(1_000_000 / fps);
+
+          let frameSampling: ExportFrameSampling | undefined;
+          let capture: ExportRenderSessionFrameCapture;
           try {
-            this.previewPublisher.publishFrame(videoFrame, time);
-            const encodeStart = performance.now();
-            await this.encoder.encodeVideoFrame(videoFrame, frame, keyframeInterval);
-            encodeMs = performance.now() - encodeStart;
-          } finally {
-            videoFrame.close();
+            capture = await renderSession.renderFrame({
+              time,
+              layers,
+              timestampMicros,
+              durationMicros,
+              frameStepSeconds: 1 / fps,
+              framesRemaining: totalFrames - frame,
+              frameIndex: frame,
+              renderQuality: this.settings.renderQuality,
+              layersAtTime: async (subTime) => {
+                const subContext = createExportFrameContext(subTime, fps, frameTolerance, width, height,
+                  this.parameterSnapshot!.timeline, this.parameterSnapshot!.media);
+                await seekAllClipsToTime(subContext, this.clipStates, this.parallelDecoder, this.useParallelDecode);
+                await waitForAllVideosReady(subContext, this.clipStates, this.parallelDecoder, this.useParallelDecode);
+                return buildLayersAtTime(subContext, this.clipStates, this.parallelDecoder, this.useParallelDecode);
+              },
+              onSampling: (sampling) => {
+                frameSampling = sampling;
+                onProgress(this.samplingProgress(frame, totalFrames, time, frameStart, sampling, shouldExportAudio));
+              },
+            });
+          } catch (error) {
+            if (error instanceof ExportFrameCaptureUnavailableError) {
+              if (error.captureKind === 'video-frame') {
+                log.error(`Failed to create VideoFrame at frame ${frame}`);
+              } else {
+                log.error(`Failed to read pixels at frame ${frame}`);
+              }
+              throw new Error(`Export frame capture failed at frame ${frame} (${error.captureKind})`);
+            }
+            throw error;
           }
-        } else {
-          const pixels = capture.pixels;
-          this.previewPublisher.publishPixels(pixels, capture.width, capture.height, time);
-          const encodeStart = performance.now();
-          await this.encoder.encodeFrame(pixels, frame, keyframeInterval);
-          encodeMs = performance.now() - encodeStart;
+          const { maskSyncMs, ensureLayersMs, renderMs, captureMs } = capture.metrics;
+
+          let encodeMs = 0;
+          if (capture.kind === 'video-frame') {
+            const videoFrame = capture.frame;
+            try {
+              this.previewPublisher.publishFrame(videoFrame, time);
+              const encodeStart = performance.now();
+              await this.encoder.encodeVideoFrame(videoFrame, frame, keyframeInterval);
+              encodeMs = performance.now() - encodeStart;
+            } finally {
+              videoFrame.close();
+            }
+          } else {
+            const pixels = capture.pixels;
+            this.previewPublisher.publishPixels(pixels, capture.width, capture.height, time);
+            const encodeStart = performance.now();
+            await this.encoder.encodeFrame(pixels, frame, keyframeInterval);
+            encodeMs = performance.now() - encodeStart;
+          }
+
+          encodedFrames = frame + 1;
+          // Early cancellation check after expensive encode
+          if (this.isCancelled) {
+            finalStatus = 'cancelled';
+            return null;
+          }
+
+          // Update progress
+          const frameTime = performance.now() - frameStart;
+          exportDiagnostics.recordFrame({
+            frame: frame + 1,
+            time,
+            totalMs: frameTime,
+            seekMs,
+            waitMs,
+            buildLayersMs,
+            maskSyncMs,
+            ensureLayersMs,
+            renderMs,
+            captureMs,
+            encodeMs,
+            layerCount: layers.length,
+            activeClipIds,
+            activeClipNames,
+            cutBoundary,
+          });
+          this.frameTimes.push(frameTime);
+          if (this.frameTimes.length > 30) this.frameTimes.shift();
+
+          const avgFrameTime = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
+          const remainingFrames = totalFrames - frame - 1;
+          const audioWeight = shouldExportAudio ? 5 : 0;
+          const videoPercent = audioWeight + ((frame + 1) / totalFrames) * (100 - audioWeight);
+
+          const progress: ExportProgress = {
+            phase: 'video',
+            currentFrame: frame + 1,
+            totalFrames,
+            percent: videoPercent,
+            ...(frameSampling ? { frameSampling } : {}),
+            estimatedTimeRemaining: (remainingFrames * avgFrameTime) / 1000,
+            currentTime: time,
+            ...(shouldExportAudio ? { audioPhase: 'complete' as const, audioPercent: 100 } : {}),
+          };
+          exportDiagnostics.updateProgress(progress);
+          onProgress(progress);
         }
-
-        encodedFrames = frame + 1;
-        // Early cancellation check after expensive encode
-        if (this.isCancelled) {
-          finalStatus = 'cancelled';
-          return null;
-        }
-
-        // Update progress
-        const frameTime = performance.now() - frameStart;
-        exportDiagnostics.recordFrame({
-          frame: frame + 1,
-          time,
-          totalMs: frameTime,
-          seekMs,
-          waitMs,
-          buildLayersMs,
-          maskSyncMs,
-          ensureLayersMs,
-          renderMs,
-          captureMs,
-          encodeMs,
-          layerCount: layers.length,
-          activeClipIds,
-          activeClipNames,
-          cutBoundary,
-        });
-        this.frameTimes.push(frameTime);
-        if (this.frameTimes.length > 30) this.frameTimes.shift();
-
-        const avgFrameTime = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
-        const remainingFrames = totalFrames - frame - 1;
-        const audioWeight = shouldExportAudio ? 5 : 0;
-        const videoPercent = audioWeight + ((frame + 1) / totalFrames) * (100 - audioWeight);
-
-        const progress: ExportProgress = {
-          phase: 'video',
-          currentFrame: frame + 1,
-          totalFrames,
-          percent: videoPercent,
-          ...(frameSampling ? { frameSampling } : {}),
-          estimatedTimeRemaining: (remainingFrames * avgFrameTime) / 1000,
-          currentTime: time,
-          ...(shouldExportAudio ? { audioPhase: 'complete' as const, audioPercent: 100 } : {}),
-        };
-        exportDiagnostics.updateProgress(progress);
-        onProgress(progress);
+      } catch (error) {
+        if (this.isCancelled || encodedFrames === 0 || isFastSourceUnreadable(error) || error instanceof ExportDiskFullError) throw error;
+        stoppedBy = error;
+        log.error(`Export stopped at frame ${encodedFrames}; closing the file with the frames encoded so far`, error);
       }
 
       // Phase 2: Attach the already encoded audio before muxing.
@@ -628,9 +639,23 @@ export class FrameExporter {
       onProgress({ phase: 'muxing', currentFrame: encodedFrames, totalFrames,
         percent: 100, estimatedTimeRemaining: 0, currentTime: startTime + encodedFrames / fps });
       const muxStart = performance.now();
-      const blob = await this.encoder.finish();
+      let blob: Blob;
+      try {
+        blob = await this.encoder.finish();
+      } catch (finishError) {
+        if (stoppedBy) {
+          log.error('The frames encoded before the failure could not be closed into a file', finishError);
+          throw stoppedBy;
+        }
+        throw finishError;
+      }
       exportDiagnostics.recordPhase('mux', performance.now() - muxStart);
       completed = true;
+      if (stoppedBy) {
+        finalStatus = 'failed';
+        finalError = stoppedBy;
+        throw new ExportStoppedEarlyError(stoppedBy, encodedFrames, startTime + encodedFrames / fps, blob);
+      }
       finalStatus = 'success';
       log.info(`Export complete: ${(blob.size / 1024 / 1024).toFixed(2)}MB`);
       return blob;
