@@ -78,6 +78,9 @@ function closeExportPreviewFrame(frame: ImageBitmap | null): void {
   }
 }
 
+/** Seconds of floating-point slack at clip edges (far below one frame at any rate). */
+const CLIP_EDGE_EPSILON = 1e-6;
+
 // Re-export types for convenience
 export type { TimelineStore, TimelineClip, Keyframe } from './types';
 export { DEFAULT_TRANSFORM, DEFAULT_TRACKS, SNAP_THRESHOLD_SECONDS } from './constants';
@@ -138,7 +141,10 @@ const createTimelineStore = () => create<TimelineStore>()(
     const inlineUtils: Pick<TimelineUtils, 'getClipsAtTime' | 'updateDuration' | 'findAvailableAudioTrack'> = {
       getClipsAtTime: (time) => {
         const { clips } = get();
-        return clips.filter(c => time >= c.startTime && time < c.startTime + c.duration);
+        // Clip edges compare with a microsecond of slack: a split left a clip ending at
+        // 5153.280000000001, which kept the left clip active on the right clip's first frame, so two
+        // clips of one file asked one decoder for the same frame and failed an export (2026-11-18).
+        return clips.filter(c => time >= c.startTime - CLIP_EDGE_EPSILON && time < c.startTime + c.duration - CLIP_EDGE_EPSILON);
       },
 
       updateDuration: () => {

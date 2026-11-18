@@ -260,15 +260,17 @@ export abstract class CodecFrameProviderBase<
     if (this.destroyed) {
       throw new Error(`${this.label} provider was destroyed during exact seek`);
     }
-    if (
-      this.lastSatisfiedRequestSequence !== requestSequence
-      || !this.currentPacket
-      || !this.packetContainsTime(this.currentPacket, this.clampToMediaRange(timeSeconds))
-      || !this.currentFrameIsUsable()
-    ) {
+    const frameMatches = !!this.currentPacket
+      && this.packetContainsTime(this.currentPacket, this.clampToMediaRange(timeSeconds))
+      && this.currentFrameIsUsable();
+    // A later seek to the same frame supersedes this one but leaves the right frame decoded: that is
+    // a success, not a failure (two clips of one file meeting at a cut, 2026-11-18).
+    if (!frameMatches) {
       throw new Error(
         this.lastDecodeError
-          ?? `${this.label} exact seek to ${timeSeconds.toFixed(3)}s was superseded or produced no matching frame`,
+          ?? `${this.label} exact seek to ${timeSeconds.toFixed(3)}s ${
+            this.lastSatisfiedRequestSequence !== requestSequence ? 'was superseded by a seek to another frame' : 'produced no matching frame'
+          }`,
       );
     }
   }
