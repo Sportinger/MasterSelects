@@ -260,6 +260,18 @@ describe('MxfGopFrameProvider (long GOP reorder, key-frame restart)', () => {
     expect(liveFrames).toBe(0);
   });
 
+  // 2026-11-18: two clips of one file meeting at a cut asked for the same frame at once; the earlier
+  // seek counted as superseded and failed a 113-minute export although the frame was there.
+  it('lets two exact seeks to the same frame both succeed', async () => {
+    const provider = createProvider(4);
+    await provider.load();
+    await provider.seekExact(1 / FPS + 0.001);
+    await expect(Promise.all([provider.seekExact(3 / FPS + 0.001), provider.seekExact(3 / FPS + 0.001)])).resolves.toBeDefined();
+    expect(frameIndex(provider)).toBe(3);
+    await provider.destroyAsync();
+    expect(liveFrames).toBe(0);
+  });
+
   it('keeps decoding through key frames during forward playback that falls behind', async () => {
     TestGopProvider.surfaces = 4;
     const provider = new TestGopProvider({
