@@ -35,6 +35,23 @@ describe('shared libav worker failures', () => {
     await expect(worker.decode(3, packet)).rejects.toThrow('corrupt packet');
     worker.terminate();
   });
+  it('reports the frame threads the decoder really runs and why they are fewer', async () => {
+    const stub = transport as typeof transport & { postMessage: ReturnType<typeof vi.fn> };
+    const worker = new LibavWorker({ ...open, threads: 8 });
+    expect(stub.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'open', threads: 8 }));
+    expect(worker.threads).toBe(1);
+    transport.onmessage({ data: { type: 'opened', threads: 1, threadNote: 'the page is not cross-origin isolated' } });
+    await worker.ready();
+    expect(worker.threads).toBe(1);
+    expect(worker.threadNote).toMatch(/cross-origin isolated/);
+    worker.terminate();
+    const threaded = new LibavWorker({ ...open, threads: 8 });
+    transport.onmessage({ data: { type: 'opened', threads: 8, threadNote: null } });
+    await threaded.ready();
+    expect(threaded.threads).toBe(8);
+    expect(threaded.threadNote).toBeNull();
+    threaded.terminate();
+  });
   it('rejects pending flushes on disposal rather than leaving exact seeks hanging', async () => {
     const worker = new LibavWorker(open);
     transport.onmessage({ data: { type: 'opened' } }); await worker.ready();

@@ -4,6 +4,10 @@
 //  - `decode`: one independent (intra) packet -> exactly one frame (DNxHD, IMX).
 //  - `feed`/`drain`/`reset`: stateful long-GOP stream; frames come out in display
 //    order stamped with the packet timestamps (MPEG-2 Long GOP).
+// With `threads` above 1 the pthread build decodes with frame threads; it needs a
+// cross-origin isolated page and falls back to the single-thread build otherwise.
+
+import { libavThreadsUnavailableReason } from '../services/mediaRuntime/codec/libavThreads';
 
 export type LibavWorkerCodec = 'dnxhd' | 'mpeg2video' | 'hevc';
 
@@ -20,6 +24,11 @@ export type LibavDecodeWorkerRequest =
       frameDurationUs: number;
       /** Blend-deinterlace frames the decoder flags as interlaced (plan D3: on by default). */
       deinterlace: boolean;
+      /**
+       * Frame threads for the long-GOP stream (`feed`/`drain`). The decoder then releases
+       * a picture only after `threads - 1` further packets; `decode` needs 1.
+       */
+      threads?: number;
     }
   | { type: 'decode'; id: number; packet: ArrayBuffer; timestampUs: number; durationUs: number }
   | { type: 'feed'; packet: ArrayBuffer; timestampUs: number }
@@ -28,7 +37,8 @@ export type LibavDecodeWorkerRequest =
   | { type: 'close' };
 
 export type LibavDecodeWorkerResponse =
-  | { type: 'opened' }
+  /** `threads` is what the decoder really runs; `threadNote` says why it is fewer than asked. */
+  | { type: 'opened'; threads: number; threadNote: string | null }
   | { type: 'frame'; id: number; frame: VideoFrame; interlaced: boolean; topFieldFirst: boolean }
   /** Frame produced by the long-GOP stream (`feed`/`drain`). */
   | { type: 'stream-frame'; frame: VideoFrame; interlaced: boolean; topFieldFirst: boolean }
@@ -38,6 +48,10 @@ export type LibavDecodeWorkerResponse =
 
 interface LibavModule {
   HEAPU8: Uint8Array;
+  /** Pthread build only: its shared memory grows on any thread, which leaves HEAPU8 stale. */
+  wasmMemory?: WebAssembly.Memory;
+  /** Builds since the pthread variant: frame threads the open decoder runs. */
+  _dec_threads?(dec: number): number;
   _dec_open(name: number, extra: number, extraSize: number, threads: number): number;
   _dec_send(dec: number, data: number, size: number, pts: number): number;
   _dec_receive(dec: number): number;
@@ -70,16 +84,48 @@ interface PixelLayout {
 }
 
 let module: LibavModule | null = null;
+/** Threads the loaded build can run: 1 for the single-thread build. */
+let moduleThreads = 1;
+let threadNote: string | null = null;
 let decoder = 0;
 let options: Extract<LibavDecodeWorkerRequest, { type: 'open' }> | null = null;
 let layouts = new Map<number, PixelLayout>();
 
-async function loadModule(): Promise<LibavModule> {
-  if (module) return module;
+type LibavFactory = (moduleArg?: { pthreadPoolSize?: number }) => Promise<LibavModule>;
+
+async function instantiate(name: string, moduleArg?: { pthreadPoolSize?: number }): Promise<LibavModule> {
   // Served from /public so the LGPL binary stays a separate, replaceable file.
-  const url = new URL('/wasm/libavcodec/libavcodec.js', self.location.origin).href;
-  const factory = (await import(/* @vite-ignore */ url)).default as () => Promise<LibavModule>;
-  module = await factory();
+  const url = new URL(`/wasm/libavcodec/${name}.js`, self.location.origin).href;
+  const factory = (await import(/* @vite-ignore */ url)).default as LibavFactory;
+  return factory(moduleArg);
+}
+
+/** Current view of the WASM memory; the pthread build's HEAPU8 is stale after growth elsewhere. */
+function heapOf(m: LibavModule): Uint8Array {
+  const memory = m.wasmMemory;
+  if (memory && m.HEAPU8.buffer !== memory.buffer) m.HEAPU8 = new Uint8Array(memory.buffer);
+  return m.HEAPU8;
+}
+
+async function loadModule(threads: number): Promise<LibavModule> {
+  if (module) return module;
+  if (threads > 1) {
+    threadNote = libavThreadsUnavailableReason({
+      crossOriginIsolated: self.crossOriginIsolated === true,
+      hasSharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
+    });
+    if (!threadNote) {
+      // Every frame thread is preloaded: one started later would need this worker's
+      // event loop, which is blocked inside the decoder by then.
+      try {
+        module = await instantiate('libavcodec-mt', { pthreadPoolSize: threads });
+        moduleThreads = threads;
+      } catch (error) {
+        threadNote = `the threaded decoder did not start (${error instanceof Error ? error.message : String(error)})`;
+      }
+    }
+  }
+  module ??= await instantiate('libavcodec');
   layouts = new Map<number, PixelLayout>([
     [module._dec_pix_fmt_yuv422p(), { format: 'I422', bytesPerSample: 1, chromaHeightDivisor: 1, sourceBytesPerSample: 1 }],
     [module._dec_pix_fmt_yuv420p(), { format: 'I420', bytesPerSample: 1, chromaHeightDivisor: 2, sourceBytesPerSample: 1 }],
@@ -89,13 +135,13 @@ async function loadModule(): Promise<LibavModule> {
   return module;
 }
 
-function openDecoder(m: LibavModule, codec: LibavWorkerCodec, description?: Uint8Array): number {
+function openDecoder(m: LibavModule, codec: LibavWorkerCodec, description: Uint8Array | undefined, threads: number): number {
   const name = new TextEncoder().encode(`${codec}\0`);
   const namePtr = m._dec_malloc(name.length);
-  m.HEAPU8.set(name, namePtr);
+  heapOf(m).set(name, namePtr);
   const extraPtr = description?.length ? m._dec_malloc(description.length) : 0;
-  if (extraPtr && description) m.HEAPU8.set(description, extraPtr);
-  const handle = m._dec_open(namePtr, extraPtr, description?.length ?? 0, 1);
+  if (extraPtr && description) heapOf(m).set(description, extraPtr);
+  const handle = m._dec_open(namePtr, extraPtr, description?.length ?? 0, threads);
   if (extraPtr) m._dec_free(extraPtr);
   m._dec_free(namePtr);
   if (!handle) throw new Error(`libavcodec could not open ${codec}`);
@@ -145,13 +191,19 @@ function buildFrame(m: LibavModule, timestampUs: number, durationUs: number): Vi
   const out = new Uint8Array(total);
   const layout: PlaneLayout[] = [];
   let offset = 0;
-  const heap = m.HEAPU8;
+  const heap = heapOf(m);
   for (let plane = 0; plane < 3; plane += 1) {
     const { w, h } = planeSizes[plane]!;
     const srcPtr = m._dec_plane(decoder, plane);
     const srcStride = m._dec_stride(decoder, plane);
     const rowBytes = w * bytesPerSample;
     layout.push({ offset, stride: rowBytes });
+    if (!toEightBit && srcStride === rowBytes) {
+      // Tightly packed plane: one copy instead of one per row.
+      out.set(heap.subarray(srcPtr, srcPtr + rowBytes * h), offset);
+      offset += rowBytes * h;
+      continue;
+    }
     for (let y = 0; y < h; y += 1) {
       const row = srcPtr + y * srcStride;
       if (toEightBit) {
@@ -194,7 +246,7 @@ const EAGAIN = -6;
 
 function decodePacket(m: LibavModule, packet: Uint8Array, timestampUs: number, durationUs: number) {
   const ptr = m._dec_malloc(packet.length);
-  m.HEAPU8.set(packet, ptr);
+  heapOf(m).set(packet, ptr);
   const sent = m._dec_send(decoder, ptr, packet.length, 0);
   m._dec_free(ptr);
   if (sent < 0) throw new Error(`libavcodec rejected the packet (${sent})`);
@@ -218,7 +270,7 @@ function feedPacket(m: LibavModule, packet: Uint8Array | null, timestampUs: numb
   let ptr = 0;
   if (packet) {
     ptr = m._dec_malloc(packet.length);
-    m.HEAPU8.set(packet, ptr);
+    heapOf(m).set(packet, ptr);
   }
   const sent = m._dec_send(decoder, ptr, packet ? packet.length : 0, timestampUs);
   if (ptr) m._dec_free(ptr);
@@ -242,11 +294,18 @@ self.onmessage = async (event: MessageEvent<LibavDecodeWorkerRequest>) => {
   const request = event.data;
   try {
     if (request.type === 'open') {
-      const m = await loadModule();
+      const requested = Math.max(1, Math.floor(request.threads ?? 1));
+      const m = await loadModule(requested);
       if (decoder) m._dec_close(decoder);
       options = request;
-      decoder = openDecoder(m, request.codec, request.description);
-      post({ type: 'opened' });
+      decoder = openDecoder(m, request.codec, request.description, Math.min(requested, moduleThreads));
+      // The decoder reports what it runs: a codec without frame threading stays at 1.
+      const threads = m._dec_threads?.(decoder) ?? 1;
+      post({
+        type: 'opened',
+        threads,
+        threadNote: threads < requested ? threadNote ?? `the ${request.codec} decoder runs ${threads} of ${requested} threads` : null,
+      });
     } else if (request.type === 'decode') {
       if (!module || !decoder) throw new Error('libavcodec decoder is not open');
       const result = decodePacket(module, new Uint8Array(request.packet), request.timestampUs, request.durationUs);

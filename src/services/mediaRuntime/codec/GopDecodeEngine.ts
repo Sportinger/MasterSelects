@@ -9,6 +9,12 @@ import type { GopPacket as MxfPacket, GopPacketSource as MxfPacketSource } from 
 
 export interface GopDecoder {
   readonly queueSize: number;
+  /**
+   * Packets the decoder holds back before a picture comes out, beyond frame reordering
+   * (frame threads: threads - 1). The engine feeds that many more; without it a threaded
+   * decoder starved at MAX_IN_DECODER and released one packet per 300 ms stall.
+   */
+  readonly pipelineDepth?: number;
   /** Queues one stored-order packet. Outputs arrive through the output callback. */
   decode(packet: MxfPacket): void;
   /** Resolves when the decoder can take another packet. */
@@ -45,6 +51,8 @@ export interface MxfGopEngineStats {
   readyHits: number;
   /** Playback restarts that jumped ahead to the next key frame (slow decoder). */
   playbackJumps?: number;
+  /** Fed frames the decoder never output (leading pictures after a restart at an open-GOP key). */
+  skippedOutputs?: number;
   /** Measured restart cost per frame (ms); above 1000/fps the decoder is slower than real time. */
   restartMsPerFrame?: number | null;
   packetsFed: number;
@@ -154,6 +162,7 @@ export class GopDecodeEngine {
   /** Measured restart cost per decoded frame (ms); null until a restart completed. */
   private restartMsPerFrame: number | null = null;
   private playbackJumps = 0;
+  private skippedOutputs = 0;
   private closed = false;
   /** Incremented on every restart; packets read for an older generation are dropped. */
   private generation = 0;
@@ -197,6 +206,7 @@ export class GopDecodeEngine {
       requests: this.requests,
       readyHits: this.readyHits,
       playbackJumps: this.playbackJumps,
+      skippedOutputs: this.skippedOutputs,
       restartMsPerFrame: this.restartMsPerFrame === null ? null : Math.round(this.restartMsPerFrame * 10) / 10,
       packetsFed: this.packetsFed,
       flushes: this.flushes,
@@ -352,6 +362,15 @@ export class GopDecodeEngine {
       return;
     }
     this.inFlight.delete(display);
+    // Outputs come in display order, so an earlier frame that is still counted as in
+    // flight will never arrive: the decoder skipped it. Left in the count, each one cost
+    // a 300 ms stall per packet once the window looked full.
+    for (const index of this.inFlight) {
+      if (index >= display) continue;
+      this.inFlight.delete(index);
+      this.inDecoder = Math.max(0, this.inDecoder - 1);
+      this.skippedOutputs += 1;
+    }
     this.lastEmittedDisplay = Math.max(this.lastEmittedDisplay, display);
     const pending = this.pending;
     const restart = this.openRestart;
@@ -379,7 +398,9 @@ export class GopDecodeEngine {
     const previous = this.readyFrames.get(display);
     if (previous) closeVideoFrame(previous);
     this.readyFrames.set(display, frame);
-    if (this.readyFrames.size > MAX_READY_FRAMES) {
+    // A drain releases everything frame threads held back; dropping part of it made the
+    // end of a clip decode its last GOP twice.
+    if (this.readyFrames.size > MAX_READY_FRAMES + Math.max(0, this.decoder?.pipelineDepth ?? 0)) {
       const farthest = Math.max(...this.readyFrames.keys());
       closeVideoFrame(this.readyFrames.get(farthest)!);
       this.readyFrames.delete(farthest);
@@ -409,7 +430,12 @@ export class GopDecodeEngine {
 
   private async drainToEnd(decoder: GopDecoder): Promise<void> {
     this.flushes += 1;
+    const generation = this.generation;
     await decoder.flush();
+    // The drain delivers the last frame before it resolves. A request made in between
+    // (loop back from the clip end, a seek) already restarted the decoder: resetting the
+    // position here stranded it, and it failed as "frame was not produced".
+    if (generation !== this.generation) return;
     this.inDecoder = 0;
     this.inFlight.clear();
     this.nextStored = -1;
@@ -441,6 +467,10 @@ export class GopDecodeEngine {
 
   private async pump(): Promise<void> {
     let fedPastTarget = 0;
+    // The look-ahead is counted per request: one pump serves back-to-back requests
+    // (export, a tight consumer), and a count carried across them forced a drain every
+    // MAX_FORWARD_FEED packets, sometimes before the reordered target had been fed.
+    let countedTarget: PendingTarget | null = null;
     let stalledWaits = 0;
     while (!this.closed && this.decoder && this.wantsMoreFrames()) {
       const decoder = this.decoder;
@@ -459,9 +489,10 @@ export class GopDecodeEngine {
       // outstanding packets, including frames from an unfinished key restart.
       const outstanding = this.inFlight.size
         + this.staleOutputs.reduce((count, frames) => count + frames.size, 0);
+      const maxInDecoder = MAX_IN_DECODER + Math.max(0, decoder.pipelineDepth ?? 0);
       const canFeedPreroll = this.pending !== null && decoder.queueSize === 0
-        && outstanding + this.readyFrames.size < MAX_IN_DECODER + MAX_READY_FRAMES;
-      if (this.inDecoder >= MAX_IN_DECODER && !canFeedPreroll) {
+        && outstanding + this.readyFrames.size < maxInDecoder + MAX_READY_FRAMES;
+      if (this.inDecoder >= maxInDecoder && !canFeedPreroll) {
         // Enough in flight for reordering: wait for the next output instead of overfeeding.
         const progressSignals = [
           new Promise<boolean>((resolve) => this.outputWaiters.push(() => resolve(true))),
@@ -475,7 +506,7 @@ export class GopDecodeEngine {
           this.stalls += 1;
           stalledWaits += 1;
           // A decoder that needs more input to release a frame (deep reorder) must not deadlock.
-          if (stalledWaits >= 3) this.inDecoder = Math.max(0, MAX_IN_DECODER - 1);
+          if (stalledWaits >= 3) this.inDecoder = Math.max(0, maxInDecoder - 1);
         } else {
           stalledWaits = 0;
         }
@@ -518,10 +549,16 @@ export class GopDecodeEngine {
       this.inFlight.add(packet.displayIndex);
       this.packetsFed += 1;
       this.inDecoder += 1;
-      if (this.pending && packet.displayIndex >= this.pending.displayIndex) {
+      const pending = this.pending;
+      if (pending && packet.displayIndex >= pending.displayIndex) {
+        if (pending !== countedTarget) {
+          countedTarget = pending;
+          fedPastTarget = 0;
+        }
         fedPastTarget += 1;
-        // Reordering never needs more than a GOP of look-ahead; then force the output out.
-        if (fedPastTarget > MAX_FORWARD_FEED) {
+        // Reordering never needs more than a GOP of look-ahead (plus what frame threads
+        // hold back); then force the output out.
+        if (fedPastTarget > MAX_FORWARD_FEED + maxInDecoder - MAX_IN_DECODER) {
           await this.drainToEnd(decoder);
           return;
         }

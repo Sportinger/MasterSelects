@@ -29,6 +29,8 @@ export interface LinuxCodecNoticeContext {
   fallbackCodec?: string;
   /** File name of the clip that is decoded in software. */
   sourceName?: string;
+  /** CPU threads the software decoder runs; 1 or unset is the single-thread decoder. */
+  softwareThreads?: number;
   /** The FFmpeg export (WebAssembly) can encode AAC in .mov. */
   ffmpegAvailable?: boolean;
 }
@@ -62,8 +64,11 @@ export function getLinuxCodecNoticeMessage(
     case 'h265-decode':
       return {
         title: 'H.265 (HEVC) decoding is not available in this browser on Linux.',
-        body: `${context.sourceName ? `"${context.sourceName}"` : 'This clip'} is decoded in software instead, so playback and export are slower. `
-          + `For smooth editing, convert it to H.264, ${ELSEWHERE}`,
+        body: (context.softwareThreads ?? 1) > 1
+          ? `${context.sourceName ? `"${context.sourceName}"` : 'This clip'} is decoded in software on ${context.softwareThreads} CPU threads instead, `
+            + `which needs more CPU than hardware decoding. If playback stutters, convert it to H.264, ${ELSEWHERE}`
+          : `${context.sourceName ? `"${context.sourceName}"` : 'This clip'} is decoded in software instead, so playback and export are slower. `
+            + `For smooth editing, convert it to H.264, ${ELSEWHERE}`,
       };
   }
 }
