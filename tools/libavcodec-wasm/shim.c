@@ -17,6 +17,8 @@ EMSCRIPTEN_KEEPALIVE Dec *dec_open(const char *name, const uint8_t *extra, int e
   d->pkt = av_packet_alloc();
   d->frame = av_frame_alloc();
   d->ctx->thread_count = threads > 0 ? threads : 1;
+  // Frame threading only: slice threads need WPP/tile streams, which cameras rarely write.
+  d->ctx->thread_type = FF_THREAD_FRAME;
   if (extra_size > 0) {
     d->ctx->extradata = av_mallocz(extra_size + AV_INPUT_BUFFER_PADDING_SIZE);
     memcpy(d->ctx->extradata, extra, extra_size);
@@ -40,6 +42,9 @@ EMSCRIPTEN_KEEPALIVE int dec_receive(Dec *d) { av_frame_unref(d->frame); return 
 EMSCRIPTEN_KEEPALIVE void dec_flush(Dec *d) { avcodec_flush_buffers(d->ctx); }
 EMSCRIPTEN_KEEPALIVE void dec_close(Dec *d) { if (!d) return; av_frame_free(&d->frame); av_packet_free(&d->pkt); avcodec_free_context(&d->ctx); free(d); }
 
+// Frame threads actually running: the decoder releases a picture only after this many
+// further packets, so the caller must keep feeding (or drain) to get it.
+EMSCRIPTEN_KEEPALIVE int dec_threads(Dec *d) { return (d->ctx->active_thread_type & FF_THREAD_FRAME) && d->ctx->thread_count > 1 ? d->ctx->thread_count : 1; }
 EMSCRIPTEN_KEEPALIVE int dec_width(Dec *d) { return d->frame->width; }
 EMSCRIPTEN_KEEPALIVE int dec_height(Dec *d) { return d->frame->height; }
 EMSCRIPTEN_KEEPALIVE int dec_pix_fmt(Dec *d) { return d->frame->format; }

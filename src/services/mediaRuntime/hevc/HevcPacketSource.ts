@@ -29,9 +29,13 @@ export class HevcPacketSource implements CodecPacketReader<GopPacket>, GopPacket
       this.byTimestamp.set(packets[stored].microsecondTimestamp, display);
     });
     let key = 0;
+    let previousKey = 0;
     this.keyIndices = packets.map((packet, stored) => {
-      if (packet.type === 'key') key = stored;
-      return key;
+      if (packet.type === 'key') { previousKey = key; key = stored; }
+      // Open GOP: a leading picture is stored after its key frame but shown before it and
+      // references the GOP before. A decoder started at its own key frame skips it, so it
+      // decodes from the key frame before (x265 writes open GOPs by default).
+      return packet.timestamp < packets[key].timestamp ? previousKey : key;
     });
   }
 

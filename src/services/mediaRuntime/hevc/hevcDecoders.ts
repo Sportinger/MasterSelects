@@ -1,6 +1,8 @@
 import type { GopDecoder, GopDecoderCallbacks } from '../codec/GopDecodeEngine';
 import type { GopPacket } from '../codec/GopPacketSource';
 import { LibavWorker } from '../codec/LibavWorker';
+import { reserveLibavThreads, type LibavThreadReservation } from '../codec/libavThreads';
+import type { DecodeSessionPolicy } from '../contracts';
 
 /** Der Browser muss die konkrete Konfiguration unterstützen; kein Betriebssystem-Filter. */
 export async function supportsNativeHevc(config: VideoDecoderConfig): Promise<boolean> {
@@ -42,26 +44,47 @@ export class NativeHevcDecoder implements GopDecoder {
 export class WasmHevcDecoder implements GopDecoder {
   private drainId = 1;
   private readonly worker: LibavWorker;
-  private constructor(worker: LibavWorker) { this.worker = worker; }
+  private readonly reservation: LibavThreadReservation;
+  private constructor(worker: LibavWorker, reservation: LibavThreadReservation) {
+    this.worker = worker;
+    this.reservation = reservation;
+  }
 
-  static async create(config: VideoDecoderConfig, callbacks: GopDecoderCallbacks, eightBit: boolean): Promise<WasmHevcDecoder> {
+  static async create(
+    config: VideoDecoderConfig,
+    callbacks: GopDecoderCallbacks,
+    eightBit: boolean,
+    policy: DecodeSessionPolicy = 'interactive',
+  ): Promise<WasmHevcDecoder> {
     const raw = config.description;
     const description = raw ? new Uint8Array(ArrayBuffer.isView(raw)
       ? new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength) : new Uint8Array(raw)) : undefined;
+    const reservation = reserveLibavThreads(policy);
     const worker = new LibavWorker({
       type: 'open', codec: 'hevc', description, eightBit, visibleRect: null,
       colorMatrix: 'bt709', colorSpace: config.colorSpace, frameDurationUs: 0, deinterlace: false,
+      threads: reservation.threads,
     });
     worker.onStreamFrame = callbacks.output;
     worker.onStreamError = callbacks.error;
-    try { await worker.ready(); return new WasmHevcDecoder(worker); }
-    catch (error) { worker.terminate(); throw error; }
+    try {
+      await worker.ready();
+      // A decoder that runs single-threaded after all holds no threads.
+      if (worker.threads <= 1) reservation.release();
+      return new WasmHevcDecoder(worker, reservation);
+    } catch (error) { reservation.release(); worker.terminate(); throw error; }
   }
+  /** Frame threads the decoder runs; 1 is the single-thread build. */
+  get threads(): number { return this.worker.threads; }
+  /** Why fewer threads run than the session was granted, or null. */
+  get threadNote(): string | null { return this.worker.threadNote; }
+  /** Frame threads hold this many packets back before a picture comes out. */
+  get pipelineDepth(): number { return this.worker.threads - 1; }
   get queueSize(): number { return this.worker.queueSize; }
   decode(packet: GopPacket): void { this.worker.feed(packet); }
   waitForCapacity(): Promise<void> { return this.worker.waitForFeedAck(); }
   waitForInputProgress(): Promise<void> { return this.worker.waitForFeedAck(); }
   flush(): Promise<void> { return this.worker.drain(this.drainId++); }
   reset(): void { this.worker.resetStream(); }
-  close(): void { this.worker.terminate(); }
+  close(): void { this.reservation.release(); this.worker.terminate(); }
 }

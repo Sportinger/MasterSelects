@@ -13,6 +13,8 @@ export class LibavWorker {
   private rejectOpen: (error: Error) => void = () => undefined;
   private failure: Error | null = null;
   private terminated = false;
+  private openedThreads = 1;
+  private openedThreadNote: string | null = null;
   /** Long-GOP stream state (feed/drain). */
   private unackedFeeds = 0;
   private readonly feedWaiters: (() => void)[] = [];
@@ -33,6 +35,8 @@ export class LibavWorker {
     this.worker.onmessage = (event: MessageEvent<LibavDecodeWorkerResponse>) => {
       const message = event.data;
       if (message.type === 'opened') {
+        this.openedThreads = Math.max(1, message.threads ?? 1);
+        this.openedThreadNote = message.threadNote ?? null;
         resolveOpen();
       } else if (message.type === 'stream-frame') {
         if (this.onStreamFrame) this.onStreamFrame(message.frame);
@@ -66,6 +70,16 @@ export class LibavWorker {
 
   get queueSize(): number {
     return this.pending.size + this.unackedFeeds;
+  }
+
+  /** Frame threads the opened decoder runs (valid once `ready()` resolved). */
+  get threads(): number {
+    return this.openedThreads;
+  }
+
+  /** Why the decoder runs fewer threads than requested, or null. */
+  get threadNote(): string | null {
+    return this.openedThreadNote;
   }
 
   feed(packet: CodecPacket): void {

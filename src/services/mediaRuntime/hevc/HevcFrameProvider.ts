@@ -23,6 +23,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
   private engine: GopDecodeEngine | null = null;
   private native = false;
   private fallbackReason: string | null = null;
+  private wasmDecoder: WasmHevcDecoder | null = null;
 
   protected async initializeResources(): Promise<HevcPacketSource> {
     const source = await this.withLoadTimeout(HevcPacketSource.create(this.options.file), 'MP4-Index', late => late.dispose());
@@ -50,7 +51,10 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
 
   /** The browser cannot decode this H.265 config natively; WASM works, but slower (Linux banner). */
   private reportSoftwareDecode(): void {
-    reportLinuxCodecSupport('h265-decode', false, { sourceName: this.options.file.name });
+    reportLinuxCodecSupport('h265-decode', false, {
+      sourceName: this.options.file.name,
+      softwareThreads: this.wasmDecoder?.threads,
+    });
   }
 
   protected hasDecoder(): boolean { return this.engine !== null; }
@@ -58,6 +62,9 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
     return {
       codec: this.source?.config.codec ?? 'hevc',
       hwAccel: this.native ? 'webcodecs' : 'wasm-worker',
+      // Software decoding only: frame threads in use, and why not more.
+      wasmThreads: this.native ? null : this.wasmDecoder?.threads ?? null,
+      wasmThreadNote: this.native ? null : this.wasmDecoder?.threadNote ?? null,
       decodeQueueSize: this.engine?.stats.decodeQueueSize ?? 0,
       fallbackReason: this.fallbackReason,
       gop: this.engine?.stats,
@@ -71,9 +78,15 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
     const engine = new GopDecodeEngine(source, 'HEVC');
     this.engine = engine;
     try {
-      await this.withLoadTimeout(engine.attachDecoder(async callbacks => this.native
-        ? new NativeHevcDecoder(source.config, callbacks)
-        : WasmHevcDecoder.create(source.config, callbacks, this.options.eightBit === true)), 'Decoder-Start');
+      this.wasmDecoder = null;
+      await this.withLoadTimeout(engine.attachDecoder(async callbacks => {
+        if (this.native) return new NativeHevcDecoder(source.config, callbacks);
+        const decoder = await WasmHevcDecoder.create(
+          source.config, callbacks, this.options.eightBit === true, this.options.policy ?? 'interactive');
+        this.wasmDecoder = decoder;
+        if (decoder.threadNote) log.warn('HEVC-WASM läuft mit weniger Threads', { threads: decoder.threads, reason: decoder.threadNote });
+        return decoder;
+      }), 'Decoder-Start');
     } catch (error) {
       engine.close();
       throw error;
@@ -107,6 +120,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
   protected async releaseDecoderResources(): Promise<void> {
     this.engine?.close();
     this.engine = null;
+    this.wasmDecoder = null;
     this.source = null;
   }
 }

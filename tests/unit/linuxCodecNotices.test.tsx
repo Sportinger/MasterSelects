@@ -63,7 +63,11 @@ describe('Linux codec notice messages', () => {
     expect(getLinuxCodecNoticeMessage('h265-encode', { fallbackCodec: 'H.264 (AVC)' }).body)
       .toContain('so this export uses H.264 (AVC).');
     expect(getLinuxCodecNoticeMessage('h265-decode', { sourceName: 'drone.mp4' }).body)
-      .toContain('"drone.mp4" is decoded in software');
+      .toContain('"drone.mp4" is decoded in software instead, so playback and export are slower.');
+    // The threaded decoder plays most clips in real time: the notice names the cost, not a slowdown.
+    const threaded = getLinuxCodecNoticeMessage('h265-decode', { sourceName: 'drone.mp4', softwareThreads: 8 }).body;
+    expect(threaded).toContain('"drone.mp4" is decoded in software on 8 CPU threads instead');
+    expect(threaded).not.toContain('slower');
   });
 });
 
