@@ -37,6 +37,7 @@ import {
   type VideoSyncHtmlAudioFallbackTarget,
 } from './videoSyncWebCodecsPolicy';
 import type { VideoSyncWebCodecsSeekState } from './videoSyncWebCodecsSeekState';
+import { shouldResolvePausedSettlePolicy } from './videoSyncPausedSettle';
 import {
   syncPausedWebCodecsProvider as syncPausedWebCodecsProviderState,
   type PausedWebCodecsProvider,
@@ -462,7 +463,20 @@ export class VideoSyncFullWebCodecsCoordinator {
       this.deps.wcSeeks.clearPreciseSeekTimer(`${clip.id}:fallback`);
     }
 
-    if (video && !isInteractivePreview) {
+    // Nothing in the paused path seeks the scrub session after a release, so a
+    // settle left pending would keep the preview on the release frame while
+    // frame steps move only the playback provider.
+    if (
+      !isInteractivePreview &&
+      shouldResolvePausedSettlePolicy(clip.id, pausedProvider, timeInfo.clipTime)
+    ) {
+      scrubSettleState.resolve(clip.id);
+      renderHostPort.requestRender();
+    }
+
+    // A codec-provider source (ProRes, HAP, MXF) has an element the browser
+    // cannot decode; seeking it only produces false stall/readyState alarms.
+    if (video && !isInteractivePreview && !video.error) {
       if (!video.seeking && !videoHasTargetFrame(video, timeInfo.clipTime)) {
         video.currentTime = this.deps.safeSeekTime(video, timeInfo.clipTime);
       }

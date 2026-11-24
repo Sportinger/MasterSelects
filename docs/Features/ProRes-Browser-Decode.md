@@ -83,6 +83,30 @@ keeping runtime-only handles outside serialized state.
   tolerance, so mixed-rate output such as 24 fps from a 23.976 fps source keeps
   the correct preceding source frame instead of rejecting a valid exact seek.
 
+### Paused stepping and scrub release
+
+A paused ProRes clip has two provider sessions per track: the playback session
+(`interactive-track:`), which paused frame steps and seeks move, and the scrub
+session (`interactive-scrub:`), which follows a playhead drag. After a drag is
+released, a scrub settle keeps the preview on the scrub session's release frame
+until the playback session catches up. The paused provider path ends that
+settle as soon as the playback provider shows the target frame, the playhead
+moves to another source frame, or the settle deadline passes
+(`videoSyncPausedSettle.ts`). Before this, the settle stayed pending until
+playback started, so arrow-key steps after a scrub kept showing the release
+frame (for example the clip's last frame) or black.
+
+The layer cache rebuilds without a playhead change when a session frame
+provider attaches, is replaced, or goes away (`getSessionFrameProviderRevision`
+in the media runtime registry), and when a clip gains or loses its scrub settle.
+A TurboRes provider loads asynchronously after the first layer build, so after
+a project reload or import the paused preview no longer stays black until the
+next step.
+
+The clip's `<video>` element cannot decode ProRes. HTML sync does not seek it
+while the provider loads, and Playback Health does not monitor it, so paused
+ProRes clips no longer log false `READYSTATE_DROP` / `FRAME_STALL` anomalies.
+
 ## Scheduling, memory, and cleanup
 
 The runtime coordinator admits two resources per provider session: a runtime

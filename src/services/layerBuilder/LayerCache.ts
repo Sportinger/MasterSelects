@@ -9,6 +9,8 @@ import { liveInputRuntime } from '../mediaRuntime/liveInputRuntime';
 import { getLazyImageStatusRevision } from '../timeline/lazyImageElements';
 import { getMIDILiveValueRevision } from '../midi/midiLiveValues';
 import { freeRunClock } from '../freeRun/freeRunClock';
+import { getSessionFrameProviderRevision } from '../mediaRuntime/registry';
+import { scrubSettleState } from '../scrubSettleState';
 
 const log = Logger.create('LayerCache');
 
@@ -41,6 +43,8 @@ export class LayerCache {
   private lastLazyImageRevision = -1;
   private lastMIDILiveValueRevision = -1;
   private lastFreeRunSignature = '';
+  private lastFrameProviderRevision = -1;
+  private lastScrubSettleRevision = -1;
 
   // Stats for debugging
   private cacheHits = 0;
@@ -82,6 +86,14 @@ export class LayerCache {
     // A free-running composition or track group advances without the playhead.
     const freeRunSignature = freeRunClock.frameSignature(ctx.now);
     const freeRunChanged = freeRunSignature !== this.lastFreeRunSignature;
+    // A codec provider (ProRes, HAP, MXF, HEVC) attaches asynchronously after the
+    // first build at this playhead; a layer built without it would stay black.
+    const frameProviderRevision = getSessionFrameProviderRevision();
+    const frameProviderChanged = frameProviderRevision !== this.lastFrameProviderRevision;
+    // A resolved scrub settle moves presentation from the scrub session back to
+    // the paused playback session that frame steps actually seek.
+    const scrubSettleRevision = scrubSettleState.getPresenceRevision();
+    const scrubSettleChanged = scrubSettleRevision !== this.lastScrubSettleRevision;
 
     const needsRebuild = !this.cacheValid ||
       clipsChanged ||
@@ -96,6 +108,8 @@ export class LayerCache {
       lazyImageChanged ||
       midiLiveValuesChanged ||
       freeRunChanged ||
+      frameProviderChanged ||
+      scrubSettleChanged ||
       frameChanged;
 
     // Log cache stats periodically
@@ -123,6 +137,8 @@ export class LayerCache {
     this.lastLazyImageRevision = lazyImageRevision;
     this.lastMIDILiveValueRevision = midiLiveValueRevision;
     this.lastFreeRunSignature = freeRunSignature;
+    this.lastFrameProviderRevision = frameProviderRevision;
+    this.lastScrubSettleRevision = scrubSettleRevision;
 
     return { useCache: false, layers: [] };
   }

@@ -11,10 +11,27 @@ export interface ScrubSettleEntry {
 
 class ScrubSettleState {
   private entries = new Map<string, ScrubSettleEntry>();
+  private presenceRevision = 0;
+
+  /**
+   * Changes whenever a clip gains or loses its pending settle. The layer builder
+   * presents the scrub session while a settle is pending, so the layer cache
+   * compares this revision to switch sessions without a playhead change.
+   */
+  getPresenceRevision(): number {
+    return this.presenceRevision;
+  }
+
+  private setEntry(entry: ScrubSettleEntry): void {
+    if (!this.entries.has(entry.clipId)) {
+      this.presenceRevision += 1;
+    }
+    this.entries.set(entry.clipId, entry);
+  }
 
   begin(clipId: string, targetTime: number, timeoutMs: number, reason?: ScrubSettleReason): void {
     const previous = this.entries.get(clipId);
-    this.entries.set(clipId, {
+    this.setEntry({
       clipId,
       targetTime,
       stage: 'settle',
@@ -25,7 +42,7 @@ class ScrubSettleState {
 
   markRetry(clipId: string, targetTime: number, timeoutMs: number, reason?: ScrubSettleReason): void {
     const previous = this.entries.get(clipId);
-    this.entries.set(clipId, {
+    this.setEntry({
       clipId,
       targetTime,
       stage: 'retry',
@@ -36,7 +53,7 @@ class ScrubSettleState {
 
   markWarmup(clipId: string, targetTime: number, timeoutMs: number, reason?: ScrubSettleReason): void {
     const previous = this.entries.get(clipId);
-    this.entries.set(clipId, {
+    this.setEntry({
       clipId,
       targetTime,
       stage: 'warmup',
@@ -65,10 +82,15 @@ class ScrubSettleState {
     if (!clipId) {
       return;
     }
-    this.entries.delete(clipId);
+    if (this.entries.delete(clipId)) {
+      this.presenceRevision += 1;
+    }
   }
 
   clear(): void {
+    if (this.entries.size > 0) {
+      this.presenceRevision += 1;
+    }
     this.entries.clear();
   }
 }
