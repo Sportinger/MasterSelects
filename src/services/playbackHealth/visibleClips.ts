@@ -1,16 +1,28 @@
+import { isProviderBackedRuntimeSource } from '../mediaRuntime/runtimePlayback';
+import type { RuntimeBackedSource } from '../mediaRuntime/runtimePlaybackPlanning';
+
 type HtmlVideoHealthClip = {
   id: string;
   trackId?: string;
   source?: {
     videoElement?: HTMLVideoElement;
+    runtimeSourceId?: string;
+    runtimeSessionKey?: string;
     webCodecsPlayer?: {
       isFullMode?: () => boolean;
     } | null;
   } | null;
 };
 
+/**
+ * Only an element that actually presents the clip has HTML health. A codec
+ * provider (ProRes, HAP, MXF, HEVC) owns the picture of its source, and its
+ * element usually cannot decode the media at all: its readyState 0 and frozen
+ * currentTime are not a stall and must not trigger element recovery.
+ */
 export function shouldMonitorHtmlVideoHealth(clip: HtmlVideoHealthClip): boolean {
-  return !clip.source?.webCodecsPlayer?.isFullMode?.();
+  if (clip.source?.webCodecsPlayer?.isFullMode?.()) return false;
+  return !isProviderBackedRuntimeSource(clip.source as RuntimeBackedSource | null | undefined);
 }
 
 export function getVisibleHtmlVideoClipsAtPlayhead<TClip extends HtmlVideoHealthClip>(

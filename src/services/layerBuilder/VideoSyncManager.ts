@@ -572,9 +572,9 @@ export class VideoSyncManager {
       return;
     }
 
-    // ProRes has no usable HTMLVideoElement to bootstrap preview from. Resolve
-    // the same track-scoped session that layer building will consume and start
-    // its decoder asynchronously; the provider callback requests a new render.
+    // ProRes/HAP/MXF elements cannot decode: they never bootstrap the preview or
+    // take HTML sync. Resolve the track-scoped session that layer building uses
+    // and start its decoder asynchronously; its callback requests a new render.
     const turboResSource = isProviderBackedRuntimeSource(clip.source);
     let turboResProvider = null;
     if (turboResSource) {
@@ -615,7 +615,7 @@ export class VideoSyncManager {
       return;
     }
 
-    if (!clipVideoElement) return;
+    if (!clipVideoElement || (turboResSource && clipVideoElement.error)) return;
 
     this.htmlClipCoordinator.syncHtmlClipVideo(clip, ctx, clipVideoElement);
   }

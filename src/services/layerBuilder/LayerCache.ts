@@ -7,6 +7,8 @@ import type { FrameContext } from './types';
 import type { TimelineLayerTransformPreview } from '../../stores/timeline/storeTypes/toolTypes';
 import { liveInputRuntime } from '../mediaRuntime/liveInputRuntime';
 import { getLazyImageStatusRevision } from '../timeline/lazyImageElements';
+import { getSessionFrameProviderRevision } from '../mediaRuntime/registry';
+import { scrubSettleState } from '../scrubSettleState';
 
 const log = Logger.create('LayerCache');
 
@@ -36,6 +38,8 @@ export class LayerCache {
   private lastLayerTransformPreview: TimelineLayerTransformPreview | null = null;
   private lastLiveInputRevision = -1;
   private lastLazyImageRevision = -1;
+  private lastFrameProviderRevision = -1;
+  private lastScrubSettleRevision = -1;
 
   // Stats for debugging
   private cacheHits = 0;
@@ -69,6 +73,14 @@ export class LayerCache {
     // An image that finished loading (or failed) after the last build must enter the layer list.
     const lazyImageRevision = getLazyImageStatusRevision();
     const lazyImageChanged = lazyImageRevision !== this.lastLazyImageRevision;
+    // A codec provider (ProRes, HAP, MXF, HEVC) attaches asynchronously after the
+    // first build at this playhead; a layer built without it would stay black.
+    const frameProviderRevision = getSessionFrameProviderRevision();
+    const frameProviderChanged = frameProviderRevision !== this.lastFrameProviderRevision;
+    // A resolved scrub settle moves presentation from the scrub session back to
+    // the paused playback session that frame steps actually seek.
+    const scrubSettleRevision = scrubSettleState.getPresenceRevision();
+    const scrubSettleChanged = scrubSettleRevision !== this.lastScrubSettleRevision;
 
     const needsRebuild = !this.cacheValid ||
       clipsChanged ||
@@ -80,6 +92,8 @@ export class LayerCache {
       layerTransformPreviewChanged ||
       liveInputChanged ||
       lazyImageChanged ||
+      frameProviderChanged ||
+      scrubSettleChanged ||
       frameChanged;
 
     // Log cache stats periodically
@@ -104,6 +118,8 @@ export class LayerCache {
     this.lastLayerTransformPreview = ctx.layerTransformPreview;
     this.lastLiveInputRevision = liveInputRevision;
     this.lastLazyImageRevision = lazyImageRevision;
+    this.lastFrameProviderRevision = frameProviderRevision;
+    this.lastScrubSettleRevision = scrubSettleRevision;
 
     return { useCache: false, layers: [] };
   }

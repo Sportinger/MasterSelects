@@ -35,6 +35,16 @@ function getFrameCacheKey(request: Pick<FrameRequest, 'sourceTime' | 'frameNumbe
 
 const MAX_SOURCE_FRAME_CACHE_ENTRIES = 12;
 
+// Counts every attach, replacement, or removal of a session frame provider.
+// Codec providers (TurboRes, HAP, MXF, HEVC) appear asynchronously after the
+// first layer build at a playhead; the layer cache compares this revision so a
+// provider that becomes ready (or goes away) is picked up without a frame change.
+let sessionFrameProviderRevision = 0;
+
+export function getSessionFrameProviderRevision(): number {
+  return sessionFrameProviderRevision;
+}
+
 function canCloneRuntimeFrame(frame: RuntimeFrame): frame is RuntimeFrame & {
   clone: () => RuntimeFrame;
 } {
@@ -124,6 +134,7 @@ class BasicDecodeSession implements DecodeSession {
         this.frameProvider?.destroy?.();
       }
       this.providerDispose?.();
+      sessionFrameProviderRevision += 1;
     }
     this.frameProvider = provider;
     this.ownsFrameProvider = options?.ownsProvider ?? false;
@@ -139,6 +150,9 @@ class BasicDecodeSession implements DecodeSession {
       this.frameProvider?.destroy?.();
     }
     this.providerDispose?.();
+    if (this.frameProvider) {
+      sessionFrameProviderRevision += 1;
+    }
     this.frameProvider = null;
     this.currentFrameTimestamp = null;
     this.ownsFrameProvider = false;
