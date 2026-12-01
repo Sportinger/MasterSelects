@@ -379,6 +379,15 @@ export class RenderDispatcher {
     d.performanceStats.setWebCodecsInfo(d.layerCollector.getWebCodecsInfo());
     d.renderLoop?.setHasActiveVideo(d.layerCollector.hasActiveVideo());
 
+    // A paused jump keeps the previous complete picture until every video layer reached the new time.
+    if (this.previewCompositeHold.holdIncompleteVideoComposite({
+      device, layers, collected: layerData, frameContext, isPlaying, isExporting,
+      isDragging: timelineState.isDraggingPlayhead,
+    })) {
+      this.recordMainPreviewFrame('paused-incomplete-hold');
+      return;
+    }
+
     // Handle empty layers without losing a valid composite to a delayed playback tick.
     if (layerData.length === 0) {
       const held = this.previewCompositeHold.renderEmpty({

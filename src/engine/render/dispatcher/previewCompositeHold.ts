@@ -44,6 +44,15 @@ function isRasterSource(layer: Layer): boolean {
   return !!(source && !source.nestedComposition && (source.textCanvas || source.canvasElement || source.imageElement));
 }
 
+/** Directly owned video (not nested or transition output) that waits for a decoder or seek. */
+function isDirectVideo(layer: Layer): boolean {
+  const source = layer.source;
+  return !!(source && source.type === 'video' && !source.nestedComposition && !layer.transitionRender);
+}
+
+/** Longest wait for the slowest video layer after a paused jump before the preview shows the rest. */
+export const INCOMPLETE_VIDEO_HOLD_MS = 1500;
+
 /** Follow-up frames for a raster that was not ready; ~1 s at display rate, then the preview reports it. */
 export const MISSING_RASTER_FOLLOW_UP_FRAMES = 60;
 
@@ -89,6 +98,8 @@ export class PreviewCompositeHold {
   private shown: { compositionId?: string; identities: unknown[][] } | null = null;
   private missingRasterFrames = 0;
   private missingRasterReported = false;
+  private incompleteSince: number | null = null;
+  private incompleteReported = false;
   private readonly deps: RenderDeps;
   private readonly outputRouter: RenderOutputRouter;
   private readonly telemetry: DispatcherTelemetry;
@@ -156,6 +167,45 @@ export class PreviewCompositeHold {
     }
     this.missingRasterFrames += 1;
     this.deps.renderLoop?.requestRender();
+  }
+
+  /**
+   * Paused jump: some video layers already show the new time while others are still
+   * seeking (an all-intra ProRes overlay is ready long before a long-GOP H.264 clip
+   * beneath it). Presenting that mix shows the layers one after another. Keep the
+   * previous complete picture of the same clips until every video layer is ready,
+   * at most INCOMPLETE_VIDEO_HOLD_MS; then present what exists and say so once.
+   */
+  holdIncompleteVideoComposite(input: {
+    device: GPUDevice; layers: Layer[]; collected: readonly { layer: Layer }[];
+    frameContext?: RenderSurfaceFrameContext; isPlaying: boolean; isExporting: boolean; isDragging: boolean;
+  }): boolean {
+    const { layers, collected } = input;
+    // Collectors may hand back a copy of the layer (runtime-bound sources), so match by id.
+    const collectedIds = new Set(collected.map(data => data.layer.id));
+    const enabled = (globalThis as { __msPausedJumpHold?: boolean }).__msPausedJumpHold !== false;
+    const missing = enabled && !input.isPlaying && !input.isExporting && !input.isDragging && collected.length > 0
+      ? layers.filter(layer => isCollectableLayer(layer) && !collectedIds.has(layer.id) && isDirectVideo(layer))
+      : [];
+    if (missing.length === 0 || !this.showsSameSources(layers, input.frameContext)) {
+      this.incompleteSince = null;
+      return false;
+    }
+    const now = performance.now();
+    this.incompleteSince ??= now;
+    if (now - this.incompleteSince > INCOMPLETE_VIDEO_HOLD_MS) {
+      if (!this.incompleteReported) {
+        this.incompleteReported = true;
+        log.warn('Video layer still not ready after a jump; the preview shows the other layers without it', {
+          clipIds: missing.map(layer => layer.sourceClipId ?? layer.id), waitedMs: Math.round(now - this.incompleteSince),
+        });
+      }
+      return false;
+    }
+    this.incompleteReported = false;
+    if (!this.renderHeld(input.device)) return false;
+    this.deps.renderLoop?.requestRender();
+    return true;
   }
 
   renderHeld(device: GPUDevice): boolean {
