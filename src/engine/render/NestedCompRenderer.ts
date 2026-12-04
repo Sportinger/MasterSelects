@@ -228,7 +228,7 @@ export class NestedCompRenderer {
     this.texturePool = new NestedCompositionTexturePool(device);
     this.motionRenderer = motionRenderer;
     this.layerCollector = new NestedLayerCollector(
-      textureManager, scrubbingCache, motionRenderer, (...args) => this.preRender(...args),
+      textureManager, scrubbingCache, motionRenderer, (...args) => this.preRender(...args), device,
     );
   }
 

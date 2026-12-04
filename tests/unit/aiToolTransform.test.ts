@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleSetTransform } from '../../src/services/aiTools/handlers/transform';
+import { handleSetClipSourceRect, handleSetTransform } from '../../src/services/aiTools/handlers/transform';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { DEFAULT_TRANSFORM, useTimelineStore } from '../../src/stores/timeline';
 import type { TimelineClip } from '../../src/types/timeline';
@@ -107,5 +107,69 @@ describe('AI tool setTransform', () => {
     const updated = useTimelineStore.getState().clips.find((entry) => entry.id === clip.id)!;
     expect(result.success).toBe(true);
     expect(updated.transform.position).toEqual({ x: 2, y: -3, z: 4 });
+  });
+
+  it('switches a composition clip into the 3D scene like a video clip', async () => {
+    const clip = createClip({ isComposition: true, compositionId: 'comp-noise', source: { type: 'video', naturalDuration: 10 } });
+    useTimelineStore.setState({ clips: [clip] });
+
+    const result = await handleSetTransform({ clipId: clip.id, is3D: true, x: 1.5, rotationY: 12 }, useTimelineStore.getState());
+
+    const updated = useTimelineStore.getState().clips.find((entry) => entry.id === clip.id)!;
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual(expect.objectContaining({ toggled3D: true, updatedProperties: ['is3D', 'position', 'rotation'] }));
+    expect(updated.is3D).toBe(true);
+    // 3D position fields are scene units.
+    expect(updated.transform.position.x).toBe(1.5);
+    expect(updated.transform.rotation.y).toBe(12);
+  });
+});
+
+describe('AI tool setClipSourceRect', () => {
+  beforeEach(() => {
+    useTimelineStore.setState(initialTimelineState);
+  });
+
+  it('sets and clears the source region of a composition clip', async () => {
+    const clip = createClip({ isComposition: true, compositionId: 'comp-noise', is3D: true });
+    useTimelineStore.setState({ clips: [clip] });
+
+    const set = await handleSetClipSourceRect({ clipId: clip.id, sourceRect: { x: 0.25, y: 0.5, width: 0.25, height: 0.25 } }, useTimelineStore.getState());
+    expect(set).toEqual({ success: true, data: {
+      clipId: clip.id, sourceRect: { x: 0.25, y: 0.5, width: 0.25, height: 0.25 }, previousSourceRect: null, is3D: true,
+    } });
+    expect(useTimelineStore.getState().clips[0].sourceRect).toEqual({ x: 0.25, y: 0.5, width: 0.25, height: 0.25 });
+
+    const cleared = await handleSetClipSourceRect({ clipId: clip.id, sourceRect: null }, useTimelineStore.getState());
+    expect(cleared.success).toBe(true);
+    expect(cleared.data).toEqual(expect.objectContaining({ sourceRect: null, previousSourceRect: { x: 0.25, y: 0.5, width: 0.25, height: 0.25 } }));
+    expect(useTimelineStore.getState().clips[0].sourceRect).toBeUndefined();
+  });
+
+  it('rejects an out-of-range region and leaves the clip unchanged', async () => {
+    const clip = createClip({ sourceRect: { x: 0, y: 0, width: 0.5, height: 0.5 } });
+    useTimelineStore.setState({ clips: [clip] });
+
+    const result = await handleSetClipSourceRect({ clipId: clip.id, sourceRect: { x: 0.9, y: 0, width: 0.2, height: 1 } }, useTimelineStore.getState());
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('x + width <= 1');
+    expect(useTimelineStore.getState().clips[0].sourceRect).toEqual({ x: 0, y: 0, width: 0.5, height: 0.5 });
+  });
+
+  it.each([
+    [{ source: { type: 'camera' as const } }, 'not camera'],
+    [{}, 'sourceRect is required'],
+  ])('rejects clips without source pixels and a missing region (%j)', async (overrides, message) => {
+    const clip = createClip(overrides);
+    useTimelineStore.setState({ clips: [clip] });
+
+    const result = await handleSetClipSourceRect(
+      { clipId: clip.id, ...('source' in overrides ? { sourceRect: { x: 0, y: 0, width: 0.5, height: 0.5 } } : {}) },
+      useTimelineStore.getState(),
+    );
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain(message);
   });
 });

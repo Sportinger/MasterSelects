@@ -53,6 +53,14 @@ export interface SceneLayerBase {
   surfacePlan?: import('../../types/operatorGraph').SceneSurfacePlan;
 }
 
+/** Normalized source region (0-1, origin top left) a plane shows instead of its whole source. */
+export interface SceneSourceRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface ScenePlaneLayer extends SceneLayerBase {
   kind: 'plane';
   /** A textured plane promoted to the deterministic Slit Scan surface pass. */
@@ -64,6 +72,13 @@ export interface ScenePlaneLayer extends SceneLayerBase {
   preciseVideoSampling?: boolean;
   imageElement?: HTMLImageElement;
   canvas?: HTMLCanvasElement;
+  /** GPU-rendered source (a nested composition's frame), sampled directly without an upload. */
+  textureView?: GPUTextureView;
+  /**
+   * Region of the source the plane shows. The plane takes the region's size at the
+   * source's pixel density, and only that region is sampled. Omitted = whole source.
+   */
+  sourceRect?: SceneSourceRect;
 }
 export interface SceneFaceCableLayer extends Omit<ScenePlaneLayer, 'kind'> {
   kind: 'face-cables';
@@ -86,6 +101,8 @@ export interface SceneVoxelLayer extends SceneLayerBase {
   preciseVideoSampling?: boolean;
   imageElement?: HTMLImageElement;
   canvas?: HTMLCanvasElement;
+  /** GPU-rendered source (a nested composition's frame), sampled directly without an upload. */
+  textureView?: GPUTextureView;
   voxelParams: Record<string, number | boolean | string>;
   voxelGraphPlan?: import('../../services/operators/voxelGraph').VoxelGraphPlan;
 }

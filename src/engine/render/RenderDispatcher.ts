@@ -411,6 +411,9 @@ export class RenderDispatcher {
       );
     }
     debugSnapshot.after3DLayerData = layerData.length;
+    debugSnapshot.nestedScenePlanes = flags.use3DLayers
+      ? this.sharedScene3DProcessor.getLastNestedScenePlaneStats() ?? undefined
+      : undefined;
 
     const commandBuffers: GPUCommandBuffer[] = [];
 

@@ -35,11 +35,11 @@ export function collectPathTraceInputs(device: GPUDevice, args: {
   const planes = args.planeLayers.filter(layer => !layer.slitScanGeometry).map(layer => {
     const textureView = args.effectedTextureViews.get(layer.layerId) ?? args.planePass.resolveTextureView(device, layer);
     // Video and canvas sources change every frame; the media time keys their texture version.
-    const dynamic = !!(layer.videoElement || layer.videoFrame || layer.canvas || args.effectedTextureViews.has(layer.layerId));
+    const dynamic = !!(layer.videoElement || layer.videoFrame || layer.canvas || layer.textureView || args.effectedTextureViews.has(layer.layerId));
     return { layer, textureView, version: dynamic ? `${layer.layerId}:${layer.mediaTime ?? performance.now()}` : `${layer.layerId}:static` };
   });
   const voxels = args.voxels.map(({ layer, textureView }) => {
-    const dynamic = !!(layer.videoElement || layer.videoFrame || layer.canvas || args.effectedTextureViews.has(layer.layerId));
+    const dynamic = !!(layer.videoElement || layer.videoFrame || layer.canvas || layer.textureView || args.effectedTextureViews.has(layer.layerId));
     return { layer, textureView, version: dynamic ? `${layer.layerId}:${layer.mediaTime ?? performance.now()}` : `${layer.layerId}:static` };
   });
   return { strands, meshes, planes, voxels };

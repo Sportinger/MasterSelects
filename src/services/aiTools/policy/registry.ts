@@ -526,6 +526,7 @@ const TOOL_POLICY_MAP = new Map<string, ToolPolicyEntry>([
   ['trimClip', mutatingMedium()],
   ['reorderClips', allowKernelOperation(mutatingMedium())],
   ['setTransform', mutatingMedium()],
+  ['setClipSourceRect', mutatingMedium()],
   ['addEffect', mutatingMedium()],
   ['removeEffect', mutatingMedium()],
   ['updateEffect', mutatingMedium()],

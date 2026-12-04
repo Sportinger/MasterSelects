@@ -62,7 +62,7 @@ import {
   handleGetFramesAtTimes,
 } from './preview';
 import { handleRunPixelParticleDisintegrateQa } from './pixelParticleDisintegrateQa';
-import { handleSetTransform } from './transform';
+import { handleSetClipSourceRect, handleSetTransform } from './transform';
 import {
   handleAddEffect,
   handleRemoveEffect,
@@ -214,6 +214,7 @@ export const timelineHandlers: Readonly<Record<string, TimelineHandler>> = {
   getFramesAtTimes: handleGetFramesAtTimes,
   runPixelParticleDisintegrateQa: async (args) => handleRunPixelParticleDisintegrateQa(args),
   setTransform: handleSetTransform,
+  setClipSourceRect: handleSetClipSourceRect,
   addEffect: handleAddEffect,
   removeEffect: handleRemoveEffect,
   updateEffect: handleUpdateEffect,

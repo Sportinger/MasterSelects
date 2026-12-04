@@ -7,6 +7,8 @@ import {
   writePropertyAuthoringValue,
 } from '../../properties/propertyAuthoring';
 import type { ToolResult } from '../types';
+import type { TimelineClip } from '../../../types/timeline';
+import { parseSourceRect } from '../../../utils/sourceRect';
 import {
   captureMutationEntitySnapshot,
   describeMutationEntities,
@@ -28,8 +30,9 @@ export async function handleSetTransform(
     if (typeof args.is3D !== 'boolean') return { success: false, error: 'is3D must be a boolean' };
     const sourceType = clip.source?.type;
     if (args.is3D !== !!clip.is3D) {
+      // Composition clips carry a 'video' source; they become planes showing their composition frame.
       if (sourceType !== 'video' && sourceType !== 'image') {
-        return { success: false, error: 'is3D can only be switched on video and image clips' };
+        return { success: false, error: 'is3D can only be switched on video, image and composition clips' };
       }
       // Switching resets 3D-specific transform state; later fields apply in the new space.
       useTimelineStore.getState().toggle3D(clipId);
@@ -138,6 +141,54 @@ export async function handleSetTransform(
         mutationSnapshot,
         useTimelineStore.getState().clips.filter((candidate) => candidate.id === clipId),
       ),
+    },
+  };
+}
+
+/** Visual sources whose pixels a source region can select. */
+const SOURCE_RECT_SOURCE_TYPES = new Set(['video', 'image', 'text', 'solid']);
+
+function supportsSourceRect(clip: TimelineClip): boolean {
+  return clip.isComposition === true || SOURCE_RECT_SOURCE_TYPES.has(clip.source?.type ?? '');
+}
+
+export async function handleSetClipSourceRect(
+  args: Record<string, unknown>,
+  timelineStore: TimelineStore,
+): Promise<ToolResult> {
+  const clipId = args.clipId as string;
+  const clip = timelineStore.clips.find(c => c.id === clipId);
+  if (!clip) {
+    return { success: false, error: `Clip not found: ${clipId}` };
+  }
+  if (args.sourceRect === undefined) {
+    return { success: false, error: 'sourceRect is required: { x, y, width, height } normalized 0-1, or null to clear it' };
+  }
+  if (!supportsSourceRect(clip)) {
+    return {
+      success: false,
+      error: `sourceRect applies to video, image, text, solid and composition clips, not ${clip.source?.type ?? 'this clip'}`,
+    };
+  }
+  const parsed = parseSourceRect(args.sourceRect);
+  if (!parsed.ok) return { success: false, error: parsed.error };
+
+  const previous = clip.sourceRect ? { ...clip.sourceRect } : null;
+  const { updateClip, invalidateCache } = useTimelineStore.getState();
+  updateClip(clipId, { sourceRect: parsed.rect ? { ...parsed.rect } : undefined });
+  invalidateCache();
+  const applied = useTimelineStore.getState().clips.find(c => c.id === clipId)?.sourceRect;
+  if (JSON.stringify(applied ?? null) !== JSON.stringify(parsed.rect ?? null)) {
+    return { success: false, error: 'The source region was not applied (is the clip on a locked track?)' };
+  }
+
+  return {
+    success: true,
+    data: {
+      clipId,
+      sourceRect: parsed.rect ?? null,
+      previousSourceRect: previous,
+      is3D: clip.is3D === true,
     },
   };
 }

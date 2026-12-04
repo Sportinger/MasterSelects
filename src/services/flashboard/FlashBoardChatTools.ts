@@ -72,6 +72,7 @@ const FLASHBOARD_CHAT_DEFERRED_TOOL_NAMES = new Set([
   'simulatePlaybackPulses',
   'simulatePlaybackPath',
   'duplicateComposition',
+  'setClipSourceRect',
 ]);
 
 const eligibleFlashBoardChatTools = AI_TOOLS.filter((tool) => (

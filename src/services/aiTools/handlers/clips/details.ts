@@ -110,6 +110,9 @@ export async function handleGetClipDetails(
         : null,
       isComposition: clip.isComposition === true,
       compositionId: clip.compositionId ?? null,
+      is3D: clip.is3D === true,
+      // Normalized source region (setTransform sourceRect); null = whole source.
+      sourceRect: clip.sourceRect ? { ...clip.sourceRect } : null,
       terrainAttachment: clip.terrainAttachment ?? null,
       terrainScreenAnchor: clip.terrainScreenAnchor ?? null,
       terrainAnchorConnector: clip.terrainAnchorConnector ?? null,

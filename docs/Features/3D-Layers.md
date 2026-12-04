@@ -155,8 +155,8 @@ Prepared splat runtime metadata, native splat rasterization, preview, nested com
 
 ### Per-Layer 3D Toggle
 
-- Any video or image clip can be toggled to 3D from the Transform panel.
-- 3D layers become textured planes in the common 3D scene.
+- Any video, image or composition clip can be toggled to 3D from the Transform panel.
+- 3D layers become textured planes in the common 3D scene. A composition clip's plane shows its rendered composition frame (see [Composition Planes and Source Regions](#composition-planes-and-source-regions)).
 - Visual Media Panel files can be dragged directly onto an editable composition Preview with mouse or touch. The drop creates a new top video track at the playhead, fits video/image sources to the composition, marks the new clip as 3D, and selects it. Audio-only files are not accepted by the 3D Preview drop target.
 - Live-input planes preserve the current camera/display aspect ratio and update their geometry after a device-orientation change. Their texture is sampled directly from the browser's native presentation video at camera cadence rather than from a periodically copied canvas.
 - `Analog Signal Lab` is rendered into a dedicated per-plane source texture
@@ -168,6 +168,62 @@ Prepared splat runtime metadata, native splat rasterization, preview, nested com
 - During export, 3D video planes sample the per-frame `VideoFrame` produced by the export decoder instead of relying on the preview `HTMLVideoElement`, so animated video planes advance correctly in fast and precise exports.
 - While scrubbing, 3D video planes keep their last uploaded texture if the browser video element is briefly between decoded frames, avoiding full shared-scene flicker.
 - Turning 3D off resets the 3D-specific transform state back to 2D defaults.
+
+### Composition Planes and Source Regions
+
+A nested composition clip with `is3D` becomes a textured plane like a video
+clip. Its plane samples the composition's rendered frame, keeps its alpha and is
+depth sorted with the other transparent planes.
+
+A plane can show only a region of its source: `clip.sourceRect`
+(`{ x, y, width, height }`, normalized 0 to 1, origin top left; pixels divided
+by the source size). It works on video, image, text, solid and composition
+clips.
+
+- **3D:** the plane takes the region's size at the source pixel density (scale 1
+  means native source pixels) and samples only that region. A 960 x 1080 region
+  of a 3840 x 2160 composition gives a 960 x 1080 plane. Raster preview, path
+  tracing (`textureRect`) and export use the same region.
+- **2D:** the region is stretched over the unchanged layer (the older behavior of
+  `sourceRect`).
+- The region is saved with the project and restored for composition clips.
+
+**One render for many planes.** Planes that show the same frame of the same
+composition (same id, size, frame rate and frame number) share one child render.
+Eight planes that each crop one television out of one stage composition cost
+one composition render per frame. `getStats().renderDispatcher.nestedScenePlanes`
+reports `{ planes, rendered, shared }` for the last frame.
+
+**Order.** The shared scene pass submits its own command buffer, so the 3D
+composition frames are rendered and submitted before it
+(`sharedScene3DProcessor.preRenderNestedScenePlanes`). Inside a nested
+composition, 3D sub-compositions get the same treatment in
+`NestedLayerCollector`. A plane whose frame is not ready is left out of the
+scene with a one-time warning; in export the frame is deferred instead.
+
+**AI tools.**
+
+```json
+{ "tool": "setTransform", "args": { "clipId": "<comp clip>", "is3D": true, "x": 0.8, "y": 0.3, "z": 0, "scaleX": 0.25, "scaleY": 0.25, "rotationY": 8 } }
+{ "tool": "setClipSourceRect", "args": { "clipId": "<comp clip>", "sourceRect": { "x": 0.25, "y": 0.5, "width": 0.25, "height": 0.5 } } }
+{ "tool": "setClipSourceRect", "args": { "clipId": "<comp clip>", "sourceRect": null } }
+```
+
+`getClipDetails` returns `is3D` and `sourceRect`. `setClipSourceRect` rejects
+values outside the source instead of clamping them. It is not in the
+kernel-pinned hosted-agent catalog yet (`KERNEL_PIN_PENDING_EDITOR_TOOL_NAMES`)
+and sits behind the FlashBoard Chat provider cap; the dev bridge
+(`/api/ai-tools`, MCP surface `devBridge`) and the Direct tool surface have it.
+
+**Limits.**
+
+- Masks on a cropped plane still use the plane's UVs, not the source's.
+- Each composition clip keeps its own nested video elements and decoders; only
+  the render is shared.
+- Path tracing resamples the whole source into a 1024 x 1024 atlas layer, so a
+  small region is softer there than in raster.
+- Voxel, slit-scan and face-cable surfaces ignore `sourceRect`.
+- No inspector control for `sourceRect` yet.
 
 ### 3D Model Import
 
@@ -378,6 +434,10 @@ The Transform tab is context-sensitive:
 | `src/engine/native3d/passes/EffectorCompute.ts` | Native gaussian-splat effector deformation pass |
 | `src/services/layerBuilder/LayerBuilderService.ts` | Scene-layer construction for preview and nested rendering |
 | `src/engine/export/ExportLayerBuilder.ts` | Export layer building for shared scene content |
+| `src/engine/render/nestedComp/sceneNestedCompositions.ts` | Shared render of 3D composition planes (one per composition frame) |
+| `src/engine/render/dispatcher/sharedScene3DProcessor.ts` | Renders 3D composition frames before the scene pass |
+| `src/engine/native3d/sceneRenderer/planeUniforms.ts` | Plane size and UVs of a source region |
+| `src/utils/sourceRect.ts` | Source region validation |
 | `src/engine/export/preloadGaussianSplats.ts` | Shared splat preload and export preparation |
 | `src/components/panels/properties/TransformTab.tsx` | Context-sensitive 3D transform and scene-navigation controls |
 | `src/components/panels/properties/Model3DTab.tsx` | Imported model material, texture, shading, and UV controls |

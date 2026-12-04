@@ -62,6 +62,7 @@ const NON_ATOMIC_EDITOR_TOOL_NAMES = new Set([
  */
 export const KERNEL_PIN_PENDING_EDITOR_TOOL_NAMES: ReadonlySet<string> = new Set([
   'duplicateComposition',
+  'setClipSourceRect',
 ]);
 
 const CANDIDATE_EDITOR_TOOL_DEFINITIONS: readonly ToolDefinition[] = [

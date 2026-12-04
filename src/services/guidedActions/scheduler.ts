@@ -45,6 +45,7 @@ const TIMELINE_EDIT_TOOLS = new Set([
 
 const PROPERTY_EDIT_TOOLS = new Set([
   'setTransform',
+  'setClipSourceRect',
   'setClipSpeed',
   'updateEffect',
   'updateMask',

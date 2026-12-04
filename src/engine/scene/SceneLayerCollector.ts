@@ -3,6 +3,7 @@ import { getEffectiveScale } from '../../utils/transformScale';
 import type { LayerRenderData } from '../core/types';
 import type {
   SceneLayer3DData,
+  ScenePlaneLayer,
   ScenePrimitiveLayer,
   SceneVector3,
   SceneVoxelLayer,
@@ -15,6 +16,30 @@ import { expandSceneOperatorGraph } from './sceneGraphRuntime';
 import { compileVoxelGraph } from '../../services/operators/voxelGraph';
 import { effectOperatorCompileParams } from '../../services/operators/effectGraphOwner';
 import { getFullFrameCanvas } from '../../services/text/textCanvasFrameRegistry';
+import { resolveRenderSourceRect } from '../../utils/sourceRect';
+import { Logger } from '../../services/logger';
+
+const log = Logger.create('SceneLayerCollector');
+const reportedInvalidSourceRects = new Set<string>();
+const reportedMissingNestedTextures = new Set<string>();
+
+/** A nested composition's frame, rendered on the GPU before the scene pass (see sceneNestedCompositions). */
+function nestedCompositionTexture(data: LayerRenderData): GPUTextureView | undefined {
+  return data.layer.source?.nestedComposition ? data.textureView ?? undefined : undefined;
+}
+
+function scenePlaneSourceRect(data: LayerRenderData): ScenePlaneLayer['sourceRect'] {
+  const { rect, invalid } = resolveRenderSourceRect(data.layer.sourceRect);
+  const clipId = data.layer.sourceClipId || data.layer.id;
+  if (invalid && !reportedInvalidSourceRects.has(clipId)) {
+    reportedInvalidSourceRects.add(clipId);
+    log.warn('Ignoring an unusable source rect on a 3D plane; it shows the whole source', {
+      clipId,
+      sourceRect: data.layer.sourceRect,
+    });
+  }
+  return rect;
+}
 
 /** 3D planes sample text as a whole source; cropped text rasters are expanded for them. */
 function sceneTextCanvas(source: LayerRenderData['layer']['source']): HTMLCanvasElement | undefined {
@@ -165,6 +190,15 @@ export function collectScene3DLayers(
     if (options.includeLayer && !options.includeLayer(data)) {
       continue;
     }
+    if (layer.source?.nestedComposition && !data.textureView) {
+      // Without its rendered frame the plane would fail the whole scene pass; leave it out.
+      const clipId = layer.sourceClipId || layer.id;
+      if (!reportedMissingNestedTextures.has(clipId)) {
+        reportedMissingNestedTextures.add(clipId);
+        log.warn('3D composition plane has no rendered frame yet; it is left out of the scene', { clipId });
+      }
+      continue;
+    }
 
     const source = layer.source;
     const worldTransform = buildWorldTransform(data);
@@ -201,6 +235,7 @@ export function collectScene3DLayers(
         postProjectionEffects: layer.effects.filter((effect, index) => effect.enabled && index > layer.effects.indexOf(slitGeometry)),
         videoElement: source?.videoElement ?? undefined, videoFrame: source?.videoFrame ?? undefined,
         imageElement: source?.imageElement ?? undefined, canvas: sceneTextCanvas(source),
+        textureView: nestedCompositionTexture(data),
         preciseVideoSampling: options.preciseVideoSampling || !!source?.videoElement,
         mediaTime: source?.mediaTime, alphaMode: 'straight', doubleSided: true });
       continue;
@@ -213,6 +248,7 @@ export function collectScene3DLayers(
         videoRotation: source?.videoFrame ? source.videoRotation ?? 0 : 0,
         videoElement: source?.videoElement ?? undefined, videoFrame: source?.videoFrame ?? undefined,
         imageElement: source?.imageElement ?? undefined, canvas: sceneTextCanvas(source),
+        textureView: nestedCompositionTexture(data),
         preciseVideoSampling: options.preciseVideoSampling || !!source?.videoElement,
         mediaTime: source?.mediaTime, alphaMode: 'opaque' });
       continue;
@@ -298,6 +334,7 @@ export function collectScene3DLayers(
           preciseVideoSampling: !liveInputCanvas && (options.preciseVideoSampling || !!source?.videoElement),
           imageElement: source?.imageElement ?? undefined,
           canvas: liveInputCanvas ?? sceneTextCanvas(source),
+          textureView: nestedCompositionTexture(data),
           layerSpaceEffects,
           mediaTime: source?.mediaTime,
           voxelParams: voxelEffect.params as SceneVoxelLayer['voxelParams'],
@@ -306,14 +343,16 @@ export function collectScene3DLayers(
         continue;
       }
 
+      const nestedTexture = nestedCompositionTexture(data);
       result.push({
         ...base,
         kind: 'plane',
+        // Composition frames keep their alpha (empty areas stay see-through) and are depth sorted.
         alphaMode: source?.videoElement
           || source?.videoFrame
           || liveInputCanvas
           ? 'opaque'
-          : source?.imageElement
+          : source?.imageElement || nestedTexture
             ? 'straight'
             : source?.textCanvas
               ? 'premultiplied'
@@ -326,6 +365,8 @@ export function collectScene3DLayers(
         preciseVideoSampling: options.preciseVideoSampling,
         imageElement: source?.imageElement ?? undefined,
         canvas: liveInputCanvas ?? sceneTextCanvas(source),
+        textureView: nestedTexture,
+        sourceRect: scenePlaneSourceRect(data),
         layerSpaceEffects,
         mediaTime: source?.mediaTime,
       });

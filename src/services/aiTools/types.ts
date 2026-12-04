@@ -78,7 +78,7 @@ export const MODIFYING_TOOLS = new Set([
   'downloadAndImportVideo',
   'startMediaGeneration',
   // Transform & Effects
-  'setTransform', 'addEffect', 'removeEffect', 'updateEffect',
+  'setTransform', 'setClipSourceRect', 'addEffect', 'removeEffect', 'updateEffect',
   // Node workspace
   'sendAINodePrompt',
   // Keyframes

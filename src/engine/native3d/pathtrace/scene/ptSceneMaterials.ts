@@ -109,6 +109,10 @@ export function planeSurfaceMaterial(layer: ScenePlaneLayer, textureLayer: numbe
     emission: plan?.emission ?? [0, 0, 0],
     emissionFromTexture: (plan?.emissionFromTexture ?? 0) > 0,
     textureLayer: plan?.textured === false ? -1 : textureLayer,
+    // Each plane fills its own atlas layer, so its source region is a sub-rectangle of that layer.
+    textureRect: layer.sourceRect
+      ? [layer.sourceRect.x, layer.sourceRect.y, layer.sourceRect.x + layer.sourceRect.width, layer.sourceRect.y + layer.sourceRect.height]
+      : DEFAULT_SURFACE_MATERIAL.textureRect,
     unlit: !lit,
   };
 }

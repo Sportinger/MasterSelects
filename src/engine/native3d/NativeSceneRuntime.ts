@@ -419,6 +419,9 @@ export class NativeSceneRuntime {
           },
           resolveSource: (layer) => {
             const view = this.planePass.resolveTextureView(device, layer);
+            if (view && layer.textureView) {
+              return { view, width: Math.max(1, Math.round(layer.sourceWidth)), height: Math.max(1, Math.round(layer.sourceHeight)) };
+            }
             const cached = this.planePass.getCachedTexture(layer.layerId);
             return view && cached ? { view, width: cached.width, height: cached.height } : null;
           },

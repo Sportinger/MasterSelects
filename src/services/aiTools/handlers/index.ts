@@ -105,7 +105,7 @@ import {
   handleGetYouTubeVideos,
 } from './youtube';
 
-import { handleSetTransform } from './transform';
+import { handleSetClipSourceRect, handleSetTransform } from './transform';
 
 import {
   handleListEffects,
@@ -718,6 +718,7 @@ export {
   handleGetYouTubeVideos,
   // Transform
   handleSetTransform,
+  handleSetClipSourceRect,
   // Effects
   handleListEffects,
   handleAddEffect,

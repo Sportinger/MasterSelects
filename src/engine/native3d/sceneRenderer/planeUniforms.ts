@@ -1,6 +1,7 @@
 import type {
   SceneCamera,
   ScenePlaneLayer,
+  SceneSourceRect,
 } from '../../scene/types';
 import {
   PLANE_UNIFORM_SIZE,
@@ -15,6 +16,7 @@ export function buildPlaneUniformData(
   hasMask: boolean,
   maskInvert: boolean,
   surface?: ScenePlaneLayer['surfacePlan'],
+  sourceRect?: SceneSourceRect,
 ): Float32Array {
   const data = new Float32Array(PLANE_UNIFORM_SIZE / 4);
   data.set(mvp, 0);
@@ -22,9 +24,37 @@ export function buildPlaneUniformData(
   data[17] = forceOpaqueAlpha ? 1 : 0;
   data[18] = hasMask ? 1 : 0;
   data[19] = maskInvert ? 1 : 0;
-  data.set(surface?.uv ?? [1, 1, 0, 0], 20);
+  data.set(composeSourceRectUv(surface?.uv ?? [1, 1, 0, 0], sourceRect), 20);
   data.set([...(surface?.tint ?? [1, 1, 1]), surface?.textured === false ? 0 : 1], 24);
   return data;
+}
+
+/**
+ * UV transform (scale.xy, offset.zw; sampled at uv * scale + offset) restricted to a source
+ * region: the surface UV transform acts inside the region instead of on the whole source.
+ */
+export function composeSourceRectUv(
+  uv: readonly [number, number, number, number],
+  sourceRect?: SceneSourceRect,
+): [number, number, number, number] {
+  if (!sourceRect) return [uv[0], uv[1], uv[2], uv[3]];
+  return [
+    uv[0] * sourceRect.width,
+    uv[1] * sourceRect.height,
+    sourceRect.x + uv[2] * sourceRect.width,
+    sourceRect.y + uv[3] * sourceRect.height,
+  ];
+}
+
+/** Pixel size the plane represents: the whole source, or its source region. */
+export function resolvePlaneSourceSize(layer: Pick<ScenePlaneLayer, 'sourceWidth' | 'sourceHeight' | 'sourceRect'>): {
+  width: number;
+  height: number;
+} {
+  return {
+    width: layer.sourceWidth * (layer.sourceRect?.width ?? 1),
+    height: layer.sourceHeight * (layer.sourceRect?.height ?? 1),
+  };
 }
 
 /** Model matrix of a plane: its world matrix times the size that fits the source into the frame; the quad spans ±0.5. */
@@ -49,10 +79,12 @@ function createPlaneScaleMatrix(
   referenceSize: { width: number; height: number },
 ): Float32Array {
   const outputAspect = viewport.width / Math.max(viewport.height, 1);
-  const sourceAspect = layer.sourceWidth / Math.max(layer.sourceHeight, 1);
+  // A source region keeps the source's pixel density: the plane shrinks to the region.
+  const source = resolvePlaneSourceSize(layer);
+  const sourceAspect = source.width / Math.max(source.height, 1e-6);
   const sourcePixelScale = calculateSourcePixelScale(
-    layer.sourceWidth,
-    layer.sourceHeight,
+    source.width,
+    source.height,
     referenceSize.width,
     referenceSize.height,
   );

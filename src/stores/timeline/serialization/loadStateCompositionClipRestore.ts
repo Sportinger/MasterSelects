@@ -243,6 +243,9 @@ function createCompositionVideoClip(serializedClip: SerializableClip, sourceDura
     videoState: restorePersistedClipVideoState(serializedClip),
     audioState: clonePersistedClipAudioState(serializedClip.audioState),
     transform: serializedClip.transform,
+    // A composition clip can be a 3D scene plane showing a region of its composition.
+    sourceRect: serializedClip.sourceRect ? { ...serializedClip.sourceRect } : undefined,
+    is3D: serializedClip.is3D,
     videoInspectorSections: serializedClip.videoInspectorSections
       ? { ...serializedClip.videoInspectorSections }
       : undefined,

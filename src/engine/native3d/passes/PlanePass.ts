@@ -90,6 +90,7 @@ export class PlanePass {
         !!(layer.maskClipId && maskTextureManager?.hasMaskTexture(layer.maskClipId)),
         layer.maskInvert === true,
         layer.surfacePlan,
+        layer.sourceRect,
       );
       device.queue.writeBuffer(uniformBuffer, 0, uniformData.buffer, uniformData.byteOffset, uniformData.byteLength);
       const maskTextureView = layer.maskClipId && maskTextureManager
@@ -115,6 +116,8 @@ export class PlanePass {
 
   resolveTextureView(device: GPUDevice, layer: ScenePlaneLayer | SceneVoxelLayer): GPUTextureView | null {
     if (layer.surfacePlan?.textured === false) return this.whiteMaskView;
+    // Nested compositions arrive as rendered GPU frames; several planes may share one.
+    if (layer.textureView) return layer.textureView;
     const current = this.textures.get(layer.layerId);
     const sourceState = resolvePlaneTextureSource(layer as ScenePlaneLayer, current);
     if (!sourceState) {

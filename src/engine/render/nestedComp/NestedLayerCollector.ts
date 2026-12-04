@@ -17,6 +17,7 @@ import { collectCanvasElementLayer } from '../layerCollector/staticSourceCollect
 import { collectExportHtmlVideoFrame } from '../layerCollector/htmlVideoExportCollector';
 import { tryCollectHtmlVideoPreview, type StableHtmlVideoCanvasFrame } from './htmlVideoPreview';
 import { getFrameTimestampSeconds, isPendingWebCodecsFrameStable } from './videoProviderPolicy';
+import { SceneNestedRenderShare } from './sceneNestedCompositions';
 
 const log = Logger.create('NestedCompRenderer');
 
@@ -47,17 +48,21 @@ export class NestedLayerCollector {
   private readonly scrubbingCache: ScrubbingCache | null;
   private readonly motionRenderer: MotionRenderer | null;
   private readonly preRender: RenderNestedComposition;
+  private readonly device: GPUDevice | null;
 
   constructor(
     textureManager: TextureManager,
     scrubbingCache: ScrubbingCache | null,
     motionRenderer: MotionRenderer | null,
     preRender: RenderNestedComposition,
+    /** Submits 3D sub-composition frames ahead of the nested scene pass that samples them. */
+    device: GPUDevice | null = null,
   ) {
     this.textureManager = textureManager;
     this.scrubbingCache = scrubbingCache;
     this.motionRenderer = motionRenderer;
     this.preRender = preRender;
+    this.device = device;
   }
 
   private getProviderObjectId(provider: object): number {
@@ -126,6 +131,7 @@ export class NestedLayerCollector {
     compositionSize?: { width: number; height: number },
   ): LayerRenderData[] {
     const result: LayerRenderData[] = [];
+    const sceneShare = new SceneNestedRenderShare();
 
     for (let i = layers.length - 1; i >= 0; i--) {
       const layer = layers[i];
@@ -134,12 +140,12 @@ export class NestedLayerCollector {
       // Sub-nested composition (Level 3+)
       if (layer.source.nestedComposition && commandEncoder && sampler) {
         const nc = layer.source.nestedComposition;
-        const subTextureView = this.preRender(
+        const renderInto = (encoder: GPUCommandEncoder) => this.preRender(
           nc.compositionId,
           nc.layers,
           nc.width,
           nc.height,
-          commandEncoder,
+          encoder,
           sampler,
           nc.currentTime,
           nc.sceneClips,
@@ -153,6 +159,17 @@ export class NestedLayerCollector {
           nc.frameRate ?? 30,
           nc.partial !== true,
         );
+        // A 3D plane is sampled by the nested scene pass, which submits before this encoder:
+        // its frame is submitted at once, and planes showing the same frame share it.
+        const device = this.device;
+        const subTextureView = layer.is3D && device
+          ? sceneShare.resolve(nc, () => {
+              const encoder = device.createCommandEncoder({ label: 'nested-scene-composition' });
+              const view = renderInto(encoder);
+              device.queue.submit([encoder.finish()]);
+              return view;
+            })
+          : renderInto(commandEncoder);
         if (subTextureView) {
           result.push({
             layer,

@@ -30,4 +30,29 @@ export const transformToolDefinitions: ToolDefinition[] = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'setClipSourceRect',
+      description: 'Show only a region of a clip source. A 3D plane (setTransform is3D, also on composition clips) takes the region\'s size at the source pixel density (scale 1 = native pixels) and samples only that region, so several 3D planes can each show a different region of one composition, which renders once per frame for all of them. In 2D the region is stretched over the unchanged layer. Saved with the project and used by export. Read it back with getClipDetails.sourceRect.',
+      parameters: {
+        type: 'object',
+        properties: {
+          clipId: { type: 'string', description: 'The clip ID (video, image, text, solid or composition clip)' },
+          sourceRect: {
+            type: ['object', 'null'],
+            description: 'Normalized region, origin top left: pixels divided by the source size (x = left / sourceWidth, width = regionWidth / sourceWidth). null or {x:0,y:0,width:1,height:1} clears it.',
+            properties: {
+              x: { type: 'number', minimum: 0, maximum: 1, description: 'Left edge, 0-1' },
+              y: { type: 'number', minimum: 0, maximum: 1, description: 'Top edge, 0-1' },
+              width: { type: 'number', minimum: 0.0001, maximum: 1, description: 'Width, 0-1; x + width <= 1' },
+              height: { type: 'number', minimum: 0.0001, maximum: 1, description: 'Height, 0-1; y + height <= 1' },
+            },
+            required: ['x', 'y', 'width', 'height'],
+          },
+        },
+        required: ['clipId', 'sourceRect'],
+      },
+    },
+  },
 ];

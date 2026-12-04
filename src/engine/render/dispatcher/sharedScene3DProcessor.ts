@@ -27,6 +27,11 @@ import type { RenderDeps } from '../RenderDispatcher';
 import type { DispatcherDebugSnapshotFacet, RenderDispatcherDebugSnapshot } from './dispatcherDebugSnapshot';
 import type { GaussianSequenceFacet, GaussianSplatSceneLoadRequest } from './gaussianSequenceFacet';
 import type { EffectRenderClockContext } from '../../../effects/_shared/byteTexture';
+import { resolveNestedPreviewRenderScale } from '../NestedCompRenderer';
+import {
+  isSceneNestedCompositionLayer,
+  preRenderSceneNestedCompositions,
+} from '../nestedComp/sceneNestedCompositions';
 
 const log = Logger.create('RenderDispatcher');
 
@@ -114,9 +119,78 @@ interface SharedScene3DProcessorOptions {
 export class SharedScene3DProcessor {
   private readonly options: SharedScene3DProcessorOptions;
   private sceneRendererInitializing = false;
+  private lastNestedScenePlanes: { planes: number; rendered: number; shared: number } | null = null;
 
   constructor(options: SharedScene3DProcessorOptions) {
     this.options = options;
+  }
+
+  /**
+   * Renders the composition frames of 3D nested-composition planes and submits them before the
+   * scene pass samples them. Planes showing the same composition frame share one render.
+   */
+  private preRenderNestedScenePlanes(
+    layerData: LayerRenderData[],
+    device: GPUDevice,
+    width: number,
+    height: number,
+    targetId: string | undefined,
+  ): void {
+    this.lastNestedScenePlanes = null;
+    const entries = layerData.filter(isSceneNestedCompositionLayer);
+    if (entries.length === 0) return;
+    const d = this.options.renderDeps;
+    const isExporting = d.exportCanvasManager.getIsExporting();
+    const nestedRenderer = d.nestedCompRenderer;
+    const sampler = d.sampler;
+    let failed: LayerRenderData[] = entries;
+    if (nestedRenderer && sampler) {
+      const particleQuality = isExporting ? 'export' as const : 'preview' as const;
+      const isPlaying = (d.renderLoop?.getIsPlaying() ?? false) && useTimelineStore.getState().isPlaying;
+      const encoder = device.createCommandEncoder({ label: 'scene-nested-compositions' });
+      const result = preRenderSceneNestedCompositions(entries, (data, nested) => nestedRenderer.preRender(
+        nested.compositionId,
+        nested.layers,
+        nested.width,
+        nested.height,
+        encoder,
+        sampler,
+        nested.currentTime,
+        nested.sceneClips,
+        nested.sceneTracks,
+        0,
+        false,
+        particleQuality,
+        undefined,
+        data.layer.id,
+        resolveNestedPreviewRenderScale({
+          compositionWidth: nested.width,
+          compositionHeight: nested.height,
+          outputWidth: width,
+          outputHeight: height,
+          isPlaying,
+          particleQuality,
+        }),
+        nested.frameRate ?? 30,
+        nested.partial !== true,
+      ));
+      device.queue.submit([encoder.finish()]);
+      this.lastNestedScenePlanes = { planes: entries.length, rendered: result.rendered, shared: result.shared };
+      failed = result.failed;
+    }
+    if (failed.length === 0) return;
+    if (isExporting && targetId === undefined) {
+      throw new Error('Export frame deferred because a nested composition was not ready');
+    }
+    for (const data of failed) {
+      const index = layerData.indexOf(data);
+      if (index >= 0) layerData.splice(index, 1);
+    }
+  }
+
+  /** Planes, child renders and shared reuses of the last 3D nested-composition pre-render. */
+  getLastNestedScenePlaneStats(): { planes: number; rendered: number; shared: number } | null {
+    return this.lastNestedScenePlanes;
   }
 
   process3DLayers(
@@ -142,6 +216,7 @@ export class SharedScene3DProcessor {
     const resolvedTargetId = hasReferenceSize
       ? targetId
       : typeof referenceHeightOrTargetId === 'string' ? referenceHeightOrTargetId : undefined;
+    this.preRenderNestedScenePlanes(layerData, device, width, height, resolvedTargetId);
     const indices3D: number[] = [];
     for (let i = 0; i < layerData.length; i++) {
       const source = layerData[i].layer.source;
