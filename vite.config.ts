@@ -6,6 +6,7 @@ import path from 'path'
 import { buildIdentity } from './tools/buildIdentity'
 import { compressOversizedSam2OrtWasm, ffmpegCoreAssets } from './tools/buildAssetPlugins.ts'
 import { isUnwatchedDevServerPath } from './tools/devServerWatch.ts'
+import { hostedDevChatProxy, localApiProxy, readDevVars, resolveDevChatProxyOrigin } from './tools/devApiProxy.ts'
 import {
   allowedFileRoots,
   bridgeToken,
@@ -194,7 +195,11 @@ export default defineConfig(({ command, mode }) => {
   const enableDevBridge = isDevServer && mode !== 'test';
   const freezeE2eSourceSnapshot = process.env.MASTERSELECTS_E2E_FREEZE_SOURCE === '1';
   const directCodexKernelToken = process.env.MASTERSELECTS_DIRECT_CODEX_KERNEL_TOKEN?.trim();
-  const devChatProxyOrigin = process.env.MASTERSELECTS_DEV_CHAT_PROXY_ORIGIN?.trim();
+  // Decided here and not by dev:full, so plain `npm run dev` and a task
+  // worktree's Vite route Chat with dev the same way.
+  const devChatProxyOrigin = isDevServer
+    ? resolveDevChatProxyOrigin(process.env, readDevVars(path.resolve(__dirname, '.dev.vars')))
+    : null;
   const hostedApiProxyTarget = 'http://127.0.0.1:8788';
   const hostedApiProxyRoutes = [
     '/api/me',
@@ -215,39 +220,12 @@ export default defineConfig(({ command, mode }) => {
   ];
   const hostedApiProxy: Record<string, ProxyOptions> = {};
   if (devChatProxyOrigin) {
-    const target = new URL(devChatProxyOrigin);
-    if (target.protocol !== 'https:') {
-      throw new Error('MASTERSELECTS_DEV_CHAT_PROXY_ORIGIN must use HTTPS.');
-    }
-    hostedApiProxy['/api/support/chat'] = {
-      changeOrigin: true,
-      configure(proxy) {
-        proxy.on('proxyReq', (proxyRequest) => {
-          // The hosted chat is deliberately anonymous. Never forward a local
-          // login session or an agent credential across this dev-only hop.
-          proxyRequest.removeHeader('authorization');
-          proxyRequest.removeHeader('cookie');
-          proxyRequest.removeHeader('referer');
-          proxyRequest.setHeader('origin', target.origin);
-        });
-      },
-      target: target.origin,
-    };
+    hostedApiProxy['/api/support/chat'] = hostedDevChatProxy(devChatProxyOrigin);
   }
-  Object.assign(hostedApiProxy, Object.fromEntries(
-    hostedApiProxyRoutes.map((route) => [
-      route,
-      {
-        changeOrigin: false,
-        target: hostedApiProxyTarget,
-      },
-    ]),
-  ));
-  hostedApiProxy['/api/stream'] = {
-    changeOrigin: false,
-    target: hostedApiProxyTarget,
-    ws: true,
-  };
+  for (const route of hostedApiProxyRoutes) {
+    hostedApiProxy[route] = localApiProxy(hostedApiProxyTarget);
+  }
+  hostedApiProxy['/api/stream'] = localApiProxy(hostedApiProxyTarget, { ws: true });
   if (directCodexKernelToken) {
     hostedApiProxy['/api/direct-codex/ws'] = {
       changeOrigin: false,

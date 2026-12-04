@@ -560,17 +560,11 @@ function resolveLanHost() {
 
 function startVite(lanHost) {
   const devVarsEnvironment = readDevVarsEnvironment();
-  const hasLocalTelegramDevChat = Boolean(
-    devVarsEnvironment.TELEGRAM_BOT_TOKEN?.trim()
-      && devVarsEnvironment.TELEGRAM_DEV_CHAT_ID?.trim(),
-  );
-  const devChatProxyOrigin = process.env.MASTERSELECTS_DEV_CHAT_PROXY_ORIGIN?.trim()
-    || devVarsEnvironment.MASTERSELECTS_PUBLIC_URL?.trim()
-    || 'https://www.masterselects.com';
+  // Where Chat with dev goes is decided in the Vite config (tools/devApiProxy.ts),
+  // so it is the same for every way of starting Vite.
   const viteEnvironment = {
     ...(lanHost ? { MASTERSELECTS_LAN_HOST: lanHost } : {}),
     ...(logicAgentToken ? { MASTERSELECTS_DIRECT_CODEX_KERNEL_TOKEN: devVarsEnvironment.KERNEL_AUTH_TOKEN } : {}),
-    ...(!hasLocalTelegramDevChat ? { MASTERSELECTS_DEV_CHAT_PROXY_ORIGIN: devChatProxyOrigin } : {}),
   };
   spawnNodeProcess(
     [ensureFileExists(viteCliPath)],
