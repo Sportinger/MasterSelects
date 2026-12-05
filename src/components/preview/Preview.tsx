@@ -333,7 +333,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     return getFirstEditablePreviewPanelId() === panelId;
   }, [panelId]);
 
-  const { startSceneNavHistoryBatch, endSceneNavHistoryBatch } = usePreviewSceneNavHistory(editCameraModeActive);
+  const { startSceneNavHistoryBatch, endSceneNavHistoryBatch, bindSceneNavGestureCallback } = usePreviewSceneNavHistory(editCameraModeActive);
 
   const endGaussianWheelBatch = useCallback(() => {
     if (gaussianWheelBatchTimerRef.current === null) return;
@@ -523,6 +523,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     handleSceneNavPointerLeave,
   } = usePreviewSceneNavigation({
     applyNavigationCameraValues,
+    bindSceneNavGestureCallback,
     containerRef,
     editCameraModeActive,
     effectiveResolution: renderResolution,

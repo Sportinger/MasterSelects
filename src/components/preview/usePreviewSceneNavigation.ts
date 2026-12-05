@@ -1,4 +1,3 @@
-import { bindEditorGestureCallback } from '../../services/project/repository/transaction/editorGestureOwnership';
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from 'react';
 import type { FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 
@@ -101,6 +100,7 @@ interface UsePreviewSceneNavigationOptions {
   setIsGaussianOrbiting: Dispatch<SetStateAction<boolean>>;
   setIsGaussianPanning: Dispatch<SetStateAction<boolean>>;
   startSceneNavHistoryBatch: (label: string) => void;
+  bindSceneNavGestureCallback: <T extends unknown[]>(action: (...args: T) => void) => (...args: T) => void;
   stopGaussianFpsLook: (exitPointerLock?: boolean) => void;
   stopGaussianKeyboardLoop: () => void;
   stopGaussianKeyboardMovement: () => void;
@@ -193,6 +193,7 @@ export function shouldClaimHoveredSceneNavKey(
 
 export function usePreviewSceneNavigation({
   applyNavigationCameraValues,
+  bindSceneNavGestureCallback,
   containerRef,
   editCameraModeActive,
   effectiveResolution,
@@ -227,6 +228,16 @@ export function usePreviewSceneNavigation({
 }: UsePreviewSceneNavigationOptions): PreviewSceneNavigationHandlers {
   const tickGaussianKeyboardMovementRef = useRef<(timestamp: number) => void>(() => undefined);
   const sceneNavPointerOverRef = useRef(false);
+  // Bound to the open navigation gesture, so a key pressed during a right-button look keeps
+  // moving. The frame ref is cleared outside the bound callback: a tick whose gesture has ended
+  // is skipped, and a ref left set would stop every later key press from restarting the loop.
+  const requestGaussianKeyboardTick = useCallback(() => {
+    const tick = bindSceneNavGestureCallback((timestamp: number) => tickGaussianKeyboardMovementRef.current(timestamp));
+    gaussianKeyboardFrameRef.current = window.requestAnimationFrame((timestamp) => {
+      gaussianKeyboardFrameRef.current = null;
+      tick(timestamp);
+    });
+  }, [bindSceneNavGestureCallback, gaussianKeyboardFrameRef]);
   const tickGaussianKeyboardMovement = useCallback((timestamp: number) => {
     gaussianKeyboardFrameRef.current = null;
 
@@ -294,7 +305,7 @@ export function usePreviewSceneNavigation({
       positionZ: freshTransform.position.z + positionDelta.z,
     });
 
-    gaussianKeyboardFrameRef.current = window.requestAnimationFrame(bindEditorGestureCallback(tickGaussianKeyboardMovementRef.current));
+    requestGaussianKeyboardTick();
   }, [
     applyNavigationCameraValues,
     containerRef,
@@ -307,6 +318,7 @@ export function usePreviewSceneNavigation({
     getFreshSceneNavTransform,
     getSceneNavSolveSettings,
     navigationSceneNavClip,
+    requestGaussianKeyboardTick,
     sceneNavEnabled,
     sceneNavFpsMoveSpeed,
     stopGaussianKeyboardLoop,
@@ -319,8 +331,8 @@ export function usePreviewSceneNavigation({
 
   const startGaussianKeyboardMovement = useCallback(() => {
     if (gaussianKeyboardFrameRef.current !== null) return;
-    gaussianKeyboardFrameRef.current = window.requestAnimationFrame(bindEditorGestureCallback(tickGaussianKeyboardMovement));
-  }, [gaussianKeyboardFrameRef, tickGaussianKeyboardMovement]);
+    requestGaussianKeyboardTick();
+  }, [gaussianKeyboardFrameRef, requestGaussianKeyboardTick]);
 
   const beginKeyboardMove = useCallback((code: CameraNavMoveCode) => {
     useEngineStore.getState().setSceneNavOrbitTarget(null);

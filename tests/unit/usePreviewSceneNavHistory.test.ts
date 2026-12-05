@@ -3,6 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const history = vi.hoisted(() => ({ startBatch: vi.fn(), endBatch: vi.fn() }));
 vi.mock('../../src/stores/historyStore', () => history);
+// Each input event owns a gesture; a key's own automatic gesture ends soon after the key goes
+// down. A frame callback bound to an ended gesture is skipped, like the real binding does.
+const owners = vi.hoisted(() => ({ current: 'none', alive: new Set<string>() }));
+vi.mock('../../src/services/project/repository/transaction/editorGestureOwnership', () => ({
+  bindEditorGestureCallback: <T extends unknown[]>(action: (...args: T) => void) => {
+    const owner = owners.current;
+    return (...args: T) => { if (owners.alive.has(owner)) action(...args); };
+  },
+}));
 
 import { usePreviewSceneNavHistory } from '../../src/components/preview/usePreviewSceneNavHistory';
 import {
@@ -59,5 +68,41 @@ describe('preview scene navigation history', () => {
     act(() => result.current.startSceneNavHistoryBatch('Scene orbit'));
     expect(history.startBatch).toHaveBeenCalledOnce();
     expect(isSceneCameraNavGestureActive()).toBe(false);
+  });
+});
+
+describe('frame callbacks of overlapping navigation gestures', () => {
+  it('keeps a key move running after its own gesture ends while the right-button look holds the batch', () => {
+    const { result } = renderHook(() => usePreviewSceneNavHistory(false));
+    owners.current = 'right-button-down';
+    owners.alive.add('right-button-down');
+    act(() => result.current.startSceneNavHistoryBatch('Scene look'));
+
+    owners.current = 'key-w-down';
+    owners.alive.add('key-w-down');
+    act(() => result.current.startSceneNavHistoryBatch('Scene move'));
+    const tick = vi.fn();
+    const boundTick = result.current.bindSceneNavGestureCallback(tick);
+    owners.alive.delete('key-w-down');
+
+    boundTick(16);
+    boundTick(33);
+    expect(tick).toHaveBeenCalledTimes(2);
+    expect(tick).toHaveBeenLastCalledWith(33);
+
+    act(() => result.current.endSceneNavHistoryBatch());
+    owners.alive.clear();
+  });
+
+  it('binds to the current input when no navigation gesture is open', () => {
+    const { result } = renderHook(() => usePreviewSceneNavHistory(false));
+    owners.current = 'key-d-down';
+    owners.alive.add('key-d-down');
+    const tick = vi.fn();
+    const boundTick = result.current.bindSceneNavGestureCallback(tick);
+    boundTick(16);
+    owners.alive.delete('key-d-down');
+    boundTick(33);
+    expect(tick).toHaveBeenCalledOnce();
   });
 });

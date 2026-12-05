@@ -11,6 +11,13 @@ export interface PreviewSceneNavHistory {
   startSceneNavHistoryBatch: (label: string) => void;
   /** Ends the gesture of that kind; without a label every open gesture ends. */
   endSceneNavHistoryBatch: (label?: string) => void;
+  /**
+   * Binds a frame callback to the open navigation gesture. A key pressed while the right button
+   * already looks around has only a short automatic input gesture of its own; a frame loop bound
+   * to that one stops running once it completes. Bound here, the loop lives as long as the shared
+   * batch. With no navigation gesture open it binds to the current input like before.
+   */
+  bindSceneNavGestureCallback: <T extends unknown[]>(action: (...args: T) => void) => (...args: T) => void;
 }
 
 /**
@@ -56,5 +63,11 @@ export function usePreviewSceneNavHistory(editCameraModeActive: boolean): Previe
     if (!finished) finish();
   }, []);
 
-  return { startSceneNavHistoryBatch, endSceneNavHistoryBatch };
+  const bindSceneNavGestureCallback = useCallback(<T extends unknown[]>(action: (...args: T) => void) => {
+    const runner = gestureRunnerRef.current;
+    if (!runner) return bindEditorGestureCallback(action);
+    return (...args: T) => runner(() => action(...args));
+  }, []);
+
+  return { startSceneNavHistoryBatch, endSceneNavHistoryBatch, bindSceneNavGestureCallback };
 }

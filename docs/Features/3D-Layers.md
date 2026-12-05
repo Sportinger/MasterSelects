@@ -318,7 +318,11 @@ camera-only frame is requested. When the gesture ends, the final pose is written
 once through the normal path: keyframes at the playhead when the pose is keyed or
 recording, otherwise the clip transform. Overlapping gestures (right-button look
 while WASD moves) share one batch (`usePreviewSceneNavHistory`): one undo step and
-one saved revision for the whole navigation. Writing every pointer sample to the
+one saved revision for the whole navigation. The WASD frame loop binds to that
+shared batch (`bindSceneNavGestureCallback`), not to the key press: a key pressed
+during a right-button look only has a short automatic input gesture, and a loop
+bound to it stopped after the first few frames until the key was pressed again.
+Writing every pointer sample to the
 store re-rendered Preview, Timeline and Properties and made the camera lag
 75-170 ms behind the pointer on a full stage scene.
 
