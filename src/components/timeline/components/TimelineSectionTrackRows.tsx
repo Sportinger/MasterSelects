@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import type { TimelineClip, TimelineTrack as TimelineTrackType } from '../../../types';
 import type { TimelineClipDragPreview } from '../../../stores/timeline/types';
 import type { TrackSectionKind } from '../utils/timelineHostTypes';
@@ -19,6 +19,10 @@ import {
 } from '../trackColor';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { isAudioSectionTrackType } from '../utils/trackSection';
+import { useTimelineStore } from '../../../stores/timeline';
+import { resolveEffectiveTracks } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
+import { isTrackGroupRowId } from '../../../types/trackGroup';
+import { TrackGroupLane } from '../trackGroups/TrackGroupLane';
 import {
   clipDragAffectsTrack,
   clipDragPreviewAffectsTrack,
@@ -137,10 +141,36 @@ export const TimelineSectionTrackRows = memo(function TimelineSectionTrackRows({
   zoom,
 }: TimelineSectionTrackRowsProps) {
   const resolveThemeActive = useSettingsStore((state) => state.theme === 'resolve');
+  const trackGroups = useTimelineStore((state) => state.trackGroups);
+  // Lanes show the tracks with their group switches applied (hidden, muted, locked, solo).
+  const effectiveTrackById = useMemo(() => {
+    if (trackGroups.length === 0) return null;
+    const realTracks = sectionTracks.filter(track => !isTrackGroupRowId(track.id));
+    return new Map(resolveEffectiveTracks(realTracks, trackGroups).map(track => [track.id, track]));
+  }, [sectionTracks, trackGroups]);
+  // Colours follow the track's place in its section, so collapsing a group does not recolour later tracks.
+  const storeTracks = useTimelineStore((state) => state.tracks);
+  const colorIndexById = useMemo(() => {
+    const indexById = new Map<string, number>();
+    for (const track of storeTracks) {
+      if (isAudioSectionTrackType(track.type) === (sectionKind !== 'video')) indexById.set(track.id, indexById.size);
+    }
+    return indexById;
+  }, [storeTracks, sectionKind]);
 
   return (
     <>
-      {sectionTracks.map((track, trackIndex) => {
+      {sectionTracks.map((sectionTrack, rowIndex) => {
+        if (isTrackGroupRowId(sectionTrack.id)) {
+          const height = getSectionTrackHeight(sectionTrack, sectionKind);
+          return (
+            <TimelineTrackViewport key={sectionTrack.id} enabled={false} forceVisible height={height} trackId={sectionTrack.id}>
+              <TrackGroupLane row={sectionTrack} height={height} clips={clips} zoom={zoom} />
+            </TimelineTrackViewport>
+          );
+        }
+        const trackIndex = colorIndexById.get(sectionTrack.id) ?? rowIndex;
+        const track = effectiveTrackById?.get(sectionTrack.id) ?? sectionTrack;
         const isDimmed =
           (track.type === 'video' && anyViewVideoSolo && !track.solo) ||
           (isAudioSectionTrackType(track.type) && anyViewAudioSolo && !track.solo);

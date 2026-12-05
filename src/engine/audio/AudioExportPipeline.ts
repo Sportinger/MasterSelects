@@ -29,6 +29,7 @@ import type { AudioGraphRenderPlan } from './AudioGraphTypes';
 import { AudioEffectRenderer } from './AudioEffectRenderer';
 import { ClipAudioRenderService } from '../../services/audio/ClipAudioRenderService';
 import { useTimelineStore } from '../../stores/timeline';
+import { resolveEffectiveTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
 import { proxyFrameCache } from '../../services/proxyFrameCache';
 import type { MasterAudioState, TimelineClip, TimelineTrack, Keyframe } from '../../types';
 import {
@@ -118,7 +119,8 @@ export class AudioExportPipeline {
     this.extractor.clearCache();
 
     const timeline = useTimelineStore.getState();
-    const { tracks, masterAudioState } = timeline;
+    const { masterAudioState } = timeline;
+    const tracks = resolveEffectiveTracks(timeline.tracks, timeline.trackGroups);
     const duration = endTime - startTime;
 
     log.info(`Starting export: ${startTime.toFixed(2)}s - ${endTime.toFixed(2)}s (${duration.toFixed(2)}s)`);
@@ -230,7 +232,8 @@ export class AudioExportPipeline {
     this.extractor.clearCache();
 
     const timeline = useTimelineStore.getState();
-    const { tracks, masterAudioState } = timeline;
+    const { masterAudioState } = timeline;
+    const tracks = resolveEffectiveTracks(timeline.tracks, timeline.trackGroups);
     const duration = endTime - startTime;
 
     log.info(`Starting raw audio export: ${startTime.toFixed(2)}s - ${endTime.toFixed(2)}s`);

@@ -11,6 +11,7 @@ import { synchronizeKeyframeNodes } from '../../services/nodeGraph/keyframeNodeS
 const WATCHED_TIMELINE_KEYS = [
   'clips',
   'tracks',
+  'trackGroups',
   'clipKeyframes',
   'markers',
   'masterAudioState',
@@ -32,6 +33,7 @@ const HISTORY_SNAPSHOT_TIMELINE_KEYS = [
   'duration',
   'durationLocked',
   'tracks',
+  'trackGroups',
   'clips',
   'selectedClipIds',
   'selectedKeyframeIds',

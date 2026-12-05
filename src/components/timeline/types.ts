@@ -221,6 +221,8 @@ export interface TimelineControlsProps {
 export interface TimelineHeaderProps {
   track: TimelineTrack;
   tracks: TimelineTrack[];  // All tracks for parenting target selection
+  /** Track group indent, colour and header-selection classes (see useTrackGroupMemberPresentation). */
+  trackGroupPresentation?: { className: string; style: Record<string, string | number> };
   isDimmed: boolean;
   isExpanded: boolean;
   baseHeight: number;

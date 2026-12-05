@@ -370,5 +370,6 @@ export const namedSchemas: Record<string,string> = {
   "ProjectMathSceneItem": "n994",
   "ProjectMotionShapeItem": "n996",
   "ProjectCompositionRenderSettings": "npt0",
-  "ProjectExportRenderQuality": "npt1"
+  "ProjectExportRenderQuality": "npt1",
+  "ProjectTrackGroup": "ntg1"
 };

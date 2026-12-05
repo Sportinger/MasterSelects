@@ -25,6 +25,7 @@ import type {
 } from './types';
 import { generateClipId } from './helpers/idGenerator';
 import { collectRelinkedStemChoicesForClip } from './stems/stemRelinkChoices';
+import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('TimelineStemSeparation');
 
@@ -40,7 +41,8 @@ export function setClipStemSeparationRunner(runner: ClipStemSeparationRunner | n
 }
 
 function isTrackLocked(tracks: readonly TimelineTrack[], trackId: string | undefined): boolean {
-  return !!trackId && tracks.find(track => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 function clampProgress(value: number): number {

@@ -9,6 +9,7 @@ import {
   isTrackCompatible,
   type ResolvedMoveFallbackTrackType,
 } from './moveTrackCompatibility';
+import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
 
 export type { ResolvedMoveFallbackTrackType } from './moveTrackCompatibility';
 
@@ -65,7 +66,8 @@ export interface ResolvedLeadMove {
 }
 
 export function isTrackLocked(tracks: readonly TimelineTrack[], trackId: string | undefined): boolean {
-  return Boolean(trackId && tracks.find(track => track.id === trackId)?.locked);
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 export function findLinkedClip(clip: TimelineClip, clips: readonly TimelineClip[]): TimelineClip | undefined {

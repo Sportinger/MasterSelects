@@ -74,6 +74,8 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 - `Ctrl+V` pastes keyframes when the clipboard contains keyframes; otherwise it pastes clips.
 - `Delete` / `Backspace` removes selected keyframes first, then clips.
 - `M` adds a marker at the playhead.
+- `Ctrl+G` groups the selected track headers (or the tracks of the selected clips) into a [track group](./Track-Groups.md).
+- `Ctrl+Shift+G` dissolves the selected track group, or takes the selected tracks out of their group.
 
 ### Selection
 

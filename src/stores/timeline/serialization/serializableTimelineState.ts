@@ -19,8 +19,7 @@ import { getDataOnlyTimelineSource } from '../sourceRuntimeSanitizer';
 import { serializeVideoBakeRegion } from '../videoBakeRegionCodec';
 type SerializableTimelineStateInput = Pick<
   TimelineState,
-  | 'tracks'
-  | 'clips'
+  | 'tracks' | 'trackGroups' | 'clips'
   | 'playheadPosition'
   | 'duration'
   | 'durationLocked'
@@ -186,6 +185,7 @@ export function createSerializableTimelineState(
     sharedSceneGraphs: state.sharedSceneGraphs,
     compositionGraph: state.compositionGraph,
     tracks: state.tracks.map(createSerializableTrack),
+    trackGroups: state.trackGroups?.length ? state.trackGroups.map(group => ({ ...group })) : undefined,
     clips: state.clips.map(clip => createSerializableClip(clip, state.clipKeyframes)),
     playheadPosition: sanitizePlayheadPosition(state.playheadPosition, 0),
     duration: state.duration,

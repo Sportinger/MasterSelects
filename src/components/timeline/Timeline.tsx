@@ -14,6 +14,7 @@ import { useTimelineHeaderWidthResize } from './hooks/useTimelineHeaderWidthResi
 import { useTimelineAuxiliaryInteractionController } from './hooks/useTimelineAuxiliaryInteractionController';
 import { useTimelineActionController } from './hooks/useTimelineActionController';
 import { useTimelineCompositionSwitchState } from './hooks/useTimelineCompositionSwitchState';
+import { useTrackGroupViewTracks } from './trackGroups/useTrackGroupTimeline';
 import { useTimelineRootStoreState } from './hooks/useTimelineRootStoreState';
 import { useTimelineRenderedTrackMetrics } from './hooks/useTimelineRenderedTrackMetrics';
 import { useTimelineHostRefs } from './hooks/useTimelineHostRefs';
@@ -111,11 +112,13 @@ export function Timeline({ onShowSlotGrid = () => undefined }: { onShowSlotGrid?
     isTrackExpandedFromState,
     isTrackExpandedForRender,
     timelineSwitchMotionClass,
-    timelineViewTracks,
+    timelineViewTracks: switchViewTracks,
   } = useTimelineCompositionSwitchState({
     tracks,
     expandedTracks,
   });
+  // Track groups add a header row per group and hide the tracks of collapsed groups.
+  const timelineViewTracks = useTrackGroupViewTracks(switchViewTracks);
 
   const {
     clipMap,

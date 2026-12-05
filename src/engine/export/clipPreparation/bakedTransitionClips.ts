@@ -7,6 +7,7 @@ import {
 } from '../../../stores/timeline/editOperations/transitionPlanner';
 import type { TimelineClip, TimelineTrack } from '../../../stores/timeline/types';
 import { hydrateTransitionCompositionTimeline } from '../../../services/layerBuilder/layerBuilderTransitionComposition';
+import { resolveTimelineDataTracks } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 function createPlaceholderFile(name: string): File {
   return typeof File !== 'undefined' ? new File([], name) : ({} as File);
@@ -92,7 +93,7 @@ export function collectBakedTransitionPreparationClips(input: {
       isComposition: true,
       compositionId: composition.id,
       nestedClips: nestedTimeline.clips,
-      nestedTracks: nestedTimeline.tracks,
+      nestedTracks: resolveTimelineDataTracks(nestedTimeline),
       isLoading: false,
     });
   }

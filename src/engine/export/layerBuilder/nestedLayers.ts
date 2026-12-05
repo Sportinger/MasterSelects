@@ -35,6 +35,7 @@ import { buildNestedVideoLayer } from './videoLayers';
 import { createClipSpeedSource, resolveClipSourceTime, videoFrameSourceTime } from '../../../services/timeline/retime/clipRetime';
 import { buildMotionAdjustmentLayerFromBase } from '../../../services/layerBuilder/layerBuilderMotionAdjustment';
 import { bindTerrainLayer } from '../../../services/planarTracking/terrainLayerBindings';
+import { resolveTimelineDataTracks } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 export interface ExportNestedMediaState {
   mediaFiles: MediaFile[];
@@ -199,7 +200,7 @@ export function buildTransitionCompositionLayersForExport(params: {
     isComposition: true,
     compositionId: composition.id,
     nestedClips: nestedTimeline.clips,
-    nestedTracks: nestedTimeline.tracks,
+    nestedTracks: resolveTimelineDataTracks(nestedTimeline),
     isLoading: false,
   };
   const nestedLayers = buildNestedLayersForExport(

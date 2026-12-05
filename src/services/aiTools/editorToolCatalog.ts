@@ -23,6 +23,7 @@ import {
   transitionToolDefinitions,
 } from './definitions';
 import { rigToolDefinitions } from './definitions/rig';
+import { trackGroupToolDefinitions } from './definitions/trackGroups';
 import type { ToolDefinition } from './types';
 
 /**
@@ -61,6 +62,13 @@ const NON_ATOMIC_EDITOR_TOOL_NAMES = new Set([
  * with the kernel's new pin and a kernel category for the tool.
  */
 export const KERNEL_PIN_PENDING_EDITOR_TOOL_NAMES: ReadonlySet<string> = new Set([
+  // Track groups (folders in the track list).
+  'createTrackGroup',
+  'setTrackGroupCollapsed',
+  'moveTracksToGroup',
+  'ungroupTracks',
+  'renameTrackGroup',
+  'setTrackGroupState',
   'duplicateComposition',
   'setClipSourceRect',
 ]);
@@ -69,6 +77,7 @@ const CANDIDATE_EDITOR_TOOL_DEFINITIONS: readonly ToolDefinition[] = [
   ...timelineToolDefinitions,
   ...clipToolDefinitions,
   ...trackToolDefinitions,
+  ...trackGroupToolDefinitions,
   ...analysisToolDefinitions,
   ...previewToolDefinitions,
   ...mediaToolDefinitions,

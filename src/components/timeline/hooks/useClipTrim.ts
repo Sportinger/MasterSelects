@@ -12,6 +12,7 @@ import { createTimelineMouseMoveScheduler } from '../utils/clipDragMouseMoveSche
 import { isTimelineSnappingActive } from '../utils/timelineSnappingModifiers';
 import { isFrameLockedClip, quantizeTimeToFrame } from '../../../utils/timelineFrameQuantization';
 import { readTimelinePlaybackPosition } from './useTimelineEditorPlaybackState';
+import { isTimelineTrackLocked } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 const EPSILON = 0.0001;
 // Pixel radius within which a trim edge snaps to a clip edge / playhead / marker.
@@ -60,7 +61,8 @@ function getClipEnd(clip: TimelineClip): number {
 }
 
 function isTrackLocked(tracks: TimelineTrack[], trackId: string): boolean {
-  return tracks.find((track) => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 function findPreviousClip(clips: TimelineClip[], clip: TimelineClip): TimelineClip | null {

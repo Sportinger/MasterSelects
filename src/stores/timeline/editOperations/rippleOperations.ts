@@ -1,5 +1,6 @@
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { DeleteAllGapsOperation, DeleteGapAtTimeOperation, RippleDeleteSelectionOperation, TimelineEditWarning } from './types';
+import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
 
 const EPSILON = 0.0001;
 
@@ -20,7 +21,8 @@ export interface RippleDeleteSelectionApplyResult {
 }
 
 function isTrackLocked(tracks: TimelineTrack[], trackId: string): boolean {
-  return tracks.find((track) => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 function getClipEnd(clip: TimelineClip): number {

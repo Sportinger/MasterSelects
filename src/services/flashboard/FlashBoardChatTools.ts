@@ -66,6 +66,13 @@ const FLASHBOARD_CHAT_PRIORITY_TOOL_NAMES = new Set([
 // so they do not silently push an existing editing tool (e.g. addMaskPathKeyframe)
 // past the cap; they stay reachable via the dev bridge and the Direct tool surface.
 const FLASHBOARD_CHAT_DEFERRED_TOOL_NAMES = new Set([
+  // Track groups organise the track list; deferred like the other late additions.
+  'createTrackGroup',
+  'setTrackGroupCollapsed',
+  'moveTracksToGroup',
+  'ungroupTracks',
+  'renameTrackGroup',
+  'setTrackGroupState',
   'simulateScrub',
   'simulateFrameKeypresses',
   'simulatePlayback',

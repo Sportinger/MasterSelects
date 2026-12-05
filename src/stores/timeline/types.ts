@@ -73,4 +73,5 @@ export type * from './storeTypes/timelineStateTypes';
 export type * from './storeTypes/timelineStoreTypes';
 export type * from './storeTypes/toolTypes';
 export type * from './storeTypes/trackActionTypes';
+export type * from './storeTypes/trackGroupActionTypes';
 export type * from './storeTypes/utilityActionTypes';

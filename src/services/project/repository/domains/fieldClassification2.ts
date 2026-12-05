@@ -399,6 +399,7 @@ export const ProjectCompositionFields = {
   "still": { class: 'content', owner: 'timeline' },
   "guides": { class: 'content', owner: 'timeline' },
   "tracks": { class: 'content', owner: 'timeline' },
+  "trackGroups": { class: 'content', owner: 'timeline' },
   "clips": { class: 'content', owner: 'timeline' },
   "videoBakeRegions": { class: 'content', owner: 'timeline' },
   "masterAudioState": { class: 'content', owner: 'timeline' },

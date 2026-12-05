@@ -3,6 +3,7 @@
 import { timelineToolDefinitions } from './timeline';
 import { clipToolDefinitions } from './clips';
 import { trackToolDefinitions } from './tracks';
+import { trackGroupToolDefinitions } from './trackGroups';
 import { analysisToolDefinitions } from './analysis';
 import { previewToolDefinitions } from './preview';
 import { mediaToolDefinitions } from './media';
@@ -36,6 +37,7 @@ export const AI_TOOLS = [
   ...timelineToolDefinitions,
   ...clipToolDefinitions,
   ...trackToolDefinitions,
+  ...trackGroupToolDefinitions,
   ...previewToolDefinitions,
   ...analysisToolDefinitions,
   ...mediaToolDefinitions,
@@ -70,6 +72,7 @@ export {
   timelineToolDefinitions,
   clipToolDefinitions,
   trackToolDefinitions,
+  trackGroupToolDefinitions,
   analysisToolDefinitions,
   previewToolDefinitions,
   mediaToolDefinitions,

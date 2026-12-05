@@ -24,6 +24,7 @@ import type { ProjectTextBoundsVertex } from '../../types/clip-payload.types';
 import type { ProjectTextClipProperties } from '../../types/clip-payload.types';
 import type { ProjectTextItem } from '../../types/schema.types';
 import type { ProjectTrack } from '../../types/composition.types';
+import type { ProjectTrackGroup } from '../../types/composition.types';
 import type { ProjectTranscriptWord } from '../../types/clip-payload.types';
 import type { ProjectTransform } from '../../types/timeline.types';
 import type { ProjectUIState } from '../../types/project.types';
@@ -364,7 +365,20 @@ export const ProjectTrackFields = {
   "solo": { class: 'content', owner: 'timeline' },
   "audioState": { class: 'content', owner: 'timeline' },
   "midiInstrument": { class: 'content', owner: 'timeline' },
+  "trackGroupId": { class: 'content', owner: 'timeline' },
 } as const satisfies FieldOwnershipMap<ProjectTrack>;
+
+export const ProjectTrackGroupFields = {
+  "id": { class: 'content', owner: 'timeline' },
+  "name": { class: 'content', owner: 'timeline' },
+  "parentGroupId": { class: 'content', owner: 'timeline' },
+  "collapsed": { class: 'content', owner: 'timeline' },
+  "labelColor": { class: 'content', owner: 'timeline' },
+  "visible": { class: 'content', owner: 'timeline' },
+  "muted": { class: 'content', owner: 'timeline' },
+  "solo": { class: 'content', owner: 'timeline' },
+  "locked": { class: 'content', owner: 'timeline' },
+} as const satisfies FieldOwnershipMap<ProjectTrackGroup>;
 
 export const ProjectTranscriptWordFields = {
   "id": { class: 'content', owner: 'timeline' },

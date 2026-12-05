@@ -10,6 +10,7 @@ import type {
 } from './playbackActionTypes';
 import type { TimelineState } from './timelineStateTypes';
 import type { TrackActions } from './trackActionTypes';
+import type { TrackGroupActions } from './trackGroupActionTypes';
 import type {
   AIActionFeedbackActions,
   CompositionGraphActions,
@@ -32,6 +33,7 @@ export interface TimelineStore extends
   TimelineState,
   ClipboardState,
   TrackActions,
+  TrackGroupActions,
   ClipActions,
   FlockClipActions,
   PlaybackActions,

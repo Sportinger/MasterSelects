@@ -57,6 +57,14 @@ import {
   handleSetTrackVisibility,
   handleSetTrackMuted,
 } from './tracks';
+import {
+  handleCreateTrackGroup,
+  handleMoveTracksToGroup,
+  handleRenameTrackGroup,
+  handleSetTrackGroupCollapsed,
+  handleSetTrackGroupState,
+  handleUngroupTracks,
+} from './trackGroups';
 
 import {
   handleGetClipAnalysis,
@@ -680,6 +688,13 @@ export {
   handleDeleteTrack,
   handleSetTrackVisibility,
   handleSetTrackMuted,
+  // Track groups
+  handleCreateTrackGroup,
+  handleMoveTracksToGroup,
+  handleRenameTrackGroup,
+  handleSetTrackGroupCollapsed,
+  handleSetTrackGroupState,
+  handleUngroupTracks,
   // Analysis
   handleGetTimelineAnalysis,
   handleGetClipAnalysis,

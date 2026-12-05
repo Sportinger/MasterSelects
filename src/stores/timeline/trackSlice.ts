@@ -14,6 +14,8 @@ import { stopTimelineAudioPlayback } from '../../services/audio/timelineAudioPla
 import { hasAudioEffect } from '../../engine/audio/AudioEffectRegistry';
 import { runAudioExportPreflight as computeAudioExportPreflight } from '../../services/audio/audioExportPreflight';
 import { cleanupDeletedClipResources } from './deletedClipResources';
+import { normalizeTrackGroupLayout } from './trackGroups/trackGroupModel';
+import { isTrackLockedWithGroups } from './trackGroups/trackGroupEffectiveState';
 import {
   clearTransitionsLinkedToRemovedClips,
   setClipsAndCleanupTransitionComps,
@@ -35,6 +37,12 @@ import {
 } from './tracks/trackAudioState';
 
 const log = Logger.create('TrackSlice');
+
+function withTrackGroupId(track: TimelineTrack, trackGroupId: string | undefined): TimelineTrack {
+  if (trackGroupId) return { ...track, trackGroupId };
+  const { trackGroupId: _removed, ...rest } = track;
+  return rest as TimelineTrack;
+}
 
 function clampTrackHeight(value: number): number {
   return Math.max(MIN_TRACK_HEIGHT, Math.min(MAX_TRACK_HEIGHT, value));
@@ -95,9 +103,9 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
   },
 
   removeTrack: (id) => {
-    const { tracks, clips, targetTrackIdByType, propertiesSelection } = get();
+    const { tracks, clips, targetTrackIdByType, propertiesSelection, trackGroups } = get();
     const track = tracks.find(t => t.id === id);
-    if (track?.locked) {
+    if (isTrackLockedWithGroups(track, trackGroups)) {
       log.warn('Cannot remove locked track', { id });
       return;
     }
@@ -113,7 +121,8 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
     cleanupDeletedClipResources(deletedClips);
     const deletedClipIds = new Set(deletedClips.map((clip) => clip.id));
     setClipsAndCleanupTransitionComps(set, clips, {
-      tracks: nextTracks,
+      // Removing a group's last track removes the group.
+      ...normalizeTrackGroupLayout(nextTracks, trackGroups),
       clips: clearTransitionsLinkedToRemovedClips(clips.filter(c => c.trackId !== id), deletedClipIds),
       runtimeAudioMeters: runtimeAudioMeterBus.getState(),
       targetTrackIdByType: nextTargetTrackIdByType,
@@ -124,11 +133,11 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
   },
 
   reorderTrack: (trackId, targetTrackId, placeBelow) => {
-    const { tracks } = get();
+    const { tracks, trackGroups } = get();
     if (trackId === targetTrackId) return;
     const source = tracks.find(t => t.id === trackId);
     const target = tracks.find(t => t.id === targetTrackId);
-    if (!source || !target || source.locked) return;
+    if (!source || !target || isTrackLockedWithGroups(source, trackGroups)) return;
 
     // Only reorder within the same section: video among video, audio/midi among
     // the audio section. Track array order is the compositing z-order for video.
@@ -139,8 +148,12 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
     const targetIndex = without.findIndex(t => t.id === targetTrackId);
     if (targetIndex < 0) return;
     const insertIndex = placeBelow ? targetIndex + 1 : targetIndex;
-    without.splice(insertIndex, 0, source);
-    set({ tracks: without });
+    // A track dropped next to a grouped track joins that track's group.
+    const moved = source.trackGroupId === target.trackGroupId
+      ? source
+      : withTrackGroupId(source, target.trackGroupId);
+    without.splice(insertIndex, 0, moved);
+    set(normalizeTrackGroupLayout(without, trackGroups));
   },
 
   renameTrack: (id, name) => {
