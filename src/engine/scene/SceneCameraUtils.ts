@@ -11,6 +11,7 @@ import { normalizeEasingType } from '../../utils/easing';
 import { easingFunctions } from '../../utils/keyframeInterpolation';
 import type { SceneCamera, SceneCameraConfig, SceneViewport } from './types';
 import { resolveSceneClipCameraSettings, resolveSceneClipTransform, type SceneTimelineContext } from './SceneTimelineUtils';
+import { getSceneCameraNavDraft } from '../../services/sceneCameraNavDraft';
 import { lookAt, orthographic, perspective } from './cameraUtils/projectionMatrices';
 import {
   addVector,
@@ -157,6 +158,10 @@ function buildPoseInterpolatedCameraConfigFromClip(
 
   const keyframes = context.clipKeyframes?.get(cameraClip.id) ?? [];
   if (!hasCameraPoseInterpolationKeyframes(keyframes)) {
+    return null;
+  }
+  // A staged navigation pose replaces the keyed pose at its time; the transform path applies it.
+  if (getSceneCameraNavDraft(cameraClip.id, clipLocalTime)) {
     return null;
   }
 

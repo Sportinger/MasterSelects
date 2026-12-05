@@ -27,6 +27,10 @@ export class RenderLoop {
   private lastActivityTime = 0;
   private isIdle = false;
   private renderRequested = false;
+  // Advances with every request or frame that may change what a composition shows. Scene-camera
+  // moves (and replays of skipped frames) do not advance it, so nested composition frames rendered
+  // at the current epoch stay valid for them.
+  private contentEpoch = 0;
   private deferredRequestReason: string | null = null;
   private lastRenderedPlayhead = -1;
 
@@ -300,6 +304,12 @@ export class RenderLoop {
           log.debug('Deferred render request delivered', { reason: this.deferredRequestReason });
           this.deferredRequestReason = null;
         }
+        // Frames nobody requested (playback, scrubbing, continuous layers, held video re-presents)
+        // can show new source frames.
+        if (!pendingRequest || playbackRenderActive || scrubRenderActive || playbackGapActive
+          || this.continuousRender || this.idleSuppressed) {
+          this.contentEpoch++;
+        }
         try {
           const frameReason = { newFrameReady: this.newFrameReady };
           this.newFrameReady = false;
@@ -444,6 +454,7 @@ export class RenderLoop {
       // Force wake from idle
       this.isIdle = false;
       this.renderRequested = true;
+      this.contentEpoch++;
       this.lastActivityTime = now;
 
       // If the RAF loop itself has died (animationId is null but isRunning is true),
@@ -486,6 +497,25 @@ export class RenderLoop {
   }
 
   requestRender(): void {
+    this.contentEpoch++;
+    this.wakeForRequest();
+  }
+
+  /**
+   * A frame that shows nothing new but the scene camera (scene navigation), or replays a frame
+   * skipped earlier whose own request already advanced the content epoch. Composition frames
+   * rendered at the current epoch may be reused.
+   */
+  requestCameraRender(): void {
+    this.wakeForRequest();
+  }
+
+  /** Changes whenever a frame may show new composition content; see requestCameraRender. */
+  getContentEpoch(): number {
+    return this.contentEpoch;
+  }
+
+  private wakeForRequest(): void {
     this.lastActivityTime = performance.now();
     this.renderRequested = true;
     if (this.isIdle) {

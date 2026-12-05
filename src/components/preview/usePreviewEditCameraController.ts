@@ -28,7 +28,7 @@ interface PreviewSize { width: number; height: number }
 
 interface UsePreviewEditCameraControllerOptions {
   editCameraClip: TimelineClip;
-  addKeyframe: (clipId: string, property: CameraProperty, value: number) => void;
+  addKeyframe: (clipId: string, property: CameraProperty, value: number, clipLocalTime?: number) => void;
   displayedCompId: string | null;
   editCameraModeActive: boolean;
   effectiveResolution: PreviewSize;

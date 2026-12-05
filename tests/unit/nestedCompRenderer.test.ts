@@ -991,6 +991,52 @@ describe('NestedCompRenderer shared-scene integration', () => {
     }
   });
 
+  it('shows a rendered occurrence frame again only for the same frame and render size', () => {
+    const previousGPUTextureUsage = (globalThis as typeof globalThis & { GPUTextureUsage?: unknown }).GPUTextureUsage;
+    Object.defineProperty(globalThis, 'GPUTextureUsage', {
+      configurable: true,
+      value: { RENDER_ATTACHMENT: 1, TEXTURE_BINDING: 2, COPY_SRC: 4, COPY_DST: 8 },
+    });
+    const device = {
+      createTexture: vi.fn(() => createSizedMockTexture()),
+    } as unknown as GPUDevice;
+    const renderer = createRenderer(device);
+    const encoder = {
+      beginRenderPass: vi.fn(() => ({ end: vi.fn() })),
+    } as unknown as GPUCommandEncoder;
+
+    try {
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-a', 16, 16, 1, 1, 30)).toBeNull();
+      const view = renderer.preRender('plane-comp', [], 16, 16, encoder, {} as GPUSampler, 1,
+        undefined, undefined, 0, false, 'preview', undefined, 'plane-a', 1, 30);
+      expect(view).not.toBeNull();
+      const texturesAfterRender = vi.mocked(device.createTexture).mock.calls.length;
+
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-a', 16, 16, 1, 1.01, 30)).toBe(view);
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-a', 16, 16, 1, 1.1, 30)).toBeNull();
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-a', 32, 16, 1, 1, 30)).toBeNull();
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-a', 16, 16, 0.5, 1, 30)).toBeNull();
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-b', 16, 16, 1, 1, 30)).toBeNull();
+
+      // A reused frame counts as used: its texture survives the render lifecycle cleanup.
+      renderer.cleanupPendingTextures();
+      expect(renderer.reuseRenderedFrame('plane-comp', 'plane-a', 16, 16, 1, 1, 30)).toBe(view);
+      renderer.cleanupPendingTextures();
+      expect(renderer.getTexture('plane-comp', 'plane-a')).toBeDefined();
+      expect(device.createTexture).toHaveBeenCalledTimes(texturesAfterRender);
+    } finally {
+      renderer.destroy();
+      if (previousGPUTextureUsage === undefined) {
+        delete (globalThis as typeof globalThis & { GPUTextureUsage?: unknown }).GPUTextureUsage;
+      } else {
+        Object.defineProperty(globalThis, 'GPUTextureUsage', {
+          configurable: true,
+          value: previousGPUTextureUsage,
+        });
+      }
+    }
+  });
+
   it('derives separate recursive cache scopes from each parent occurrence', () => {
     const previousGPUTextureUsage = (globalThis as typeof globalThis & { GPUTextureUsage?: unknown }).GPUTextureUsage;
     Object.defineProperty(globalThis, 'GPUTextureUsage', {

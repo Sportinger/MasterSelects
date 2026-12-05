@@ -538,6 +538,33 @@ export class NestedCompRenderer {
     return false;
   }
 
+  /**
+   * The frame this occurrence already holds when it is the same composition frame at the same
+   * render size, or null. The caller decides that nothing else changed (see the render loop's
+   * content epoch); a scene-camera move changes a 3D plane's projection, never its frame.
+   */
+  reuseRenderedFrame(
+    compositionId: string,
+    renderOccurrenceKey: string,
+    width: number,
+    height: number,
+    previewRenderScale: number,
+    currentTime: number | undefined,
+    frameRate = 30,
+  ): GPUTextureView | null {
+    const cacheKey = getNestedCompCacheKey(compositionId, renderOccurrenceKey);
+    const entry = this.nestedCompTextures.get(cacheKey);
+    if (!entry?.initialized || !Number.isFinite(currentTime) || !Number.isFinite(entry.lastRenderedTimeSeconds)) return null;
+    const scale = Math.max(0.01, Math.min(1, previewRenderScale));
+    if (entry.texture.width !== Math.max(1, Math.round(width * scale))
+      || entry.texture.height !== Math.max(1, Math.round(height * scale))) return null;
+    const normalizedFrameRate = Number.isFinite(frameRate) && frameRate > 0 ? frameRate : 30;
+    if (entry.frameRate !== normalizedFrameRate
+      || Math.round(entry.lastRenderedTimeSeconds! * normalizedFrameRate) !== Math.round(currentTime! * normalizedFrameRate)) return null;
+    this.activeOccurrenceCacheKeys.add(cacheKey);
+    return entry.view;
+  }
+
   getTexture(compositionId: string, renderOccurrenceKey?: string): NestedCompTexture | undefined {
     if (renderOccurrenceKey !== undefined) {
       const cacheKey = getNestedCompCacheKey(compositionId, renderOccurrenceKey);

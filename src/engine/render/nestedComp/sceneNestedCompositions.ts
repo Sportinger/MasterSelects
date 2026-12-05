@@ -47,6 +47,37 @@ export class SceneNestedRenderShare {
   }
 }
 
+/** Identity of one plane's composition render: the composition and the plane layer that renders it. */
+export function sceneNestedOccurrenceKey(compositionId: string, layerId: string): string {
+  return JSON.stringify([compositionId, layerId]);
+}
+
+/**
+ * Content epoch at which each plane occurrence last rendered its composition frame. While the
+ * epoch stands (only the scene camera moved, see RenderLoop.requestCameraRender), the plane can
+ * show that frame again instead of rendering the composition: an orbit around eight stage
+ * screens costs no child render per frame.
+ */
+export class SceneNestedFrameEpochs {
+  private readonly epochs = new Map<string, number>();
+  private readonly limit: number;
+
+  constructor(limit = 64) {
+    this.limit = limit;
+  }
+
+  canReuse(occurrence: string, epoch: number | null): boolean {
+    return epoch !== null && this.epochs.get(occurrence) === epoch;
+  }
+
+  record(occurrence: string, epoch: number | null, rendered: boolean): void {
+    this.epochs.delete(occurrence);
+    if (!rendered || epoch === null) return;
+    this.epochs.set(occurrence, epoch);
+    if (this.epochs.size > this.limit) this.epochs.delete(this.epochs.keys().next().value!);
+  }
+}
+
 export function isSceneNestedCompositionLayer(data: LayerRenderData): boolean {
   return data.layer.is3D === true && !!data.layer.source?.nestedComposition;
 }

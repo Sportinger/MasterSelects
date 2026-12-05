@@ -18,6 +18,7 @@ import {
 import { findClipById } from './keyframeClipLookup';
 import { slitScanPlaybackFactor } from '../../../effects/time/slit-scan/timeFactor';
 import { applyParameterSourcesToTransform } from '../../../services/parameterSources/parameterSourceRendering';
+import { applySceneCameraNavDraftToTransform } from '../../../services/sceneCameraNavDraft';
 
 type KeyframeTransformInterpolationActions = Pick<
   KeyframeActions,
@@ -73,8 +74,12 @@ export function createKeyframeTransformInterpolationActions(
           rotationMode: clip.source?.type === 'camera' ? 'shortest' : 'linear',
           stabilizationEnabled: clip.videoInspectorSections?.stabilization,
         });
-    const ownTransform = applyVideoInspectorTransformBypass(clip,
+    const authoredTransform = applyVideoInspectorTransformBypass(clip,
       applyParameterSourcesToTransform(clip, keyframes, clipLocalTime, interpolatedTransform));
+    // A running scene-navigation gesture stages the camera pose outside the store.
+    const ownTransform = clip.source?.type === 'camera'
+      ? applySceneCameraNavDraftToTransform(clip.id, clipLocalTime, authoredTransform)
+      : authoredTransform;
 
     if (clip.parentClipId) {
       const parentClip = clips.find(c => c.id === clip.parentClipId);

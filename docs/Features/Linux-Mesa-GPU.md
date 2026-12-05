@@ -129,6 +129,9 @@ canvas dimensions. This avoids transparent/blank GPU canvases that expose stale
 window contents on Mesa. Android and other desktop platforms retain native GPU
 presentation. It adds a final readback cost on Linux; rendering and export quality
 are unchanged. WebGPU must still be available to perform the rendering.
+The BGRA to RGBA copy swaps red and blue one 32-bit pixel at a time
+(`softwareCanvasPixels`); the byte-wise swap it replaced cost about 5 ms per
+present of a 1080p preview and half of that remains.
 
 ## Video export capture
 

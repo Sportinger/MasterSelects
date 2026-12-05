@@ -80,6 +80,7 @@ Current preview-related overlays and modes include:
 
 - Non-active compositions are rendered as independent targets.
 - `renderScheduler` drives those targets without depending on the main editor preview loop.
+- A target redraws only when its frame changes (`src/services/independentTargetFrameGate.ts`): a composition target when its time, its stored composition, media files, source, viewport or canvas change (edits in the active timeline count only when one composition contains the other), for 600 ms after such a change (seeks and decodes land later), every frame while its layers have continuously animating effects, and once a second as a backstop. Active-comp layer views and nested texture copies redraw with each main-loop frame. `forceRender()` always redraws. Before, every target redrew on every animation frame, about 40 times a second on an idle 4K composition, and competed with the main preview while navigating the 3D camera.
 - A pinned child preview follows the parent playhead when that child is used as a nested composition. Linked audio companions do not create a second visual occurrence.
 - Parent and child previews reuse the already-composited nested GPU frame when their time and resolution match. The parent still applies its own wrapper transform, effects, masks, and crop.
 - Reusing the same child composition more than once in a parent keeps every visual instance on the normal nested render path during playback; paused preview may use the matching composited passthrough frame without turning the child's audio companion into a visual layer.

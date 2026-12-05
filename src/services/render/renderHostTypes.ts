@@ -109,6 +109,11 @@ export interface RenderHostPort {
   unregisterTargetCanvas(targetId: string): void;
   setPreviewCanvas(canvas: HTMLCanvasElement): void;
   requestRender(): void;
+  /**
+   * A frame for a scene-camera move alone (scene navigation): composition frames of the
+   * previous frame stay valid. Hosts without that distinction treat it as requestRender.
+   */
+  requestCameraRender?(): void;
   requestNewFrameRender(): void;
   clearVideoCache(): void;
   clearScrubbingCache(videoSrc?: string, options?: { preserveFrames?: boolean }): void;

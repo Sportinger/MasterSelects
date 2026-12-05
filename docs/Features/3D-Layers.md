@@ -192,7 +192,17 @@ clips.
 composition (same id, size, frame rate and frame number) share one child render.
 Eight planes that each crop one television out of one stage composition cost
 one composition render per frame. `getStats().renderDispatcher.nestedScenePlanes`
-reports `{ planes, rendered, shared }` for the last frame.
+reports `{ planes, rendered, shared, reused }` for the last frame.
+
+**No render for a camera move.** A frame that only moves the scene camera (scene
+navigation, the live camera override) shows the composition frames of the
+previous frame again instead of rendering the child compositions
+(`reused` in the stats). The render loop keeps a content epoch
+(`RenderLoop.getContentEpoch`): every `requestRender`, playback, scrub or
+continuous frame advances it, `requestCameraRender` does not. A plane reuses its
+frame only at the epoch, composition frame and render size it was rendered at
+(`NestedCompRenderer.reuseRenderedFrame`, `SceneNestedFrameEpochs`); partial
+frames, export and independent preview targets always render.
 
 **Order.** The shared scene pass submits its own command buffer, so the 3D
 composition frames are rendered and submitted before it
@@ -299,6 +309,37 @@ The Timeline identifies scene-camera clips with a compact `3D` plus video-camera
 
 The Transform tab becomes scene-navigation controls for the active camera clip. In FPS mode, the preview accepts WASD/QE navigation plus uncapped mouse look. Free scene navigation belongs to camera clips.
 Lens controls change the projection/FOV without rewriting camera position fields. Camera Position X/Y/Z is the real camera eye position in world space. The camera Edit view draws the timeline-camera frame from FOV/mm and Resolution X/Y, so the front frame grows for wider lenses, shrinks for tele lenses, and follows the configured gate aspect. The preview wheel in Scene Nav moves that camera position along the current view direction and does not edit `camera.fov` or the full-frame-equivalent mm field.
+
+**Navigation follows the pointer.** While an orbit, pan, look, wheel dolly or
+WASD move runs, the camera pose lives in `src/services/sceneCameraNavDraft.ts`
+instead of the timeline store. Rendering and the scene overlay read it
+(`getInterpolatedTransform`, `resolveSceneClipTransform`), and only a
+camera-only frame is requested. When the gesture ends, the final pose is written
+once through the normal path: keyframes at the playhead when the pose is keyed or
+recording, otherwise the clip transform. Overlapping gestures (right-button look
+while WASD moves) share one batch (`usePreviewSceneNavHistory`): one undo step and
+one saved revision for the whole navigation. Writing every pointer sample to the
+store re-rendered Preview, Timeline and Properties and made the camera lag
+75-170 ms behind the pointer on a full stage scene.
+
+Measured in a headless repro (dev server, AMD RDNA 3 iGPU, Linux software
+presentation; a stage with two GLB models, eight planes cropped from one 4K
+composition with analog effects, a second preview on another 4K composition;
+3 s orbit drag):
+
+| | Before | After |
+|---|---|---|
+| Pointer moves handled in 3 s | 24 | 80 (input rate of the test driver) |
+| Script time per camera move | ~90 ms | ~12 ms, presentation included |
+| Long animation frames | 20, mean 74 ms | 2-3, only the write at release (50-80 ms) |
+| Main preview presents | 11/s, p50 86 ms apart | 27/s, 15 ms (p90 24 ms) from input to present |
+| Child composition renders per orbit frame | 1 | 0 |
+| Second preview presents, idle / orbit | 39/s / 17/s | 1/s / 1/s |
+
+WASD/QE work while the pointer is over the preview even when focus is in another
+panel; the first key moves focus into the preview and is kept from global
+shortcuts (A, E). Text fields and dialogs keep their keys
+(`shouldClaimHoveredSceneNavKey`).
 
 Timeline-camera orbit gestures preserve their actual world pivot with the arriving pose keyframes. Choosing **Continuous / Orbit** on the starting rotation keyframe replays that orbit even away from the world origin and with off-axis framing; Shortest Path keeps the direct move. See [Rotation Path](Keyframes.md#rotation-path).
 
@@ -435,7 +476,9 @@ The Transform tab is context-sensitive:
 | `src/services/layerBuilder/LayerBuilderService.ts` | Scene-layer construction for preview and nested rendering |
 | `src/engine/export/ExportLayerBuilder.ts` | Export layer building for shared scene content |
 | `src/engine/render/nestedComp/sceneNestedCompositions.ts` | Shared render of 3D composition planes (one per composition frame) |
-| `src/engine/render/dispatcher/sharedScene3DProcessor.ts` | Renders 3D composition frames before the scene pass |
+| `src/engine/render/dispatcher/sharedScene3DProcessor.ts` | Renders 3D composition frames before the scene pass; reuses them for camera-only frames |
+| `src/services/sceneCameraNavDraft.ts` | Live camera pose of a running scene-navigation gesture, written to the store at its end |
+| `src/components/preview/usePreviewSceneNavHistory.ts` | One history batch for overlapping navigation gestures |
 | `src/engine/native3d/sceneRenderer/planeUniforms.ts` | Plane size and UVs of a source region |
 | `src/utils/sourceRect.ts` | Source region validation |
 | `src/engine/export/preloadGaussianSplats.ts` | Shared splat preload and export preparation |

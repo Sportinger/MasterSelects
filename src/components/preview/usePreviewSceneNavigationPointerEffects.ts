@@ -70,7 +70,7 @@ interface SceneNavSolveSettings {
 interface UsePreviewSceneNavigationPointerEffectsOptions {
   applyNavigationCameraValues: (clip: TimelineClip, values: SceneNavCameraValues) => void;
   effectiveResolution: PreviewSize;
-  endSceneNavHistoryBatch: () => void;
+  endSceneNavHistoryBatch: (label?: string) => void;
   gaussianFpsLookStart: MutableRefObject<FpsLookStart>;
   gaussianOrbitStart: MutableRefObject<OrbitStart>;
   gaussianPanStart: MutableRefObject<PanStart>;
@@ -147,12 +147,12 @@ export function usePreviewSceneNavigationPointerEffects({
     if (isGaussianOrbiting) {
       gaussianOrbitStartRef.current.clipId = null;
       setIsGaussianOrbiting(false);
-      endSceneNavHistoryBatch();
+      endSceneNavHistoryBatch('Scene orbit');
     }
     if (isGaussianPanning) {
       gaussianPanStartRef.current.clipId = null;
       setIsGaussianPanning(false);
-      endSceneNavHistoryBatch();
+      endSceneNavHistoryBatch('Scene pan');
     }
   }, [
     endSceneNavHistoryBatch,
@@ -241,7 +241,7 @@ export function usePreviewSceneNavigationPointerEffects({
     const finishGaussianOrbit = () => {
       gaussianOrbitStartRef.current.clipId = null;
       setIsGaussianOrbiting(false);
-      endSceneNavHistoryBatch();
+      endSceneNavHistoryBatch('Scene orbit');
     };
 
     window.addEventListener('mousemove', handleWindowMouseMove);
@@ -386,7 +386,7 @@ export function usePreviewSceneNavigationPointerEffects({
     const finishGaussianPan = () => {
       gaussianPanStartRef.current.clipId = null;
       setIsGaussianPanning(false);
-      endSceneNavHistoryBatch();
+      endSceneNavHistoryBatch('Scene pan');
     };
 
     window.addEventListener('mousemove', handleWindowMouseMove);

@@ -23,7 +23,7 @@ export interface RenderDispatcherDebugSnapshot {
   }>;
   after3DLayerData: number;
   /** 3D nested-composition planes of the main scene and how many child renders they cost. */
-  nestedScenePlanes?: { planes: number; rendered: number; shared: number };
+  nestedScenePlanes?: { planes: number; rendered: number; shared: number; reused: number };
   gaussianCandidates: number;
   gaussianRendered: number;
   gaussianPendingLoad: number;

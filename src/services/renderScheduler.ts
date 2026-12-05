@@ -15,6 +15,12 @@ import { renderHostPort } from './render/renderHostPort';
 import type { RenderSurfaceFrameContext } from './render/renderHostTypes';
 import { getPlayheadPosition } from './layerBuilder/PlayheadState';
 import { isRenderTargetRenderable } from '../utils/renderTargetVisibility';
+import { effectStackNeedsContinuousRender } from '../effects';
+import {
+  IndependentTargetFrameGate,
+  INDEPENDENT_TARGET_SETTLE_MS,
+  referenceKey,
+} from './independentTargetFrameGate';
 import {
   getMulticamAngleLayer,
   isMulticamAngleLayerReady,
@@ -113,6 +119,10 @@ class RenderSchedulerService {
   // Reuse the main loop's pre-built layers for the active composition
   // Avoids re-seeking video elements and bypasses compositionRenderer entirely
   private activeCompFrame: ActiveCompFrameSnapshot | null = null;
+  // Advances with every main-loop frame handed over by setActiveCompLayers.
+  private activeCompFrameSequence = 0;
+  // Targets redraw only when their frame changes; see independentTargetFrameGate.
+  private readonly frameGate = new IndependentTargetFrameGate();
   private readonly runtimeCounters = createRuntimeCounters();
   private runtimeJobSequence = 0;
   private recentRuntimeJobs: IndependentRenderSchedulerRuntimeJob[] = [];
@@ -154,6 +164,7 @@ class RenderSchedulerService {
   unregister(targetId: string): void {
     log.debug(`Unregistering target: ${targetId}`);
     this.registeredTargets.delete(targetId);
+    this.frameGate.forget(targetId);
 
     if (this.registeredTargets.size === 0) {
       this.stopLoop();
@@ -166,6 +177,7 @@ class RenderSchedulerService {
    */
   updateTargetSource(targetId: string): void {
     if (!this.registeredTargets.has(targetId)) return;
+    this.frameGate.forget(targetId);
 
     const target = useRenderTargetStore.getState().targets.get(targetId);
     if (target) {
@@ -341,17 +353,39 @@ class RenderSchedulerService {
     }
   }
 
+  /** Inputs every frame of a target depends on: its source, viewport and canvas. */
+  private getTargetFrameKeyBase(target: { source: RenderSource; viewportOverride?: unknown; canvas: HTMLCanvasElement | null }): string {
+    const canvas = target.canvas;
+    return `${referenceKey(target.source)}|${referenceKey(target.viewportOverride)}|${referenceKey(canvas)}:${canvas?.width ?? 0}x${canvas?.height ?? 0}`;
+  }
+
   /**
-   * Render all registered independent targets
+   * Render all registered independent targets. Unless forced, a target whose frame has not
+   * changed keeps its picture (see IndependentTargetFrameGate).
    */
-  private renderAllTargets(): void {
+  private renderAllTargets(force = false): void {
     const now = Date.now();
+    const frameNow = performance.now();
     if (now - this.nestedCompCacheTime >= this.CACHE_INVALIDATION_MS) {
       this.nestedCompCache.clear();
     }
 
     const activeCompId = useMediaStore.getState().activeCompositionId;
     const store = useRenderTargetStore.getState();
+    const mediaState = useMediaStore.getState();
+    const timelineState = useTimelineStore.getState();
+    // A composition rendered on its own depends on the stored compositions and media, and, when
+    // it is nested in or contains the active composition, on the live timeline.
+    const mediaFilesKey = referenceKey(mediaState.files);
+    const relatedKey = [
+      referenceKey(mediaState.compositions),
+      referenceKey(timelineState.clips),
+      referenceKey(timelineState.tracks),
+      referenceKey(timelineState.clipKeyframes),
+    ].join(',');
+    const gate = (targetId: string, key: string, settleMs: number): boolean => (
+      force || this.frameGate.needsFrame(targetId, { key, settleMs }, frameNow)
+    );
 
     // Per-frame evaluation cache: evaluate each composition only once
     const evalCache = new Map<string, { layers: Layer[]; time: number }>();
@@ -369,9 +403,14 @@ class RenderSchedulerService {
       // Resolve source to compositionId
       const compId = store.resolveSourceToCompId(target.source);
 
+      const keyBase = this.getTargetFrameKeyBase(target);
+
       if (!compId) {
         // Empty slot or unresolvable source — render black
+        const blackKey = `black|${keyBase}`;
+        if (!gate(targetId, blackKey, 0)) continue;
         renderHostPort.renderToPreviewCanvas(targetId, []);
+        this.frameGate.markRendered(targetId, blackKey, frameNow);
         this.recordRuntimeJob({
           targetId,
           compositionId: null,
@@ -395,6 +434,9 @@ class RenderSchedulerService {
         && activeCompFrame
         && activeCompFrame.frameContext.compositionId === compId
       ) {
+        // Redraws with each main-loop frame (and when the panel's own viewport changes).
+        const activeKey = `active|${this.activeCompFrameSequence}|${keyBase}`;
+        if (!gate(targetId, activeKey, 0)) continue;
         let filtered: Layer[];
         if (target.source.type === 'layer') {
           const layerIds = target.source.layerIds;
@@ -409,6 +451,7 @@ class RenderSchedulerService {
           filtered = normalizeIsolatedLayerPreview(filtered);
         }
         renderHostPort.renderToPreviewCanvas(targetId, filtered, activeCompFrame.frameContext);
+        this.frameGate.markRendered(targetId, activeKey, frameNow);
         this.recordRuntimeJob({
           targetId,
           compositionId: compId,
@@ -434,11 +477,15 @@ class RenderSchedulerService {
           mainPlayhead >= clipStart &&
           mainPlayhead < clipEnd
         ) {
+          // The main loop renders the nested texture; a copy is new only after a main frame.
+          const copyKey = `copy|${this.activeCompFrameSequence}|${renderOccurrenceKey}|${keyBase}`;
+          if (!gate(targetId, copyKey, 0)) continue;
           if (renderHostPort.copyNestedCompTextureToPreview(
             targetId,
             compId,
             renderOccurrenceKey,
           )) {
+            this.frameGate.markRendered(targetId, copyKey, frameNow);
             this.recordRuntimeJob({
               targetId,
               compositionId: compId,
@@ -450,6 +497,15 @@ class RenderSchedulerService {
           // Fall through to independent rendering
         }
       }
+
+      const playhead = this.calculatePlayheadTime(compId);
+      const playheadTime = evalCache.get(compId)?.time ?? playhead.time;
+      // Its own stored data and media always count. Edits in the active timeline (which also
+      // re-store the active composition) count only when one composition contains the other.
+      const followsTimeline = playhead.syncSource === 'nested' || playhead.syncSource === 'reverse-nested';
+      const ownComposition = mediaState.compositions.find((composition) => composition.id === compId);
+      const compositionKey = `comp|${compId}|${playheadTime}|${referenceKey(ownComposition)},${mediaFilesKey}|${followsTimeline ? relatedKey : '-'}|${keyBase}`;
+      if (!gate(targetId, compositionKey, INDEPENDENT_TARGET_SETTLE_MS)) continue;
 
       // If composition isn't ready, trigger (re-)preparation and skip this frame
       if (!compositionRenderer.isReady(compId)) {
@@ -471,16 +527,16 @@ class RenderSchedulerService {
 
       // Get or evaluate layers (cached per composition per frame)
       let evalLayers: Layer[];
-      let playheadTime: number;
       if (evalCache.has(compId)) {
-        const cached = evalCache.get(compId)!;
-        evalLayers = cached.layers;
-        playheadTime = cached.time;
+        evalLayers = evalCache.get(compId)!.layers;
       } else {
-        ({ time: playheadTime } = this.calculatePlayheadTime(compId));
         evalLayers = compositionRenderer.evaluateAtTime(compId, playheadTime) as Layer[];
         evalCache.set(compId, { layers: evalLayers, time: playheadTime });
       }
+      // Layers whose effects animate on their own keep the target redrawing.
+      const continuous = evalLayers.some((layer) => (
+        layer.visible !== false && effectStackNeedsContinuousRender(layer.effects)
+      ));
 
       // Layer filtering: if source targets specific layers, filter
       if (target.source.type === 'layer') {
@@ -499,6 +555,7 @@ class RenderSchedulerService {
         compositionId: compId,
         timelineTimeSeconds: playheadTime,
       });
+      this.frameGate.markRendered(targetId, compositionKey, frameNow, continuous);
       this.recordRuntimeJob({
         targetId,
         compositionId: compId,
@@ -580,7 +637,7 @@ class RenderSchedulerService {
    */
   forceRender(): void {
     this.nestedCompCache.clear();
-    this.renderAllTargets();
+    this.renderAllTargets(true);
   }
 
   /**
@@ -604,6 +661,7 @@ class RenderSchedulerService {
       layers,
       frameContext: { ...frameContext },
     };
+    this.activeCompFrameSequence += 1;
   }
 
   /**

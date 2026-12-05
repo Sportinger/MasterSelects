@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RenderSource } from '../../src/types/renderTarget';
 
 type MockTimelineState = {
@@ -116,10 +116,11 @@ type RenderSchedulerTestAccess = typeof renderScheduler & {
   nestedCompCache: Map<string, unknown>;
   nestedCompCacheTime: number;
   activeCompFrame: unknown | null;
+  frameGate: { clear: () => void };
   isRunning: boolean;
   startLoop: () => void;
   stopLoop: () => void;
-  renderAllTargets: () => void;
+  renderAllTargets: (force?: boolean) => void;
 };
 
 describe('renderScheduler playback timing', () => {
@@ -169,6 +170,7 @@ describe('renderScheduler playback timing', () => {
     scheduler.nestedCompCache.clear();
     scheduler.nestedCompCacheTime = 0;
     scheduler.activeCompFrame = null;
+    scheduler.frameGate.clear();
   });
 
   it('uses the high-frequency internal playhead for nested comp previews during playback', () => {
@@ -406,5 +408,103 @@ describe('renderScheduler playback timing', () => {
       nowSpy.mockRestore();
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('renderScheduler idle targets', () => {
+  const scheduler = renderScheduler as unknown as RenderSchedulerTestAccess;
+  let now = 0;
+
+  beforeEach(() => {
+    hoisted.evaluateAtTime.mockClear();
+    hoisted.copyNestedCompTextureToPreview.mockReset();
+    hoisted.copyNestedCompTextureToPreview.mockReturnValue(false);
+    hoisted.renderToPreviewCanvas.mockClear();
+    hoisted.timelineState = { playheadPosition: 0, clips: [], tracks: [] };
+    hoisted.mediaState = {
+      activeCompositionId: 'comp-1',
+      compositions: [
+        { id: 'comp-1', timelineData: { clips: [] } },
+        { id: 'comp-2', timelineData: { clips: [], playheadPosition: 3 } },
+      ],
+    };
+    hoisted.renderTargetState.targets = new Map([
+      ['preview-comp-2', { id: 'preview-comp-2', source: { type: 'composition', compositionId: 'comp-2' }, enabled: true }],
+    ]);
+    playheadState.position = 0;
+    playheadState.isUsingInternalPosition = false;
+    scheduler.registeredTargets.clear();
+    scheduler.registeredTargets.add('preview-comp-2');
+    scheduler.nestedCompCache.clear();
+    scheduler.nestedCompCacheTime = 0;
+    scheduler.activeCompFrame = null;
+    scheduler.frameGate.clear();
+    now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  const frame = (ms: number) => { now += ms; scheduler.renderAllTargets(); };
+
+  it('stops redrawing a composition panel whose frame has not changed', () => {
+    frame(0);
+    expect(hoisted.renderToPreviewCanvas).toHaveBeenCalledTimes(1);
+    // Settle window: media seeks and decodes land in the next frames.
+    for (let i = 0; i < 10; i++) frame(16);
+    const afterSettle = hoisted.renderToPreviewCanvas.mock.calls.length;
+    expect(afterSettle).toBeGreaterThan(1);
+    for (let i = 0; i < 40; i++) frame(16);
+    const idle = hoisted.renderToPreviewCanvas.mock.calls.length;
+    for (let i = 0; i < 20; i++) frame(16);
+    // At most the heartbeat redraw within ~1 s of idle frames.
+    expect(hoisted.renderToPreviewCanvas.mock.calls.length - idle).toBeLessThanOrEqual(1);
+  });
+
+  it('redraws when the composition time or its stored data changes, and always when forced', () => {
+    for (let i = 0; i < 60; i++) frame(16);
+    hoisted.renderToPreviewCanvas.mockClear();
+
+    hoisted.mediaState = {
+      ...hoisted.mediaState,
+      compositions: [
+        { id: 'comp-1', timelineData: { clips: [] } },
+        { id: 'comp-2', timelineData: { clips: [], playheadPosition: 4 } },
+      ],
+    };
+    frame(16);
+    expect(hoisted.renderToPreviewCanvas).toHaveBeenCalledTimes(1);
+    expect(hoisted.evaluateAtTime).toHaveBeenLastCalledWith('comp-2', 4);
+
+    for (let i = 0; i < 60; i++) frame(16);
+    hoisted.renderToPreviewCanvas.mockClear();
+    renderScheduler.forceRender();
+    expect(hoisted.renderToPreviewCanvas).toHaveBeenCalledTimes(1);
+  });
+
+  it('copies a nested composition texture only after a new main-loop frame', () => {
+    hoisted.timelineState = {
+      playheadPosition: 1,
+      tracks: [{ id: 'video-1', type: 'video' }],
+      clips: [{ id: 'wrapper', trackId: 'video-1', isComposition: true, compositionId: 'comp-2', startTime: 0, duration: 10, inPoint: 0, outPoint: 10 }],
+    };
+    playheadState.position = 1;
+    hoisted.copyNestedCompTextureToPreview.mockReturnValue(true);
+    const mainFrame = () => renderScheduler.setActiveCompLayers([{
+      id: 'wrapper-layer',
+      sourceClipId: 'wrapper',
+      source: { type: 'image', nestedComposition: { compositionId: 'comp-2' } },
+    } as unknown as Layer], { compositionId: 'comp-1', timelineTimeSeconds: 1 });
+
+    mainFrame();
+    frame(16);
+    frame(16);
+    frame(16);
+    expect(hoisted.copyNestedCompTextureToPreview).toHaveBeenCalledTimes(1);
+
+    mainFrame();
+    frame(16);
+    expect(hoisted.copyNestedCompTextureToPreview).toHaveBeenCalledTimes(2);
+    expect(hoisted.renderToPreviewCanvas).not.toHaveBeenCalled();
   });
 });

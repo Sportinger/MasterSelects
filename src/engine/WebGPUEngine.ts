@@ -420,6 +420,11 @@ export class WebGPUEngine {
     this.renderLoop?.requestRender();
   }
 
+  /** A frame for a scene-camera move alone; see RenderLoop.requestCameraRender. */
+  requestCameraRender(): void {
+    this.renderLoop?.requestCameraRender();
+  }
+
   getIsIdle(): boolean {
     return this.renderLoop?.getIsIdle() ?? false;
   }
@@ -492,7 +497,8 @@ export class WebGPUEngine {
     frameContext?: import('../services/render/renderHostTypes').RenderSurfaceFrameContext,
   ): void {
     renderWithPreviewBackpressure(this.context.getDevice(), this.exportCanvasManager.shouldSkipPreviewOutput(),
-      () => this.renderDispatcher?.render(layers, frameContext), () => this.requestRender(),
+      // A skipped frame replays without advancing the content epoch: its own request did.
+      () => this.renderDispatcher?.render(layers, frameContext), () => this.requestCameraRender(),
       previewSubmissionPolicy(this._isPlaying || !!this.renderLoop?.getIsScrubbing(), layers, frameContext));
   }
 

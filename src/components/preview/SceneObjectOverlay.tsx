@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { TimelineClip, TimelineTrack } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
 import { endBatch, startBatch } from '../../stores/historyStore';
 import { useEngineStore } from '../../stores/engineStore';
 import { useTimelineStore } from '../../stores/timeline';
+import { getSceneCameraNavDraftRevision, subscribeSceneCameraNavDraft } from '../../services/sceneCameraNavDraft';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import type { SceneCameraConfig, SceneViewport } from '../../engine/scene/types';
 import {
@@ -137,6 +138,8 @@ export function SceneObjectOverlay({
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [orbitContextMenu, setOrbitContextMenu] = useState<SceneObjectOrbitContextMenuState | null>(null);
   const [timelineSnapshotTick, setTimelineSnapshotTick] = useState(0);
+  // A navigation gesture moves the camera outside the store; follow its staged pose.
+  const cameraNavDraftRevision = useSyncExternalStore(subscribeSceneCameraNavDraft, getSceneCameraNavDraftRevision);
   const endedDragRef = useRef(false);
   const hoveredAxisRef = useRef<SceneGizmoAxis | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -273,6 +276,7 @@ export function SceneObjectOverlay({
   const { camera, objects } = useMemo(
     () => {
       void timelineSnapshotTick;
+      void cameraNavDraftRevision;
       const { clipKeyframes, playheadPosition } = useTimelineStore.getState();
       const collected = collectPreviewSceneObjects({
         clips,
@@ -303,6 +307,7 @@ export function SceneObjectOverlay({
       return { camera: collected.camera, objects: mergedObjects };
     },
     [
+      cameraNavDraftRevision,
       canvasSize,
       clips,
       compositionId,

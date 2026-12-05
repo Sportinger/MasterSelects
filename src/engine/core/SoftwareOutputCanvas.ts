@@ -4,9 +4,28 @@ const log = Logger.create('SoftwareOutputCanvas');
 const MAX_EDGE = 4096;
 
 /** Strip WebGPU row padding and convert BGRA to the software canvas's RGBA layout. */
+const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+
 export function softwareCanvasPixels(source: Uint8Array, width: number, height: number, bytesPerRow: number,
   bgra: boolean): Uint8ClampedArray<ArrayBuffer> {
   const pixels = new Uint8ClampedArray(width * height * 4);
+  if (bgra && LITTLE_ENDIAN && source.byteOffset % 4 === 0 && bytesPerRow % 4 === 0) {
+    // Copy and swap red/blue a whole pixel at a time: the byte-wise swap took a fifth of the
+    // main thread while a 3D preview followed the camera on Linux software presentation.
+    const sourceWords = new Uint32Array(source.buffer, source.byteOffset, Math.floor(source.byteLength / 4));
+    const pixelWords = new Uint32Array(pixels.buffer);
+    const wordsPerRow = bytesPerRow / 4;
+    for (let y = 0; y < height; y++) {
+      let read = y * wordsPerRow;
+      let write = y * width;
+      const end = write + width;
+      while (write < end) {
+        const value = sourceWords[read++];
+        pixelWords[write++] = (value & 0xff00ff00) | ((value >>> 16) & 0xff) | ((value & 0xff) << 16);
+      }
+    }
+    return pixels;
+  }
   for (let y = 0; y < height; y++) {
     const row = source.subarray(y * bytesPerRow, y * bytesPerRow + width * 4);
     pixels.set(row, y * width * 4);

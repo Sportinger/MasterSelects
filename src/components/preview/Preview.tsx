@@ -1,4 +1,3 @@
-import { getEditorRepositorySession } from '../../services/project/repository/transaction/editorRepositorySession';
 import { bindEditorGestureCallback } from '../../services/project/repository/transaction/editorGestureOwnership';
 // Preview canvas component with After Effects-style editing overlay
 import './Preview.css';
@@ -25,7 +24,7 @@ import {
 import { useTimelineStore } from '../../stores/timeline';
 import { useDockStore } from '../../stores/dockStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { startBatch, endBatch } from '../../stores/historyStore';
+import { usePreviewSceneNavHistory } from './usePreviewSceneNavHistory';
 import { PreviewControls } from './PreviewControls';
 import { PreviewTransport } from './PreviewTransport';
 import { PreviewTransportPortalContext } from './PreviewTransportPortalContext';
@@ -307,7 +306,6 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   const gaussianKeyboardFrameRef = useRef<number | null>(null);
   const gaussianKeyboardLastTimeRef = useRef<number | null>(null);
   const gaussianKeyboardBatchActiveRef = useRef(false);
-  const sceneNavHistoryBatchActiveRef = useRef(false);
   const editCameraClip = useMemo(() => createPreviewEditorCameraClip(panelId), [panelId]);
 
   const getSceneNavPointerLockTarget = useCallback(() => {
@@ -335,23 +333,13 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     return getFirstEditablePreviewPanelId() === panelId;
   }, [panelId]);
 
-  const startSceneNavHistoryBatch = useCallback((label: string) => {
-    if (editCameraModeActive || (sceneNavHistoryBatchActiveRef.current && !getEditorRepositorySession())) return;
-    startBatch(label);
-    sceneNavHistoryBatchActiveRef.current = true;
-  }, [editCameraModeActive, sceneNavHistoryBatchActiveRef]);
-
-  const endSceneNavHistoryBatch = useCallback(() => {
-    if (!sceneNavHistoryBatchActiveRef.current && !getEditorRepositorySession()) return;
-    sceneNavHistoryBatchActiveRef.current = false;
-    endBatch();
-  }, []);
+  const { startSceneNavHistoryBatch, endSceneNavHistoryBatch } = usePreviewSceneNavHistory(editCameraModeActive);
 
   const endGaussianWheelBatch = useCallback(() => {
     if (gaussianWheelBatchTimerRef.current === null) return;
     window.clearTimeout(gaussianWheelBatchTimerRef.current);
     gaussianWheelBatchTimerRef.current = null;
-    endSceneNavHistoryBatch();
+    endSceneNavHistoryBatch('Camera position');
   }, [endSceneNavHistoryBatch]);
 
   const scheduleGaussianWheelBatchEnd = useCallback(() => {
@@ -362,14 +350,14 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     }
     gaussianWheelBatchTimerRef.current = window.setTimeout(bindEditorGestureCallback(() => {
       gaussianWheelBatchTimerRef.current = null;
-      endSceneNavHistoryBatch();
+      endSceneNavHistoryBatch('Camera position');
     }), 180);
   }, [endSceneNavHistoryBatch, startSceneNavHistoryBatch]);
 
   const finishGaussianKeyboardBatch = useCallback(() => {
     if (!gaussianKeyboardBatchActiveRef.current) return;
     gaussianKeyboardBatchActiveRef.current = false;
-    endSceneNavHistoryBatch();
+    endSceneNavHistoryBatch('Scene move');
   }, [endSceneNavHistoryBatch]);
 
   const stopGaussianKeyboardLoop = useCallback(() => {
@@ -401,7 +389,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     }
 
     if (activeClipId) {
-      endSceneNavHistoryBatch();
+      endSceneNavHistoryBatch('Scene look');
     }
   }, [endSceneNavHistoryBatch, getSceneNavPointerLockTarget]);
 
@@ -527,7 +515,13 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     }, 0);
   }, []);
 
-  const { handleSceneNavBlur, handleSceneNavKeyDown, handleSceneNavKeyUp } = usePreviewSceneNavigation({
+  const {
+    handleSceneNavBlur,
+    handleSceneNavKeyDown,
+    handleSceneNavKeyUp,
+    handleSceneNavPointerEnter,
+    handleSceneNavPointerLeave,
+  } = usePreviewSceneNavigation({
     applyNavigationCameraValues,
     containerRef,
     editCameraModeActive,
@@ -869,6 +863,8 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
         releasePreviewControlFocus(event);
       }}
       onPointerDownCapture={previewTouchOrbitBridge.onPointerDown}
+      onPointerEnter={handleSceneNavPointerEnter}
+      onPointerLeave={handleSceneNavPointerLeave}
       onPointerMoveCapture={previewTouchOrbitBridge.onPointerMove}
       onPointerUpCapture={(event) => {
         previewTouchOrbitBridge.onPointerUp(event);

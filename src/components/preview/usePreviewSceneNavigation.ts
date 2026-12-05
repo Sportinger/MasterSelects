@@ -1,6 +1,6 @@
 import { bindEditorGestureCallback } from '../../services/project/repository/transaction/editorGestureOwnership';
 import { useCallback, useEffect, useRef, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import type { FocusEvent as ReactFocusEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import {
   resolveOrbitCameraFrame,
@@ -76,7 +76,7 @@ interface UsePreviewSceneNavigationOptions {
   containerRef: RefObject<HTMLDivElement | null>;
   editCameraModeActive: boolean;
   effectiveResolution: PreviewSize;
-  endSceneNavHistoryBatch: () => void;
+  endSceneNavHistoryBatch: (label?: string) => void;
   finishGaussianKeyboardBatch: () => void;
   gaussianFpsLookStart: MutableRefObject<FpsLookStart>;
   gaussianWheelBatchTimerRef: MutableRefObject<number | null>;
@@ -107,9 +107,11 @@ interface UsePreviewSceneNavigationOptions {
 }
 
 interface PreviewSceneNavigationHandlers {
-  handleSceneNavBlur: () => void;
+  handleSceneNavBlur: (event?: ReactFocusEvent<HTMLDivElement>) => void;
   handleSceneNavKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
   handleSceneNavKeyUp: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
+  handleSceneNavPointerEnter: () => void;
+  handleSceneNavPointerLeave: () => void;
 }
 
 const CAMERA_NAV_MOVE_CODES = new Set<CameraNavMoveCode>(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
@@ -170,6 +172,25 @@ function isTextEntryTarget(target: EventTarget | null): boolean {
   );
 }
 
+/**
+ * WASD/QE while the pointer is over the preview and the preview itself does not have focus
+ * (focus left in the timeline or a panel). The keys used to work only after a click into the
+ * canvas, in practice mostly while the right button held the look gesture. A move key is taken
+ * unless a text field or a modal dialog has focus.
+ */
+export function shouldClaimHoveredSceneNavKey(
+  event: Pick<KeyboardEvent, 'code' | 'altKey' | 'ctrlKey' | 'metaKey' | 'target'>,
+  container: HTMLElement | null,
+  pointerOver: boolean,
+  activeElement: Element | null,
+): boolean {
+  if (!container || !pointerOver || !isCameraNavMoveCode(event.code)) return false;
+  if (event.altKey || event.ctrlKey || event.metaKey) return false;
+  if (activeElement && container.contains(activeElement)) return false;
+  if (isTextEntryTarget(event.target) || isTextEntryTarget(activeElement)) return false;
+  return !(activeElement instanceof Element && activeElement.closest('[role="dialog"], [aria-modal="true"], dialog'));
+}
+
 export function usePreviewSceneNavigation({
   applyNavigationCameraValues,
   containerRef,
@@ -205,10 +226,14 @@ export function usePreviewSceneNavigation({
   stopGaussianKeyboardMovement,
 }: UsePreviewSceneNavigationOptions): PreviewSceneNavigationHandlers {
   const tickGaussianKeyboardMovementRef = useRef<(timestamp: number) => void>(() => undefined);
+  const sceneNavPointerOverRef = useRef(false);
   const tickGaussianKeyboardMovement = useCallback((timestamp: number) => {
     gaussianKeyboardFrameRef.current = null;
 
-    if (!sceneNavEnabled || !navigationSceneNavClip || document.activeElement !== containerRef.current) {
+    const container = containerRef.current;
+    const keyboardOwned = container !== null
+      && (container.contains(document.activeElement) || sceneNavPointerOverRef.current);
+    if (!sceneNavEnabled || !navigationSceneNavClip || !keyboardOwned) {
       stopGaussianKeyboardMovement();
       return;
     }
@@ -297,13 +322,7 @@ export function usePreviewSceneNavigation({
     gaussianKeyboardFrameRef.current = window.requestAnimationFrame(bindEditorGestureCallback(tickGaussianKeyboardMovement));
   }, [gaussianKeyboardFrameRef, tickGaussianKeyboardMovement]);
 
-  const handleSceneNavKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.target instanceof Element && event.target.closest('.perspective-preview-editor')) return;
-    if (!sceneNavEnabled || !navigationSceneNavClip) return;
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!isCameraNavMoveCode(event.code)) return;
-
-    event.preventDefault();
+  const beginKeyboardMove = useCallback((code: CameraNavMoveCode) => {
     useEngineStore.getState().setSceneNavOrbitTarget(null);
 
     if (!gaussianKeyboardBatchActiveRef.current) {
@@ -311,16 +330,49 @@ export function usePreviewSceneNavigation({
       gaussianKeyboardBatchActiveRef.current = true;
     }
 
-    gaussianKeyboardMoveCodesRef.current.add(event.code);
+    gaussianKeyboardMoveCodesRef.current.add(code);
     startGaussianKeyboardMovement();
   }, [
     gaussianKeyboardBatchActiveRef,
     gaussianKeyboardMoveCodesRef,
-    navigationSceneNavClip,
-    sceneNavEnabled,
     startGaussianKeyboardMovement,
     startSceneNavHistoryBatch,
   ]);
+
+  const handleSceneNavKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('.perspective-preview-editor')) return;
+    if (!sceneNavEnabled || !navigationSceneNavClip) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!isCameraNavMoveCode(event.code)) return;
+
+    event.preventDefault();
+    beginKeyboardMove(event.code);
+  }, [beginKeyboardMove, navigationSceneNavClip, sceneNavEnabled]);
+
+  // Move keys while the pointer is over the preview but focus is elsewhere: the first key moves
+  // focus into the preview (later key events, key-up included, reach the handlers above) and is
+  // kept from global shortcuts such as A (selection tool) or E (ellipse mask).
+  useEffect(() => {
+    if (!sceneNavEnabled || !navigationSceneNavClip) return;
+    const handleHoveredKeyDown = (event: KeyboardEvent) => {
+      const container = containerRef.current;
+      if (!shouldClaimHoveredSceneNavKey(event, container, sceneNavPointerOverRef.current, document.activeElement)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      container?.focus({ preventScroll: true });
+      beginKeyboardMove(event.code as CameraNavMoveCode);
+    };
+    window.addEventListener('keydown', handleHoveredKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', handleHoveredKeyDown, { capture: true });
+  }, [beginKeyboardMove, containerRef, navigationSceneNavClip, sceneNavEnabled]);
+
+  const handleSceneNavPointerEnter = useCallback(() => {
+    sceneNavPointerOverRef.current = true;
+  }, []);
+
+  const handleSceneNavPointerLeave = useCallback(() => {
+    sceneNavPointerOverRef.current = false;
+  }, []);
 
   const handleSceneNavKeyUp = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.target instanceof Element && event.target.closest('.perspective-preview-editor')) return;
@@ -335,11 +387,14 @@ export function usePreviewSceneNavigation({
     }
   }, [finishGaussianKeyboardBatch, gaussianKeyboardMoveCodesRef, stopGaussianKeyboardLoop]);
 
-  const handleSceneNavBlur = useCallback(() => {
+  const handleSceneNavBlur = useCallback((event?: ReactFocusEvent<HTMLDivElement>) => {
+    // Focus moving between the preview and its own controls is not leaving the preview.
+    const nextFocus = event?.relatedTarget;
+    if (nextFocus instanceof Node && containerRef.current?.contains(nextFocus)) return;
     stopGaussianFpsLook();
     stopGaussianKeyboardMovement();
     setIsEditCameraOrthoPanning(false);
-  }, [setIsEditCameraOrthoPanning, stopGaussianFpsLook, stopGaussianKeyboardMovement]);
+  }, [containerRef, setIsEditCameraOrthoPanning, stopGaussianFpsLook, stopGaussianKeyboardMovement]);
 
   useEffect(() => {
     if (!editCameraModeActive) return;
@@ -426,5 +481,7 @@ export function usePreviewSceneNavigation({
     handleSceneNavBlur,
     handleSceneNavKeyDown,
     handleSceneNavKeyUp,
+    handleSceneNavPointerEnter,
+    handleSceneNavPointerLeave,
   };
 }

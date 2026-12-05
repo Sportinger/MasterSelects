@@ -4,6 +4,7 @@ import { DEFAULT_TRANSFORM } from '../../stores/timeline/constants';
 import { DEFAULT_SCENE_CAMERA_SETTINGS, type SceneCameraSettings } from '../../stores/mediaStore/types';
 import { getInterpolatedClipCameraSettings, getInterpolatedClipTransform } from '../../utils/keyframeInterpolation';
 import { applyParameterSourcesToTransform } from '../../services/parameterSources/parameterSourceRendering';
+import { applySceneCameraNavDraftToTransform } from '../../services/sceneCameraNavDraft';
 import { composeTransforms, resolveClipParentPositionFrame } from '../../utils/transformComposition';
 import type { CompositionPixelSize } from '../../utils/parentPositionFrame';
 
@@ -54,12 +55,16 @@ export function resolveSceneClipTransform(
 ): ClipTransform {
   const keyframes = context.clipKeyframes?.get(clip.id) ?? [];
   const baseTransform = buildBaseTransform(clip);
-  const ownTransform = applyParameterSourcesToTransform(clip, keyframes, clipLocalTime, keyframes.length === 0
+  const authoredTransform = applyParameterSourcesToTransform(clip, keyframes, clipLocalTime, keyframes.length === 0
     ? baseTransform
     : getInterpolatedClipTransform(keyframes, clipLocalTime, baseTransform, {
         rotationMode: clip.source?.type === 'camera' ? 'shortest' : 'linear',
           stabilizationEnabled: clip.videoInspectorSections?.stabilization,
       }));
+  // A running scene-navigation gesture stages the camera pose outside the store.
+  const ownTransform = clip.source?.type === 'camera'
+    ? applySceneCameraNavDraftToTransform(clip.id, clipLocalTime, authoredTransform)
+    : authoredTransform;
 
   if (!clip.parentClipId) {
     return ownTransform;

@@ -14,6 +14,15 @@ describe('software presentation of GPU output', () => {
       .toEqual([3, 2, 1, 255, 30, 20, 10, 128]);
   });
 
+  it('swaps channels the same way for a source that is not word aligned', () => {
+    const backing = new Uint8Array(513).fill(99);
+    const source = backing.subarray(1);
+    source.set([3, 2, 1, 255, 30, 20, 10, 128], 0);
+    source.set([6, 5, 4, 0, 60, 50, 40, 255], 256);
+    expect([...softwareCanvasPixels(source, 2, 2, 256, true)])
+      .toEqual([1, 2, 3, 255, 10, 20, 30, 128, 4, 5, 6, 0, 40, 50, 60, 255]);
+  });
+
   function fixture() {
     vi.stubGlobal('GPUTextureUsage', { RENDER_ATTACHMENT: 16, COPY_SRC: 1 });
     vi.stubGlobal('GPUBufferUsage', { COPY_DST: 8, MAP_READ: 1 });

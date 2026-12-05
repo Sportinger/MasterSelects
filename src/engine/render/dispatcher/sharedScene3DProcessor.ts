@@ -31,9 +31,21 @@ import { resolveNestedPreviewRenderScale } from '../NestedCompRenderer';
 import {
   isSceneNestedCompositionLayer,
   preRenderSceneNestedCompositions,
+  SceneNestedFrameEpochs,
+  sceneNestedOccurrenceKey,
 } from '../nestedComp/sceneNestedCompositions';
 
 const log = Logger.create('RenderDispatcher');
+
+interface NestedScenePlaneStats {
+  planes: number;
+  /** Child composition renders issued. */
+  rendered: number;
+  /** Planes that reused another plane's render in the same frame. */
+  shared: number;
+  /** Child frames shown again from an earlier render at the same content epoch. */
+  reused: number;
+}
 
 function degreesToRadians(value: number): number {
   return value * (Math.PI / 180);
@@ -119,7 +131,8 @@ interface SharedScene3DProcessorOptions {
 export class SharedScene3DProcessor {
   private readonly options: SharedScene3DProcessorOptions;
   private sceneRendererInitializing = false;
-  private lastNestedScenePlanes: { planes: number; rendered: number; shared: number } | null = null;
+  private lastNestedScenePlanes: NestedScenePlaneStats | null = null;
+  private readonly nestedFrameEpochs = new SceneNestedFrameEpochs();
 
   constructor(options: SharedScene3DProcessorOptions) {
     this.options = options;
@@ -127,7 +140,9 @@ export class SharedScene3DProcessor {
 
   /**
    * Renders the composition frames of 3D nested-composition planes and submits them before the
-   * scene pass samples them. Planes showing the same composition frame share one render.
+   * scene pass samples them. Planes showing the same composition frame share one render, and a
+   * frame rendered at the render loop's current content epoch is shown again without rendering
+   * (a scene-camera move does not change it).
    */
   private preRenderNestedScenePlanes(
     layerData: LayerRenderData[],
@@ -147,35 +162,59 @@ export class SharedScene3DProcessor {
     if (nestedRenderer && sampler) {
       const particleQuality = isExporting ? 'export' as const : 'preview' as const;
       const isPlaying = (d.renderLoop?.getIsPlaying() ?? false) && useTimelineStore.getState().isPlaying;
+      // Only the main preview frame follows the render loop's epoch; independent targets render
+      // on their own schedule (see renderScheduler) and always render their planes.
+      const contentEpoch = isExporting || targetId !== undefined ? null : d.renderLoop?.getContentEpoch() ?? null;
+      let reused = 0;
       const encoder = device.createCommandEncoder({ label: 'scene-nested-compositions' });
-      const result = preRenderSceneNestedCompositions(entries, (data, nested) => nestedRenderer.preRender(
-        nested.compositionId,
-        nested.layers,
-        nested.width,
-        nested.height,
-        encoder,
-        sampler,
-        nested.currentTime,
-        nested.sceneClips,
-        nested.sceneTracks,
-        0,
-        false,
-        particleQuality,
-        undefined,
-        data.layer.id,
-        resolveNestedPreviewRenderScale({
+      const result = preRenderSceneNestedCompositions(entries, (data, nested) => {
+        const renderScale = resolveNestedPreviewRenderScale({
           compositionWidth: nested.width,
           compositionHeight: nested.height,
           outputWidth: width,
           outputHeight: height,
           isPlaying,
           particleQuality,
-        }),
-        nested.frameRate ?? 30,
-        nested.partial !== true,
-      ));
+        });
+        const frameRate = nested.frameRate ?? 30;
+        const occurrence = sceneNestedOccurrenceKey(nested.compositionId, data.layer.id);
+        if (nested.partial !== true && this.nestedFrameEpochs.canReuse(occurrence, contentEpoch)) {
+          const view = nestedRenderer.reuseRenderedFrame(nested.compositionId, data.layer.id, nested.width,
+            nested.height, renderScale, nested.currentTime, frameRate);
+          if (view) {
+            reused += 1;
+            return view;
+          }
+        }
+        const view = nestedRenderer.preRender(
+          nested.compositionId,
+          nested.layers,
+          nested.width,
+          nested.height,
+          encoder,
+          sampler,
+          nested.currentTime,
+          nested.sceneClips,
+          nested.sceneTracks,
+          0,
+          false,
+          particleQuality,
+          undefined,
+          data.layer.id,
+          renderScale,
+          frameRate,
+          nested.partial !== true,
+        );
+        this.nestedFrameEpochs.record(occurrence, contentEpoch, view !== null && nested.partial !== true);
+        return view;
+      });
       device.queue.submit([encoder.finish()]);
-      this.lastNestedScenePlanes = { planes: entries.length, rendered: result.rendered, shared: result.shared };
+      this.lastNestedScenePlanes = {
+        planes: entries.length,
+        rendered: result.rendered - reused,
+        shared: result.shared,
+        reused,
+      };
       failed = result.failed;
     }
     if (failed.length === 0) return;
@@ -188,8 +227,8 @@ export class SharedScene3DProcessor {
     }
   }
 
-  /** Planes, child renders and shared reuses of the last 3D nested-composition pre-render. */
-  getLastNestedScenePlaneStats(): { planes: number; rendered: number; shared: number } | null {
+  /** Planes, child renders, shared reuses and frames kept from the previous render, last pre-render. */
+  getLastNestedScenePlaneStats(): NestedScenePlaneStats | null {
     return this.lastNestedScenePlanes;
   }
 

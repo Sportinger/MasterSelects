@@ -8,6 +8,11 @@ import { useTimelineStore } from '../../stores/timeline';
 import type { SceneVector3 } from '../../engine/scene/types';
 import type { TimelineClip } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
+import {
+  isSceneCameraNavGestureActive,
+  stageSceneCameraNavDraft,
+  type SceneCameraNavDraftCommit,
+} from '../../services/sceneCameraNavDraft';
 import { getSharedSceneDefaultCameraDistance } from './previewSceneCameraMath';
 import {
   applySceneCameraLiveOverrideToTransform,
@@ -18,7 +23,7 @@ import {
 } from './usePreviewEditCameraConfig';
 
 interface UsePreviewSceneCameraActionsOptions {
-  addKeyframe: (clipId: string, property: CameraProperty, value: number) => void;
+  addKeyframe: (clipId: string, property: CameraProperty, value: number, clipLocalTime?: number) => void;
   editCameraClipIdRef: MutableRefObject<string | null>;
   editCameraModeActive: boolean;
   editCameraModeActiveRef: MutableRefObject<boolean>;
@@ -61,50 +66,18 @@ export function usePreviewSceneCameraActions({
       : transform;
   }, [editCameraClipIdRef, editCameraModeActive, editCameraTransformRef, sceneNavNoKeyframes]);
 
-  const applySceneCameraValues = useCallback((clipId: string, values: SceneNavCameraValues) => {
-    const engineState = useEngineStore.getState();
-    const timelineState = useTimelineStore.getState();
-    const clip = timelineState.clips.find((candidate) => candidate.id === clipId);
-    if (clip?.source?.type === 'camera') captureCameraOrbit(clipId, timelineState.playheadPosition - clip.startTime, values.orbitPivot);
-    // A temporary reference view must yield when the user navigates the
-    // scene camera; otherwise its fixed pose hides every orbit/pan update.
-    if (clip?.source?.type === 'camera' && engineState.previewCameraOverride) {
-      engineState.setPreviewCameraOverride(null);
-    }
-    if (engineState.sceneNavNoKeyframes && clip?.source?.type === 'camera') {
-      const baseTransform = timelineState.getInterpolatedTransform(clipId, timelineState.playheadPosition - clip.startTime);
-      engineState.setSceneCameraLiveOverride(clipId, {
-        ...(values.positionX !== undefined || values.positionY !== undefined || values.positionZ !== undefined
-          ? {
-              position: {
-                ...(values.positionX !== undefined ? { x: values.positionX - baseTransform.position.x } : {}),
-                ...(values.positionY !== undefined ? { y: values.positionY - baseTransform.position.y } : {}),
-                ...(values.positionZ !== undefined ? { z: values.positionZ - baseTransform.position.z } : {}),
-              },
-            }
-          : {}),
-        ...(values.rotationX !== undefined || values.rotationY !== undefined
-          ? {
-              rotation: {
-                ...(values.rotationX !== undefined ? { x: values.rotationX - baseTransform.rotation.x } : {}),
-                ...(values.rotationY !== undefined ? { y: values.rotationY - baseTransform.rotation.y } : {}),
-              },
-            }
-          : {}),
-      });
-      renderHostPort.requestRender();
-      return;
-    }
-
+  /** Writes navigation values into the clip: keyframes when its pose is keyed, otherwise its transform. */
+  const writeSceneCameraValues = useCallback((clipId: string, values: SceneNavCameraValues, clipLocalTime?: number) => {
     const propertyUpdates: Array<readonly [CameraProperty, number]> = [];
     if (values.positionX !== undefined) propertyUpdates.push(['position.x', values.positionX]);
     if (values.positionY !== undefined) propertyUpdates.push(['position.y', values.positionY]);
     if (values.positionZ !== undefined) propertyUpdates.push(['position.z', values.positionZ]);
     if (values.rotationX !== undefined) propertyUpdates.push(['rotation.x', values.rotationX]);
     if (values.rotationY !== undefined) propertyUpdates.push(['rotation.y', values.rotationY]);
+    if (propertyUpdates.length === 0) return;
 
     if (propertyUpdates.some(([property]) => hasKeyframes(clipId, property) || isRecording(clipId, property))) {
-      for (const [property, value] of propertyUpdates) addKeyframe(clipId, property, value);
+      for (const [property, value] of propertyUpdates) addKeyframe(clipId, property, value, clipLocalTime);
     } else {
       const currentTransform = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId)?.transform;
       updateClipTransform(clipId, {
@@ -128,8 +101,60 @@ export function usePreviewSceneCameraActions({
           : {}),
       });
     }
-    renderHostPort.requestRender();
   }, [addKeyframe, hasKeyframes, isRecording, updateClipTransform]);
+
+  const commitSceneCameraDraft = useCallback<SceneCameraNavDraftCommit>((clipId, values, clipLocalTime) => {
+    const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId);
+    if (clip?.source?.type !== 'camera') return;
+    writeSceneCameraValues(clipId, values, clipLocalTime);
+    renderHostPort.requestRender();
+  }, [writeSceneCameraValues]);
+
+  const applySceneCameraValues = useCallback((clipId: string, values: SceneNavCameraValues) => {
+    const engineState = useEngineStore.getState();
+    const timelineState = useTimelineStore.getState();
+    const clip = timelineState.clips.find((candidate) => candidate.id === clipId);
+    if (clip?.source?.type === 'camera') captureCameraOrbit(clipId, timelineState.playheadPosition - clip.startTime, values.orbitPivot);
+    // A temporary reference view must yield when the user navigates the
+    // scene camera; otherwise its fixed pose hides every orbit/pan update.
+    if (clip?.source?.type === 'camera' && engineState.previewCameraOverride) {
+      engineState.setPreviewCameraOverride(null);
+    }
+    if (!engineState.sceneNavNoKeyframes && clip?.source?.type === 'camera' && isSceneCameraNavGestureActive()) {
+      // During a gesture only the render follows the pointer; the store gets the pose at release.
+      stageSceneCameraNavDraft(clipId, timelineState.playheadPosition - clip.startTime, values, commitSceneCameraDraft);
+      renderHostPort.requestCameraRender?.();
+      return;
+    }
+    if (engineState.sceneNavNoKeyframes && clip?.source?.type === 'camera') {
+      const baseTransform = timelineState.getInterpolatedTransform(clipId, timelineState.playheadPosition - clip.startTime);
+      engineState.setSceneCameraLiveOverride(clipId, {
+        ...(values.positionX !== undefined || values.positionY !== undefined || values.positionZ !== undefined
+          ? {
+              position: {
+                ...(values.positionX !== undefined ? { x: values.positionX - baseTransform.position.x } : {}),
+                ...(values.positionY !== undefined ? { y: values.positionY - baseTransform.position.y } : {}),
+                ...(values.positionZ !== undefined ? { z: values.positionZ - baseTransform.position.z } : {}),
+              },
+            }
+          : {}),
+        ...(values.rotationX !== undefined || values.rotationY !== undefined
+          ? {
+              rotation: {
+                ...(values.rotationX !== undefined ? { x: values.rotationX - baseTransform.rotation.x } : {}),
+                ...(values.rotationY !== undefined ? { y: values.rotationY - baseTransform.rotation.y } : {}),
+              },
+            }
+          : {}),
+      });
+      // The live override moves only the camera; composition planes keep their frames.
+      renderHostPort.requestCameraRender?.();
+      return;
+    }
+
+    writeSceneCameraValues(clipId, values);
+    renderHostPort.requestRender();
+  }, [commitSceneCameraDraft, writeSceneCameraValues]);
 
   const getSceneNavSolveSettings = useCallback((clip: TimelineClip | null) => {
     if (clip?.source?.type !== 'camera') return null;

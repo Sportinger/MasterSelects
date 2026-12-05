@@ -438,6 +438,10 @@ export class MainFallbackRenderHostPort implements RenderHostPort {
     engine.requestRender();
   }
 
+  requestCameraRender(): void {
+    engine.requestCameraRender();
+  }
+
   requestNewFrameRender(): void {
     engine.requestNewFrameRender();
   }

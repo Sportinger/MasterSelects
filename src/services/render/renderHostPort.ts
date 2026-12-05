@@ -304,6 +304,9 @@ const renderHostPortProxy = new Proxy({} as RenderHostPortWithReferenceResolutio
         selection: runtimeState.selectionTelemetry,
       });
     }
+    if (propertyKey === 'requestCameraRender') {
+      return () => (instance.requestCameraRender ?? instance.requestRender).call(instance);
+    }
     if (propertyKey === 'setResolution') {
       return (width: number, height: number, reference?: RenderReferenceSize) => {
         storeRenderReferenceSize(width, height, reference);
