@@ -24,7 +24,7 @@ import {
 } from '../motionDesign/structure/parentGraphPlanner';
 import { compositionPixelSizeOf } from '../../utils/parentPositionFrame';
 
-function getClipsAtTime(clips: TimelineClip[], playheadPosition: number): TimelineClip[] {
+export function getClipsAtTime(clips: TimelineClip[], playheadPosition: number): TimelineClip[] {
   const EPSILON = 1e-6;
 
   // Bias the start boundary slightly so tiny floating-point gaps between
@@ -241,6 +241,7 @@ export function createFrameContext(playheadPositionOverride?: number): FrameCont
     maskEditPreview,
     clips,
     tracks,
+    trackGroups: timelineState.trackGroups,
     isPlaying,
     isDraggingPlayhead,
     hasClipDragPreview,
@@ -323,7 +324,11 @@ export function createFrameContext(playheadPositionOverride?: number): FrameCont
         const frame = activeComposition?.width && activeComposition.height
           ? { width: activeComposition.width, height: activeComposition.height }
           : null;
-        _renderVisibleVideoTrackIds = computeRenderVisibleVideoTrackIds(this, frame);
+        // Occlusion culling reads the clips at the playhead; tracks of a free-run group
+        // show other clips, so it stays off while such a group exists.
+        _renderVisibleVideoTrackIds = timelineState.trackGroups?.some(group => group.freeRun === true)
+          ? this.visibleVideoTrackIds
+          : computeRenderVisibleVideoTrackIds(this, frame);
       }
       return _renderVisibleVideoTrackIds;
     },
@@ -392,6 +397,70 @@ export function createFrameContext(playheadPositionOverride?: number): FrameCont
   };
 
   return context;
+}
+
+/**
+ * The same frame evaluated at another timeline time: the clock of a free-running
+ * track group. Store data, `now` and time-independent lookups are shared with
+ * `base`; everything derived from the playhead is recomputed. With `playing`, the
+ * frame's video sources behave as during playback (the group's videos run).
+ */
+export function createFrameContextAtTime(
+  base: FrameContext,
+  time: number,
+  options: { playing?: boolean } = {},
+): FrameContext {
+  if (!Number.isFinite(time)) throw new RangeError('createFrameContextAtTime needs a finite time');
+  const frameRate = base.frameRate ?? LAYER_BUILDER_CONSTANTS.FRAME_RATE;
+  const frameNumber = Math.floor(time * frameRate + 1e-6);
+  let clipsAtTime: TimelineClip[] | null = null;
+  let clipsByTrackId: Map<string, TimelineClip> | null = null;
+  const getAtTime = () => (clipsAtTime ??= getClipsAtTime(base.clips, time));
+  return Object.create(base, {
+    playheadPosition: { value: time, enumerable: true },
+    frameNumber: { value: frameNumber, enumerable: true },
+    visualPlayheadPosition: { value: frameNumber / frameRate, enumerable: true },
+    clipsAtTime: { get: getAtTime, enumerable: true },
+    clipsByTrackId: {
+      get: () => {
+        if (!clipsByTrackId) {
+          clipsByTrackId = new Map();
+          for (const clip of getAtTime()) clipsByTrackId.set(clip.trackId, clip);
+        }
+        return clipsByTrackId;
+      },
+      enumerable: true,
+    },
+    // Occlusion culling describes the picture at the playhead, not at this time.
+    renderVisibleVideoTrackIds: { get: () => base.visibleVideoTrackIds, enumerable: true },
+    ...(options.playing ? FREE_RUN_PLAYBACK_PROPERTIES : {}),
+  }) as FrameContext;
+}
+
+const FREE_RUN_PLAYBACK_PROPERTIES: PropertyDescriptorMap = {
+  freeRunning: { value: true, enumerable: true },
+  isPlaying: { value: true, enumerable: true },
+  isDraggingPlayhead: { value: false, enumerable: true },
+  hasClipDragPreview: { value: false, enumerable: true },
+  playbackSpeed: { value: 1, enumerable: true },
+};
+
+const freeRunPlaybackContexts = new WeakMap<FrameContext, FrameContext>();
+
+/**
+ * `base` with its video sources treated as playing at normal speed: the content of a
+ * free-running composition plays on its own clock even while the timeline is paused.
+ */
+export function createFreeRunPlaybackContext(base: FrameContext): FrameContext {
+  if (base.isPlaying && !base.isDraggingPlayhead && !base.hasClipDragPreview && base.playbackSpeed === 1) {
+    return base;
+  }
+  let derived = freeRunPlaybackContexts.get(base);
+  if (!derived) {
+    derived = Object.create(base, FREE_RUN_PLAYBACK_PROPERTIES) as FrameContext;
+    freeRunPlaybackContexts.set(base, derived);
+  }
+  return derived;
 }
 
 /**

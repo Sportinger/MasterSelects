@@ -40,6 +40,7 @@ const EXPORT_LOCKED_ACTION_NAMES = new Set<string>([
   'setTrackGroupMuted',
   'setTrackGroupSolo',
   'setTrackGroupLocked',
+  'setTrackGroupFreeRun',
   'groupSelectedTimelineTracks',
   'ungroupSelectedTimelineTracks',
 
@@ -326,6 +327,7 @@ const RESULT_FALLBACK_ACTION_NAMES = new Set<string>([
   'setTrackGroupMuted',
   'setTrackGroupSolo',
   'setTrackGroupLocked',
+  'setTrackGroupFreeRun',
   'groupSelectedTimelineTracks',
   'ungroupSelectedTimelineTracks',
 ]);

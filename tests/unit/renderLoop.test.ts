@@ -121,12 +121,12 @@ describe('RenderLoop watchdog', () => {
       expect(onRender).toHaveBeenCalledTimes(1);
       tick(1016);
       expect(onRender).toHaveBeenCalledTimes(2);
-      expect(onRender).toHaveBeenLastCalledWith({ newFrameReady: true });
+      expect(onRender).toHaveBeenLastCalledWith({ newFrameReady: true, requested: true });
 
       // The early presentation must leave the original 1020ms deadline intact.
       tick(1033);
       expect(onRender).toHaveBeenCalledTimes(3);
-      expect(onRender).toHaveBeenLastCalledWith({ newFrameReady: false });
+      expect(onRender).toHaveBeenLastCalledWith({ newFrameReady: false, requested: false });
       tick(1036);
       expect(onRender).toHaveBeenCalledTimes(3);
       // Keep coalescing notifications on a 120Hz display at the 60Hz ceiling.

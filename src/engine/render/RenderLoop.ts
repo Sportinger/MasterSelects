@@ -17,6 +17,11 @@ export interface RenderLoopFrameReason {
   newFrameReady: boolean;
   /** The scene camera moved (requestCameraRender): during playback this frame is not a duplicate. */
   cameraFrame?: boolean;
+  /**
+   * Someone asked for this frame (requestRender and friends). Unrequested continuous frames
+   * may be skipped by the callback when nothing on screen advanced (free run).
+   */
+  requested?: boolean;
 }
 
 export class RenderLoop {
@@ -322,8 +327,8 @@ export class RenderLoop {
         }
         try {
           const frameReason: RenderLoopFrameReason = this.cameraFrameRequested
-            ? { newFrameReady: this.newFrameReady, cameraFrame: true }
-            : { newFrameReady: this.newFrameReady };
+            ? { newFrameReady: this.newFrameReady, cameraFrame: true, requested: pendingRequest }
+            : { newFrameReady: this.newFrameReady, requested: pendingRequest };
           this.newFrameReady = false;
           this.cameraFrameRequested = false;
           const rendered = this.callbacks.onRender(frameReason) !== false;

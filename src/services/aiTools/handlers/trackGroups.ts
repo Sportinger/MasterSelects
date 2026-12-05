@@ -28,6 +28,7 @@ export function describeTrackGroups(tracks: readonly TimelineTrack[], trackGroup
       muted: group.muted === true,
       solo: group.solo === true,
       locked: group.locked === true,
+      freeRun: group.freeRun === true,
       labelColor: group.labelColor ?? 'none',
       trackIds: tracks.filter(track => track.trackGroupId === group.id).map(track => track.id),
       childGroupIds: trackGroups.filter(child => child.parentGroupId === group.id).map(child => child.id),
@@ -128,7 +129,7 @@ export async function handleRenameTrackGroup(args: Record<string, unknown>, stor
 export async function handleSetTrackGroupState(args: Record<string, unknown>, store: TimelineStore): Promise<ToolResult> {
   const groupId = typeof args.groupId === 'string' ? args.groupId : '';
   if (!store.trackGroups.some(group => group.id === groupId)) return { success: false, error: `Track group not found: ${groupId}` };
-  const switches = ['visible', 'muted', 'solo', 'locked'] as const;
+  const switches = ['visible', 'muted', 'solo', 'locked', 'freeRun'] as const;
   for (const key of switches) {
     if (args[key] !== undefined && typeof args[key] !== 'boolean') return { success: false, error: `${key} must be true or false.` };
   }
@@ -136,7 +137,11 @@ export async function handleSetTrackGroupState(args: Record<string, unknown>, st
     return { success: false, error: `Unknown labelColor: ${String(args.labelColor)}` };
   }
   if (switches.every(key => args[key] === undefined) && args.labelColor === undefined) {
-    return { success: false, error: 'Give at least one of visible, muted, solo, locked, labelColor.' };
+    return { success: false, error: 'Give at least one of visible, muted, solo, locked, freeRun, labelColor.' };
+  }
+  if (typeof args.freeRun === 'boolean') {
+    const freeRunResult = store.setTrackGroupFreeRun(groupId, args.freeRun);
+    if (!freeRunResult.ok) return { success: false, error: freeRunResult.error };
   }
   const state = useTimelineStore.getState();
   if (typeof args.visible === 'boolean') state.setTrackGroupVisible(groupId, args.visible);

@@ -378,6 +378,7 @@ export const ProjectTrackGroupFields = {
   "muted": { class: 'content', owner: 'timeline' },
   "solo": { class: 'content', owner: 'timeline' },
   "locked": { class: 'content', owner: 'timeline' },
+  "freeRun": { class: 'content', owner: 'timeline' },
 } as const satisfies FieldOwnershipMap<ProjectTrackGroup>;
 
 export const ProjectTranscriptWordFields = {

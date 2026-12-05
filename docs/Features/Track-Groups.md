@@ -2,7 +2,7 @@
 
 # Track groups
 
-Track groups fold tracks into named folders in the track list, like folders in After Effects or group tracks in Ableton. Put all lights, all titles or all background layers into one group, collapse it to a single row, and the timeline stays clean. A group only organises the list: the picture still stacks in track order, and collapsed tracks still render and play.
+Track groups fold tracks into named folders in the track list, like folders in After Effects or group tracks in Ableton. Put all lights, all titles or all background layers into one group, collapse it to a single row, and the timeline stays clean. A group organises the list: the picture still stacks in track order, and collapsed tracks still render and play. A video group can also run its content on its own clock ([Free run](#free-run)).
 
 **Quick start:** click a track header, Shift+click another one, press **Ctrl+G**. Double-click the new group's name to rename it, click the arrow to collapse it.
 
@@ -34,7 +34,21 @@ Video tracks and audio tracks (audio, MIDI, score) cannot share a group.
 
 **Lock** – locks every track inside against edits: move, trim, split, delete and dropping new clips are refused, as on a locked track. Off by default.
 
+**Repeat (free run)** (video groups) – the group's clips loop on the group's own clock, also while the timeline is paused. Also in the group context menu as **Free Run**. Off by default. See [Free run](#free-run).
+
 A group switch never overwrites the switches of its tracks; the two combine. A track inside a hidden group, or inside a group in a hidden group, is hidden; a track is muted, soloed or locked when it or any of its groups is. Track headers inside a switched group show the inherited state greyed.
+
+## Free run
+
+A free-run group behaves like a free-run composition clip that spans the group's content. Switch it with the repeat button in the group header or **Free Run** in the group context menu; the button is lit while it is on.
+
+- **Range.** The group's content range runs from the first clip start to the last clip end on all tracks inside the group, inner groups included. Reason: the group then loops exactly what it holds, and moving or trimming a clip changes the loop the way it would change a precomposed composition.
+- **Clock.** While the playhead is inside that range, every clip on the group's tracks is evaluated at the group clock instead of the playhead: keyframes, effect time (`timelineTimeSeconds` of compute effects), transitions, videos (they play) and composition clips. The clock loops the range forward at 1x on the composition's frame grid, starts when the group enters the picture and restarts after it left it.
+- **Outside the range** the group shows nothing, as a clip outside its range would. A hidden group, or one silenced by a solo elsewhere, runs no clock and costs no rendering.
+- **Groups in groups.** A free-run group inside a free-run group runs its own clock; the outer group's clock decides whether the inner range is reached. A plain group inside a free-run group simply follows the outer clock.
+- **Video only.** Audio groups cannot run free, and audio (also the linked audio of composition clips in the group) stays on the timeline. Reason: looping audio against the timeline is a different feature (mixdown, sync), and the use case is visuals that must keep living.
+- **Where it acts.** In the preview of the composition that holds the group. When that composition is nested in another one, its content follows the composition time; use **Free Run** on the composition clip there (Transform tab), or group the composition clip's track in the parent and make that group run free.
+- **Export** ignores free run and renders on timeline time, so exports stay deterministic ([Preview: Free Run](./Preview.md#free-run)).
 
 ## Shortcuts
 
@@ -54,11 +68,11 @@ Both can be changed under **Keyboard Shortcuts** ("Group Tracks", "Ungroup Track
 
 ## Technical details
 
-**Saved projects.** Each composition stores its groups (`trackGroups`: id, name, parent group, collapsed, colour and the four switches; default values are left out) and each grouped track stores its innermost group (`trackGroupId`). Projects without groups save and load exactly as before. On load the editor repairs broken data: groups without tracks, unknown parents and loops are dropped, and scattered members are pulled back into one block.
+**Saved projects.** Each composition stores its groups (`trackGroups`: id, name, parent group, collapsed, colour, the four switches and `freeRun`; default values are left out) and each grouped track stores its innermost group (`trackGroupId`). Projects without groups save and load exactly as before. On load the editor repairs broken data: groups without tracks, unknown parents and loops are dropped, and scattered members are pulled back into one block.
 
 **Render order.** The track array order stays the compositing order. Groups add no layer, no blend and no effect of their own.
 
-**AI tools.** `createTrackGroup` (name, trackIds, optional parentGroupId, groupIds, collapsed, labelColor), `setTrackGroupCollapsed`, `moveTracksToGroup` (groupId or null, trackIds and/or groupIds, beforeId/afterId), `ungroupTracks` (groupId, or trackIds), `renameTrackGroup` and `setTrackGroupState` (visible, muted, solo, locked, labelColor). Every result lists the groups. `getTimelineState` returns `trackGroups` (id, name, parentGroupId, section, collapsed, switches, labelColor, trackIds, childGroupIds) once a group exists, and each grouped track carries `trackGroupId`.
+**AI tools.** `createTrackGroup` (name, trackIds, optional parentGroupId, groupIds, collapsed, labelColor), `setTrackGroupCollapsed`, `moveTracksToGroup` (groupId or null, trackIds and/or groupIds, beforeId/afterId), `ungroupTracks` (groupId, or trackIds), `renameTrackGroup` and `setTrackGroupState` (visible, muted, solo, locked, freeRun for video groups, labelColor). Every result lists the groups. `getTimelineState` returns `trackGroups` (id, name, parentGroupId, section, collapsed, switches, freeRun, labelColor, trackIds, childGroupIds) once a group exists, and each grouped track carries `trackGroupId`.
 
 These tools work through the dev bridge (`/api/ai-tools`, MCP `bridge_call_tool`) and the Direct tool surface. The normal chat does not have them yet:
 
@@ -67,4 +81,4 @@ These tools work through the dev bridge (`/api/ai-tools`, MCP `bridge_call_tool`
 
 Until then the chat can read groups through `getTimelineState` but cannot create or change them.
 
-**Code.** Tree model and repair: `src/stores/timeline/trackGroups/trackGroupModel.ts`. Combined switches: `trackGroupEffectiveState.ts` in the same folder. Store actions: `src/stores/timeline/trackGroupSlice.ts`. Header and lane rows: `src/components/timeline/trackGroups/`. AI tools: `src/services/aiTools/definitions/trackGroups.ts` and `handlers/trackGroups.ts`. Tests: `tests/unit/trackGroupModel.test.ts`, `trackGroupStore.test.ts`, `aiToolTrackGroups.test.ts`.
+**Code.** Tree model and repair: `src/stores/timeline/trackGroups/trackGroupModel.ts`. Combined switches: `trackGroupEffectiveState.ts` in the same folder. Store actions: `src/stores/timeline/trackGroupSlice.ts`. Free run: `src/services/freeRun/freeRunTargets.ts` (group ranges) and `src/services/layerBuilder/freeRunLayerTiming.ts`. Header and lane rows: `src/components/timeline/trackGroups/`. AI tools: `src/services/aiTools/definitions/trackGroups.ts` and `handlers/trackGroups.ts`. Tests: `tests/unit/trackGroupModel.test.ts`, `trackGroupStore.test.ts`, `aiToolTrackGroups.test.ts`, `freeRunTrackGroupStore.test.ts`, `freeRunPreview.test.ts`.

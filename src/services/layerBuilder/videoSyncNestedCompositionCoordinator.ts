@@ -14,6 +14,8 @@ import { scrubSettleState } from '../scrubSettleState';
 import { createStoreSpeedSource, isReverseVideoPlayback, resolveClipSourceTime, videoFrameSourceTime } from '../timeline/retime/clipRetime';
 import { getNestedClipSourceTiming } from './layerBuilderNestedLayers';
 import type { FrameContext } from './types';
+import { createFreeRunPlaybackContext } from './FrameContext';
+import { sampleFreeRunComposition } from './freeRunLayerTiming';
 import { syncNestedFullWebCodecs } from './videoSyncNestedFullWebCodecs';
 import {
   getNestedClipContinuityKey,
@@ -95,14 +97,21 @@ export class VideoSyncNestedCompositionCoordinator {
 
   syncNestedCompVideos(
     compClip: TimelineClip,
-    ctx: FrameContext,
+    parentCtx: FrameContext,
     depth = 0,
-    compositionTime?: number,
+    parentCompositionTime?: number,
     parentTrackKey = getNestedPreviewRootTrackKey(compClip),
-    compositionRate?: number,
+    parentCompositionRate?: number,
   ): void {
     if (!compClip.nestedClips || !compClip.nestedTracks) return;
     if (depth >= MAX_NESTING_DEPTH) return;
+    // A free-run composition plays its videos on its own looping clock (services/freeRun),
+    // also while the timeline is paused.
+    const ctx = compClip.freeRun ? createFreeRunPlaybackContext(parentCtx) : parentCtx;
+    const compositionTime = compClip.freeRun
+      ? sampleFreeRunComposition(compClip, parentCtx).time
+      : parentCompositionTime;
+    const compositionRate = compClip.freeRun ? 1 : parentCompositionRate;
     const isInteractivePreview = ctx.isDraggingPlayhead || ctx.hasClipDragPreview;
     const compLocalTime = ctx.playheadPosition - compClip.startTime;
     const compTiming = resolveClipSourceTime(compClip, compLocalTime, createStoreSpeedSource(compClip.id, ctx));

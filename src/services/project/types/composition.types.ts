@@ -78,6 +78,8 @@ export interface ProjectTrackGroup {
   muted?: boolean;
   solo?: boolean;
   locked?: boolean;
+  /** Video groups only: clips loop on the group clock in the preview. */
+  freeRun?: boolean;
 }
 
 export interface ProjectClip {

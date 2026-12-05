@@ -20,6 +20,8 @@ import {
   hasContinuousRenderLayers,
 } from './engine/engineTimelineDerivations';
 import { useEngineMaskTextureSync } from './engine/useEngineMaskTextureSync';
+import { freeRunClock } from '../services/freeRun/freeRunClock';
+import { hasActiveFreeRunElement } from '../services/freeRun/freeRunTargets';
 import { useEngineRenderWakeSubscriptions } from './engine/useEngineRenderWakeSubscriptions';
 import { useEngineResolutionSync } from './engine/useEngineResolutionSync';
 import { useEngineTimelineStateSync } from './engine/useEngineTimelineStateSync';
@@ -94,6 +96,8 @@ export function useEngine() {
     let lastPlayhead = -1;
     let lastNoDemandFrameWasCleared = false;
     let lastPlaybackVisualFrameKey: string | null = null;
+    // Frame positions of the free-run clocks in the last rendered frame (services/freeRun).
+    let lastFreeRunSignature: string | null = null;
 
     const renderFrame: RenderFrameCallback = (frameReason) => {
       const frameStart = performance.now();
@@ -148,14 +152,40 @@ export function useEngine() {
           currentPlayhead
         );
         const hasActiveBackgroundLayer = layerPlaybackManager.hasActiveLayers();
+        // A free-running composition or track group keeps moving while the timeline is
+        // paused: the loop keeps ticking, and a tick renders only when one of the running
+        // clocks reached a new frame of its composition (see the skip below).
+        const hasFreeRunDemand =
+          hasActiveFreeRunElement(timelineClips, timelineState.tracks, timelineState.trackGroups, currentPlayhead) ||
+          freeRunClock.hasActive();
+        const freeRunSignature = hasFreeRunDemand ? freeRunClock.frameSignature(performance.now()) : null;
+        if (!hasFreeRunDemand) lastFreeRunSignature = null;
         const hasVisualRenderDemand =
           hasActiveVisualClip ||
           hasActiveTemporalClip ||
-          hasActiveBackgroundLayer;
+          hasActiveBackgroundLayer ||
+          hasFreeRunDemand;
         renderHostPort.setVisualTargetFps(getVisualTargetFps());
         renderHostPort.setTimelineVisualDemand(hasVisualRenderDemand);
         renderHostPort.setIsScrubbing(isInteractiveScrub);
-        renderHostPort.setContinuousRender(hasActiveTemporalClip || hasPlaybackWarmup);
+        renderHostPort.setContinuousRender(hasActiveTemporalClip || hasPlaybackWarmup || hasFreeRunDemand);
+
+        if (
+          hasFreeRunDemand &&
+          !timelineState.isPlaying &&
+          !frameReason?.requested &&
+          !frameReason?.newFrameReady &&
+          !frameReason?.cameraFrame &&
+          !hasInteractiveVisualPreview &&
+          !hasPlaybackWarmup &&
+          !hasActiveTemporalClip &&
+          !hasActiveBackgroundLayer &&
+          currentPlayhead === lastPlayhead &&
+          freeRunSignature === lastFreeRunSignature
+        ) {
+          recordFramePhases('skipped');
+          return false;
+        }
 
         if (timelineState.isPlaying && hasVisualRenderDemand) {
           const visualFrameKey = getVisualPlaybackFrameKey(currentPlayhead);
@@ -166,6 +196,7 @@ export function useEngine() {
             !hasPlaybackWarmup &&
             !hasActiveTemporalClip &&
             !hasActiveBackgroundLayer &&
+            freeRunSignature === lastFreeRunSignature &&
             lastPlaybackVisualFrameKey === visualFrameKey;
           if (canSkipDuplicateVisualFrame) {
             recordFramePhases('skipped');
@@ -243,6 +274,7 @@ export function useEngine() {
           !timelineState.maskDragging &&
           !hasMaskEditPreview &&
           !hasActiveTemporalClip &&
+          !hasFreeRunDemand &&
           // A cached frame has no split compare in it: render live while the compare is on.
           !getSplitCompareSettings().enabled &&
           renderHostPort.renderCachedFrame(currentPlayhead)
@@ -280,9 +312,12 @@ export function useEngine() {
         const buildStart = performance.now();
         const layers = layerBuilder.buildLayersFromStore(layerFrameContext);
         buildMs += performance.now() - buildStart;
+        const freeRunInFrame = hasFreeRunDemand || freeRunClock.hasActive();
+        lastFreeRunSignature = freeRunInFrame ? freeRunClock.frameSignature(layerFrameContext.now) : null;
         const needsContinuousRender =
           hasPlaybackWarmup ||
           hasActiveTemporalClip ||
+          freeRunInFrame ||
           hasContinuousRenderLayers(layers);
         renderHostPort.setContinuousRender(needsContinuousRender);
 

@@ -82,7 +82,7 @@ describe('RenderLoop deferred render requests', () => {
       expect(onRender).toHaveBeenCalledTimes(1);
       tick(16);
       expect(onRender).toHaveBeenCalledTimes(2);
-      expect(onRender).toHaveBeenLastCalledWith({ newFrameReady: true });
+      expect(onRender).toHaveBeenLastCalledWith({ newFrameReady: true, requested: true });
       // Without a request nothing renders at display cadence (only the 250 ms hold tick re-presents).
       for (let elapsed = 0; elapsed < 200; elapsed += 16) tick();
       expect(onRender).toHaveBeenCalledTimes(2);

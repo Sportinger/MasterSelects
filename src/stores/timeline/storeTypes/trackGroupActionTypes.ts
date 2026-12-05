@@ -27,6 +27,8 @@ export interface TrackGroupActions {
   setTrackGroupMuted: (groupId: string, muted: boolean) => TrackGroupActionResult;
   setTrackGroupSolo: (groupId: string, solo: boolean) => TrackGroupActionResult;
   setTrackGroupLocked: (groupId: string, locked: boolean) => TrackGroupActionResult;
+  /** Free run of a video group: its clips play on the group's own looping clock (preview only). */
+  setTrackGroupFreeRun: (groupId: string, freeRun: boolean) => TrackGroupActionResult;
   /** Track header selection; row ids are track ids or `trackgroup:<groupId>`. */
   selectTimelineTrackRow: (rowId: string, mode?: TrackRowSelectionMode, orderedRowIds?: readonly string[]) => void;
   clearTimelineTrackRowSelection: () => void;

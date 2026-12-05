@@ -172,7 +172,12 @@ export interface TimelineClip {
   speed?: number;         // Playback speed (default 1.0, 0.5 = half speed, -1.0 = reverse)
   preservesPitch?: boolean;  // Keep pitch when speed changes (default true)
   followsLinkedVideoSpeed?: boolean; // Audio-only: linked video owns speed/timing (default true)
-  freeRun?: boolean;      // Preview the source continuously instead of seeking with the timeline
+  /**
+   * Preview the source on its own looping clock instead of seeking with the timeline: a video
+   * loops its media, a composition clip loops its In/Out range (see services/freeRun). Export
+   * stays timeline-timed.
+   */
+  freeRun?: boolean;
   // Nested composition support
   isComposition?: boolean;  // True if this clip is a nested composition
   compositionId?: string;   // ID of the nested composition

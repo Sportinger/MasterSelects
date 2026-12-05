@@ -214,9 +214,44 @@ judged by frame index, never by a time distance that also admits a neighbour:
 seek positions, frame identity, guard and stepping at 24 to 60 fps, and the jittered timestamps of
 the generated Android phone recording.
 
+### Free Run
+
+Free run lets content keep moving on its own clock, independent of the playhead and also while
+the timeline is paused (a noise or signal effect that must always live, while MIDI or the
+timeline only drive cues).
+
+| Element | Switch | What runs free |
+| --- | --- | --- |
+| Imported video clip | Transform tab, Lock/Free | The HTML video source loops on its own clock instead of seeking with the timeline. |
+| Composition clip | Transform tab, Lock/Free | Everything inside the composition: keyframes, effect time (`timelineTimeSeconds` of compute effects such as Analog Signal Lab), videos and nested compositions. |
+| Video track group | Repeat button in the group header, or **Free Run** in the group context menu | Every clip on the group's tracks, see [Track Groups](./Track-Groups.md#free-run). |
+
+- **Clock.** A free-run composition loops over the clip's In/Out range in composition time,
+  forward at 1x on the composition's frame grid (clip speed and reverse do not apply to the
+  clock). A clock starts when its element enters the picture and restarts after it left it (out
+  of range, hidden track, solo elsewhere). The clip's own transform, keyframes, effects and masks
+  stay on the parent timeline. A free-run composition nested inside another composition runs its
+  own clock as well.
+- **Render cadence.** While a free-run element is visible, the render loop keeps ticking during
+  pause, but a frame is rendered only when a running clock reaches its next frame (composition
+  frame rate, at most 60 fps); requested frames (edits, decoded video) render as usual. Without a
+  visible free-run element nothing renders continuously. Running compositions preview at the
+  playback scale (`NestedCompositionData.realtimePreview`), so free run while paused costs what
+  playback costs. Measured headless on a 3840x2160 composition with nine Analog Signal Lab
+  layers (December 2026): 20 GPU frames/s paused with free run against 20 during playback,
+  main-thread render time 2.2 ms per frame in both, no long animation frames.
+- **Export stays deterministic.** Export uses its own layer builder on timeline time and ignores
+  free run, for video clips, composition clips and groups alike: a free-run element exports as if
+  it were locked to the timeline. The RAM preview cache and the active-composition frame cache are
+  bypassed while a free-run element is in the picture.
+- **Persistence and undo.** `TimelineClip.freeRun` and `TimelineTrackGroup.freeRun` are saved with
+  the project (`content` fields owned by `timeline` in the repository field classification,
+  `ProjectClipFields`/`ProjectTrackGroupFields`, nested schema `ntg1`) and every switch is one undo
+  step. Code: `src/services/freeRun/` (clock, targets) and
+  `src/services/layerBuilder/freeRunLayerTiming.ts`.
+
 ### Playback Limits
 
-- Imported video clips expose a **Free Run** checkbox in the Transform tab. While the clip is visible, its existing HTML video source loops on its own clock instead of seeking with the timeline; it keeps updating when timeline playback is paused. Offline export stays timeline-timed and deterministic.
 - Playback is rate-limited to about 60 fps.
 - Dynamic preview target FPS is derived from the active composition's
   `frameRate`; renderer RAF may still report a 60 fps loop while the visual

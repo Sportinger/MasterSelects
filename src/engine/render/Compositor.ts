@@ -417,7 +417,7 @@ export class Compositor {
                 compare && state.effectCompareView && state.splitCompare
                   ? { outputView: state.effectCompareView, settings: state.splitCompare }
                   : undefined,
-                state.motionTime ?? layer.source?.mediaTime ?? 0,
+                layer.effectTimeSeconds ?? state.motionTime ?? layer.source?.mediaTime ?? 0,
                 state.frameHistory ? { ...state.frameHistory, scopeId: JSON.stringify([state.historyScopeId ?? 'timeline', resourceLayerId]) } : undefined,
                 state.effectRenderClock ? { ...state.effectRenderClock, scopeId: JSON.stringify([state.effectRenderClock.scopeId, resourceLayerId]) } : undefined,
                 layer.masks,
@@ -537,7 +537,7 @@ export class Compositor {
           : sourceTextureView ? { kind: 'texture' as const, view: sourceTextureView } : undefined;
         if (effect && source) captureImageOperatorPreviews({ effect, source, device: state.device,
           encoder: commandEncoder, sampler: state.sampler, width: sourceWidth, height: sourceHeight,
-          timelineTimeSeconds: state.motionTime ?? 0 });
+          timelineTimeSeconds: layer.effectTimeSeconds ?? state.motionTime ?? 0 });
       }
       let pipeline: GPURenderPipeline;
       let bindGroup: GPUBindGroup;

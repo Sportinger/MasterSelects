@@ -8,6 +8,7 @@ import type { TimelineLayerTransformPreview } from '../../stores/timeline/storeT
 import { liveInputRuntime } from '../mediaRuntime/liveInputRuntime';
 import { getLazyImageStatusRevision } from '../timeline/lazyImageElements';
 import { getMIDILiveValueRevision } from '../midi/midiLiveValues';
+import { freeRunClock } from '../freeRun/freeRunClock';
 
 const log = Logger.create('LayerCache');
 
@@ -30,6 +31,7 @@ export class LayerCache {
   private lastPlayheadFrame = -1;
   private lastClipsRef: TimelineClip[] | null = null;
   private lastTracksRef: TimelineTrack[] | null = null;
+  private lastTrackGroupsRef: FrameContext['trackGroups'] | null = null;
   private lastActiveCompId: string | null = null;
   private lastIsPlaying = false;
   private lastPlaybackSpeed = 1;
@@ -38,6 +40,7 @@ export class LayerCache {
   private lastLiveInputRevision = -1;
   private lastLazyImageRevision = -1;
   private lastMIDILiveValueRevision = -1;
+  private lastFreeRunSignature = '';
 
   // Stats for debugging
   private cacheHits = 0;
@@ -59,6 +62,8 @@ export class LayerCache {
     // Check if we can use cached layers
     const clipsChanged = ctx.clips !== this.lastClipsRef;
     const tracksChanged = ctx.tracks !== this.lastTracksRef;
+    // Group free run changes timing without changing the effective tracks.
+    const trackGroupsChanged = ctx.trackGroups !== this.lastTrackGroupsRef;
     const frameChanged = ctx.frameNumber !== this.lastPlayheadFrame;
     const compChanged = ctx.activeCompId !== this.lastActiveCompId;
     const playingChanged = ctx.isPlaying !== this.lastIsPlaying;
@@ -74,10 +79,14 @@ export class LayerCache {
     // Live MIDI values change effect parameters and transforms without a new clips array.
     const midiLiveValueRevision = getMIDILiveValueRevision();
     const midiLiveValuesChanged = midiLiveValueRevision !== this.lastMIDILiveValueRevision;
+    // A free-running composition or track group advances without the playhead.
+    const freeRunSignature = freeRunClock.frameSignature(ctx.now);
+    const freeRunChanged = freeRunSignature !== this.lastFreeRunSignature;
 
     const needsRebuild = !this.cacheValid ||
       clipsChanged ||
       tracksChanged ||
+      trackGroupsChanged ||
       compChanged ||
       playingChanged ||
       playbackSpeedChanged ||
@@ -86,6 +95,7 @@ export class LayerCache {
       liveInputChanged ||
       lazyImageChanged ||
       midiLiveValuesChanged ||
+      freeRunChanged ||
       frameChanged;
 
     // Log cache stats periodically
@@ -103,6 +113,7 @@ export class LayerCache {
     this.lastPlayheadFrame = ctx.frameNumber;
     this.lastClipsRef = ctx.clips;
     this.lastTracksRef = ctx.tracks;
+    this.lastTrackGroupsRef = ctx.trackGroups;
     this.lastActiveCompId = ctx.activeCompId;
     this.lastIsPlaying = ctx.isPlaying;
     this.lastPlaybackSpeed = ctx.playbackSpeed;
@@ -111,6 +122,7 @@ export class LayerCache {
     this.lastLiveInputRevision = liveInputRevision;
     this.lastLazyImageRevision = lazyImageRevision;
     this.lastMIDILiveValueRevision = midiLiveValueRevision;
+    this.lastFreeRunSignature = freeRunSignature;
 
     return { useCache: false, layers: [] };
   }

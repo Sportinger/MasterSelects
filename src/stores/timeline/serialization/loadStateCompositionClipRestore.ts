@@ -273,6 +273,7 @@ function createCompositionVideoClip(serializedClip: SerializableClip, sourceDura
     nestedClips: [],
     nestedTracks: [],
     timeRemap: serializedClip.timeRemap ? structuredClone(serializedClip.timeRemap) : undefined,
+    freeRun: serializedClip.freeRun,
     speed: serializedClip.speed,
     preservesPitch: serializedClip.preservesPitch,
     followsLinkedVideoSpeed: serializedClip.followsLinkedVideoSpeed,

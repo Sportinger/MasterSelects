@@ -26,6 +26,7 @@ import {
 import { getRuntimeTransition, transitionIncludesAudio } from '../../transitions';
 import { clipTreeNeedsLiveVideoElement } from './liveInputClipTree';
 import { warnRuntimeAdmissionRefused } from './runtimeAdmissionWarning';
+import { getFreeRunGroupTrackIdsInRange } from '../freeRun/freeRunTargets';
 
 type LazyMediaKind = 'video' | 'audio';
 
@@ -862,13 +863,15 @@ function collectNestedDesiredClips(
       nestedClip.nestedClips?.length &&
       isTimeSpanInWindow(nestedAbsoluteStart, nestedDuration, windowStart, windowEnd)
     ) {
+      // A free-run composition plays its own clock: any of its videos may be shown.
+      const freeRunVideo = kind === 'video' && nestedClip.freeRun === true;
       collectNestedDesiredClips(
         byTrack,
         ctx,
         nestedClip,
         kind,
-        windowStart,
-        windowEnd,
+        freeRunVideo ? Number.NEGATIVE_INFINITY : windowStart,
+        freeRunVideo ? Number.POSITIVE_INFINITY : windowEnd,
         nestedAbsoluteStart,
         nestedClip.inPoint || 0,
         nestedTrackKey,
@@ -1058,9 +1061,14 @@ function collectDesiredClips(
     });
   };
 
+  // Tracks of a free-run group in range play the group's clock, not the playhead.
+  const freeRunTrackIds = kind === 'video'
+    ? getFreeRunGroupTrackIdsInRange(ctx.tracks, ctx.trackGroups, ctx.clips, ctx.playheadPosition)
+    : undefined;
   for (const clip of ctx.clips) {
     const topLevelTrackAllowed = trackIds.has(clip.trackId);
-    const topLevelInWindow = isTimeSpanInWindow(clip.startTime, clip.duration, start, end);
+    const topLevelInWindow = freeRunTrackIds?.has(clip.trackId) === true
+      || isTimeSpanInWindow(clip.startTime, clip.duration, start, end);
 
     if (clip.source?.type === kind && topLevelTrackAllowed && topLevelInWindow) {
       addCandidate(byTrack, {
@@ -1072,13 +1080,14 @@ function collectDesiredClips(
     }
 
     if (topLevelTrackAllowed && topLevelInWindow && clip.isComposition && clip.nestedClips?.length) {
+      const freeRunVideo = kind === 'video' && (clip.freeRun === true || freeRunTrackIds?.has(clip.trackId) === true);
       collectNestedDesiredClips(
         byTrack,
         ctx,
         clip,
         kind,
-        start,
-        end,
+        freeRunVideo ? Number.NEGATIVE_INFINITY : start,
+        freeRunVideo ? Number.POSITIVE_INFINITY : end,
         clip.startTime,
         clip.inPoint || 0,
         clip.trackId,

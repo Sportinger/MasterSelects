@@ -38,4 +38,25 @@ describe('composition clip restore', () => {
     expect(restored.sourceRect).toEqual(sourceRect);
     expect(restored.sourceRect).not.toBe(sourceRect);
   });
+
+  it('keeps free run, so a free-running composition survives reload, undo and redo', async () => {
+    const pushRestoredClip = vi.fn();
+    await restoreLoadStateCompositionClip({
+      serializedClip: {
+        id: 'stage', name: '01a Rauschen', trackId: 'video-1', isComposition: true, compositionId: 'noise',
+        sourceType: 'video', startTime: 0, duration: 10, inPoint: 0, outPoint: 10,
+        transform: { opacity: 1, blendMode: 'normal', position: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1 }, rotation: { x: 0, y: 0, z: 0 } },
+        effects: [], freeRun: true,
+      } as never,
+      mediaStore: { compositions: [{ id: 'noise' }] } as never,
+      get: vi.fn() as never,
+      set: vi.fn(),
+      pushRestoredClip,
+      flushRestoredClipBuffer: vi.fn(),
+      isCurrentTimelineSession: () => true,
+      wakePreviewAfterRestore: vi.fn(),
+      restoreSourceThumbnails: vi.fn(),
+    });
+    expect(pushRestoredClip.mock.calls[0][0].freeRun).toBe(true);
+  });
 });

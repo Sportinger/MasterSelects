@@ -43,6 +43,10 @@ export interface FrameContext {
   // Raw store data
   clips: TimelineClip[];
   tracks: TimelineTrack[];
+  /** Track groups of the active composition (free-run groups, see services/freeRun). */
+  trackGroups?: readonly import('../../types/trackGroup').TimelineTrackGroup[];
+  /** Derived context of free-running content: plays while the timeline may be paused. */
+  freeRunning?: boolean;
   isPlaying: boolean;
   isDraggingPlayhead: boolean;
   hasClipDragPreview: boolean;

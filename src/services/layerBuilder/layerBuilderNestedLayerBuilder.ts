@@ -33,6 +33,7 @@ import { buildNestedVideoSourceLayer } from './layerBuilderNestedVideoSource';
 import { bindTerrainLayer } from '../planarTracking/terrainLayerBindings';
 import { buildNestedFlockOverlayLayer, buildNestedLayerBuilderFlockLayer } from './layerBuilderFlockLayers';
 import { buildStrandsOverlayLayers } from './layerBuilderStrandsLayers';
+import { applyCompositionContentTiming, getCompositionContentTiming } from './freeRunLayerTiming';
 
 const log = Logger.create('LayerBuilderNestedLayers');
 
@@ -70,11 +71,12 @@ function buildNestedClipLayer(
   let nested3dLayer: Layer | null = null;
 
   if (nestedClip.isComposition && nestedClip.nestedClips && nestedClip.nestedClips.length > 0) {
-    const subCompTime = getNestedClipSourceTime(nestedClip, nestedClipLocalTime);
+    const { time: subCompTime, ctx: subCompCtx } = getCompositionContentTiming(
+      nestedClip, ctx, getNestedClipSourceTime(nestedClip, nestedClipLocalTime));
     const subLayers = buildLayerBuilderNestedLayers({
       clip: nestedClip,
       clipTime: subCompTime,
-      ctx,
+      ctx: subCompCtx,
       proxyFrames,
       depth: depth + 1,
       previewContinuationResolver: params.previewContinuationResolver,
@@ -213,20 +215,22 @@ export function buildLayerBuilderNestedCompLayer(
   const mappedEvaluation = evaluateLiveMappedClipTransform(clip, ctx, timeInfo.visualClipLocalTime);
   if (mappedEvaluation && !mappedEvaluation.ok) return null;
   const mappedAnimation = mappedEvaluation?.mappedAnimation;
+  // The content follows a free-run clip's own clock; the clip itself stays on the timeline.
+  const content = getCompositionContentTiming(clip, ctx, timeInfo.clipTime);
   const nestedLayers = buildLayerBuilderNestedLayers({
     clip,
-    clipTime: timeInfo.clipTime,
-    ctx,
+    clipTime: content.time,
+    ctx: content.ctx,
     proxyFrames: params.proxyFrames,
     previewContinuationResolver: params.previewContinuationResolver,
   });
   if (nestedLayers.length === 0) return null;
 
-  return buildLayerBuilderNestedCompositionLayer({
+  return applyCompositionContentTiming(buildLayerBuilderNestedCompositionLayer({
     ...params,
     timeInfo,
     nestedLayers,
     mappedAnimation,
     transformOverride: mappedEvaluation?.transform,
-  });
+  }), content);
 }

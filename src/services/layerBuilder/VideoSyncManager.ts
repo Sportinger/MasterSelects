@@ -34,7 +34,6 @@ import {
   getActiveClipsAtTime,
   getVisibleVideoTrackClipsAtTime,
 } from './videoSyncTimelineQueries';
-import { getVisibleVideoTrackPlaybackClipsAtTime } from './videoSyncTransitionQueries';
 import { VideoSyncWarmupState } from './videoSyncWarmupState';
 import { VideoSyncWarmupCoordinator } from './videoSyncWarmupCoordinator';
 import { VideoSyncWebCodecsSeekState } from './videoSyncWebCodecsSeekState';
@@ -43,6 +42,7 @@ import {
   releaseReverseWorkerRuntimeSources,
 } from './reverseWorkerWebCodecsRuntime';
 import { VideoSyncFreeRunCoordinator } from './videoSyncFreeRunCoordinator';
+import { getVideoSyncPlaybackClips } from './freeRunLayerTiming';
 import { isCodecProviderBackend } from '../mediaRuntime/providerSelection';
 import { syncActiveTransitionCompositionVideosWithCoordinator } from './videoSyncTransitionCompositionCoordinator';
 
@@ -476,16 +476,16 @@ export class VideoSyncManager {
 
     syncActiveTransitionCompositionVideosWithCoordinator(ctx, this.nestedCompositionCoordinator);
 
-    // Sync each clip at playhead
-    const visibleVideoClipsAtTime = getVisibleVideoTrackPlaybackClipsAtTime(ctx);
-    const visibleVideoClipIdsAtTime = new Set(visibleVideoClipsAtTime.map((clip) => clip.id));
+    // Sync each clip at playhead (clips of free-run groups at their group clock).
+    const playbackClips = getVideoSyncPlaybackClips(ctx);
+    const visibleVideoClipIdsAtTime = new Set(playbackClips.map(({ clip }) => clip.id));
 
-    for (const clip of visibleVideoClipsAtTime) {
-      this.syncClipVideo(clip, ctx);
+    for (const { clip, ctx: clipCtx } of playbackClips) {
+      this.syncClipVideo(clip, clipCtx);
 
       // Sync nested composition videos
       if (clip.isComposition && clip.nestedClips && clip.nestedClips.length > 0) {
-        this.syncNestedCompVideos(clip, ctx);
+        this.syncNestedCompVideos(clip, clipCtx);
       }
     }
     this.freeRun.prune();

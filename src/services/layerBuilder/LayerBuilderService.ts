@@ -3,6 +3,7 @@ import { sharedSceneOutputLayer } from './sharedSceneOutputLayer';
 import type { TimelineClip, Layer, VideoBakeRegion } from '../../types';
 import type { FrameContext } from './types';
 import { createFrameContext, getMediaFileForClip, isVideoTrackRenderVisible } from './FrameContext';
+import { buildFreeRunAwareTrackLayers } from './freeRunLayerTiming';
 import { LayerCache } from './LayerCache';
 import { TransformCache } from './TransformCache';
 import { VideoSyncManager } from './VideoSyncManager';
@@ -320,51 +321,48 @@ export class LayerBuilderService {
    * array so lower visual layers are collected first.
    */
   private buildLayers(ctx: FrameContext): Layer[] {
-    const layers: Layer[] = [];
-
     // Compute handoffs for seamless cut transitions (same-source sequential clips)
     this.videoSyncManager.computeHandoffs(ctx);
 
-    ctx.videoTracks.forEach((track, layerIndex) => {
-      if (!isVideoTrackRenderVisible(ctx, track.id)) {
-        return;
-      }
-
-      const activeTransition = this.getActiveTransitionForTrack(ctx, track.id);
-      if (activeTransition) {
-        layers.push(...buildLayerBuilderTransitionCompositionLayers(
-          activeTransition,
-          layerIndex,
-          ctx,
-          this.proxyFrames,
-        ));
-        return;
-      }
-
-      // Normal case: single clip or no transition
-      const trackClips = ctx.clipsAtTime
-        .filter(c => c.trackId === track.id)
-        .toSorted((a, b) => a.startTime - b.startTime);
-      if (trackClips.length === 0) return;
-      const clip = trackClips.length > 1
-        ? trackClips[trackClips.length - 1]
-        : trackClips[0];
-      const layer = this.buildLayerForClip(clip, layerIndex, ctx);
-      // A Flocking effect on an image clip draws its swarm above the clip's own image.
-      const flockLayer = clip.source?.type !== 'flock'
-        ? buildLayerBuilderFlockLayer({ clip, layerIndex, ctx, transformCache: this.transformCache, overlay: true })
-        : null;
-      // Weave strands are drawn above the clip (and its swarm) in the shared 3D scene.
-      layers.push(...buildLayerBuilderStrandsLayers({ clip, layerIndex, ctx, transformCache: this.transformCache }));
-      if (flockLayer) {
-        layers.push(flockLayer);
-      }
-      if (layer) {
-        layers.push(layer);
-      }
+    // Tracks of free-run groups build at their group clock (services/freeRun).
+    return buildFreeRunAwareTrackLayers(ctx, (trackId, layerIndex, trackCtx, layers) => {
+      if (isVideoTrackRenderVisible(ctx, trackId)) this.buildTrackLayersAt(trackId, layerIndex, trackCtx, layers);
     });
+  }
 
-    return layers;
+  private buildTrackLayersAt(trackId: string, layerIndex: number, ctx: FrameContext, layers: Layer[]): void {
+    const activeTransition = this.getActiveTransitionForTrack(ctx, trackId);
+    if (activeTransition) {
+      layers.push(...buildLayerBuilderTransitionCompositionLayers(
+        activeTransition,
+        layerIndex,
+        ctx,
+        this.proxyFrames,
+      ));
+      return;
+    }
+
+    // Normal case: single clip or no transition
+    const trackClips = ctx.clipsAtTime
+      .filter(c => c.trackId === trackId)
+      .toSorted((a, b) => a.startTime - b.startTime);
+    if (trackClips.length === 0) return;
+    const clip = trackClips.length > 1
+      ? trackClips[trackClips.length - 1]
+      : trackClips[0];
+    const layer = this.buildLayerForClip(clip, layerIndex, ctx);
+    // A Flocking effect on an image clip draws its swarm above the clip's own image.
+    const flockLayer = clip.source?.type !== 'flock'
+      ? buildLayerBuilderFlockLayer({ clip, layerIndex, ctx, transformCache: this.transformCache, overlay: true })
+      : null;
+    // Weave strands are drawn above the clip (and its swarm) in the shared 3D scene.
+    layers.push(...buildLayerBuilderStrandsLayers({ clip, layerIndex, ctx, transformCache: this.transformCache }));
+    if (flockLayer) {
+      layers.push(flockLayer);
+    }
+    if (layer) {
+      layers.push(layer);
+    }
   }
 
   private getActiveTransitionForTrack(ctx: FrameContext, trackId: string): ActiveTransitionPlan | null {

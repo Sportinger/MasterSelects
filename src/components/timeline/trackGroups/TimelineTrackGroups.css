@@ -86,6 +86,23 @@
   justify-content: center;
 }
 
+/* Video groups carry a fourth switch: free run. */
+.track-group-header.video-section .track-controls.track-group-controls {
+  grid-template-columns: repeat(4, 16px);
+  width: 72px;
+}
+
+.track-group-header.video-section .track-group-header-top {
+  padding-right: 76px;
+}
+
+.track-group-header .track-controls .btn-icon.free-run-active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: 1;
+}
+
 .track-group-header.group-hidden .track-header-main,
 .track-group-header.group-muted .track-header-main {
   opacity: 0.55;

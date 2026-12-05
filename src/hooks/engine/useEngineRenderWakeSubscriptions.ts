@@ -69,6 +69,12 @@ export function useEngineRenderWakeSubscriptions(isEngineReady: boolean): void {
       () => renderHostPort.requestRender()
     );
 
+    // Group switches such as free run change the picture without touching the tracks.
+    const unsubTrackGroups = useTimelineStore.subscribe(
+      (state) => state.trackGroups,
+      () => renderHostPort.requestRender()
+    );
+
     const unsubLayers = useTimelineStore.subscribe(
       (state) => state.layers,
       () => renderHostPort.requestRender()
@@ -128,6 +134,7 @@ export function useEngineRenderWakeSubscriptions(isEngineReady: boolean): void {
       unsubPlayhead();
       unsubClips();
       unsubTracks();
+      unsubTrackGroups();
       unsubLayers();
       unsubClipDragPreview();
       unsubLayerTransformPreview();

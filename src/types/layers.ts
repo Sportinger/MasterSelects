@@ -77,6 +77,11 @@ export interface Layer {
   trackingScreenAnchor?: import('./terrainAttachment').TrackingScreenAnchorDescriptor;
   /** Runtime-only endpoint binding for a generic screen-space connector. */
   terrainAnchorConnector?: import('./terrainAttachment').TerrainAnchorConnector;
+  /**
+   * Runtime-only timeline time for this layer's effects when it is not the frame's
+   * (a clip in a free-running track group plays on the group clock).
+   */
+  effectTimeSeconds?: number;
 }
 
 export type TransitionRenderState =
@@ -206,4 +211,9 @@ export interface NestedCompositionData {
   sceneTracks?: TimelineTrack[];
   /** Runtime-only: `layers` are only part of the composition (a transition's blend part). */
   partial?: boolean;
+  /**
+   * Runtime-only: the composition runs free (services/freeRun) and changes every frame
+   * even while the timeline is paused, so the preview renders it at playback scale.
+   */
+  realtimePreview?: boolean;
 }

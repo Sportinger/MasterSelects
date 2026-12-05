@@ -3,7 +3,7 @@
 // on the whole group without touching each track's own switches.
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
-import { IconFolder, IconFolderOpen } from '@tabler/icons-react';
+import { IconFolder, IconFolderOpen, IconRepeat } from '@tabler/icons-react';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineTrack } from '../../../types/timeline';
 import { trackGroupIdFromRowId } from '../../../types/trackGroup';
@@ -48,6 +48,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
   const muted = group.muted === true;
   const solo = group.solo === true;
   const locked = group.locked === true;
+  const freeRun = isVideoSection && group.freeRun === true;
   const color = group.labelColor && group.labelColor !== 'none' ? getLabelHex(group.labelColor) : undefined;
   const store = () => useTimelineStore.getState();
 
@@ -67,6 +68,7 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
     muted || inherited.muted ? 'group-muted' : '',
     locked || inherited.locked ? 'group-locked' : '',
     color ? 'has-group-color' : '',
+    freeRun ? 'group-free-run' : '',
   ].filter(Boolean).join(' ');
   const style = {
     height,
@@ -178,6 +180,19 @@ function TrackGroupHeaderComponent({ row, height, onContextMenu }: TrackGroupHea
           >
             <TrackHeaderIcon name={locked ? 'lock' : 'unlock'} />
           </button>
+          {isVideoSection && (
+            <button
+              type="button"
+              className={`btn-icon track-group-free-run-toggle ${freeRun ? 'free-run-active' : ''}`}
+              onClick={(event) => { event.stopPropagation(); store().setTrackGroupFreeRun(groupId, !freeRun); }}
+              title={freeRun
+                ? 'Free run on: the group loops on its own clock. Click to lock it to the timeline'
+                : 'Free run: loop the group on its own clock, also while paused'}
+              aria-pressed={freeRun}
+            >
+              <IconRepeat className="track-header-icon" aria-hidden="true" focusable="false" />
+            </button>
+          )}
         </div>
       </div>
     </div>

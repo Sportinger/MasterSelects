@@ -101,6 +101,7 @@ export function convertProjectTrackGroup(group: TimelineTrackGroup): ProjectTrac
     ...(group.muted ? { muted: true } : {}),
     ...(group.solo ? { solo: true } : {}),
     ...(group.locked ? { locked: true } : {}),
+    ...(group.freeRun ? { freeRun: true } : {}),
   };
 }
 

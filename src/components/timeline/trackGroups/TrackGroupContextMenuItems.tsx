@@ -6,6 +6,7 @@ import type { LabelColor } from '../../../stores/mediaStore/types';
 import { LABEL_COLORS, getLabelHex } from '../../panels/media/labelColors';
 import { handleSubmenuHover, handleSubmenuLeave } from '../../panels/media/submenuPosition';
 import { Logger } from '../../../services/logger';
+import { getTrackGroupTrackIds, indexTrackGroups } from '../../../stores/timeline/trackGroups/trackGroupModel';
 import './TimelineTrackGroups.css';
 
 const log = Logger.create('TrackGroupMenu');
@@ -73,9 +74,13 @@ interface TrackGroupRowMenuItemsProps {
 }
 
 export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuItemsProps) {
-  const group = useTimelineStore.getState().trackGroups.find(candidate => candidate.id === groupId);
+  const state = useTimelineStore.getState();
+  const group = state.trackGroups.find(candidate => candidate.id === groupId);
   if (!group) return null;
   const store = () => useTimelineStore.getState();
+  const groupTrackIds = new Set(getTrackGroupTrackIds(groupId, state.tracks, indexTrackGroups(state.trackGroups)));
+  const isVideoGroup = state.tracks.some(track => groupTrackIds.has(track.id))
+    && state.tracks.every(track => !groupTrackIds.has(track.id) || track.type === 'video');
   const currentColor: LabelColor = group.labelColor ?? 'none';
   const run = (action: () => { ok: boolean; error?: string }) => {
     reportFailure(action());
@@ -87,6 +92,15 @@ export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuIt
       <div className="context-menu-item" onClick={() => run(() => store().setTrackGroupCollapsed(groupId, !group.collapsed))}>
         {group.collapsed ? 'Expand Group' : 'Collapse Group'}
       </div>
+      {isVideoGroup && (
+        <div
+          className="context-menu-item"
+          title="Loop the group's clips on the group's own clock, also while the timeline is paused"
+          onClick={() => run(() => store().setTrackGroupFreeRun(groupId, !group.freeRun))}
+        >
+          {group.freeRun ? '✓ Free Run' : 'Free Run'}
+        </div>
+      )}
       <div className="context-menu-separator" />
       <div className="context-menu-item" onClick={() => run(() => store().createTrackGroup(groupingItemsFor(null, groupId)))}>
         Group into New Group

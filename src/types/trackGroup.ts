@@ -21,6 +21,11 @@ export interface TimelineTrackGroup {
   solo?: boolean;
   /** Lock of the group: every contained track counts as locked. */
   locked?: boolean;
+  /**
+   * Free run of a video group: its clips play on the group's own looping clock over the group's
+   * content range instead of the playhead, also while the timeline is paused. Preview only.
+   */
+  freeRun?: boolean;
 }
 
 /** Id prefix of the header row a group occupies in the timeline track list. */

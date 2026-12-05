@@ -46,6 +46,9 @@ export function tryBuildNestedCompositionPassthroughLayer(input: {
   // playback stays on the nested renderer's continuity-aware path.
   if (
     ctx.isPlaying ||
+    // A free-run composition's own clock drives its layers' effect time; only the nested
+    // renderer carries it.
+    clip.freeRun ||
     !nestedLayer?.source ||
     nestedLayer.source.type !== 'video' ||
     nestedLayer.source.nestedComposition ||

@@ -471,7 +471,8 @@ export class RenderDispatcher {
           compositionHeight: nc.height,
           outputWidth: width,
           outputHeight: height,
-          isPlaying,
+          // A free-running composition changes every frame while paused: playback cost, not more.
+          isPlaying: isPlaying || nc.realtimePreview === true,
           particleQuality: isExporting ? 'export' : 'preview',
         });
         const view = d.nestedCompRenderer!.preRender(

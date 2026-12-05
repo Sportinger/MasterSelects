@@ -123,6 +123,7 @@ export const trackGroupToolDefinitions: ToolDefinition[] = [
           muted: { type: 'boolean', description: 'Audio groups: true mutes all tracks inside.' },
           solo: { type: 'boolean', description: 'Solo the group.' },
           locked: { type: 'boolean', description: 'Lock all tracks inside against edits.' },
+          freeRun: { type: 'boolean', description: 'Video groups: true loops the group\'s clips on the group\'s own clock over its content range, also while the timeline is paused (preview only; export stays on timeline time).' },
           labelColor: {
             type: 'string',
             enum: [...TRACK_GROUP_LABEL_COLORS],

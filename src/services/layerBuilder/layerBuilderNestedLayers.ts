@@ -16,6 +16,7 @@ import {
 } from './parentTransformEvaluation';
 import type { CompositionPixelSize } from '../../utils/parentPositionFrame';
 import type { FrameContext } from './types';
+import { containsFreeRunComposition } from '../freeRun/freeRunTargets';
 import type { TerrainProjectionDescriptor } from '../../types/terrainAttachment';
 
 export {
@@ -147,6 +148,7 @@ export function buildNestedCompositionSourceLayer(
     currentTime: nestedClipTime,
     sceneClips: nestedClip.nestedClips,
     sceneTracks: nestedClip.nestedTracks,
+    ...(ctx.freeRunning || containsFreeRunComposition(nestedClip) ? { realtimePreview: true } : {}),
   };
 
   const attachment = nestedClip.terrainAttachment;

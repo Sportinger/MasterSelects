@@ -10,6 +10,8 @@ import type { TrackGroupActionResult, TrackGroupActions } from './storeTypes/tra
 import {
   createTrackGroupInLayout,
   dissolveTrackGroupInLayout,
+  getTrackGroupTrackIds,
+  indexTrackGroups,
   moveTrackGroupItemsInLayout,
   normalizeTrackGroupLayout,
   removeTracksFromGroupsInLayout,
@@ -58,7 +60,7 @@ function updateGroup(
   return { ok: true, groupId };
 }
 
-function withFlag<K extends 'visible' | 'muted' | 'solo' | 'locked' | 'collapsed'>(
+function withFlag<K extends 'visible' | 'muted' | 'solo' | 'locked' | 'collapsed' | 'freeRun'>(
   group: TimelineTrackGroup,
   key: K,
   value: boolean,
@@ -170,6 +172,19 @@ export const createTrackGroupSlice: SliceCreator<TrackGroupActions> = (set, get)
 
   setTrackGroupLocked: (groupId, locked) =>
     updateGroup(set, get, groupId, group => withFlag(group, 'locked', locked, false)),
+
+  setTrackGroupFreeRun: (groupId, freeRun) => {
+    const { tracks, trackGroups } = get();
+    if (freeRun) {
+      const trackIds = new Set(getTrackGroupTrackIds(groupId, tracks, indexTrackGroups(trackGroups)));
+      if (tracks.some(track => trackIds.has(track.id) && track.type !== 'video')) {
+        return { ok: false, error: 'Free run is available for video track groups only.' };
+      }
+    }
+    const result = updateGroup(set, get, groupId, group => withFlag(group, 'freeRun', freeRun, false));
+    if (result.ok) get().invalidateCache();
+    return result;
+  },
 
   selectTimelineTrackRow: (rowId, mode = 'replace', orderedRowIds) => {
     const state = get();
