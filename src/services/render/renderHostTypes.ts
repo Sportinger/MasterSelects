@@ -40,6 +40,8 @@ export interface RenderHostRenderLoop {
   getIsRunning?: () => boolean;
   getLastSuccessfulRenderTime: () => number;
   start?: () => void;
+  /** Changes with every explicit render request (not with playback or scene-camera frames). */
+  getRequestEpoch?: () => number;
 }
 
 export interface RenderHostTelemetry {

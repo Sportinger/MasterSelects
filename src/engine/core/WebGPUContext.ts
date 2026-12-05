@@ -1,6 +1,6 @@
 // WebGPU device, adapter, and queue initialization
 
-import { prefersSoftwareTimelineCanvas } from '../../utils/canvasPlatform';
+import { prefersSoftwarePreviewPresentation, prefersSoftwareTimelineCanvas } from '../../utils/canvasPlatform';
 import { SoftwareOutputCanvas } from './SoftwareOutputCanvas';
 import { Logger } from '../../services/logger';
 import { attachWebGPUDeviceDiagnostics, markExpectedWebGPUDeviceDestruction, markWebGPUDeviceLossOwnerReported } from '../../services/runtimeDiagnostics';
@@ -12,6 +12,7 @@ import { DeviceLossPolicy, REPEATED_LOSS_WINDOW_MS, whenPageVisible } from './de
 import { guardGpuDevice } from './gpuPipelineGuard';
 
 const log = Logger.create('WebGPUContext');
+let nativeLinuxPresentLogged = false;
 
 export type DeviceLostCallback = (reason: string) => void;
 export type DeviceRestoredCallback = () => void | Promise<void>;
@@ -411,7 +412,7 @@ export class WebGPUContext {
   configureCanvas(canvas: HTMLCanvasElement): GPUCanvasContext | null {
     if (!this.device) return null;
 
-    if (prefersSoftwareTimelineCanvas()) {
+    if (prefersSoftwarePreviewPresentation()) {
       let context = this.softwareCanvases.get(canvas);
       if (!context) { context = new SoftwareOutputCanvas(canvas); this.softwareCanvases.set(canvas, context); }
       context.configure({ device: this.device, format: navigator.gpu.getPreferredCanvasFormat(), alphaMode: 'opaque' });
@@ -419,6 +420,10 @@ export class WebGPUContext {
       return context;
     }
     const context = canvas.getContext('webgpu');
+    if (context && !nativeLinuxPresentLogged && prefersSoftwareTimelineCanvas()) {
+      nativeLinuxPresentLogged = true;
+      log.info('Preview canvases use native WebGPU presentation on Linux (opt-in); a blank preview means Mesa does not composite them');
+    }
     if (context) {
       // Use the GPU's preferred format to avoid extra copies
       const preferredFormat = navigator.gpu.getPreferredCanvasFormat();

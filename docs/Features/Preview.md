@@ -80,7 +80,7 @@ Current preview-related overlays and modes include:
 
 - Non-active compositions are rendered as independent targets.
 - `renderScheduler` drives those targets without depending on the main editor preview loop.
-- A target redraws only when its frame changes (`src/services/independentTargetFrameGate.ts`): a composition target when its time, its stored composition, media files, source, viewport or canvas change (edits in the active timeline count only when one composition contains the other), for 600 ms after such a change (seeks and decodes land later), every frame while its layers have continuously animating effects, and once a second as a backstop. Active-comp layer views and nested texture copies redraw with each main-loop frame. `forceRender()` always redraws. Before, every target redrew on every animation frame, about 40 times a second on an idle 4K composition, and competed with the main preview while navigating the 3D camera.
+- A target redraws only when its frame changes (`src/services/independentTargetFrameGate.ts`): a composition target when its time, its stored composition, media files, source, viewport or canvas change (edits in the active timeline count only when one composition contains the other), for 600 ms after such a change (seeks and decodes land later), every frame while its layers have continuously animating effects, and once a second as a backstop, but only when something asked for a render since its last frame (`RenderLoop.getRequestEpoch`: `requestRender`, not camera-only frames). Scene navigation in the main preview therefore no longer redraws an unchanged second panel; before, its 4K redraw once a second showed as a stutter in the main preview. Active-comp layer views and nested texture copies redraw with each main-loop frame. `forceRender()` always redraws. Before, every target redrew on every animation frame, about 40 times a second on an idle 4K composition, and competed with the main preview while navigating the 3D camera.
 - A pinned child preview follows the parent playhead when that child is used as a nested composition. Linked audio companions do not create a second visual occurrence.
 - Parent and child previews reuse the already-composited nested GPU frame when their time and resolution match. The parent still applies its own wrapper transform, effects, masks, and crop.
 - Reusing the same child composition more than once in a parent keeps every visual instance on the normal nested render path during playback; paused preview may use the matching composited passthrough frame without turning the child's audio companion into a visual layer.
@@ -410,3 +410,8 @@ canvas dimensions. This avoids transparent/blank GPU canvases that expose stale
 window contents on Mesa. Android and other desktop platforms retain native GPU
 presentation. It adds a final readback cost on Linux; rendering and export quality
 are unchanged. WebGPU must still be available to perform the rendering.
+The canvas backing follows the shown size (CSS size times view zoom times device
+pixel ratio, capped at 2) instead of the composition size, readbacks are
+pipelined and converted to RGBA on the GPU, and the main preview paints before
+other panels. Native presentation is an opt-in that needs a page reload. Details
+and measurements: [Linux / Mesa GPU](./Linux-Mesa-GPU.md#software-presentation-of-gpu-preview-on-linux).

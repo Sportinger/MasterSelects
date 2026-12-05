@@ -7,8 +7,14 @@
  * then kept the GPU and, on Linux software presentation, the main thread busy while the user
  * navigated the 3D camera in the main preview. A target now redraws when the inputs of its
  * frame change (its key), during a short settle window after such a change (media seeks and
- * image decodes land a few frames later), while its layers animate on their own, and once per
- * heartbeat as a backstop for content that changes without touching any store.
+ * image decodes land a few frames later), and while its layers animate on their own.
+ *
+ * Content can also change without touching any store (a model, texture or font finishes loading).
+ * Such loads ask the engine for a render, which advances the render loop's request epoch. A
+ * target redraws for that at most once per heartbeat, and only when the epoch moved since its
+ * last frame. The heartbeat used to redraw every target once a second unconditionally: on Linux
+ * software presentation a 4K panel then read back and painted 33 MB once a second and the main
+ * preview stalled 50-150 ms in those moments while the user drove the 3D camera.
  */
 export const INDEPENDENT_TARGET_SETTLE_MS = 600;
 export const INDEPENDENT_TARGET_HEARTBEAT_MS = 1000;
@@ -18,12 +24,15 @@ interface TargetFrameState {
   changedAt: number;
   renderedAt: number;
   continuous: boolean;
+  requestEpoch: number | null;
 }
 
 export interface TargetFrameDecision {
   readonly key: string;
   /** Keep redrawing for this long after the key changed; 0 for frames copied from the main loop. */
   readonly settleMs: number;
+  /** The engine's render request epoch now; null when the host has none (heartbeat redraws then). */
+  readonly requestEpoch?: number | null;
 }
 
 const objectIds = new WeakMap<object, number>();
@@ -54,16 +63,19 @@ export class IndependentTargetFrameGate {
     const state = this.states.get(targetId);
     if (!state || state.key !== decision.key || state.continuous) return true;
     if (now - state.changedAt < decision.settleMs) return true;
-    return now - state.renderedAt >= this.heartbeatMs;
+    if (now - state.renderedAt < this.heartbeatMs) return false;
+    const epoch = decision.requestEpoch ?? null;
+    return epoch === null || state.requestEpoch === null || epoch !== state.requestEpoch;
   }
 
-  markRendered(targetId: string, key: string, now: number, continuous = false): void {
+  markRendered(targetId: string, key: string, now: number, continuous = false, requestEpoch: number | null = null): void {
     const state = this.states.get(targetId);
     this.states.set(targetId, {
       key,
       changedAt: state && state.key === key ? state.changedAt : now,
       renderedAt: now,
       continuous,
+      requestEpoch,
     });
   }
 

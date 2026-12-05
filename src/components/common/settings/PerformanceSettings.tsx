@@ -1,5 +1,40 @@
+import { useState } from 'react';
 import { useSettingsStore, type GPUPowerPreference } from '../../../stores/settingsStore';
+import {
+  isNativeLinuxPreviewPresentActive,
+  isNativeLinuxPreviewPresentRequested,
+  prefersSoftwareTimelineCanvas,
+  setNativeLinuxPreviewPresentRequested,
+} from '../../../utils/canvasPlatform';
 import { ScrubCacheSettings } from './ScrubCacheSettings';
+
+/** Linux only: experimental native WebGPU presentation of the previews (docs/Features/Linux-Mesa-GPU.md). */
+function LinuxPreviewPresentSetting() {
+  const [requested, setRequested] = useState(isNativeLinuxPreviewPresentRequested);
+  const pendingReload = requested !== isNativeLinuxPreviewPresentActive();
+  return (
+    <>
+      <label className="settings-row">
+        <span className="settings-label">Native GPU preview presentation (Linux, experimental)</span>
+        <input
+          type="checkbox"
+          checked={requested}
+          onChange={(event) => {
+            setNativeLinuxPreviewPresentRequested(event.target.checked);
+            setRequested(event.target.checked);
+          }}
+          className="settings-checkbox"
+        />
+      </label>
+      <p className="settings-hint">
+        Off by default: previews render on the GPU and are painted through the main thread, because Mesa can
+        leave a WebGPU canvas blank or transparent. On shows the GPU canvas directly (smoother, no readback).
+        If a preview stays empty or shows old window contents, turn it off again.
+        {pendingReload ? ' Takes effect after a page reload.' : ''}
+      </p>
+    </>
+  );
+}
 
 export function PerformanceSettings() {
   const {
@@ -31,6 +66,7 @@ export function PerformanceSettings() {
         <p className="settings-hint">
           Requires page reload to take effect.
         </p>
+        {prefersSoftwareTimelineCanvas() && <LinuxPreviewPresentSetting />}
       </div>
 
       <div className="settings-group">

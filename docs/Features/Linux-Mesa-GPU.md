@@ -129,9 +129,51 @@ canvas dimensions. This avoids transparent/blank GPU canvases that expose stale
 window contents on Mesa. Android and other desktop platforms retain native GPU
 presentation. It adds a final readback cost on Linux; rendering and export quality
 are unchanged. WebGPU must still be available to perform the rendering.
-The BGRA to RGBA copy swaps red and blue one 32-bit pixel at a time
-(`softwareCanvasPixels`); the byte-wise swap it replaced cost about 5 ms per
-present of a 1080p preview and half of that remains.
+
+How a frame gets on screen (`src/engine/core/SoftwareOutputCanvas.ts`):
+
+- **Readback right after the render.** `getCurrentTexture()` queues the copy in
+  a microtask, so it is submitted right behind the caller's render. Up to two
+  readbacks run at once (the next frame's copy no longer waits for the previous
+  mapping); a third frame waits and only the newest frame is kept. Readback
+  buffers come from a small pool instead of being created per frame.
+- **Colour swap on the GPU.** A tiny pass (`softwarePresentRgba.ts`) converts the
+  BGRA output to RGBA before the copy. `putImageData` then paints an `ImageData`
+  built over the mapped buffer itself, including the 256-byte row padding, cut
+  off by the dirty rectangle: no JavaScript pixel copy and no 8 MB array per
+  1080p frame. Until the pipeline is ready (it is created asynchronously), or if
+  the device refuses it, `softwareCanvasPixels` swaps on the CPU as before.
+- **Painting on the animation frame, main preview first**
+  (`softwarePresentScheduler.ts`). Finished readbacks are painted in one
+  `requestAnimationFrame` callback. Main previews paint first; secondary
+  surfaces (independent preview panels, scopes) paint only while the frame has
+  used less than 4 ms, and at the latest 100 ms after they became ready. A
+  second panel can no longer delay the main preview's present.
+- **Backing at the shown size** (`src/components/preview/previewCanvasBacking.ts`).
+  The canvas backing follows the size the preview is shown at (CSS size times
+  view zoom times device pixel ratio, the ratio capped at 2), in steps of an
+  eighth of the render size, never above it. A 4K panel 478 px wide reads back
+  480x270 instead of 3840x2160. Native presentation keeps the render size.
+
+Measured headless (AMD RDNA 3 iGPU, ANGLE Vulkan, stage scene with two GLB
+models; main preview 478 px wide, a second preview on a 4K composition; 3 s W
+drive, three runs): main-preview presents 52-54/s before, 59.7-60/s after; gap
+p90 25-28 ms before, 17.5-18 ms after; p99 41-56 ms before, 22-23 ms after;
+gaps over 25 ms 14-18 before, 0-1 after. With the backing forced to 1080p (the
+readback pipeline alone) the main preview still holds 59-60/s with p90 17-18 ms.
+
+### Native presentation as an opt-in
+
+**Settings > Performance > GPU > Native GPU preview presentation (Linux,
+experimental)**, or `localStorage['ms.preview.nativeLinuxPresent'] = '1'`,
+switches preview and output canvases back to a `webgpu` canvas context on Linux
+(`isNativeLinuxPreviewPresentActive` in `src/utils/canvasPlatform.ts`). It takes
+effect after a page reload: a canvas that once returned a 2D context can never
+return a `webgpu` one, so the choice is read once per page. Software presentation
+stays the default because native canvases on Mesa may never be composited
+(transparent or blank preview, stale window contents) even though every draw
+call succeeds. If the preview stays blank with the opt-in, switch it off and
+reload. Timeline canvases are not affected.
 
 ## Video export capture
 

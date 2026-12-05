@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { rotoPreview } from '../../services/roto/rotoPreview';
 import { RotoPreviewOverlay } from './RotoPreviewOverlay';
 import type { createTextBoundsNumericProperty } from '../../types/animationProperties';
@@ -12,6 +12,7 @@ import { useEngineStore, type GaussianSplatLoadProgressEntry } from '../../store
 import { useTimelineStore } from '../../stores/timeline';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import { resolvePreviewRenderQuality } from '../../hooks/engine/useEngineResolutionSync';
+import { currentDevicePixelRatio, resolvePreviewCanvasBacking } from './previewCanvasBacking';
 import type { MediaFile } from '../../stores/mediaStore';
 import type { PreviewQuality } from '../../stores/settingsStore';
 import type { SceneCameraConfig, SceneViewport } from '../../engine/scene/types';
@@ -235,17 +236,25 @@ export function PreviewCanvasMount({
   // the render resolution instead of comp size, so a 4K comp played at 1080p does
   // not write a 4K swapchain every frame. Worker hosts own a transferred canvas.
   const previewInMotion = useTimelineStore((state) => state.isPlaying || state.isDraggingPlayhead);
+  // On Linux software presentation the backing also follows the size the canvas is shown at
+  // (previewCanvasBacking): every presented frame is read back and painted on the main thread.
   const canvasBacking = renderHostPort.getTelemetry().mode === 'main'
     ? (() => {
         const quality = resolvePreviewRenderQuality(
           effectiveResolution.width, effectiveResolution.height, previewQuality, previewInMotion,
         );
-        return {
+        const displayZoom = viewTransform.transform ? viewZoom : 1;
+        return resolvePreviewCanvasBacking({
           width: Math.max(1, Math.round(effectiveResolution.width * quality)),
           height: Math.max(1, Math.round(effectiveResolution.height * quality)),
-        };
+        }, { width: canvasSize.width * displayZoom, height: canvasSize.height * displayZoom }, currentDevicePixelRatio());
       })()
     : effectiveResolution;
+  // A resized backing store starts black; the main preview has to draw it again (independent
+  // panels notice the new canvas size themselves).
+  useEffect(() => {
+    renderHostPort.requestRender();
+  }, [canvasBacking.width, canvasBacking.height]);
   const rotoActive = !!rotoState && rotoState.compositionId === displayedCompId && rotoState.clipId === selectedClip?.id;
   const layerEditTouchBridge = useTouchMouseBridge<HTMLCanvasElement>();
   const preview3DMediaDrop = usePreview3DMediaDrop({

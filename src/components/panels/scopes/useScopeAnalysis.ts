@@ -21,7 +21,8 @@ export function createScopeCanvasContext(canvas: HTMLCanvasElement): GPUCanvasCo
   if (prefersSoftwareTimelineCanvas()) {
     let context = softwareContexts.get(canvas);
     if (!context) {
-      context = new SoftwareOutputCanvas(canvas);
+      // Scopes paint after the previews in a frame (softwarePresentScheduler).
+      context = new SoftwareOutputCanvas(canvas, { presentPriority: 'secondary' });
       softwareContexts.set(canvas, context);
     }
     return context;

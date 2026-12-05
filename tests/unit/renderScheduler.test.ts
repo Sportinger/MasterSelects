@@ -46,6 +46,7 @@ const hoisted = vi.hoisted(() => ({
   prepareComposition: vi.fn(async () => true),
   copyNestedCompTextureToPreview: vi.fn(() => false),
   renderToPreviewCanvas: vi.fn(),
+  requestEpoch: null as number | null,
 }));
 
 vi.mock('../../src/services/logger', () => ({
@@ -95,6 +96,7 @@ vi.mock('../../src/engine/WebGPUEngine', () => ({
 
 vi.mock('../../src/services/render/renderHostPort', () => ({
   renderHostPort: {
+    getRenderLoop: () => (hoisted.requestEpoch === null ? null : { getLastSuccessfulRenderTime: () => 0, getRequestEpoch: () => hoisted.requestEpoch }),
     getIsExporting: vi.fn(() => false),
     copyNestedCompTextureToPreview: hoisted.copyNestedCompTextureToPreview,
     renderToPreviewCanvas: hoisted.renderToPreviewCanvas,
@@ -459,6 +461,21 @@ describe('renderScheduler idle targets', () => {
     for (let i = 0; i < 20; i++) frame(16);
     // At most the heartbeat redraw within ~1 s of idle frames.
     expect(hoisted.renderToPreviewCanvas.mock.calls.length - idle).toBeLessThanOrEqual(1);
+  });
+
+  it('does not redraw an unchanged panel at all while no render is requested (scene navigation)', () => {
+    hoisted.requestEpoch = 3;
+    try {
+      for (let i = 0; i < 50; i++) frame(16);
+      const settled = hoisted.renderToPreviewCanvas.mock.calls.length;
+      for (let i = 0; i < 200; i++) frame(16);
+      expect(hoisted.renderToPreviewCanvas.mock.calls.length).toBe(settled);
+      hoisted.requestEpoch = 4; // e.g. a texture finished loading
+      for (let i = 0; i < 70; i++) frame(16);
+      expect(hoisted.renderToPreviewCanvas.mock.calls.length).toBe(settled + 1);
+    } finally {
+      hoisted.requestEpoch = null;
+    }
   });
 
   it('redraws when the composition time or its stored data changes, and always when forced', () => {

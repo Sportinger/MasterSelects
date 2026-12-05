@@ -9,6 +9,7 @@ import { useRenderTargetStore } from '../../stores/renderTargetStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { renderScheduler } from '../../services/renderScheduler';
 import { renderHostPort } from '../../services/render/renderHostPort';
+import { currentDevicePixelRatio, resolvePreviewCanvasBacking } from './previewCanvasBacking';
 
 interface MultiPreviewSlotProps {
   panelId: string;
@@ -74,6 +75,8 @@ export function MultiPreviewSlot({
   const effectiveResolution = displayedComp
     ? { width: displayedComp.width, height: displayedComp.height }
     : useSettingsStore.getState().outputResolution;
+  // Software presentation on Linux reads every frame back: back the canvas at its shown size.
+  const canvasBacking = resolvePreviewCanvasBacking(effectiveResolution, canvasSize, currentDevicePixelRatio());
 
   // Register canvas with engine + render target store + render scheduler
   useEffect(() => {
@@ -265,8 +268,8 @@ export function MultiPreviewSlot({
         ) : (
           <canvas
             ref={canvasRef}
-            width={effectiveResolution.width}
-            height={effectiveResolution.height}
+            width={canvasBacking.width}
+            height={canvasBacking.height}
             className="preview-canvas"
             style={{
               width: canvasSize.width,

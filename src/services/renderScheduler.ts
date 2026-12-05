@@ -383,9 +383,15 @@ class RenderSchedulerService {
       referenceKey(timelineState.tracks),
       referenceKey(timelineState.clipKeyframes),
     ].join(',');
+    // Explicit render requests (a model or texture finished loading) let unchanged targets redraw
+    // once per heartbeat; scene-camera moves and playback frames of the main preview do not.
+    const requestEpoch = renderHostPort.getRenderLoop()?.getRequestEpoch?.() ?? null;
     const gate = (targetId: string, key: string, settleMs: number): boolean => (
-      force || this.frameGate.needsFrame(targetId, { key, settleMs }, frameNow)
+      force || this.frameGate.needsFrame(targetId, { key, settleMs, requestEpoch }, frameNow)
     );
+    const markRendered = (targetId: string, key: string, continuous = false): void => {
+      this.frameGate.markRendered(targetId, key, frameNow, continuous, requestEpoch);
+    };
 
     // Per-frame evaluation cache: evaluate each composition only once
     const evalCache = new Map<string, { layers: Layer[]; time: number }>();
@@ -410,7 +416,7 @@ class RenderSchedulerService {
         const blackKey = `black|${keyBase}`;
         if (!gate(targetId, blackKey, 0)) continue;
         renderHostPort.renderToPreviewCanvas(targetId, []);
-        this.frameGate.markRendered(targetId, blackKey, frameNow);
+        markRendered(targetId, blackKey);
         this.recordRuntimeJob({
           targetId,
           compositionId: null,
@@ -451,7 +457,7 @@ class RenderSchedulerService {
           filtered = normalizeIsolatedLayerPreview(filtered);
         }
         renderHostPort.renderToPreviewCanvas(targetId, filtered, activeCompFrame.frameContext);
-        this.frameGate.markRendered(targetId, activeKey, frameNow);
+        markRendered(targetId, activeKey);
         this.recordRuntimeJob({
           targetId,
           compositionId: compId,
@@ -485,7 +491,7 @@ class RenderSchedulerService {
             compId,
             renderOccurrenceKey,
           )) {
-            this.frameGate.markRendered(targetId, copyKey, frameNow);
+            markRendered(targetId, copyKey);
             this.recordRuntimeJob({
               targetId,
               compositionId: compId,
@@ -555,7 +561,7 @@ class RenderSchedulerService {
         compositionId: compId,
         timelineTimeSeconds: playheadTime,
       });
-      this.frameGate.markRendered(targetId, compositionKey, frameNow, continuous);
+      markRendered(targetId, compositionKey, continuous);
       this.recordRuntimeJob({
         targetId,
         compositionId: compId,

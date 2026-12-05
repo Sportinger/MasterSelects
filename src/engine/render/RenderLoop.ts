@@ -31,6 +31,10 @@ export class RenderLoop {
   // moves (and replays of skipped frames) do not advance it, so nested composition frames rendered
   // at the current epoch stay valid for them.
   private contentEpoch = 0;
+  // Advances only with explicit render requests (requestRender, requestNewFrameRender, a stall
+  // wake): something outside the stores may have changed, such as a loaded model, texture or
+  // font. Unrequested playback/continuous frames and scene-camera moves leave it alone.
+  private requestEpoch = 0;
   private deferredRequestReason: string | null = null;
   private lastRenderedPlayhead = -1;
 
@@ -455,6 +459,7 @@ export class RenderLoop {
       this.isIdle = false;
       this.renderRequested = true;
       this.contentEpoch++;
+      this.requestEpoch++;
       this.lastActivityTime = now;
 
       // If the RAF loop itself has died (animationId is null but isRunning is true),
@@ -498,6 +503,7 @@ export class RenderLoop {
 
   requestRender(): void {
     this.contentEpoch++;
+    this.requestEpoch++;
     this.wakeForRequest();
   }
 
@@ -513,6 +519,11 @@ export class RenderLoop {
   /** Changes whenever a frame may show new composition content; see requestCameraRender. */
   getContentEpoch(): number {
     return this.contentEpoch;
+  }
+
+  /** Changes with every explicit render request; see requestEpoch. */
+  getRequestEpoch(): number {
+    return this.requestEpoch;
   }
 
   private wakeForRequest(): void {
