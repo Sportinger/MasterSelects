@@ -2,9 +2,10 @@
 // channel, outputs with learn buttons, level meter and piano roll.
 
 import { useMemo } from 'react';
+import { InspectorSection } from '../../inspector/InspectorPrimitives';
 import { InspectorSelect, type InspectorSelectOption } from '../../inspector/InspectorSelect';
 import { ResolveInspectorNumberRow } from '../properties/resolveInspector/ResolveInspectorNumberRow';
-import { ResolveInspectorRow, ResolveInspectorSection } from '../properties/resolveInspector/ResolveInspectorPrimitives';
+import { ResolveInspectorRow } from '../properties/resolveInspector/ResolveInspectorPrimitives';
 import { useLivePitchStore, IDLE_LIVE_PITCH_STATUS } from '../../../stores/livePitchStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { livePitchManager } from '../../../services/livePitch/livePitchManager';
@@ -113,11 +114,28 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, learning }: Live
 
   return (
     <div className="live-notes-card" data-testid={`live-notes-card-${analysis.id}`}>
-      <ResolveInspectorSection
+      {/* A stopped analysis stays open and editable: the source, channel and outputs are chosen
+          before it starts. Starting and stopping use the visible button, not a section switch. */}
+      <InspectorSection
+        variant="resolve"
         title={`${analysis.label} (${SOURCE_LABELS[analysis.source]})`}
-        enabled={running}
-        onEnabledChange={toggleRunning}
         headerActions={(
+          <>
+          <button
+            type="button"
+            className={`live-notes-button live-notes-start${running ? ' is-running' : ''}`}
+            data-testid={`live-notes-start-${analysis.id}`}
+            disabled={status.state === 'starting'}
+            onClick={(event) => {
+              event.currentTarget.blur();
+              toggleRunning(!running);
+            }}
+            title={running ? 'Stop this analysis' : (analysis.source === 'tab'
+              ? 'Start: Chrome asks which tab to share; tick "Share tab audio"'
+              : 'Start this analysis')}
+          >
+            {status.state === 'starting' ? 'Starting...' : running ? 'Stop' : 'Start'}
+          </button>
           <button
             type="button"
             className="live-notes-button live-notes-button--quiet"
@@ -129,6 +147,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, learning }: Live
           >
             Remove
           </button>
+          </>
         )}
       >
         {analysis.source === 'input' && (
@@ -228,7 +247,7 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, learning }: Live
             </div>
           ))}
         </div>
-      </ResolveInspectorSection>
+      </InspectorSection>
     </div>
   );
 }

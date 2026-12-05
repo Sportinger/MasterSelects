@@ -175,3 +175,16 @@
   justify-content: flex-end;
   gap: 2px;
 }
+
+.live-notes-start {
+  min-width: 52px;
+  background: var(--accent, #2d8cff);
+  border-color: var(--accent, #2d8cff);
+  color: #fff;
+  font-weight: 600;
+}
+
+.live-notes-start.is-running {
+  background: transparent;
+  color: var(--text-primary, #ddd);
+}

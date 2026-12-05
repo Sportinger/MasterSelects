@@ -10,7 +10,7 @@ Each analysis listens to one source and becomes its own internal MIDI device, fo
 
 1. Open **View → Panels → Live Notes** (or add the panel from a dock tab's **Audio** group).
 2. Click **+ Input**, **+ Tab**, **+ Track** or **+ Master**, then pick the device, channel or track in the new card.
-3. Switch the card on with the dot in its header. The keyboard strip shows the notes it hears.
+3. Press **Start** in the card header. The keyboard strip shows the notes it hears. A stopped card stays open, so pick the input, channel and outputs before you start; **Stop** ends the analysis.
 4. Right-click a parameter name in the Properties panel, choose **Learn MIDI** and play a key. For a level or count value, press the matching **Send** button in the card instead.
 
 **Tip:** tick **Gate** on a note mapping in the **MIDI Mapping** panel. The parameter then jumps to the note's velocity while the key sounds and falls back to its minimum when the note ends.
@@ -19,7 +19,7 @@ Each analysis listens to one source and becomes its own internal MIDI device, fo
 
 **+ Input** – a microphone or audio interface. Pick the device under **Input**. With a multichannel interface, **Channel** picks one input, for example the XLR channel of the piano microphone, or **Mono sum** for all channels together. The browser delivers raw sound: echo cancellation, noise suppression and automatic gain are switched off.
 
-**+ Tab** – the sound of a browser tab, for example a YouTube video. Switching the card on opens Chrome's share dialog: pick the tab and tick **Share tab audio**. Only the sound is used. On Linux, Chrome delivers sound only for tabs, not for windows or the entire screen. A tab analysis has to be started with a click each time; the browser does not allow a page to reopen the share dialog by itself.
+**+ Tab** – the sound of a browser tab, for example a YouTube video. Pressing **Start** opens Chrome's share dialog: pick the tab and tick **Share tab audio**. Only the sound is used. On Linux, Chrome delivers sound only for tabs, not for windows or the entire screen. A tab analysis has to be started with a click each time; the browser does not allow a page to reopen the share dialog by itself.
 
 **+ Track** – the sound of an audio or MIDI track of the timeline, after its volume, effects and pan.
 
