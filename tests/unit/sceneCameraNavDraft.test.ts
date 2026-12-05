@@ -69,6 +69,38 @@ describe('scene camera navigation draft', () => {
     expect(getSceneCameraNavDraft('cam', 3)).toEqual({ positionY: 5 });
   });
 
+  it('holds an unkeyed pose at every time while playback moves the playhead', () => {
+    const commit = vi.fn();
+    beginSceneCameraNavGesture();
+    // Playback: every sample arrives at a new playhead time.
+    stageSceneCameraNavDraft('cam', null, { rotationY: 10 }, commit);
+    stageSceneCameraNavDraft('cam', null, { rotationY: 20, positionX: 1 }, commit);
+    stageSceneCameraNavDraft('cam', null, { rotationY: 30 }, commit);
+
+    expect(commit).not.toHaveBeenCalled();
+    for (const time of [0, 2.04, 2.08, 7.5]) {
+      expect(getSceneCameraNavDraft('cam', time)).toEqual({ rotationY: 30, positionX: 1 });
+    }
+    expect(applySceneCameraNavDraftToTransform('cam', 4.2, baseTransform).rotation.y).toBe(30);
+
+    endSceneCameraNavGesture();
+
+    expect(commit).toHaveBeenCalledOnce();
+    expect(commit).toHaveBeenCalledWith('cam', { rotationY: 30, positionX: 1 }, null);
+    expect(getSceneCameraNavDraft('cam', 2)).toBeNull();
+  });
+
+  it('commits an unkeyed pose before a keyed sample takes over, and the other way round', () => {
+    const commit = vi.fn();
+    stageSceneCameraNavDraft('cam', null, { positionX: 1 }, commit);
+    stageSceneCameraNavDraft('cam', 2, { positionY: 5 }, commit);
+    expect(commit).toHaveBeenLastCalledWith('cam', { positionX: 1 }, null);
+
+    stageSceneCameraNavDraft('cam', null, { positionZ: 3 }, commit);
+    expect(commit).toHaveBeenLastCalledWith('cam', { positionY: 5 }, 2);
+    expect(getSceneCameraNavDraft('cam', 9)).toEqual({ positionZ: 3 });
+  });
+
   it('is read by the render-side camera transform resolution', () => {
     const camera = {
       id: 'cam',

@@ -159,8 +159,10 @@ export function useEngine() {
 
         if (timelineState.isPlaying && hasVisualRenderDemand) {
           const visualFrameKey = getVisualPlaybackFrameKey(currentPlayhead);
+          // A scene-camera move (navigation during playback) is a new picture of the same frame.
           const canSkipDuplicateVisualFrame =
             !frameReason?.newFrameReady &&
+            !frameReason?.cameraFrame &&
             !hasPlaybackWarmup &&
             !hasActiveTemporalClip &&
             !hasActiveBackgroundLayer &&

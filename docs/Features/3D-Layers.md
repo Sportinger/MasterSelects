@@ -345,6 +345,30 @@ picture froze and then jumped on (seen as the camera drifting on after release).
 Without a project session (legacy history) the pose is still written at the
 release, inside the gesture batch.
 
+**Navigating during playback.** A camera without position or rotation keyframes
+(and not recording) stages a timeless pose (`clipLocalTime: null` in
+`sceneCameraNavDraft`): it shows at every playhead time, so an orbit during
+playback no longer snaps back each frame while the playhead moves on, and it is
+written once, after the quiet pause, to the clip transform. A keyed or recording
+camera keeps a pose staged at the playhead time it was made at, and it is written
+as keyframes there: during playback that is camera recording. A timeless pose
+there would show one pose over the whole animation and land as one keyframe at
+an arbitrary time. Camera moves request a camera frame
+(`RenderLoopFrameReason.cameraFrame`), which during playback is rendered between
+the composition's sampling deadlines and is not skipped as a duplicate frame, so
+the camera turns at display rate instead of the composition frame rate.
+Measured headless (25 fps stage, 2 s orbit drag during playback): 1 store write
+instead of 19, no snap-backs, 58 main-preview presents instead of 27-28 (p50
+33 ms apart instead of 56-58 ms; playback alone gives 48).
+
+**Orbit and pan follow WASD.** An orbit or pan that runs while WASD/QE fly keeps
+the flight: the orbit moves its pivot and start pose by the distance the camera
+flew since the orbit's last step (`followSceneOrbitCameraDrift`), and pan moves
+from the current pose by the pointer delta since its last step. Before, both
+recomputed the pose from where the gesture started and pulled the camera back
+every pointer move (W plus orbit: 0.06 units in 1.7 s instead of 2.3). Look was
+already incremental.
+
 Release of a 0.7 s WASD drive, same headless setup as below:
 
 | | Before | After |
@@ -375,7 +399,7 @@ composition with analog effects, a second preview on another 4K composition;
 | Long animation frames | 20, mean 74 ms | 2-3, only the store write (50-80 ms; now in the pause after release) |
 | Main preview presents | 11/s, p50 86 ms apart | 27/s, 15 ms (p90 24 ms) from input to present |
 | Child composition renders per orbit frame | 1 | 0 |
-| Second preview presents, idle / orbit | 39/s / 17/s | 1/s / 1/s |
+| Second preview presents, idle / orbit | 39/s / 17/s | 1/s / 1/s (now 0 while nothing requests a render) |
 
 WASD/QE work while the pointer is over the preview even when focus is in another
 panel; the first key moves focus into the preview and is kept from global

@@ -15,6 +15,8 @@ export interface RenderLoopCallbacks {
 
 export interface RenderLoopFrameReason {
   newFrameReady: boolean;
+  /** The scene camera moved (requestCameraRender): during playback this frame is not a duplicate. */
+  cameraFrame?: boolean;
 }
 
 export class RenderLoop {
@@ -56,6 +58,9 @@ export class RenderLoop {
   private playbackGapLeadMs = Number.NaN;
   private continuousRender = false;
   private newFrameReady = false; // Fresh program frames bypass the sampling deadline
+  // Scene-camera moves bypass it too: navigating during playback would otherwise move the camera
+  // only at the composition frame rate (25 steps a second for a 25 fps stage).
+  private cameraFrameRequested = false;
   private lastRenderTime = 0;
   private playbackTargetFps = 60;
   // The browser clock samples at least twice per visual frame. A source-rate
@@ -240,6 +245,7 @@ export class RenderLoop {
           }
           if (
             !this.newFrameReady
+            && !this.cameraFrameRequested
             && this.playbackNextRenderTime > 0
             && timestamp + this.FRAME_TIME_TOLERANCE < this.playbackNextRenderTime
           ) {
@@ -315,8 +321,11 @@ export class RenderLoop {
           this.contentEpoch++;
         }
         try {
-          const frameReason = { newFrameReady: this.newFrameReady };
+          const frameReason: RenderLoopFrameReason = this.cameraFrameRequested
+            ? { newFrameReady: this.newFrameReady, cameraFrame: true }
+            : { newFrameReady: this.newFrameReady };
           this.newFrameReady = false;
+          this.cameraFrameRequested = false;
           const rendered = this.callbacks.onRender(frameReason) !== false;
           if (rendered) {
             this.lastSuccessfulRender = timestamp;
@@ -513,6 +522,7 @@ export class RenderLoop {
    * rendered at the current epoch may be reused.
    */
   requestCameraRender(): void {
+    this.cameraFrameRequested = true;
     this.wakeForRequest();
   }
 

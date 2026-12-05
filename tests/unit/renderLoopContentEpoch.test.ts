@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RenderLoop } from '../../src/engine/render/RenderLoop';
+import { RenderLoop, type RenderLoopFrameReason } from '../../src/engine/render/RenderLoop';
 import { SceneNestedFrameEpochs } from '../../src/engine/render/nestedComp/sceneNestedCompositions';
 
 vi.mock('../../src/services/logger', () => ({
@@ -13,19 +13,20 @@ afterEach(() => {
 
 function createLoop() {
   const callbacks: FrameRequestCallback[] = [];
+  const reasons: Array<RenderLoopFrameReason | undefined> = [];
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { callbacks.push(cb); return callbacks.length; });
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   let now = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => now);
   const epochs: number[] = [];
-  const loop: RenderLoop = new RenderLoop({ recordRafGap: vi.fn(), resetPerSecondCounters: vi.fn() } as never, {
+  const loop: RenderLoop = new RenderLoop({ recordRafGap: vi.fn(), resetPerSecondCounters: vi.fn(), setTargetFps: vi.fn() } as never, {
     isRecovering: () => false,
     isExporting: () => false,
-    onRender: () => { epochs.push(loop.getContentEpoch()); },
+    onRender: (reason) => { epochs.push(loop.getContentEpoch()); reasons.push(reason); },
   });
   const tick = () => { now += 1000 / 60; callbacks.shift()!(now); };
-  return { loop, tick, epochs };
+  return { loop, tick, epochs, reasons };
 }
 
 describe('render loop content epoch', () => {
@@ -60,6 +61,47 @@ describe('render loop content epoch', () => {
       for (let i = 0; i < 4; i++) tick();
       const distinct = new Set(epochs.slice(-3));
       expect(distinct.size).toBe(3);
+    } finally { loop.stop(); }
+  });
+});
+
+describe('render loop request epoch and camera frames', () => {
+  it('advances the request epoch only for explicit render requests', () => {
+    const { loop, tick } = createLoop();
+    try {
+      loop.start();
+      for (let i = 0; i < 90; i++) tick();
+      const settled = loop.getRequestEpoch();
+      loop.requestCameraRender(); tick(); tick();
+      expect(loop.getRequestEpoch()).toBe(settled);
+      loop.requestRender();
+      expect(loop.getRequestEpoch()).toBe(settled + 1);
+      // Switching continuous rendering on asks once; its frames do not.
+      loop.setContinuousRender(true); tick();
+      const continuous = loop.getRequestEpoch();
+      for (let i = 0; i < 5; i++) tick();
+      expect(loop.getRequestEpoch()).toBe(continuous);
+    } finally { loop.stop(); }
+  });
+
+  it('renders a scene-camera move during playback between the sampling deadlines', () => {
+    const { loop, tick, reasons } = createLoop();
+    try {
+      loop.start();
+      loop.setVisualTargetFps(10);
+      loop.setIsPlaying(true);
+      for (let i = 0; i < 30; i++) tick();
+      const sampled = reasons.length;
+      // Sampling a 10 fps timeline renders far fewer than 30 frames per 30 display ticks.
+      expect(sampled).toBeLessThan(15);
+      const before = reasons.length;
+      let cameraFrames = 0;
+      for (let i = 0; i < 10; i++) {
+        loop.requestCameraRender();
+        tick();
+      }
+      cameraFrames = reasons.slice(before).filter((reason) => reason?.cameraFrame).length;
+      expect(cameraFrames).toBeGreaterThanOrEqual(9);
     } finally { loop.stop(); }
   });
 });

@@ -40,6 +40,10 @@ interface OrbitStart {
   localOffsetX?: number;
   localOffsetY?: number;
   localOffsetZ?: number;
+  /** Where the orbit last placed the camera; unset until its first step (the start position counts). */
+  placedPosX?: number;
+  placedPosY?: number;
+  placedPosZ?: number;
 }
 
 interface PanStart {
@@ -112,6 +116,30 @@ export function resolveSceneNavigationLookRotation(
   };
 }
 
+const ORBIT_DRIFT_EPSILON = 1e-9;
+
+/**
+ * Lets the orbit rig follow camera moves made by something else during an orbit drag, typically
+ * WASD/QE flying while the left button is held. Each orbit step is computed from the pivot and
+ * start pose of the mouse press; without this, every pointer move pulled the camera back onto
+ * the orbit sphere around the old pivot and undid the flight. The distance the camera moved
+ * since the orbit last placed it is added to the pivot and the start position, so the orbit
+ * continues around a pivot that travelled with the camera. Mutates and returns the start.
+ */
+export function followSceneOrbitCameraDrift<T extends OrbitStart>(start: T, current: SceneVector3 | null): T {
+  if (!current) return start;
+  const driftX = current.x - (start.placedPosX ?? start.startPosX);
+  const driftY = current.y - (start.placedPosY ?? start.startPosY);
+  const driftZ = current.z - (start.placedPosZ ?? start.startPosZ);
+  if (Math.abs(driftX) <= ORBIT_DRIFT_EPSILON && Math.abs(driftY) <= ORBIT_DRIFT_EPSILON && Math.abs(driftZ) <= ORBIT_DRIFT_EPSILON) {
+    return start;
+  }
+  start.pivotX += driftX; start.pivotY += driftY; start.pivotZ += driftZ;
+  start.startPosX += driftX; start.startPosY += driftY; start.startPosZ += driftZ;
+  start.placedPosX = current.x; start.placedPosY = current.y; start.placedPosZ = current.z;
+  return start;
+}
+
 function addSceneVectors(a: SceneVector3, b: SceneVector3): SceneVector3 {
   return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
 }
@@ -171,8 +199,12 @@ export function usePreviewSceneNavigationPointerEffects({
     if (!isGaussianOrbiting) return;
 
     const handleWindowMouseMove = (event: MouseEvent) => {
+      const orbitStart = gaussianOrbitStartRef.current;
+      if (!orbitStart.clipId) return;
+      if (!navigationSceneNavClip || navigationSceneNavClip.id !== orbitStart.clipId) return;
+      // WASD may have flown the camera since the last orbit step: the rig travels along.
+      followSceneOrbitCameraDrift(orbitStart, getFreshSceneNavTransform(navigationSceneNavClip)?.position ?? null);
       const {
-        clipId,
         x,
         y,
         pitch,
@@ -188,9 +220,7 @@ export function usePreviewSceneNavigationPointerEffects({
         localOffsetX,
         localOffsetY,
         localOffsetZ,
-      } = gaussianOrbitStartRef.current;
-      if (!clipId) return;
-      if (!navigationSceneNavClip || navigationSceneNavClip.id !== clipId) return;
+      } = orbitStart;
 
       const dx = event.clientX - x;
       const dy = event.clientY - y;
@@ -228,6 +258,9 @@ export function usePreviewSceneNavigationPointerEffects({
         }
       }
 
+      orbitStart.placedPosX = nextPosition.x;
+      orbitStart.placedPosY = nextPosition.y;
+      orbitStart.placedPosZ = nextPosition.z;
       applyNavigationCameraValues(navigationSceneNavClip, {
         orbitPivot: { x: pivotX, y: pivotY, z: pivotZ },
         positionX: nextPosition.x,
@@ -257,6 +290,7 @@ export function usePreviewSceneNavigationPointerEffects({
     effectiveResolution.width,
     endSceneNavHistoryBatch,
     gaussianOrbitStartRef,
+    getFreshSceneNavTransform,
     getSceneNavSolveSettings,
     isGaussianOrbiting,
     navigationSceneNavClip,
@@ -350,21 +384,24 @@ export function usePreviewSceneNavigationPointerEffects({
     if (!isGaussianPanning) return;
 
     const handleWindowMouseMove = (event: MouseEvent) => {
-      const { clipId, x, y, panX, panY, panZ } = gaussianPanStartRef.current;
-      if (!clipId) return;
-      if (!navigationSceneNavClip || navigationSceneNavClip.id !== clipId) return;
+      const panStart = gaussianPanStartRef.current;
+      if (!panStart.clipId) return;
+      if (!navigationSceneNavClip || navigationSceneNavClip.id !== panStart.clipId) return;
 
-      const dx = event.clientX - x;
-      const dy = event.clientY - y;
+      // Incremental from the camera's current pose, like look: a pan computed from the pose of
+      // the mouse press undid WASD flying on every pointer move.
+      const dx = event.clientX - panStart.x;
+      const dy = event.clientY - panStart.y;
+      if (dx === 0 && dy === 0) return;
       const freshTransform = getFreshSceneNavTransform(navigationSceneNavClip);
       const solveSettings = getSceneNavSolveSettings(navigationSceneNavClip);
       if (!freshTransform || !solveSettings) return;
+      panStart.x = event.clientX;
+      panStart.y = event.clientY;
+      const { x: panX, y: panY, z: panZ } = freshTransform.position;
 
       const frame = resolveOrbitCameraFrame(
-        {
-          ...freshTransform,
-          position: { x: panX, y: panY, z: panZ },
-        },
+        freshTransform,
         solveSettings.settings,
         { width: effectiveResolution.width, height: effectiveResolution.height },
         solveSettings.sceneBounds,

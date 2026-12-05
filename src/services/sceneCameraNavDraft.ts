@@ -10,8 +10,18 @@ import type { ClipTransform } from '../types/timelineCore';
  * `resolveSceneClipTransform`), and the store receives the final pose once when the gesture
  * ends: one undo step, one saved revision.
  *
- * A draft belongs to one clip-local time. Resolving the clip at another time ignores it, so a
- * playhead move during a gesture never smears the pose across keyframes.
+ * A draft of a keyed camera belongs to one clip-local time. Resolving the clip at another time
+ * ignores it, so a playhead move during a gesture never smears the pose across keyframes. A
+ * camera without keyframes has one pose for the whole clip: its draft has no time
+ * (`clipLocalTime` null) and applies at every time. During playback the playhead moves every
+ * frame; a timed draft would be committed with every sample and the camera would jump back to
+ * the stored pose between samples.
+ *
+ * A keyed camera (or one whose pose is being recorded) keeps timed drafts during playback too:
+ * each sample is a pose at its playhead time, and a sample at a new time writes the previous one
+ * as keyframes there, as navigation did before poses were staged (camera recording). A timeless
+ * draft would show one pose over the whole animation in the preview and then land as a single
+ * keyframe at whatever time the pause write happens to run.
  */
 export interface SceneCameraNavDraftValues {
   positionX?: number;
@@ -24,11 +34,12 @@ export interface SceneCameraNavDraftValues {
 export type SceneCameraNavDraftCommit = (
   clipId: string,
   values: SceneCameraNavDraftValues,
-  clipLocalTime: number,
+  clipLocalTime: number | null,
 ) => void;
 
 interface SceneCameraNavDraft {
-  clipLocalTime: number;
+  /** null: the pose holds at every clip time (camera without keyframes). */
+  clipLocalTime: number | null;
   values: SceneCameraNavDraftValues;
   commit: SceneCameraNavDraftCommit;
 }
@@ -101,18 +112,24 @@ export function flushSceneCameraNavDrafts(): void {
   scheduleNotify();
 }
 
+function isSameDraftTime(a: number | null, b: number | null): boolean {
+  if (a === null || b === null) return a === b;
+  return Math.abs(a - b) <= TIME_EPSILON;
+}
+
 /**
  * Stages a navigation sample. Values merge with the clip's staged pose; a sample at another
- * clip-local time first commits the pose staged at the earlier time.
+ * clip-local time first commits the pose staged at the earlier time. Pass null as time for a
+ * camera without keyframes: its pose holds at every time.
  */
 export function stageSceneCameraNavDraft(
   clipId: string,
-  clipLocalTime: number,
+  clipLocalTime: number | null,
   values: SceneCameraNavDraftValues,
   commit: SceneCameraNavDraftCommit,
 ): void {
   const previous = drafts.get(clipId);
-  const sameTime = previous !== undefined && Math.abs(previous.clipLocalTime - clipLocalTime) <= TIME_EPSILON;
+  const sameTime = previous !== undefined && isSameDraftTime(previous.clipLocalTime, clipLocalTime);
   if (previous && !sameTime) commitDraft(clipId, previous);
   drafts.set(clipId, {
     clipLocalTime,
@@ -123,11 +140,13 @@ export function stageSceneCameraNavDraft(
   scheduleNotify();
 }
 
-/** The staged pose of a clip at this clip-local time, or null. */
+/** The staged pose of a clip at this clip-local time, or null. A draft without time applies at every time. */
 export function getSceneCameraNavDraft(clipId: string, clipLocalTime: number): SceneCameraNavDraftValues | null {
   if (drafts.size === 0) return null;
   const draft = drafts.get(clipId);
-  if (!draft || !Number.isFinite(clipLocalTime) || Math.abs(draft.clipLocalTime - clipLocalTime) > TIME_EPSILON) return null;
+  if (!draft) return null;
+  if (draft.clipLocalTime === null) return draft.values;
+  if (!Number.isFinite(clipLocalTime) || Math.abs(draft.clipLocalTime - clipLocalTime) > TIME_EPSILON) return null;
   return draft.values;
 }
 

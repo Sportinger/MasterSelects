@@ -24,6 +24,8 @@ import {
   type SceneNavCameraValues,
 } from './usePreviewEditCameraConfig';
 
+const SCENE_NAV_CAMERA_PROPERTIES: readonly CameraProperty[] = ['position.x', 'position.y', 'position.z', 'rotation.x', 'rotation.y'];
+
 interface UsePreviewSceneCameraActionsOptions {
   addKeyframe: (clipId: string, property: CameraProperty, value: number, clipLocalTime?: number) => void;
   editCameraClipIdRef: MutableRefObject<string | null>;
@@ -108,7 +110,7 @@ export function usePreviewSceneCameraActions({
   const commitSceneCameraDraft = useCallback<SceneCameraNavDraftCommit>((clipId, values, clipLocalTime) => {
     const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId);
     if (clip?.source?.type !== 'camera') return;
-    writeSceneCameraValues(clipId, values, clipLocalTime);
+    writeSceneCameraValues(clipId, values, clipLocalTime ?? undefined);
     // The picture already shows this pose (it was staged); composition frames stay valid.
     renderHostPort.requestCameraRender?.();
   }, [writeSceneCameraValues]);
@@ -125,7 +127,10 @@ export function usePreviewSceneCameraActions({
     }
     if (!engineState.sceneNavNoKeyframes && clip?.source?.type === 'camera' && isSceneCameraNavGestureActive()) {
       // During a gesture only the render follows the pointer; the store gets the pose at release.
-      stageSceneCameraNavDraft(clipId, timelineState.playheadPosition - clip.startTime, values, commitSceneCameraDraft);
+      // A keyed pose belongs to the playhead time; an unkeyed one holds at every time, so playback
+      // during the gesture neither commits every sample nor shows the stored pose between samples.
+      const keyed = SCENE_NAV_CAMERA_PROPERTIES.some((property) => hasKeyframes(clipId, property) || isRecording(clipId, property));
+      stageSceneCameraNavDraft(clipId, keyed ? timelineState.playheadPosition - clip.startTime : null, values, commitSceneCameraDraft);
       renderHostPort.requestCameraRender?.();
       return;
     }
@@ -159,7 +164,7 @@ export function usePreviewSceneCameraActions({
     if (hasSceneCameraNavDrafts()) commitStagedSceneCameraNav();
     writeSceneCameraValues(clipId, values);
     renderHostPort.requestRender();
-  }, [commitSceneCameraDraft, writeSceneCameraValues]);
+  }, [commitSceneCameraDraft, hasKeyframes, isRecording, writeSceneCameraValues]);
 
   const getSceneNavSolveSettings = useCallback((clip: TimelineClip | null) => {
     if (clip?.source?.type !== 'camera') return null;
