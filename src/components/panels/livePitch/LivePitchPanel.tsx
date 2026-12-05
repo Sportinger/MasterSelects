@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useLivePitchStore } from '../../../stores/livePitchStore';
 import { useMIDIStore } from '../../../stores/midiStore';
 import { livePitchManager } from '../../../services/livePitch/livePitchManager';
-import { listAudioInputDevices } from '../../../services/livePitch/livePitchSources';
+import { listAudioInputDevices, requestAudioInputAccess } from '../../../services/livePitch/livePitchSources';
 import type { LivePitchSourceKind } from '../../../services/livePitch/livePitchTypes';
 import { describeMIDILearnTarget } from '../../../types/midi';
 import { LivePitchAnalysisCard } from './LivePitchAnalysisCard';
@@ -41,6 +41,14 @@ export function LivePitchPanel() {
   }, [anyRunning]);
 
   const learnDescription = describeMIDILearnTarget(learnTarget);
+  const [inputAccessError, setInputAccessError] = useState<string | null>(null);
+  const showInputs = () => {
+    setInputAccessError(null);
+    requestAudioInputAccess()
+      .then(() => listAudioInputDevices())
+      .then(setInputDevices)
+      .catch((error: unknown) => setInputAccessError(error instanceof Error ? error.message : String(error)));
+  };
 
   return (
     <div className="live-notes-panel" data-testid="live-notes-panel">
@@ -82,6 +90,8 @@ export function LivePitchPanel() {
             key={analysis.id}
             analysis={analysis}
             inputDevices={inputDevices}
+            onShowInputs={showInputs}
+            inputAccessError={inputAccessError}
             learning={learnTarget !== null}
           />
         ))}

@@ -130,3 +130,14 @@ export async function listAudioInputDevices(): Promise<Array<{ deviceId: string;
     .filter((device) => device.kind === 'audioinput')
     .map((device, index) => ({ deviceId: device.deviceId, label: device.label || `Input ${index + 1}` }));
 }
+
+/**
+ * Asks once for microphone access so that the browser lists every audio input with its name.
+ * Before that, Chrome reports a single unnamed input, and the Input menu could only offer the
+ * default. The opened stream is closed again at once.
+ */
+export async function requestAudioInputAccess(): Promise<void> {
+  if (!navigator.mediaDevices?.getUserMedia) return;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  stream.getTracks().forEach((track) => track.stop());
+}

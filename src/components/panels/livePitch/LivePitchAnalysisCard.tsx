@@ -58,6 +58,9 @@ const OUTPUT_ROWS: OutputRow[] = [
 interface LivePitchAnalysisCardProps {
   analysis: LivePitchAnalysisSettings;
   inputDevices: Array<{ deviceId: string; label: string }>;
+  /** Asks for microphone access so every input appears with its name. */
+  onShowInputs: () => void;
+  inputAccessError: string | null;
   learning: boolean;
 }
 
@@ -65,7 +68,7 @@ function formatDb(db: number): string {
   return db <= -100 ? '-inf' : `${db.toFixed(0)} dB`;
 }
 
-export function LivePitchAnalysisCard({ analysis, inputDevices, learning }: LivePitchAnalysisCardProps) {
+export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, inputAccessError, learning }: LivePitchAnalysisCardProps) {
   const status = useLivePitchStore((state) => state.runtime[analysis.id]) ?? IDLE_LIVE_PITCH_STATUS;
   const updateAnalysis = useLivePitchStore((state) => state.updateAnalysis);
   const removeAnalysis = useLivePitchStore((state) => state.removeAnalysis);
@@ -155,6 +158,22 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, learning }: Live
             <InspectorSelect ariaLabel="Audio input" value={analysis.deviceId} options={deviceOptions}
               onChange={(deviceId) => update({ deviceId })} />
           </ResolveInspectorRow>
+        )}
+        {analysis.source === 'input' && deviceOptions.length <= 1 && (
+          <div className="live-notes-input-access">
+            <button
+              type="button"
+              className="live-notes-button"
+              onClick={(event) => {
+                event.currentTarget.blur();
+                onShowInputs();
+              }}
+            >
+              Show all inputs
+            </button>
+            <span className="live-notes-muted">Chrome asks once for microphone access, then lists every input (audio interface, USB, ...).</span>
+            {inputAccessError && <div className="live-notes-error" role="alert">{inputAccessError}</div>}
+          </div>
         )}
         {analysis.source === 'track' && (
           <ResolveInspectorRow label="Track">

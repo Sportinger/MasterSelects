@@ -196,3 +196,12 @@
   align-items: center;
   gap: var(--sp-3, 12px);
 }
+
+.live-notes-input-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2, 8px);
+  padding: 2px 0 6px;
+  font-size: var(--font-xs);
+}

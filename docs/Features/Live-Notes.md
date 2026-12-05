@@ -27,7 +27,7 @@ Each analysis listens to one source and becomes its own internal MIDI device, fo
 
 ## Options
 
-**Input** – the audio device of an input analysis. **Default input** follows the system setting.
+**Input** – the audio device of an input analysis. **Default input** follows the system setting. Until Chrome has microphone access it lists no other inputs: press **Show all inputs** in the card and allow access once.
 
 **Track** – the timeline track of a track analysis.
 
