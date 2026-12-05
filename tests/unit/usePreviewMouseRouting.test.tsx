@@ -6,6 +6,7 @@ import { usePreviewMouseRouting } from '../../src/components/preview/usePreviewM
 import type { TimelineClip } from '../../src/types/timeline';
 import type { ClipTransform } from '../../src/types/timelineCore';
 import { useEngineStore } from '../../src/stores/engineStore';
+import { useTimelineStore } from '../../src/stores/timeline';
 
 function createMouseEvent(target: HTMLElement, button: number, shiftKey = false): React.MouseEvent {
   return {
@@ -19,6 +20,8 @@ function createMouseEvent(target: HTMLElement, button: number, shiftKey = false)
 }
 
 function setupMouseRouting(options: {
+  canvasClickSceneNavCamera?: TimelineClip | null;
+  isSceneObjectTarget?: boolean;
   sceneNavEnabled?: boolean;
   viewNavigationEnabled?: boolean;
 } = {}) {
@@ -64,6 +67,7 @@ function setupMouseRouting(options: {
   const { result } = renderHook(() => usePreviewMouseRouting({
     activeEditCameraOrthoFrame: null,
     beginEffectOrbitDrag: vi.fn(),
+    canvasClickSceneNavCamera: options.canvasClickSceneNavCamera ?? null,
     canvasSize: { width: 1920, height: 1080 },
     containerRef: { current: container },
     editCameraOrthoMode: null,
@@ -93,7 +97,7 @@ function setupMouseRouting(options: {
     isCanvasInteractionTarget: target => target === canvas,
     isEditCameraOrthoPanning: false,
     isPanning: false,
-    isSceneObjectInteractionTarget: () => false,
+    isSceneObjectInteractionTarget: () => options.isSceneObjectTarget ?? false,
     navigationSceneNavClip,
     panStart: { current: { x: 0, y: 0, panX: 0, panY: 0 } },
     sceneNavEnabled: options.sceneNavEnabled ?? true,
@@ -192,6 +196,64 @@ describe('preview camera mouse routing', () => {
     expect(event.preventDefault).toHaveBeenCalledOnce();
     expect(routing.setIsPanning).toHaveBeenCalledWith(true);
     expect(routing.startSceneNavHistoryBatch).not.toHaveBeenCalled();
+  });
+
+  describe('a click into the 3D picture while no camera is the navigation target', () => {
+    const sceneCamera = { id: 'scene-camera', source: { type: 'camera' } } as unknown as TimelineClip;
+
+    beforeEach(() => {
+      useEngineStore.setState({ sceneNavClipId: null });
+    });
+
+    it.each([
+      ['left', 0, false, 'Scene orbit'],
+      ['shift + left', 0, true, 'Scene pan'],
+      ['middle', 1, false, 'Scene pan'],
+      ['right', 2, false, 'Scene look'],
+    ] as const)('%s press selects the scene camera and navigates in the same press', (_label, button, shiftKey, kind) => {
+      const selectClip = vi.spyOn(useTimelineStore.getState(), 'selectClip').mockImplementation(() => {});
+      const routing = setupMouseRouting({
+        canvasClickSceneNavCamera: sceneCamera,
+        sceneNavEnabled: false,
+        viewNavigationEnabled: true,
+      });
+
+      routing.result.current.handleMouseDown(createMouseEvent(routing.canvas, button, shiftKey));
+
+      expect(selectClip).toHaveBeenCalledWith('scene-camera');
+      expect(useEngineStore.getState().sceneNavClipId).toBe('scene-camera');
+      expect(routing.startSceneNavHistoryBatch).toHaveBeenCalledWith(kind);
+      expect(routing.setIsPanning).not.toHaveBeenCalled();
+      if (kind === 'Scene orbit') expect(routing.gaussianOrbitStart.current.clipId).toBe('scene-camera');
+      selectClip.mockRestore();
+    });
+
+    it('leaves object badges and gizmos to their own selection', () => {
+      const selectClip = vi.spyOn(useTimelineStore.getState(), 'selectClip').mockImplementation(() => {});
+      const routing = setupMouseRouting({
+        canvasClickSceneNavCamera: sceneCamera,
+        isSceneObjectTarget: true,
+        sceneNavEnabled: false,
+      });
+
+      routing.result.current.handleMouseDown(createMouseEvent(routing.canvas, 0));
+
+      expect(selectClip).not.toHaveBeenCalled();
+      expect(useEngineStore.getState().sceneNavClipId).toBeNull();
+      expect(routing.startSceneNavHistoryBatch).not.toHaveBeenCalled();
+      selectClip.mockRestore();
+    });
+
+    it('ignores presses outside the canvas', () => {
+      const selectClip = vi.spyOn(useTimelineStore.getState(), 'selectClip').mockImplementation(() => {});
+      const routing = setupMouseRouting({ canvasClickSceneNavCamera: sceneCamera, sceneNavEnabled: false });
+
+      routing.result.current.handleMouseDown(createMouseEvent(document.createElement('div'), 0));
+
+      expect(selectClip).not.toHaveBeenCalled();
+      expect(routing.startSceneNavHistoryBatch).not.toHaveBeenCalled();
+      selectClip.mockRestore();
+    });
   });
 
   it('uses the chosen scene object as the orbit pivot', () => {

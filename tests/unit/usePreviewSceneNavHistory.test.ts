@@ -13,6 +13,13 @@ vi.mock('../../src/services/project/repository/transaction/editorGestureOwnershi
   },
 }));
 
+const session = vi.hoisted(() => ({ current: null as object | null }));
+vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime', () => ({
+  getEditorRepositorySession: () => session.current,
+}));
+const pauseWrite = vi.hoisted(() => ({ holdSceneCameraNavCommit: vi.fn(), scheduleSceneCameraNavCommit: vi.fn() }));
+vi.mock('../../src/services/sceneCameraNavCommit', () => pauseWrite);
+
 import { usePreviewSceneNavHistory } from '../../src/components/preview/usePreviewSceneNavHistory';
 import {
   getSceneCameraNavDraft,
@@ -25,6 +32,9 @@ afterEach(() => {
   resetSceneCameraNavDraftsForTests();
   history.startBatch.mockClear();
   history.endBatch.mockClear();
+  pauseWrite.holdSceneCameraNavCommit.mockClear();
+  pauseWrite.scheduleSceneCameraNavCommit.mockClear();
+  session.current = null;
 });
 
 describe('preview scene navigation history', () => {
@@ -53,6 +63,28 @@ describe('preview scene navigation history', () => {
 
     act(() => result.current.endSceneNavHistoryBatch('Scene look'));
     expect(history.endBatch).toHaveBeenCalledOnce();
+  });
+
+  it('with a project session leaves the pose staged at the release for the pause write', () => {
+    session.current = {};
+    const { result } = renderHook(() => usePreviewSceneNavHistory(false));
+    const commit = vi.fn();
+
+    act(() => result.current.startSceneNavHistoryBatch('Scene look'));
+    expect(pauseWrite.holdSceneCameraNavCommit).toHaveBeenCalledOnce();
+    act(() => result.current.startSceneNavHistoryBatch('Scene move'));
+    stageSceneCameraNavDraft('cam', 1, { positionZ: -3 }, commit);
+    act(() => result.current.endSceneNavHistoryBatch('Scene look'));
+    act(() => result.current.endSceneNavHistoryBatch('Scene move'));
+
+    // The release writes nothing: the picture keeps the staged pose, the batch is closed.
+    expect(commit).not.toHaveBeenCalled();
+    expect(history.endBatch).toHaveBeenCalledOnce();
+    expect(isSceneCameraNavGestureActive()).toBe(false);
+    expect(getSceneCameraNavDraft('cam', 1)).toEqual({ positionZ: -3 });
+    // The first gesture kind names the undo step.
+    expect(pauseWrite.scheduleSceneCameraNavCommit).toHaveBeenCalledOnce();
+    expect(pauseWrite.scheduleSceneCameraNavCommit).toHaveBeenCalledWith('Scene look');
   });
 
   it('ends every open gesture without a label and stays out of the edit camera', () => {

@@ -428,6 +428,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
 
   const {
     activeSharedSceneOverlayContent,
+    canvasClickSceneNavCamera,
     freeCanvasNavigationMode,
     layerTransformMode,
     maskNavigationMode,
@@ -637,6 +638,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     editCameraOrthoViewActive,
     effectOrbitActive,
     beginEffectOrbitDrag,
+    canvasClickSceneNavCamera: activeCanvasTool === 'move' && !sam2Active ? canvasClickSceneNavCamera : null,
     endGaussianWheelBatch,
     viewNavigationEnabled,
     gaussianFpsLookStart,

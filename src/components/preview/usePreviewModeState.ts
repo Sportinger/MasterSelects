@@ -25,6 +25,29 @@ export function shouldShowSceneObjectOverlay(
     && (!isPlaying || editMode);
 }
 
+/**
+ * The scene camera that a click into the preview canvas makes the navigation target, so orbit,
+ * pan, look and WASD work without selecting the camera clip first: the active camera at the
+ * playhead of the composition this preview edits, on a visible track, while no camera is the
+ * target yet and the plain preview (no Edit mode, no source monitor) shows it. Clicks on object
+ * badges, gizmos and controls never reach this (see usePreviewMouseRouting).
+ */
+export function resolveCanvasClickSceneNavCamera(input: {
+  activeCameraClipAtPlayhead: TimelineClip | null;
+  editMode: boolean;
+  isEditableSource: boolean;
+  sceneNavEnabled: boolean;
+  sourceMonitorActive: boolean;
+  tracks: TimelineTrack[];
+}): TimelineClip | null {
+  const camera = input.activeCameraClipAtPlayhead;
+  if (!camera || input.sceneNavEnabled || !input.isEditableSource || input.editMode || input.sourceMonitorActive) {
+    return null;
+  }
+  const track = input.tracks.find((candidate) => candidate.id === camera.trackId);
+  return track && track.visible !== false ? camera : null;
+}
+
 interface UsePreviewModeStateOptions {
   activeCameraClipAtPlayhead: TimelineClip | null;
   clips: TimelineClip[];
@@ -213,6 +236,14 @@ export function usePreviewModeState({
     selectedClip?.textProperties &&
     selectedTextLayer,
   );
+  const canvasClickSceneNavCamera = resolveCanvasClickSceneNavCamera({
+    activeCameraClipAtPlayhead,
+    editMode,
+    isEditableSource,
+    sceneNavEnabled,
+    sourceMonitorActive,
+    tracks,
+  });
   const sceneObjectOverlaySelectedClipId =
     editCameraModeActive &&
     editCameraOrthoViewActive &&
@@ -256,6 +287,7 @@ export function usePreviewModeState({
   return {
     activeEditCameraOrthoFrame,
     activeSharedSceneOverlayContent,
+    canvasClickSceneNavCamera,
     freeCanvasNavigationMode,
     layerTransformMode,
     maskNavigationMode,

@@ -9,10 +9,12 @@ import type { SceneVector3 } from '../../engine/scene/types';
 import type { TimelineClip } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
 import {
+  hasSceneCameraNavDrafts,
   isSceneCameraNavGestureActive,
   stageSceneCameraNavDraft,
   type SceneCameraNavDraftCommit,
 } from '../../services/sceneCameraNavDraft';
+import { commitStagedSceneCameraNav } from '../../services/sceneCameraNavCommit';
 import { getSharedSceneDefaultCameraDistance } from './previewSceneCameraMath';
 import {
   applySceneCameraLiveOverrideToTransform,
@@ -107,7 +109,8 @@ export function usePreviewSceneCameraActions({
     const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === clipId);
     if (clip?.source?.type !== 'camera') return;
     writeSceneCameraValues(clipId, values, clipLocalTime);
-    renderHostPort.requestRender();
+    // The picture already shows this pose (it was staged); composition frames stay valid.
+    renderHostPort.requestCameraRender?.();
   }, [writeSceneCameraValues]);
 
   const applySceneCameraValues = useCallback((clipId: string, values: SceneNavCameraValues) => {
@@ -152,6 +155,8 @@ export function usePreviewSceneCameraActions({
       return;
     }
 
+    // A pose still waiting for its pause write goes first; it would hide this write and then overwrite it.
+    if (hasSceneCameraNavDrafts()) commitStagedSceneCameraNav();
     writeSceneCameraValues(clipId, values);
     renderHostPort.requestRender();
   }, [commitSceneCameraDraft, writeSceneCameraValues]);

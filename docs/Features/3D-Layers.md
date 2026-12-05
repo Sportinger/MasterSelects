@@ -308,17 +308,54 @@ Camera clips expose camera settings inside the Transform tab:
 The Timeline identifies scene-camera clips with a compact `3D` plus video-camera badge. Entering the factory 3D layout reuses the empty top video layer when possible and otherwise creates a new top layer so the automatic scene camera never overlaps footage.
 
 The Transform tab becomes scene-navigation controls for the active camera clip. In FPS mode, the preview accepts WASD/QE navigation plus uncapped mouse look. Free scene navigation belongs to camera clips.
+
+**A click into the 3D picture selects the scene camera.** In the normal preview (not
+Edit mode, not the source monitor, Move tool) a press on the canvas of the edited
+composition makes the active camera clip at the playhead the navigation target:
+it selects the clip and sets Scene Nav on it, and the same press already orbits
+(left), pans (Shift + left, middle) or looks (right). WASD/QE work right after the
+click. Object badges, gizmos and controls keep their own selection; the camera
+track must be visible (`resolveCanvasClickSceneNavCamera` in
+`usePreviewModeState.ts`, routing in `usePreviewMouseRouting.ts`). In such a
+composition a middle drag therefore pans the camera instead of the view; the Hand
+tool still pans the view.
 Lens controls change the projection/FOV without rewriting camera position fields. Camera Position X/Y/Z is the real camera eye position in world space. The camera Edit view draws the timeline-camera frame from FOV/mm and Resolution X/Y, so the front frame grows for wider lenses, shrinks for tele lenses, and follows the configured gate aspect. The preview wheel in Scene Nav moves that camera position along the current view direction and does not edit `camera.fov` or the full-frame-equivalent mm field.
 
 **Navigation follows the pointer.** While an orbit, pan, look, wheel dolly or
 WASD move runs, the camera pose lives in `src/services/sceneCameraNavDraft.ts`
 instead of the timeline store. Rendering and the scene overlay read it
 (`getInterpolatedTransform`, `resolveSceneClipTransform`), and only a
-camera-only frame is requested. When the gesture ends, the final pose is written
-once through the normal path: keyframes at the playhead when the pose is keyed or
-recording, otherwise the clip transform. Overlapping gestures (right-button look
+camera-only frame is requested. The final pose is written once through the
+normal path: keyframes at the playhead when the pose is keyed or recording,
+otherwise the clip transform. Overlapping gestures (right-button look
 while WASD moves) share one batch (`usePreviewSceneNavHistory`): one undo step and
-one saved revision for the whole navigation. The WASD frame loop binds to that
+one saved revision for the whole navigation.
+
+**The write waits for a quiet pause** (`src/services/sceneCameraNavCommit.ts`).
+Releasing the keys or the button writes nothing; the pose stays staged and keeps
+showing, and 400 ms later it is written in its own editor transaction (one undo
+step, one revision, named after the first gesture). A navigation gesture within
+the pause continues the same pose. Any other input writes the pose first, before
+its own handlers run: a key other than WASD/QE in or over a preview (Undo, Play,
+shortcuts), a click or wheel outside the canvas or on a badge, gizmo or control,
+leaving or hiding the window, and a direct camera write from the Properties panel.
+Before, the write ran at the release: it re-rendered the editor and both 3D
+composition planes before the last steps of the drive reached the screen, so the
+picture froze and then jumped on (seen as the camera drifting on after release).
+Without a project session (legacy history) the pose is still written at the
+release, inside the gesture batch.
+
+Release of a 0.7 s WASD drive, same headless setup as below:
+
+| | Before | After |
+|---|---|---|
+| Release event (key-up) | 47-50 ms, of it ~46 ms React re-render | 0.8 ms (right-button look: 3.7 ms) |
+| Final pose on screen | after the stall, ~70 ms behind | in the frame of the release |
+| Long tasks right after release | ~70 ms, then 19-23 ms and ~10 ms | none over 10 ms |
+| Store write, React re-render, two child composition renders | at the release | 400 ms later, while the picture stands still |
+
+The rendered picture is still one WASD tick behind the staged pose: the render
+loop's animation frame runs before the WASD tick of the same frame. The WASD frame loop binds to that
 shared batch (`bindSceneNavGestureCallback`), not to the key press: a key pressed
 during a right-button look only has a short automatic input gesture, and a loop
 bound to it stopped after the first few frames until the key was pressed again.
@@ -335,7 +372,7 @@ composition with analog effects, a second preview on another 4K composition;
 |---|---|---|
 | Pointer moves handled in 3 s | 24 | 80 (input rate of the test driver) |
 | Script time per camera move | ~90 ms | ~12 ms, presentation included |
-| Long animation frames | 20, mean 74 ms | 2-3, only the write at release (50-80 ms) |
+| Long animation frames | 20, mean 74 ms | 2-3, only the store write (50-80 ms; now in the pause after release) |
 | Main preview presents | 11/s, p50 86 ms apart | 27/s, 15 ms (p90 24 ms) from input to present |
 | Child composition renders per orbit frame | 1 | 0 |
 | Second preview presents, idle / orbit | 39/s / 17/s | 1/s / 1/s |
@@ -481,7 +518,8 @@ The Transform tab is context-sensitive:
 | `src/engine/export/ExportLayerBuilder.ts` | Export layer building for shared scene content |
 | `src/engine/render/nestedComp/sceneNestedCompositions.ts` | Shared render of 3D composition planes (one per composition frame) |
 | `src/engine/render/dispatcher/sharedScene3DProcessor.ts` | Renders 3D composition frames before the scene pass; reuses them for camera-only frames |
-| `src/services/sceneCameraNavDraft.ts` | Live camera pose of a running scene-navigation gesture, written to the store at its end |
+| `src/services/sceneCameraNavDraft.ts` | Live camera pose of scene navigation, staged until it is written to the store |
+| `src/services/sceneCameraNavCommit.ts` | Writes the staged camera pose in a quiet pause after navigation, or before other input |
 | `src/components/preview/usePreviewSceneNavHistory.ts` | One history batch for overlapping navigation gestures |
 | `src/engine/native3d/sceneRenderer/planeUniforms.ts` | Plane size and UVs of a source region |
 | `src/utils/sourceRect.ts` | Source region validation |

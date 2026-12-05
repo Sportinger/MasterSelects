@@ -338,6 +338,8 @@ Edit mode is a canvas overlay for layer transforms.
 
 ### Scene Camera Navigation
 
+- A press on the 3D picture of the edited composition (normal preview, Move tool) selects the active scene camera at the playhead as the navigation target and navigates in the same press: left orbits, Shift + left or middle pans, right looks; WASD/QE work right after. Object badges, gizmos and controls keep their own selection. See [3D Layers](./3D-Layers.md#scene-camera).
+- The navigated pose is written to the timeline 400 ms after navigation pauses, not at the release of a key or button, so the release does not stall the picture. Other input (Undo, Play, a click in the timeline or the properties) writes it first. See [3D Layers](./3D-Layers.md#scene-camera).
 - When Scene Nav is active on a camera clip, the preview wheel moves the real camera position along the current view direction, updating Position X/Y/Z as needed. It does not change FOV or millimeters.
 - The Transform tab shows the same lens value as both FOV degrees and full-frame-equivalent mm; those lens fields are independent from camera position.
 - Resolution X/Y controls the camera gate aspect used by the edit-view camera frame.

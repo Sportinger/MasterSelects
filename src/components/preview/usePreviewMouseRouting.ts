@@ -5,6 +5,7 @@ import { isPerspectiveGuideTarget } from './previewPanelDom';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import type { SceneVector3 } from '../../engine/scene/types';
 import { useEngineStore } from '../../stores/engineStore';
+import { useTimelineStore } from '../../stores/timeline';
 import type { TimelineClip } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
 import {
@@ -58,6 +59,11 @@ interface UsePreviewMouseRoutingOptions {
   editCameraOrthoViewActive: boolean;
   effectOrbitActive: boolean;
   beginEffectOrbitDrag: (event: React.MouseEvent, mode: 'orbit' | 'pan') => void;
+  /**
+   * The scene camera a canvas click makes the navigation target (see
+   * resolveCanvasClickSceneNavCamera); null when no click should change the target.
+   */
+  canvasClickSceneNavCamera?: TimelineClip | null;
   endGaussianWheelBatch: () => void;
   gaussianFpsLookStart: MutableRefObject<{ clipId: string | null; x: number; y: number }>;
   gaussianOrbitStart: MutableRefObject<{
@@ -124,6 +130,7 @@ export function usePreviewMouseRouting({
   editCameraOrthoViewActive,
   effectOrbitActive,
   beginEffectOrbitDrag,
+  canvasClickSceneNavCamera = null,
   endGaussianWheelBatch,
   gaussianFpsLookStart: gaussianFpsLookStartRef,
   gaussianOrbitStart: gaussianOrbitStartRef,
@@ -245,8 +252,23 @@ export function usePreviewMouseRouting({
       return;
     }
 
-    if (sceneNavEnabled && navigationSceneNavClip && isCanvasInteractionTarget(event.target)) {
-      const freshTransform = getFreshSceneNavTransform(navigationSceneNavClip);
+    let sceneNavClip = sceneNavEnabled ? navigationSceneNavClip : null;
+    if (
+      !sceneNavClip
+      && canvasClickSceneNavCamera
+      && !effectOrbitActive
+      && event.button <= 2
+      && isCanvasInteractionTarget(event.target)
+    ) {
+      // A click into the 3D picture selects the scene camera as the navigation target; the same
+      // press already orbits, pans or looks. Object badges and gizmos returned above.
+      useTimelineStore.getState().selectClip(canvasClickSceneNavCamera.id);
+      useEngineStore.getState().setSceneNavClipId(canvasClickSceneNavCamera.id);
+      sceneNavClip = canvasClickSceneNavCamera;
+    }
+
+    if (sceneNavClip && isCanvasInteractionTarget(event.target)) {
+      const freshTransform = getFreshSceneNavTransform(sceneNavClip);
       if (!freshTransform) return;
 
       if (event.button === 0) {
@@ -256,7 +278,7 @@ export function usePreviewMouseRouting({
           endGaussianWheelBatch();
           startSceneNavHistoryBatch('Scene pan');
           gaussianPanStartRef.current = {
-            clipId: navigationSceneNavClip.id,
+            clipId: sceneNavClip.id,
             x: event.clientX,
             y: event.clientY,
             panX: freshTransform.position.x,
@@ -268,7 +290,7 @@ export function usePreviewMouseRouting({
         }
         event.preventDefault();
         endGaussianWheelBatch();
-        const solveSettings = getSceneNavSolveSettings(navigationSceneNavClip);
+        const solveSettings = getSceneNavSolveSettings(sceneNavClip);
         if (!solveSettings) return;
         startSceneNavHistoryBatch('Scene orbit');
         const orbitTarget = useEngineStore.getState().sceneNavOrbitTarget;
@@ -280,7 +302,7 @@ export function usePreviewMouseRouting({
           orbitTarget?.pivot,
         );
         gaussianOrbitStartRef.current = {
-          clipId: navigationSceneNavClip.id,
+          clipId: sceneNavClip.id,
           x: event.clientX,
           y: event.clientY,
           pitch: freshTransform.rotation.x,
@@ -307,7 +329,7 @@ export function usePreviewMouseRouting({
         endGaussianWheelBatch();
         startSceneNavHistoryBatch('Scene pan');
         gaussianPanStartRef.current = {
-          clipId: navigationSceneNavClip.id,
+          clipId: sceneNavClip.id,
           x: event.clientX,
           y: event.clientY,
           panX: freshTransform.position.x,
@@ -323,7 +345,7 @@ export function usePreviewMouseRouting({
         endGaussianWheelBatch();
         startSceneNavHistoryBatch('Scene look');
         gaussianFpsLookStartRef.current = {
-          clipId: navigationSceneNavClip.id,
+          clipId: sceneNavClip.id,
           x: event.clientX,
           y: event.clientY,
         };
@@ -359,6 +381,7 @@ export function usePreviewMouseRouting({
     handleCanvasToolClick,
     activeEditCameraOrthoFrame,
     beginEffectOrbitDrag,
+    canvasClickSceneNavCamera,
     canvasSize.height,
     canvasSize.width,
     containerRef,

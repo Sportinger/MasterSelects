@@ -79,10 +79,19 @@ export function isSceneCameraNavGestureActive(): boolean {
   return gestureActive;
 }
 
-/** Ends the gesture and writes every staged pose through its commit. */
-export function endSceneCameraNavGesture(): void {
+/**
+ * Ends the gesture and writes every staged pose through its commit. With `flush: false` the
+ * poses stay staged (and keep showing) until flushSceneCameraNavDrafts writes them; see
+ * sceneCameraNavCommit, which writes them in a quiet pause after the gesture.
+ */
+export function endSceneCameraNavGesture(options: { flush?: boolean } = {}): void {
   gestureActive = false;
-  flushSceneCameraNavDrafts();
+  if (options.flush !== false) flushSceneCameraNavDrafts();
+}
+
+/** True while a pose is staged and not yet written to the store. */
+export function hasSceneCameraNavDrafts(): boolean {
+  return drafts.size > 0;
 }
 
 /** Writes every staged pose through its commit, keeping the gesture state. */
