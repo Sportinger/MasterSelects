@@ -242,6 +242,8 @@ export function formatTrackInfo(track: TimelineTrack, clips: TimelineClip[]) {
     visible: track.visible,
     muted: track.muted,
     solo: track.solo,
+    // Innermost track group; only present on grouped tracks.
+    ...(track.trackGroupId ? { trackGroupId: track.trackGroupId } : {}),
     clipCount: trackClips.length,
     clips: trackClips.map(c => ({
       id: c.id,

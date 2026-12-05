@@ -2,6 +2,8 @@ import { useCallback, useMemo } from 'react';
 
 import type { TimelineTrack as TimelineTrackType } from '../../../types';
 import { isAudioSectionTrackType } from '../utils/trackSection';
+import { useTimelineStore } from '../../../stores/timeline';
+import { resolveEffectiveTracks } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 interface UseTimelineTrackVisibilityStateProps {
   tracks: TimelineTrackType[];
@@ -18,9 +20,20 @@ interface UseTimelineTrackVisibilityStateReturn {
 }
 
 export function useTimelineTrackVisibilityState({
-  tracks,
-  timelineViewTracks,
+  tracks: storeTracks,
+  timelineViewTracks: viewTracks,
 }: UseTimelineTrackVisibilityStateProps): UseTimelineTrackVisibilityStateReturn {
+  // Solo, eye and mute of track groups count like the tracks' own switches.
+  const trackGroups = useTimelineStore(state => state.trackGroups);
+  const tracks = useMemo(() => resolveEffectiveTracks(storeTracks, trackGroups), [storeTracks, trackGroups]);
+  const timelineViewTracks = useMemo(
+    () => resolveEffectiveTracks(viewTracks, trackGroups),
+    [trackGroups, viewTracks],
+  );
+  const effectiveTrackById = useMemo(
+    () => (tracks === storeTracks ? null : new Map(tracks.map(track => [track.id, track]))),
+    [storeTracks, tracks],
+  );
   const { videoTracks, audioTracks, anyVideoSolo, anyAudioSolo } = useMemo(() => {
     const nextVideoTracks = tracks.filter(track => track.type === 'video');
     const nextAudioTracks = tracks.filter(track => isAudioSectionTrackType(track.type));
@@ -43,17 +56,19 @@ export function useTimelineTrackVisibilityState({
     };
   }, [timelineViewTracks]);
 
-  const isVideoTrackVisible = useCallback((track: TimelineTrackType) => {
+  const isVideoTrackVisible = useCallback((inputTrack: TimelineTrackType) => {
+    const track = effectiveTrackById?.get(inputTrack.id) ?? inputTrack;
     if (!track.visible) return false;
     if (anyVideoSolo) return track.solo;
     return true;
-  }, [anyVideoSolo]);
+  }, [anyVideoSolo, effectiveTrackById]);
 
-  const isAudioTrackMuted = useCallback((track: TimelineTrackType) => {
+  const isAudioTrackMuted = useCallback((inputTrack: TimelineTrackType) => {
+    const track = effectiveTrackById?.get(inputTrack.id) ?? inputTrack;
     if (track.muted) return true;
     if (anyAudioSolo) return !track.solo;
     return false;
-  }, [anyAudioSolo]);
+  }, [anyAudioSolo, effectiveTrackById]);
 
   return {
     videoTracks,

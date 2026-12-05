@@ -9,7 +9,7 @@ import { decodeOwnedAggregate, emptyPlan, existingAggregate, membership } from '
 import { encodedPatch } from './projectPatchCodec';
 
 export interface TimelineAdapterContext { entities: ReadonlyMap<string, EntityDTO>; activeComposition: Composition | undefined; }
-const CONTENT_KEYS = ['duration', 'durationLocked', 'markers', 'masterAudioState', 'sharedSceneGraphs', 'compositionGraph', 'tempoMap', 'rulerLanes', 'activeRulerLaneId', 'videoBakeRegions', 'inPoint', 'outPoint'] as const;
+const CONTENT_KEYS = ['duration', 'durationLocked', 'trackGroups', 'markers', 'masterAudioState', 'sharedSceneGraphs', 'compositionGraph', 'tempoMap', 'rulerLanes', 'activeRulerLaneId', 'videoBakeRegions', 'inPoint', 'outPoint'] as const;
 /** True when the project's composition list references this composition. */
 function projectListsComposition(entities: ReadonlyMap<string, EntityDTO>, compositionId: string): boolean {
   const listKey = entityKey('membership', 'project', 'compositions');
@@ -75,6 +75,7 @@ export function prepareTimelineMutation(before: TimelineStore, patch: Partial<Ti
   if (repair || CONTENT_KEYS.some(key => before[key] !== next[key])) {
     const timelineData = {
       ...owner.timelineData, tracks: [], clips: [], duration: next.duration, durationLocked: next.durationLocked,
+      trackGroups: next.trackGroups,
       markers: next.markers, masterAudioState: next.masterAudioState, sharedSceneGraphs: next.sharedSceneGraphs,
       compositionGraph: next.compositionGraph,
       tempoMap: next.tempoMap, rulerLanes: next.rulerLanes, activeRulerLaneId: next.activeRulerLaneId,

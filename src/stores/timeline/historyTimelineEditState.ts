@@ -65,6 +65,7 @@ export interface HistoryTimelineTrackEditState {
   solo: boolean;
   locked?: boolean;
   parentTrackId?: string;
+  trackGroupId?: string;
   audioState?: TimelineTrack['audioState'];
   midiInstrument?: TimelineTrack['midiInstrument'];
 }
@@ -165,6 +166,8 @@ export interface HistoryTimelineEditState {
     duration?: number;
     durationLocked?: boolean;
     tracks: HistoryTimelineTrackEditState[];
+    // Optional so schema v1 entries written before track groups stay readable.
+    trackGroups?: import('../../types/trackGroup').TimelineTrackGroup[];
     clips: HistoryTimelineClipEditState[];
     selectedClipIds: string[];
     zoom: number;
@@ -188,6 +191,7 @@ export interface CreateHistoryTimelineEditStateInput {
   duration?: number;
   durationLocked?: boolean;
   tracks: TimelineTrack[];
+  trackGroups?: import('../../types/trackGroup').TimelineTrackGroup[];
   clips: TimelineClip[];
   selectedClipIds: Iterable<string>;
   zoom: number;
@@ -551,6 +555,7 @@ export function toHistoryTimelineTrackEditState(track: TimelineTrack): HistoryTi
     solo: track.solo,
     locked: track.locked,
     parentTrackId: track.parentTrackId,
+    trackGroupId: track.trackGroupId,
     audioState: cloneAudioPlainData<TrackAudioState>(track.audioState),
     midiInstrument: track.midiInstrument,
   });
@@ -664,6 +669,7 @@ export function createHistoryTimelineEditState(
       duration: input.duration,
       durationLocked: input.durationLocked,
       tracks: input.tracks.map(toHistoryTimelineTrackEditState),
+      trackGroups: input.trackGroups?.length ? cloneHistoryPlainData(input.trackGroups) : undefined,
       clips: input.clips.map((clip) =>
         toHistoryTimelineClipEditState(clip, readKeyframes(input.clipKeyframes, clip.id))
       ),

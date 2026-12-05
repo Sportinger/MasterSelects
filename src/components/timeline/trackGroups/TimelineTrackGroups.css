@@ -1,0 +1,178 @@
+/* Track groups (folders) in the timeline: group header rows, their summary
+   lanes, and the indent of the tracks inside a group. */
+
+/* Indent: the header column background shows through to the left, one step per level. */
+.track-header.track-group-header,
+.track-header.in-track-group {
+  margin-left: calc(var(--track-group-depth, 0) * 10px);
+}
+
+.track-header.in-track-group {
+  border-left: 2px solid color-mix(in srgb, var(--track-group-color, var(--text-muted)) 70%, transparent);
+}
+
+.track-header.track-group-header {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--track-group-color, var(--text-muted)) 22%, transparent), transparent 70%),
+    var(--bg-secondary);
+  border-left: 2px solid color-mix(in srgb, var(--track-group-color, var(--text-muted)) 85%, transparent);
+}
+
+.track-group-header .track-group-header-top {
+  padding-left: 4px;
+  padding-right: 60px;
+  cursor: pointer;
+}
+
+.track-group-header .track-header-main {
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.track-group-toggle {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.18s ease, color 0.12s ease;
+}
+
+.track-group-toggle.expanded {
+  transform: rotate(90deg);
+}
+
+.track-group-toggle:hover {
+  color: var(--text-primary);
+}
+
+.track-group-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--track-group-color, var(--text-secondary));
+}
+
+.track-group-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.track-group-name {
+  font-weight: 600;
+}
+
+.track-group-count {
+  flex: 0 0 auto;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+  color: var(--text-secondary);
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.track-group-header .track-controls.track-group-controls {
+  grid-template-columns: repeat(3, 16px);
+  grid-auto-rows: 15px;
+  right: 2px;
+  width: 56px;
+  justify-content: center;
+}
+
+.track-group-header.group-hidden .track-header-main,
+.track-group-header.group-muted .track-header-main {
+  opacity: 0.55;
+}
+
+.track-group-header.group-locked {
+  filter: saturate(0.78) brightness(0.9);
+}
+
+/* Members whose group switches hide, mute or lock them. */
+.track-header.in-track-group.group-hidden,
+.track-header.in-track-group.group-muted {
+  filter: saturate(0.42) brightness(0.72);
+}
+
+.track-header.in-track-group.group-locked {
+  filter: saturate(0.78) brightness(0.86);
+}
+
+/* Header selection for grouping (click, Ctrl+click, Shift+click). */
+.track-header.track-row-selected {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+/* Pointer clicks must not leave focus rings; keyboard focus stays visible. */
+.track-group-header button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.track-group-header button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Group lane: merged clip spans of everything inside the group. */
+.track-lane.track-group-lane {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--track-group-color, var(--text-muted)) 10%, transparent), transparent 120px),
+    color-mix(in srgb, var(--bg-primary) 55%, var(--bg-secondary));
+}
+
+.track-group-summary-bar {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--track-group-color, #8a9ab0) 80%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--track-group-color, #8a9ab0) 45%, transparent);
+  pointer-events: none;
+}
+
+.track-group-lane.open .track-group-summary-bar {
+  top: 11px;
+  bottom: 11px;
+  opacity: 0.45;
+}
+
+.track-group-lane.group-hidden .track-group-summary-bar,
+.track-group-lane.group-muted .track-group-summary-bar {
+  opacity: 0.3;
+}
+
+/* Drop "into group" while dragging a track or group header. */
+.track-header.track-reorder-target-into {
+  box-shadow: inset 0 0 0 2px var(--timeline-toggle-active-color, var(--accent));
+}
+
+/* Track group entries in the track header context menu. */
+.track-group-menu-shortcut {
+  margin-left: auto;
+  padding-left: 18px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.track-group-menu-color-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.track-group-menu-color-chip {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}

@@ -32,6 +32,16 @@ const EXPORT_LOCKED_ACTION_NAMES = new Set<string>([
   'setTrackHeight',
   'scaleTracksOfType',
   'setTrackParent',
+  'createTrackGroup',
+  'dissolveTrackGroup',
+  'moveTrackGroupItems',
+  'removeTracksFromTrackGroups',
+  'setTrackGroupVisible',
+  'setTrackGroupMuted',
+  'setTrackGroupSolo',
+  'setTrackGroupLocked',
+  'groupSelectedTimelineTracks',
+  'ungroupSelectedTimelineTracks',
 
   'addClip',
   'addCompClip',
@@ -306,7 +316,22 @@ const FALSE_FALLBACK_ACTION_NAMES = new Set<string>([
   'removeClipVideoBakeRegion',
 ]);
 
+// Track group actions report their outcome as an object; callers read `.ok`.
+const RESULT_FALLBACK_ACTION_NAMES = new Set<string>([
+  'createTrackGroup',
+  'dissolveTrackGroup',
+  'moveTrackGroupItems',
+  'removeTracksFromTrackGroups',
+  'setTrackGroupVisible',
+  'setTrackGroupMuted',
+  'setTrackGroupSolo',
+  'setTrackGroupLocked',
+  'groupSelectedTimelineTracks',
+  'ungroupSelectedTimelineTracks',
+]);
+
 function getLockedReturnValue(actionName: string): unknown {
+  if (RESULT_FALLBACK_ACTION_NAMES.has(actionName)) return { ok: false, error: 'The timeline cannot be edited during export.' };
   if (ASYNC_NULL_ACTION_NAMES.has(actionName)) return Promise.resolve(null);
   if (ASYNC_ARRAY_ACTION_NAMES.has(actionName)) return Promise.resolve([]);
   if (ASYNC_FALSE_ACTION_NAMES.has(actionName)) return Promise.resolve(false);

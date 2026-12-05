@@ -5,6 +5,7 @@ const log = Logger.create('FrameExporter');
 import { AudioExportPipeline, DEFAULT_AUDIO_BITRATE, type EncodedAudioResult } from '../audio';
 import { ParallelDecodeManager } from '../ParallelDecodeManager';
 import { useTimelineStore } from '../../stores/timeline';
+import { resolveEffectiveTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
 import { useMediaStore } from '../../stores/mediaStore';
 import type { FullExportSettings, ExportProgress, ExportMode, ExportClipState, ExportFrameSampling } from './types';
 import { getFrameTolerance, getKeyframeInterval } from './types';
@@ -208,7 +209,8 @@ export class FrameExporter {
     const { fps, startTime, endTime, width, height, includeAudio } = this.settings;
     const frameDuration = 1 / fps;
     const totalFrames = Math.ceil((endTime - startTime) * fps);
-    const tracks = Array.isArray(state.tracks) ? state.tracks : [];
+    // Group switches (eye, mute, solo) fold into the tracks that export.
+    const tracks = Array.isArray(state.tracks) ? resolveEffectiveTracks(state.tracks, state.trackGroups) : [];
     const clips = Array.isArray(state.clips) ? state.clips : [];
     const requestedAudio = !!includeAudio;
     const audioClipsInRange = requestedAudio

@@ -18,6 +18,8 @@ import {
   type TrackContextMenuCommand,
   type TrackColorSwatchCommand,
 } from './utils/trackContextMenu';
+import { trackGroupIdFromRowId } from '../../types/trackGroup';
+import { TrackGroupRowMenuItems, TrackGroupTrackMenuItems } from './trackGroups/TrackGroupContextMenuItems';
 
 export interface TrackContextMenuState {
   x: number;
@@ -106,6 +108,27 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
     );
   }
 
+  // Group header rows get their own menu.
+  const menuGroupId = trackGroupIdFromRowId(menu.trackId);
+  if (menuGroupId) {
+    return createPortal(
+      <div
+        ref={menuRef}
+        className="timeline-context-menu"
+        style={{
+          position: 'fixed',
+          left: adjustedPosition?.x ?? menu.x,
+          top: adjustedPosition?.y ?? menu.y,
+          zIndex: 10000,
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <TrackGroupRowMenuItems groupId={menuGroupId} onClose={onClose} />
+      </div>,
+      document.body
+    );
+  }
+
   const store = useTimelineStore.getState();
   const menuTrackId = menu.trackId;
   // The row handler always sets type+name alongside the id.
@@ -166,6 +189,7 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
         {contextMenuModel.duplicateCommand.label}
       </div>
       <div className="context-menu-separator" />
+      <TrackGroupTrackMenuItems trackId={menuTrackId} onClose={onClose} />
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span

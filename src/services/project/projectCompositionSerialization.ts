@@ -2,6 +2,8 @@ import { canonicalProjectKeyframe } from './projectKeyframeCodec';
 import type { Composition } from '../../stores/mediaStore';
 import type { ClipVideoState, Effect, Keyframe, SerializableClip, SerializableMarker, TimelineClip, VideoBakeRegion } from '../../types';
 import type { ProjectComposition, ProjectTrack, ProjectClip, ProjectMarker } from '../projectFileService';
+import type { ProjectTrackGroup } from './types';
+import type { TimelineTrackGroup } from '../../types/trackGroup';
 import { clonePlanarTracks } from '../planarTracking/clonePlanarTracks';
 import { cloneTerrainAnchorConnector, cloneTerrainAttachment, cloneTerrainScreenAnchor } from '../../types/terrainAttachment';
 import { cloneTrackingBinding } from '../../types/trackingBinding';
@@ -83,7 +85,23 @@ export function convertProjectTrack(t: ProjectSaveTrack): ProjectTrack {
       // MIDI track instrument (issue #182/#193) — persist so the synth + GM program
       // survive a hard refresh / project reload, not just the in-memory loadState path.
       midiInstrument: t.midiInstrument ? structuredClone(t.midiInstrument) : undefined,
+      ...(t.trackGroupId ? { trackGroupId: t.trackGroupId } : {}),
     };
+}
+
+/** Track group (folder) as saved in the project; default switches stay absent. */
+export function convertProjectTrackGroup(group: TimelineTrackGroup): ProjectTrackGroup {
+  return {
+    id: group.id,
+    name: group.name,
+    ...(group.parentGroupId ? { parentGroupId: group.parentGroupId } : {}),
+    ...(group.collapsed ? { collapsed: true } : {}),
+    ...(group.labelColor && group.labelColor !== 'none' ? { labelColor: group.labelColor } : {}),
+    ...(group.visible === false ? { visible: false } : {}),
+    ...(group.muted ? { muted: true } : {}),
+    ...(group.solo ? { solo: true } : {}),
+    ...(group.locked ? { locked: true } : {}),
+  };
 }
 
 export function convertProjectClip(c: ProjectSaveClip): ProjectClip {
@@ -282,6 +300,9 @@ export function convertCompositions(compositions: Composition[]): ProjectComposi
       still: comp.still === true ? true : undefined,
       guides: comp.guides?.length ? comp.guides.map((guide) => ({ ...guide })) : undefined,
       tracks,
+      ...(timelineData?.trackGroups?.length
+        ? { trackGroups: timelineData.trackGroups.map(convertProjectTrackGroup) }
+        : {}),
       clips,
       videoBakeRegions: timelineData?.videoBakeRegions
         ? timelineData.videoBakeRegions.map(serializeProjectVideoBakeRegion)

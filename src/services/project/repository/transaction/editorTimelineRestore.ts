@@ -13,6 +13,7 @@ import { releaseClipTreeRuntimeBindings } from '../../../mediaRuntime/clipBindin
 import { isLinkedMediaDeferred } from '../../linkedMediaDemand';
 import type { TimelineClip } from '../../../../types/timeline';
 import { restoredFlockDefinitionOf } from '../../../../stores/timeline/serialization/flockDefinitionRestore';
+import { normalizeTrackGroupLayout } from '../../../../stores/timeline/trackGroups/trackGroupModel';
 
 export interface StagedTimeline { state: Partial<TimelineStore>; activate(): void; abandon(): void; }
 /** Fields derived from the clip's media only (source waveform, projected transcript, analysis, scenes). */
@@ -39,7 +40,7 @@ export async function stageEditorTimeline(current: TimelineStore, media: MediaSt
   const data = composition?.timelineData;
   let active = false, valid = true;
   let state = {
-    ...current, tracks: data?.tracks ?? [], clips: [], layers: [],
+    ...current, ...normalizeTrackGroupLayout(data?.tracks ?? [], data?.trackGroups ?? []), clips: [], layers: [],
     clipKeyframes: new Map(), markers: data?.markers ?? [],
     duration: data?.duration ?? 60, durationLocked: data?.durationLocked ?? false,
     masterAudioState: data?.masterAudioState, sharedSceneGraphs: data?.sharedSceneGraphs, compositionGraph: data?.compositionGraph,
@@ -112,7 +113,8 @@ export async function stageEditorTimeline(current: TimelineStore, media: MediaSt
   const keyframeIds = new Set([...state.clipKeyframes.values()].flat().map(frame => frame.id));
   const selectedClipIds = new Set([...current.selectedClipIds].filter(id => clipIds.has(id)));
   const selectedKeyframeIds = new Set([...current.selectedKeyframeIds].filter(id => keyframeIds.has(id)));
-  const content: Partial<TimelineStore> = { clips: state.clips, tracks: state.tracks, layers: [],
+  const content: Partial<TimelineStore> = { clips: state.clips, tracks: state.tracks, trackGroups: state.trackGroups,
+    selectedTrackIds: new Set(), selectedTrackGroupIds: new Set(), layers: [],
     clipKeyframes: state.clipKeyframes, markers: state.markers, duration: state.duration, durationLocked: state.durationLocked,
     masterAudioState: state.masterAudioState, sharedSceneGraphs: state.sharedSceneGraphs, compositionGraph: state.compositionGraph, tempoMap: state.tempoMap,
     rulerLanes: state.rulerLanes, activeRulerLaneId: state.activeRulerLaneId, videoBakeRegions: state.videoBakeRegions,

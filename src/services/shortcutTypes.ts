@@ -64,6 +64,9 @@ export type ShortcutActionId =
   | 'edit.delete'
   | 'edit.copy'
   | 'edit.paste'
+  // Track groups
+  | 'edit.groupTracks'
+  | 'edit.ungroupTracks'
   // Blend modes
   | 'edit.blendModeNext'
   | 'edit.blendModePrev'

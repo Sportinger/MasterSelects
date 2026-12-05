@@ -21,7 +21,7 @@ import { resolveTimelineHeaderPropertySelection, type TimelineHeaderComponentPro
 
 function TimelineHeaderComponent({
   track,
-  tracks,
+  tracks, trackGroupPresentation,
   isDimmed,
   isExpanded,
   baseHeight,
@@ -96,7 +96,7 @@ function TimelineHeaderComponent({
   const defaultTintClass = (isMidiTrack || track.type === 'score') && (!track.labelColor || track.labelColor === 'none') ? `${track.type}-default-tint` : '';
   const trackHeaderStyle = {
     height: dynamicHeight,
-    '--track-color': trackColor,
+    '--track-color': trackColor, ...trackGroupPresentation?.style,
     ...(isMixerTrack ? {
       '--audio-strip-control-scale': audioHeaderControlScale.toFixed(3),
       '--audio-strip-fader-scale': audioHeaderFaderScale.toFixed(3),
@@ -201,7 +201,7 @@ function TimelineHeaderComponent({
         mobileActionsOpen ? 'mobile-actions-open' : ''
       } ${
         showMobileSecondRow ? 'mobile-second-row' : ''
-      }`}
+      } ${trackGroupPresentation?.className ?? ''}`}
       style={trackHeaderStyle}
       data-dock-layout-child-anim-id={`timeline-track-header:${track.id}`}
       data-track-reorder-id={track.id}

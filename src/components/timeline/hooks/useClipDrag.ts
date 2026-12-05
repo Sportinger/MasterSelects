@@ -217,10 +217,10 @@ export function useClipDrag({
         const trackChangeAllowed = Date.now() - drag.dragStartTime >= TRACK_CHANGE_DELAY_MS
           && Math.abs(mouseY - drag.grabY) >= TRACK_CHANGE_RESISTANCE_PX;
 
-        const targetTrackId = document
-          .elementFromPoint(moveEvent.clientX, moveEvent.clientY)
-          ?.closest<HTMLElement>('.track-lane[data-track-id]')
-          ?.dataset.trackId;
+        const pointerElement = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
+        const targetTrackId = pointerElement?.closest<HTMLElement>('.track-lane[data-track-id]')?.dataset.trackId
+          // A track group's header lane is no drop target: stay on the current track.
+          ?? (pointerElement?.closest('.track-group-lane') ? drag.currentTrackId : undefined);
         const hoveredTrack = targetTrackId
           ? tracks.find(track => track.id === targetTrackId)
           : undefined;

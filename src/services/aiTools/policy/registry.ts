@@ -608,6 +608,13 @@ const TOOL_POLICY_MAP = new Map<string, ToolPolicyEntry>([
   ['renameTrack', mutatingLow()],
   ['setTrackVisibility', mutatingLow()],
   ['setTrackMuted', mutatingLow()],
+  // Track groups only organise the track list (not in the kernel pin yet).
+  ['createTrackGroup', mutatingLow()],
+  ['setTrackGroupCollapsed', mutatingLow()],
+  ['moveTracksToGroup', mutatingLow()],
+  ['ungroupTracks', mutatingLow()],
+  ['renameTrackGroup', mutatingLow()],
+  ['setTrackGroupState', mutatingLow()],
   ['createMediaFolder', mutatingLow()],
   ['renameMediaItem', mutatingLow()],
   ['moveMediaItems', mutatingLow()],

@@ -40,9 +40,8 @@ function isVisualClipSourceType(sourceType: string | undefined): boolean {
     isVectorAnimationSourceType(sourceType);
 }
 
-function isTrackLocked(tracks: TimelineTrack[], trackId: string | undefined): boolean {
-  return !!trackId && tracks.find(t => t.id === trackId)?.locked === true;
-}
+// Own lock or a locked track group.
+const isTrackLocked = (tracks: TimelineTrack[], trackId: string | undefined): boolean => isTimelineTrackLocked(tracks, trackId);
 
 function isClipOnLockedTrack(clips: TimelineClip[], tracks: TimelineTrack[], clipId: string): boolean {
   const clip = clips.find(c => c.id === clipId);
@@ -105,6 +104,7 @@ import {
 } from './editOperations/transitionCompositionMaintenance';
 import { isVectorAnimationSourceType } from '../../types/vectorAnimation';
 import { useMediaStore } from '../mediaStore';
+import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
 
 export const createClipSlice: SliceCreator<CoreClipActions> = (set, get) => ({
   addClip: (...args) => applyAddClipAction({ set, get }, ...args),

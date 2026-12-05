@@ -10,6 +10,7 @@ import { DEFAULT_TRACKS, DEFAULT_TRACK_HEADER_WIDTH, MIN_TRACK_HEADER_WIDTH, MAX
 import { createDefaultTempoMap, createDefaultRulerLanes, getDefaultActiveRulerLaneId } from '../../timeline/tempo/rulerDefaults';
 
 import { createTrackSlice } from './trackSlice';
+import { createTrackGroupSlice, installTrackGroupStoreGuards } from './trackGroupSlice';
 import { createClipSlice } from './clipSlice';
 import { createTextClipSlice } from './textClipSlice';
 import { createCaptionClipSlice } from './captionClipSlice';
@@ -90,6 +91,7 @@ const createTimelineStore = () => create<TimelineStore>()(
   subscribeWithSelector(withRepositoryStoreMutation('timeline', withTimelineRevision((set, get) => {
     // Create all slices
     const trackActions = createTrackSlice(set, get);
+    const trackGroupActions = createTrackGroupSlice(set, get);
     const clipActions = createClipSlice(set, get);
     const textClipActions = createTextClipSlice(set, get);
     const captionClipActions = createCaptionClipSlice(set, get);
@@ -190,6 +192,9 @@ const createTimelineStore = () => create<TimelineStore>()(
     const initialState = {
       // Core state
       tracks: DEFAULT_TRACKS,
+      trackGroups: [] as import('../../types/trackGroup').TimelineTrackGroup[],
+      selectedTrackIds: new Set<string>(),
+      selectedTrackGroupIds: new Set<string>(),
       clips: [] as TimelineClip[],
       playheadPosition: 0,
       duration: 60,
@@ -407,6 +412,7 @@ const createTimelineStore = () => create<TimelineStore>()(
 
     const actions = lockTimelineEditActions({
       ...trackActions,
+      ...trackGroupActions,
       ...clipActions,
       ...textClipActions,
       ...captionClipActions,
@@ -462,6 +468,7 @@ const createTimelineStore = () => create<TimelineStore>()(
 // copy of this module after an update elsewhere without disposing the first, so the store is kept at once.
 export const useTimelineStore: ReturnType<typeof createTimelineStore> = import.meta.hot?.data?.timelineStore ?? createTimelineStore();
 if (import.meta.hot?.data) import.meta.hot.data.timelineStore = useTimelineStore;
+installTrackGroupStoreGuards(useTimelineStore);
 
 (globalThis as typeof globalThis & {
   __timelineStoreModule?: { useTimelineStore: typeof useTimelineStore };

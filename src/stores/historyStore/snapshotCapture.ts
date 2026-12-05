@@ -43,6 +43,7 @@ function createTimelineSnapshot(refs: HistoryStoreRefs): StateSnapshot['timeline
   return {
     clips: (timeline?.clips || []).map(cloneClipForHistory),
     tracks: (timeline?.tracks || []).map(cloneTrackForHistory),
+    trackGroups: deepClone(timeline?.trackGroups || []),
     selectedClipIds: timeline?.selectedClipIds ? [...timeline.selectedClipIds] : [],
     selectedKeyframeIds: timeline?.selectedKeyframeIds
       ? [...timeline.selectedKeyframeIds]
@@ -75,6 +76,7 @@ function createTimelineEditStateSnapshot(
     duration: timeline.duration,
     durationLocked: timeline.durationLocked,
     tracks: timeline.tracks || [],
+    trackGroups: timeline.trackGroups || [],
     clips: timeline.clips || [],
     selectedClipIds: timeline.selectedClipIds || new Set<string>(),
     zoom: timeline.zoom || 50,
@@ -104,6 +106,7 @@ function createTimelineSnapshotFromEditState(
     // timeline must not multiply them across every split clip.
     clips: restored.clips.map(cloneClipWithoutSourceArtifacts),
     tracks: restored.tracks.map(cloneTrackForHistory),
+    trackGroups: deepClone(restored.trackGroups),
     selectedClipIds: [...restored.selectedClipIds],
     selectedKeyframeIds: selectedKeyframeIds ? [...selectedKeyframeIds] : [],
     zoom: restored.zoom,

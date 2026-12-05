@@ -38,6 +38,7 @@ export interface StateSnapshot {
   timeline: {
     clips: TimelineClip[];
     tracks: TimelineTrack[];
+    trackGroups?: import('../../types/trackGroup').TimelineTrackGroup[];
     selectedClipIds: string[];
     selectedKeyframeIds?: string[];
     zoom: number;
@@ -136,6 +137,7 @@ export interface TimelineStoreState {
   durationLocked?: boolean;
   clips: TimelineClip[];
   tracks: TimelineTrack[];
+  trackGroups?: import('../../types/trackGroup').TimelineTrackGroup[];
   selectedClipIds: Set<string>;
   selectedKeyframeIds?: Set<string>;
   zoom: number;

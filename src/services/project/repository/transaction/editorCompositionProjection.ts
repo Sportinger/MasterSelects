@@ -3,7 +3,7 @@ import type { MediaState } from '../../../../stores/mediaStore/types';
 import { createSerializableTimelineState } from '../../../../stores/timeline/serialization/serializableTimelineState';
 import { getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
 
-const FIELDS = ['tracks', 'duration', 'durationLocked', 'markers', 'masterAudioState', 'sharedSceneGraphs', 'compositionGraph', 'tempoMap', 'rulerLanes', 'activeRulerLaneId', 'videoBakeRegions', 'inPoint', 'outPoint'] as const;
+const FIELDS = ['tracks', 'trackGroups', 'duration', 'durationLocked', 'markers', 'masterAudioState', 'sharedSceneGraphs', 'compositionGraph', 'tempoMap', 'rulerLanes', 'activeRulerLaneId', 'videoBakeRegions', 'inPoint', 'outPoint'] as const;
 /** timelineData is a read projection of canonical edits, never a periodic second writer. */
 export function projectTimelineMutationToComposition(before: TimelineStore, next: TimelineStore): void {
   const mediaStore = getRepositoryStore('media'), media = mediaStore?.getState() as MediaState | undefined;

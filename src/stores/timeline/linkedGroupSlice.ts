@@ -13,11 +13,13 @@ import { resolveAudibleAudioClip } from '../../services/audio/audioClipResolutio
 import { audioSync, type TimelineAudioSyncReport } from '../../services/audioSync';
 import { normalizeFollowingAudioSpeedState } from './helpers/linkedClipSpeed';
 import { clearProcessedAudioAnalysisRefs } from './helpers/audioAnalysisStateHelpers';
+import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('LinkedGroupSlice');
 
 function isTrackLocked(tracks: TimelineTrack[], trackId: string): boolean {
-  return tracks.find((track) => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 function uniqueExistingClipIds(clips: TimelineClip[], clipIds: string[]): string[] {

@@ -4,6 +4,7 @@ import {
   clearMotionParentsPreservingWorld,
   type MotionParentWorldPreservationContext,
 } from './motionParentWorldPreservation';
+import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
 
 export interface DeleteClipsApplyResult {
   clips: TimelineClip[];
@@ -24,7 +25,8 @@ function collectLinkedIds(clips: TimelineClip[], clipIds: Iterable<string>): Set
 }
 
 function isTrackLocked(tracks: TimelineTrack[], trackId: string): boolean {
-  return tracks.find((track) => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 export function applyDeleteClipsOperation(

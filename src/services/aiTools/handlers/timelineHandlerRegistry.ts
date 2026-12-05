@@ -36,6 +36,14 @@ import {
   handleSetTrackVisibility,
 } from './tracks';
 import {
+  handleCreateTrackGroup,
+  handleMoveTracksToGroup,
+  handleRenameTrackGroup,
+  handleSetTrackGroupCollapsed,
+  handleSetTrackGroupState,
+  handleUngroupTracks,
+} from './trackGroups';
+import {
   handleFindLowQualitySections,
   handleGetClipAnalysis,
   handleGetClipFaceAnalysis,
@@ -193,6 +201,12 @@ export const timelineHandlers: Readonly<Record<string, TimelineHandler>> = {
   deleteTrack: handleDeleteTrack,
   setTrackVisibility: handleSetTrackVisibility,
   setTrackMuted: handleSetTrackMuted,
+  createTrackGroup: handleCreateTrackGroup,
+  setTrackGroupCollapsed: handleSetTrackGroupCollapsed,
+  moveTracksToGroup: handleMoveTracksToGroup,
+  ungroupTracks: handleUngroupTracks,
+  renameTrackGroup: handleRenameTrackGroup,
+  setTrackGroupState: handleSetTrackGroupState,
   getClipAnalysis: handleGetClipAnalysis,
   getClipFaceAnalysis: handleGetClipFaceAnalysis,
   mergeClipFacePeople: handleMergeClipFacePeople,

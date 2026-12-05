@@ -20,6 +20,7 @@ import {
   createLoadStateMissingNestedRuntimeSource,
   restoreNestedVideoSourceThumbnails,
 } from './loadStateCompositionNestedRestore';
+import { resolveTimelineDataTracks } from '../trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('Timeline');
 
@@ -93,7 +94,7 @@ export async function restoreLoadStateCompositionClip(params: {
     return 'handled';
   }
 
-  const nestedTracks = composition.timelineData.tracks;
+  const nestedTracks = resolveTimelineDataTracks(composition.timelineData);
   log.info('Loading nested clips for comp', {
     compClipId: compClip.id,
     compositionId: composition.id,

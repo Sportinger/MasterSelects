@@ -3,6 +3,10 @@ import { useCallback, useMemo } from 'react';
 import type { AnimatableProperty, Keyframe, TimelineClip, TimelineTrack } from '../../../types';
 import type { TimelineAudioDisplayMode } from '../../../stores/timeline/types';
 import { getTimelineTrackBaseHeight } from '../utils/timelineAudioLayout';
+import { useTimelineStore } from '../../../stores/timeline';
+import { isTrackLockedWithGroups } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
+import { isTrackGroupRowId } from '../../../types/trackGroup';
+import { TRACK_GROUP_ROW_HEIGHT } from '../utils/trackGroupDisplayRows';
 
 interface UseTimelineRenderedTrackMetricsParams {
   audioDisplayMode: TimelineAudioDisplayMode;
@@ -44,7 +48,9 @@ export function useTimelineRenderedTrackMetrics({
     [clipKeyframes, expandedCurveProperties, selectedClipIds],
   );
   const getRenderedTrackBaseHeight = useCallback(
-    (track: TimelineTrack) => getTimelineTrackBaseHeight(track, audioDisplayMode, audioFocusMode),
+    (track: TimelineTrack) => (isTrackGroupRowId(track.id)
+      ? TRACK_GROUP_ROW_HEIGHT
+      : getTimelineTrackBaseHeight(track, audioDisplayMode, audioFocusMode)),
     [audioDisplayMode, audioFocusMode],
   );
   const getRenderedTrackHeight = useCallback(
@@ -63,10 +69,12 @@ export function useTimelineRenderedTrackMetrics({
     (track: TimelineTrack) => getRenderedTrackHeight(track.id, track.height),
     [getRenderedTrackHeight],
   );
+  const trackGroups = useTimelineStore(state => state.trackGroups);
   const isClipLocked = useCallback((clipId: string) => {
     const clip = clipMap.get(clipId);
-    return !!clip && trackMap.get(clip.trackId)?.locked === true;
-  }, [clipMap, trackMap]);
+    // A locked group locks its tracks too.
+    return !!clip && isTrackLockedWithGroups(trackMap.get(clip.trackId), trackGroups);
+  }, [clipMap, trackGroups, trackMap]);
 
   return {
     clipMap,

@@ -2,7 +2,7 @@
 // Extracted from index.ts for maintainability
 
 import type { Keyframe } from '../../types/keyframes';
-import type { CompositionTimelineData, TimelineTrack } from '../../types/timeline';
+import type { CompositionTimelineData, TimelineClip, TimelineTrack } from '../../types/timeline';
 import type { SliceCreator } from './storeTypes/timelineStoreTypes';
 import type { TimelineUtils } from './storeTypes/utilityActionTypes';
 import { DEFAULT_TRACKS } from './constants';
@@ -31,11 +31,11 @@ import { createLoadStateRestoreBuffer } from './serialization/loadStateRestoreBu
 import { migrateRestoredCaptionClips } from './serialization/loadStateCaptionClipRestore';
 import { createDefaultRulerLaneState, normalizeRulerLaneState } from '../../timeline/tempo/rulerDefaults';
 import { CLEARED_TIMELINE_EDIT_PREVIEWS } from './serialization/transientTimelineState';
+import { restoreTrackLayoutState } from './serialization/trackGroupRestore';
 import { Logger } from '../../services/logger';
 import { sanitizeTimelineParentRestoreTree } from '../../services/motionDesign/structure/timelineParentRestoreAdapter';
 import { migratePersistedEffectOperatorGraph } from '../../services/operators/effectGraphOwner';
 import { restoredFlockDefinitionOf, withPersistedFlockingEffect } from './serialization/flockDefinitionRestore';
-import type { TimelineClip } from '../../types/timeline';
 
 const log = Logger.create('TimelineSerialization');
 function getDefaultExpandedTrackIds(tracks: readonly TimelineTrack[]): string[] {
@@ -72,7 +72,7 @@ export const createSerializationUtils: SliceCreator<SerializationUtils> = (set, 
     if (!data) {
       // No data - start with fresh default timeline
       set({
-        tracks: DEFAULT_TRACKS.map(t => ({ ...t })),
+        ...restoreTrackLayoutState(DEFAULT_TRACKS),
         sharedSceneGraphs: undefined,
         compositionGraph: undefined,
         clips: [],
@@ -117,7 +117,7 @@ export const createSerializationUtils: SliceCreator<SerializationUtils> = (set, 
     set({
       sharedSceneGraphs: data.sharedSceneGraphs,
       compositionGraph: data.compositionGraph,
-      tracks: data.tracks.map(t => ({ ...t })),
+      ...restoreTrackLayoutState(data.tracks, data.trackGroups),
       clips: [], // We'll restore clips separately
       playheadPosition: safePlayheadPosition,
       duration: data.duration,

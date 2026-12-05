@@ -54,6 +54,7 @@ import { Logger } from '../../services/logger';
 import { sanitizeTimelineParentRestoreTree } from '../../services/motionDesign/structure/timelineParentRestoreAdapter';
 import { migrateProjectEffectOperatorGraph } from '../../services/operators/effectGraphOwner';
 import { withPersistedFlockingEffect } from './serialization/flockDefinitionRestore';
+import { resolveTimelineDataTracks } from './trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('NestedCompositionLoader');
 
@@ -204,7 +205,7 @@ async function loadSubNestedClips(
         compositionName: subComp.name,
         naturalDuration: subDuration,
         nestedClips: subNested,
-        nestedTracks: subComp.timelineData?.tracks || [],
+        nestedTracks: resolveTimelineDataTracks(subComp.timelineData),
         isLoading: false,
       }));
       continue;
@@ -455,7 +456,7 @@ export async function loadNestedClips(params: LoadNestedClipsParams): Promise<Ti
         compositionName: nestedComp.name,
         naturalDuration: compDuration,
         nestedClips: [],
-        nestedTracks: nestedComp.timelineData?.tracks || [],
+        nestedTracks: resolveTimelineDataTracks(nestedComp.timelineData),
         isLoading: true,
       });
 

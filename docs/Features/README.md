@@ -146,6 +146,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | Document | Description |
 |---|---|
 | [Timeline](./Timeline.md) | Tracks, clips, nested comps, markers, selection, and editing flow |
+| [Track groups](./Track-Groups.md) | Fold tracks into named, nestable groups with shared eye, mute, solo and lock |
 | [Preview and playback](./Preview.md) | Main preview, source monitor, output windows, RAM preview, and target routing |
 | [Keyframes](./Keyframes.md) | Animated properties, shared keyframe nodes, effect params, masks, fades, easing, and visibility rules |
 | [Masks](./Masks.md) | Overlay mask editing, whole-path keyframes, feathering, and stored modes |

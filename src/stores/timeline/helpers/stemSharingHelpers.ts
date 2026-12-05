@@ -4,6 +4,7 @@ import {
   getTimelineClipAudioSourceFileKey,
   isAudioCapableTimelineClip,
 } from '../../../services/audio/audioClipResolution';
+import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
 
 function compactAudioState(audioState: ClipAudioState): ClipAudioState | undefined {
   return Object.values(audioState).some(value => value !== undefined)
@@ -95,7 +96,8 @@ export function createSharedStemAvailabilityState(
 }
 
 function isTrackLocked(tracks: readonly TimelineTrack[], trackId: string | undefined): boolean {
-  return !!trackId && tracks.find(track => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 export function applyStemStateToSourceCopies(

@@ -69,6 +69,7 @@ export function applyHistorySnapshot(
         compositionGraph: deepClone(snapshot.timeline.compositionGraph),
         clips: snapshot.timeline.clips.map(cloneClipForHistory),
         tracks: snapshot.timeline.tracks.map(cloneTrackForHistory),
+        trackGroups: deepClone(snapshot.timeline.trackGroups || []),
         selectedClipIds: new Set(snapshot.timeline.selectedClipIds || []),
         zoom: snapshot.timeline.zoom,
         scrollX: snapshot.timeline.scrollX,

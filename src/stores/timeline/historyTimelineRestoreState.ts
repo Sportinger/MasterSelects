@@ -42,6 +42,7 @@ export interface HistoryTimelineRestoreState {
   durationLocked?: boolean;
   clips: TimelineClip[];
   tracks: TimelineTrack[];
+  trackGroups: import('../../types/trackGroup').TimelineTrackGroup[];
   selectedClipIds: Set<string>;
   zoom: number;
   scrollX: number;
@@ -306,6 +307,7 @@ function createRestoredTrack(track: HistoryTimelineTrackEditState): TimelineTrac
     solo: track.solo,
     locked: track.locked,
     parentTrackId: track.parentTrackId,
+    ...(track.trackGroupId ? { trackGroupId: track.trackGroupId } : {}),
     audioState: clonePlain(track.audioState),
     midiInstrument: clonePlain(track.midiInstrument),
   };
@@ -424,6 +426,7 @@ export function createHistoryTimelineRestoreState(
       durationLocked: historyState.timeline.durationLocked ?? currentTimeline.durationLocked,
       clips: restoredClipEntries,
       tracks: historyState.timeline.tracks.map(createRestoredTrack),
+      trackGroups: clonePlain(historyState.timeline.trackGroups ?? []),
       selectedClipIds: new Set(historyState.timeline.selectedClipIds),
       zoom: historyState.timeline.zoom,
       scrollX: historyState.timeline.scrollX,

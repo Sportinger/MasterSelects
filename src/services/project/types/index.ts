@@ -18,6 +18,7 @@ export type * from './flashboard.types';
 export type {
   ProjectComposition,
   ProjectTrack,
+  ProjectTrackGroup,
   ProjectClip,
 } from './composition.types';
 

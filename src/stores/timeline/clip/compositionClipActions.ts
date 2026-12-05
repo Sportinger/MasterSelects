@@ -17,6 +17,7 @@ import { getCompositionContentDependents } from './nestedCompositionContentHash'
 import type { ClipActionContext } from './clipActionContext';
 import { findCompositionInsertionCycle } from '../compositionCycleGuard';
 import { captureEditorTransactionBinding } from '../../../services/project/repository/transaction/editorTransactionBinding';
+import { resolveTimelineDataTracks } from '../trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('CompositionClipActions');
 
@@ -111,7 +112,7 @@ export async function applyAddCompClipAction(
       return;
     }
 
-    const nestedTracks = composition.timelineData.tracks;
+    const nestedTracks = resolveTimelineDataTracks(composition.timelineData);
     const compDuration = composition.timelineData?.duration ?? composition.duration;
     const boundaries = calculateNestedClipBoundaries(composition.timelineData, compDuration);
 
@@ -215,7 +216,7 @@ export async function refreshCompClipNestedDataAction(
       continue;
     }
 
-    const nestedTracks = composition.timelineData.tracks;
+    const nestedTracks = resolveTimelineDataTracks(composition.timelineData);
     const nestedClipBoundaries = calculateNestedClipBoundaries(composition.timelineData, compDuration);
     const needsThumbnailUpdate = get().clips.find(clip => clip.id === compClip.id)?.nestedContentHash !== newContentHash;
 

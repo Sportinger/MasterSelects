@@ -2,6 +2,7 @@ import type { TimelineClip, TimelineTrack } from '../../../types';
 import { quantizeClipStartTime } from '../../../utils/timelineFrameQuantization';
 import { getActiveCompositionFrameRate } from './activeCompositionFrameRate';
 import type { MoveClipsOperation, TimelineClipMove, TimelineEditWarning } from './types';
+import { isTimelineTrackLocked } from '../trackGroups/trackGroupEffectiveState';
 
 export interface MoveClipsApplyResult {
   clips: TimelineClip[];
@@ -10,7 +11,8 @@ export interface MoveClipsApplyResult {
 }
 
 function isTrackLocked(tracks: TimelineTrack[], trackId: string): boolean {
-  return tracks.find((track) => track.id === trackId)?.locked === true;
+  // Own lock or a locked track group.
+  return isTimelineTrackLocked(tracks, trackId);
 }
 
 function isVisualSourceType(sourceType: string | undefined): boolean {

@@ -30,6 +30,8 @@ export const ACTION_META: ShortcutActionMeta[] = [
   { id: 'edit.delete', label: 'Delete', category: 'Editing' },
   { id: 'edit.copy', label: 'Copy', category: 'Editing' },
   { id: 'edit.paste', label: 'Paste', category: 'Editing' },
+  { id: 'edit.groupTracks', label: 'Group Tracks', category: 'Editing' },
+  { id: 'edit.ungroupTracks', label: 'Ungroup Tracks', category: 'Editing' },
   { id: 'edit.blendModeNext', label: 'Next Blend Mode', category: 'Editing' },
   { id: 'edit.blendModePrev', label: 'Previous Blend Mode', category: 'Editing' },
   // Tools
@@ -130,6 +132,9 @@ const BASE_MAP: ShortcutMap = {
   // Copy/Paste
   'edit.copy': [{ key: 'c', ctrl: true }],
   'edit.paste': [{ key: 'v', ctrl: true }],
+  // Track groups (folders in the track list)
+  'edit.groupTracks': [{ key: 'g', ctrl: true }],
+  'edit.ungroupTracks': [{ key: 'g', ctrl: true, shift: true }],
   // Blend modes
   'edit.blendModeNext': [{ code: 'NumpadAdd' }, { key: '+' }],
   'edit.blendModePrev': [{ code: 'NumpadSubtract' }, { key: '-' }],

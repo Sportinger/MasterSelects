@@ -63,6 +63,21 @@ export interface ProjectTrack {
   audioState?: TrackAudioState;
   // MIDI track instrument (issue #182)
   midiInstrument?: MidiInstrument;
+  // Direct enclosing track group (ProjectComposition.trackGroups)
+  trackGroupId?: string;
+}
+
+/** Track group (folder) of a composition's track list; organisation only. */
+export interface ProjectTrackGroup {
+  id: string;
+  name: string;
+  parentGroupId?: string;
+  collapsed?: boolean;
+  labelColor?: ProjectLabelColor;
+  visible?: boolean;
+  muted?: boolean;
+  solo?: boolean;
+  locked?: boolean;
 }
 
 export interface ProjectClip {
@@ -228,6 +243,8 @@ export interface ProjectComposition {
 
   // Tracks and clips
   tracks: ProjectTrack[];
+  // Track groups; absent in projects saved before them.
+  trackGroups?: ProjectTrackGroup[];
   clips: ProjectClip[];
   videoBakeRegions?: ProjectVideoBakeRegion[];
   masterAudioState?: MasterAudioState;

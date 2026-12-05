@@ -2,6 +2,7 @@
 
 import { Logger } from '../../services/logger';
 import { useTimelineStore } from '../../stores/timeline';
+import { resolveEffectiveTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
 import type { Composition, MediaFile } from '../../stores/mediaStore/types';
 import type { Layer } from '../../types/layers';
 import type { TimelineClip } from '../../types/timeline';
@@ -105,8 +106,8 @@ export class FFmpegFrameRenderer {
       this.reportPreparedRuntimeResources(true);
       await prepareTransitionCompositionsForExport();
 
-      const { tracks } = readTimelineRuntimeState(useTimelineStore);
-      initializeLayerBuilder(tracks);
+      const { tracks, trackGroups } = readTimelineRuntimeState(useTimelineStore);
+      initializeLayerBuilder(resolveEffectiveTracks(tracks, trackGroups));
       layerBuilderStarted = true;
       await preload3DAssetsForExport({
         startTime: this.options.startTime,

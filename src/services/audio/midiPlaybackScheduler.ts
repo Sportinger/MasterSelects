@@ -40,6 +40,7 @@ import {
 } from './audioGraphRouteSettings';
 import { runtimeAudioMeterBus } from './runtimeAudioMeterBus';
 import { Logger } from '../logger';
+import { resolveEffectiveTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('MidiPlayback');
 
@@ -343,7 +344,9 @@ class MidiPlaybackScheduler {
     const windowStartTimeline = this.contextToTimelineTime(ctx.currentTime);
     const windowEndTimeline = this.contextToTimelineTime(ctx.currentTime + LOOKAHEAD_SECONDS);
 
-    const midiTracks = state.tracks.filter((track) => track.type === 'midi');
+    // Track group mute/solo fold into the tracks (effective switches).
+    const audibleTracks = resolveEffectiveTracks(state.tracks, state.trackGroups);
+    const midiTracks = audibleTracks.filter((track) => track.type === 'midi');
 
     // Tear down buses for tracks that are gone / no longer MIDI.
     if (this.buses.size > 0) {
@@ -356,7 +359,7 @@ class MidiPlaybackScheduler {
 
     // Solo spans the whole audible group (audio + MIDI), so soloing an audio
     // track silences MIDI tracks too, and vice versa (issue #260).
-    const hasSolo = hasAnyAudibleSolo(state.tracks);
+    const hasSolo = hasAnyAudibleSolo(audibleTracks);
 
     for (const track of midiTracks) {
       const instrument = track.midiInstrument ?? createDefaultMidiInstrument();

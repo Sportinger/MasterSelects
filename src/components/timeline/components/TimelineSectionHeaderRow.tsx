@@ -19,6 +19,7 @@ import type { InOutContextMenuState } from '../InOutContextMenu';
 import type { MarkerContextMenuState } from '../MarkerContextMenu';
 import type { TrackContextMenuState } from '../TrackContextMenu';
 import type { TimelineHeaderPropertySelection } from '../utils/timelineHeaderPropertySelection';
+import { useTrackGroupMemberPresentation } from '../trackGroups/useTrackGroupTimeline';
 
 type NullableSetter<T> = Dispatch<SetStateAction<T | null>>;
 
@@ -79,6 +80,7 @@ export const TimelineSectionHeaderRow = memo(function TimelineSectionHeaderRow({
   tracks,
 }: TimelineSectionHeaderRowProps) {
   const trackId = track.id;
+  const trackGroupPresentation = useTrackGroupMemberPresentation(trackId, track.trackGroupId);
   const propertySelection = useMemo<TimelineHeaderPropertySelection>(() => ({
     clip: propertyClip,
     keyframes: propertyClipKeyframes,
@@ -144,6 +146,7 @@ export const TimelineSectionHeaderRow = memo(function TimelineSectionHeaderRow({
     <TimelineHeader
       track={track}
       tracks={tracks}
+      trackGroupPresentation={trackGroupPresentation}
       isDimmed={isDimmed}
       isExpanded={isExpanded}
       baseHeight={baseHeight}

@@ -394,6 +394,8 @@ Each track header exposes:
 
 Soloing multiple tracks is supported. Non-solo tracks dim visually when any solo state is active.
 
+Tracks can be folded into named, nestable [track groups](./Track-Groups.md) (`Ctrl+G`, `Ctrl+Shift+G`); a group header carries its own eye, mute, solo and lock, which combine with the switches of its tracks.
+
 Audio and MIDI tracks share one audible solo group: soloing a MIDI track silences non-soloed audio tracks and vice versa (both during playback and export), and the non-soloed tracks of either type dim in the timeline. Video solo stays an independent, visual-only group. An active solo button on an audio/MIDI track shows a filled amber chip so the soloed state is obvious.
 
 ### Track Header Context Menu

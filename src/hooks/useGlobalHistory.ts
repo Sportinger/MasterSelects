@@ -338,6 +338,7 @@ export function useGlobalHistory() {
       (state) => ({
         clips: state.clips,
         tracks: state.tracks,
+        trackGroups: state.trackGroups,
         clipKeyframes: state.clipKeyframes,
         markers: state.markers,
         sharedSceneGraphs: state.sharedSceneGraphs,
@@ -369,6 +370,8 @@ export function useGlobalHistory() {
 
         if (curr.tracks !== prev.tracks) {
           debouncedCapture('Modify track');
+        } else if (curr.trackGroups !== prev.trackGroups) {
+          debouncedCapture('Modify track groups');
         } else if (curr.clipKeyframes !== prev.clipKeyframes) {
           debouncedCapture('Modify keyframes');
         } else if (curr.markers !== prev.markers) {

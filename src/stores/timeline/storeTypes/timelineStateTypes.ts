@@ -42,6 +42,11 @@ export interface TimelineState {
   sharedSceneGraphs?: import('../../../types/sharedSceneGraph').SharedSceneGraphs;
   compositionGraph?: import('../../../types/compositionGraph').CompositionGraphState;
   tracks: TimelineTrack[];
+  // Track groups (folders) of the open composition; see stores/timeline/trackGroups.
+  trackGroups: import('../../../types/trackGroup').TimelineTrackGroup[];
+  // Track header selection (transient): track ids and group ids.
+  selectedTrackIds: Set<string>;
+  selectedTrackGroupIds: Set<string>;
   clips: TimelineClip[];
   playheadPosition: number;
   duration: number;

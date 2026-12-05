@@ -18,6 +18,7 @@ import type { TimelineClip } from '../../../types/timeline';
 import { createNestedContentHash } from './addCompClip';
 import type { ClipActionContext } from './clipActionContext';
 import { beginNestedCompositionLoad, releaseStaleNestedCompositionClips } from '../nestedCompositionLoadGeneration';
+import { resolveTimelineDataTracks } from '../trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('ReplaceClipSourceWithComposition');
 
@@ -100,7 +101,7 @@ function createCompositionVideoClip(
     isComposition: true,
     compositionId: composition.id,
     nestedClips: [],
-    nestedTracks: composition.timelineData?.tracks ?? [],
+    nestedTracks: resolveTimelineDataTracks(composition.timelineData),
     nestedContentHash: createNestedContentHash(composition.timelineData),
     nestedClipBoundaries: composition.timelineData
       ? calculateNestedClipBoundaries(composition.timelineData, compositionDuration)

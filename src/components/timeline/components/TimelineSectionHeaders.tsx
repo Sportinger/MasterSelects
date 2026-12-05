@@ -26,6 +26,10 @@ import {
   type TimelineSectionHeaderSharedProps,
 } from './TimelineSectionHeaderRow';
 import type { TimelineHeaderPropertySelection } from '../utils/timelineHeaderPropertySelection';
+import { useTimelineStore } from '../../../stores/timeline';
+import { isTrackGroupRowId } from '../../../types/trackGroup';
+import { TrackGroupHeader } from '../trackGroups/TrackGroupHeader';
+import { useTrackGroupSoloLookup } from '../trackGroups/useTrackGroupTimeline';
 
 type NullableSetter<T> = Dispatch<SetStateAction<T | null>>;
 
@@ -178,6 +182,36 @@ export const TimelineSectionHeaders = memo(function TimelineSectionHeaders({
     toggleTrackExpanded,
   ]);
 
+  const effectiveSolo = useTrackGroupSoloLookup();
+  // Group header rows are not tracks: keep them out of track numbering and parenting.
+  const headerTracks = useMemo(
+    () => (timelineViewTracks.some(track => isTrackGroupRowId(track.id))
+      ? timelineViewTracks.filter(track => !isTrackGroupRowId(track.id))
+      : timelineViewTracks),
+    [timelineViewTracks],
+  );
+
+  const onGroupHeaderContextMenu = (event: ReactMouseEvent, row: TimelineTrack) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setContextMenu(null);
+    setEmptyContextMenu(null);
+    setMarkerContextMenu(null);
+    setInOutContextMenu(null);
+    setTrackContextMenu({ x: event.clientX, y: event.clientY, trackId: row.id, trackType: row.type, trackName: row.name });
+  };
+
+  // Header selection for grouping: click selects, Ctrl/Cmd+click toggles, Shift+click extends.
+  const onHeaderClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.track-header-top')) return;
+    if (target.closest('button, input, select, .audio-track-faders, .audio-track-popover, .track-reorder-handle')) return;
+    const rowId = target.closest<HTMLElement>('[data-track-reorder-id]')?.dataset.trackReorderId;
+    if (!rowId) return;
+    const mode = event.shiftKey ? 'range' : event.ctrlKey || event.metaKey ? 'toggle' : 'replace';
+    useTimelineStore.getState().selectTimelineTrackRow(rowId, mode, sectionTracks.map(track => track.id));
+  };
+
   const onEmptyHeaderContextMenu = (event: ReactMouseEvent<HTMLDivElement>) => {
     // Row headers own their own context menu; only claim empty column space.
     if ((event.target as HTMLElement).closest('.track-header')) return;
@@ -197,7 +231,7 @@ export const TimelineSectionHeaders = memo(function TimelineSectionHeaders({
   };
 
   return (
-    <div className={`track-headers ${sectionPhaseClass}`} onContextMenu={onEmptyHeaderContextMenu}>
+    <div className={`track-headers ${sectionPhaseClass}`} onContextMenu={onEmptyHeaderContextMenu} onClick={onHeaderClick}>
       {isVideoSection && (externalDrag?.showVideoNewTrackZone || clipDragNewTrackType === 'video') && !sectionCollapsed && (
         <TimelineNewTrackHeaderPreview
           active={externalDrag?.newTrackType === 'video' || clipDragNewTrackType === 'video'}
@@ -207,9 +241,19 @@ export const TimelineSectionHeaders = memo(function TimelineSectionHeaders({
       )}
 
       {sectionTracks.map((track) => {
+        if (isTrackGroupRowId(track.id)) {
+          return (
+            <TrackGroupHeader
+              key={track.id}
+              row={track}
+              height={getSectionTrackHeight(track, sectionKind)}
+              onContextMenu={onGroupHeaderContextMenu}
+            />
+          );
+        }
         const isDimmed =
-          (track.type === 'video' && anyViewVideoSolo && !track.solo) ||
-          (isAudioSectionTrackType(track.type) && anyViewAudioSolo && !track.solo);
+          (track.type === 'video' && anyViewVideoSolo && !effectiveSolo(track)) ||
+          (isAudioSectionTrackType(track.type) && anyViewAudioSolo && !effectiveSolo(track));
         const isExpanded = !sectionCollapsed && isTrackExpandedForRender(track.id);
         const baseHeight = getSectionTrackBaseHeight(track, sectionKind);
         const dynamicHeight = getSectionTrackHeight(track, sectionKind);
@@ -222,7 +266,7 @@ export const TimelineSectionHeaders = memo(function TimelineSectionHeaders({
           <TimelineSectionHeaderRow
             key={track.id}
             track={track}
-            tracks={timelineViewTracks}
+            tracks={headerTracks}
             isDimmed={isDimmed}
             isExpanded={isExpanded}
             baseHeight={baseHeight}

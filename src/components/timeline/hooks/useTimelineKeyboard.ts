@@ -294,6 +294,18 @@ export function useTimelineKeyboard({
         return;
       }
 
+      // Track groups: Ctrl+G groups the selected track headers (or the tracks of
+      // the selected clips), Ctrl+Shift+G dissolves the selected group.
+      if (registry.matches('edit.groupTracks', e) || registry.matches('edit.ungroupTracks', e)) {
+        const ungroup = registry.matches('edit.ungroupTracks', e);
+        if (!claimShortcut(e, ungroup ? 'edit.ungroupTracks' : 'edit.groupTracks')) return;
+        // Nothing selected to group is a no-op, like other edit shortcuts.
+        const timelineState = useTimelineStore.getState();
+        if (ungroup) timelineState.ungroupSelectedTimelineTracks();
+        else timelineState.groupSelectedTimelineTracks();
+        return;
+      }
+
       // Copy
       if (registry.matches('edit.copy', e)) {
         const timelineState = useTimelineStore.getState();

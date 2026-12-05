@@ -29,6 +29,7 @@ import { buildLayerBuilderNestedLayers } from './layerBuilderNestedLayerBuilder'
 import type { LayerBuilderProxyFrames } from './layerBuilderProxyFrames';
 import { createTransitionNestedCompositionLayers } from './transitionNestedCompositionLayer';
 import type { FrameContext } from './types';
+import { resolveTimelineDataTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 const generatedCanvasCache = new Map<string, HTMLCanvasElement>();
 
@@ -475,7 +476,7 @@ export function resolveTransitionCompositionRuntime(
     isComposition: true,
     compositionId: composition.id,
     nestedClips: nestedTimeline.clips,
-    nestedTracks: nestedTimeline.tracks,
+    nestedTracks: resolveTimelineDataTracks(nestedTimeline),
     isLoading: false,
   };
 

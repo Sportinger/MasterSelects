@@ -5,6 +5,7 @@ import type { TimelineClip, TimelineTrack } from '../../types';
 import type { FrameContext, ClipTimeInfo } from './types';
 import { LAYER_BUILDER_CONSTANTS } from './types';
 import { useTimelineStore } from '../../stores/timeline';
+import { resolveEffectiveTracks } from '../../stores/timeline/trackGroups/trackGroupEffectiveState';
 import { useMediaStore } from '../../stores/mediaStore';
 import { applyClipDragPreview } from '../../stores/timeline/clipDragPreview';
 import { getPlayheadPosition } from './PlayheadState';
@@ -93,7 +94,7 @@ export function createFrameContext(playheadPositionOverride?: number): FrameCont
 
   const {
     clips: storeClips,
-    tracks,
+    tracks: storeTracks,
     isPlaying,
     isDraggingPlayhead,
     playheadPosition: storePlayheadPosition,
@@ -115,6 +116,8 @@ export function createFrameContext(playheadPositionOverride?: number): FrameCont
     hasKeyframes,
     getClipKeyframes,
   } = timelineState;
+  // Group switches (eye, mute, solo) fold into the tracks that render.
+  const tracks = resolveEffectiveTracks(storeTracks, timelineState.trackGroups);
 
   if (playheadPositionOverride !== undefined && !Number.isFinite(playheadPositionOverride)) {
     throw new RangeError('playheadPositionOverride must be finite');

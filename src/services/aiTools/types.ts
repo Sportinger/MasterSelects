@@ -60,6 +60,7 @@ export const MODIFYING_TOOLS = new Set([
   'createImageNodeGraph', 'editOperatorGraph',
   'splitClip', 'splitClipEvenly', 'splitClipAtTimes', 'reorderClips', 'deleteClip', 'deleteClips', 'moveClip', 'trimClip',
   'createTrack', 'renameTrack', 'deleteTrack', 'setTrackVisibility', 'setTrackMuted',
+  'createTrackGroup', 'setTrackGroupCollapsed', 'moveTracksToGroup', 'ungroupTracks', 'renameTrackGroup', 'setTrackGroupState',
   'cutRangesFromClip',
   // Media tools
   'createMediaFolder', 'renameMediaItem', 'deleteMediaItem', 'moveMediaItems',

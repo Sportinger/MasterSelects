@@ -258,6 +258,7 @@ export interface TimelineTrack {
   solo: boolean;
   locked?: boolean;
   parentTrackId?: string;  // ID of parent track for layer parenting (like AE parenting)
+  trackGroupId?: string;   // Direct enclosing track group (organisation only, see trackGroup.ts)
   audioState?: TrackAudioState;
   // MIDI track support: instrument that renders this track's MIDI clips (issue #182)
   midiInstrument?: import('./midiClip').MidiInstrument;
@@ -435,6 +436,8 @@ export interface CompositionTimelineData {
   sharedSceneGraphs?: import('./sharedSceneGraph').SharedSceneGraphs;
   compositionGraph?: import('./compositionGraph').CompositionGraphState;
   tracks: TimelineTrack[];
+  // Track groups (folders) of this composition; absent in data saved before them.
+  trackGroups?: import('./trackGroup').TimelineTrackGroup[];
   clips: SerializableClip[];
   playheadPosition: number;
   duration: number;

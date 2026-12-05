@@ -20,6 +20,7 @@ import {
   getStoryboardProjectSnapshot,
   projectStoryboardTimelineClips,
 } from '../../../stores/storyboardStore';
+import { describeTrackGroups } from './trackGroups';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
 
@@ -109,6 +110,10 @@ export async function handleGetTimelineState(
       // Tracks with their clips
       videoTracks,
       audioTracks,
+      // Track groups (folders); only present once a group exists.
+      ...(timelineStore.trackGroups?.length
+        ? { trackGroups: describeTrackGroups(tracks, timelineStore.trackGroups) }
+        : {}),
       occupancy: {
         stateRevision: timelineStore.timelineRevision,
         occupied: occupancy.occupied,

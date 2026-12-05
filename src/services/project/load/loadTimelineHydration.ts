@@ -38,6 +38,7 @@ import {
   normalizePersistedFaceStatus,
   sanitizePersistedFaceAnalysis,
 } from '../../faceAnalysis/faceAnalysisPersistence';
+import { resolveTimelineDataTracks } from '../../../stores/timeline/trackGroups/trackGroupEffectiveState';
 
 const log = Logger.create('ProjectSync');
 
@@ -257,7 +258,11 @@ export function convertProjectCompositionToStore(
         solo: t.solo,
         audioState: t.audioState ? structuredClone(t.audioState) : undefined,
         midiInstrument: t.midiInstrument ? structuredClone(t.midiInstrument) : undefined,
+        ...(t.trackGroupId ? { trackGroupId: t.trackGroupId } : {}),
       })),
+      ...(pc.trackGroups?.length
+        ? { trackGroups: pc.trackGroups.map(group => ({ ...group, labelColor: group.labelColor as LabelColor | undefined })) }
+        : {}),
       clips: normalizedClips.map((c) => {
         const analysis = sanitizePersistedFaceAnalysis(c.analysis as ClipAnalysis | undefined);
         const faceAnalysisStatus = normalizePersistedFaceStatus(
@@ -566,7 +571,7 @@ export async function reloadNestedCompositionClips(): Promise<void> {
     const composition = mediaStore.compositions.find(c => c.id === compClip.compositionId);
     if (!composition?.timelineData) continue;
 
-    const nestedTracks = composition.timelineData.tracks;
+    const nestedTracks = resolveTimelineDataTracks(composition.timelineData);
     const isCurrentNestedReload = () => {
       const currentTimelineState = useTimelineStore.getState();
       const currentClip = currentTimelineState.clips.find((clip) => clip.id === compClip.id);
