@@ -1,5 +1,6 @@
 import type { AudioRoute, MasterAudioRoute } from './routeGraphTypes';
 import { publishMasterTerminal } from './masterTap';
+import { attachRouteToTrackTap } from './trackTap';
 import { reconnectCustomProcessorInternal } from './processorGraphReconnect';
 
 /** Disconnects every node of an element's route; the route stays reusable (reconnectAudioRoute). */
@@ -52,6 +53,7 @@ export function reconnectAudioRoute(route: AudioRoute, masterInput: AudioNode): 
   route.panNode.connect(route.analyserNode);
   route.analyserNode.connect(masterInput);
   route.isConnected = true;
+  attachRouteToTrackTap(route);
 }
 
 

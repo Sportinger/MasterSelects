@@ -35,6 +35,7 @@ import {
 } from './audio/routing/routeEffectState';
 import { createAudioRouteGraph, createMasterRouteGraph } from './audio/routing/routeGraphFactory';
 import { setMasterTapActivator } from './audio/routing/masterTap';
+import { bindRouteToTrack, setTrackTapRouteSource } from './audio/routing/trackTap';
 import { applyAudioContextOutputDevice, applyMediaElementOutputDevice } from './audio/routing/outputDeviceRouting';
 import type {
   AudioRoute,
@@ -104,6 +105,13 @@ class AudioRoutingManager {
 
   constructor() {
     setMasterTapActivator(() => this.ensureSharedContext());
+    setTrackTapRouteSource({
+      ensureContext: () => this.ensureSharedContext(),
+      forEachRoute: (visit) => {
+        this.routes.forEach(visit);
+        this.nodeRoutes.forEach(visit);
+      },
+    });
     // The master tap resolves the route lazily, so registering once at
     // construction covers context/route rebuilds for the manager's lifetime.
     runtimeSpectrumTaps.registerMaster(() => (
@@ -386,6 +394,8 @@ class AudioRoutingManager {
 
     this.getOrCreateMasterRoute(ctx);
     const route = createAudioRouteGraph(ctx, sourceNode);
+    // Node routes are keyed by track id, so they feed that track's analysis tap.
+    route.tapTrackId = key;
     this.reconnectRouteChain(route);
     this.nodeRoutes.set(key, route);
     // Node routes are keyed by track id, so they double as the track's
@@ -395,6 +405,12 @@ class AudioRoutingManager {
       return current ? readRouteSpectrumDb(current) : null;
     });
     return route;
+  }
+
+  /** Record which track an element's route currently plays, for the track analysis tap. */
+  bindElementTrack(element: HTMLMediaElement, trackId: string): void {
+    const route = this.routes.get(element);
+    if (route) bindRouteToTrack(route, trackId);
   }
 
   /**

@@ -4,6 +4,7 @@ import { timelineToolDefinitions } from './timeline';
 import { clipToolDefinitions } from './clips';
 import { trackToolDefinitions } from './tracks';
 import { trackGroupToolDefinitions } from './trackGroups';
+import { livePitchToolDefinitions } from './livePitch';
 import { analysisToolDefinitions } from './analysis';
 import { previewToolDefinitions } from './preview';
 import { mediaToolDefinitions } from './media';
@@ -65,6 +66,7 @@ export const AI_TOOLS = [
   ...multicamToolDefinitions,
   ...rigToolDefinitions,
   ...streamToolDefinitions,
+  ...livePitchToolDefinitions,
 ];
 
 // Re-export individual definition sets for selective use
@@ -98,4 +100,5 @@ export {
   documentToolDefinitions,
   compositionRuleToolDefinitions,
   multicamToolDefinitions,
+  livePitchToolDefinitions,
 };

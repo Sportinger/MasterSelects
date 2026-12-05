@@ -536,6 +536,7 @@ export class AudioSyncHandler {
     now = performance.now(),
   ): void {
     if (!trackId || !element) return;
+    audioRoutingManager.bindElementTrack(element, trackId);
     const last = this.meterPublishAt.get(trackId);
     if (last !== undefined && now - last < METER_PUBLISH_INTERVAL_MS) return;
     if (this.meterPublishAt.size > 256) this.meterPublishAt.clear();

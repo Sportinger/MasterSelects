@@ -57,6 +57,7 @@ export interface ParameterRangeDraftControls {
   ) => void;
   toggleParameterInvert: (binding: MIDIParameterBinding) => void;
   toggleParameterDamping: (binding: MIDIParameterBinding) => void;
+  toggleParameterGate: (binding: MIDIParameterBinding) => void;
 }
 
 export function useParameterRangeDrafts(): ParameterRangeDraftControls {
@@ -141,6 +142,10 @@ export function useParameterRangeDrafts(): ParameterRangeDraftControls {
     updateParameterMIDIBinding(binding.id, { damping: !binding.damping });
   };
 
+  const toggleParameterGate = (binding: MIDIParameterBinding) => {
+    updateParameterMIDIBinding(binding.id, { gate: !binding.gate });
+  };
+
   return {
     getParameterRangeDraft,
     updateParameterRangeDraft,
@@ -148,5 +153,6 @@ export function useParameterRangeDrafts(): ParameterRangeDraftControls {
     handleParameterRangeKeyDown,
     toggleParameterInvert,
     toggleParameterDamping,
+    toggleParameterGate,
   };
 }

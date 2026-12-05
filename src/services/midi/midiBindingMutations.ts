@@ -203,12 +203,13 @@ export function setParameterMIDIBinding(
     currentValue: target.currentValue ?? existingBinding?.currentValue,
     invert: existingBinding?.invert,
     damping: existingBinding?.damping,
+    gate: message.type === 'note' ? existingBinding?.gate : undefined,
   });
 }
 
 export function updateParameterMIDIBinding(
   bindingId: string,
-  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping'>>
+  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'gate'>>
 ): void {
   const midiStore = useMIDIStore.getState();
   const binding = midiStore.parameterBindings[bindingId];

@@ -1,0 +1,91 @@
+// Live Notes dock panel: live multi-pitch detection (JIT-MPE) per audio
+// source, each analysis a virtual MIDI device for the existing mappings.
+
+import { useEffect, useState } from 'react';
+import { useLivePitchStore } from '../../../stores/livePitchStore';
+import { useMIDIStore } from '../../../stores/midiStore';
+import { livePitchManager } from '../../../services/livePitch/livePitchManager';
+import { listAudioInputDevices } from '../../../services/livePitch/livePitchSources';
+import type { LivePitchSourceKind } from '../../../services/livePitch/livePitchTypes';
+import { describeMIDILearnTarget } from '../../../types/midi';
+import { LivePitchAnalysisCard } from './LivePitchAnalysisCard';
+import './LivePitchPanel.css';
+
+const ADD_BUTTONS: Array<{ source: LivePitchSourceKind; label: string; title: string }> = [
+  { source: 'input', label: '+ Input', title: 'Audio interface or microphone (pick the channel below)' },
+  { source: 'tab', label: '+ Tab', title: 'Sound of a browser tab, e.g. a YouTube video ("Share tab audio")' },
+  { source: 'track', label: '+ Track', title: 'Post-fader sound of a timeline track during playback' },
+  { source: 'master', label: '+ Master', title: 'The editor\'s master output during playback' },
+];
+
+export function LivePitchPanel() {
+  const analyses = useLivePitchStore((state) => state.analyses);
+  const addAnalysis = useLivePitchStore((state) => state.addAnalysis);
+  const learnTarget = useMIDIStore((state) => state.learnTarget);
+  const [inputDevices, setInputDevices] = useState<Array<{ deviceId: string; label: string }>>([]);
+
+  useEffect(() => {
+    livePitchManager.init();
+    const refresh = () => {
+      void listAudioInputDevices().then(setInputDevices).catch(() => setInputDevices([]));
+    };
+    refresh();
+    navigator.mediaDevices?.addEventListener?.('devicechange', refresh);
+    return () => navigator.mediaDevices?.removeEventListener?.('devicechange', refresh);
+  }, []);
+
+  // Labels appear once a source was opened with permission; refresh after starts.
+  const anyRunning = useLivePitchStore((state) => Object.values(state.runtime).some((status) => status.state === 'running'));
+  useEffect(() => {
+    if (anyRunning) void listAudioInputDevices().then(setInputDevices).catch(() => {});
+  }, [anyRunning]);
+
+  const learnDescription = describeMIDILearnTarget(learnTarget);
+
+  return (
+    <div className="live-notes-panel" data-testid="live-notes-panel">
+      <div className="live-notes-header">
+        <div>
+          <h2>Live Notes</h2>
+          <p>Detects played notes live (JIT-MPE). Each analysis is a virtual MIDI device: map its notes and CCs with MIDI learn.</p>
+        </div>
+        <div className="live-notes-add">
+          {ADD_BUTTONS.map((button) => (
+            <button
+              key={button.source}
+              type="button"
+              className="live-notes-button"
+              title={button.title}
+              onClick={(event) => {
+                event.currentTarget.blur();
+                addAnalysis(button.source);
+              }}
+            >
+              {button.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {learnDescription && (
+        <div className="live-notes-learn-banner">
+          {learnDescription}: play a key for a note, or press a control's button below. Live CC values pause until learn ends.
+        </div>
+      )}
+      <div className="live-notes-list">
+        {analyses.length === 0 && (
+          <div className="live-notes-empty">
+            Add a source above. Tip: "+ Tab" analyses a YouTube tab; on Linux only tabs deliver sound.
+          </div>
+        )}
+        {analyses.map((analysis) => (
+          <LivePitchAnalysisCard
+            key={analysis.id}
+            analysis={analysis}
+            inputDevices={inputDevices}
+            learning={learnTarget !== null}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

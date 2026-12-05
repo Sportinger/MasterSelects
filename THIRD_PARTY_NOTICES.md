@@ -16,6 +16,22 @@ remains available under its own license terms.
   `src/services/roto/sam21Constants.json`; the editor's AGPL license does not
   replace their Apache-2.0 terms.
 
+## JIT-MPE piano note detection (bundled)
+
+- Project: <https://github.com/Frieve-A/jit-mpe>
+- Revision: `08bbd5acbb223962895f847a86c2d47a36179896` (system S, seed 1)
+- Copyright: (c) 2026 Yoshiyuki Kobayashi (Frieve-A)
+- License: MIT
+- License text: <https://github.com/Frieve-A/jit-mpe/blob/08bbd5acbb223962895f847a86c2d47a36179896/LICENSE>
+- Bundled: `src/services/livePitch/model/jit-mpe-s1.onnx` (the model's
+  streaming step converted to ONNX with `scripts/export_jit_mpe_onnx.py`) and
+  `src/services/livePitch/model/jitMpeCalibration.json` (the released
+  per-register calibration). The signal front end in
+  `src/services/livePitch/dsp/jitMpeFrontend.ts` is a TypeScript port of
+  `jit_mpe.frontend`. These parts remain under the MIT terms of the original;
+  the copyright and permission notice ships next to the model in
+  [src/services/livePitch/model/LICENSE-jit-mpe.txt](src/services/livePitch/model/LICENSE-jit-mpe.txt).
+
 ## Retained MasterSelects source notices
 
 This source tree includes material from earlier MasterSelects versions published

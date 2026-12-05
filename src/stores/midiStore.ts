@@ -22,6 +22,8 @@ interface MIDIStoreState {
   connectionStatus: MIDIConnectionStatus;
   connectionError: string | null;
   devices: MIDIDeviceInfo[];
+  /** Internal devices (Live Notes analyses); listed next to the Web MIDI inputs. */
+  virtualDevices: MIDIDeviceInfo[];
   lastMessage: MIDILastMessage | null;
   learnTarget: MIDILearnTarget | null;
   transportBindings: MIDITransportBindings;
@@ -32,6 +34,7 @@ interface MIDIStoreState {
   setEnabled: (enabled: boolean) => void;
   setConnectionStatus: (status: MIDIConnectionStatus, error?: string | null) => void;
   setDevices: (devices: MIDIDeviceInfo[]) => void;
+  setVirtualDevices: (devices: MIDIDeviceInfo[]) => void;
   setLastMessage: (message: MIDILastMessage | null) => void;
   setTransportBinding: (action: MIDITransportAction, binding: MIDINoteBinding | null) => void;
   setSlotBinding: (slotIndex: number, binding: MIDINoteBinding | null) => void;
@@ -58,6 +61,7 @@ export const useMIDIStore = create<MIDIStoreState>()(
         connectionStatus: 'idle',
         connectionError: null,
         devices: [],
+        virtualDevices: [],
         lastMessage: null,
         learnTarget: null,
         transportBindings: initialTransportBindings,
@@ -69,6 +73,7 @@ export const useMIDIStore = create<MIDIStoreState>()(
         setConnectionStatus: (connectionStatus, connectionError = null) =>
           set({ connectionStatus, connectionError }),
         setDevices: (devices) => set({ devices }),
+        setVirtualDevices: (virtualDevices) => set({ virtualDevices }),
         setLastMessage: (lastMessage) => set({ lastMessage }),
         setTransportBinding: (action, binding) =>
           set((state) => ({

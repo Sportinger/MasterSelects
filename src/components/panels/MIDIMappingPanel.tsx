@@ -7,6 +7,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { useMIDI } from '../../hooks/useMIDI';
+import { useMIDIStore } from '../../stores/midiStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';
 import {
@@ -57,6 +58,7 @@ function MIDIMappingEmptyState({ isEnabled }: { isEnabled: boolean }) {
 }
 
 export function MIDIMappingPanel() {
+  const virtualDeviceCount = useMIDIStore((state) => state.virtualDevices.length);
   const {
     transportBindings,
     isEnabled,
@@ -310,6 +312,7 @@ export function MIDIMappingPanel() {
           <span>
             {isEnabled ? 'MIDI On' : 'MIDI Off'}
             {devices.length > 0 ? `, ${devices.length} device${devices.length > 1 ? 's' : ''}` : ''}
+            {virtualDeviceCount > 0 ? `, ${virtualDeviceCount} Live Notes` : ''}
           </span>
         </div>
       </div>

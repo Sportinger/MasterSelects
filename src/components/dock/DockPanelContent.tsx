@@ -32,6 +32,7 @@ const ColorClipStrip = lazy(() => import('../panels/color-workspace/ColorClipStr
 const ColorCompactTimeline = lazy(() => import('../panels/color-workspace/ColorCompactTimeline').then(m => ({ default: m.ColorCompactTimeline })));
 const ScopesPanel = lazy(() => import('../panels/scopes/ScopesPanel').then(m => ({ default: m.ScopesPanel })));
 const MIDIMappingPanel = lazy(() => import('../panels/MIDIMappingPanel').then(m => ({ default: m.MIDIMappingPanel })));
+const LivePitchPanel = lazy(() => import('../panels/livePitch/LivePitchPanel').then(m => ({ default: m.LivePitchPanel })));
 const TransitionsPanel = lazy(() => import('../panels/TransitionsPanel').then(m => ({ default: m.TransitionsPanel })));
 const SAM2Panel = lazy(() => import('../panels/SAM2Panel').then(m => ({ default: m.SAM2Panel })));
 const SceneDescriptionPanel = lazy(() => import('../panels/SceneDescriptionPanel').then(m => ({ default: m.SceneDescriptionPanel })));
@@ -153,6 +154,8 @@ export function DockPanelContent({ panel, allowPanelMaximize = false }: DockPane
       return <Suspense fallback={<PanelLoading />}><StatsPanel /></Suspense>;
     case 'midi-mapping':
       return <Suspense fallback={<PanelLoading />}><MIDIMappingPanel /></Suspense>;
+    case 'live-notes':
+      return <Suspense fallback={<PanelLoading />}><LivePitchPanel /></Suspense>;
     case 'capture':
       return <Suspense fallback={<PanelLoading />}><CapturePanel /></Suspense>;
     case 'go-live':

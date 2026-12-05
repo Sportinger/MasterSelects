@@ -50,6 +50,7 @@ export const PHONE_PANELS: readonly PhonePanelEntry[] = [
   { type: 'scope-vectorscope', title: 'Vectorscope', group: 'Colour', presentation: 'workspace', milestone: 'M4' },
   { type: 'audio-mixer', title: 'Audio Mixer', group: 'Audio', presentation: 'workspace', milestone: 'M4', workspace: 'mixer' },
   { type: 'midi-mapping', title: 'MIDI Mapping', group: 'Audio', presentation: 'sheet', milestone: 'M3' },
+  { type: 'live-notes', title: 'Live Notes', group: 'Audio', presentation: 'sheet', milestone: 'M3' },
   { type: 'ai-studio', title: 'AI Studio', group: 'AI & analysis', presentation: 'sheet', milestone: 'M3' },
   { type: 'ai-segment', title: 'AI Segment', group: 'AI & analysis', presentation: 'sheet', milestone: 'M3' },
   { type: 'scene-description', title: 'AI Scene Description', group: 'AI & analysis', presentation: 'sheet', milestone: 'M3' },

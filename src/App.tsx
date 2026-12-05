@@ -43,6 +43,7 @@ import { usePageZoom } from './hooks/usePageZoom';
 import { useGlobalHistory } from './hooks/useGlobalHistory';
 import { useClipPanelSync } from './hooks/useClipPanelSync';
 import { useMIDIRuntime } from './hooks/useMIDIRuntime';
+import { useLivePitchRuntime } from './hooks/useLivePitchRuntime';
 import { useLiveInputFeedbackCoordinator } from './hooks/useLiveInputFeedbackCoordinator';
 import { usePointerFocusHandoff } from './hooks/usePointerFocusHandoff';
 import { useTrackingAssetActions } from './components/panels/properties/surfaceTracking/useTrackingAssetActions';
@@ -209,6 +210,8 @@ function App({ initialExperience = 'editor' }: AppProps) {
 
   // Browser MIDI runtime
   useMIDIRuntime();
+  // Live Notes analyses as virtual MIDI devices
+  useLivePitchRuntime();
 
   // Keep composition-feedback streams aligned with mounted preview canvases.
   useLiveInputFeedbackCoordinator();

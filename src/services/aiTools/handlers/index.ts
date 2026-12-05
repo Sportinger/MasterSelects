@@ -210,6 +210,13 @@ import {
 import { handleRunWorkerFirstPlatformEvidencePackage } from '../workerFirstPlatformEvidencePackage';
 import { handleVerifyWorkerFirstPlatformEvidenceMatrix } from '../workerFirstPlatformEvidenceMatrix';
 import { handleGetStreamProtocol, handleListScenes, handleRunEditorStream } from './editorStream';
+import {
+  handleCreateLiveNoteAnalysis,
+  handleListLiveNoteAnalyses,
+  handleStartLiveNoteAnalysis,
+  handleStopLiveNoteAnalysis,
+  handleUpdateLiveNoteAnalysis,
+} from './livePitch';
 import { handleRunWorkerFirstSolidTextImageGoldenFixture } from '../workerFirstSolidTextImageGoldenFixture';
 import { handleRunWorkerFirstSolidTextImageShadowParity } from '../workerFirstSolidTextImageShadowParity';
 import { handleRunWorkerFirstUniversal3dGoldenFixture } from '../workerFirstUniversal3dGoldenFixture';
@@ -284,6 +291,11 @@ const mediaHandlers: Record<string, (
 // Self-contained handlers (no store dependency, or fetch own stores)
 const selfContainedHandlers: Record<string, (args: Record<string, unknown>, callerContext?: CallerContext) => Promise<ToolResult>> = {
   listDocuments: handleListDocuments,
+  listLiveNoteAnalyses: handleListLiveNoteAnalyses,
+  createLiveNoteAnalysis: handleCreateLiveNoteAnalysis,
+  updateLiveNoteAnalysis: handleUpdateLiveNoteAnalysis,
+  startLiveNoteAnalysis: handleStartLiveNoteAnalysis,
+  stopLiveNoteAnalysis: handleStopLiveNoteAnalysis,
   searchDocuments: handleSearchDocuments,
   readDocument: handleReadDocument,
   getDocumentLinks: handleGetDocumentLinks,
