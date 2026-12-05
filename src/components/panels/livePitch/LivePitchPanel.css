@@ -188,3 +188,11 @@
   background: transparent;
   color: var(--text-primary, #ddd);
 }
+
+/* The shared resolve header grid fits two 18 px icons; Start and Remove are text buttons. */
+.live-notes-card .resolve-inspector-header-actions {
+  display: flex;
+  width: auto;
+  align-items: center;
+  gap: var(--sp-3, 12px);
+}
