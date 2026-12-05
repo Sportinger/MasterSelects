@@ -1,0 +1,234 @@
+// One Live Notes analysis: source, channel, deadline, sensitivity, MIDI
+// channel, outputs with learn buttons, level meter and piano roll.
+
+import { useMemo } from 'react';
+import { InspectorSelect, type InspectorSelectOption } from '../../inspector/InspectorSelect';
+import { ResolveInspectorNumberRow } from '../properties/resolveInspector/ResolveInspectorNumberRow';
+import { ResolveInspectorRow, ResolveInspectorSection } from '../properties/resolveInspector/ResolveInspectorPrimitives';
+import { useLivePitchStore, IDLE_LIVE_PITCH_STATUS } from '../../../stores/livePitchStore';
+import { useTimelineStore } from '../../../stores/timeline';
+import { livePitchManager } from '../../../services/livePitch/livePitchManager';
+import { resolveDeadlineHead, DEFAULT_LIVE_PITCH_DEADLINE_MS } from '../../../services/livePitch/jitMpeCalibration';
+import { LIVE_NOTES_CC, type LiveNotesLearnControl } from '../../../services/livePitch/liveNotesMidiDevice';
+import type { LivePitchAnalysisSettings, LivePitchOutputs } from '../../../services/livePitch/livePitchTypes';
+import { getMIDINoteName } from '../../../types/midi';
+import { LivePitchRollCanvas } from './LivePitchRollCanvas';
+
+const PITCH_CLASSES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const SOURCE_LABELS: Record<LivePitchAnalysisSettings['source'], string> = {
+  input: 'Audio input',
+  tab: 'Browser tab',
+  track: 'Timeline track',
+  master: 'Master bus',
+};
+
+interface OutputRow {
+  key: keyof LivePitchOutputs;
+  label: string;
+  detail: string;
+  learn?: Array<{ control: LiveNotesLearnControl; label: string }>;
+}
+
+const OUTPUT_ROWS: OutputRow[] = [
+  { key: 'notes', label: 'Notes', detail: 'Note-On/Off (play a key to learn)' },
+  { key: 'level', label: 'Level', detail: `CC ${LIVE_NOTES_CC.level}`, learn: [{ control: 'level', label: 'Send' }] },
+  {
+    key: 'onset',
+    label: 'Attack',
+    detail: `CC ${LIVE_NOTES_CC.onset} trigger, CC ${LIVE_NOTES_CC.onsetStrength} strength`,
+    learn: [{ control: 'onset', label: 'Trigger' }, { control: 'onsetStrength', label: 'Strength' }],
+  },
+  { key: 'count', label: 'Note count', detail: `CC ${LIVE_NOTES_CC.count} (12 notes = 127)`, learn: [{ control: 'count', label: 'Send' }] },
+  {
+    key: 'range',
+    label: 'Lowest / highest',
+    detail: `CC ${LIVE_NOTES_CC.lowest} / ${LIVE_NOTES_CC.highest} (note number)`,
+    learn: [{ control: 'lowest', label: 'Low' }, { control: 'highest', label: 'High' }],
+  },
+  { key: 'pitchClass', label: 'Pitch class', detail: `CC ${LIVE_NOTES_CC.pitchClass} (C = 0 ... B = 127)`, learn: [{ control: 'pitchClass', label: 'Send' }] },
+  {
+    key: 'chroma',
+    label: 'Chroma',
+    detail: `CC ${LIVE_NOTES_CC.chromaBase}-${LIVE_NOTES_CC.chromaBase + 11} (C ... B)`,
+    learn: PITCH_CLASSES.map((name, pc) => ({ control: `chroma${pc}` as LiveNotesLearnControl, label: name })),
+  },
+];
+
+interface LivePitchAnalysisCardProps {
+  analysis: LivePitchAnalysisSettings;
+  inputDevices: Array<{ deviceId: string; label: string }>;
+  learning: boolean;
+}
+
+function formatDb(db: number): string {
+  return db <= -100 ? '-inf' : `${db.toFixed(0)} dB`;
+}
+
+export function LivePitchAnalysisCard({ analysis, inputDevices, learning }: LivePitchAnalysisCardProps) {
+  const status = useLivePitchStore((state) => state.runtime[analysis.id]) ?? IDLE_LIVE_PITCH_STATUS;
+  const updateAnalysis = useLivePitchStore((state) => state.updateAnalysis);
+  const removeAnalysis = useLivePitchStore((state) => state.removeAnalysis);
+  const tracks = useTimelineStore((state) => state.tracks);
+  const running = status.state === 'running' || status.state === 'starting';
+  const head = resolveDeadlineHead(analysis.deadlineMs);
+  const update = (patch: Partial<LivePitchAnalysisSettings>) => updateAnalysis(analysis.id, patch);
+
+  const toggleRunning = (enabled: boolean) => {
+    if (enabled) {
+      livePitchManager.start(analysis.id).catch(() => {
+        // The status row shows the error.
+      });
+    } else {
+      livePitchManager.stop(analysis.id);
+    }
+  };
+
+  const channelOptions = useMemo<InspectorSelectOption[]>(() => {
+    const count = Math.max(status.channels, analysis.channel + 1, 2);
+    return [
+      { value: '-1', label: 'Mono sum (all channels)' },
+      ...Array.from({ length: count }, (_, index) => ({ value: String(index), label: `Channel ${index + 1}` })),
+    ];
+  }, [status.channels, analysis.channel]);
+
+  const deviceOptions: InspectorSelectOption[] = [
+    { value: '', label: 'Default input' },
+    ...inputDevices.filter((device) => device.deviceId && device.deviceId !== 'default')
+      .map((device) => ({ value: device.deviceId, label: device.label })),
+  ];
+  const trackOptions: InspectorSelectOption[] = [
+    { value: '', label: 'Choose a track' },
+    ...tracks.filter((track) => track.type === 'audio' || track.type === 'midi')
+      .map((track) => ({ value: track.id, label: track.name })),
+  ];
+  const midiChannelOptions: InspectorSelectOption[] = Array.from({ length: 16 }, (_, index) => ({
+    value: String(index + 1),
+    label: `Channel ${index + 1}`,
+  }));
+
+  const levelPercent = Math.max(0, Math.min(100, ((status.levelDb + 60) / 60) * 100));
+  const notesText = status.notes.length
+    ? status.notes.map((note) => getMIDINoteName(note)).join(' ')
+    : running ? 'no notes' : '';
+
+  return (
+    <div className="live-notes-card" data-testid={`live-notes-card-${analysis.id}`}>
+      <ResolveInspectorSection
+        title={`${analysis.label} (${SOURCE_LABELS[analysis.source]})`}
+        enabled={running}
+        onEnabledChange={toggleRunning}
+        headerActions={(
+          <button
+            type="button"
+            className="live-notes-button live-notes-button--quiet"
+            onClick={() => {
+              livePitchManager.stop(analysis.id);
+              removeAnalysis(analysis.id);
+            }}
+            title="Remove this analysis"
+          >
+            Remove
+          </button>
+        )}
+      >
+        {analysis.source === 'input' && (
+          <ResolveInspectorRow label="Input">
+            <InspectorSelect ariaLabel="Audio input" value={analysis.deviceId} options={deviceOptions}
+              onChange={(deviceId) => update({ deviceId })} />
+          </ResolveInspectorRow>
+        )}
+        {analysis.source === 'track' && (
+          <ResolveInspectorRow label="Track">
+            <InspectorSelect ariaLabel="Timeline track" value={analysis.trackId} options={trackOptions}
+              onChange={(trackId) => update({ trackId })} />
+          </ResolveInspectorRow>
+        )}
+        <ResolveInspectorRow label="Channel" title="Which channel of the source is analysed">
+          <InspectorSelect ariaLabel="Source channel" value={String(analysis.channel)} options={channelOptions}
+            onChange={(value) => update({ channel: Number(value) })} />
+        </ResolveInspectorRow>
+        <ResolveInspectorNumberRow
+          label="Deadline"
+          value={analysis.deadlineMs}
+          defaultValue={DEFAULT_LIVE_PITCH_DEADLINE_MS}
+          min={0}
+          max={200}
+          step={10}
+          suffix=" ms"
+          title={`Longer deadline = later but more accurate notes. Uses the ${head.delayFrames * 20} ms head.`}
+          onChange={(deadlineMs) => update({ deadlineMs: Math.round(deadlineMs) })}
+        />
+        <ResolveInspectorNumberRow
+          label="Sensitivity"
+          value={analysis.sensitivity}
+          defaultValue={0}
+          min={-2}
+          max={2}
+          step={0.1}
+          decimals={1}
+          title="Shifts the calibrated decision threshold; higher detects quieter notes (and more false ones)"
+          onChange={(sensitivity) => update({ sensitivity })}
+        />
+        <ResolveInspectorRow label="MIDI out" title="Channel of the virtual MIDI device; give each analysis its own">
+          <InspectorSelect ariaLabel="MIDI channel" value={String(analysis.midiChannel)} options={midiChannelOptions}
+            onChange={(value) => update({ midiChannel: Number(value) })} />
+        </ResolveInspectorRow>
+
+        <div className="live-notes-status" data-state={status.state}>
+          <div className="live-notes-meter" title={`Level ${formatDb(status.levelDb)}, peak ${formatDb(status.peakDb)}`}>
+            <div className="live-notes-meter-fill" style={{ width: `${levelPercent}%` }} />
+          </div>
+          <div className="live-notes-status-line" data-testid={`live-notes-held-${analysis.id}`}>
+            {notesText}
+            {status.dominantPitchClass !== null && running ? `  (${PITCH_CLASSES[status.dominantPitchClass]})` : ''}
+          </div>
+          <div className="live-notes-status-line live-notes-muted">
+            {status.state === 'starting' && 'Starting...'}
+            {status.state === 'running' && `${status.sourceLabel}, ${status.channels} ch @ ${status.inputRate} Hz, `
+              + `latency ~${status.latencyMs.toFixed(0)} ms (deadline ${status.deadlineMs} ms, compute ${status.computeMs.toFixed(1)} ms)`}
+            {status.state === 'stopped' && 'Stopped'}
+          </div>
+          {status.error && <div className="live-notes-error" role="alert">{status.error}</div>}
+        </div>
+        <LivePitchRollCanvas analysisId={analysis.id} running={running} />
+
+        <div className="live-notes-outputs">
+          {OUTPUT_ROWS.map((row) => (
+            <div key={row.key} className="live-notes-output-row">
+              <label className="live-notes-checkbox" title={row.detail}>
+                <input
+                  type="checkbox"
+                  checked={analysis.outputs[row.key]}
+                  onChange={(event) => update({ outputs: { ...analysis.outputs, [row.key]: event.target.checked } })}
+                />
+                <span>{row.label}</span>
+              </label>
+              <span className="live-notes-muted live-notes-output-detail">{row.detail}</span>
+              {row.learn && (
+                <span className="live-notes-learn-buttons">
+                  {row.learn.map((learn) => (
+                    <button
+                      key={learn.control}
+                      type="button"
+                      className="live-notes-button"
+                      disabled={!analysis.outputs[row.key]}
+                      title={learning
+                        ? 'Send this control now to finish MIDI learn'
+                        : 'Send this control once (use while MIDI learn waits; the live values pause during learn)'}
+                      onClick={(event) => {
+                        event.currentTarget.blur();
+                        livePitchManager.sendLearn(analysis.id, learn.control);
+                      }}
+                    >
+                      {learn.label}
+                    </button>
+                  ))}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </ResolveInspectorSection>
+    </div>
+  );
+}

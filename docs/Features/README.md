@@ -90,6 +90,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [Slot Grid](./Slot-Grid.md) | 12x4 live grid overlay, slot clip trimming, layer triggering, and deck warmup behavior |
 | [Live Inputs](./Live-Inputs.md) | Parallel live visual sources, timeline placement, reconnection, composition feedback, and real-time export |
+| [Live Notes](./Live-Notes.md) | Detect played notes live (JIT-MPE) from an input, a browser tab, a track or the master, as internal MIDI devices for MIDI learn |
 
 <!-- planned:
 | [Stage output: projectors, slices and warp](./Stage-Output.md) | Output Manager slices, corner pin, mesh warp and fullscreen outputs |

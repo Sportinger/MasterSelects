@@ -480,6 +480,7 @@ export const MIDIParameterBindingFields = {
   "message": { class: 'content', owner: 'midi' },
   "invert": { class: 'content', owner: 'midi' },
   "damping": { class: 'content', owner: 'midi' },
+  "gate": { class: 'content', owner: 'midi' },
   "clipId": { class: 'content', owner: 'midi' },
   "property": { class: 'content', owner: 'midi' },
   "properties": { class: 'content', owner: 'midi' },

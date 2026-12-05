@@ -1,4 +1,4 @@
-// Min/max/invert/damp control row rendered on parameter MIDI mapping cards.
+// Min/max/invert/damp/gate control row rendered on parameter MIDI mapping cards.
 
 import type { SyntheticEvent } from 'react';
 import type { MIDIParameterBinding } from '../../../types/midi';
@@ -61,6 +61,19 @@ export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingP
         />
         <span>Damp</span>
       </label>
+      {binding.message.type === 'note' && (
+        <label
+          className="midi-mapping-checkbox"
+          title="Note-Off sets the parameter back to Min (the effect follows the held key)"
+        >
+          <input
+            type="checkbox"
+            checked={!!binding.gate}
+            onChange={() => controls.toggleParameterGate(binding)}
+          />
+          <span>Gate</span>
+        </label>
+      )}
     </div>
   );
 }

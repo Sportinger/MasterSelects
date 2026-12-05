@@ -1,0 +1,316 @@
+// Runtime owner of the Live Notes analyses: per analysis one source stream,
+// one capture worklet node (in a shared low-latency AudioContext), one
+// analysis worker and one virtual MIDI device. Settings live in
+// livePitchStore; runtime handles stay here (never in a store).
+
+import modelUrl from './model/jit-mpe-s1.onnx?url';
+import { Logger } from '../logger';
+import { useMIDIStore } from '../../stores/midiStore';
+import { useLivePitchStore, IDLE_LIVE_PITCH_STATUS } from '../../stores/livePitchStore';
+import { useTimelineStore } from '../../stores/timeline';
+import { dispatchMIDIInputMessage } from '../midi/midiInputDispatcher';
+import { createLiveCaptureNode, type LiveCaptureNode } from './capture/liveCaptureWorklet';
+import { JIT_MPE_FRAME_MS, resolveDeadlineHead } from './jitMpeCalibration';
+import { LiveNotesMidiDevice, type LiveNotesLearnControl } from './liveNotesMidiDevice';
+import { openLivePitchSource, type LivePitchSourceHandle } from './livePitchSources';
+import type {
+  LivePitchAnalysisSettings,
+  LivePitchFrameResult,
+  LivePitchWorkerMessage,
+  LivePitchWorkerRequest,
+} from './livePitchTypes';
+
+const log = Logger.create('LivePitch');
+/** Frames kept for the piano roll (5 s). */
+export const LIVE_PITCH_ROLL_FRAMES = 250;
+/** Store updates every n-th frame (12.5 Hz) keep React work small. */
+const STATUS_EVERY_FRAMES = 4;
+
+export interface LivePitchRoll {
+  /** [frames * 88] velocity of held notes (0 = off), oldest first after `head`. */
+  velocities: Uint8Array;
+  onsets: Uint8Array;
+  head: number;
+  version: number;
+}
+
+interface LivePitchSession {
+  id: string;
+  generation: number;
+  source: LivePitchSourceHandle | null;
+  sourceNode: MediaStreamAudioSourceNode | null;
+  capture: LiveCaptureNode | null;
+  worker: Worker | null;
+  device: LiveNotesMidiDevice;
+  roll: LivePitchRoll;
+  computeSum: number;
+  computeCount: number;
+  frames: number;
+  onsets: number;
+  pendingOnset: boolean;
+}
+
+function settingsOf(id: string): LivePitchAnalysisSettings | undefined {
+  return useLivePitchStore.getState().analyses.find((analysis) => analysis.id === id);
+}
+
+function setStatus(id: string, patch: Parameters<ReturnType<typeof useLivePitchStore.getState>['setRuntime']>[1]): void {
+  useLivePitchStore.getState().setRuntime(id, patch);
+}
+
+export class LivePitchManager {
+  private context: AudioContext | null = null;
+  private readonly sessions = new Map<string, LivePitchSession>();
+  private generation = 0;
+  private unsubscribe: (() => void) | null = null;
+
+  /** Mirror the analyses as virtual MIDI devices and keep running sessions in sync with edits. */
+  init(): void {
+    if (this.unsubscribe) return;
+    const sync = (analyses: LivePitchAnalysisSettings[]) => {
+      useMIDIStore.getState().setVirtualDevices(analyses.map((analysis) => ({
+        id: analysis.id,
+        name: analysis.label,
+        manufacturer: `MasterSelects Live Notes, MIDI ch ${analysis.midiChannel}`,
+        virtual: true,
+      })));
+      for (const analysis of analyses) this.applySettings(analysis);
+      for (const id of [...this.sessions.keys()]) {
+        if (!analyses.some((analysis) => analysis.id === id)) this.stop(id);
+      }
+    };
+    sync(useLivePitchStore.getState().analyses);
+    this.unsubscribe = useLivePitchStore.subscribe((state) => state.analyses, sync);
+  }
+
+  dispose(): void {
+    this.unsubscribe?.();
+    this.unsubscribe = null;
+    for (const id of [...this.sessions.keys()]) this.stop(id);
+    void this.context?.close();
+    this.context = null;
+  }
+
+  isRunning(id: string): boolean {
+    return this.sessions.has(id);
+  }
+
+  getRoll(id: string): LivePitchRoll | null {
+    return this.sessions.get(id)?.roll ?? null;
+  }
+
+  heldNotes(id: string): number[] {
+    return this.sessions.get(id)?.device.heldNotes() ?? [];
+  }
+
+  /** Send one control of the analysis's virtual device on purpose (for MIDI learn). */
+  sendLearn(id: string, control: LiveNotesLearnControl): boolean {
+    const session = this.sessions.get(id);
+    const settings = settingsOf(id);
+    const device = session?.device ?? (settings ? this.createDevice(settings) : null);
+    if (!device) return false;
+    device.sendLearn(control);
+    return true;
+  }
+
+  private createDevice(settings: LivePitchAnalysisSettings): LiveNotesMidiDevice {
+    return new LiveNotesMidiDevice({
+      channel: settings.midiChannel,
+      outputs: settings.outputs,
+      send: (data) => dispatchMIDIInputMessage(data),
+      isLearning: () => useMIDIStore.getState().learnTarget !== null,
+    });
+  }
+
+  private ensureContext(): AudioContext {
+    if (!this.context || this.context.state === 'closed') {
+      this.context = new AudioContext({ latencyHint: 'interactive' });
+    }
+    if (this.context.state === 'suspended') void this.context.resume();
+    return this.context;
+  }
+
+  async start(id: string): Promise<void> {
+    const settings = settingsOf(id);
+    if (!settings) throw new Error(`Unknown Live Notes analysis ${id}`);
+    if (this.sessions.has(id)) return;
+    // Created synchronously inside the user's click, so the context may start.
+    const context = this.ensureContext();
+    const generation = ++this.generation;
+    const session: LivePitchSession = {
+      id,
+      generation,
+      source: null,
+      sourceNode: null,
+      capture: null,
+      worker: null,
+      device: this.createDevice(settings),
+      roll: {
+        velocities: new Uint8Array(LIVE_PITCH_ROLL_FRAMES * 88),
+        onsets: new Uint8Array(LIVE_PITCH_ROLL_FRAMES),
+        head: 0,
+        version: 0,
+      },
+      computeSum: 0,
+      computeCount: 0,
+      frames: 0,
+      onsets: 0,
+      pendingOnset: false,
+    };
+    this.sessions.set(id, session);
+    setStatus(id, { ...IDLE_LIVE_PITCH_STATUS, state: 'starting', deadlineMs: resolveDeadlineHead(settings.deadlineMs).deadlineMs });
+    const alive = () => this.sessions.get(id)?.generation === generation;
+    try {
+      const trackName = useTimelineStore.getState().tracks.find((track) => track.id === settings.trackId)?.name;
+      const source = await openLivePitchSource(settings, trackName);
+      if (!alive()) {
+        source.release();
+        return;
+      }
+      session.source = source;
+      source.stream.getAudioTracks().forEach((track) => {
+        track.addEventListener('ended', () => {
+          if (!alive()) return;
+          this.stop(id);
+          setStatus(id, { state: 'error', error: 'The source ended (sharing stopped or device removed).' });
+        });
+      });
+
+      const worker = new Worker(new URL('./livePitch.worker.ts', import.meta.url), { type: 'module', name: `live-notes-${id}` });
+      session.worker = worker;
+      worker.onmessage = (event: MessageEvent<LivePitchWorkerMessage>) => {
+        if (alive()) this.handleWorkerMessage(session, event.data);
+      };
+      worker.onerror = (event) => {
+        if (!alive()) return;
+        setStatus(id, { state: 'error', error: event.message || 'Analysis worker failed.' });
+      };
+      const channel = new MessageChannel();
+      this.post(worker, { type: 'init', modelUrl: new URL(modelUrl, globalThis.location?.href).href });
+      this.post(worker, { type: 'configure', deadlineMs: settings.deadlineMs, sensitivity: settings.sensitivity });
+      worker.postMessage({ type: 'attach', port: channel.port2 } satisfies LivePitchWorkerRequest, [channel.port2]);
+
+      session.sourceNode = context.createMediaStreamSource(source.stream);
+      session.capture = await createLiveCaptureNode(context, settings.channel, channel.port1);
+      if (!alive()) return;
+      session.sourceNode.connect(session.capture.node);
+      setStatus(id, {
+        sourceLabel: source.label,
+        channels: source.channelCount,
+        inputRate: context.sampleRate,
+      });
+      log.info('Live Notes analysis started', { id, source: settings.source, label: source.label });
+    } catch (error) {
+      if (!alive()) return;
+      this.stop(id);
+      const message = error instanceof Error ? error.message : String(error);
+      setStatus(id, { state: 'error', error: message });
+      log.warn('Live Notes analysis failed to start', { id, message });
+      throw error;
+    }
+  }
+
+  stop(id: string): void {
+    const session = this.sessions.get(id);
+    if (!session) return;
+    this.sessions.delete(id);
+    session.device.releaseAll();
+    session.capture?.dispose();
+    try {
+      session.sourceNode?.disconnect();
+    } catch {
+      // Already disconnected.
+    }
+    session.source?.release();
+    if (session.worker) {
+      this.post(session.worker, { type: 'dispose' });
+      const worker = session.worker;
+      globalThis.setTimeout(() => worker.terminate(), 500);
+    }
+    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180 });
+  }
+
+  /** Push changed settings into a running session (channel, deadline, MIDI, outputs). */
+  private applySettings(settings: LivePitchAnalysisSettings): void {
+    const session = this.sessions.get(settings.id);
+    if (!session) return;
+    session.device.setChannel(settings.midiChannel);
+    session.device.setOutputs(settings.outputs);
+    session.capture?.setChannel(settings.channel);
+    if (session.worker) {
+      this.post(session.worker, { type: 'configure', deadlineMs: settings.deadlineMs, sensitivity: settings.sensitivity });
+    }
+  }
+
+  private post(worker: Worker, message: LivePitchWorkerRequest): void {
+    worker.postMessage(message);
+  }
+
+  private handleWorkerMessage(session: LivePitchSession, message: LivePitchWorkerMessage): void {
+    const { id } = session;
+    switch (message.type) {
+      case 'ready':
+        setStatus(id, { state: 'running', error: null, backend: message.backend });
+        break;
+      case 'format':
+        setStatus(id, { channels: message.channels, inputRate: message.inputRate });
+        break;
+      case 'onset':
+        session.device.handleOnset(message.onset);
+        session.onsets += 1;
+        session.pendingOnset = true;
+        break;
+      case 'error':
+        setStatus(id, { error: message.message });
+        log.warn('Live Notes worker reported an error', { id, message: message.message });
+        break;
+      case 'frame':
+        this.handleFrame(session, message.result);
+        break;
+    }
+  }
+
+  private handleFrame(session: LivePitchSession, result: LivePitchFrameResult): void {
+    session.device.handleFrame(result);
+    if (result.frame < 0) return;
+    const { roll } = session;
+    const row = roll.head;
+    roll.velocities.fill(0, row * 88, row * 88 + 88);
+    for (const note of result.notes) roll.velocities[row * 88 + note.note - 21] = Math.max(1, note.velocity);
+    roll.onsets[row] = session.pendingOnset ? 1 : 0;
+    session.pendingOnset = false;
+    roll.head = (row + 1) % LIVE_PITCH_ROLL_FRAMES;
+    roll.version += 1;
+    session.frames += 1;
+    session.computeSum += result.computeMs;
+    session.computeCount += 1;
+    if (session.frames % STATUS_EVERY_FRAMES !== 0) return;
+    const computeMs = session.computeSum / Math.max(1, session.computeCount);
+    session.computeSum = 0;
+    session.computeCount = 0;
+    const baseLatencyMs = (this.context?.baseLatency ?? 0) * 1000;
+    setStatus(session.id, {
+      levelDb: result.levelDb,
+      peakDb: result.peakDb,
+      notes: result.notes.map((note) => note.note),
+      lowest: result.summary.lowest,
+      highest: result.summary.highest,
+      dominantPitchClass: result.summary.dominantPitchClass,
+      computeMs,
+      deadlineMs: result.deadlineMs,
+      // Head delay + one hop of buffering + compute + the context's input buffering.
+      latencyMs: result.delayFrames * JIT_MPE_FRAME_MS + JIT_MPE_FRAME_MS + computeMs + baseLatencyMs,
+      frames: session.frames,
+      onsets: session.onsets,
+    });
+  }
+}
+
+const hotData = import.meta.hot?.data as { livePitchManager?: LivePitchManager } | undefined;
+export const livePitchManager: LivePitchManager = hotData?.livePitchManager ?? new LivePitchManager();
+
+if (import.meta.hot) {
+  import.meta.hot.dispose((data: { livePitchManager?: LivePitchManager }) => {
+    data.livePitchManager = livePitchManager;
+  });
+}

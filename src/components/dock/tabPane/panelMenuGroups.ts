@@ -43,7 +43,7 @@ const PANEL_MENU_GROUP_DEFINITIONS: readonly PanelMenuGroup[] = [
   },
   {
     label: 'Audio',
-    types: ['audio-mixer', 'midi-mapping'],
+    types: ['audio-mixer', 'midi-mapping', 'live-notes'],
   },
   {
     label: 'AI',

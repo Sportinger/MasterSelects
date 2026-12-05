@@ -25,6 +25,8 @@ export interface AudioRoute {
   lastPan: number;
   lastEQGains: number[];
   lastProcessorSignature: string;
+  /** Timeline track this route currently plays (feeds that track's analysis tap, see trackTap). */
+  tapTrackId?: string;
 }
 
 export interface MasterAudioRoute {

@@ -1,4 +1,5 @@
 import { useMIDI } from '../../../hooks/useMIDI';
+import { useMIDIStore } from '../../../stores/midiStore';
 import {
   describeMIDILearnTarget,
   describeMIDIPermissionState,
@@ -22,6 +23,7 @@ function formatLastMessage(
 }
 
 export function MidiSettings() {
+  const virtualDevices = useMIDIStore((state) => state.virtualDevices);
   const {
     isSupported,
     isEnabled,
@@ -198,6 +200,18 @@ export function MidiSettings() {
           Marker commands are assigned per marker: right-click a timeline marker, then choose Jump To Marker or Play From Marker learning.
         </p>
       </div>
+
+      {virtualDevices.length > 0 && (
+        <div className="settings-group">
+          <div className="settings-group-title">Internal devices</div>
+          {virtualDevices.map((device) => (
+            <div key={device.id} className="settings-row">
+              <span className="settings-label">{device.name}</span>
+              <span className="settings-hint" style={{ margin: 0 }}>{device.manufacturer}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

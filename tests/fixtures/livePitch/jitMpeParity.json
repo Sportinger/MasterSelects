@@ -1,0 +1,21 @@
+{
+  "generatedBy": "scripts/export_jit_mpe_onnx.py",
+  "sampleRate": 44100,
+  "samples": 39690,
+  "frameCount": 45,
+  "frames": [
+    5,
+    12,
+    20,
+    30,
+    40,
+    44
+  ],
+  "layout": "int16 pcm [samples], float32 features [frames, 2, 300], float32 logits [frames, 88, 5]",
+  "notes": [
+    60,
+    64,
+    67,
+    45
+  ]
+}

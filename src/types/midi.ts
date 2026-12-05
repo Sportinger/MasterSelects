@@ -20,6 +20,8 @@ export interface MIDIDeviceInfo {
   id: string;
   name: string;
   manufacturer: string;
+  /** Internal device of the editor (e.g. a Live Notes analysis), not a Web MIDI input. */
+  virtual?: boolean;
 }
 
 export interface MIDINoteBinding {
@@ -51,6 +53,8 @@ export interface MIDIParameterBinding extends MIDIParameterTarget {
   message: MIDIParameterMessageBinding;
   invert?: boolean;
   damping?: boolean;
+  /** Note bindings only: Note-Off sets the parameter back to its minimum (held key = on). */
+  gate?: boolean;
 }
 
 export interface MIDILastMessage {

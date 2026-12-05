@@ -32,6 +32,7 @@ const VIEW_CORE_PANEL_TYPE_ORDER: PanelType[] = [
   'discover',
   'export',
   'midi-mapping',
+  'live-notes',
   'capture',
   'go-live',
   'slot-grid',
