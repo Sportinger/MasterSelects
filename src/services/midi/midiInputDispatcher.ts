@@ -6,10 +6,15 @@ import { useTimelineStore } from '../../stores/timeline';
 import { useMIDIStore } from '../../stores/midiStore';
 import {
   getMIDINoteName,
+  isValidMIDIParameterBinding,
   midiBindingsMatch,
   midiParameterMessagesMatch,
+  type MIDILastMessage,
   type MIDINoteBinding,
+  type MIDIParameterBinding,
+  type MIDIParameterMessageBinding,
 } from '../../types/midi';
+import { Logger } from '../logger';
 import {
   triggerMarkerMIDIBinding,
   triggerMIDIParameterBinding,
@@ -29,19 +34,107 @@ import {
   createMIDITransportMappingId,
 } from './midiMappingSummary';
 
+const log = Logger.create('MIDI');
 const MIDI_MAPPING_ACTIVE_HIGHLIGHT_MS = 450;
+const MIDI_ERROR_REPORT_INTERVAL_MS = 5000;
+
+interface ActiveMappingHighlight {
+  activatedAt: number;
+  lastSeen: number;
+}
+
+// A continuous control (Live Notes sends up to 50 values per second per CC) keeps its mapping
+// lit with one store write when it starts and one when it goes quiet, not two per message.
+const activeMappingHighlights = new Map<string, ActiveMappingHighlight>();
 
 function markMappingActive(mappingId: string): void {
-  const activatedAt = Date.now();
-  useMIDIStore.getState().markMappingActive(mappingId, activatedAt);
-  globalThis.setTimeout(() => {
-    useMIDIStore.getState().clearActiveMapping(mappingId, activatedAt);
-  }, MIDI_MAPPING_ACTIVE_HIGHLIGHT_MS);
+  const now = Date.now();
+  const highlight = activeMappingHighlights.get(mappingId);
+  if (highlight && useMIDIStore.getState().activeMappingIds[mappingId] === highlight.activatedAt) {
+    highlight.lastSeen = now;
+    return;
+  }
+
+  const entry: ActiveMappingHighlight = { activatedAt: now, lastSeen: now };
+  activeMappingHighlights.set(mappingId, entry);
+  useMIDIStore.getState().markMappingActive(mappingId, now);
+  const expire = () => {
+    if (activeMappingHighlights.get(mappingId) !== entry) return;
+    const remaining = entry.lastSeen + MIDI_MAPPING_ACTIVE_HIGHLIGHT_MS - Date.now();
+    if (remaining > 0) {
+      globalThis.setTimeout(expire, remaining);
+      return;
+    }
+    activeMappingHighlights.delete(mappingId);
+    useMIDIStore.getState().clearActiveMapping(mappingId, entry.activatedAt);
+  };
+  globalThis.setTimeout(expire, MIDI_MAPPING_ACTIVE_HIGHLIGHT_MS);
+}
+
+const MIDI_LAST_CONTROL_MESSAGE_INTERVAL_MS = 100;
+let pendingControlMessage: MIDILastMessage | null = null;
+let controlMessageTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushControlMessage(): void {
+  const message = pendingControlMessage;
+  pendingControlMessage = null;
+  if (!message) {
+    controlMessageTimer = null;
+    return;
+  }
+  useMIDIStore.getState().setLastMessage(message);
+  controlMessageTimer = globalThis.setTimeout(flushControlMessage, MIDI_LAST_CONTROL_MESSAGE_INTERVAL_MS);
+}
+
+/** A note shows at once; a CC still waiting for the readout is older and dropped. */
+function setLastNoteMessage(message: MIDILastMessage): void {
+  pendingControlMessage = null;
+  useMIDIStore.getState().setLastMessage(message);
+}
+
+/**
+ * The settings readout of the last CC: the first message shows at once, a stream at most ten
+ * times per second (each store write is also a browser-storage write).
+ */
+function setLastControlMessage(message: MIDILastMessage): void {
+  if (controlMessageTimer !== null) {
+    pendingControlMessage = message;
+    return;
+  }
+  useMIDIStore.getState().setLastMessage(message);
+  controlMessageTimer = globalThis.setTimeout(flushControlMessage, MIDI_LAST_CONTROL_MESSAGE_INTERVAL_MS);
+}
+
+/** The first parameter binding for a message; incomplete saved bindings never match. */
+function findParameterBinding(
+  message: MIDIParameterMessageBinding,
+  predicate: (binding: MIDIParameterBinding) => boolean = () => true,
+): MIDIParameterBinding | undefined {
+  return Object.values(useMIDIStore.getState().parameterBindings).find((binding) =>
+    isValidMIDIParameterBinding(binding) && predicate(binding) && midiParameterMessagesMatch(binding.message, message));
+}
+
+let lastErrorReportAt = Number.NEGATIVE_INFINITY;
+let suppressedErrors = 0;
+
+function reportDispatchError(error: unknown, data: ArrayLike<number>): void {
+  const now = Date.now();
+  if (now - lastErrorReportAt < MIDI_ERROR_REPORT_INTERVAL_MS) {
+    suppressedErrors += 1;
+    return;
+  }
+  log.warn('A MIDI message could not be handled', {
+    message: Array.from(data).slice(0, 3),
+    error: error instanceof Error ? error.message : String(error),
+    ...(suppressedErrors > 0 ? { suppressedSinceLastReport: suppressedErrors } : {}),
+  });
+  lastErrorReportAt = now;
+  suppressedErrors = 0;
 }
 
 function handleNoteOn(channel: number, note: number, velocity: number): void {
   const learnedBinding: MIDINoteBinding = { channel, note };
-  useMIDIStore.getState().setLastMessage({
+  setLastNoteMessage({
     channel,
     type: 'note-on',
     note,
@@ -109,8 +202,7 @@ function handleNoteOn(channel: number, note: number, velocity: number): void {
     return;
   }
 
-  const parameterBinding = Object.values(midiStore.parameterBindings)
-    .find((binding) => midiParameterMessagesMatch(binding.message, { type: 'note', channel, note }));
+  const parameterBinding = findParameterBinding({ type: 'note', channel, note });
   if (parameterBinding) {
     markMappingActive(parameterBinding.id);
     void triggerMIDIParameterBinding(parameterBinding, velocity);
@@ -118,7 +210,7 @@ function handleNoteOn(channel: number, note: number, velocity: number): void {
 }
 
 function handleNoteOff(channel: number, note: number, velocity: number): void {
-  useMIDIStore.getState().setLastMessage({
+  setLastNoteMessage({
     channel,
     type: 'note-off',
     note,
@@ -126,8 +218,7 @@ function handleNoteOff(channel: number, note: number, velocity: number): void {
     velocity,
   });
   // Gate bindings follow the key: Note-Off sends the parameter back to its minimum.
-  const parameterBinding = Object.values(useMIDIStore.getState().parameterBindings)
-    .find((binding) => binding.gate && midiParameterMessagesMatch(binding.message, { type: 'note', channel, note }));
+  const parameterBinding = findParameterBinding({ type: 'note', channel, note }, (binding) => binding.gate === true);
   if (parameterBinding) {
     markMappingActive(parameterBinding.id);
     void triggerMIDIParameterBinding(parameterBinding, 0);
@@ -136,7 +227,7 @@ function handleNoteOff(channel: number, note: number, velocity: number): void {
 
 function handleControlChange(channel: number, control: number, value: number): void {
   const midiStore = useMIDIStore.getState();
-  midiStore.setLastMessage({ channel, type: 'control-change', control, value });
+  setLastControlMessage({ channel, type: 'control-change', control, value });
 
   const learnTarget = midiStore.learnTarget;
   if (learnTarget?.kind === 'parameter') {
@@ -153,27 +244,34 @@ function handleControlChange(channel: number, control: number, value: number): v
     return;
   }
 
-  const parameterBinding = Object.values(midiStore.parameterBindings)
-    .find((binding) => midiParameterMessagesMatch(binding.message, { type: 'control-change', channel, control }));
+  const parameterBinding = findParameterBinding({ type: 'control-change', channel, control });
   if (parameterBinding) {
     markMappingActive(parameterBinding.id);
     void triggerMIDIParameterBinding(parameterBinding, value);
   }
 }
 
-/** Handle one raw MIDI message (status, data1, data2). Unknown types are ignored. */
+/**
+ * Handle one raw MIDI message (status, data1, data2). Unknown types are ignored. A failure is
+ * logged (rate-limited) and never thrown into the sender: a Web MIDI input or the Live Notes frame
+ * loop keeps running.
+ */
 export function dispatchMIDIInputMessage(data: ArrayLike<number>): void {
-  const status = data[0] ?? 0;
-  const data1 = data[1] ?? 0;
-  const data2 = data[2] ?? 0;
-  const messageType = status & 0xf0;
-  const channel = (status & 0x0f) + 1;
+  try {
+    const status = data[0] ?? 0;
+    const data1 = data[1] ?? 0;
+    const data2 = data[2] ?? 0;
+    const messageType = status & 0xf0;
+    const channel = (status & 0x0f) + 1;
 
-  if (messageType === 0x90 && data2 > 0) {
-    handleNoteOn(channel, data1, data2);
-  } else if (messageType === 0x80 || (messageType === 0x90 && data2 === 0)) {
-    handleNoteOff(channel, data1, data2);
-  } else if (messageType === 0xb0) {
-    handleControlChange(channel, data1, data2);
+    if (messageType === 0x90 && data2 > 0) {
+      handleNoteOn(channel, data1, data2);
+    } else if (messageType === 0x80 || (messageType === 0x90 && data2 === 0)) {
+      handleNoteOff(channel, data1, data2);
+    } else if (messageType === 0xb0) {
+      handleControlChange(channel, data1, data2);
+    }
+  } catch (error) {
+    reportDispatchError(error, data);
   }
 }

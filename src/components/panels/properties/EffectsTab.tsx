@@ -50,6 +50,7 @@ import { ResolveEffectParamRow } from './ResolveEffectParamRow';
 import { hasResolveEffectParamRow, usesResolveEffectRows } from './resolveEffectRows';
 import { effectParamDefinitions } from '../../../services/operators/effectParamVisibility';
 import { EffectParamRangeNotice } from './EffectParamRangeNotice';
+import { useMIDILiveClipRevision } from '../../../hooks/useMIDILiveClipRevision';
 import './effectValueControls.css';
 
 type PrimitiveEffectParamValue = number | boolean | string;
@@ -400,6 +401,8 @@ export const EffectsTab = memo(function EffectsTab({ clipId, effects, isAudioCli
   // The playhead matters only when something time-dependent drives the shown values.
   const readsPlayhead = effectsDependOnPlayhead(clip, clipKeyframeList);
   const playheadPosition = useTimelineStore(state => (readsPlayhead ? state.playheadPosition : 0));
+  // Live MIDI values (midiLiveValues.ts) change the shown values without a store change.
+  useMIDILiveClipRevision(clipId);
   const effectOrbitTarget = useEngineStore(state => state.effectOrbitTarget);
   const setEffectOrbitTarget = useEngineStore(state => state.setEffectOrbitTarget);
   // Actions from getState() - stable, no subscription needed

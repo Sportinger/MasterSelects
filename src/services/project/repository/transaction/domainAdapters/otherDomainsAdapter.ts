@@ -46,7 +46,7 @@ export function prepareOtherDomainMutation(domain: string, beforeValue: unknown,
   } else if (domain === 'midi') {
     if (changed(before, after, ['transportBindings', 'slotBindings', 'parameterBindings'])) {
       const key = entityKey('midi', 'project', 'bindings');
-      encodedPatch(plan, entities, { uiState: { midi: { transportBindings: after.transportBindings, slotBindings: after.slotBindings, parameterBindings: after.parameterBindings } } } as Partial<ProjectFile>, [key]);
+      encodedPatch(plan, entities, { uiState: { midi: { transportBindings: after.transportBindings, slotBindings: after.slotBindings, parameterBindings: after.parameterBindings } } } as Partial<ProjectFile>, [key], { replaceWorkspace: true });
       ensureRootField(plan, entities, 'midi', reference(key));
     }
     if (before.isEnabled !== after.isEnabled) plan.views.push({ key: 'midi/isEnabled', value: domainJson(after.isEnabled) });

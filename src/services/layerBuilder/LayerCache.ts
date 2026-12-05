@@ -7,6 +7,7 @@ import type { FrameContext } from './types';
 import type { TimelineLayerTransformPreview } from '../../stores/timeline/storeTypes/toolTypes';
 import { liveInputRuntime } from '../mediaRuntime/liveInputRuntime';
 import { getLazyImageStatusRevision } from '../timeline/lazyImageElements';
+import { getMIDILiveValueRevision } from '../midi/midiLiveValues';
 
 const log = Logger.create('LayerCache');
 
@@ -36,6 +37,7 @@ export class LayerCache {
   private lastLayerTransformPreview: TimelineLayerTransformPreview | null = null;
   private lastLiveInputRevision = -1;
   private lastLazyImageRevision = -1;
+  private lastMIDILiveValueRevision = -1;
 
   // Stats for debugging
   private cacheHits = 0;
@@ -69,6 +71,9 @@ export class LayerCache {
     // An image that finished loading (or failed) after the last build must enter the layer list.
     const lazyImageRevision = getLazyImageStatusRevision();
     const lazyImageChanged = lazyImageRevision !== this.lastLazyImageRevision;
+    // Live MIDI values change effect parameters and transforms without a new clips array.
+    const midiLiveValueRevision = getMIDILiveValueRevision();
+    const midiLiveValuesChanged = midiLiveValueRevision !== this.lastMIDILiveValueRevision;
 
     const needsRebuild = !this.cacheValid ||
       clipsChanged ||
@@ -80,6 +85,7 @@ export class LayerCache {
       layerTransformPreviewChanged ||
       liveInputChanged ||
       lazyImageChanged ||
+      midiLiveValuesChanged ||
       frameChanged;
 
     // Log cache stats periodically
@@ -104,6 +110,7 @@ export class LayerCache {
     this.lastLayerTransformPreview = ctx.layerTransformPreview;
     this.lastLiveInputRevision = liveInputRevision;
     this.lastLazyImageRevision = lazyImageRevision;
+    this.lastMIDILiveValueRevision = midiLiveValueRevision;
 
     return { useCache: false, layers: [] };
   }

@@ -73,10 +73,14 @@ export function updateEditorRepositoryProjectFields(session: RepositorySession, 
     if (!joined) session.coordinator.commit(token);
     // The replaceable workspace does not participate in the content revision.
     const workspace = object(encoded.workspace);
+    const midiKey = entityKey('midi', 'project', 'bindings');
     for (const category of ['fields', 'resolvers', 'nested']) {
-      for (const [key, value] of Object.entries(object(workspace[category]))) {
+      const values = object(workspace[category]);
+      for (const [key, value] of Object.entries(values)) {
         if (plan.aggregates.some(aggregate => aggregate.key === key)) queueEditorRepositoryView(`codec/${category}/${key}`, value as import('../contracts').JsonValue);
       }
+      // MIDI bindings are encoded whole: an emptied workspace part clears the stored one (projectPatchCodec replaceWorkspace).
+      if (plan.aggregates.some(aggregate => aggregate.key === midiKey) && !(midiKey in values)) queueEditorRepositoryView(`codec/${category}/${midiKey}`, {});
     }
   } catch (error) { if (!joined && session.coordinator.owns(token)) session.coordinator.cancel(token); throw error; }
 }

@@ -458,9 +458,23 @@ const boundary: StoreMutationBoundary = {
     runtime.scopes.pop(); endScope(scope, error);
   },
 };
+function isEmptyJsonObject(value: unknown): boolean {
+  return !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0;
+}
+/** The codec view decoding would use for this key: its own view, else the imported project codec. */
+function storedCodecView(key: string): unknown {
+  if (key in runtime.workspace) return runtime.workspace[key];
+  const codec = /^codec\/(fields|resolvers|nested|cache)\/(.+)$/u.exec(key);
+  const imported = runtime.workspace['project-codec'];
+  if (!codec || !imported || typeof imported !== 'object' || Array.isArray(imported)) return undefined;
+  const category = (imported as Record<string, unknown>)[codec[1]];
+  return category && typeof category === 'object' ? (category as Record<string, unknown>)[codec[2]] : undefined;
+}
 export function queueEditorRepositoryView(key: string, value: JsonValue): void {
   if (!runtime.session) return;
   if (key in runtime.workspace && canonicalJson(runtime.workspace[key] as JsonValue) === canonicalJson(value)) return;
+  // An empty codec view only clears a stored one (encodedPatch replaceWorkspace); none stored, nothing to write.
+  if (key.startsWith('codec/') && isEmptyJsonObject(value) && (storedCodecView(key) === undefined || isEmptyJsonObject(storedCodecView(key)))) return;
   if (!runtime.session.opening.writable) { runtime.workspace[key] = structuredClone(value); return; }
   if (!runtime.pendingViews.has(key) && runtime.pendingViews.size >= 256) throw new RepositoryError('budget', 'Too many pending editor view areas');
   runtime.workspace[key] = structuredClone(value); runtime.pendingViews.set(key, value);

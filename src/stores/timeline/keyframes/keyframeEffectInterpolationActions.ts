@@ -12,6 +12,7 @@ import { appendSurfaceEffects } from '../../../services/planarTracking/surfaceEf
 import { bindCableRenderTime } from '../../../services/faceCables/cableRenderTime';
 import { pauseIncompleteOperatorEffects } from '../../../services/operators/editableOperatorGraph';
 import { applyStickFigureActions } from '../../../services/rig/stickFigureActionRuntime';
+import { applyMIDILiveValuesToEffects } from '../../../services/midi/midiLiveValues';
 
 type KeyframeEffectInterpolationActions = Pick<
   KeyframeActions,
@@ -22,17 +23,19 @@ type KeyframeEffectInterpolationActions = Pick<
 
 export const createKeyframeEffectInterpolationActions: SliceCreator<KeyframeEffectInterpolationActions> = (_set, get) => ({
   getInterpolatedEffects: (clipId, clipLocalTime) => {
-    const { clips, clipKeyframes } = get();
+    const { clips, clipKeyframes, isExporting } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !clip.effects) {
       return [];
     }
 
     const keyframes = clipKeyframes.get(clipId) || [];
+    // Live MIDI values stand in for stored static values (midiLiveValues.ts); an export renders the project.
+    const storedEffects = isExporting ? clip.effects : applyMIDILiveValuesToEffects(clip.id, clip.effects);
     const withSurfaces = (effects: typeof clip.effects) => appendSurfaceEffects(bindCableRenderTime(pauseIncompleteOperatorEffects(
       applyParameterSourcesToEffects(clip, keyframes, clipLocalTime, applyStickFigureActions(clip, effects, clipLocalTime, keyframes))), clipLocalTime, clip.videoInspectorSections?.stabilization), clip, clipLocalTime, keyframes);
     // Keyframes, then the distance keyed rates have travelled on the timeline clock (shared with compositions).
-    return withSurfaces(evaluateEffectKeyframes(clip.effects, keyframes, clipLocalTime, clip.startTime));
+    return withSurfaces(evaluateEffectKeyframes(storedEffects, keyframes, clipLocalTime, clip.startTime));
   },
 
   getInterpolatedNodeGraphParams: (clipId, nodeId, clipLocalTime) => {

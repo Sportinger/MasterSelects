@@ -33,6 +33,7 @@ import { getClipMediaFileId } from '../../../services/mediaArtifacts/mediaSource
 import { resolveEditableHookLayerMetadata } from '../../../services/aiTools/editableHookIdentity';
 import { useStableTransform } from './transformTab/useStableTransform';
 import { useTransformParentChainSubscription } from './transformTab/useTransformParentChain';
+import { useMIDILiveClipRevision } from '../../../hooks/useMIDILiveClipRevision';
 import { trackEditorSurfaceViewed } from '../../../services/productAnalytics';
 import './PropertiesPanel.css';
 import './EffectsTab.css';
@@ -454,6 +455,8 @@ export function PropertiesPanel() {
   const clipLocalTime = selectedClip ? playheadPosition - selectedClip.startTime : 0;
   // A parented clip's transform is composed with its ancestors, which live outside the selected clip.
   useTransformParentChainSubscription(selectedClipId);
+  // Live MIDI values (midiLiveValues.ts) are no store change; the Transform tab follows them here.
+  useMIDILiveClipRevision(activeTab === 'transform' ? selectedClipId : null);
   // Interpolated values read the store directly; the selected clip, its keyframe list, its parent
   // chain and the playhead above are the subscriptions that keep them fresh. The transform keeps its identity
   // while its values stay the same, so the memoised Transform tab skips unrelated re-renders.

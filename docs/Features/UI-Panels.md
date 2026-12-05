@@ -610,7 +610,16 @@ MIDI Control (N devices)
 - Matching mappings flash in the panel when the hardware input is used
 - Parameter bindings can be range-adjusted, inverted, and damped directly in the mapping panel
 - Empty-state guidance points back to Settings and the marker right-click menu
-- Right-click a numeric parameter name in the Properties panel to open its MIDI menu and learn or clear a MIDI note/CC binding. Right-clicking the numeric value itself still resets the value to its default. Learned CC values map across the parameter's configured range and then use the same edit path as manual changes.
+- Right-click a numeric parameter name in the Properties panel to open its MIDI menu and learn or clear a MIDI note/CC binding. Right-clicking the numeric value itself still resets the value to its default. Learned CC values map across the parameter's configured range.
+
+### Live MIDI values
+
+- Effect parameters, opacity and position/scale/rotation/anchor without keyframes are driven **live**: the value is held in a runtime overlay (`src/services/midi/midiLiveValues.ts`) that the preview and the Properties panel read on top of the stored value. It is not saved, creates no undo step and no autosave, and the project keeps its base value. A reload, removing the binding or turning the knob off shows the stored value again.
+- A stored change (slider, undo, preset, AI tool) wins over the live value until the controller sends again. Export renders the stored project values.
+- A parameter with keyframes or with keyframe recording on takes MIDI as keyframes at the playhead (same as manual edits). Camera, mask, color and other parameters keep the store path, bundled into one undo step per frame.
+- All bindings share one animation-frame loop (damping, gate, newest CC value): however many messages arrive, the editor applies at most one update per frame. The preview follows every frame, the Properties panel about ten times per second.
+- Bindings without a valid MIDI message are dropped on load (project, `localStorage` `masterselects-midi`), skipped by the input dispatcher, and an error in a MIDI handler is logged (rate-limited) instead of reaching the sender (e.g. the Live Notes frame loop).
+- Open: when several parameter bindings share one MIDI message, only the first one fires.
 
 ---
 

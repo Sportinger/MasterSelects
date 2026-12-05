@@ -19,6 +19,7 @@ import { findClipById } from './keyframeClipLookup';
 import { slitScanPlaybackFactor } from '../../../effects/time/slit-scan/timeFactor';
 import { applyParameterSourcesToTransform } from '../../../services/parameterSources/parameterSourceRendering';
 import { applySceneCameraNavDraftToTransform } from '../../../services/sceneCameraNavDraft';
+import { applyMIDILiveValuesToTransform } from '../../../services/midi/midiLiveValues';
 
 type KeyframeTransformInterpolationActions = Pick<
   KeyframeActions,
@@ -35,13 +36,13 @@ export function createKeyframeTransformInterpolationActions(
 ): KeyframeTransformInterpolationActions {
   return {
   getInterpolatedTransform: (clipId, clipLocalTime) => {
-    const { clips, clipKeyframes } = get();
+    const { clips, clipKeyframes, isExporting } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip) {
       return { ...DEFAULT_TRANSFORM };
     }
 
-    const baseTransform: ClipTransform = {
+    const storedTransform: ClipTransform = {
       opacity: clip.transform?.opacity ?? DEFAULT_TRANSFORM.opacity,
       blendMode: clip.transform?.blendMode ?? DEFAULT_TRANSFORM.blendMode,
       position: {
@@ -66,6 +67,9 @@ export function createKeyframeTransformInterpolationActions(
         z: clip.transform?.rotation?.z ?? DEFAULT_TRANSFORM.rotation.z,
       },
     };
+
+    // Live MIDI values stand in for stored static values (midiLiveValues.ts); an export renders the project.
+    const baseTransform = isExporting ? storedTransform : applyMIDILiveValuesToTransform(clip.id, storedTransform);
 
     const keyframes = clipKeyframes.get(clipId) || [];
     const interpolatedTransform = keyframes.length === 0

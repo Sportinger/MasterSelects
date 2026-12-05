@@ -45,6 +45,7 @@ import type {
   ProjectFlashBoardState,
 } from '../types/flashboard.types';
 import type { ProjectFile } from '../../projectFileService';
+import { sanitizeMIDIParameterBindings } from '../../../types/midi';
 
 const log = Logger.create('ProjectSync');
 const MEDIA_PANEL_PROJECT_UI_LOADED_EVENT = 'media-panel-project-ui-loaded';
@@ -456,7 +457,7 @@ export async function hydrateDockFlashboardAndWorkspaceFromProject(projectData: 
       stop: projectMIDIState?.transportBindings?.stop ?? null,
     },
     slotBindings: projectMIDIState?.slotBindings ?? {},
-    parameterBindings: projectMIDIState?.parameterBindings ?? {},
+    parameterBindings: sanitizeMIDIParameterBindings(projectMIDIState?.parameterBindings),
     learnTarget: null,
   });
 

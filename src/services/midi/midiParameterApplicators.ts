@@ -15,7 +15,18 @@ import type { Text3DProperties } from '../../types/text';
 import type { TimelineClip } from '../../types/timeline';
 import type { MIDIParameterBinding } from '../../types/midi';
 import { renderHostPort } from '../render/renderHostPort';
+import { Logger } from '../logger';
 import { roundIntegerParameter } from './midiParameterUtils';
+import { hasAudioEffect } from '../../engine/audio/AudioEffectRegistry';
+import { endBatch, startBatch } from '../../stores/historyStore';
+import { isClipOnLockedTrack } from '../../stores/timeline/keyframes/keyframeClipLookup';
+import { isParameterNodeDriven } from '../parameterSources/parameterSourceTargets';
+import {
+  isMIDILiveTransformProperty,
+  parseMIDILiveEffectProperty,
+  readMIDILiveTransformBase,
+  setMIDILiveValue,
+} from './midiLiveValues';
 
 type ClipSource = NonNullable<TimelineClip['source']>;
 
@@ -309,24 +320,128 @@ function applyCustomMIDIParameter(clip: TimelineClip, property: string, value: n
   );
 }
 
-export function applyMIDIParameterBindingValue(binding: MIDIParameterBinding, value: number): boolean {
+const log = Logger.create('MIDI');
+const MIDI_WRITE_ERROR_REPORT_INTERVAL_MS = 5000;
+let lastWriteErrorReportAt = Number.NEGATIVE_INFINITY;
+
+function reportWriteError(binding: MIDIParameterBinding, property: string, error: unknown): void {
+  const now = Date.now();
+  if (now - lastWriteErrorReportAt < MIDI_WRITE_ERROR_REPORT_INTERVAL_MS) return;
+  lastWriteErrorReportAt = now;
+  log.warn('A MIDI parameter value could not be applied', {
+    bindingId: binding.id,
+    property,
+    error: error instanceof Error ? error.message : String(error),
+  });
+}
+
+export interface MIDIParameterWrite {
+  binding: MIDIParameterBinding;
+  value: number;
+}
+
+type TimelineState = ReturnType<typeof useTimelineStore.getState>;
+
+/** Effect types whose parameters reshape the clip (slit-scan stretches its duration) stay store writes. */
+const STRUCTURAL_EFFECT_TYPES = new Set(['slit-scan']);
+
+/**
+ * Where a MIDI value for this property goes: a number is the stored base value a live value
+ * overrides (midiLiveValues.ts), null means a store write, 'skip' means no change at all.
+ *
+ * Live: static effect parameters, opacity and transform values. Store writes (unchanged editor
+ * semantics, bundled once per frame): keyed or recording properties (MIDI records or edits
+ * keyframes there), camera transforms, parameter-source targets, audio effects, shared scene
+ * graph effects and every other target (masks, Text 3D, camera settings, splats, blendshapes).
+ */
+function resolveLiveBase(state: TimelineState, clip: TimelineClip, property: string): number | null | 'skip' {
+  let base: number | null = null;
+  if (isMIDILiveTransformProperty(property)) {
+    if (clip.source?.type === 'camera') return null;
+    base = readMIDILiveTransformBase(clip.transform, property);
+  } else {
+    const target = parseMIDILiveEffectProperty(property);
+    const effect = target ? clip.effects?.find((candidate) => candidate.id === target.effectId) : undefined;
+    if (!target || !effect || hasAudioEffect(effect.type) || STRUCTURAL_EFFECT_TYPES.has(effect.type)) return null;
+    const stored = effect.params[target.paramName];
+    if (typeof stored !== 'number' || !Number.isFinite(stored)) return null;
+    base = stored;
+  }
+  if (!Number.isFinite(base)) return null;
+  // The same gates as setPropertyValue: a locked track or a node-driven parameter takes no value.
+  if (isClipOnLockedTrack(state.clips, state.tracks, clip.id) || isParameterNodeDriven(clip, property)) return 'skip';
+  if (clip.nodeGraph?.parameterSources?.targets[property]) return null;
+  const animatable = property as AnimatableProperty;
+  if (state.hasKeyframes(clip.id, animatable) || state.isRecording(clip.id, animatable)) return null;
+  return base;
+}
+
+/**
+ * Tell the renderer that live values changed: one render request (and a dropped RAM preview or
+ * bake cache, which would show the old values) instead of a project mutation.
+ */
+export function publishMIDILiveValueChange(): void {
+  const state = useTimelineStore.getState();
+  if (state.cachedFrameTimes?.size || state.isRamPreviewing || state.ramPreviewRange || state.videoBakeRegions?.length) {
+    state.invalidateCache();
+    return;
+  }
+  renderHostPort.requestRender();
+}
+
+/**
+ * Apply the values of one frame for any number of bindings. Live targets update the overlay;
+ * the remaining store writes run inside one history batch. Returns the ids of bindings whose clip
+ * is not in the open timeline.
+ */
+export function applyMIDIParameterBindingValues(writes: readonly MIDIParameterWrite[]): string[] {
+  if (writes.length === 0) return [];
   const timelineStore = useTimelineStore.getState();
-  const clip = timelineStore.clips.find((candidate) => candidate.id === binding.clipId);
-  if (!clip) {
-    return false;
+  const clipsById = new Map(timelineStore.clips.map((clip) => [clip.id, clip]));
+  const missing: string[] = [];
+  const storeWrites: Array<{ binding: MIDIParameterBinding; clip: TimelineClip; property: string; value: number }> = [];
+  let liveChanged = false;
+
+  for (const { binding, value } of writes) {
+    const clip = clipsById.get(binding.clipId);
+    if (!clip) {
+      missing.push(binding.id);
+      continue;
+    }
+    const properties = binding.properties && binding.properties.length > 0 ? binding.properties : [binding.property];
+    for (const property of properties) {
+      try {
+        const base = resolveLiveBase(timelineStore, clip, property);
+        if (base === 'skip') continue;
+        if (base === null) {
+          storeWrites.push({ binding, clip, property, value });
+          continue;
+        }
+        if (setMIDILiveValue(clip.id, property, value, base, binding.id)) liveChanged = true;
+      } catch (error) {
+        reportWriteError(binding, property, error);
+      }
+    }
   }
 
-  const properties = binding.properties && binding.properties.length > 0
-    ? binding.properties
-    : [binding.property];
-
-  properties.forEach((property) => {
-    if (applyCustomMIDIParameter(clip, property, value)) {
-      return;
+  if (storeWrites.length > 0) {
+    const batch = storeWrites.length > 1 ? startBatch('MIDI') : null;
+    try {
+      for (const { binding, clip, property, value } of storeWrites) {
+        try {
+          // An earlier write of this frame may have replaced the clip (two camera axes, say).
+          const current = useTimelineStore.getState();
+          const freshClip = current.clips.find((candidate) => candidate.id === clip.id) ?? clip;
+          if (applyCustomMIDIParameter(freshClip, property, value)) continue;
+          current.setPropertyValue(clip.id, property as AnimatableProperty, value);
+        } catch (error) {
+          reportWriteError(binding, property, error);
+        }
+      }
+    } finally {
+      if (batch?.opened) endBatch();
     }
-
-    timelineStore.setPropertyValue(binding.clipId, property as AnimatableProperty, value);
-  });
-
-  return true;
+  }
+  if (liveChanged) publishMIDILiveValueChange();
+  return missing;
 }

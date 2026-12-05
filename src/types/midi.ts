@@ -92,6 +92,42 @@ export type MIDILearnTarget =
 
 export type MIDIParameterBindings = Record<string, MIDIParameterBinding>;
 
+function isMIDIInteger(value: unknown, min: number, max: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+}
+
+export function isMIDIParameterMessageBinding(value: unknown): value is MIDIParameterMessageBinding {
+  if (!value || typeof value !== 'object') return false;
+  const message = value as Partial<Record<'type' | 'channel' | 'note' | 'control', unknown>>;
+  if (!isMIDIInteger(message.channel, 1, 16)) return false;
+  if (message.type === 'note') return isMIDIInteger(message.note, 0, 127);
+  if (message.type === 'control-change') return isMIDIInteger(message.control, 0, 127);
+  return false;
+}
+
+/** A parameter binding that can be matched and applied: id, target and a valid message. */
+export function isValidMIDIParameterBinding(value: unknown): value is MIDIParameterBinding {
+  if (!value || typeof value !== 'object') return false;
+  const binding = value as Partial<MIDIParameterBinding>;
+  return typeof binding.id === 'string' && binding.id.length > 0 &&
+    typeof binding.clipId === 'string' && binding.clipId.length > 0 &&
+    typeof binding.property === 'string' && binding.property.length > 0 &&
+    isMIDIParameterMessageBinding(binding.message);
+}
+
+/**
+ * Parameter bindings from a saved source (project, browser storage) without incomplete entries.
+ * A fragment such as `{ currentValue }` would otherwise break every incoming MIDI message.
+ */
+export function sanitizeMIDIParameterBindings(value: unknown): MIDIParameterBindings {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const result: MIDIParameterBindings = {};
+  for (const [key, binding] of Object.entries(value as Record<string, unknown>)) {
+    if (isValidMIDIParameterBinding(binding)) result[key] = binding;
+  }
+  return result;
+}
+
 export function createMIDIParameterBindingId(target: Pick<MIDIParameterTarget, 'clipId' | 'property'>): string {
   return `parameter:${target.clipId}:${target.property}`;
 }
@@ -105,10 +141,10 @@ export function formatMIDIParameterMessageBinding(binding: MIDIParameterMessageB
 }
 
 export function midiParameterMessagesMatch(
-  a: MIDIParameterMessageBinding,
-  b: MIDIParameterMessageBinding
+  a: MIDIParameterMessageBinding | null | undefined,
+  b: MIDIParameterMessageBinding | null | undefined
 ): boolean {
-  if (a.type !== b.type || a.channel !== b.channel) {
+  if (!a || !b || a.type !== b.type || a.channel !== b.channel) {
     return false;
   }
 

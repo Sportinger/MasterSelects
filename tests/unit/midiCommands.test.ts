@@ -13,6 +13,7 @@ import {
   triggerSlotMIDIBinding,
   resetDampedMIDIParameterBindings,
 } from '../../src/services/midi/midiCommands';
+import { clearMIDILiveValues, getMIDILiveValue } from '../../src/services/midi/midiLiveValues';
 
 const actualSetPropertyValue = useTimelineStore.getState().setPropertyValue;
 
@@ -29,6 +30,7 @@ describe('midiCommands', () => {
 
   afterEach(() => {
     resetDampedMIDIParameterBindings();
+    clearMIDILiveValues();
     globalThis.requestAnimationFrame = originalRequestAnimationFrame;
     globalThis.cancelAnimationFrame = originalCancelAnimationFrame;
     useMediaStore.setState({ slotAssignments: {} });
@@ -155,13 +157,14 @@ describe('midiCommands', () => {
     expect(triggerLiveSlot).toHaveBeenCalledWith('comp-slot', 1);
   });
 
-  it('maps MIDI parameter bindings through setPropertyValue', async () => {
+  it('maps MIDI parameter bindings to a live value without writing the project', async () => {
     const setPropertyValue = vi.fn();
 
     useTimelineStore.setState({
       clips: [{ id: 'clip-midi-param' }],
       setPropertyValue,
     } as Partial<ReturnType<typeof useTimelineStore.getState>>);
+    const clipsBefore = useTimelineStore.getState().clips;
 
     await triggerMIDIParameterBinding({
       id: 'parameter:clip-midi-param:opacity',
@@ -178,15 +181,15 @@ describe('midiCommands', () => {
       },
     }, 127);
 
-    expect(setPropertyValue).toHaveBeenCalledWith('clip-midi-param', 'opacity', 1);
+    expect(setPropertyValue).not.toHaveBeenCalled();
+    expect(useTimelineStore.getState().clips).toBe(clipsBefore);
+    // The stored opacity (default 1) is the base the live value overrides.
+    expect(getMIDILiveValue('clip-midi-param', 'opacity', 1)).toBe(1);
   });
 
   it('can invert MIDI parameter ranges', async () => {
-    const setPropertyValue = vi.fn();
-
     useTimelineStore.setState({
       clips: [{ id: 'clip-midi-param-invert' }],
-      setPropertyValue,
     } as Partial<ReturnType<typeof useTimelineStore.getState>>);
 
     await triggerMIDIParameterBinding({
@@ -204,15 +207,12 @@ describe('midiCommands', () => {
       },
     }, 127);
 
-    expect(setPropertyValue).toHaveBeenCalledWith('clip-midi-param-invert', 'opacity', 0);
+    expect(getMIDILiveValue('clip-midi-param-invert', 'opacity', 1)).toBe(0);
   });
 
   it('uses custom MIDI parameter ranges', async () => {
-    const setPropertyValue = vi.fn();
-
     useTimelineStore.setState({
       clips: [{ id: 'clip-midi-param-range' }],
-      setPropertyValue,
     } as Partial<ReturnType<typeof useTimelineStore.getState>>);
 
     await triggerMIDIParameterBinding({
@@ -229,7 +229,7 @@ describe('midiCommands', () => {
       },
     }, 0);
 
-    expect(setPropertyValue).toHaveBeenCalledWith('clip-midi-param-range', 'scale.x', 2);
+    expect(getMIDILiveValue('clip-midi-param-range', 'scale.x', 1)).toBe(2);
   });
 
   it('damps MIDI parameter bindings over animation frames', async () => {
@@ -270,19 +270,19 @@ describe('midiCommands', () => {
       },
     }, 127);
 
-    expect(setPropertyValue).not.toHaveBeenCalled();
+    expect(getMIDILiveValue('clip-midi-param-damped', 'opacity', 0)).toBeUndefined();
 
+    const values: number[] = [];
     for (let i = 0; i < 20 && frameCallbacks.length > 0; i += 1) {
       const callback = frameCallbacks.shift();
       callback?.(i * 50);
+      values.push(getMIDILiveValue('clip-midi-param-damped', 'opacity', 0) ?? Number.NaN);
     }
 
-    expect(setPropertyValue).toHaveBeenCalled();
-    const firstValue = setPropertyValue.mock.calls[0]?.[2];
-    const lastValue = setPropertyValue.mock.calls.at(-1)?.[2];
-    expect(firstValue).toBeGreaterThan(0);
-    expect(firstValue).toBeLessThan(1);
-    expect(lastValue).toBeCloseTo(1, 4);
+    expect(setPropertyValue).not.toHaveBeenCalled();
+    expect(values[0]).toBeGreaterThan(0);
+    expect(values[0]).toBeLessThan(1);
+    expect(values.at(-1)).toBeCloseTo(1, 4);
   });
 
   it('starts damped keyframed transform changes from the interpolated playhead value', async () => {
@@ -342,11 +342,8 @@ describe('midiCommands', () => {
   });
 
   it('can drive grouped MIDI parameter bindings', async () => {
-    const setPropertyValue = vi.fn();
-
     useTimelineStore.setState({
       clips: [{ id: 'clip-midi-scale' }],
-      setPropertyValue,
     } as Partial<ReturnType<typeof useTimelineStore.getState>>);
 
     await triggerMIDIParameterBinding({
@@ -365,9 +362,8 @@ describe('midiCommands', () => {
       },
     }, 64);
 
-    expect(setPropertyValue).toHaveBeenCalledTimes(2);
-    expect(setPropertyValue).toHaveBeenNthCalledWith(1, 'clip-midi-scale', 'scale.x', expect.closeTo(1.0079, 4));
-    expect(setPropertyValue).toHaveBeenNthCalledWith(2, 'clip-midi-scale', 'scale.y', expect.closeTo(1.0079, 4));
+    expect(getMIDILiveValue('clip-midi-scale', 'scale.x', 1)).toBeCloseTo(1.0079, 4);
+    expect(getMIDILiveValue('clip-midi-scale', 'scale.y', 1)).toBeCloseTo(1.0079, 4);
   });
 
   it('can drive camera source parameters', async () => {

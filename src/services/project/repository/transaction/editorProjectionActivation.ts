@@ -26,6 +26,7 @@ import { readEditorProjectionJournals, readInitialEditorFlashBoard, restoreEdito
 import { sanitizeStoreData } from '../../../../stores/exportDefinitions';
 import { scheduleLinkedMediaConnection, startScheduledLinkedMediaConnection } from './editorLinkedMediaConnection';
 import { navigateEditorComposition } from './editorCompositionNavigation';
+import { sanitizeMIDIParameterBindings } from '../../../../types/midi';
 
 function decodeEntities(entities: ReadonlyMap<string, EntityDTO>): Map<string, EntityDTO> {
   const clean = new Map<string, EntityDTO>();
@@ -157,7 +158,7 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
           return [id, { ...run, ...Object.fromEntries(['phase', 'error', 'orchestration', 'orchestrationCursor', 'orchestrationEvents', 'researchDiagnostics', 'updatedAt'].filter(field => field in prior).map(field => [field, prior[field]])) }];
         })) });
       const midi = project.uiState?.midi;
-      getRepositoryStore('midi')?.setState({ transportBindings: midi?.transportBindings ?? { playPause: null, stop: null }, slotBindings: midi?.slotBindings ?? {}, parameterBindings: midi?.parameterBindings ?? {} });
+      getRepositoryStore('midi')?.setState({ transportBindings: midi?.transportBindings ?? { playPause: null, stop: null }, slotBindings: midi?.slotBindings ?? {}, parameterBindings: sanitizeMIDIParameterBindings(midi?.parameterBindings) });
       const value = sanitizeStoreData(project.uiState?.exportState); getRepositoryStore('export')?.setState({ settings: value.settings, presets: value.presets, batch: { ...value.batch, selectedJobId: object(object(getRepositoryStore('export')?.getState()).batch).selectedJobId ?? null } });
     });
     updateInternalPosition((timelineStore.getState() as TimelineStore).playheadPosition);

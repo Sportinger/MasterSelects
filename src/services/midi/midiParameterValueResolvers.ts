@@ -11,6 +11,13 @@ import type { TimelineClip } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
 import type { MIDIParameterBinding } from '../../types/midi';
 import { getFiniteNumber } from './midiParameterUtils';
+import {
+  getMIDILiveValue,
+  hasMIDILiveValues,
+  isMIDILiveTransformProperty,
+  parseMIDILiveEffectProperty,
+  readMIDILiveTransformBase,
+} from './midiLiveValues';
 
 function getClipBaseTransform(clip: TimelineClip): ClipTransform {
   return {
@@ -248,6 +255,27 @@ function resolveCustomMIDIParameterValue(clip: TimelineClip, property: string): 
   return null;
 }
 
+/** The live MIDI value shown for a static property (midiLiveValues.ts), if one applies. */
+function resolveLiveParameterValue(clip: TimelineClip, property: string): number | undefined {
+  if (!hasMIDILiveValues(clip.id)) {
+    return undefined;
+  }
+
+  const timelineStore = useTimelineStore.getState();
+  const animatableProperty = property as AnimatableProperty;
+  if (timelineStore.hasKeyframes(clip.id, animatableProperty) || timelineStore.isRecording(clip.id, animatableProperty)) {
+    return undefined;
+  }
+
+  if (isMIDILiveTransformProperty(property)) {
+    return getMIDILiveValue(clip.id, property, readMIDILiveTransformBase(clip.transform, property));
+  }
+
+  const target = parseMIDILiveEffectProperty(property);
+  const base = target ? clip.effects?.find((effect) => effect.id === target.effectId)?.params?.[target.paramName] : undefined;
+  return typeof base === 'number' ? getMIDILiveValue(clip.id, property, base) : undefined;
+}
+
 export function resolveMIDIParameterCurrentValue(binding: MIDIParameterBinding, fallbackValue: number): number {
   const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === binding.clipId);
   if (!clip) {
@@ -255,6 +283,7 @@ export function resolveMIDIParameterCurrentValue(binding: MIDIParameterBinding, 
   }
 
   const value =
+    resolveLiveParameterValue(clip, binding.property) ??
     resolveTransformParameterValue(clip, binding.property) ??
     resolveEffectParameterValue(clip, binding.property) ??
     resolveCustomMIDIParameterValue(clip, binding.property) ??

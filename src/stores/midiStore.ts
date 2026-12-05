@@ -10,6 +10,7 @@ import type {
   MIDIParameterBindings,
   MIDITransportAction,
 } from '../types/midi';
+import { sanitizeMIDIParameterBindings } from '../types/midi';
 
 type MIDIConnectionStatus = 'idle' | 'requesting' | 'connected' | 'error';
 
@@ -151,6 +152,11 @@ export const useMIDIStore = create<MIDIStoreState>()(
           slotBindings: state.slotBindings,
           parameterBindings: state.parameterBindings,
         }),
+        // An incomplete saved binding would break every incoming MIDI message: drop it on load.
+        merge: (persisted, current) => {
+          const saved = (persisted && typeof persisted === 'object' ? persisted : {}) as Partial<MIDIStoreState>;
+          return { ...current, ...saved, parameterBindings: sanitizeMIDIParameterBindings(saved.parameterBindings) };
+        },
       }
     )
   )
