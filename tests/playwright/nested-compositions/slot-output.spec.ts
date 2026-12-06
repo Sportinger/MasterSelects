@@ -13,7 +13,7 @@ import type { BridgeClient } from '../fixtures/bridgeClient'
  * Stage (1920×1080): yellow background, the slot output "Screens" nested at half size in
  * the middle. Screens: a blue resting picture. Slot: a red full-frame solid. With the
  * slot playing in the Slot Grid view, the preview shows the yellow stage with a red
- * screen; without slot output it would show only the red program.
+ * screen; "Preview: Slot program" in the Slot Grid bar shows only the red program.
  *
  * Run: MASTERSELECTS_E2E_HEADLESS=1 MASTERSELECTS_E2E_PORT=<free port>
  *      npx playwright test tests/playwright/nested-compositions/slot-output.spec.ts
@@ -28,6 +28,7 @@ const HD: Size = { width: 1920, height: 1080 }
 const SECONDS = 2
 const MEDIA_STORE = '/src/stores/mediaStore/index.ts'
 const LAYER_PLAYBACK = '/src/services/layerPlaybackManager.ts'
+const SLOT_GRID_PANEL_STORE = '/src/stores/slotGridPanelStore.ts'
 
 type MediaStoreModule = { useMediaStore: { getState(): {
   compositions: Array<{ id: string; slotOutput?: boolean }>
@@ -36,6 +37,7 @@ type MediaStoreModule = { useMediaStore: { getState(): {
   deactivateAllLayers(): void
 } } }
 type LayerPlaybackModule = { layerPlaybackManager: { activateLayer(layerIndex: number, compId: string): void; deactivateAll(): void } }
+type SlotGridPanelModule = { useSlotGridPanelStore: { getState(): { modes: Record<string, string>; showSlotGrid(panelId: string): void } } }
 
 async function readBoxes(page: Page): Promise<{ image: Size } & Record<Color, Rect | null>> {
   const png = await page.getByRole('region', { name: 'Preview' }).getByTestId('preview-canvas')
@@ -74,6 +76,20 @@ async function expectStageWithScreen(page: Page, screen: Color, absent: Color): 
     last = JSON.stringify({ stageFull, [screen]: got, offPx: off, [absent]: boxes[absent] })
   }
   throw new Error(`The preview never showed the stage with a ${screen} screen: ${last}`)
+}
+
+/** Waits until the preview shows only the slot program: `color` over the whole frame. */
+async function expectProgramOnly(page: Page, color: Color): Promise<void> {
+  let last = 'no read'
+  const deadline = Date.now() + 20_000
+  while (Date.now() < deadline) {
+    const boxes = await readBoxes(page)
+    const box = boxes[color]
+    const full = box !== null && box.x0 <= 2 && box.y0 <= 2 && box.x1 >= boxes.image.width - 2 && box.y1 >= boxes.image.height - 2
+    if (full && boxes.yellow === null) return
+    last = JSON.stringify({ [color]: box, yellow: boxes.yellow })
+  }
+  throw new Error(`The preview never showed only the ${color} program: ${last}`)
 }
 
 async function createComposition(bridge: BridgeClient, name: string): Promise<string> {
@@ -139,8 +155,16 @@ test.describe('slot output composition @module:nested-compositions', () => {
     // No slot plays: the screen shows the slot output's own picture.
     await expectStageWithScreen(page, 'blue', 'red')
 
-    const toggle = page.getByRole('button', { name: 'Slot Grid View' })
-    if (await toggle.isVisible().catch(() => false)) await toggle.click()
+    // Switch the timeline panel to the Slot Grid.
+    await page.evaluate(async ({ SLOT_GRID_PANEL_STORE }) => {
+      const { useSlotGridPanelStore } = await import(/* @vite-ignore */ SLOT_GRID_PANEL_STORE) as SlotGridPanelModule
+      const { modes, showSlotGrid } = useSlotGridPanelStore.getState()
+      const panelId = Object.keys(modes).find((id) => modes[id] === 'timeline')
+      if (!panelId) throw new Error(`no timeline panel: ${JSON.stringify(modes)}`)
+      showSlotGrid(panelId)
+    }, { SLOT_GRID_PANEL_STORE })
+    const preview = page.getByRole('combobox', { name: 'Preview in the slot view' })
+    await expect(preview).toBeVisible()
     await page.evaluate(async ({ MEDIA_STORE, LAYER_PLAYBACK, slotId, seconds }) => {
       const { useMediaStore } = await import(/* @vite-ignore */ MEDIA_STORE) as MediaStoreModule
       const { layerPlaybackManager } = await import(/* @vite-ignore */ LAYER_PLAYBACK) as LayerPlaybackModule
@@ -150,6 +174,12 @@ test.describe('slot output composition @module:nested-compositions', () => {
     }, { MEDIA_STORE, LAYER_PLAYBACK, slotId, seconds: SECONDS })
     try {
       // The slot plays: the stage stays, its screen shows the program.
+      await expectStageWithScreen(page, 'red', 'blue')
+      await expect(preview).toHaveValue(stageId)
+      // "Slot program" shows the flat program; picking the stage brings it back.
+      await preview.selectOption({ label: 'Slot program' })
+      await expectProgramOnly(page, 'red')
+      await preview.selectOption(stageId)
       await expectStageWithScreen(page, 'red', 'blue')
       expect(await bridge.toolData<TimelineState>('getTimelineState').then((state) => state.activeCompositionId)).toBe(stageId)
     } finally {

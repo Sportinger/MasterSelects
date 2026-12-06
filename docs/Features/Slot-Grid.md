@@ -28,7 +28,16 @@ You can switch between the timeline and Slot Grid through:
 
 Zooming back into the timeline from the grid is only allowed while hovering a filled slot.
 
-In the slot view the composition tab row of the timeline panel collapses. The `Slot Grid` bar then carries the timeline toggle (☰) and the deck tabs.
+In the slot view the composition tab row of the timeline panel collapses. The `Slot Grid` bar then carries the timeline toggle (☰), the deck tabs and the `Preview` choice.
+
+### Preview In The Slot View
+
+`Preview` at the end of the `Slot Grid` bar sets what the preview shows while the grid is open:
+
+- `Slot program`: only what the slots play (layers `A` to `D` with their faders), whatever composition is open.
+- a composition (the open ones are listed): the preview shows that composition, and picking it makes it the active composition, as a click on its tab does. Live layers keep playing. A composition that nests a [Slot Output](#slot-output) shows the slots inside it (on the stage screens); any other shows the live slots over it, as in the timeline view.
+
+Until you pick something, the preview shows the active composition if it nests a slot output, otherwise `Slot program`. The choice is kept in the browser (`localStorage`, `masterselects.slotPreviewSource`). Slot clicks, column launches, MIDI notes and empty-slot clicks never change the active composition or this choice; only double-click (`Open in Editor`) and zooming into a slot with `Ctrl+Shift+Scroll` open a slot in the editor.
 
 ---
 
@@ -163,11 +172,12 @@ See how the slots play on a stage. A composition marked as slot output shows wha
 1. Create a composition for the program, for example `Slot-Ausgang` at the size of the screens' picture (3840×800 for a row of eight screens).
 2. Right-click it in the Media panel > `Use as Slot Output`. It now shows a `Slot` badge. The same entry switches it off again.
 3. Nest it on the screens of the stage, as you would nest any composition (crop each screen with its source rectangle as before).
-4. Open the stage in the editor and switch to the Slot Grid. Trigger slots: the preview keeps showing the stage, and the screens show the slots.
+4. Open the stage in the editor and switch to the Slot Grid. `Preview` in the bar shows the stage. Trigger slots: the preview keeps showing the stage, and the screens show the slots.
 
 - While no slot plays, the slot output shows its own clips: put a still or a test pattern into it for the stage's resting picture.
 - The slots fill the slot output's frame as they fill the program: a slot with another aspect ratio is fitted whole and centred.
-- Without a slot output in the open composition the slot view shows only the program, as before.
+- Without a slot output in the open composition the slot view shows only the program, as before, unless you pick the composition under [Preview](#preview-in-the-slot-view).
+- A slot that plays the slot output composition itself shows its own clips.
 - A slot that plays the stage itself (or any composition holding the slot output) cannot show itself on its own screens: inside that slot the screens stay empty, and the console says so once.
 - Outputs that follow the preview (`Active Composition`, `Program`) show the stage while it is open with a live slot output, because they show what the preview shows. Outputs set to a composition or a slot are not affected.
 
@@ -177,11 +187,12 @@ See how the slots play on a stage. A composition marked as slot output shows wha
 
 - The flag is `Composition.slotOutput` (`true` or absent), saved with the project. From code or the AI bridge: `useMediaStore.getState().updateComposition(compositionId, { slotOutput: true })`; `{ slotOutput: undefined }` switches it off.
 - `services/layerPlayback/slotOutput.ts` builds the inner layers of a composition clip that nests a slot output: `layerPlaybackManager.buildProgramLayers` stacks every live layer (incoming and fading-out slots) with `A` on top, fitted into the slot output's width and height (`programFrame` of `buildSlotRigLayer`). The hook sits in `buildLayerBuilderNestedLayers`, so it works at any nesting depth and also when the slot output has no clips of its own. The program is built once per frame and frame size; eight screens share it.
-- `LayerBuilderService.buildLayersFromStore`: when the open composition nests a slot output (`clipsContainSlotOutput`, at any depth) and a slot is live, the preview builds the composition every frame (the program runs on the slots' clocks, not on the editor playhead) and merges no live layers on top, in the slot view and in the timeline view. Without a slot output the program-only slot view is unchanged.
+- `LayerBuilderService.buildLayersFromStore`: when the open composition nests a slot output (`clipsContainSlotOutput`, at any depth) and a slot is live, the preview builds the composition every frame (the program runs on the slots' clocks, not on the editor playhead) and merges no live layers on top, in the slot view and in the timeline view. In the slot view, `slotPreviewShowsProgram` (`stores/slotGridPanelStore.ts`) decides between the program-only view and the composition: `slotPreviewSource` is `'program'`, `'composition'` or `null` (automatic: composition when it nests a slot output). The bar control is `components/panels/slot-grid/SlotPreviewSelect.tsx`.
+- A rig's root clip (track `SLOT_RIG_ROOT_TRACK_ID`, `slotRig.ts`) is the slot composition itself, not a nesting of it: the slot output hook skips it.
 - Loop guard: while the program is being built, a slot output met inside a slot rig returns no layers and logs `Slot output "…" is inside a playing slot` once per composition.
 - Audio, slot media sync, MIDI triggering and the Slot Grid behave as before: the slots still play in `layerPlaybackManager`; only where their picture is drawn changes.
 - Limits: export, thumbnails, previews pinned to another composition and outputs set to a composition render the slot output with its own clips, because the live program exists only in the editor preview.
-- Tests: `tests/unit/slotOutput.test.ts`; the headless journey `tests/playwright/nested-compositions/slot-output.spec.ts` sets the flag in the Media panel and reads the stage and its screen from the preview pixels.
+- Tests: `tests/unit/slotOutput.test.ts`, `tests/unit/slotPreviewSelect.test.tsx`, `tests/unit/slotGridLiveTrigger.test.tsx` (the active composition stays); the headless journey `tests/playwright/nested-compositions/slot-output.spec.ts` sets the flag in the Media panel, switches `Preview` and reads the stage and its screen from the preview pixels.
 
 ---
 

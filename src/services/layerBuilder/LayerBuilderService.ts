@@ -15,7 +15,7 @@ import { flags } from '../../engine/featureFlags';
 import type { RuntimeFrameProvider } from '../mediaRuntime/types';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';
-import { isSlotGridPanelActive } from '../../stores/slotGridPanelStore';
+import { isSlotGridPanelActive, slotPreviewShowsProgram } from '../../stores/slotGridPanelStore';
 import { videoBakeProxyCache } from '../videoBakeProxyCache';
 import { hydrateTimelineMediaWindow } from '../timeline/lazyMediaElements';
 import { getNativeDecoderForTimelineClip } from '../timeline/nativeDecoderRuntimeRegistry';
@@ -147,7 +147,7 @@ export class LayerBuilderService {
     // one whose composition is open in the editor (one renderer, one crossfade path).
     const renderSlotProgramOnly =
       slotGridActive &&
-      hasActiveLayerSlots && !activeCompShowsSlotOutput &&
+      hasActiveLayerSlots && slotPreviewShowsProgram(activeCompShowsSlotOutput) && // Slot Grid bar "Preview"
       (flags.useLiveSlotTrigger || !activeCompIsInProgram);
 
     // No active editor composition → no primary layers to build

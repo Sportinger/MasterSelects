@@ -13,6 +13,7 @@ import { compositionPixelSizeOf } from '../../utils/parentPositionFrame';
 import type { LayerBuilderProxyFrames } from '../layerBuilder/layerBuilderProxyFrames';
 import type { FrameContext } from '../layerBuilder/types';
 import { Logger } from '../logger';
+import { SLOT_RIG_ROOT_TRACK_ID } from './slotRig';
 
 const log = Logger.create('SlotOutput');
 
@@ -73,11 +74,12 @@ const loopWarnings = new Set<string>();
  * stays empty there, because the program cannot contain itself; that is logged once.
  */
 export function buildSlotOutputLayers(
-  clip: NestingClip,
+  clip: NestingClip & Partial<Pick<TimelineClip, 'trackId'>>,
   ctx: FrameContext,
   proxyFrames: LayerBuilderProxyFrames,
 ): Layer[] | null {
-  if (!clip.isComposition || !clip.compositionId) return null;
+  // A slot playing the slot output itself shows its own clips.
+  if (!clip.isComposition || !clip.compositionId || clip.trackId === SLOT_RIG_ROOT_TRACK_ID) return null;
   const composition = ctx.compositionById.get(clip.compositionId);
   if (!composition || !isSlotOutputComposition(composition) || !programSource?.isLive()) return null;
 

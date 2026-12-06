@@ -8,6 +8,7 @@ import {
   resetSlotOutputStateForTests,
   type SlotProgramSource,
 } from '../../src/services/layerPlayback/slotOutput';
+import { SLOT_RIG_ROOT_TRACK_ID } from '../../src/services/layerPlayback/slotRig';
 import type { LayerBuilderProxyFrames } from '../../src/services/layerBuilder/layerBuilderProxyFrames';
 import type { FrameContext } from '../../src/services/layerBuilder/types';
 import { Logger } from '../../src/services/logger';
@@ -94,7 +95,7 @@ beforeEach(() => {
   vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
   resetSlotOutputStateForTests();
   mediaGetState.mockImplementation(() => mediaState as never);
-  useSlotGridPanelStore.setState({ modes: { 'timeline-main': 'slot-grid' } });
+  useSlotGridPanelStore.setState({ modes: { 'timeline-main': 'slot-grid' }, slotPreviewSource: null });
   vi.spyOn(layerPlaybackManager, 'hasActiveLayers').mockReturnValue(true);
   vi.spyOn(layerPlaybackManager, 'getRenderLayerIndices').mockReturnValue([0]);
   // What the preview merges on its own (program-only view or layers on top).
@@ -174,6 +175,28 @@ describe('slot output composition in the preview', () => {
     expect(layers[0].source?.nestedComposition?.layers.map((layer) => layer.id)).toEqual(['program-A']);
   });
 
+  it('shows the composition picked under Preview in the slot view, also one without a slot output', () => {
+    setStage('plain');
+    fakeProgram();
+    useSlotGridPanelStore.setState({ slotPreviewSource: 'composition' });
+
+    const layers = new LayerBuilderService().buildLayersFromStore();
+
+    // The stage with the live slots over it, as in the timeline view.
+    expect(layers.map((layer) => layer.id)).toEqual(['merged-A', expect.stringContaining('screen-clip')]);
+  });
+
+  it('shows the flat program when Slot program is picked, also for a stage with a slot output', () => {
+    setStage('screens');
+    const program = fakeProgram();
+    useSlotGridPanelStore.setState({ slotPreviewSource: 'program' });
+
+    const layers = new LayerBuilderService().buildLayersFromStore();
+
+    expect(layers.map((layer) => layer.id)).toEqual(['merged-A']);
+    expect(program.buildProgramLayers).not.toHaveBeenCalled();
+  });
+
   it('follows the slots every frame while the editor is paused', () => {
     setStage('screens');
     let frame = 0;
@@ -227,6 +250,9 @@ describe('buildSlotOutputLayers', () => {
     fakeProgram();
     expect(buildSlotOutputLayers({ isComposition: true, compositionId: 'other' } as TimelineClip, ctxAt(1), proxyFrames)).toBeNull();
     expect(buildSlotOutputLayers({ id: 'video' } as TimelineClip, ctxAt(1), proxyFrames)).toBeNull();
+    // A slot that plays the slot output itself shows its own clips.
+    const rigRoot = { ...slotClip, trackId: SLOT_RIG_ROOT_TRACK_ID } as TimelineClip;
+    expect(buildSlotOutputLayers(rigRoot, ctxAt(1), proxyFrames)).toBeNull();
   });
 });
 

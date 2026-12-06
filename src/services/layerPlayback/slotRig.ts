@@ -47,11 +47,14 @@ export function getSlotRigRoot(rig: SlotRig): TimelineClip | undefined {
   return rig.store.clips[0];
 }
 
+/** Track id of a rig's root clip, the slot composition itself (not a nesting of it). */
+export const SLOT_RIG_ROOT_TRACK_ID = '__slot-rig__';
+
 function createRootClip(rigId: string, composition: Composition): TimelineClip {
   const duration = Math.max(composition.timelineData?.duration ?? composition.duration ?? 0, 0.05);
   return {
     id: rigId,
-    trackId: '__slot-rig__',
+    trackId: SLOT_RIG_ROOT_TRACK_ID,
     name: composition.name,
     file: new File([], composition.name || 'slot'),
     startTime: 0,
