@@ -114,7 +114,7 @@ The analyses also appear under **Settings → MIDI → Internal devices** and in
 
 - **Fast** works on the last second of sound, **Better, later** on two seconds and reacts about 25 ms later. Both use a lot of graphics power, which the picture needs too.
 - Drums, beat, level and attack always come from the unsplit sound, so they stay fast.
-- The card shows the instruments it hears. They update once per second, so use them for moods, not for hits.
+- The card shows the instruments it hears. **Voice** follows the split vocals at once; the others update once per second, so use them for moods, not for hits.
 
 | Output | MIDI | Value |
 |---|---|---|

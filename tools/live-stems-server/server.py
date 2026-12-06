@@ -1,7 +1,8 @@
 """Live stems for Live Notes: splits a live sound into drums, bass, vocals and the rest while it plays.
 
 HT-Demucs runs over a sliding window of the newest sound and only its newest part is used (streaming an
-offline separator, arXiv 2609.35397). A second, small model (CED) names the instruments once per second.
+offline separator, arXiv 2609.35397). A second, small model (CED) names the instruments once per second,
+from the part without drums, bass and vocals: in a full mix it hardly notices single instruments.
 
 Protocol, ws://127.0.0.1:5566:
   client: text {"type":"start","quality":"fast"|"better"}, then binary float32 mono blocks at 44.1 kHz
@@ -29,8 +30,8 @@ GROUPS = {
     "synth": ("Synthesizer", "Sampler", "Electronic organ", "Theremin", "Organ", "Hammond organ"),
     "strings": ("Violin, fiddle", "Cello", "Double bass", "String section", "Bowed string instrument", "Pizzicato", "Harp"),
     "winds": ("Wind instrument, woodwind instrument", "Flute", "Saxophone", "Clarinet", "Brass instrument", "Trumpet", "Trombone", "French horn"),
-    "voice": ("Singing", "Choir", "Male singing", "Female singing", "Vocal music", "Rapping", "Humming", "Speech", "Chant"),
 }
+SURE = 0.4  # the model rarely goes higher for an instrument in a band
 log = logging.getLogger("live-stems")
 
 
@@ -94,7 +95,7 @@ class Tagger:
         stream = self.tagger.create_stream()
         stream.accept_waveform(RATE, audio)
         found = {event.name: event.prob for event in self.tagger.compute(stream)}
-        return {group: round(float(max(found.get(label, 0) for label in labels)), 3) for group, labels in GROUPS.items()}
+        return {group: round(min(1.0, float(max(found.get(label, 0) for label in labels)) / SURE), 3) for group, labels in GROUPS.items()}
 
 
 separator, tagger = Separator(), None
@@ -106,7 +107,8 @@ class Session:
     def __init__(self, socket, quality):
         self.socket = socket
         self.window, self.step = QUALITY[quality]
-        self.audio = np.zeros(2 * RATE + self.window, np.float32)
+        self.audio = np.zeros(self.window, np.float32)
+        self.rest = np.zeros(3 * RATE, np.float32)
         self.fresh, self.heard = 0, 0
         self.arrived = asyncio.Event()
         self.from_vocals = False
@@ -131,6 +133,7 @@ class Session:
             start = time.perf_counter()
             stems = await loop.run_in_executor(gpu, separator.split, self.audio[-self.window:].copy())
             passed = (time.perf_counter() - start) * 1000
+            self.rest = np.concatenate((self.rest[size:], stems[2, -size:]))
             drums, bass, other, vocals = np.sqrt(np.mean(stems[:, -size:] ** 2, axis=1))
             recent = np.sqrt(np.mean(stems[2:, -8820:] ** 2, axis=1))
             self.from_vocals = bool(recent[1] > recent[0] * (0.4 if self.from_vocals else 0.7))
@@ -146,7 +149,7 @@ class Session:
             await asyncio.sleep(1)
             if self.heard < RATE:
                 continue
-            scores = await loop.run_in_executor(cpu, tagger.scores, self.audio[-2 * RATE:].copy())
+            scores = await loop.run_in_executor(cpu, tagger.scores, self.rest.copy())
             smooth = scores if smooth is None else {key: round(0.5 * smooth[key] + 0.5 * value, 3) for key, value in scores.items()}
             await self.socket.send(json.dumps({"type": "instruments", "scores": smooth}))
 
