@@ -141,18 +141,13 @@ export class LayerBuilderService {
     const hasActiveLayerSlots = Object.keys(activeLayerSlots).length > 0 || layerPlaybackManager.hasActiveLayers();
     const activeCompIsInProgram = activeCompositionId != null &&
       Object.values(activeLayerSlots).some((compositionId) => compositionId === activeCompositionId);
-    // An editor composition that nests a slot output (a stage whose screens show the slots)
-    // shows the program inside it: the preview keeps the composition, nothing is merged on top.
-    const activeCompShowsSlotOutput =
-      hasActiveLayerSlots &&
-      activeCompositionId != null &&
-      clipsContainSlotOutput(ctx.clips, ctx.compositionById);
+    // A composition nesting a slot output (stage screens) shows the slot program inside, none on top.
+    const activeCompShowsSlotOutput = hasActiveLayerSlots && clipsContainSlotOutput(ctx.clips, ctx.compositionById);
     // Live slot triggering: in the slot view every layer plays its own clock, also the
     // one whose composition is open in the editor (one renderer, one crossfade path).
     const renderSlotProgramOnly =
       slotGridActive &&
-      hasActiveLayerSlots &&
-      !activeCompShowsSlotOutput &&
+      hasActiveLayerSlots && !activeCompShowsSlotOutput &&
       (flags.useLiveSlotTrigger || !activeCompIsInProgram);
 
     // No active editor composition → no primary layers to build
@@ -177,10 +172,7 @@ export class LayerBuilderService {
       return this.mergeBackgroundLayers([bakedLayer], ctx);
     }
 
-    // The slot program inside the composition moves on its own clocks, not the editor playhead.
-    if (activeCompShowsSlotOutput && layerPlaybackManager.hasActiveLayers()) {
-      this.layerCache.invalidate();
-    }
+    if (activeCompShowsSlotOutput && layerPlaybackManager.hasActiveLayers()) this.layerCache.invalidate(); // slots' own clocks
 
     // Check cache (only for primary layers — background layers are cheap to rebuild)
     const cacheResult = this.layerCache.checkCache(ctx);
@@ -214,15 +206,8 @@ export class LayerBuilderService {
     // (caching merged layers would cause double-rendering of background layers on cache hit)
     this.layerCache.setCachedLayers(primaryLayers);
 
-    if (activeCompShowsSlotOutput) {
-      return applyLayerBuilderMaskEditPreview(primaryLayers, ctx.maskEditPreview);
-    }
-
-    // Merge background layers from active layer slots
-    return this.mergeBackgroundLayers(
-      applyLayerBuilderMaskEditPreview(primaryLayers, ctx.maskEditPreview),
-      ctx,
-    );
+    const editorLayers = applyLayerBuilderMaskEditPreview(primaryLayers, ctx.maskEditPreview);
+    return activeCompShowsSlotOutput ? editorLayers : this.mergeBackgroundLayers(editorLayers, ctx);
   }
 
   private getActiveCompositionVideoBakeRegion(ctx: FrameContext): VideoBakeRegion | undefined {

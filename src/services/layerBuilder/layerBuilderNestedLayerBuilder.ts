@@ -71,8 +71,7 @@ function buildNestedClipLayer(
   let nestedCanvasLayer: Layer | null = null;
   let nested3dLayer: Layer | null = null;
 
-  // A slot output nests the live slot program even when it has no clips of its own.
-  if (nestedClip.isComposition && (nestedClip.nestedClips?.length || isSlotOutputClip(nestedClip, ctx))) {
+  if (nestedClip.isComposition && (nestedClip.nestedClips?.length || isSlotOutputClip(nestedClip, ctx))) { // slot output: also without clips
     const { time: subCompTime, ctx: subCompCtx } = getCompositionContentTiming(
       nestedClip, ctx, getNestedClipSourceTime(nestedClip, nestedClipLocalTime));
     const subLayers = buildLayerBuilderNestedLayers({

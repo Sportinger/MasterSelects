@@ -181,7 +181,7 @@ See how the slots play on a stage. A composition marked as slot output shows wha
 - Loop guard: while the program is being built, a slot output met inside a slot rig returns no layers and logs `Slot output "…" is inside a playing slot` once per composition.
 - Audio, slot media sync, MIDI triggering and the Slot Grid behave as before: the slots still play in `layerPlaybackManager`; only where their picture is drawn changes.
 - Limits: export, thumbnails, previews pinned to another composition and outputs set to a composition render the slot output with its own clips, because the live program exists only in the editor preview.
-- Tests: `tests/unit/slotOutput.test.ts`.
+- Tests: `tests/unit/slotOutput.test.ts`; the headless journey `tests/playwright/nested-compositions/slot-output.spec.ts` sets the flag in the Media panel and reads the stage and its screen from the preview pixels.
 
 ---
 
