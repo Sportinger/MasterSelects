@@ -34,6 +34,7 @@ The engine supports:
 
 - `WebGPUContext` handles adapter/device setup and device-loss recovery.
 - `RenderLoop` runs the RAF loop, idle detection, scrub limiting, and watchdog recovery.
+  - **Heavy paused renders run after the paint.** Once a paused render has cost 25 ms or more of main-thread time (within the last second), the next paused renders run in a task right after the frame's paint instead of inside the animation-frame callback. Panels and controls moved in that frame (the MIDI Controller picture) paint without waiting for the render, and render requests made later in the same frame (the MIDI parameter frame) join that render instead of waiting a frame. If MIDI arrived after the frame callbacks, the render yields once so its controls paint first (`services/render/editorInputActivity.ts`). Playback, scrubbing and cheap renders stay inside the frame.
 - `RenderDispatcher` handles per-frame texture import, compositing, output, and preview fallbacks.
 - `RenderTargetManager` owns ping/pong compositing buffers plus independent preview buffers.
 - `TextureManager` and `MaskTextureManager` manage image/video/mask textures.
