@@ -6,9 +6,9 @@
 
 import * as ort from 'onnxruntime-web/wasm';
 import { StemsClient, type StemsStep } from './voices/stemsClient';
-import { AutoLevel, VoiceTracker } from './voices/voiceTracker';
+import { AutoLevel, PartLevels, VoiceTracker } from './voices/voiceTracker';
 import { VOICE_WINDOW, VoicePitchDetector, type Voice } from './voices/voicePitch';
-import { LIVE_PARTS, type LivePart, type LiveVoice, type LiveVoicesWorkerMessage, type LiveVoicesWorkerRequest } from './voices/liveVoicesTypes';
+import { type LiveVoice, type LiveVoicesWorkerMessage, type LiveVoicesWorkerRequest } from './voices/liveVoicesTypes';
 
 ort.env.wasm.proxy = false;
 ort.env.wasm.numThreads = 1;
@@ -26,7 +26,7 @@ let pending: (() => Promise<void>) | null = null;
 const ring = new Float32Array(VOICE_WINDOW);
 const trackers = { bass: new VoiceTracker(), melody: new VoiceTracker() };
 const levels = { bass: new AutoLevel(), melody: new AutoLevel() };
-const partLevels = Object.fromEntries(LIVE_PARTS.map((part) => [part, new AutoLevel()])) as Record<LivePart, AutoLevel>;
+const partLevels = new PartLevels();
 let lastRead = 0;
 
 const post = (message: LiveVoicesWorkerMessage) => scope.postMessage(message);
@@ -46,8 +46,9 @@ async function read(bassWindow: Float32Array, melodyWindow: Float32Array, step: 
   lastRead = now;
   const bass = await readVoice('bass', bassWindow, seconds);
   const melody = await readVoice('melody', melodyWindow, seconds);
-  const parts = step && Object.fromEntries(LIVE_PARTS.map((part) => [part, partLevels[part].push(step.rms[part], seconds)])) as Record<LivePart, number> | null;
-  post({ type: 'voices', frame: { bass, melody, parts, instruments: step ? stems.instruments : null, split: stems.state, passMs: step?.passMs ?? 0 } });
+  const split = step && partLevels.push(step.rms, seconds);
+  const instruments = split && stems.instruments && { ...stems.instruments, voice: split.voice };
+  post({ type: 'voices', frame: { bass, melody, parts: split?.parts ?? null, instruments, split: stems.state, passMs: step?.passMs ?? 0 } });
 }
 
 /** One reading at a time; when readings pile up only the newest is kept. */

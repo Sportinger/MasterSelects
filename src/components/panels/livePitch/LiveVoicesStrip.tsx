@@ -10,7 +10,7 @@ function splitText(voices: LiveVoicesFrame): string {
   if (voices.split === 'connecting') return 'Splitting: connecting...';
   if (voices.split === 'loading') return 'Splitting: loading the model...';
   if (voices.split === 'offline') return 'Splitting server is not running (npm run live-stems)';
-  const heard = LIVE_INSTRUMENTS.filter((name) => (voices.instruments?.[name] ?? 0) >= 0.12)
+  const heard = LIVE_INSTRUMENTS.filter((name) => (voices.instruments?.[name] ?? 0) >= 0.3)
     .toSorted((a, b) => voices.instruments![b] - voices.instruments![a]).slice(0, 3);
   return `Hears: ${heard.map((name) => INSTRUMENT_LABELS[name]).join(', ') || '...'}  (graphics card ${voices.passMs.toFixed(0)} ms per step)`;
 }

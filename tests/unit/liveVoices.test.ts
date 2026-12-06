@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { LiveNotesMidiDevice, LIVE_NOTES_CC } from '../../src/services/livePitch/liveNotesMidiDevice';
 import { DEFAULT_LIVE_PITCH_OUTPUTS } from '../../src/services/livePitch/livePitchTypes';
 import { VoicePitchDetector, VOICE_WINDOW } from '../../src/services/livePitch/voices/voicePitch';
-import { VoiceTracker } from '../../src/services/livePitch/voices/voiceTracker';
+import { PartLevels, VoiceTracker } from '../../src/services/livePitch/voices/voiceTracker';
 import type { LiveVoicesFrame } from '../../src/services/livePitch/voices/liveVoicesTypes';
 
 /** A plucked-string-like tone: falling partials. */
@@ -48,6 +48,21 @@ describe('Live Notes voices', () => {
       .toEqual([1, 127, 127, 127, 127]);
     device.handleVoices({ ...frame, bass: { note: null, strength: 0 }, parts: null, instruments: null, split: 'offline' });
     expect([LIVE_NOTES_CC.bassNote, LIVE_NOTES_CC.bassStrength, LIVE_NOTES_CC.partDrums, LIVE_NOTES_CC.piano].map((cc) => last.get(cc))).toEqual([1, 0, 0, 0]);
+  });
+
+  it('shows vocals only while someone sings, not what leaks into a silent part', () => {
+    const levels = new PartLevels();
+    const run = (vocals: number) => {
+      let result = levels.push({ drums: 0.1, bass: 0.1, vocals, rest: 0.05 }, 0.023);
+      for (let i = 0; i < 400; i += 1) result = levels.push({ drums: 0.1, bass: 0.1, vocals, rest: 0.05 }, 0.023);
+      return result;
+    };
+    const silent = run(0.002);
+    expect(silent.parts.vocals).toBeLessThan(0.08);
+    expect(silent.voice).toBe(0);
+    const singing = run(0.1);
+    expect([singing.parts.vocals, singing.voice]).toEqual([1, 1]);
+    expect(run(0.001).voice).toBeLessThan(0.01);
   });
 
   it('gives every output its own CC', () => {

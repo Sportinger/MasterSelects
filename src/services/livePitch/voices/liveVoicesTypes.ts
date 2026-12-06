@@ -21,7 +21,7 @@ export interface LiveVoicesFrame {
   melody: LiveVoice;
   /** 0..1 per part, null while nothing is split. */
   parts: Record<LivePart, number> | null;
-  /** 0..1 how sure the instrument sounds, null while nothing is split. */
+  /** 0..1 how sure the instrument sounds (voice: from the split vocals), null while nothing is split. */
   instruments: Record<LiveInstrument, number> | null;
   split: LiveSplitState;
   /** Time the graphics card needs per step. */
