@@ -33,6 +33,8 @@ export interface MIDIControllerCalibrationSession {
   index: number;
   /** Calibrate only this control, then stop. */
   singleControlId?: string;
+  /** The touch sends what another control of the map already sends: waits for a confirmation. */
+  conflict?: { message: MIDIParameterMessageBinding; ownerControlId: string };
 }
 
 interface MIDIControllerState {
@@ -52,6 +54,8 @@ interface MIDIControllerState {
   customLabels: Record<string, Record<string, string>>;
   /** The Controller section at the top of the MIDI Mapping panel is open. */
   mappingSectionOpen: boolean;
+  /** The picture in the standalone MIDI Controller panel is unfolded. */
+  panelPictureOpen: boolean;
 
   /** Mapping card under the pointer in the MIDI Mapping panel: its control lights up. */
   hoveredMappingId: string | null;
@@ -67,6 +71,7 @@ interface MIDIControllerState {
 
   setCustomLabel: (profileId: string, controlId: string, label: string | null) => void;
   setMappingSectionOpen: (open: boolean) => void;
+  setPanelPictureOpen: (open: boolean) => void;
   setHoveredMappingId: (mappingId: string | null) => void;
   setLinkedMappingIds: (mappingIds: readonly string[]) => void;
   setSelectedDeviceName: (name: string | null) => void;
@@ -115,6 +120,7 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
       ledsEnabled: true,
       customLabels: {},
       mappingSectionOpen: true,
+      panelPictureOpen: true,
       hoveredMappingId: null,
       linkedMappingIds: [],
       selectedControl: null,
@@ -133,6 +139,7 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
           return { customLabels: next };
         }),
       setMappingSectionOpen: (mappingSectionOpen) => set({ mappingSectionOpen }),
+      setPanelPictureOpen: (panelPictureOpen) => set({ panelPictureOpen }),
       setHoveredMappingId: (hoveredMappingId) =>
         set((state) => (state.hoveredMappingId === hoveredMappingId ? {} : { hoveredMappingId })),
       setLinkedMappingIds: (linkedMappingIds) => set({ linkedMappingIds }),
@@ -195,6 +202,7 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
         ledsEnabled: state.ledsEnabled,
         customLabels: state.customLabels,
         mappingSectionOpen: state.mappingSectionOpen,
+        panelPictureOpen: state.panelPictureOpen,
       }),
       merge: (persisted, current) => {
         const saved = (persisted && typeof persisted === 'object' ? persisted : {}) as Record<string, unknown>;
@@ -214,6 +222,7 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
             return Object.keys(labels).length > 0 ? labels : null;
           }),
           mappingSectionOpen: typeof saved.mappingSectionOpen === 'boolean' ? saved.mappingSectionOpen : true,
+          panelPictureOpen: typeof saved.panelPictureOpen === 'boolean' ? saved.panelPictureOpen : true,
         };
       },
     },

@@ -211,6 +211,9 @@ export function setParameterMIDIBinding(
     invert: existingBinding?.invert,
     damping: existingBinding?.damping,
     gate: message.type === 'note' ? existingBinding?.gate : undefined,
+    // A new button binding toggles; a re-learned button keeps its mode (none = saved before modes).
+    press: message.type !== 'note' ? undefined
+      : existingBinding?.message.type === 'note' ? existingBinding.press : 'toggle',
     ...(slotScope ? { slotScope } : {}),
     ...(pickup ? { pickup } : {}),
   };
@@ -220,7 +223,7 @@ export function setParameterMIDIBinding(
 
 export function updateParameterMIDIBinding(
   bindingId: string,
-  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'gate' | 'slotScope' | 'pickup'>>
+  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'gate' | 'press' | 'slotScope' | 'pickup'>>
 ): void {
   const midiStore = useMIDIStore.getState();
   const binding = midiStore.parameterBindings[bindingId];

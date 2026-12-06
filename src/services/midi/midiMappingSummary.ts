@@ -1,6 +1,7 @@
 import type { TimelineMarker } from '../../stores/timeline/types';
 import {
   formatMIDIParameterMessageBinding,
+  resolveMIDIButtonPressMode,
   formatMIDINoteBinding,
   type MarkerMIDIAction,
   type MIDISlotAction,
@@ -131,12 +132,18 @@ function getParameterBehaviorLabel(target: MIDIParameterTarget): string {
     : `Set parameter value${rangeLabel}`;
 }
 
+/** Toggle / momentary for buttons; Set (the old default) adds nothing. */
+function pressModeLabel(binding: MIDIParameterBinding): string | null {
+  const mode = resolveMIDIButtonPressMode(binding);
+  return mode === 'toggle' || mode === 'momentary' ? mode : null;
+}
+
 function getParameterBindingBehaviorLabel(binding: MIDIParameterBinding): string {
   const label = getParameterBehaviorLabel(binding);
   const modifiers = [
     binding.invert ? 'inverted' : null,
     binding.damping ? 'damped' : null,
-    binding.gate && binding.message.type === 'note' ? 'gate' : null,
+    pressModeLabel(binding),
     binding.slotScope ? 'focused slot only' : null,
     binding.pickup && binding.message.type === 'control-change' ? 'pickup' : null,
   ].filter(Boolean);

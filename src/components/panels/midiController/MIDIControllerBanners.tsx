@@ -71,13 +71,27 @@ export function MIDIAssignBanner() {
 
 export function MIDICalibrationBanner({ calibration }: { calibration: MIDIControllerCalibrationApi }) {
   if (!calibration.active || !calibration.current) return null;
-  const { current } = calibration;
+  const { current, conflict } = calibration;
+  if (conflict) {
+    return (
+      <div className="midi-controller-banner is-warning">
+        <span>
+          {formatMIDIControlMessage(conflict.message)} is what <strong>{conflict.owner.name}</strong> sends.
+          Use it for <strong>{current.name}</strong> anyway?
+        </span>
+        <span className="midi-controller-banner-actions">
+          <button type="button" className="midi-controller-button" onClick={calibration.dismissConflict}>Ignore</button>
+          <button type="button" className="midi-controller-button midi-controller-button--primary" onClick={calibration.confirmConflict}>Use anyway</button>
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="midi-controller-banner is-calibrating">
       <span>
-        {calibration.single ? 'Calibrate: ' : `Calibrate ${calibration.index + 1}/${calibration.total}: `}
-        touch <strong>{current.name}</strong>
-        <span className="midi-controller-muted"> · now {formatMIDIControlMessage(current.message)}</span>
+        {calibration.single ? 'Re-learn: ' : `Re-learn ${calibration.index + 1}/${calibration.total}: `}
+        touch <strong>{current.name}</strong> once
+        <span className="midi-controller-muted"> · now {formatMIDIControlMessage(current.message)} · SEND ALL is ignored</span>
       </span>
       <span className="midi-controller-banner-actions">
         {!calibration.single && (

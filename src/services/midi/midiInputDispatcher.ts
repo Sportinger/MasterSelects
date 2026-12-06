@@ -34,6 +34,7 @@ import {
   createMIDITransportMappingId,
 } from './midiMappingSummary';
 import { getFocusedSlotCompositionId, isMIDIParameterBindingInScope } from './midiSlotScope';
+import { resolveMIDIButtonPressMode, resolveMIDINoteOnValue } from './midiButtonPress';
 
 const log = Logger.create('MIDI');
 const MIDI_MAPPING_ACTIVE_HIGHLIGHT_MS = 450;
@@ -136,13 +137,16 @@ function findParameterBindings(message: MIDIParameterMessageBinding): readonly M
   return bindingsByMessage.get(midiParameterMessageKey(message)) ?? [];
 }
 
-function triggerParameterBindings(bindings: readonly MIDIParameterBinding[], value: number): void {
+function triggerParameterBindings(
+  bindings: readonly MIDIParameterBinding[],
+  value: number | ((binding: MIDIParameterBinding) => number),
+): void {
   // Knobs of other Slot Grid slots than the focused one stay silent (midiSlotScope).
   const focused = getFocusedSlotCompositionId();
   for (const binding of bindings) {
     if (!isMIDIParameterBindingInScope(binding, focused)) continue;
     markMappingActive(binding.id);
-    void triggerMIDIParameterBinding(binding, value);
+    void triggerMIDIParameterBinding(binding, typeof value === 'function' ? value(binding) : value);
   }
 }
 
@@ -234,7 +238,8 @@ function handleNoteOn(channel: number, note: number, velocity: number): void {
     return;
   }
 
-  triggerParameterBindings(findParameterBindings({ type: 'note', channel, note }), velocity);
+  // Toggle buttons flip between Min and Max; the other press modes use the velocity (midiButtonPress).
+  triggerParameterBindings(findParameterBindings({ type: 'note', channel, note }), (binding) => resolveMIDINoteOnValue(binding, velocity));
 }
 
 function handleNoteOff(channel: number, note: number, velocity: number): void {
@@ -246,7 +251,8 @@ function handleNoteOff(channel: number, note: number, velocity: number): void {
     velocity,
   });
   // Gate bindings follow the key: Note-Off sends the parameter back to its minimum.
-  const gateBindings = findParameterBindings({ type: 'note', channel, note }).filter((binding) => binding.gate === true);
+  const gateBindings = findParameterBindings({ type: 'note', channel, note })
+    .filter((binding) => resolveMIDIButtonPressMode(binding) === 'momentary');
   if (gateBindings.length > 0) triggerParameterBindings(gateBindings, 0);
 }
 

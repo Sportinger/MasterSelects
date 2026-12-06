@@ -155,9 +155,20 @@
 }
 
 .midi-controller-menu-note {
+  max-width: 260px;
   padding: 2px var(--sp-3) 4px;
   font-size: var(--font-xs);
   color: var(--text-muted);
+}
+
+/* "custom map": the controller map differs from the factory map (re-learned or scrambled). */
+.midi-controller-badge {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, #ffb74d 60%, transparent);
+  border-radius: 9px;
+  color: #ffcc80;
+  font-size: var(--font-xs);
+  white-space: nowrap;
 }
 
 .midi-controller-banner {
@@ -525,40 +536,86 @@
   border-bottom: 1px solid var(--border-color);
 }
 
-.midi-controller-section-header {
+.midi-controller-section.is-open {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Fold header: one full-width row, the whole row is the button. */
+.midi-controller-fold {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   width: 100%;
+  min-height: 32px;
   padding: var(--sp-1-5) var(--sp-3);
   border: none;
-  background: transparent;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  background: var(--bg-tertiary);
   color: var(--text-primary);
   font-size: var(--font-sm);
-  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
-.midi-controller-section-header:hover {
-  background: var(--bg-hover, rgba(255, 255, 255, 0.04));
+.midi-controller-fold:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.06));
 }
 
-.midi-controller-section-chevron {
+.midi-controller-fold:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.midi-controller-fold-chevron {
   display: inline-block;
-  width: 10px;
-  color: var(--text-muted);
+  width: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
   transition: transform 120ms ease;
 }
 
-.midi-controller-section.is-open .midi-controller-section-chevron {
+.midi-controller-fold.is-open .midi-controller-fold-chevron {
   transform: rotate(90deg);
 }
 
-.midi-controller-section-status {
-  font-weight: 400;
+.midi-controller-fold-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.midi-controller-fold-status {
   color: var(--text-muted);
   font-size: var(--font-xs);
+  white-space: nowrap;
+}
+
+.midi-controller-fold-status.is-live {
+  color: var(--success, #4caf50);
+}
+
+.midi-controller-fold-hint {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-standalone {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-secondary);
+}
+
+.midi-controller-standalone > .midi-controller-panel {
+  flex: 1;
+  height: auto;
 }
 
 .midi-controller-panel.is-section {

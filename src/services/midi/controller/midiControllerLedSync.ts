@@ -1,8 +1,8 @@
 // Button LEDs as state: while MIDI is on, the controller's button lights show whether the
 // function on each button is on (lit) or off (dark); buttons without an assignment stay dark.
 //
-// - Parameter on a button: lit while the parameter sits in the upper half of its MIDI range
-//   (after a press it is at the top; with Gate it falls back on release). Invert counts.
+// - Parameter on a button: lit while the parameter sits in the upper half of its range
+//   (midiButtonPress: Toggle flips it per press, Momentary while held, Set after a press).
 // - Play/Pause: lit while playing. Slot: lit while that slot plays on a layer. Stop and marker
 //   jumps have no state and stay dark.
 // The device forgets its lights (power-up, SEND ALL), and some firmware lights a button on its own
@@ -16,9 +16,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import type { MIDIParameterBinding } from '../../../types/midi';
 import { collectMIDIMappingSummary, type MIDIMappingSummaryEntry } from '../midiMappingSummary';
 import { subscribeMIDILiveValues } from '../midiLiveValues';
-import { resolveMIDIParameterCurrentValue } from '../midiParameterValueResolvers';
-import { resolveParameterRange } from '../midiParameterUtils';
-import { isMIDIParameterBindingInScope } from '../midiSlotScope';
+import { isMIDIParameterBindingOn } from '../midiButtonPress';
 import { MIDI_SYNTHETIC_SOURCE_ID, subscribeMIDIInputMonitor, type MIDIInputMonitorEvent } from '../midiInputMonitor';
 import { getMIDIMappingMessage } from './midiControllerAssignments';
 import {
@@ -30,6 +28,8 @@ import {
   type MIDIControllerProfile,
 } from './midiControllerProfiles';
 import { forgetMIDIControllerLed, resetMIDIControllerLedCache, syncMIDIControllerLeds } from './midiControllerLeds';
+
+export { isMIDIParameterBindingOn };
 
 export interface MIDILedContext {
   isPlaying: boolean;
@@ -76,17 +76,6 @@ export function computeMIDIControllerLedStates(
     states.set(control.id, targets.some((entry) => isMIDIMappingEntryOn(entry, context)));
   }
   return states;
-}
-
-/** A parameter on a button is "on" while it sits in the upper half of its MIDI range. */
-export function isMIDIParameterBindingOn(binding: MIDIParameterBinding): boolean {
-  if (!isMIDIParameterBindingInScope(binding)) return false;
-  const { min, max } = resolveParameterRange(binding);
-  if (!Number.isFinite(min) || !Number.isFinite(max) || max === min) return false;
-  const value = resolveMIDIParameterCurrentValue(binding, min);
-  let share = (value - min) / (max - min);
-  if (binding.invert) share = 1 - share;
-  return share >= 0.5;
 }
 
 interface LedTarget {

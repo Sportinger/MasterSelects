@@ -171,7 +171,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 ### MIDI Mapping Panel
 
 - Open from **View → Panels → MIDI Mapping**
-- At the top: the **Controller** section, the controller picture of the [MIDI Controller Panel](./MIDI-Controller-Panel.md) (fold it with its header; the state is remembered). Clicking a control scrolls to its mapping cards and outlines them; pointing at a card outlines its control
+- At the top: the **Controller** section, the controller picture of the [MIDI Controller Panel](./MIDI-Controller-Panel.md); the full-width row `▾ Controller · <device>` folds it (remembered). In a tab 900 px or wider the picture sits left and the cards scroll in a column on the right. Clicking a control scrolls to its mapping cards and outlines them; pointing at a card outlines its control
 - Shows all currently assigned MIDI notes and control-change bindings in one list
 - Includes global transport bindings, per-marker bindings, Slot Grid trigger bindings, and property parameter bindings
 - Each row shows the note, target, and resulting command behavior; a parameter row whose message drives several parameters says so (`· 3 parameters`)
@@ -179,6 +179,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 - Mappings flash live while matching MIDI input is currently driving them
 - `Edit` opens inline controls for manual channel/note changes and marker reassignment
 - Parameter mappings expose inline `Min` / `Max` range inputs, an `Invert` toggle, and a `Damp` checkbox for smoothed value changes; each binding has its own, also when several share one message
+- Parameter mappings on a button (note) choose what a press does: `Toggle` (each press flips Min/Max, default for new button mappings), `Momentary` (Max while held) or `Set` (the press value stays); see [MIDI Controller Panel › Buttons](./MIDI-Controller-Panel.md#buttons-toggle-momentary-set)
 - `Learn` and `Clear` remain available directly from the panel
 - Marker bindings support `Jump To Marker`, `Play From Marker`, and `Jump To Marker And Stop`
 

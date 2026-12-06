@@ -114,16 +114,13 @@ export function MIDIControllerToolbar({
         </select>
       )}
       <span className="midi-controller-toolbar-spacer" />
-      {isDevice && (
-        <button
-          type="button"
-          className={`midi-controller-button${calibrationActive ? ' is-active' : ''}`}
-          onClick={onStartCalibration}
-          disabled={calibrationActive}
-          title="Touch every control once to confirm or correct what it sends"
+      {isDevice && calibratedCount > 0 && (
+        <span
+          className="midi-controller-badge"
+          title={`${calibratedCount} control${calibratedCount === 1 ? '' : 's'} send something other than the factory map. ⋯ → Reset to factory map undoes it.`}
         >
-          Calibrate
-        </button>
+          custom map
+        </span>
       )}
       <div className="midi-controller-menu" ref={menuRef}>
         <button
@@ -172,10 +169,19 @@ export function MIDIControllerToolbar({
                 </button>
               </>
             )}
-            {isDevice && calibratedCount > 0 && (
-              <button type="button" role="menuitem" onClick={runMenu(onResetCalibration)}>
-                Reset calibration ({calibratedCount})
-              </button>
+            {isDevice && (
+              <>
+                <div className="midi-controller-menu-heading">Controller map</div>
+                <button type="button" role="menuitem" disabled={calibrationActive} onClick={runMenu(onStartCalibration)}>
+                  Re-learn controller map (custom presets)…
+                </button>
+                <button type="button" role="menuitem" disabled={calibratedCount === 0} onClick={runMenu(onResetCalibration)}>
+                  Reset to factory map{calibratedCount > 0 ? ` (${calibratedCount} changed)` : ''}
+                </button>
+                <div className="midi-controller-menu-note">
+                  Only needed if your unit runs a custom preset. You touch each control once; the factory map is right for a unit as it ships.
+                </div>
+              </>
             )}
             {!isDevice && model.deviceName && (
               <button type="button" role="menuitem" onClick={runMenu(() => clearLearnedMessages(model.deviceName!))}>
