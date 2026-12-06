@@ -5,7 +5,8 @@ import { projectDB } from '../../projectDB';
 import type { FileStorageService } from './FileStorageService';
 import type { ProjectFile, ProjectMediaFile, ProjectComposition, ProjectFolder } from '../types';
 import { acquireProjectRoot, getProjectWriteSupportError, resolveProjectRootMode, listProjectFolderNames } from './projectRootAccess';
-import { directoryHandleExists, rememberLastProject, rememberLastStoredProject, rememberProjectParent } from './projectDirectoryPersistence';
+import { directoryHandleExists, readProjectParent, rememberLastProject, rememberLastStoredProject, rememberProjectParent } from './projectDirectoryPersistence';
+import { newProjectFolderPickerId, PROJECT_OPEN_PICKER_ID } from '../pickerMemory';
 import { addRecentFsaProject, addRecentOpfsProject, getRecentFsaProjectMediaFileIds, getRecentFsaProjectMediaSourceRootIds } from '../recentProjects';
 import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSourceRootAccess';
 import { getTabLastProjectHandleKey, getTabOpfsLastProjectNameKey, LEGACY_LAST_PROJECT_HANDLE_KEY, LEGACY_OPFS_LAST_PROJECT_NAME_KEY } from '../tabProjectPersistence';
@@ -18,6 +19,25 @@ import { RepositoryError } from '../repository/contracts';
 import type { NewProjectComposition } from '../repository/lifecycle/defaultProject';
 
 const log = Logger.create('ProjectCore');
+
+/**
+ * Picks the folder a new project (or Save As copy) is created in, with a picker id of its own that
+ * the recent entry keeps: when the browser later loses the stored folder handle, the same id reopens
+ * the picker at this folder (see pickerMemory). The last projects folder is the start; its handle wins
+ * over the fresh id, which has no memory yet anyway. Browser storage needs no picker.
+ */
+export async function pickNewProjectParent(options: { throwOnFailure?: boolean } = {}): Promise<{ root: FileSystemDirectoryHandle; folderPickerId?: string } | null> {
+  const mode = resolveProjectRootMode();
+  if (mode !== 'fsa') {
+    const root = await acquireProjectRoot(mode, options);
+    return root ? { root } : null;
+  }
+  const folderPickerId = newProjectFolderPickerId();
+  let startIn: FileSystemHandle | null = null;
+  try { const parent = await readProjectParent(); startIn = parent?.kind === 'directory' ? parent : null; } catch { /* Documents instead. */ }
+  const root = await acquireProjectRoot('fsa', { ...options, pickerId: folderPickerId, startIn });
+  return root ? { root, folderPickerId } : null;
+}
 function readStoredName(key: string): string | null {
   try { return localStorage.getItem(key)?.trim() || null; } catch { return null; }
 }
@@ -43,16 +63,17 @@ export class ProjectCoreService {
   }
   async createProject(name: string, preserveCurrent = false, composition?: NewProjectComposition): Promise<boolean> {
     this.assertWritableProjects();
-    const root = await acquireProjectRoot(resolveProjectRootMode(), { throwOnFailure: true }); if (!root) return false;
-    return this.createProjectInFolder(root, name, preserveCurrent, composition);
+    const picked = await pickNewProjectParent({ throwOnFailure: true }); if (!picked) return false;
+    return this.createProjectInFolder(picked.root, name, preserveCurrent, composition, { folderPickerId: picked.folderPickerId });
   }
-  async createProjectInFolder(parent: FileSystemDirectoryHandle, name: string, preserveCurrent = false, composition?: NewProjectComposition): Promise<boolean> {
+  /** `folderPickerId`: the project's own picker id the parent was just picked with (see pickNewProjectParent). */
+  async createProjectInFolder(parent: FileSystemDirectoryHandle, name: string, preserveCurrent = false, composition?: NewProjectComposition, options: { folderPickerId?: string } = {}): Promise<boolean> {
     this.assertWritableProjects();
     await rememberProjectParent(parent);
     const handle = await parent.getDirectoryHandle(name, { create: true });
     const location: RepositoryLocation = resolveProjectRootMode() === 'opfs' ? { kind: 'opfs', path: name } : { kind: 'fsa', handle };
     await createRepositoryAt(location, name, preserveCurrent, composition);
-    await this.adoptSession(handle); return true;
+    await this.adoptSession(handle, true, options.folderPickerId); return true;
   }
   /** Read-only OPFS (no writable streams) must fail before any folder or repository is created. */
   private assertWritableProjects(): void {
@@ -61,7 +82,8 @@ export class ProjectCoreService {
   }
   async openProject(): Promise<boolean> {
     if (resolveProjectRootMode() !== 'fsa') throw new RepositoryError('unsupported', 'Project folder selection is unavailable');
-    const handle = await acquireProjectRoot('fsa', { throwOnFailure: true }); return handle ? this.loadProject(handle) : false;
+    // The project is unknown until its folder is picked, so Open existing shares one id (see pickerMemory).
+    const handle = await acquireProjectRoot('fsa', { throwOnFailure: true, pickerId: PROJECT_OPEN_PICKER_ID }); return handle ? this.loadProject(handle) : false;
   }
   /**
    * Save permanently > Keep in this browser: duplicates the open project with its
@@ -89,7 +111,7 @@ export class ProjectCoreService {
     }
     await openRepositoryProject(location); await this.adoptSession(handle); return true;
   }
-  private async adoptSession(fallback?: FileSystemDirectoryHandle, remember = true): Promise<void> {
+  private async adoptSession(fallback?: FileSystemDirectoryHandle, remember = true, folderPickerId?: string): Promise<void> {
     const session = getActiveRepositorySession(); if (!session) throw new Error('Repository activation did not finish');
     const handle = session.location.kind === 'opfs' ? await directoryForOpfs(session.location.path, session.location.store)
       : session.location.kind === 'fsa' ? session.location.handle : fallback;
@@ -101,7 +123,10 @@ export class ProjectCoreService {
     if (session.location.kind === 'opfs') {
       await rememberLastStoredProject(session.location.path);
       await addRecentOpfsProject(session.location.path, this.getProjectData(), session.location.store);
-    } else { await rememberLastProject(handle); await addRecentFsaProject(handle, this.getProjectData()); }
+    } else {
+      await rememberLastProject(handle);
+      await addRecentFsaProject(handle, this.getProjectData(), { repositoryId: session.descriptor?.repositoryId, folderPickerId });
+    }
   }
   async saveProject(): Promise<boolean> { return flushEditorRepository(); }
   async closeProject(): Promise<void> { await closeEditorRepository(); this.projectHandle = null; }

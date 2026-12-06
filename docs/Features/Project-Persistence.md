@@ -84,8 +84,12 @@ re-allow a folder, otherwise "Choose folder…", or "Choose another folder…" w
 the missing names after a chosen folder left files missing);
 Escape, the backdrop or the close icon postpone it, and single files stay
 relinkable from the Media panel. Folder pickers start in the remembered media
-folder; without one, the browser reopens the folder last chosen for media
-reconnects. Browsers only remember folders per site origin, so a new origin
+folder; without one, they reopen the folder last chosen for this project's
+media (never another project's), and a project whose media were never relinked
+here starts in its own project folder (see *Lost folder access* below). The
+dialogs name the folder to pick from the saved locations in one line, for
+example *Pick the folder that contains “halle_raum.glb” (was: “venue”).*
+Browsers only remember folders per site origin, so a new origin
 (for example a second dev port) asks for the folder once. A file relinked on its
 own records the known source folder that contains it, so a reopen finds it
 without asking again. When a folder search finds several files for one media
@@ -331,6 +335,67 @@ does not cache the app. The icons in `public/icons/` (`any` and `maskable`,
 home-screen web app has its own storage, separate from Safari's, so projects
 stored in Safari's browser storage do not appear there; take them along as
 `.msproj` (see *iPhone and iPad: Home Screen first*).
+
+### Lost folder access: recent projects find their folder
+
+When the disk runs full, Chrome may evict a site's storage. The project folders
+stay on disk, but the folder and file handles stored in IndexedDB are gone; the
+recent list (localStorage) usually survives. Clicking such a recent project then
+asks for its folder instead of failing:
+
+- The chooser says *Confirm the folder of “frida” in the folder dialog: the
+  browser lost its saved access.* and opens the folder dialog at once (the
+  click is the needed user gesture). **File > Open Recent** shows *Confirm
+  the folder of “frida”* in its progress overlay.
+- If Chrome remembers the project's folder (below), the dialog opens there:
+  press **Select**. Selecting the folder that contains the project folder works
+  too; its direct subfolders are checked.
+- The folder must be that project: its `project.msrepo.json` must carry the
+  repository id the recent entry remembers. Entries from before this check have
+  no repository id and accept a project folder with the entry's name. Another
+  folder shows *"X" is not the folder of "frida". Click "frida" again and choose
+  its project folder.* Cancelling shows no error. Both keep the entry.
+- The right folder is stored again under the entry's handle key with
+  read-write access and the project opens. Media folders and linked files are
+  re-allowed as on a normal reopen; those whose handles are gone too are left
+  to Reconnect media and Relink.
+
+Why the dialog still knows the folder: Chrome remembers the last folder chosen
+for each picker `id` per site, in the browser profile's settings, not in site
+storage. That memory survives the eviction that removed the handles. A page can
+never open a folder by path, but a picker with the project's own id opens at
+its folder. So every project gets its own ids (`src/services/project/pickerMemory.ts`):
+
+| Picker | Id |
+| --- | --- |
+| New project, Save As, Save to a folder (the parent folder is picked) | a new `ms-p-…` id, kept in the recent entry (`folderPickerId`) |
+| Recovery from a recent entry | the entry's id; older entries derive one from their repository id or entry id |
+| Open existing | the shared `ms-project-open`: the project is unknown before its folder is picked |
+| Relink and Reconnect media (folders and single files) | `ms-m-…` from the project's lineage id, which Save As copies share |
+
+A `startIn` handle wins over an id's memory, and an id's memory wins over a
+well-known `startIn` such as Documents (File System Access spec and Chromium's
+`ResolveDefaultDirectory`). Project pickers therefore pass Documents (a new
+project: the last projects folder), so the id's memory decides whenever it
+exists. Media pickers pass a remembered folder handle when there is one; without
+one, the project folder is passed only while the project's media id was never
+used (`ms-picker-ids-used` in localStorage), otherwise the id reopens where the
+project's media were last chosen.
+
+Limits:
+
+- The first recovery of a project that was never picked with its own id (all
+  projects from before this change, and projects only ever opened with **Open
+  existing**) has nothing to reopen: the dialog starts in Documents and the
+  folder has to be found once. From then on its id remembers it.
+- A new project's id remembers the folder it was created in, so the first
+  recovery opens one level above the project folder; Select works there.
+- Chrome keeps at most 32 picker ids per site and drops the least recently
+  used, so a project not picked for a long time may start in Documents again.
+- Storing a handle asks once per page for persistent storage
+  (`navigator.storage.persist()`); Chrome decides silently and denies it for
+  localhost. The keep-storage notice stays with Save permanently: a folder
+  project only risks its handles, and losing them now costs one click.
 
 ## Continuous saving
 
@@ -583,9 +648,12 @@ playhead and timeline view state are restored independently of content history.
 Global named/default layouts remain application preferences. The Output
 Manager's browser window identity and position remain browser/runtime state.
 
-Recent entries remember the repository location. Access or read failures remain
-visible with a recovery action; reconnect the original location rather than
-create a replacement project. Clearing the recent list does not delete project
+Recent entries remember the repository location, and folder entries also the
+repository id, folder name and picker id of their project. Access or read
+failures remain visible with a recovery action; reconnect the original location
+rather than create a replacement project. A folder entry whose stored access is
+gone asks for its folder on the next click (see *Lost folder access* above).
+Clearing the recent list does not delete project
 files. Clearing browser site data is a different operation and can remove OPFS
 projects as well as cached handles.
 
@@ -595,6 +663,9 @@ projects as well as cached handles.
   its external source folder. To stop the prompt after every browser restart,
   install MasterSelects as an app (see *Installed app keeps folder access*) or
   choose "Allow on every visit" in the browser prompt.
+- **Clicking a recent project opens a folder dialog:** the browser lost its
+  stored folder access (site storage cleared or evicted). Press **Select** at
+  the project folder; see *Lost folder access: recent projects find their folder*.
 - **"Folder access was paused by the browser":** click **Re-allow** and accept
   the browser prompt; choose "Allow on every visit" or install the app to avoid
   it. Queued changes are saved afterwards.

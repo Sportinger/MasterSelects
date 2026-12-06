@@ -1,6 +1,9 @@
-import type { Page, TestInfo } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { test as plainTest, type Page, type TestInfo } from '@playwright/test'
 import { test, expect } from '../fixtures/test'
-import type { BridgeClient } from '../fixtures/bridgeClient'
+import { DEFAULT_REPO_ROOT, type BridgeClient } from '../fixtures/bridgeClient'
 import type { EditorPage } from '../fixtures/editorPage'
 import { frameCodeClip } from '../fixtures/frameCodeMedia'
 
@@ -24,6 +27,15 @@ import { frameCodeClip } from '../fixtures/frameCodeMedia'
  * problem ("Project files missing", not a retry that can never work) and open Save As; Save As must
  * keep the work on screen, including edits made after the loss. Before the fix Save As tried to copy
  * the vanished project, failed, and left the tab with no project ("Recovery unavailable").
+ *
+ * Case 3. The browser evicts the site storage (2026-12: the laptop disk filled up; IndexedDB and with
+ * it every stored folder handle was gone, localStorage with the recent list survived). Clicking the
+ * recent folder project threw "The saved folder access … is unavailable" and the person had to find
+ * the folder by hand. Now the click opens the folder picker with the project's own id (Chrome reopens
+ * the folder last picked with it), checks the picked folder by its repository id, stores it again
+ * under the recent entry and opens the project. A wrong folder is refused, a cancel is no error.
+ * The picker is mocked: it records its options and returns origin-private folders standing in for
+ * disk folders, which survive the eviction like the real project folder on disk does.
  */
 const OBSERVE_MS = 40_000
 const EDIT_INTERVAL_MS = 2_000
@@ -194,5 +206,160 @@ test(
       }, { timeout: 30_000, message: 'the reopened project holds the composition and the edit' })
         .toEqual({ composition: 'Rescue me', starts: [0.5] })
     })
+  },
+)
+
+interface PickerCall { id: string | null; mode: string | null; startIn: string | null }
+interface StoredRecentEntry { id: string; name: string; handleKey?: string; repositoryId?: string; folderPickerId?: string }
+
+/** Folder pickers that wait for the test: `answerPicker(page, 'Projects')` picks that folder, `null` cancels. */
+async function installFolderPickers(page: Page, appVersion: string): Promise<void> {
+  await page.addInitScript((version) => {
+    let persisted: Record<string, unknown> = {}
+    try { persisted = JSON.parse(localStorage.getItem('masterselects-settings') ?? '{}') as Record<string, unknown> } catch { persisted = {} }
+    const previous = (typeof persisted.state === 'object' && persisted.state !== null ? persisted.state : {}) as Record<string, unknown>
+    localStorage.setItem('masterselects-settings', JSON.stringify({
+      ...persisted,
+      state: { ...previous, hasSeenTutorial: true, hasSeenTutorialPart2: true, showChangelogOnStartup: false, lastSeenChangelogVersion: version },
+      version: typeof persisted.version === 'number' ? persisted.version : 0,
+    }))
+    const win = window as unknown as Record<string, unknown>
+    win.showDirectoryPicker = (options?: { id?: string; mode?: string; startIn?: string | FileSystemHandle }) => {
+      const calls = JSON.parse(sessionStorage.getItem('e2e-picker-calls') ?? '[]') as PickerCall[]
+      const startIn = typeof options?.startIn === 'string' ? options.startIn : options?.startIn ? `handle:${options.startIn.name}` : null
+      calls.push({ id: options?.id ?? null, mode: options?.mode ?? null, startIn })
+      sessionStorage.setItem('e2e-picker-calls', JSON.stringify(calls))
+      return new Promise<FileSystemDirectoryHandle>((resolve, reject) => {
+        win.__e2eAnswerPicker = async (path: string | null) => {
+          win.__e2eAnswerPicker = undefined
+          if (path === null) { reject(new DOMException('The user aborted a request.', 'AbortError')); return }
+          let folder = await navigator.storage.getDirectory()
+          for (const part of path.split('/')) folder = await folder.getDirectoryHandle(part, { create: true })
+          resolve(folder)
+        }
+      })
+    }
+    win.showSaveFilePicker = async () => { throw new DOMException('The user aborted a request.', 'AbortError') }
+  }, appVersion)
+}
+
+async function answerPicker(page: Page, path: string | null): Promise<void> {
+  await expect.poll(() => page.evaluate(() => typeof (window as unknown as { __e2eAnswerPicker?: unknown }).__e2eAnswerPicker),
+    { timeout: 30_000, message: 'the folder picker opened' }).toBe('function')
+  await page.evaluate((answer) => (window as unknown as { __e2eAnswerPicker: (path: string | null) => Promise<void> }).__e2eAnswerPicker(answer), path)
+}
+
+async function pickerCalls(page: Page): Promise<PickerCall[]> {
+  return page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e-picker-calls') ?? '[]') as PickerCall[])
+}
+
+async function recentEntries(page: Page): Promise<StoredRecentEntry[]> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('ms-recent-projects') ?? '[]') as StoredRecentEntry[])
+}
+
+/** The stored folder handle of a recent entry, as the app reads it (IndexedDB `MASterSelectsDB`, store `fsHandles`). */
+async function storedHandleName(page: Page, key: string): Promise<string | null> {
+  return page.evaluate((handleKey) => new Promise<string | null>((resolve, reject) => {
+    const open = indexedDB.open('MASterSelectsDB')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      if (!db.objectStoreNames.contains('fsHandles')) { db.close(); resolve(null); return }
+      const request = db.transaction('fsHandles', 'readonly').objectStore('fsHandles').get(handleKey)
+      request.onsuccess = () => { db.close(); resolve((request.result as { handle?: FileSystemHandle } | undefined)?.handle?.name ?? null) }
+      request.onerror = () => { db.close(); reject(request.error) }
+    }
+  }), key)
+}
+
+/** What Chrome's eviction did: every IndexedDB database of the origin is gone; localStorage and the folders on disk stay. */
+async function evictSiteDatabases(page: Page, baseURL: string, testInfo: TestInfo): Promise<void> {
+  await plainTest.step('the browser evicts the site databases (stored folder handles included)', async () => {
+    // Leave the editor first, so no open connection blocks the deletion.
+    await page.goto(new URL('/manifest.webmanifest', baseURL).toString(), { waitUntil: 'domcontentloaded' })
+    const deleted = await page.evaluate(async () => {
+      const names = (await indexedDB.databases()).map((database) => database.name).filter((name): name is string => Boolean(name))
+      await Promise.all(names.map((name) => new Promise<void>((resolve, reject) => {
+        const request = indexedDB.deleteDatabase(name)
+        request.onsuccess = () => resolve()
+        request.onerror = () => reject(request.error)
+        request.onblocked = () => reject(new Error(`deleting ${name} is blocked`))
+      })))
+      return names
+    })
+    await testInfo.attach('evicted-databases.json', { body: JSON.stringify(deleted, null, 2), contentType: 'application/json' })
+    expect(deleted, 'the project database existed before the eviction').toContain('MASterSelectsDB')
+  })
+}
+
+plainTest(
+  'a recent folder project whose stored folder access was evicted asks for its folder once and opens it @module:persistence-history',
+  async ({ browser, baseURL }, testInfo) => {
+    if (!baseURL) throw new Error('baseURL required')
+    const appVersion = (JSON.parse(await readFile(path.join(DEFAULT_REPO_ROOT, 'package.json'), 'utf8')) as { version: string }).version
+    const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } })
+    const page = await context.newPage()
+    const name = `Frida ${randomUUID().slice(0, 6)}`
+    try {
+      await installFolderPickers(page, appVersion)
+      await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+      const chooser = page.getByRole('dialog', { name: 'Choose project' })
+      await expect(chooser).toBeVisible({ timeout: 90_000 })
+
+      const created = await plainTest.step('a new folder project picks its parent folder with its own picker id', async () => {
+        await chooser.getByRole('button', { name: 'New project Empty timeline' }).click()
+        await chooser.getByRole('textbox', { name: 'Project name' }).fill(name)
+        await chooser.getByRole('button', { name: 'Continue', exact: true }).click()
+        await answerPicker(page, 'Projects')
+        await expect(chooser).toBeHidden({ timeout: 60_000 })
+        const call = (await pickerCalls(page)).at(-1)!
+        expect(call.id ?? '', 'the parent folder was picked with a per-project id').toMatch(/^ms-p-[a-z0-9]+$/)
+        expect(call).toMatchObject({ mode: 'readwrite', startIn: 'documents' })
+        await expect.poll(async () => (await recentEntries(page)).find((entry) => entry.name === name)?.folderPickerId ?? null,
+          { timeout: 30_000, message: 'the recent entry keeps the picker id' }).toBe(call.id)
+        const entry = (await recentEntries(page)).find((candidate) => candidate.name === name)!
+        expect(entry.repositoryId, 'the recent entry knows the repository').toBeTruthy()
+        expect(await storedHandleName(page, entry.handleKey!)).toBe(name)
+        return entry
+      })
+
+      await evictSiteDatabases(page, baseURL, testInfo)
+      await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+      await expect(chooser, 'without a stored folder the editor asks which project to open').toBeVisible({ timeout: 90_000 })
+      const tile = chooser.getByRole('button', { name: new RegExp(name) })
+      const callsBefore = (await pickerCalls(page)).length
+
+      await plainTest.step('a wrong folder is refused with a short message and the entry stays', async () => {
+        await tile.click()
+        await expect(chooser.getByRole('status')).toHaveText(`Confirm the folder of “${name}” in the folder dialog: the browser lost its saved access.`)
+        expect((await pickerCalls(page)).slice(callsBefore)).toEqual([{ id: created.folderPickerId, mode: 'readwrite', startIn: 'documents' }])
+        await answerPicker(page, 'Elsewhere')
+        await expect(chooser.getByRole('alert')).toHaveText(`"Elsewhere" is not the folder of "${name}". Click "${name}" again and choose its project folder.`)
+        await expect(tile).toBeVisible()
+      })
+
+      await plainTest.step('cancelling the folder dialog shows no error', async () => {
+        await tile.click()
+        await answerPicker(page, null)
+        await expect(chooser.getByRole('status')).toHaveCount(0)
+        await expect(chooser.getByRole('alert')).toHaveCount(0)
+        await expect(tile).toBeEnabled()
+      })
+
+      await plainTest.step('Select at the folder the id reopens (the parent) finds the project, stores it again and opens it', async () => {
+        await tile.click()
+        await answerPicker(page, 'Projects')
+        await expect(chooser).toBeHidden({ timeout: 60_000 })
+        await expect(page.locator('.app--editor-layout')).toBeVisible()
+        expect((await pickerCalls(page)).slice(callsBefore).map((call) => call.id), 'every recovery used the project id')
+          .toEqual([created.folderPickerId, created.folderPickerId, created.folderPickerId])
+        const entries = (await recentEntries(page)).filter((entry) => entry.name === name)
+        expect(entries, 'the same recent entry, not a new one').toHaveLength(1)
+        expect(entries[0]).toMatchObject({ id: created.id, handleKey: created.handleKey, repositoryId: created.repositoryId, folderPickerId: created.folderPickerId })
+        await expect.poll(() => storedHandleName(page, created.handleKey!), { timeout: 15_000, message: 'the folder handle is stored again' }).toBe(name)
+      })
+    } finally {
+      await context.close()
+    }
   },
 )

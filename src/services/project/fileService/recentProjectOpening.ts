@@ -3,9 +3,14 @@ import { projectDB } from '../../projectDB';
 import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSourceRootAccess';
 import type { NativeProjectCoreService } from '../core/NativeProjectCoreService';
 import type { ProjectCoreService } from '../core/ProjectCoreService';
+import { isProjectFolder } from '../core/projectRootAccess';
+import { rememberPickerIdUsed } from '../pickerMemory';
 import {
   getRecentProject,
+  recentProjectFolderPickerId,
   removeRecentProject,
+  restoreRecentFsaProjectHandle,
+  type RecentProjectEntry,
 } from '../recentProjects';
 
 const log = Logger.create('ProjectFileService');
@@ -17,7 +22,156 @@ export interface RecentProjectOpeningContext {
   activateFsaBackend: () => void;
 }
 
-export async function openRecentProject(context: RecentProjectOpeningContext, id: string): Promise<boolean> {
+export interface RecentProjectOpeningOptions {
+  /**
+   * The browser lost the stored folder access (evicted site storage) and a folder picker opens for
+   * the project now. Lets the caller say in one sentence what to confirm there.
+   */
+  onFolderRecovery?: (projectName: string) => void;
+}
+
+/** The folder picker of a recovery was cancelled: nothing failed, the entry is kept. Callers check `name === 'AbortError'`. */
+export class RecentProjectRecoveryCancelled extends Error {
+  constructor(projectName: string) {
+    super(`Choosing the folder of "${projectName}" was cancelled.`);
+    this.name = 'AbortError';
+  }
+}
+
+type RecoveryPickerWindow = Window & typeof globalThis & {
+  showDirectoryPicker?: (options?: { id?: string; mode?: 'read' | 'readwrite'; startIn?: 'documents' | FileSystemHandle }) => Promise<FileSystemDirectoryHandle>;
+};
+
+type IterableDirectoryHandle = FileSystemDirectoryHandle & {
+  values: () => AsyncIterableIterator<FileSystemFileHandle | FileSystemDirectoryHandle>;
+};
+
+/** A parent folder is searched only this far; a whole drive is not walked. */
+const MAX_CHILD_FOLDERS_CHECKED = 256;
+const DESCRIPTOR_MAX_BYTES = 65536;
+
+function isAbortError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+}
+
+/** The repository id in a folder's `project.msrepo.json`; null without a readable descriptor. */
+async function readRepositoryId(folder: FileSystemDirectoryHandle): Promise<string | null> {
+  try {
+    const file = await (await folder.getFileHandle('project.msrepo.json')).getFile();
+    if (file.size > DESCRIPTOR_MAX_BYTES) return null;
+    const descriptor = JSON.parse(await file.text()) as { repositoryId?: unknown };
+    return typeof descriptor.repositoryId === 'string' && descriptor.repositoryId ? descriptor.repositoryId : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether a folder is the recent entry's project. Entries know their repository id since this
+ * check exists; older entries can only be matched by a project folder of the same name.
+ */
+async function isEntryFolder(folder: FileSystemDirectoryHandle, entry: RecentProjectEntry): Promise<boolean> {
+  if (entry.repositoryId) return await readRepositoryId(folder) === entry.repositoryId;
+  const names = [entry.folderName, entry.name].filter((name): name is string => Boolean(name?.trim()))
+    .map((name) => name.trim().toLocaleLowerCase());
+  if (!names.includes(folder.name.toLocaleLowerCase())) return false;
+  try { return await isProjectFolder(folder); } catch { return false; }
+}
+
+/**
+ * The project folder within the picked folder: the folder itself, or one of its direct subfolders.
+ * Chrome reopens a new project's id at the folder its parent was picked in, so pressing Select there
+ * has to work as well.
+ */
+export async function findRecentProjectFolder(
+  picked: FileSystemDirectoryHandle,
+  entry: RecentProjectEntry,
+): Promise<FileSystemDirectoryHandle | null> {
+  if (await isEntryFolder(picked, entry)) return picked;
+  let checked = 0;
+  try {
+    for await (const child of (picked as IterableDirectoryHandle).values()) {
+      if (child.kind !== 'directory') continue;
+      if (await isEntryFolder(child, entry)) return child;
+      checked += 1;
+      if (checked >= MAX_CHILD_FOLDERS_CHECKED) break;
+    }
+  } catch (error) {
+    log.debug('Could not list the picked folder while looking for the project', { picked: picked.name, error });
+  }
+  return null;
+}
+
+/**
+ * Chrome evicted the site's storage (for example when the disk filled up): the stored folder handle is
+ * gone, the recent entry (localStorage) and Chrome's per-id picker memory (profile settings) are not.
+ * The tile click opens the picker with the project's own id, which starts at its folder when that id
+ * was used before; the person confirms it, the folder is checked and stored again under the entry.
+ */
+async function recoverRecentProjectFolder(
+  context: RecentProjectOpeningContext,
+  entry: RecentProjectEntry & { handleKey: string },
+  options: RecentProjectOpeningOptions,
+): Promise<boolean> {
+  const picker = (window as RecoveryPickerWindow).showDirectoryPicker;
+  if (typeof picker !== 'function') {
+    throw new Error(`The saved folder access for "${entry.name}" is unavailable. Use Open existing to reconnect its project folder.`);
+  }
+  const pickerId = recentProjectFolderPickerId(entry);
+  log.info('Saved folder access of a recent project is missing; asking for its folder', { name: entry.name, pickerId });
+  options.onFolderRecovery?.(entry.name);
+
+  let picked: FileSystemDirectoryHandle;
+  try {
+    // The id's memory wins over Documents; Documents is only the start of a never used id.
+    picked = await picker({ id: pickerId, mode: 'readwrite', startIn: 'documents' });
+  } catch (error) {
+    if (isAbortError(error)) throw new RecentProjectRecoveryCancelled(entry.name);
+    throw error;
+  }
+  rememberPickerIdUsed(pickerId);
+
+  const folder = await findRecentProjectFolder(picked, entry);
+  if (!folder) {
+    log.warn('The picked folder is not the recent project', { name: entry.name, picked: picked.name });
+    throw new Error(`"${picked.name}" is not the folder of "${entry.name}". Click "${entry.name}" again and choose its project folder.`);
+  }
+
+  await restoreRecentFsaProjectHandle(entry.id, folder, pickerId);
+  log.info('Recent project folder reconnected', { name: entry.name, folder: folder.name });
+  return openRecentFsaFolder(context, entry, folder);
+}
+
+async function openRecentFsaFolder(
+  context: RecentProjectOpeningContext,
+  recentProject: RecentProjectEntry,
+  projectHandle: FileSystemDirectoryHandle,
+): Promise<boolean> {
+  let permission = await projectHandle.queryPermission({ mode: 'readwrite' });
+  if (permission !== 'granted') {
+    permission = await projectHandle.requestPermission({ mode: 'readwrite' });
+  }
+
+  if (permission !== 'granted') {
+    throw new Error(`Folder access was not granted for "${recentProject.name}". Retry or use Open existing to reconnect it.`);
+  }
+  // Media folders and linked files whose handles are gone are skipped; the reconnect dialog offers them.
+  await requestMediaSourceRootAccess(recentProject.mediaSourceRootIds ?? []);
+  await requestMediaFileAccess(recentProject.mediaFileIds ?? []);
+
+  context.activateFsaBackend();
+  const loaded = await context.coreService.loadProject(projectHandle);
+  if (!loaded) {
+    throw new Error(`"${recentProject.name}" could not be read. Its folder link has been kept; retry or choose its folder with Open existing.`);
+  }
+  return loaded;
+}
+
+export async function openRecentProject(
+  context: RecentProjectOpeningContext,
+  id: string,
+  options: RecentProjectOpeningOptions = {},
+): Promise<boolean> {
   const recentProject = getRecentProject(id);
   if (!recentProject) {
     return false;
@@ -57,25 +211,8 @@ export async function openRecentProject(context: RecentProjectOpeningContext, id
   }
 
   if (!storedHandle || storedHandle.kind !== 'directory') {
-    throw new Error(`The saved folder access for "${recentProject.name}" is unavailable. Use Open existing to reconnect its project folder. The recent entry has been kept.`);
+    return recoverRecentProjectFolder(context, { ...recentProject, handleKey: recentProject.handleKey }, options);
   }
 
-  const projectHandle = storedHandle as FileSystemDirectoryHandle;
-  let permission = await projectHandle.queryPermission({ mode: 'readwrite' });
-  if (permission !== 'granted') {
-    permission = await projectHandle.requestPermission({ mode: 'readwrite' });
-  }
-
-  if (permission !== 'granted') {
-    throw new Error(`Folder access was not granted for "${recentProject.name}". Retry or use Open existing to reconnect it.`);
-  }
-  await requestMediaSourceRootAccess(recentProject.mediaSourceRootIds ?? []);
-  await requestMediaFileAccess(recentProject.mediaFileIds ?? []);
-
-  context.activateFsaBackend();
-  const loaded = await context.coreService.loadProject(projectHandle);
-  if (!loaded) {
-    throw new Error(`"${recentProject.name}" could not be read. Its folder link has been kept; retry or choose its folder with Open existing.`);
-  }
-  return loaded;
+  return openRecentFsaFolder(context, recentProject, storedHandle as FileSystemDirectoryHandle);
 }

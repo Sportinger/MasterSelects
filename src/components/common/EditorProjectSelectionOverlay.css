@@ -293,6 +293,16 @@
   padding: 0.6rem 0.7rem;
 }
 
+.editor-project-recovery {
+  background: #1b1f1b;
+  border: 1px solid #4f6b4f;
+  border-radius: 6px;
+  color: #cfe8cf;
+  font-size: 0.7rem;
+  margin: 0.65rem 0 0;
+  padding: 0.6rem 0.7rem;
+}
+
 @media (max-width: 720px) {
   .editor-project-backdrop {
     align-items: flex-start;

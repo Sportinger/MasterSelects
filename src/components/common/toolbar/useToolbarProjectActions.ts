@@ -223,7 +223,12 @@ export function useToolbarProjectActions({
     });
 
     try {
-      const success = await projectFileService.openRecentProject(projectId);
+      const success = await projectFileService.openRecentProject(projectId, {
+        // The browser lost the saved folder access: say what the folder picker that opens now is for.
+        onFolderRecovery: (name) => setProjectLoadProgress({
+          phase: 'opening', percent: 3, message: `Confirm the folder of “${name}”`, blocking: true,
+        }),
+      });
       if (!success) {
         setProjectLoadProgress(null);
         window.alert('Could not open that recent project. It may have moved, or the browser may need permission again.');
@@ -239,9 +244,12 @@ export function useToolbarProjectActions({
         setPendingProjectName(null);
       }
     } catch (error) {
-      log.error('Failed to open recent project', error);
       setProjectLoadProgress(null);
-      window.alert('Could not open that recent project.');
+      // A cancelled folder picker is no failure; the recent entry stays.
+      if ((error as { name?: unknown } | null)?.name === 'AbortError') return;
+      log.error('Failed to open recent project', error);
+      // Recent-project errors are written for people (wrong folder chosen, access not granted).
+      window.alert(`Could not open that recent project.${error instanceof Error && error.message ? ` ${error.message}` : ''}`);
     } finally {
       setRecentProjects(projectFileService.getRecentProjects());
       setIsLoading(false);

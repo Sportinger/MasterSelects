@@ -16,10 +16,7 @@ import { syncStoresToProject } from '../../services/project/projectSave';
 import { isProjectBackendUnavailable } from '../../services/project/projectBackendAvailability';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { resetStoryboardProjectState } from '../../stores/storyboardStore';
-import {
-  acquireProjectRoot,
-  resolveProjectRootMode,
-} from '../../services/project/core/projectRootAccess';
+import { pickNewProjectParent } from '../../services/project/core/ProjectCoreService';
 
 type NativeStatus = 'checking' | 'available' | 'outdated' | 'unavailable';
 
@@ -228,15 +225,17 @@ export function WelcomeOverlay({ onComplete, noFadeOnClose = false }: WelcomeOve
 
     try {
       // Let user pick where to store projects
-      // WebKit has no picker; acquireProjectRoot falls back to browser
+      // WebKit has no picker; pickNewProjectParent falls back to browser
       // storage there and returns null only on cancel or genuine failure.
-      const handle = await acquireProjectRoot(resolveProjectRootMode());
+      // The project's own picker id lets the browser reopen this folder after it lost the stored handle.
+      const picked = await pickNewProjectParent();
+      const handle = picked?.root;
 
       if (handle) {
         setSelectedFolder(handle.name);
 
         // Create "Untitled" project in the selected folder
-        const success = await projectFileService.createProjectInFolder(handle, 'Untitled');
+        const success = await projectFileService.createProjectInFolder(handle, 'Untitled', false, { folderPickerId: picked?.folderPickerId });
 
         if (success) {
           // Auto-close after project creation

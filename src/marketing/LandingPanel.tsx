@@ -407,7 +407,11 @@ export function LandingPanel() {
       phase: 'opening',
     });
     try {
-      const opened = await projectFileService.openRecentProject(projectId);
+      const opened = await projectFileService.openRecentProject(projectId, {
+        onFolderRecovery: (name) => setProjectLoadProgress({
+          blocking: true, message: `Confirm the folder of “${name}”`, percent: 3, phase: 'opening',
+        }),
+      });
       if (!opened) {
         setProjectLoadProgress(null);
         window.alert('Could not open that recent project. It may have moved or require permission.');
@@ -415,9 +419,11 @@ export function LandingPanel() {
       }
       await loadProjectToStores();
       setSelectedProjectId(projectId);
-    } catch {
+    } catch (error) {
       setProjectLoadProgress(null);
-      window.alert('Could not open that recent project.');
+      // A cancelled folder picker is no failure; the recent entry stays.
+      if ((error as { name?: unknown } | null)?.name === 'AbortError') return;
+      window.alert(`Could not open that recent project.${error instanceof Error && error.message ? ` ${error.message}` : ''}`);
     } finally {
       setRecentProjects(projectFileService.getRecentProjects());
       setOpeningProjectId(null);

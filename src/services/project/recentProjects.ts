@@ -3,6 +3,7 @@ import { projectDB } from '../projectDB';
 import type { ProjectFile } from './types';
 import { resolveProjectRootMode } from './core/projectRootAccess';
 import { getBrowserStorageKind, type BrowserStorageKind } from './core/browserStorageRoot';
+import { projectPickerId } from './pickerMemory';
 
 const log = Logger.create('RecentProjects');
 
@@ -29,6 +30,19 @@ export interface RecentProjectEntry {
   mediaFileIds?: string[];
   /** Browser projects: the store it was opened from; `indexeddb` is the temporary fallback. */
   store?: BrowserStorageKind;
+  /** FSA projects: the repository in the folder, which proves a re-picked folder is this project. */
+  repositoryId?: string;
+  /** FSA projects: the folder's name when it was last opened (entries from before repositoryId). */
+  folderName?: string;
+  /** FSA projects: picker id Chrome remembers this project's folder under (see pickerMemory). */
+  folderPickerId?: string;
+}
+
+/** Identity an FSA entry learns when its project opens or is created. */
+export interface RecentFsaProjectIdentity {
+  repositoryId?: string;
+  /** Id the folder (or its parent, for a new project) was just picked with. */
+  folderPickerId?: string;
 }
 
 /** One click may prompt for a few files; Chrome's restore prompt usually grants them all at once. */
@@ -232,6 +246,7 @@ export function getRecentProject(id: string): RecentProjectEntry | null {
 export async function addRecentFsaProject(
   handle: FileSystemDirectoryHandle,
   projectData: ProjectFile | null,
+  identity: RecentFsaProjectIdentity = {},
 ): Promise<void> {
   if (resolveProjectRootMode() === 'opfs') {
     const entries = getRecentProjects();
@@ -272,9 +287,40 @@ export async function addRecentFsaProject(
     mediaSourceRootIds: mediaSourceRootIdsOf(projectData?.mediaSourceRoots?.map((root) => root.id))
       ?? mediaSourceRootIdsOf(existing?.mediaSourceRootIds),
     mediaFileIds: linkedMediaFileIdsOf(projectData) ?? mediaSourceRootIdsOf(existing?.mediaFileIds),
+    repositoryId: identity.repositoryId ?? existing?.repositoryId,
+    folderName: handle.name || existing?.folderName,
+    // Chrome already remembers the folder under the id the entry has; a new one starts empty.
+    folderPickerId: existing?.folderPickerId ?? identity.folderPickerId,
   };
 
   await persistEntries(upsertEntry(entries, nextEntry));
+}
+
+/**
+ * The picker id of a recent folder project. Entries from before picker ids, or opened through Open
+ * existing, derive a stable one; recovering such a project once teaches Chrome its folder.
+ */
+export function recentProjectFolderPickerId(entry: RecentProjectEntry): string {
+  return entry.folderPickerId ?? projectPickerId('project', entry.repositoryId ?? entry.id);
+}
+
+/**
+ * A recent folder project whose stored handle was lost gets the re-picked folder under its own
+ * handle key, so the entry, its media folders and its picker id stay as they were.
+ */
+export async function restoreRecentFsaProjectHandle(
+  id: string,
+  handle: FileSystemDirectoryHandle,
+  folderPickerId: string,
+): Promise<boolean> {
+  const entries = getRecentProjects();
+  const entry = entries.find((candidate) => candidate.id === id && candidate.backend === 'fsa');
+  if (!entry?.handleKey) return false;
+  await projectDB.storeHandle(entry.handleKey, handle);
+  writeRecentProjects(entries.map((candidate) => candidate.id === id
+    ? { ...candidate, folderPickerId, folderName: handle.name }
+    : candidate));
+  return true;
 }
 
 export async function getRecentFsaProjectMediaSourceRootIds(handle: FileSystemDirectoryHandle): Promise<string[]> {

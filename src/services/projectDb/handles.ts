@@ -1,7 +1,7 @@
 import { STORES } from './stores';
 import { requestResult, requestSuccess } from './transactions';
 import type { ProjectDbLogger } from './types';
-import { resolveProjectRootMode } from '../project/core/projectRootAccess';
+import { requestPersistenceForStoredHandles, resolveProjectRootMode } from '../project/core/projectRootAccess';
 import { readLastOpfsProjectName } from '../project/tabProjectPersistence';
 
 function isOpfsProjectDirectoryKey(key: string): boolean {
@@ -33,6 +33,8 @@ export async function storeHandle(
 
     await requestSuccess(request);
     log.debug('Stored handle:', key);
+    // Project folders, media folders and linked files are lost with this storage when the browser evicts it.
+    requestPersistenceForStoredHandles();
   } catch (error) {
     if ((error as { name?: unknown } | null)?.name === 'DataCloneError') {
       log.debug('Handle caching unsupported in this browser, skipping:', key);

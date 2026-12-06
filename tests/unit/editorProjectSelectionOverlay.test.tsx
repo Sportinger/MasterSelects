@@ -179,7 +179,7 @@ describe('Editor project selection overlay', () => {
     fireEvent.click(screen.getByRole('button', { name: /Interview Cut/i }));
 
     await waitFor(() => {
-      expect(mocks.openRecentProject).toHaveBeenCalledWith('recent-1');
+      expect(mocks.openRecentProject).toHaveBeenCalledWith('recent-1', expect.objectContaining({ onFolderRecovery: expect.any(Function) }));
       expect(mocks.loadProjectToStores).toHaveBeenCalledOnce();
     });
     act(() => vi.advanceTimersByTime(200));
@@ -215,6 +215,36 @@ describe('Editor project selection overlay', () => {
     await waitFor(() => expect(screen.getByText('Saved folder access unavailable. Use Open existing.')).toBeTruthy());
     expect(screen.getByRole('button', { name: /Interview Cut/i })).toBeTruthy();
     expect(mocks.loadProjectToStores).not.toHaveBeenCalled();
+  });
+
+  // 2026-12: Chrome evicted the site storage when the disk was full; every stored folder handle was gone.
+  it('says which folder to confirm while the recovery picker is open and stays quiet when it is cancelled', async () => {
+    let cancel!: () => void;
+    mocks.openRecentProject.mockImplementation((_id: string, options: { onFolderRecovery?: (name: string) => void }) => {
+      options.onFolderRecovery?.('frida');
+      return new Promise((_resolve, reject) => {
+        cancel = () => reject(Object.assign(new Error('Choosing the folder of "frida" was cancelled.'), { name: 'AbortError' }));
+      });
+    });
+    render(<EditorProjectSelectionOverlay onProjectSelected={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: /Interview Cut/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Confirm the folder of “frida” in the folder dialog: the browser lost its saved access.');
+    expect(screen.getByRole('button', { name: /Interview Cut/i })).toHaveTextContent('Confirm its folder…');
+
+    await act(async () => { cancel(); });
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: /Interview Cut/i })).toBeTruthy();
+    expect(mocks.loadProjectToStores).not.toHaveBeenCalled();
+  });
+
+  it('shows why a recovered folder was refused and keeps the recent project', async () => {
+    mocks.openRecentProject.mockRejectedValue(new Error('"Downloads" is not the folder of "Interview Cut". Click "Interview Cut" again and choose its project folder.'));
+    render(<EditorProjectSelectionOverlay onProjectSelected={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: /Interview Cut/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('"Downloads" is not the folder of "Interview Cut".');
+    expect(screen.getByRole('button', { name: /Interview Cut/i })).toBeTruthy();
   });
 });
 

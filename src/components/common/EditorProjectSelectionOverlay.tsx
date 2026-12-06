@@ -59,6 +59,10 @@ function reportProjectActionError(action: string, error: unknown, fallback: stri
 
 const OVERLAY_EXIT_DURATION_MS = 200;
 
+function isAbortError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError';
+}
+
 interface EditorProjectSelectionOverlayProps {
   onProjectSelected: () => void;
 }
@@ -82,6 +86,8 @@ export function EditorProjectSelectionOverlay({
   const [projectName, setProjectName] = useState('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A recent folder project whose saved access was lost: its folder picker is open now.
+  const [recoveringProject, setRecoveringProject] = useState<string | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   // WebKit has no folder picker, so "open existing" becomes a list of the
   // projects already stored on this device. null means the list is not shown.
@@ -257,7 +263,7 @@ export function EditorProjectSelectionOverlay({
     setBusyAction(project.id);
     setError(null);
     try {
-      const opened = await projectFileService.openRecentProject(project.id);
+      const opened = await projectFileService.openRecentProject(project.id, { onFolderRecovery: setRecoveringProject });
       if (!opened) {
         setError('That project may have moved or needs permission again.');
         return;
@@ -265,11 +271,14 @@ export function EditorProjectSelectionOverlay({
       await loadProjectToStores();
       completeSelection();
     } catch (error) {
+      // A cancelled folder picker is no failure; the entry stays for the next click.
+      if (isAbortError(error)) return;
       // Recent-project errors are already written for people; show them as they are.
       reportProjectActionError('recent open', error, 'The project could not be opened.');
       setError(error instanceof Error ? error.message : 'The project could not be opened.');
     } finally {
       setRecentProjects(projectFileService.getRecentProjects());
+      setRecoveringProject(null);
       setBusyAction(null);
     }
   };
@@ -472,7 +481,7 @@ export function EditorProjectSelectionOverlay({
                     </span>
                     <span className="editor-project-box-copy">
                       <strong>{project.name}</strong>
-                      <small>{busyAction === project.id ? 'Opening…' : `${location} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
+                      <small>{busyAction === project.id ? (recoveringProject ? 'Confirm its folder…' : 'Opening…') : `${location} · ${formatRecentDate(project.lastOpenedAt)}`}</small>
                     </span>
                     <IconArrowRight aria-hidden="true" />
                   </button>
@@ -484,6 +493,11 @@ export function EditorProjectSelectionOverlay({
             </div>
           )}
 
+          {recoveringProject && (
+            <p className="editor-project-recovery" role="status">
+              Confirm the folder of “{recoveringProject}” in the folder dialog: the browser lost its saved access.
+            </p>
+          )}
           {error && <p className="editor-project-error" role="alert">{error}</p>}
           {pendingProjectName !== null && <InstallAppHint className="editor-project-install-hint" />}
         </div>

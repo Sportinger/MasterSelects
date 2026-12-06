@@ -10,13 +10,16 @@ import { Logger } from '../../logger';
 import { RepositoryError } from '../repository/contracts';
 import { BROWSER_STORAGE_UNAVAILABLE_MESSAGE, isBrowserStorageUnavailableError, retryTransientStorage } from './browserStorageFailure';
 import { isBrowserStorageFallbackActive, getBrowserStorageRoot, isBrowserProjectStorageAvailable } from './browserStorageRoot';
+import { rememberPickerIdUsed } from '../pickerMemory';
 
 const log = Logger.create('ProjectRootAccess');
 
+type WellKnownDirectory = 'desktop' | 'documents' | 'downloads' | 'music' | 'pictures' | 'videos';
 type DirectoryPickerWindow = Window & typeof globalThis & {
   showDirectoryPicker: (options?: {
+    id?: string;
     mode?: 'read' | 'readwrite';
-    startIn?: 'desktop' | 'documents' | 'downloads' | 'music' | 'pictures' | 'videos';
+    startIn?: WellKnownDirectory | FileSystemHandle;
   }) => Promise<FileSystemDirectoryHandle>;
 };
 
@@ -94,6 +97,9 @@ export function getProjectWriteSupportError(): string | null {
   return null;
 }
 
+let persistenceDenialLogged = false;
+let handlePersistenceRequested = false;
+
 /**
  * Browser-managed storage is evictable by default: under storage pressure the
  * browser may drop OPFS project data as well as IndexedDB-held FSA handles and
@@ -112,10 +118,11 @@ export async function ensurePersistentStorage(): Promise<boolean> {
     const granted = await navigator.storage.persist();
     if (granted) {
       log.info('Storage persistence granted');
-    } else {
+    } else if (!persistenceDenialLogged) {
       // Without this the browser may reclaim projects and imported media,
       // and WebKit additionally clears script-writable storage after seven
       // days without a visit. The user has to be told, not silently exposed.
+      persistenceDenialLogged = true;
       log.warn('Storage persistence DENIED - stored projects may be evicted by the browser');
     }
     return granted;
@@ -126,11 +133,33 @@ export async function ensurePersistentStorage(): Promise<boolean> {
 }
 
 /**
+ * Folder and file handles of FSA projects and their media live in IndexedDB, which the browser evicts
+ * under disk pressure like any other site storage (the project files on disk stay). Storing one asks
+ * for persistent storage once per page; Chrome decides silently (it denies localhost), nothing waits.
+ */
+export function requestPersistenceForStoredHandles(): void {
+  if (handlePersistenceRequested) return;
+  handlePersistenceRequested = true;
+  void ensurePersistentStorage();
+}
+
+/**
  * Returns the folder that contains project folders, or null when the user
  * cancelled the picker. Callers that distinguish inaccessible storage from an
  * empty result can request failures to propagate; picker cancellation stays null.
  */
-export async function acquireProjectRoot(mode: ProjectRootMode, options: { throwOnFailure?: boolean } = {}): Promise<FileSystemDirectoryHandle | null> {
+export interface ProjectRootPickerOptions {
+  throwOnFailure?: boolean;
+  /**
+   * Picker id (see pickerMemory): Chrome reopens the folder last picked with it, even after the
+   * site's stored handles were evicted. A new project passes its own id, Open existing a shared one.
+   */
+  pickerId?: string;
+  /** A remembered folder to start in; wins over the id's memory (default: Documents). */
+  startIn?: FileSystemHandle | null;
+}
+
+export async function acquireProjectRoot(mode: ProjectRootMode, options: ProjectRootPickerOptions = {}): Promise<FileSystemDirectoryHandle | null> {
   if (mode === 'opfs') {
     await ensurePersistentStorage();
     try {
@@ -153,10 +182,13 @@ export async function acquireProjectRoot(mode: ProjectRootMode, options: { throw
 
   if (mode === 'fsa') {
     try {
-      return await (window as DirectoryPickerWindow).showDirectoryPicker({
+      const handle = await (window as DirectoryPickerWindow).showDirectoryPicker({
+        ...(options.pickerId ? { id: options.pickerId } : {}),
         mode: 'readwrite',
-        startIn: 'documents',
+        startIn: options.startIn ?? 'documents',
       });
+      rememberPickerIdUsed(options.pickerId);
+      return handle;
     } catch (error) {
       if (isAbortError(error)) return null;
       log.error('Folder picker failed', error);
@@ -183,7 +215,7 @@ async function hasFile(folder: FileSystemDirectoryHandle, name: string): Promise
 }
 
 /** A project folder holds a repository, a legacy project.json, or a not yet imported .msproj archive. */
-async function isProjectFolder(folder: FileSystemDirectoryHandle): Promise<boolean> {
+export async function isProjectFolder(folder: FileSystemDirectoryHandle): Promise<boolean> {
   if (await hasFile(folder, 'project.msrepo.json') || await hasFile(folder, 'project.json')) return true;
   for await (const entry of (folder as IterableDirectoryHandle).values()) {
     if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.msproj')) return true;

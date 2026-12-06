@@ -47,7 +47,7 @@ import {
   type FileStorageRoutingContext,
   writeRoutedFile,
 } from './fileService/fileStorageRouting';
-import { openRecentProject as openRecentProjectFromRecent } from './fileService/recentProjectOpening';
+import { openRecentProject as openRecentProjectFromRecent, type RecentProjectOpeningOptions } from './fileService/recentProjectOpening';
 import {
   normalizeNativePath,
   pickNativeFolder,
@@ -259,8 +259,8 @@ class ProjectFileService {
     return this.core.createProject(name, preserveCurrent, composition);
   }
 
-  async createProjectInFolder(handle: FileSystemDirectoryHandle, name: string, preserveCurrent = false): Promise<boolean> {
-    return this.coreService.createProjectInFolder(handle, name, preserveCurrent);
+  async createProjectInFolder(handle: FileSystemDirectoryHandle, name: string, preserveCurrent = false, options: { folderPickerId?: string } = {}): Promise<boolean> {
+    return this.coreService.createProjectInFolder(handle, name, preserveCurrent, undefined, options);
   }
   createProjectInBrowserStorage(path: string, name: string): Promise<boolean> { return this.coreService.createProjectInBrowserStorage(path, name); }
 
@@ -290,13 +290,14 @@ class ProjectFileService {
     await clearRecentProjects();
   }
 
-  async openRecentProject(id: string): Promise<boolean> {
+  /** A folder project whose stored access was lost asks for its folder (see recentProjectOpening). */
+  async openRecentProject(id: string, options: RecentProjectOpeningOptions = {}): Promise<boolean> {
     return openRecentProjectFromRecent({
       isFsaAvailable: this.isFsaAvailable,
       coreService: this.coreService,
       ensureNativeBackendReady: () => this.backends.selectReadyNative(),
       activateFsaBackend: () => this.activateFsaBackend(),
-    }, id);
+    }, id, options);
   }
 
   async loadProject(handleOrPath: FileSystemDirectoryHandle | string): Promise<boolean> {
