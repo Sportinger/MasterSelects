@@ -3,6 +3,7 @@
 import { Logger } from '../../services/logger';
 import { readEditorContentPublication } from '../../services/project/repository/transaction/editorPublication';
 import { isPlaybackGapNearVisualDemand, PLAYBACK_GAP_FAR_FRAME_TIME_MS } from '../../services/render/playbackGapCadence';
+import { getLastEditorInputActivity } from '../../services/render/editorInputActivity';
 import type { PerformanceStats } from '../stats/PerformanceStats';
 
 const log = Logger.create('RenderLoop');
@@ -106,6 +107,21 @@ export class RenderLoop {
 
   private lastFpsReset = 0;
 
+  // When a render last cost more than HEAVY_RENDER_DEFER_MS of main-thread time. Paused renders
+  // wait for the paint for HEAVY_RENDER_HOLD_MS after it: a frame the preview backpressure skips
+  // (fence still pending) costs nothing and must not switch the deferral off for the next one.
+  private lastHeavyRenderAt = Number.NEGATIVE_INFINITY;
+  private deferredRender: (() => void) | null = null;
+  private deferChannel: MessageChannel | null = null;
+  // True from the end of a loop callback until that frame's paint; inLoopCallback while it runs.
+  private frameOpen = false;
+  private inLoopCallback = false;
+  private deferredReason: RenderLoopFrameReason | null = null;
+  private deferredYielded = false;
+  private lastFrameCallbacksEnd = Number.NEGATIVE_INFINITY;
+  private static readonly HEAVY_RENDER_DEFER_MS = 25;
+  private static readonly HEAVY_RENDER_HOLD_MS = 1000;
+
   constructor(
     performanceStats: PerformanceStats,
     callbacks: RenderLoopCallbacks
@@ -135,10 +151,21 @@ export class RenderLoop {
     log.info('Starting');
 
     const loop = (timestamp: number) => {
+      this.inLoopCallback = true;
+      try {
+        frame(timestamp);
+      } finally {
+        this.inLoopCallback = false;
+        this.openFrameUntilPaint();
+      }
+    };
+
+    const frame = (timestamp: number) => {
       if (!this.isRunning) return;
       this.lastRafTick = Math.max(timestamp, this.lastRafTick);
-
-      let didRender = false;
+      // A deferred render that has not run yet (no task between two frames, or it yielded to
+      // input) becomes a request again: this frame decides and defers it past its own paint.
+      if (this.deferredRender) this.returnDeferredRender();
 
       if (
         this.idleSuppressed
@@ -325,31 +352,19 @@ export class RenderLoop {
           || this.continuousRender || this.idleSuppressed) {
           this.contentEpoch++;
         }
-        try {
-          const frameReason: RenderLoopFrameReason = this.cameraFrameRequested
-            ? { newFrameReady: this.newFrameReady, cameraFrame: true, requested: pendingRequest }
-            : { newFrameReady: this.newFrameReady, requested: pendingRequest };
-          this.newFrameReady = false;
-          this.cameraFrameRequested = false;
-          const rendered = this.callbacks.onRender(frameReason) !== false;
-          if (rendered) {
-            this.lastSuccessfulRender = timestamp;
-            this.renderCount++;
-            didRender = true;
-          }
-        } catch (e) {
-          log.error('Error in render callback', e);
-          // Continue loop despite error to prevent freeze
+        const frameReason: RenderLoopFrameReason = this.cameraFrameRequested
+          ? { newFrameReady: this.newFrameReady, cameraFrame: true, requested: pendingRequest }
+          : { newFrameReady: this.newFrameReady, requested: pendingRequest };
+        this.newFrameReady = false;
+        this.cameraFrameRequested = false;
+        if (this.shouldDeferRender(playbackRenderActive || scrubRenderActive)) {
+          // A heavy paused render would hold this frame's paint (panels, a moved control) for its
+          // whole duration, and run before the other frame callbacks that change what it shows
+          // (MIDI parameter values). It runs right after this frame's paint instead.
+          this.deferRender(() => this.invokeRender(frameReason, timestamp, measureCadence), frameReason);
+        } else {
+          this.invokeRender(frameReason, timestamp, measureCadence);
         }
-      }
-
-      // Record rendered-frame cadence for stats. The RAF loop itself may keep
-      // ticking at display rate while playback is intentionally frame-limited.
-      if (didRender && measureCadence) {
-        if (this.lastCadenceRender > 0) {
-          this.performanceStats.recordRafGap(timestamp - this.lastCadenceRender, this.isScrubbing);
-        }
-        this.lastCadenceRender = timestamp;
       }
 
       // Reset per-second counters
@@ -365,6 +380,126 @@ export class RenderLoop {
 
     // Start watchdog timer to detect stalled render loops
     this.startWatchdog();
+  }
+
+  /** Calls the render callback; true when it rendered. Records cost and cadence. */
+  private invokeRender(frameReason: RenderLoopFrameReason, timestamp: number, measureCadence: boolean): boolean {
+    let rendered = false;
+    const started = performance.now();
+    try {
+      rendered = this.callbacks.onRender(frameReason) !== false;
+    } catch (e) {
+      log.error('Error in render callback', e);
+      // Continue loop despite error to prevent freeze
+    }
+    if (rendered) {
+      const finished = performance.now();
+      if (finished - started >= RenderLoop.HEAVY_RENDER_DEFER_MS) this.lastHeavyRenderAt = finished;
+      this.lastSuccessfulRender = timestamp;
+      this.renderCount++;
+      // Record rendered-frame cadence for stats. The RAF loop itself may keep
+      // ticking at display rate while playback is intentionally frame-limited.
+      if (measureCadence) {
+        if (this.lastCadenceRender > 0) {
+          this.performanceStats.recordRafGap(timestamp - this.lastCadenceRender, this.isScrubbing);
+        }
+        this.lastCadenceRender = timestamp;
+      }
+    }
+    return rendered;
+  }
+
+  /**
+   * Paused renders run after the frame's paint while a render within the last
+   * HEAVY_RENDER_HOLD_MS cost more than HEAVY_RENDER_DEFER_MS of main-thread time. Playback and
+   * scrubbing keep rendering inside the frame (video sync and A/V timing count on it); cheap
+   * renders gain nothing from the extra frame of display latency.
+   */
+  private shouldDeferRender(timelineMoving: boolean): boolean {
+    return !timelineMoving
+      && performance.now() - this.lastHeavyRenderAt < RenderLoop.HEAVY_RENDER_HOLD_MS
+      && typeof MessageChannel !== 'undefined';
+  }
+
+  private getDeferChannel(): MessageChannel {
+    if (!this.deferChannel) {
+      this.deferChannel = new MessageChannel();
+      // A message posted from a frame callback runs after that frame's paint.
+      this.deferChannel.port1.onmessage = (event: MessageEvent) => {
+        this.frameOpen = false;
+        if (event.data === 'render') this.flushDeferredRender();
+      };
+    }
+    return this.deferChannel;
+  }
+
+  private deferRender(render: () => void, reason: RenderLoopFrameReason): void {
+    // At most one deferred render: a newer frame replaces one that has not run yet.
+    this.deferredRender = render;
+    this.deferredReason = reason;
+    this.getDeferChannel().port2.postMessage('render');
+  }
+
+  /** Drops a deferred render that has not run and requests it again (with its reasons). */
+  private returnDeferredRender(): void {
+    const reason = this.deferredReason;
+    this.deferredRender = null;
+    this.deferredReason = null;
+    this.renderRequested = true;
+    if (reason?.newFrameReady) this.newFrameReady = true;
+    if (reason?.cameraFrame) this.cameraFrameRequested = true;
+  }
+
+  private flushDeferredRender(): void {
+    const render = this.deferredRender;
+    if (!render || !this.isRunning) return;
+    // Input handled after this frame's callbacks (MIDI that arrived during the previous render)
+    // has not painted yet: starting the render now would hold that paint for the whole render.
+    // Yield once to the next frame; a stream of input cannot postpone renders indefinitely.
+    if (!this.deferredYielded && getLastEditorInputActivity() > this.lastFrameCallbacksEnd) {
+      this.deferredYielded = true;
+      return;
+    }
+    // The gates may have closed since the frame decided (export started, device lost, editing
+    // handed to another tab): the request waits for the frame that reopens them.
+    if (this.callbacks.isRecovering() || this.callbacks.isExporting() || readEditorContentPublication().blocked) {
+      this.returnDeferredRender();
+      return;
+    }
+    this.deferredYielded = false;
+    this.deferredRender = null;
+    this.deferredReason = null;
+    // The deferred render shows everything requested in its frame, also after the loop callback
+    // (MIDI parameter values applied by a later frame callback): those requests are served.
+    this.renderRequested = false;
+    render();
+  }
+
+  /** Marks the time between this loop callback and the frame's paint (other frame callbacks). */
+  private openFrameUntilPaint(): void {
+    if (typeof MessageChannel === 'undefined') return;
+    // Frame callbacks of other modules (MIDI parameter frame, panel flush) run after this one in
+    // the same frame; input handled before this point is in this frame's paint.
+    this.lastFrameCallbacksEnd = performance.now();
+    if (!this.frameOpen) {
+      this.frameOpen = true;
+      this.getDeferChannel().port2.postMessage('open');
+    }
+  }
+
+  /**
+   * A request from a frame callback that ran after the loop's (the MIDI parameter frame) would
+   * wait a whole frame, and for a heavy render a whole render more. While renders are deferred,
+   * it joins this frame's post-paint render instead.
+   */
+  private serveLateRequest(): void {
+    if (!this.frameOpen || this.inLoopCallback || this.deferredRender) return;
+    const timelineMoving = (this.isPlaying && this.timelineVisualDemand) || (this.isScrubbing && this.timelineVisualDemand);
+    if (!this.shouldDeferRender(timelineMoving)) return;
+    if (this.callbacks.isRecovering() || this.callbacks.isExporting() || readEditorContentPublication().blocked) return;
+    const timestamp = this.lastRafTick;
+    const reason: RenderLoopFrameReason = { newFrameReady: false, requested: true };
+    this.deferRender(() => this.invokeRender(reason, timestamp, false), reason);
   }
 
   stop(): void {
@@ -547,6 +682,7 @@ export class RenderLoop {
     if (this.isIdle) {
       this.isIdle = false;
     }
+    this.serveLateRequest();
   }
 
   // Called by RVFC when a new decoded video frame is ready.
