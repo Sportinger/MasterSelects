@@ -33,6 +33,7 @@ import {
   getIncomingSlotOpacity,
   getOutgoingSlotOpacity,
   isSlotFadeDone,
+  resolveSlotFadeProgress,
   type SlotFade,
 } from './layerPlayback/slotTransition';
 
@@ -42,6 +43,18 @@ const REBUILD_DEBOUNCE_MS = 300;
 interface OutgoingLayer {
   state: LayerCompState;
   fade: SlotFade;
+}
+
+/** A crossfade running on a layer (Slot Clip tab, Range: docs/Features/Slot-Grid.md, "Transitions"). */
+export interface LayerTransitionInfo {
+  /** Slot fading in, the one now on the layer; null when the layer is fading out to nothing. */
+  compositionId: string | null;
+  /** Slots fading out under it, or after the layer was cleared. */
+  outgoingCompositionIds: string[];
+  /** 0..1 over the transition time; 0 while the incoming slot is still loading. */
+  progress: number;
+  durationMs: number;
+  loading: boolean;
 }
 
 export interface ActivateLayerOptions {
@@ -231,6 +244,22 @@ class LayerPlaybackManager {
 
   isLayerActive(layerIndex: number): boolean {
     return this.layerStates.has(layerIndex);
+  }
+
+  /** The crossfade running on a layer, or null when none runs. */
+  getLayerTransition(layerIndex: number, nowMs = performance.now()): LayerTransitionInfo | null {
+    const state = this.layerStates.get(layerIndex);
+    const outgoing = (this.outgoing.get(layerIndex) ?? []).filter((entry) => !isSlotFadeDone(entry.fade, nowMs));
+    const incoming = state?.fade && !isSlotFadeDone(state.fade, nowMs) ? state.fade : null;
+    const fade = incoming ?? outgoing[0]?.fade ?? null;
+    if (!fade) return null;
+    return {
+      compositionId: state?.compositionId ?? null,
+      outgoingCompositionIds: outgoing.map((entry) => entry.state.compositionId),
+      progress: resolveSlotFadeProgress(fade, nowMs),
+      durationMs: fade.durationMs,
+      loading: fade.startedAt === null,
+    };
   }
 
   getLayerPlaybackInfo(layerIndex: number): LayerPlaybackInfo | null {

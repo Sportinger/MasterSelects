@@ -1,3 +1,4 @@
+import { getSlotGridLabel } from '../../stores/mediaStore/slotGridGeometry';
 import type { TimelineMarker } from '../../stores/timeline/types';
 import {
   formatMIDIParameterMessageBinding,
@@ -104,12 +105,7 @@ function getMarkerBehaviorLabel(action: MarkerMIDIAction): string {
   return 'Move the playhead to the marker time and keep the current playback state';
 }
 
-export function getSlotGridLabel(slotIndex: number): string {
-  const safeSlotIndex = Math.max(0, Math.floor(slotIndex));
-  const row = Math.floor(safeSlotIndex / 12);
-  const col = safeSlotIndex % 12;
-  return `${String.fromCharCode(65 + row)}${col + 1}`;
-}
+export { getSlotGridLabel };
 
 function getSlotTargetLabel(slotIndex: number, slotTargets: MIDISlotTarget[]): string {
   const target = slotTargets.find((candidate) => candidate.slotIndex === slotIndex);

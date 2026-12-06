@@ -16,3 +16,52 @@
   min-height: 0;
   overflow: hidden;
 }
+
+/* Deck tabs next to the title (Slot-Grid.md, "Decks"). */
+.slot-deck-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.slot-deck-tab {
+  position: relative;
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.slot-deck-tab:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.06));
+  color: var(--text-primary);
+}
+
+.slot-deck-tab.active {
+  background: var(--bg-secondary, #1d1d1d);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.slot-deck-tab-add {
+  padding: 0 7px;
+  font-size: 13px;
+}
+
+.slot-deck-tab-live {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3ecf6e;
+}

@@ -3,13 +3,15 @@
 
 import type { Composition, MediaSliceCreator } from '../types';
 import { isUserVisibleComposition } from '../compositionVisibility';
+import { getSlotIndex, SLOT_GRID_ROWS } from '../slotGridGeometry';
 
 export interface MultiLayerActions {
   activateOnLayer: (compositionId: string, layerIndex: number) => void;
   triggerLiveSlot: (compositionId: string, layerIndex: number) => void;
   deactivateLayer: (layerIndex: number) => void;
-  activateColumn: (colIndex: number) => void;
-  triggerLiveColumn: (colIndex: number) => void;
+  /** deckIndex: the Slot Grid deck (page) the column belongs to, default the first. */
+  activateColumn: (colIndex: number, deckIndex?: number) => void;
+  triggerLiveColumn: (colIndex: number, deckIndex?: number) => void;
   deactivateAllLayers: () => void;
   /** Make a slot the focused one (its MIDI knob setup fires) without triggering it. */
   focusSlot: (compositionId: string | null) => void;
@@ -36,27 +38,19 @@ function assignCompositionToLayer(
 function buildColumnLayerSlots(
   compositions: Composition[],
   slotAssignments: Record<string, number>,
-  colIndex: number
+  colIndex: number,
+  deckIndex = 0,
 ): Record<number, string | null> {
-  const GRID_COLS = 12;
-  const GRID_ROWS = 4;
-  const TOTAL_SLOTS = GRID_COLS * GRID_ROWS;
-  const slotMap: (Composition | null)[] = new Array(TOTAL_SLOTS).fill(null);
-
+  const compBySlot = new Map<number, string>();
   for (const [compId, slotIdx] of Object.entries(slotAssignments)) {
-    if (slotIdx >= 0 && slotIdx < TOTAL_SLOTS) {
-      const comp = compositions.find(c => c.id === compId && isUserVisibleComposition(c));
-      if (comp) {
-        slotMap[slotIdx] = comp;
-      }
-    }
+    compBySlot.set(slotIdx, compId);
   }
 
   const newSlots: Record<number, string | null> = {};
   // Rows top (A) to bottom (D): the first filled row becomes the focused slot.
-  for (let row = 0; row < GRID_ROWS; row++) {
-    const slotIndex = row * GRID_COLS + colIndex;
-    const comp = slotMap[slotIndex];
+  for (let row = 0; row < SLOT_GRID_ROWS; row++) {
+    const compId = compBySlot.get(getSlotIndex(deckIndex, row, colIndex));
+    const comp = compId ? compositions.find(c => c.id === compId && isUserVisibleComposition(c)) : undefined;
     if (comp) {
       newSlots[row] = comp.id;
     }
@@ -99,15 +93,15 @@ export const createMultiLayerSlice: MediaSliceCreator<MultiLayerActions> = (set,
     set({ activeLayerSlots: newSlots });
   },
 
-  activateColumn: (colIndex: number) => {
+  activateColumn: (colIndex: number, deckIndex = 0) => {
     const { compositions, slotAssignments, focusedSlotCompositionId } = get();
-    const activeLayerSlots = buildColumnLayerSlots(compositions, slotAssignments, colIndex);
+    const activeLayerSlots = buildColumnLayerSlots(compositions, slotAssignments, colIndex, deckIndex);
     set({ activeLayerSlots, focusedSlotCompositionId: getTopLayerComposition(activeLayerSlots) ?? focusedSlotCompositionId });
   },
 
-  triggerLiveColumn: (colIndex: number) => {
+  triggerLiveColumn: (colIndex: number, deckIndex = 0) => {
     const { compositions, slotAssignments, focusedSlotCompositionId } = get();
-    const activeLayerSlots = buildColumnLayerSlots(compositions, slotAssignments, colIndex);
+    const activeLayerSlots = buildColumnLayerSlots(compositions, slotAssignments, colIndex, deckIndex);
     set({ activeLayerSlots, focusedSlotCompositionId: getTopLayerComposition(activeLayerSlots) ?? focusedSlotCompositionId });
   },
 

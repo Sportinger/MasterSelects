@@ -136,6 +136,27 @@ describe('live slot layers crossfade', () => {
     expect(disposeSlotRig).toHaveBeenCalledWith(expect.objectContaining({ compositionId: 'A' }));
   });
 
+  it('reports the running crossfade for the Slot Clip tab range', async () => {
+    layerPlaybackManager.activateLayer(0, 'A', undefined, { slotIndex: 0 });
+    await flush();
+    draw();
+    expect(layerPlaybackManager.getLayerTransition(0)).toBeNull();
+
+    layerPlaybackManager.activateLayer(0, 'B', undefined, { slotIndex: 1, transition: true });
+    await flush();
+    draw();
+    now += 500;
+    expect(layerPlaybackManager.getLayerTransition(0)).toEqual({
+      compositionId: 'B',
+      outgoingCompositionIds: ['A'],
+      progress: 0.5,
+      durationMs: 1000,
+      loading: false,
+    });
+    now += 600;
+    expect(layerPlaybackManager.getLayerTransition(0)).toBeNull();
+  });
+
   it('cuts at 0 s: the playing slot stays until the new one renders, then leaves', async () => {
     setTransition('B', 0);
     layerPlaybackManager.activateLayer(0, 'A', undefined, { slotIndex: 0 });
