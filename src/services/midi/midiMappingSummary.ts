@@ -245,6 +245,8 @@ export function collectMIDIMappingSummary(
         min: binding.min,
         max: binding.max,
         currentValue: binding.currentValue,
+        // Re-learn and remove mean this very binding, with its scope (null: the unscoped one).
+        slotScope: binding.slotScope ?? null,
       },
     }));
 

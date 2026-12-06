@@ -18,7 +18,7 @@ import {
 } from '../../services/midi/midiMappingSummary';
 import {
   setMarkerMIDIBinding,
-  setParameterMIDIBinding,
+  removeParameterMIDIBinding,
   setSlotMIDIBinding,
   setTransportMIDIBinding,
   startLearningParameterMIDIBinding,
@@ -221,8 +221,8 @@ export function MIDIMappingPanel() {
       setTransportMIDIBinding(mapping.action as MIDITransportAction, null);
     } else if (mapping.scope === 'slot' && mapping.slotIndex !== undefined) {
       setSlotMIDIBinding(mapping.slotIndex, null);
-    } else if (mapping.scope === 'parameter' && mapping.parameterTarget) {
-      setParameterMIDIBinding(mapping.parameterTarget, null);
+    } else if (mapping.scope === 'parameter' && mapping.parameterBindingId) {
+      removeParameterMIDIBinding(mapping.parameterBindingId);
     } else if (mapping.markerId) {
       setMarkerMIDIBinding(mapping.markerId, mapping.action as MarkerMIDIAction, null);
     }
@@ -252,6 +252,7 @@ export function MIDIMappingPanel() {
         && mapping.parameterTarget
         && learnTarget.clipId === mapping.parameterTarget.clipId
         && learnTarget.property === mapping.parameterTarget.property
+        && (learnTarget.slotScope === undefined || learnTarget.slotScope === mapping.parameterTarget.slotScope)
       );
 
     if (isLearningCurrentMapping) {
@@ -394,6 +395,7 @@ export function MIDIMappingPanel() {
                 && mapping.parameterTarget
                 && learnTarget.clipId === mapping.parameterTarget.clipId
                 && learnTarget.property === mapping.parameterTarget.property
+                && (learnTarget.slotScope === undefined || learnTarget.slotScope === mapping.parameterTarget.slotScope)
               );
 
             return (

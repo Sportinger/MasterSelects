@@ -5,7 +5,7 @@
 import type { MarkerMIDIAction, MIDIParameterMessageBinding, MIDITransportAction } from '../../../types/midi';
 import {
   setMarkerMIDIBinding,
-  setParameterMIDIBinding,
+  removeParameterMIDIBinding,
   setSlotMIDIBinding,
   setTransportMIDIBinding,
 } from '../midiBindingMutations';
@@ -79,8 +79,8 @@ export function clearMIDIMappingEntry(entry: MIDIMappingSummaryEntry): void {
     setTransportMIDIBinding(entry.action as MIDITransportAction, null);
   } else if (entry.scope === 'slot' && entry.slotIndex !== undefined) {
     setSlotMIDIBinding(entry.slotIndex, null);
-  } else if (entry.scope === 'parameter' && entry.parameterTarget) {
-    setParameterMIDIBinding(entry.parameterTarget, null);
+  } else if (entry.scope === 'parameter' && entry.parameterBindingId) {
+    removeParameterMIDIBinding(entry.parameterBindingId);
   } else if (entry.markerId) {
     setMarkerMIDIBinding(entry.markerId, entry.action as MarkerMIDIAction, null);
   }

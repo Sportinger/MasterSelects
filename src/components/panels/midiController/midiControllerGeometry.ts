@@ -15,6 +15,8 @@ export const SURFACE_COLORS = {
   labelTitle: '#f3f5f9',
   labelDetail: '#a3acbb',
   slot: '#c792ff',
+  /** Soft takeover: where a knob or fader still has to go. */
+  pickup: '#ffb547',
 } as const;
 
 /** View box width; the height follows the device aspect ratio. */
@@ -61,6 +63,38 @@ export function describeKnobArc(cx: number, cy: number, radius: number, value: n
   const to = polarPoint(cx, cy, radius, end);
   const largeArc = end - KNOB_START_DEGREES > 180 ? 1 : 0;
   return `M ${from.x.toFixed(2)} ${from.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${to.x.toFixed(2)} ${to.y.toFixed(2)}`;
+}
+
+/**
+ * Arc along the knob's travel from one value (0..127) towards another, ending in an arrow head
+ * at the target; null when the two are too close to draw.
+ */
+export function describeKnobTurn(
+  cx: number,
+  cy: number,
+  radius: number,
+  fromValue: number,
+  toValue: number,
+): { arc: string; head: string } | null {
+  const from = getKnobAngle(fromValue);
+  const to = getKnobAngle(toValue);
+  const sweep = to - from;
+  if (Math.abs(sweep) < 3) return null;
+  const direction = Math.sign(sweep);
+  // The head is about 12 view units long, at most the whole turn.
+  const headDegrees = Math.min(Math.abs(sweep), (12 / radius) * (180 / Math.PI));
+  const arcEnd = to - direction * headDegrees * 0.7;
+  const start = polarPoint(cx, cy, radius, from);
+  const end = polarPoint(cx, cy, radius, arcEnd);
+  const largeArc = Math.abs(arcEnd - from) > 180 ? 1 : 0;
+  const tip = polarPoint(cx, cy, radius, to);
+  const outer = polarPoint(cx, cy, radius + 6.5, to - direction * headDegrees);
+  const inner = polarPoint(cx, cy, radius - 6.5, to - direction * headDegrees);
+  const point = (p: { x: number; y: number }) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+  return {
+    arc: `M ${point(start)} A ${radius} ${radius} 0 ${largeArc} ${direction > 0 ? 1 : 0} ${point(end)}`,
+    head: `${point(tip)} ${point(outer)} ${point(inner)}`,
+  };
 }
 
 /** Fader cap centre (view units) for a value 0..127. */

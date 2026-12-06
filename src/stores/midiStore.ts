@@ -40,6 +40,8 @@ interface MIDIStoreState {
   setTransportBinding: (action: MIDITransportAction, binding: MIDINoteBinding | null) => void;
   setSlotBinding: (slotIndex: number, binding: MIDINoteBinding | null) => void;
   setParameterBinding: (binding: MIDIParameterBinding) => void;
+  /** One write: the binding under its (new) id, the binding at `previousId` gone. */
+  replaceParameterBinding: (previousId: string, binding: MIDIParameterBinding) => void;
   removeParameterBinding: (bindingId: string) => void;
   markMappingActive: (mappingId: string, activatedAt?: number) => void;
   clearActiveMapping: (mappingId: string, activatedAt?: number) => void;
@@ -100,6 +102,13 @@ export const useMIDIStore = create<MIDIStoreState>()(
               [binding.id]: binding,
             },
           })),
+        replaceParameterBinding: (previousId, binding) =>
+          set((state) => {
+            const nextBindings = { ...state.parameterBindings };
+            if (previousId !== binding.id) delete nextBindings[previousId];
+            nextBindings[binding.id] = binding;
+            return { parameterBindings: nextBindings };
+          }),
         removeParameterBinding: (bindingId) =>
           set((state) => {
             if (!state.parameterBindings[bindingId]) {

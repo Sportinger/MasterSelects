@@ -1,20 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useContextMenuPosition } from '../../../hooks/useContextMenuPosition';
 import { useMIDIStore } from '../../../stores/midiStore';
 import type { MIDIParameterTarget } from '../../../types/midi';
+import { formatMIDIParameterMessageBinding } from '../../../types/midi';
 import {
-  createMIDIParameterBindingId,
-  formatMIDIParameterMessageBinding,
-} from '../../../types/midi';
-import {
-  setParameterMIDIBinding,
+  removeParameterMIDIBinding,
   startLearningParameterMIDIBinding,
   updateParameterMIDIBinding,
 } from '../../../services/midi/midiBindingMutations';
 import { AssignToSelectedControlMenuItem } from '../midiController/AssignToSelectedControlMenuItem';
-import { resolveBindingSlotComposition } from '../../../services/midi/midiSlotScope';
+import { resolveBindingSlotComposition, selectEditorParameterBinding } from '../../../services/midi/midiSlotScope';
 import { useMediaStore } from '../../../stores/mediaStore';
 
 type MIDIParameterLabelElement = 'span' | 'label' | 'div' | 'h4';
@@ -54,11 +51,10 @@ export function MIDIParameterLabel({
   title,
 }: MIDIParameterLabelProps) {
   const [menu, setMenu] = useState<MIDIParameterMenuState | null>(null);
-  const bindingId = useMemo(
-    () => (target ? createMIDIParameterBindingId(target) : null),
-    [target],
-  );
-  const binding = useMIDIStore((state) => (bindingId ? state.parameterBindings[bindingId] : null));
+  // The slot knob of the composition the editor shows comes first (docs/Features/Slot-Grid.md).
+  const editorCompositionId = useMediaStore((state) => state.activeCompositionId ?? null);
+  const binding = useMIDIStore((state) =>
+    (target ? selectEditorParameterBinding(state.parameterBindings, target, editorCompositionId) : null));
   const learnTarget = useMIDIStore((state) => state.learnTarget);
   const cancelLearning = useMIDIStore((state) => state.cancelLearning);
   const { menuRef, adjustedPosition } = useContextMenuPosition(menu);
@@ -66,7 +62,8 @@ export function MIDIParameterLabel({
   const isLearningThisParameter = Boolean(
     target &&
     learnTarget?.kind === 'parameter' &&
-    createMIDIParameterBindingId(learnTarget) === bindingId,
+    learnTarget.clipId === target.clipId &&
+    learnTarget.property === target.property,
   );
 
   useEffect(() => {
@@ -186,7 +183,7 @@ export function MIDIParameterLabel({
               <div
                 className="context-menu-item"
                 onClick={() => {
-                  setParameterMIDIBinding(target, null);
+                  removeParameterMIDIBinding(binding.id);
                   if (isLearningThisParameter) {
                     cancelLearning();
                   }

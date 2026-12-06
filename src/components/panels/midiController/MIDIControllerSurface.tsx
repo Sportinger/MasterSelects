@@ -2,15 +2,20 @@
 // and on top of it per control the live value (knob ring, fader fill, lit button), a glow while
 // MIDI arrives, and a short label. Also renders the static assignment plan (variant "plan").
 // Live marks subscribe per control (useMIDIControlLive), so moving a knob re-renders only its ring.
+// Soft takeover: a knob or fader whose binding still waits for pickup shows where the parameter
+// sits (a dashed needle or cap) and which way to move (an arc or an arrow); its label is dimmed.
 
-import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type Ref } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type Ref } from 'react';
 import type { MIDIMappingSummaryEntry } from '../../../services/midi/midiMappingSummary';
+import { isMIDIPickupBinding } from '../../../services/midi/midiSlotScope';
+import type { MIDIParameterBinding } from '../../../types/midi';
 import type { MIDIControlTargetLabel } from '../../../services/midi/controller/midiControllerLabels';
 import { wrapMIDILabel } from '../../../services/midi/controller/midiControllerLabels';
 import type { MIDIControllerControl, MIDIControllerProfile } from '../../../services/midi/controller/midiControllerProfiles';
 import { MIDIControllerDrawing } from './MIDIControllerDrawing';
 import {
   describeKnobArc,
+  describeKnobTurn,
   getFaderCapY,
   getKnobAngle,
   getMIDIControlBox,
@@ -23,6 +28,7 @@ import {
   SURFACE_COLORS,
 } from './midiControllerGeometry';
 import { useMIDIControlGlow, useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
+import { describeMIDIPickupHint, useMIDIPickupPending, useMIDIPickupViews } from './useMIDIControllerPickup';
 
 export interface MIDIControlTargetView {
   entry: MIDIMappingSummaryEntry;
@@ -73,6 +79,8 @@ interface OverlayProps {
   highlighted: boolean;
   ledOn: boolean;
   title: string;
+  /** Bindings of the control with pickup (soft takeover), panel only. */
+  pickupBindings?: readonly MIDIParameterBinding[];
   onControlClick?: (control: MIDIControllerControl, anchor: DOMRect) => void;
 }
 
@@ -164,6 +172,108 @@ const ControlLiveMarks = memo(function ControlLiveMarks({ control, source, assig
   );
 });
 
+interface PickupMarksProps {
+  control: MIDIControllerControl;
+  source: MIDIControllerLiveSource;
+  bindings: readonly MIDIParameterBinding[];
+  viewHeight: number;
+}
+
+const PICKUP_GHOST_FILL = 'rgba(255, 181, 71, 0.16)';
+
+/**
+ * Where a control has to go before it takes over: a dashed needle (knob) or cap (fader) at the
+ * parameter's value, and an arc or arrow from the physical position to the nearest target. Only
+ * the target while the position is unknown. Nothing once every binding has picked up.
+ */
+const ControlPickupMarks = memo(function ControlPickupMarks({ control, source, bindings, viewHeight }: PickupMarksProps) {
+  const views = useMIDIPickupViews(bindings);
+  const live = useMIDIControlLive(source, control);
+  const pending = views.filter((view) => !view.pickedUp && view.target !== null);
+  if (pending.length === 0) return null;
+  const box = getMIDIControlBox(control, viewHeight);
+  const position = live.value;
+  const nearest = position === null ? null : pending.reduce((best, view) =>
+    (Math.abs(view.target! * 127 - position) < Math.abs(best.target! * 127 - position) ? view : best));
+
+  if (control.kind === 'knob') {
+    const radius = box.w / 2;
+    const turn = nearest && position !== null ? describeKnobTurn(box.cx, box.cy, radius * 1.42, position, nearest.target! * 127) : null;
+    return (
+      <g pointerEvents="none" className="midi-controller-pickup">
+        {pending.map((view) => {
+          const angle = getKnobAngle(view.target! * 127);
+          const from = polarPoint(box.cx, box.cy, radius * 0.3, angle);
+          const to = polarPoint(box.cx, box.cy, radius * 1.3, angle);
+          const dot = polarPoint(box.cx, box.cy, radius * 1.18, angle);
+          return (
+            <g key={view.bindingId}>
+              <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="#0a0a0b" strokeWidth={7} strokeLinecap="round" opacity={0.55} />
+              <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={SURFACE_COLORS.pickup} strokeWidth={4} strokeLinecap="round" strokeDasharray="5 4" />
+              <circle cx={dot.x} cy={dot.y} r={5.5} fill={SURFACE_COLORS.pickup} stroke="#0a0a0b" strokeWidth={1.5} />
+            </g>
+          );
+        })}
+        {turn && (
+          <g>
+            <path d={turn.arc} fill="none" stroke={SURFACE_COLORS.pickup} strokeWidth={4.5} strokeLinecap="round" opacity={0.9} />
+            <polygon points={turn.head} fill={SURFACE_COLORS.pickup} />
+          </g>
+        )}
+      </g>
+    );
+  }
+
+  const capWidth = box.w * 0.6;
+  const arrowX = box.cx + capWidth / 2 + 10;
+  const capY = position === null ? null : getFaderCapY(control, viewHeight, position);
+  const nearestY = nearest ? getFaderCapY(control, viewHeight, nearest.target! * 127) : null;
+  const arrow = capY !== null && nearestY !== null && Math.abs(nearestY - capY) > 8 ? { from: capY, to: nearestY, dir: Math.sign(nearestY - capY) } : null;
+  return (
+    <g pointerEvents="none" className="midi-controller-pickup">
+      {pending.map((view) => {
+        const y = getFaderCapY(control, viewHeight, view.target! * 127);
+        return (
+          <g key={view.bindingId}>
+            <rect x={box.cx - capWidth / 2} y={y - 21} width={capWidth} height={42} rx={5}
+              fill={PICKUP_GHOST_FILL} stroke={SURFACE_COLORS.pickup} strokeWidth={2.5} strokeDasharray="6 4" />
+            <line x1={box.cx - capWidth / 2} x2={box.cx + capWidth / 2} y1={y} y2={y} stroke={SURFACE_COLORS.pickup} strokeWidth={3} />
+          </g>
+        );
+      })}
+      {arrow && (
+        <g>
+          <line x1={arrowX} x2={arrowX} y1={arrow.from} y2={arrow.to - arrow.dir * 10} stroke={SURFACE_COLORS.pickup} strokeWidth={4.5} strokeLinecap="round" />
+          <polygon
+            points={`${arrowX} ${arrow.to} ${arrowX - 7} ${arrow.to - arrow.dir * 13} ${arrowX + 7} ${arrow.to - arrow.dir * 13}`}
+            fill={SURFACE_COLORS.pickup}
+          />
+        </g>
+      )}
+    </g>
+  );
+});
+
+interface ControlTitleProps {
+  title: string;
+  control: MIDIControllerControl;
+  source?: MIDIControllerLiveSource;
+  bindings?: readonly MIDIParameterBinding[];
+}
+
+/** Tooltip of a control; with pending pickups it also says where to move it. */
+function ControlTitle({ title, control, source, bindings }: ControlTitleProps) {
+  if (!source || !bindings) return <title>{title}</title>;
+  return <PickupTitle title={title} control={control} source={source} bindings={bindings} />;
+}
+
+function PickupTitle({ title, control, source, bindings }: Required<ControlTitleProps>) {
+  const views = useMIDIPickupViews(bindings);
+  const live = useMIDIControlLive(source, control);
+  const hint = describeMIDIPickupHint(control.kind, views, bindings, live.value);
+  return <title>{hint ? `${title}\n${hint}` : title}</title>;
+}
+
 const GLOW_SOFT = 'rgba(140, 220, 255, 0.35)';
 const GLOW_CORE = '#e8f7ff';
 
@@ -201,7 +311,7 @@ function selectionStroke(highlighted: boolean, linked: boolean) {
 }
 
 function ControlOverlay({
-  control, assigned, live, viewHeight, drawn, interactive, selected, highlighted, linked, ledOn, title, onControlClick,
+  control, assigned, live, viewHeight, drawn, interactive, selected, highlighted, linked, ledOn, title, pickupBindings, onControlClick,
 }: OverlayProps) {
   const box = getMIDIControlBox(control, viewHeight);
   const handleClick = (event: MouseEvent<SVGElement>) => {
@@ -226,9 +336,13 @@ function ControlOverlay({
     <>
       <ControlLiveMarks control={control} source={live} assigned={assigned} viewHeight={viewHeight} drawn={drawn} />
       <ControlGlow control={control} source={live} viewHeight={viewHeight} />
+      {pickupBindings && control.kind !== 'button' && (
+        <ControlPickupMarks control={control} source={live} bindings={pickupBindings} viewHeight={viewHeight} />
+      )}
     </>
   );
   const ring = selected || highlighted || linked;
+  const hitTitle = <ControlTitle title={title} control={control} source={live} bindings={pickupBindings} />;
 
   if (control.kind === 'knob') {
     const radius = box.w / 2;
@@ -239,7 +353,7 @@ function ControlOverlay({
         {liveMarks}
         {ring && <circle cx={box.cx} cy={box.cy} r={radius * 1.5} {...selectionStroke(highlighted, linked)} />}
         <circle cx={box.cx} cy={box.cy} r={radius * 1.45} fill="transparent" {...hitProps}>
-          <title>{title}</title>
+          {hitTitle}
         </circle>
       </g>
     );
@@ -254,7 +368,7 @@ function ControlOverlay({
             {...selectionStroke(highlighted, linked)} />
         )}
         <rect x={box.cx - box.w / 2} y={box.cy - box.h / 2} width={box.w} height={box.h} fill="transparent" {...hitProps}>
-          <title>{title}</title>
+          {hitTitle}
         </rect>
       </g>
     );
@@ -289,9 +403,12 @@ interface LabelProps {
   slotScoped: boolean;
   custom: boolean;
   variant: 'panel' | 'plan';
+  /** Pickup bindings of the control: the label is dimmed until they have picked up. */
+  pickupBindings?: readonly MIDIParameterBinding[];
 }
 
-function ControlLabel({ control, text, tooltip, viewHeight, pixelsPerUnit, slotScoped, custom, variant }: LabelProps) {
+function ControlLabel({ control, text, tooltip, viewHeight, pixelsPerUnit, slotScoped, custom, variant, pickupBindings }: LabelProps) {
+  const waiting = useMIDIPickupPending(pickupBindings);
   const layout = layoutMIDIControlLabel(control, pixelsPerUnit, viewHeight, variant === 'plan' ? { preferredFont: 17, maxFont: 17 } : undefined);
   const lines = wrapMIDILabel(text, layout.maxChars, layout.maxLines);
   if (lines.length === 0) return null;
@@ -302,7 +419,7 @@ function ControlLabel({ control, text, tooltip, viewHeight, pixelsPerUnit, slotS
   const cx = control.label.x * MIDI_SURFACE_VIEW_WIDTH;
   const top = control.label.y * viewHeight;
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" opacity={waiting ? 0.42 : undefined}>
       <title>{tooltip}</title>
       <rect
         x={cx - width / 2}
@@ -374,6 +491,19 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
   const pixelsPerUnit = variant === 'plan' ? 2.5 : measuredPixelsPerUnit;
   const drawn = !backgroundUrl && !photoBehind;
   const interactive = variant === 'panel';
+  // Bindings with pickup per control (panel only; the printed plan shows no live state).
+  const pickupByControl = useMemo(() => {
+    const byControl = new Map<string, readonly MIDIParameterBinding[]>();
+    if (!interactive) return byControl;
+    for (const [controlId, display] of displays) {
+      const bindings = display.targets.flatMap((target) => {
+        const binding = target.entry.parameterBinding;
+        return binding && !target.layer && isMIDIPickupBinding(binding) ? [binding] : [];
+      });
+      if (bindings.length > 0) byControl.set(controlId, bindings);
+    }
+    return byControl;
+  }, [displays, interactive]);
 
   const svg = (
     <svg
@@ -411,6 +541,7 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
             linked={interactive && linkedControlId === control.id}
             ledOn={Boolean(control.led) && Boolean(ledStates?.get(control.id))}
             title={title}
+            pickupBindings={pickupByControl.get(control.id)}
             onControlClick={onControlClick}
           />
         );
@@ -441,6 +572,7 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
             slotScoped={Boolean(display?.targets.some((target) => Boolean(target.scopeLabel)))}
             custom={Boolean(custom)}
             variant={variant}
+            pickupBindings={pickupByControl.get(control.id)}
           />
         );
       })}

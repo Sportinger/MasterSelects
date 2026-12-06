@@ -15,6 +15,7 @@ import {
   midiParameterMessagesMatch,
 } from '../../types/midi';
 import { cancelDampedMIDIParameterBinding } from './midiCommands';
+import { rekeyMIDILiveValues } from './midiLiveValues';
 import { markMIDIPickedUp, resolveLearnSlotScope } from './midiSlotScope';
 
 interface ConflictOptions {
@@ -172,26 +173,48 @@ export function startLearningParameterMIDIBinding(target: MIDIParameterTarget): 
   });
 }
 
+/**
+ * The binding a learn or remove target means. A target with `slotScope` names it (null = the
+ * unscoped one); without, the scope a learn would give it now (resolveLearnSlotScope). Bindings
+ * saved before scoped ids (`parameter:<clipId>:<property>` with a slotScope) are found too.
+ */
+function resolveParameterBindingForTarget(target: MIDIParameterTarget): {
+  slotScope: string | undefined;
+  bindingId: string;
+  existing: MIDIParameterBinding | undefined;
+} {
+  const slotScope = target.slotScope === undefined ? resolveLearnSlotScope(target) : target.slotScope ?? undefined;
+  const bindingId = createMIDIParameterBindingId(target, slotScope);
+  const bindings = useMIDIStore.getState().parameterBindings;
+  const existing = bindings[bindingId] ?? Object.values(bindings).find((binding) =>
+    binding.clipId === target.clipId && binding.property === target.property && binding.slotScope === slotScope);
+  return { slotScope, bindingId, existing };
+}
+
+/** Remove one parameter binding by id (its damped value stops too). */
+export function removeParameterMIDIBinding(bindingId: string): void {
+  cancelDampedMIDIParameterBinding(bindingId);
+  useMIDIStore.getState().removeParameterBinding(bindingId);
+}
+
 export function setParameterMIDIBinding(
   target: MIDIParameterTarget,
   message: MIDIParameterMessageBinding | null
 ): void {
   const midiStore = useMIDIStore.getState();
-  const bindingId = createMIDIParameterBindingId(target);
-  const existingBinding = midiStore.parameterBindings[bindingId];
+  // A binding learned while a slot is focused belongs to that slot when the parameter is in its
+  // composition (midiSlotScope); its id carries the scope, so each slot keeps its own knob even
+  // where duplicated slot compositions share clip ids. A slot knob picks values up softly.
+  const { slotScope, bindingId, existing: existingBinding } = resolveParameterBindingForTarget(target);
 
   if (!message) {
-    cancelDampedMIDIParameterBinding(bindingId);
-    midiStore.removeParameterBinding(bindingId);
+    if (existingBinding) removeParameterMIDIBinding(existingBinding.id);
     return;
   }
 
   // Other parameters on the same message keep their bindings: one message can drive several
   // parameters. A note still takes over from transport, marker and slot bindings, which would
   // otherwise shadow it.
-  // A new binding learned while a slot is focused belongs to that slot when the parameter is
-  // in its composition (midiSlotScope); a slot knob picks values up softly by default.
-  const slotScope = existingBinding ? existingBinding.slotScope : resolveLearnSlotScope(target);
   const pickup = existingBinding ? existingBinding.pickup : (slotScope && message.type === 'control-change' ? true : undefined);
 
   if (message.type === 'note') {
@@ -201,8 +224,9 @@ export function setParameterMIDIBinding(
     });
   }
 
+  const { slotScope: _targetScope, ...targetFields } = target;
   const binding: MIDIParameterBinding = {
-    ...target,
+    ...targetFields,
     id: bindingId,
     message,
     min: existingBinding?.min ?? target.min,
@@ -217,7 +241,13 @@ export function setParameterMIDIBinding(
     ...(slotScope ? { slotScope } : {}),
     ...(pickup ? { pickup } : {}),
   };
-  midiStore.setParameterBinding(binding);
+  if (existingBinding && existingBinding.id !== bindingId) {
+    // An older id format: the binding moves to its scoped id.
+    cancelDampedMIDIParameterBinding(existingBinding.id);
+    midiStore.replaceParameterBinding(existingBinding.id, binding);
+  } else {
+    midiStore.setParameterBinding(binding);
+  }
   markMIDIPickedUp(binding);
 }
 
@@ -235,10 +265,24 @@ export function updateParameterMIDIBinding(
     cancelDampedMIDIParameterBinding(bindingId);
   }
 
-  midiStore.setParameterBinding({
-    ...binding,
-    ...updates,
-  });
+  const next: MIDIParameterBinding = { ...binding, ...updates };
+  if (!('slotScope' in updates)) {
+    midiStore.setParameterBinding(next);
+    return;
+  }
+
+  // Scope on or off ("S"): the id follows the scope. A binding already at the new id (the same
+  // parameter's knob of that scope) is replaced; the live value moves with the binding.
+  if (!next.slotScope) delete next.slotScope;
+  next.id = createMIDIParameterBindingId(next, next.slotScope);
+  if (next.id === bindingId) {
+    midiStore.setParameterBinding(next);
+    return;
+  }
+  cancelDampedMIDIParameterBinding(bindingId);
+  cancelDampedMIDIParameterBinding(next.id);
+  rekeyMIDILiveValues(bindingId, next.id, next.slotScope);
+  midiStore.replaceParameterBinding(bindingId, next);
 }
 
 export function moveMarkerMIDIBinding(params: {
