@@ -57,7 +57,7 @@ export function ResolveInspectorNumberRow({
   const change = (next: number) => {
     if (Number.isFinite(next)) onChange(Math.max(hardMin, Math.min(hardMax, next)));
   };
-  return <ResolveInspectorRow label={label} disabled={disabled} title={title} className={actions ? 'resolve-inspector-row--extra-action' : undefined} actions={<>
+  return <ResolveInspectorRow label={label} midiTarget={midiTarget} disabled={disabled} title={title} className={actions ? 'resolve-inspector-row--extra-action' : undefined} actions={<>
     {actions}
     {keyframeToggle}
     <ResolveInspectorIconButton ariaLabel={`Reset ${label}`} className="resolve-inspector-reset-button"

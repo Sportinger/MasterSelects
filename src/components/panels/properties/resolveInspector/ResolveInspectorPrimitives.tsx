@@ -1,5 +1,7 @@
 import type { MouseEventHandler, ReactNode } from 'react';
 import { InspectorRow, InspectorSection } from '../../../inspector/InspectorPrimitives';
+import type { MIDIParameterTarget } from '../../../../types/midi';
+import { MIDIParameterLabel } from '../MIDIParameterLabel';
 import { useEffectSectionBypass } from './EffectSectionBypass';
 
 interface ResolveInspectorSectionProps {
@@ -56,6 +58,8 @@ interface ResolveInspectorRowProps {
   label: string;
   /** Id of the row's single control, so its label text activates it. */
   labelFor?: string;
+  /** The visible label opens the parameter's MIDI menu on right-click (Learn MIDI). */
+  midiTarget?: MIDIParameterTarget | null;
   title?: string;
 }
 
@@ -66,6 +70,7 @@ export function ResolveInspectorRow({
   disabled = false,
   label,
   labelFor,
+  midiTarget,
   title,
 }: ResolveInspectorRowProps) {
   return (
@@ -74,7 +79,7 @@ export function ResolveInspectorRow({
       alwaysRenderActions
       className={className}
       disabled={disabled}
-      label={label}
+      label={midiTarget ? <MIDIParameterLabel target={midiTarget}>{label}</MIDIParameterLabel> : label}
       labelFor={labelFor}
       title={title}
       variant="resolve"

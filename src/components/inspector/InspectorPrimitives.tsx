@@ -116,7 +116,8 @@ export interface InspectorRowProps {
   children: ReactNode;
   className?: string;
   disabled?: boolean;
-  label: string;
+  /** Usually text; a MIDI-learnable row passes its label wrapped in the MIDI menu. */
+  label: ReactNode;
   /** Id of the row's single control: the label text then activates it (a checkbox row clicks anywhere). */
   labelFor?: string;
   target?: string;
