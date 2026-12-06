@@ -8,7 +8,6 @@ import {
   getMIDINoteName,
   isValidMIDIParameterBinding,
   midiBindingsMatch,
-  midiParameterMessagesMatch,
   type MIDILastMessage,
   type MIDINoteBinding,
   type MIDIParameterBinding,
@@ -106,13 +105,41 @@ function setLastControlMessage(message: MIDILastMessage): void {
   controlMessageTimer = globalThis.setTimeout(flushControlMessage, MIDI_LAST_CONTROL_MESSAGE_INTERVAL_MS);
 }
 
-/** The first parameter binding for a message; incomplete saved bindings never match. */
-function findParameterBinding(
-  message: MIDIParameterMessageBinding,
-  predicate: (binding: MIDIParameterBinding) => boolean = () => true,
-): MIDIParameterBinding | undefined {
-  return Object.values(useMIDIStore.getState().parameterBindings).find((binding) =>
-    isValidMIDIParameterBinding(binding) && predicate(binding) && midiParameterMessagesMatch(binding.message, message));
+// Every parameter binding of a message fires (several effects can follow one CC, each with its own
+// range, invert, damping and gate). Live Notes sends up to 50 values per second per CC, so the
+// bindings are indexed by message once per bindings revision instead of scanned per message.
+let indexedBindings: Record<string, MIDIParameterBinding> | null = null;
+let bindingsByMessage = new Map<string, MIDIParameterBinding[]>();
+
+function midiParameterMessageKey(message: MIDIParameterMessageBinding): string {
+  return message.type === 'note'
+    ? `note:${message.channel}:${message.note}`
+    : `cc:${message.channel}:${message.control}`;
+}
+
+/** All parameter bindings for a message; incomplete saved bindings never match. */
+function findParameterBindings(message: MIDIParameterMessageBinding): readonly MIDIParameterBinding[] {
+  const parameterBindings = useMIDIStore.getState().parameterBindings;
+  if (parameterBindings !== indexedBindings) {
+    const index = new Map<string, MIDIParameterBinding[]>();
+    for (const binding of Object.values(parameterBindings)) {
+      if (!isValidMIDIParameterBinding(binding)) continue;
+      const key = midiParameterMessageKey(binding.message);
+      const list = index.get(key);
+      if (list) list.push(binding);
+      else index.set(key, [binding]);
+    }
+    indexedBindings = parameterBindings;
+    bindingsByMessage = index;
+  }
+  return bindingsByMessage.get(midiParameterMessageKey(message)) ?? [];
+}
+
+function triggerParameterBindings(bindings: readonly MIDIParameterBinding[], value: number): void {
+  for (const binding of bindings) {
+    markMappingActive(binding.id);
+    void triggerMIDIParameterBinding(binding, value);
+  }
 }
 
 let lastErrorReportAt = Number.NEGATIVE_INFINITY;
@@ -203,11 +230,7 @@ function handleNoteOn(channel: number, note: number, velocity: number): void {
     return;
   }
 
-  const parameterBinding = findParameterBinding({ type: 'note', channel, note });
-  if (parameterBinding) {
-    markMappingActive(parameterBinding.id);
-    void triggerMIDIParameterBinding(parameterBinding, velocity);
-  }
+  triggerParameterBindings(findParameterBindings({ type: 'note', channel, note }), velocity);
 }
 
 function handleNoteOff(channel: number, note: number, velocity: number): void {
@@ -219,11 +242,8 @@ function handleNoteOff(channel: number, note: number, velocity: number): void {
     velocity,
   });
   // Gate bindings follow the key: Note-Off sends the parameter back to its minimum.
-  const parameterBinding = findParameterBinding({ type: 'note', channel, note }, (binding) => binding.gate === true);
-  if (parameterBinding) {
-    markMappingActive(parameterBinding.id);
-    void triggerMIDIParameterBinding(parameterBinding, 0);
-  }
+  const gateBindings = findParameterBindings({ type: 'note', channel, note }).filter((binding) => binding.gate === true);
+  if (gateBindings.length > 0) triggerParameterBindings(gateBindings, 0);
 }
 
 function handleControlChange(channel: number, control: number, value: number): void {
@@ -245,11 +265,7 @@ function handleControlChange(channel: number, control: number, value: number): v
     return;
   }
 
-  const parameterBinding = findParameterBinding({ type: 'control-change', channel, control });
-  if (parameterBinding) {
-    markMappingActive(parameterBinding.id);
-    void triggerMIDIParameterBinding(parameterBinding, value);
-  }
+  triggerParameterBindings(findParameterBindings({ type: 'control-change', channel, control }), value);
 }
 
 /**

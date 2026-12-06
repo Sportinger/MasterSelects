@@ -29,22 +29,21 @@ function updateMarkerBindings(markerId: string, bindings: MarkerMIDIBinding[]): 
   });
 }
 
-function removeConflictingMIDIParameterMessageBinding(
-  message: MIDIParameterMessageBinding,
-  options?: { parameterBindingId?: string }
-): void {
+/** Parameter bindings on a note a transport, marker or slot binding takes could never fire: drop them. */
+function removeParameterBindingsOnNote(binding: MIDINoteBinding): void {
   const midiStore = useMIDIStore.getState();
+  const message: MIDIParameterMessageBinding = { type: 'note', channel: binding.channel, note: binding.note };
 
   Object.values(midiStore.parameterBindings).forEach((existingBinding) => {
-    const isSameTarget = options?.parameterBindingId === existingBinding.id;
-    if (!isSameTarget && midiParameterMessagesMatch(existingBinding.message, message)) {
+    if (midiParameterMessagesMatch(existingBinding.message, message)) {
       cancelDampedMIDIParameterBinding(existingBinding.id);
       midiStore.removeParameterBinding(existingBinding.id);
     }
   });
 }
 
-export function removeConflictingMIDIBinding(
+/** Clear transport, slot and marker bindings on a note; they win over parameter bindings in the dispatcher. */
+function removeConflictingMIDICommandBindings(
   binding: MIDINoteBinding,
   options?: ConflictOptions
 ): void {
@@ -88,12 +87,15 @@ export function removeConflictingMIDIBinding(
       updateMarkerBindings(marker.id, nextBindings);
     }
   });
+}
 
-  removeConflictingMIDIParameterMessageBinding({
-    type: 'note',
-    channel: binding.channel,
-    note: binding.note,
-  });
+/** A transport, marker or slot note takes the note from every other binding, parameters included. */
+export function removeConflictingMIDIBinding(
+  binding: MIDINoteBinding,
+  options?: ConflictOptions
+): void {
+  removeConflictingMIDICommandBindings(binding, options);
+  removeParameterBindingsOnNote(binding);
 }
 
 export function setTransportMIDIBinding(
@@ -183,14 +185,13 @@ export function setParameterMIDIBinding(
     return;
   }
 
+  // Other parameters on the same message keep their bindings: one message can drive several
+  // parameters. A note still takes over from transport, marker and slot bindings, which would
+  // otherwise shadow it.
   if (message.type === 'note') {
-    removeConflictingMIDIBinding({
+    removeConflictingMIDICommandBindings({
       channel: message.channel,
       note: message.note,
-    });
-  } else {
-    removeConflictingMIDIParameterMessageBinding(message, {
-      parameterBindingId: bindingId,
     });
   }
 

@@ -15,6 +15,8 @@ Each analysis listens to one source and becomes its own internal MIDI device, fo
 
 **Tip:** tick **Gate** on a note mapping in the **MIDI Mapping** panel. The parameter then jumps to the note's velocity while the key sounds and falls back to its minimum when the note ends.
 
+One output can drive several parameters: learn it on each of them. Every mapping follows it with its own range, **Invert**, **Damp** and **Gate**, so the same level can move eight effects differently.
+
 ## Sources
 
 **+ Input** – a microphone or audio interface. Pick the device under **Input**. With a multichannel interface, **Channel** picks one input, for example the XLR channel of the piano microphone, or **Mono sum** for all channels together. The browser delivers raw sound: echo cancellation, noise suppression and automatic gain are switched off.

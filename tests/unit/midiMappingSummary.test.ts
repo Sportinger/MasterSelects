@@ -172,6 +172,30 @@ describe('collectMIDIMappingSummary', () => {
       bindingLabel: 'Ch 2 / CC 74',
       behaviorLabel: 'Set parameter value over 0 to 1 (inverted, damped)',
       parameterBindingId: 'parameter:clip-1:opacity',
+      sharedMessageCount: 1,
     });
+  });
+
+  it('lists parameters that share one message separately and counts them', () => {
+    const shared = { type: 'control-change' as const, channel: 16, control: 20 };
+    const parameterBindings: MIDIParameterBindings = Object.fromEntries(['tv-1', 'tv-2', 'tv-3'].map((clipId, index) => [
+      `parameter:${clipId}:opacity`,
+      { id: `parameter:${clipId}:opacity`, clipId, property: 'opacity', label: `TV ${index + 1}`, min: 0, max: index + 1, message: shared },
+    ]));
+    parameterBindings['parameter:tv-4:opacity'] = {
+      id: 'parameter:tv-4:opacity', clipId: 'tv-4', property: 'opacity', label: 'TV 4', message: { type: 'control-change', channel: 16, control: 21 },
+    };
+
+    const result = collectMIDIMappingSummary({ playPause: null, stop: null }, [], {}, [], parameterBindings);
+
+    expect(result.map((entry) => [entry.parameterBindingId, entry.sharedMessageCount])).toEqual([
+      ['parameter:tv-1:opacity', 3],
+      ['parameter:tv-2:opacity', 3],
+      ['parameter:tv-3:opacity', 3],
+      ['parameter:tv-4:opacity', 1],
+    ]);
+    expect(result.slice(0, 3).map((entry) => entry.behaviorLabel)).toEqual([
+      'Set parameter value over 0 to 1', 'Set parameter value over 0 to 2', 'Set parameter value over 0 to 3',
+    ]);
   });
 });

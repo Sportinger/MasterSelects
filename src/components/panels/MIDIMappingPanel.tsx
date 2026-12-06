@@ -396,7 +396,14 @@ export function MIDIMappingPanel() {
                 aria-label={isPreviewable && !isEditing ? `Preview ${mapping.actionLabel}` : undefined}
               >
                 <div className="midi-mapping-card-top">
-                  <span className="midi-mapping-binding">{mapping.bindingLabel}</span>
+                  <span className="midi-mapping-binding">
+                    {mapping.bindingLabel}
+                    {(mapping.sharedMessageCount ?? 1) > 1 && (
+                      <span title="Every parameter on this MIDI message follows it, each with its own range">
+                        {` · ${mapping.sharedMessageCount} parameters`}
+                      </span>
+                    )}
+                  </span>
                   <span className={`midi-mapping-scope midi-mapping-scope-${mapping.scope}`}>
                     {mapping.scope === 'transport'
                       ? 'Transport'

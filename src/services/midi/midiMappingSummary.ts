@@ -27,6 +27,8 @@ export interface MIDIMappingSummaryEntry {
   parameterBindingId?: string;
   parameterTarget?: MIDIParameterTarget;
   parameterBinding?: MIDIParameterBinding;
+  /** Parameter mappings: how many parameter bindings this MIDI message drives (all of them fire). */
+  sharedMessageCount?: number;
 }
 
 type MIDITransportBindings = Record<MIDITransportAction, MIDINoteBinding | null>;
@@ -210,7 +212,14 @@ export function collectMIDIMappingSummary(
       }];
     });
 
-  const parameterEntries: MIDIMappingSummaryEntry[] = Object.values(parameterBindings)
+  const parameterBindingList = Object.values(parameterBindings);
+  const parameterMessageCounts = new Map<string, number>();
+  for (const binding of parameterBindingList) {
+    const key = formatMIDIParameterMessageBinding(binding.message);
+    parameterMessageCounts.set(key, (parameterMessageCounts.get(key) ?? 0) + 1);
+  }
+
+  const parameterEntries: MIDIMappingSummaryEntry[] = parameterBindingList
     .map((binding) => ({
       id: binding.id,
       scope: 'parameter' as const,
@@ -222,6 +231,7 @@ export function collectMIDIMappingSummary(
       bindingLabel: formatMIDIParameterMessageBinding(binding.message),
       parameterBindingId: binding.id,
       parameterBinding: binding,
+      sharedMessageCount: parameterMessageCounts.get(formatMIDIParameterMessageBinding(binding.message)) ?? 1,
       parameterTarget: {
         clipId: binding.clipId,
         property: binding.property,

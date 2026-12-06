@@ -180,7 +180,7 @@ describe('midiBindingMutations', () => {
     });
   });
 
-  it('keeps CC assignments unique across parameter bindings', () => {
+  it('adds a binding when learning a CC that another parameter already uses', () => {
     setParameterMIDIBinding({
       clipId: 'clip-param',
       property: 'opacity',
@@ -190,7 +190,12 @@ describe('midiBindingMutations', () => {
     }, {
       type: 'control-change',
       channel: 1,
-      control: 7,
+      control: 20,
+    });
+    useMIDIStore.getState().setParameterBinding({
+      ...useMIDIStore.getState().parameterBindings['parameter:clip-param:opacity']!,
+      invert: true,
+      damping: true,
     });
 
     setParameterMIDIBinding({
@@ -202,16 +207,56 @@ describe('midiBindingMutations', () => {
     }, {
       type: 'control-change',
       channel: 1,
-      control: 7,
+      control: 20,
     });
 
     const state = useMIDIStore.getState();
-    expect(state.parameterBindings['parameter:clip-param:opacity']).toBeUndefined();
-    expect(state.parameterBindings['parameter:clip-param:scale.x']?.message).toEqual({
-      type: 'control-change',
-      channel: 1,
-      control: 7,
+    expect(state.parameterBindings['parameter:clip-param:opacity']).toMatchObject({
+      message: { type: 'control-change', channel: 1, control: 20 },
+      min: 0,
+      max: 1,
+      invert: true,
+      damping: true,
     });
+    expect(state.parameterBindings['parameter:clip-param:scale.x']).toMatchObject({
+      message: { type: 'control-change', channel: 1, control: 20 },
+      min: 0,
+      max: 2,
+    });
+    expect(state.parameterBindings['parameter:clip-param:scale.x']?.invert).toBeUndefined();
+  });
+
+  it('keeps other parameter bindings on a note when learning it for another parameter', () => {
+    setParameterMIDIBinding({ clipId: 'clip-a', property: 'opacity', label: 'A', min: 0, max: 1 }, { type: 'note', channel: 1, note: 70 });
+    setParameterMIDIBinding({ clipId: 'clip-b', property: 'opacity', label: 'B', min: 0, max: 1 }, { type: 'note', channel: 1, note: 70 });
+
+    expect(Object.keys(useMIDIStore.getState().parameterBindings).sort()).toEqual([
+      'parameter:clip-a:opacity',
+      'parameter:clip-b:opacity',
+    ]);
+  });
+
+  it('re-learning a parameter moves only its own binding', () => {
+    setParameterMIDIBinding({ clipId: 'clip-a', property: 'opacity', label: 'A', min: 0, max: 1 }, { type: 'control-change', channel: 1, control: 20 });
+    setParameterMIDIBinding({ clipId: 'clip-b', property: 'opacity', label: 'B', min: 0, max: 1 }, { type: 'control-change', channel: 1, control: 20 });
+
+    setParameterMIDIBinding({ clipId: 'clip-b', property: 'opacity', label: 'B', min: 0, max: 1 }, { type: 'control-change', channel: 1, control: 21 });
+
+    const state = useMIDIStore.getState();
+    expect(state.parameterBindings['parameter:clip-a:opacity']?.message).toEqual({ type: 'control-change', channel: 1, control: 20 });
+    expect(state.parameterBindings['parameter:clip-b:opacity']?.message).toEqual({ type: 'control-change', channel: 1, control: 21 });
+  });
+
+  it('a transport note still clears parameter bindings on that note', () => {
+    setParameterMIDIBinding({ clipId: 'clip-a', property: 'opacity', label: 'A', min: 0, max: 1 }, { type: 'note', channel: 1, note: 72 });
+    setParameterMIDIBinding({ clipId: 'clip-b', property: 'opacity', label: 'B', min: 0, max: 1 }, { type: 'note', channel: 1, note: 72 });
+    setParameterMIDIBinding({ clipId: 'clip-c', property: 'opacity', label: 'C', min: 0, max: 1 }, { type: 'control-change', channel: 1, control: 72 });
+
+    setTransportMIDIBinding('stop', { channel: 1, note: 72 });
+
+    const state = useMIDIStore.getState();
+    expect(state.transportBindings.stop).toEqual({ channel: 1, note: 72 });
+    expect(Object.keys(state.parameterBindings)).toEqual(['parameter:clip-c:opacity']);
   });
 
   it('preserves the last parameter value when re-learning a mapped value without one', () => {

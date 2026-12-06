@@ -173,11 +173,11 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 - Open from **View → Panels → MIDI Mapping**
 - Shows all currently assigned MIDI notes and control-change bindings in one list
 - Includes global transport bindings, per-marker bindings, Slot Grid trigger bindings, and property parameter bindings
-- Each row shows the note, target, and resulting command behavior
+- Each row shows the note, target, and resulting command behavior; a parameter row whose message drives several parameters says so (`· 3 parameters`)
 - Click any transport, marker, or slot mapping card to trigger the assigned action and preview what the MIDI note does
 - Mappings flash live while matching MIDI input is currently driving them
 - `Edit` opens inline controls for manual channel/note changes and marker reassignment
-- Parameter mappings expose inline `Min` / `Max` range inputs, an `Invert` toggle, and a `Damp` checkbox for smoothed value changes
+- Parameter mappings expose inline `Min` / `Max` range inputs, an `Invert` toggle, and a `Damp` checkbox for smoothed value changes; each binding has its own, also when several share one message
 - `Learn` and `Clear` remain available directly from the panel
 - Marker bindings support `Jump To Marker`, `Play From Marker`, and `Jump To Marker And Stop`
 
@@ -617,7 +617,7 @@ MIDI Control (N devices)
 - Matching mappings flash in the panel when the hardware input is used
 - Parameter bindings can be range-adjusted, inverted, and damped directly in the mapping panel
 - Empty-state guidance points back to Settings and the marker right-click menu
-- Right-click a numeric parameter name in the Properties panel to open its MIDI menu and learn or clear a MIDI note/CC binding. Right-clicking the numeric value itself still resets the value to its default. Learned CC values map across the parameter's configured range.
+- Right-click a numeric parameter name in the Properties panel to open its MIDI menu and learn or clear a MIDI note/CC binding. Right-clicking the numeric value itself still resets the value to its default. Learned CC values map across the parameter's configured range. Learning a note or CC that already drives other parameters adds a binding; the others keep theirs. A parameter note still takes the note from a transport, marker or slot binding, and those take it from parameters.
 
 ### Live MIDI values
 
@@ -626,7 +626,7 @@ MIDI Control (N devices)
 - A parameter with keyframes or with keyframe recording on takes MIDI as keyframes at the playhead (same as manual edits). Camera, mask, color and other parameters keep the store path, bundled into one undo step per frame.
 - All bindings share one animation-frame loop (damping, gate, newest CC value): however many messages arrive, the editor applies at most one update per frame. The preview follows every frame, the Properties panel about ten times per second.
 - Bindings without a valid MIDI message are dropped on load (project, `localStorage` `masterselects-midi`), skipped by the input dispatcher, and an error in a MIDI handler is logged (rate-limited) instead of reaching the sender (e.g. the Live Notes frame loop).
-- Open: when several parameter bindings share one MIDI message, only the first one fires.
+- Several parameters can follow one MIDI message (for example the Live Notes level on eight TVs): every binding of the message fires, each with its own range, invert, damping and gate. The input dispatcher indexes the bindings by message, so a continuous CC costs one lookup however many bindings exist.
 
 ---
 

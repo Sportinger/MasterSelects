@@ -147,6 +147,19 @@ describe('MIDI live values', () => {
     expect(frameCallbacks).toHaveLength(0);
   });
 
+  it('drives every parameter on one CC with its own range and invert', () => {
+    useMIDIStore.getState().setParameterBinding(ccBinding('clip-a', 'effect.fx-a.rfNoise', 20, { min: 0.2, max: 0.6 }));
+    useMIDIStore.getState().setParameterBinding(ccBinding('clip-b', 'effect.fx-b.rfNoise', 20, { invert: true }));
+    useMIDIStore.getState().setParameterBinding(ccBinding('clip-b', 'scale.y', 20, { min: 1, max: 3 }));
+
+    dispatchMIDIInputMessage([0xbf, 20, 127]);
+    runFrames(1);
+
+    expect(getMIDILiveValue('clip-a', 'effect.fx-a.rfNoise', 0.22)).toBeCloseTo(0.6, 6);
+    expect(getMIDILiveValue('clip-b', 'effect.fx-b.rfNoise', 0.22)).toBe(0);
+    expect(getMIDILiveValue('clip-b', 'scale.y', 1)).toBeCloseTo(3, 6);
+  });
+
   it('gates a note binding back to its minimum on Note-Off', () => {
     useMIDIStore.getState().setParameterBinding({
       ...ccBinding('clip-a', 'opacity', 0),

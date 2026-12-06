@@ -98,7 +98,7 @@ describe('LiveNotesMidiDevice', () => {
 describe('MIDI input dispatcher', () => {
   beforeEach(() => {
     vi.mocked(triggerMIDIParameterBinding).mockClear();
-    useMIDIStore.setState({ parameterBindings: {}, learnTarget: null, lastMessage: null });
+    useMIDIStore.setState({ parameterBindings: {}, learnTarget: null, lastMessage: null, activeMappingIds: {} });
   });
 
   it('virtual device messages drive note bindings; gate bindings fall back to min on Note-Off', () => {
@@ -129,6 +129,53 @@ describe('MIDI input dispatcher', () => {
     });
     dispatchMIDIInputMessage([0x80, 40, 0]);
     expect(triggerMIDIParameterBinding).not.toHaveBeenCalled();
+  });
+
+  it('fires every parameter binding of one CC, each with its own binding', () => {
+    const base = { label: 'Level', min: 0, max: 1, message: { type: 'control-change' as const, channel: 16, control: LIVE_NOTES_CC.level } };
+    useMIDIStore.getState().setParameterBinding({ ...base, id: 'parameter:tv-1:effect.fx-1.rfNoise', clipId: 'tv-1', property: 'effect.fx-1.rfNoise' });
+    useMIDIStore.getState().setParameterBinding({ ...base, id: 'parameter:tv-2:effect.fx-2.rfNoise', clipId: 'tv-2', property: 'effect.fx-2.rfNoise', invert: true, max: 0.4 });
+    useMIDIStore.getState().setParameterBinding({ ...base, id: 'parameter:tv-3:effect.fx-3.signalStrength', clipId: 'tv-3', property: 'effect.fx-3.signalStrength', damping: true });
+    useMIDIStore.getState().setParameterBinding({ ...base, id: 'parameter:tv-4:opacity', clipId: 'tv-4', property: 'opacity', message: { type: 'control-change', channel: 16, control: 99 } });
+
+    dispatchMIDIInputMessage([0xbf, LIVE_NOTES_CC.level, 90]);
+
+    const calls = vi.mocked(triggerMIDIParameterBinding).mock.calls;
+    expect(calls.map(([binding, value]) => [binding.id, value]).sort()).toEqual([
+      ['parameter:tv-1:effect.fx-1.rfNoise', 90],
+      ['parameter:tv-2:effect.fx-2.rfNoise', 90],
+      ['parameter:tv-3:effect.fx-3.signalStrength', 90],
+    ]);
+    expect(calls.find(([binding]) => binding.clipId === 'tv-2')?.[0]).toMatchObject({ invert: true, max: 0.4 });
+    expect(calls.find(([binding]) => binding.clipId === 'tv-3')?.[0]).toMatchObject({ damping: true });
+    expect(Object.keys(useMIDIStore.getState().activeMappingIds)).toEqual(expect.arrayContaining([
+      'parameter:tv-1:effect.fx-1.rfNoise', 'parameter:tv-2:effect.fx-2.rfNoise', 'parameter:tv-3:effect.fx-3.signalStrength',
+    ]));
+
+    // An edited binding (new range) is what the next message carries.
+    useMIDIStore.getState().setParameterBinding({ ...base, id: 'parameter:tv-1:effect.fx-1.rfNoise', clipId: 'tv-1', property: 'effect.fx-1.rfNoise', max: 0.25 });
+    vi.mocked(triggerMIDIParameterBinding).mockClear();
+    dispatchMIDIInputMessage([0xbf, LIVE_NOTES_CC.level, 10]);
+    expect(vi.mocked(triggerMIDIParameterBinding).mock.calls.find(([binding]) => binding.clipId === 'tv-1')?.[0]).toMatchObject({ max: 0.25 });
+    expect(triggerMIDIParameterBinding).toHaveBeenCalledTimes(3);
+  });
+
+  it('Note-On fires every binding of the note and Note-Off only the gate bindings', () => {
+    const note = { type: 'note' as const, channel: 16, note: 64 };
+    useMIDIStore.getState().setParameterBinding({ id: 'parameter:a:opacity', clipId: 'a', property: 'opacity', label: 'A', min: 0, max: 1, message: note, gate: true });
+    useMIDIStore.getState().setParameterBinding({ id: 'parameter:b:opacity', clipId: 'b', property: 'opacity', label: 'B', min: 0, max: 1, message: note, gate: true });
+    useMIDIStore.getState().setParameterBinding({ id: 'parameter:c:opacity', clipId: 'c', property: 'opacity', label: 'C', min: 0, max: 1, message: note });
+
+    dispatchMIDIInputMessage([0x9f, 64, 100]);
+    expect(vi.mocked(triggerMIDIParameterBinding).mock.calls.map(([binding, value]) => [binding.id, value]).sort()).toEqual([
+      ['parameter:a:opacity', 100], ['parameter:b:opacity', 100], ['parameter:c:opacity', 100],
+    ]);
+
+    vi.mocked(triggerMIDIParameterBinding).mockClear();
+    dispatchMIDIInputMessage([0x8f, 64, 0]);
+    expect(vi.mocked(triggerMIDIParameterBinding).mock.calls.map(([binding, value]) => [binding.id, value]).sort()).toEqual([
+      ['parameter:a:opacity', 0], ['parameter:b:opacity', 0],
+    ]);
   });
 
   it('MIDI learn captures a CC from a virtual device', () => {
