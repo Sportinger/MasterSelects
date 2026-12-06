@@ -628,6 +628,21 @@ process.on('SIGTERM', () => {
   process.exit(0);
 });
 
+/** Optional: splits live sound for Live Notes. Runs only where tools/live-stems-server/setup.sh installed it. */
+function startLiveStems() {
+  const server = path.join(repoRoot, 'tools', 'live-stems-server');
+  const python = path.join(server, 'venv', 'bin', 'python');
+  if (!fs.existsSync(python)) return;
+  const child = spawn(python, [path.join(server, 'server.py')], { cwd: server, stdio: 'inherit', env: childEnv });
+  children.push(child);
+  // The editor works without it, so its end never stops the dev stack.
+  child.on('error', (error) => console.warn(`[dev-full] Live stems server: ${error.message}`));
+  child.on('exit', () => {
+    const index = children.indexOf(child);
+    if (index >= 0) children.splice(index, 1);
+  });
+}
+
 ensureLocalDevVars();
 if (process.argv.includes('--sync-secrets-only')) {
   process.exit(0);
@@ -646,6 +661,7 @@ try {
   }
   startKernel();
   startApi();
+  startLiveStems();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   shuttingDown = true;

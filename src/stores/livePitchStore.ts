@@ -10,6 +10,7 @@ import {
   type LivePitchAnalysisSettings,
   type LivePitchSourceKind,
 } from '../services/livePitch/livePitchTypes';
+import type { LiveVoicesFrame } from '../services/livePitch/voices/liveVoicesTypes';
 
 export type LivePitchRunState = 'stopped' | 'starting' | 'running' | 'error';
 
@@ -32,6 +33,8 @@ export interface LivePitchRuntimeStatus {
   bpm: number;
   /** 0..1: how regular the beats are. */
   beatConfidence: number;
+  /** Bass, melody, split parts and instruments; null while switched off. */
+  voices: LiveVoicesFrame | null;
   /** Mean frontend + network time per hop (ms). */
   computeMs: number;
   /** Estimated audio-to-MIDI latency (ms): head delay + hop + compute + input buffering. */
@@ -56,6 +59,7 @@ export const IDLE_LIVE_PITCH_STATUS: LivePitchRuntimeStatus = {
   dominantPitchClass: null,
   bpm: 0,
   beatConfidence: 0,
+  voices: null,
   computeMs: 0,
   latencyMs: 0,
   deadlineMs: DEFAULT_LIVE_PITCH_DEADLINE_MS,
@@ -85,9 +89,9 @@ function nextLabel(analyses: readonly LivePitchAnalysisSettings[]): string {
   for (let n = 1; ; n += 1) if (!used.has(`Live Notes ${n}`)) return `Live Notes ${n}`;
 }
 
-/** Saved analyses from before an output existed get its default. */
+/** Saved analyses from before a setting or an output existed get its default. */
 function withAllOutputs(analysis: LivePitchAnalysisSettings): LivePitchAnalysisSettings {
-  return { ...analysis, outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS, ...analysis.outputs } };
+  return { ...analysis, split: analysis.split ?? 'off', outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS, ...analysis.outputs } };
 }
 
 function createId(): string {
@@ -112,6 +116,7 @@ export const useLivePitchStore = create<LivePitchStoreState>()(
             deadlineMs: DEFAULT_LIVE_PITCH_DEADLINE_MS,
             midiChannel: nextFreeMidiChannel(analyses),
             sensitivity: 0,
+            split: 'off',
             outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS },
             ...patch,
           };

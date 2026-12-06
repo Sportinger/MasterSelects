@@ -15,6 +15,7 @@ import { LIVE_NOTES_PITCH_CLASS_NAMES } from '../../../services/livePitch/liveNo
 import { needsBeatModel, type LivePitchAnalysisSettings, type LivePitchOutputs } from '../../../services/livePitch/livePitchTypes';
 import { getMIDINoteName } from '../../../types/midi';
 import { LiveRhythmStrip } from './LiveRhythmStrip';
+import { LiveVoicesStrip } from './LiveVoicesStrip';
 import { LivePitchRollCanvas } from './LivePitchRollCanvas';
 
 const PITCH_CLASSES = LIVE_NOTES_PITCH_CLASS_NAMES;
@@ -61,6 +62,33 @@ const OUTPUT_ROWS: OutputRow[] = [
   },
   { key: 'tempo', label: 'Tempo', detail: `CC ${LIVE_NOTES_CC.tempo} (60 BPM = 1, 200 BPM = 127)`, learn: [{ control: 'tempo', label: 'Send' }] },
   { key: 'pattern', label: 'Pattern', detail: `CC ${LIVE_NOTES_CC.pattern} (pulses on the learned groove)`, learn: [{ control: 'pattern', label: 'Send' }] },
+  {
+    key: 'voices',
+    label: 'Bass / melody',
+    detail: `CC ${LIVE_NOTES_CC.bassNote}/${LIVE_NOTES_CC.bassStrength} bass, ${LIVE_NOTES_CC.melodyNote}/${LIVE_NOTES_CC.melodyStrength} melody (note / strength)`,
+    learn: [
+      { control: 'bassNote', label: 'Bass' }, { control: 'bassStrength', label: 'Str' },
+      { control: 'melodyNote', label: 'Melody' }, { control: 'melodyStrength', label: 'Str' },
+    ],
+  },
+  {
+    key: 'parts',
+    label: 'Split parts',
+    detail: `CC ${LIVE_NOTES_CC.partDrums}-${LIVE_NOTES_CC.partRest} (needs Split instruments)`,
+    learn: [
+      { control: 'partDrums', label: 'Drums' }, { control: 'partBass', label: 'Bass' },
+      { control: 'partVocals', label: 'Vocals' }, { control: 'partRest', label: 'Rest' },
+    ],
+  },
+  {
+    key: 'instruments',
+    label: 'Instruments',
+    detail: 'how sure each one sounds (needs Split instruments)',
+    learn: [
+      { control: 'piano', label: 'Piano' }, { control: 'guitar', label: 'Guitar' }, { control: 'synth', label: 'Synth' },
+      { control: 'strings', label: 'Strings' }, { control: 'winds', label: 'Winds' }, { control: 'voice', label: 'Voice' },
+    ],
+  },
   { key: 'count', label: 'Note count', detail: `CC ${LIVE_NOTES_CC.count} (12 notes = 127)`, learn: [{ control: 'count', label: 'Send' }] },
   {
     key: 'range',
@@ -75,6 +103,12 @@ const OUTPUT_ROWS: OutputRow[] = [
     detail: `CC ${LIVE_NOTES_CC.chromaBase}-${LIVE_NOTES_CC.chromaBase + 11} (C ... B)`,
     learn: PITCH_CLASSES.map((name, pc) => ({ control: `chroma${pc}` as LiveNotesLearnControl, label: name })),
   },
+];
+
+const SPLIT_OPTIONS: InspectorSelectOption[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'fast', label: 'Fast' },
+  { value: 'better', label: 'Better, later' },
 ];
 
 interface LivePitchAnalysisCardProps {
@@ -229,6 +263,13 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           title="Shifts the calibrated decision threshold; higher detects quieter notes (and more false ones)"
           onChange={(sensitivity) => update({ sensitivity })}
         />
+        <ResolveInspectorRow
+          label="Split instruments"
+          title="Separates drums, bass, vocals and the rest on the graphics card, so bass and melody read better from a full mix. Keep it off with one input per instrument."
+        >
+          <InspectorSelect ariaLabel="Split instruments" value={analysis.split} options={SPLIT_OPTIONS}
+            onChange={(value) => update({ split: value as LivePitchAnalysisSettings['split'] })} />
+        </ResolveInspectorRow>
         <ResolveInspectorRow label="MIDI out" title="Channel of the virtual MIDI device; give each analysis its own">
           <InspectorSelect ariaLabel="MIDI channel" value={String(analysis.midiChannel)} options={midiChannelOptions}
             onChange={(value) => update({ midiChannel: Number(value) })} />
@@ -258,6 +299,8 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           bpm={status.bpm}
           confidence={status.beatConfidence}
         />
+
+        <LiveVoicesStrip voices={running ? status.voices : null} split={analysis.split} />
 
         <div className="live-notes-outputs">
           {OUTPUT_ROWS.map((row) => (

@@ -12,6 +12,7 @@
     "dev:cf": "wrangler pages dev . --port 8788 --persist-to .wrangler/state",
     "dev:api": "npm run cf:migrate:local && npm run dev:cf",
     "dev:full": "node scripts/dev-full.mjs",
+    "live-stems": "tools/live-stems-server/venv/bin/python tools/live-stems-server/server.py",
     "dev:lan": "node scripts/dev-full.mjs --lan",
     "cert:lan": "node scripts/make-lan-cert.mjs",
     "mcp": "node scripts/masterselects-mcp.mjs",

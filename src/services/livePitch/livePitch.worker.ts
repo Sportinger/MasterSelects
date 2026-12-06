@@ -34,6 +34,7 @@ const queue: Float32Array[] = [];
 let draining = false;
 const rhythm = new LiveRhythmAnalyzer();
 let beatPort: MessagePort | null = null;
+let voicesPort: MessagePort | null = null;
 let hop = new Float32Array(JIT_MPE_HOP);
 let hopFill = 0;
 
@@ -97,6 +98,10 @@ async function drain(): Promise<void> {
 function takeBlock(samples: Float32Array): void {
   for (let offset = 0; offset + RHYTHM_STEP <= samples.length; offset += RHYTHM_STEP) {
     const frame = rhythm.push(samples, offset);
+    if (voicesPort) {
+      const block = samples.slice(offset, offset + RHYTHM_STEP);
+      voicesPort.postMessage(block, [block.buffer]);
+    }
     hop.set(samples.subarray(offset, offset + RHYTHM_STEP), hopFill);
     hopFill += RHYTHM_STEP;
     const full = hopFill === JIT_MPE_HOP;
@@ -150,6 +155,10 @@ scope.onmessage = (event: MessageEvent<LivePitchWorkerRequest>) => {
     case 'attachBeat':
       attachBeat(data.port);
       break;
+    case 'attachVoices':
+      voicesPort?.close();
+      voicesPort = data.port;
+      break;
     case 'configure':
       settings = { deadlineMs: data.deadlineMs, sensitivity: data.sensitivity };
       engine?.configure(settings);
@@ -165,6 +174,8 @@ scope.onmessage = (event: MessageEvent<LivePitchWorkerRequest>) => {
       capturePort = null;
       beatPort?.close();
       beatPort = null;
+      voicesPort?.close();
+      voicesPort = null;
       queue.length = 0;
       void runner?.dispose();
       runner = null;

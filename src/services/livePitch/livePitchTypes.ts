@@ -2,6 +2,7 @@
 // worker frame results and the worker/worklet message shapes (runtime only).
 
 import type { LiveNoteEvent, LiveNoteSummary } from './liveNoteTracker';
+import type { LiveSplitMode } from './voices/liveVoicesTypes';
 import type { BeatModelFrame, LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 
 export type LivePitchSourceKind = 'input' | 'tab' | 'track' | 'master';
@@ -23,6 +24,12 @@ export interface LivePitchOutputs {
   beat: boolean;
   tempo: boolean;
   pattern: boolean;
+  /** Bass and melody: note and strength. */
+  voices: boolean;
+  /** Levels of the split parts (needs `split`). */
+  parts: boolean;
+  /** Instruments heard (needs `split`). */
+  instruments: boolean;
 }
 
 /** Durable settings of one analysis (no runtime handles). */
@@ -40,6 +47,8 @@ export interface LivePitchAnalysisSettings {
   /** MIDI channel 1..16 the virtual device sends on. */
   midiChannel: number;
   sensitivity: number;
+  /** Split the sound into drums, bass, vocals and the rest on the graphics card. */
+  split: LiveSplitMode;
   outputs: LivePitchOutputs;
 }
 
@@ -87,6 +96,8 @@ export type LivePitchWorkerRequest =
   | { type: 'attach'; port: MessagePort }
   /** Port to the beat worker; null when beat tracking is switched off. */
   | { type: 'attachBeat'; port: MessagePort | null }
+  /** Port to the bass and melody worker (gets every block); null when it is switched off. */
+  | { type: 'attachVoices'; port: MessagePort | null }
   | { type: 'configure'; deadlineMs: number; sensitivity: number }
   | { type: 'reset' }
   | { type: 'dispose' };
@@ -127,7 +138,15 @@ export const DEFAULT_LIVE_PITCH_OUTPUTS: LivePitchOutputs = {
   beat: true,
   tempo: true,
   pattern: true,
+  voices: true,
+  parts: true,
+  instruments: true,
 };
+
+/** Bass, melody, parts and instruments share one worker. */
+export function needsVoices(outputs: LivePitchOutputs): boolean {
+  return outputs.voices || outputs.parts || outputs.instruments;
+}
 
 /** Outputs that need the beat model. */
 export function needsBeatModel(outputs: LivePitchOutputs): boolean {
