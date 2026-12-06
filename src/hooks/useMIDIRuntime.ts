@@ -37,12 +37,10 @@ export function useMIDIRuntime() {
     let midiAccess: MIDIAccess | null = null;
 
     const attachInputListeners = (access: MIDIAccess) => {
-      const handleMessage = (event: MIDIMessageEvent) => {
-        if (event.data) dispatchMIDIInputMessage(event.data);
-      };
-
       access.inputs.forEach((input) => {
-        input.onmidimessage = handleMessage;
+        input.onmidimessage = (event: MIDIMessageEvent) => {
+          if (event.data) dispatchMIDIInputMessage(event.data, input.id);
+        };
       });
     };
 

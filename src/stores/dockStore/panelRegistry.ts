@@ -26,6 +26,7 @@ export const BUILT_IN_PANEL_TYPES: PanelType[] = [
   'ai-studio',
   'export',
   'midi-mapping',
+  'midi-controller',
   'live-notes',
   'capture',
   'go-live',
