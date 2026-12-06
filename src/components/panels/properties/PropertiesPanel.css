@@ -3258,6 +3258,19 @@
   color: var(--text-primary);
 }
 
+.slot-clip-knob-target {
+  display: flex;
+  gap: var(--sp-2, 8px);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot-clip-knob-range {
+  color: var(--text-secondary);
+}
+
 .slot-clip-hint {
   padding: 2px var(--sp-2) var(--sp-1);
   font-size: var(--font-xs, 11px);

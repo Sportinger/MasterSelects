@@ -33,6 +33,7 @@ import {
   createMIDISlotMappingId,
   createMIDITransportMappingId,
 } from './midiMappingSummary';
+import { getFocusedSlotCompositionId, isMIDIParameterBindingInScope } from './midiSlotScope';
 
 const log = Logger.create('MIDI');
 const MIDI_MAPPING_ACTIVE_HIGHLIGHT_MS = 450;
@@ -136,7 +137,10 @@ function findParameterBindings(message: MIDIParameterMessageBinding): readonly M
 }
 
 function triggerParameterBindings(bindings: readonly MIDIParameterBinding[], value: number): void {
+  // Knobs of other Slot Grid slots than the focused one stay silent (midiSlotScope).
+  const focused = getFocusedSlotCompositionId();
   for (const binding of bindings) {
+    if (!isMIDIParameterBindingInScope(binding, focused)) continue;
     markMappingActive(binding.id);
     void triggerMIDIParameterBinding(binding, value);
   }

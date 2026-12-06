@@ -11,6 +11,7 @@ import {
 import type { SerializableClip, TimelineSourceType, TimelineTrack } from '../../../types';
 import { ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
+import { SlotClipKnobs } from './SlotClipKnobs';
 
 const GRID_COLS = 12;
 const MIN_SLOT_WINDOW_SECONDS = 0.05;
@@ -457,6 +458,8 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
           {resolveSlotTransitionSeconds(settings) === 0 ? 'Cut' : 'Crossfade from the slot playing on this layer'}
         </div>
       </ResolveInspectorSection>
+
+      <SlotClipKnobs composition={composition} />
     </div>
   );
 }

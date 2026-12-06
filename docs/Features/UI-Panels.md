@@ -188,6 +188,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 - Details: [MIDI Controller Panel](./MIDI-Controller-Panel.md)
 - Slot bindings can be created from the Slot Grid filled-slot context menu, which opens this panel with a pending `Listening...` mapping
 - Slot Grid layer opacity bindings (`Layer A opacity` ... `Slot Grid master opacity`) are listed as parameter mappings with range, invert and damping
+- Knobs of a Slot Grid slot (learned while the slot is focused) show `focused slot only` and, with soft takeover, `pickup` in their behavior; see [Slot Grid › Knobs Per Slot](./Slot-Grid.md#knobs-per-slot)
 
 ### Capture Panel
 
@@ -628,6 +629,7 @@ MIDI Control (N devices)
 - A stored change (slider, undo, preset, AI tool) wins over the live value until the controller sends again. Export renders the stored project values.
 - Compositions playing on Slot Grid layers follow the same live values: a knob that drives a clip of a slotted composition also drives it on its layer (see [Slot Grid › Live Session](./Slot-Grid.md#live-session)).
 - The Slot Grid layer faders (`A`-`D`) and the master fader `M` are MIDI targets too: right-click a fader > `Learn MIDI`. They write the layer opacity directly (no clip, no undo step).
+- A binding learned while a Slot Grid slot is focused belongs to that slot when the parameter is in its composition: it fires only while that slot is focused, and as a CC it picks the value up softly (no jump after a slot change). The right-click menu of the parameter switches scope and pickup.
 - A parameter with keyframes or with keyframe recording on takes MIDI as keyframes at the playhead (same as manual edits). Camera, mask, color and other parameters keep the store path, bundled into one undo step per frame.
 - All bindings share one animation-frame loop (damping, gate, newest CC value): however many messages arrive, the editor applies at most one update per frame. The preview follows every frame, the Properties panel about ten times per second.
 - Bindings without a valid MIDI message are dropped on load (project, `localStorage` `masterselects-midi`), skipped by the input dispatcher, and an error in a MIDI handler is logged (rate-limited) instead of reaching the sender (e.g. the Live Notes frame loop).

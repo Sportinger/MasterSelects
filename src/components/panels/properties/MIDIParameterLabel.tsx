@@ -11,8 +11,11 @@ import {
 import {
   setParameterMIDIBinding,
   startLearningParameterMIDIBinding,
+  updateParameterMIDIBinding,
 } from '../../../services/midi/midiBindingMutations';
 import { AssignToSelectedControlMenuItem } from '../midiController/AssignToSelectedControlMenuItem';
+import { resolveBindingSlotComposition } from '../../../services/midi/midiSlotScope';
+import { useMediaStore } from '../../../stores/mediaStore';
 
 type MIDIParameterLabelElement = 'span' | 'label' | 'div' | 'h4';
 
@@ -179,6 +182,7 @@ export function MIDIParameterLabel({
               <div className="context-menu-item disabled">
                 Bound: {formatMIDIParameterMessageBinding(binding.message)}
               </div>
+              <MIDISlotScopeMenuItems bindingId={binding.id} onDone={() => setMenu(null)} />
               <div
                 className="context-menu-item"
                 onClick={() => {
@@ -208,6 +212,42 @@ export function MIDIParameterLabel({
     <>
       {labelElement}
       {menuElement}
+    </>
+  );
+}
+
+/** Scope and pickup of a bound parameter (docs/Features/Slot-Grid.md, "Knobs Per Slot"). */
+function MIDISlotScopeMenuItems({ bindingId, onDone }: { bindingId: string; onDone: () => void }) {
+  const binding = useMIDIStore((state) => state.parameterBindings[bindingId]);
+  const slotCompositionId = binding ? resolveBindingSlotComposition(binding) : null;
+  const slotName = useMediaStore((state) =>
+    slotCompositionId ? state.compositions.find((comp) => comp.id === slotCompositionId)?.name ?? 'slot' : null);
+  if (!binding) return null;
+  const isCC = binding.message.type === 'control-change';
+  return (
+    <>
+      {slotCompositionId && (
+        <div
+          className="context-menu-item"
+          onClick={() => {
+            updateParameterMIDIBinding(binding.id, { slotScope: binding.slotScope ? undefined : slotCompositionId });
+            onDone();
+          }}
+        >
+          {binding.slotScope ? '\u2713 ' : ''}Only while slot "{slotName}" is focused
+        </div>
+      )}
+      {isCC && (
+        <div
+          className="context-menu-item"
+          onClick={() => {
+            updateParameterMIDIBinding(binding.id, { pickup: binding.pickup ? undefined : true });
+            onDone();
+          }}
+        >
+          {binding.pickup ? '\u2713 ' : ''}Pickup (soft takeover)
+        </div>
+      )}
     </>
   );
 }

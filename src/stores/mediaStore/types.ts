@@ -471,6 +471,7 @@ export interface MediaState {
   activeLayerSlots: Record<number, string | null>;  // layerIndex (0=A..3=D) → compositionId
   layerOpacities: Record<number, number>;            // layerIndex (0=A..3=D) → opacity (0-1)
   masterLayerOpacity: number;                        // all live layers together (0-1), the Slot Grid master fader
+  focusedSlotCompositionId: string | null;           // most recently triggered slot (its MIDI knob setup is active)
 
   // Selection
   selectedIds: string[];

@@ -137,6 +137,8 @@ function getParameterBindingBehaviorLabel(binding: MIDIParameterBinding): string
     binding.invert ? 'inverted' : null,
     binding.damping ? 'damped' : null,
     binding.gate && binding.message.type === 'note' ? 'gate' : null,
+    binding.slotScope ? 'focused slot only' : null,
+    binding.pickup && binding.message.type === 'control-change' ? 'pickup' : null,
   ].filter(Boolean);
 
   return modifiers.length > 0 ? `${label} (${modifiers.join(', ')})` : label;

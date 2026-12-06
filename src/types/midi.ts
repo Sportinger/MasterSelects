@@ -55,6 +55,16 @@ export interface MIDIParameterBinding extends MIDIParameterTarget {
   damping?: boolean;
   /** Note bindings only: Note-Off sets the parameter back to its minimum (held key = on). */
   gate?: boolean;
+  /**
+   * Slot Grid knob setup: id of the slotted composition this binding belongs to. It fires only
+   * while that slot is the focused slot (the most recently triggered one). Missing = always.
+   */
+  slotScope?: string;
+  /**
+   * Soft takeover (CC): when the binding becomes active, the knob takes over only once its value
+   * reaches the parameter's current value, so switching slots never makes parameters jump.
+   */
+  pickup?: boolean;
 }
 
 export interface MIDILastMessage {

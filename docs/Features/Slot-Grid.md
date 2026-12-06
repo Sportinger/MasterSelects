@@ -78,6 +78,20 @@ Clicking a filled slot triggers it live:
 - Slots render at output resolution, also during playback.
 - Edits to a slotted composition reach its layer while it plays: the edited version replaces the playing one as soon as it has loaded.
 
+### Knobs Per Slot
+
+Each slot can have its own knob setup: the same controller knob drives opacity, speed or an effect parameter of the slot you just triggered, and something else in the next slot.
+
+1. Trigger the slot (click). It is now the focused slot; the `Slot Clip` tab shows `Focused slot`.
+2. Double-click it to open its composition in the editor, select a clip, right-click a parameter name > `Learn MIDI`, move the knob.
+3. The knob now belongs to this slot: it fires only while this slot is the focused slot (the slot triggered last; a column launch focuses its top filled row). Knobs learned while no slot is focused, or on parameters outside the focused slot's composition, fire always.
+4. `Slot Clip` > `Knobs` lists the slot's knobs (controller, parameter, range). `S` switches a knob between this slot only and every slot, `P` switches pickup.
+
+- Pickup (soft takeover) is on for slot knobs (CC): after a slot change, a knob takes over only once it reaches the parameter's current value, so nothing jumps. Notes and unscoped knobs apply at once unless pickup is switched on.
+- A knob works whether its slot is playing on a layer, open in the editor, or both. Keyframed parameters keep their animation on a live layer.
+- The right-click menu of a bound parameter shows the scope and pickup too; the MIDI Mapping panel marks slot knobs `focused slot only`.
+- The scope belongs to the composition, not the grid position: moving a slot keeps its knobs.
+
 ### MIDI For Layers
 
 - Right-click a row fader (`A`-`D`) or the `M` fader > `Learn MIDI`, then move a knob or fader on the controller.

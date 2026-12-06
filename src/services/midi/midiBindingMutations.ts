@@ -15,6 +15,7 @@ import {
   midiParameterMessagesMatch,
 } from '../../types/midi';
 import { cancelDampedMIDIParameterBinding } from './midiCommands';
+import { markMIDIPickedUp, resolveLearnSlotScope } from './midiSlotScope';
 
 interface ConflictOptions {
   transportAction?: MIDITransportAction;
@@ -188,6 +189,11 @@ export function setParameterMIDIBinding(
   // Other parameters on the same message keep their bindings: one message can drive several
   // parameters. A note still takes over from transport, marker and slot bindings, which would
   // otherwise shadow it.
+  // A new binding learned while a slot is focused belongs to that slot when the parameter is
+  // in its composition (midiSlotScope); a slot knob picks values up softly by default.
+  const slotScope = existingBinding ? existingBinding.slotScope : resolveLearnSlotScope(target);
+  const pickup = existingBinding ? existingBinding.pickup : (slotScope && message.type === 'control-change' ? true : undefined);
+
   if (message.type === 'note') {
     removeConflictingMIDICommandBindings({
       channel: message.channel,
@@ -195,7 +201,7 @@ export function setParameterMIDIBinding(
     });
   }
 
-  midiStore.setParameterBinding({
+  const binding: MIDIParameterBinding = {
     ...target,
     id: bindingId,
     message,
@@ -205,12 +211,16 @@ export function setParameterMIDIBinding(
     invert: existingBinding?.invert,
     damping: existingBinding?.damping,
     gate: message.type === 'note' ? existingBinding?.gate : undefined,
-  });
+    ...(slotScope ? { slotScope } : {}),
+    ...(pickup ? { pickup } : {}),
+  };
+  midiStore.setParameterBinding(binding);
+  markMIDIPickedUp(binding);
 }
 
 export function updateParameterMIDIBinding(
   bindingId: string,
-  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'gate'>>
+  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'gate' | 'slotScope' | 'pickup'>>
 ): void {
   const midiStore = useMIDIStore.getState();
   const binding = midiStore.parameterBindings[bindingId];

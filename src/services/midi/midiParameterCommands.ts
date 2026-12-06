@@ -8,6 +8,7 @@ import {
 import { pruneMIDILiveValues } from './midiLiveValues';
 import { resolveMIDIParameterCurrentValue } from './midiParameterValueResolvers';
 import { resolveParameterRange } from './midiParameterUtils';
+import { isMIDIParameterBindingInScope, shouldApplyPickup } from './midiSlotScope';
 
 const MIDI_PARAMETER_DAMPING_TIME_CONSTANT_MS = 90;
 const MIDI_PARAMETER_DAMPING_MIN_EPSILON = 0.0001;
@@ -109,7 +110,10 @@ export async function triggerMIDIParameterBinding(
   binding: MIDIParameterBinding,
   midiValue: number
 ): Promise<void> {
+  // A knob of a slot that is not focused does nothing (also when a caller skips the dispatcher).
+  if (!isMIDIParameterBindingInScope(binding)) return;
   const value = mapMIDIValueToParameter(binding, midiValue);
+  if (binding.pickup && !shouldApplyPickup(binding, value, resolveMIDIParameterCurrentValue(binding, value))) return;
 
   if (typeof globalThis.requestAnimationFrame !== 'function') {
     pendingMIDIParameterStates.delete(binding.id);
