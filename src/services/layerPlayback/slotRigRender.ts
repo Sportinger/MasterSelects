@@ -1,10 +1,14 @@
 // Render layers of a slot rig (slotRig.ts) at its layer's clock, through the
 // editor's nested-composition builder. MIDI live values (midiLiveValues.ts) apply
 // to the rig's clips by their source clip id, so a knob that drives a clip of the
-// slot composition also drives it while the slot plays on a live layer.
+// slot composition also drives it while the slot plays on a live layer. The slot
+// is the program picture: it fits the program frame whatever its own size.
 
 import type { Layer, NestedCompositionData } from '../../types/layers';
 import type { TimelineClip } from '../../types/timeline';
+import { getPreviewRenderReferenceSize } from '../../engine/render/renderReferenceSize';
+import { calculateFitToFrameScale } from '../../utils/sourcePixelScale';
+import { compositionPixelSizeOf, type CompositionPixelSize } from '../../utils/parentPositionFrame';
 import { createFrameContextAtTime } from '../layerBuilder/FrameContext';
 import { buildLayerBuilderNestedLayers } from '../layerBuilder/layerBuilderNestedLayerBuilder';
 import type { LayerBuilderProxyFrames } from '../layerBuilder/layerBuilderProxyFrames';
@@ -75,6 +79,32 @@ export function buildSlotRigInnerLayers(
   return { layers, root: liveRoot };
 }
 
+/**
+ * The composition-space frame a live layer composites in: the preview's render reference
+ * (the active composition, or the output resolution without one), else the active
+ * composition of the frame context. Null when neither is known.
+ */
+export function resolveSlotProgramFrameSize(ctx: Pick<FrameContext, 'activeCompId' | 'compositionById'>): CompositionPixelSize | null {
+  return getPreviewRenderReferenceSize()
+    ?? compositionPixelSizeOf(ctx.compositionById.get(ctx.activeCompId))
+    ?? null;
+}
+
+/**
+ * Uniform layer scale that fits a slot composition into the program frame (centred,
+ * letterboxed when the aspects differ). Layer scale 1 means native source pixels
+ * (utils/sourcePixelScale.ts): at scale 1 a 3840×2160 slot covered twice a 1920×1080
+ * program and a 1920×1080 slot half a 3840×2160 one. Without a known frame, 1.
+ */
+export function resolveSlotRigFitScale(
+  composition: { width?: number; height?: number },
+  frame: CompositionPixelSize | null | undefined,
+): number {
+  const size = compositionPixelSizeOf(composition);
+  if (!size || !frame || !compositionPixelSizeOf(frame)) return 1;
+  return calculateFitToFrameScale(size.width, size.height, frame.width, frame.height);
+}
+
 /** The full-frame layer that shows a rig on a live layer. */
 export function buildSlotRigLayer(params: {
   id: string;
@@ -83,10 +113,16 @@ export function buildSlotRigLayer(params: {
   opacity: number;
   ctx: FrameContext;
   proxyFrames: LayerBuilderProxyFrames;
+  /** Program frame the layer fits; defaults to resolveSlotProgramFrameSize(ctx). */
+  programFrame?: CompositionPixelSize | null;
 }): Layer | null {
   const built = buildSlotRigInnerLayers(params.frame, params.ctx, params.proxyFrames);
   if (!built || built.layers.length === 0) return null;
   const { composition } = params.frame.rig;
+  const fitScale = resolveSlotRigFitScale(
+    composition,
+    params.programFrame === undefined ? resolveSlotProgramFrameSize(params.ctx) : params.programFrame,
+  );
   const nestedComposition: NestedCompositionData = {
     compositionId: composition.id,
     layers: built.layers,
@@ -109,7 +145,7 @@ export function buildSlotRigLayer(params: {
     source: { type: 'image', mediaTime: params.frame.time, nestedComposition },
     effects: [],
     position: { x: 0, y: 0, z: 0 },
-    scale: { x: 1, y: 1 },
+    scale: { x: fitScale, y: fitScale },
     rotation: { x: 0, y: 0, z: 0 },
   };
 }

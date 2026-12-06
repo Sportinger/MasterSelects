@@ -76,6 +76,7 @@ Clicking a filled slot triggers it live:
 - A click switches the layer before anything else happens; the editor does not switch.
 - Prepared slots (badge `Wa`, playing `H`) start without loading. A slot that is not prepared yet loads first; until then the old slot stays on screen.
 - Slots render at output resolution, also during playback.
+- A slot fills the output whatever its composition size: a 3840×2160 slot in a 1920×1080 output is scaled to fit, as is a 1920×1080 slot in a 3840×2160 output. A slot with another aspect ratio is fitted whole and centred (bars at the sides or at the top and bottom). Its compositions keep their own layout inside it. (Before 2026-12-06 a slot larger than the output showed at its native pixel size, so a 4K slot in a 1080 output showed only its middle quarter and its inner compositions looked twice as wide.)
 - Edits to a slotted composition reach its layer while it plays: the edited version replaces the playing one as soon as it has loaded.
 
 ### Knobs Per Slot
@@ -128,6 +129,7 @@ Each active slot layer runs independently from the global editor timeline.
 
 - every layer keeps its own anchor time; layers keep running when the editor focus changes
 - a layer plays its composition as a slot rig (`services/layerPlayback/slotRig.ts`): the composition restored with the editor's nested-composition loader and rendered through the same nested builder as a composition clip, so solids, text, effects with keyframes, masks, 3D models with the composition camera and nested compositions look as in the editor
+- the rig's layer fits the program frame (`resolveSlotRigFitScale` in `slotRigRender.ts`): layer scale 1 means native source pixels, so the layer gets the scale that fits the slot composition into the preview's render reference (the active composition, or the output resolution without one). The inner compositions keep their own geometry; `tests/playwright/nested-compositions/nested-scale.spec.ts` pins both for the editor preview, export, live slots and warm decks
 - MIDI live values reach the clips of a playing slot by their clip id in the slot composition
 - only top-level audio of a slot plays; video elements follow the layer clock
 - deactivating a layer releases its rig and media (a prepared rig goes back to its slot deck)
