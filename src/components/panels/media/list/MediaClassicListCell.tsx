@@ -88,6 +88,12 @@ function MediaClassicStatusBadges({
           title={[getTrackingAssetStateLabel(item), getTrackingAssetCoverageLabel(item)].filter(Boolean).join('\n')}
         >Track</span>
       ) : null}
+      {'type' in item && item.type === 'composition' && item.slotOutput === true ? (
+        <span
+          className="media-item-slot-output-badge"
+          title="Slot output: where this composition is nested, it shows what the Slot Grid plays"
+        >Slot</span>
+      ) : null}
       {mediaFile?.audioProxyStatus === 'ready' && (
         <span className="media-item-audio-proxy-badge" title="WAV audio proxy ready">A</span>
       )}

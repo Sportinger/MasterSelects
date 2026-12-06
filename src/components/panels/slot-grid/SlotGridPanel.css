@@ -65,3 +65,26 @@
   border-radius: 50%;
   background: #3ecf6e;
 }
+
+/* "Preview" choice at the end of the bar (Slot-Grid.md, "Preview in the slot view"). */
+.slot-preview-select {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.slot-preview-select select {
+  max-width: 180px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-secondary, #1d1d1d);
+  color: var(--text-primary);
+  font-size: 11px;
+}

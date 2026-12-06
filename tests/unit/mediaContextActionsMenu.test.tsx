@@ -6,7 +6,7 @@ import {
   type MediaContextActionsMenuProps,
 } from '../../src/components/panels/media/context/MediaContextActionsMenu';
 import { flashBoardMediaBridge } from '../../src/services/flashboard/FlashBoardMediaBridge';
-import type { Composition, MediaFile } from '../../src/stores/mediaStore';
+import { useMediaStore, type Composition, type MediaFile } from '../../src/stores/mediaStore';
 
 const mediaFile = {
   id: 'media-generated',
@@ -156,6 +156,40 @@ describe('MediaContextActionsMenu', () => {
     fireEvent.click(screen.getByText('Create Comp'));
 
     expect(onCreateCompositionFromItem).toHaveBeenCalledWith(composition);
+  });
+
+  it('switches a composition to slot output and back', () => {
+    const composition: Composition = {
+      id: 'comp-screens', name: 'Slot-Ausgang', type: 'composition', parentId: null, createdAt: 1,
+      width: 3840, height: 800, frameRate: 25, duration: 60, backgroundColor: '#000000',
+    };
+    const updateComposition = vi.fn();
+    const useMediaStoreMock = vi.mocked(useMediaStore) as unknown as ReturnType<typeof vi.fn>;
+    const previousImplementation = useMediaStoreMock.getMockImplementation();
+    useMediaStoreMock.mockImplementation((selector?: (state: unknown) => unknown) => (
+      selector ? selector({ updateComposition }) : { updateComposition }
+    ));
+    const onClose = vi.fn();
+    const props = (comp: Composition) => createProps({
+      selectedItem: comp, selectedIds: [comp.id], composition: comp, mediaFile: null, isVideoFile: false, onClose,
+    });
+
+    try {
+      const { rerender } = render(<MediaContextActionsMenu {...props(composition)} />);
+      const item = screen.getByRole('menuitemcheckbox', { name: /Use as Slot Output/ });
+      expect(item).toHaveAttribute('aria-checked', 'false');
+      fireEvent.click(item);
+      expect(updateComposition).toHaveBeenLastCalledWith('comp-screens', { slotOutput: true });
+      expect(onClose).toHaveBeenCalledTimes(1);
+
+      rerender(<MediaContextActionsMenu {...props({ ...composition, slotOutput: true })} />);
+      const checked = screen.getByRole('menuitemcheckbox', { name: /Use as Slot Output/ });
+      expect(checked).toHaveAttribute('aria-checked', 'true');
+      fireEvent.click(checked);
+      expect(updateComposition).toHaveBeenLastCalledWith('comp-screens', { slotOutput: undefined });
+    } finally {
+      if (previousImplementation) useMediaStoreMock.mockImplementation(previousImplementation);
+    }
   });
 
   it('offers Create Comp for a camera live input', () => {

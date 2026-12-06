@@ -13,6 +13,7 @@ import { MediaContextExplorerSubmenu } from './MediaContextExplorerSubmenu';
 import { MediaContextMoveFolderSubmenu } from './MediaContextMoveFolderSubmenu';
 import { MediaContextRegenerateSubmenu } from './MediaContextRegenerateSubmenu';
 import { MediaContextSourceSubmenu } from './MediaContextSourceSubmenu';
+import { MediaContextSlotOutputItem } from './MediaContextSlotOutputItem';
 import { canDownloadMediaFileInBrowser } from './useMediaContextExplorerHandlers';
 import { flashBoardMediaBridge } from '../../../../services/flashboard/FlashBoardMediaBridge';
 import type { MediaImportAnchor } from '../panel/types';
@@ -286,6 +287,10 @@ export function MediaContextActionsMenu({
             <div className="context-menu-item" onClick={() => onOpenCompositionSettings(composition)}>
               Composition Settings...
             </div>
+          )}
+
+          {!multiSelect && composition && (
+            <MediaContextSlotOutputItem composition={composition} onClose={onClose} />
           )}
 
           {!multiSelect && solidItem && (

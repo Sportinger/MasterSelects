@@ -11,6 +11,10 @@ vi.mock('../../src/components/timeline/SlotGrid', () => ({
   ),
 }));
 
+vi.mock('../../src/components/panels/slot-grid/SlotPreviewSelect', () => ({
+  SlotPreviewSelect: () => <label data-testid="slot-preview-select" />,
+}));
+
 import { SlotGridPanel } from '../../src/components/panels/slot-grid/SlotGridPanel';
 
 afterEach(() => {
@@ -26,6 +30,7 @@ describe('SlotGridPanel', () => {
     const button = screen.getByRole('button', { name: 'Show Timeline' });
     expect(toolbar?.firstElementChild).toBe(button);
     expect(screen.getByTestId('slot-grid')).toHaveAttribute('data-standalone', 'true');
+    expect(toolbar).toContainElement(screen.getByTestId('slot-preview-select'));
 
     fireEvent.click(button);
 

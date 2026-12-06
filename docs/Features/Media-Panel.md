@@ -350,6 +350,7 @@ Duplicate (context menu or `Ctrl+D`), copy/paste, and the AI tool
 - Hovering a composition item can show a correctly aspect-fitted frame preview without changing the active Timeline composition.
 - Playhead position syncs between parent and nested compositions
 - Changes in nested comp reflect in parent timeline
+- Right-click a composition > `Use as Slot Output` to let it show the live Slot Grid program wherever it is nested; such a composition carries a `Slot` badge in the list and grid views. See [Slot Grid: Slot Output](./Slot-Grid.md#slot-output).
 
 ### Source Monitor
 - H.265/HEVC MP4/MOV files use the shared adaptive decoder for import thumbnails, hover playback and the source monitor. See [HEVC decoding](HEVC-Decoding.md).

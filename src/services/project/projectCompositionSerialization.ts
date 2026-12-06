@@ -303,6 +303,7 @@ export function convertCompositions(compositions: Composition[]): ProjectComposi
       renderSettings: comp.renderSettings ? structuredClone(comp.renderSettings) : undefined,
       still: comp.still === true ? true : undefined,
       guides: comp.guides?.length ? comp.guides.map((guide) => ({ ...guide })) : undefined,
+      slotOutput: comp.slotOutput === true ? true : undefined,
       tracks,
       ...(timelineData?.trackGroups?.length
         ? { trackGroups: timelineData.trackGroups.map(convertProjectTrackGroup) }
