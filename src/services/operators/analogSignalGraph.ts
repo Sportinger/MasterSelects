@@ -6,6 +6,9 @@ import { IMAGE_OPERATORS } from './imageOperators';
 import { compileImageOperatorGraph, compileImageOperatorPreview, type ImageOperatorCompileContext, type ImageOperatorPlan,
   type ImageOperatorPreviewTarget } from './imageOperatorGraph';
 import { ANALOG_SIGNAL_LAB_PARAMS } from '../../effects/analog/signal-lab/parameters';
+import { expandOperatorCompositions } from './operatorComposition';
+import { imageFilterShortcutKey } from './imageFilterShortcuts';
+import { bindImageOperatorValues, validateImageOperatorValues } from './imageOperatorValueBindings';
 
 export type AnalogSignalStageKind = 'encode' | 'rf' | 'vhs' | 'analyze' | 'decode' | 'resolve';
 export interface AnalogSignalStage {
@@ -129,29 +132,32 @@ function stageParams(item: BoundOperatorNode, definition: OperatorDefinition, pa
   }));
 }
 
-const compiledPlans = new Map<string, AnalogSignalPlan>();
-const COMPILED_PLAN_LIMIT = 16;
+/** Compiler-owned parameter of the image island: the decoder's signal amount (a uniform, so it never recompiles). */
+export const ANALOG_SIGNAL_AMOUNT_PARAM = '__analogSignalAmount';
 
-/**
- * The plan of a graph and its parameters for the render loop, compiled once per distinct graph and parameters (a
- * compile per frame cost about 3 ms of main thread at 2560×1440 playback). The plan is shared: callers read it only.
- */
-export function cachedAnalogSignalPlan(graph: EffectOperatorGraph, params: Record<string, unknown> = {}): AnalogSignalPlan {
-  const key = JSON.stringify([graph, params]);
-  const cached = compiledPlans.get(key);
-  if (cached) {
-    compiledPlans.delete(key);
-    compiledPlans.set(key, cached);
-    return cached;
-  }
-  const plan = compileAnalogSignalGraph(graph, params);
-  compiledPlans.set(key, plan);
-  if (compiledPlans.size > COMPILED_PLAN_LIMIT) compiledPlans.delete(compiledPlans.keys().next().value!);
-  return plan;
+interface AnalogStageSkeleton {
+  nodeId: string; kind: AnalogSignalStageKind; item: BoundOperatorNode; definition: OperatorDefinition;
+  input?: string; source?: string; receiver?: string;
 }
+interface AnalogImageIsland {
+  producerId: string; frameId?: string; decodeId?: string;
+  graph: EffectOperatorGraph; expanded: EffectOperatorGraph; context: ImageOperatorCompileContext;
+  expectedResources: string[];
+  /** Uniform-only rebinding is possible (no parameter-dependent resources such as glyph atlases). */
+  rebindable: boolean;
+  /** Compiled programs per identity-filter shortcut set; other parameters only refill uniforms. */
+  programs: Map<string, ImageOperatorPlan>;
+}
+/** Everything about a graph that does not depend on its parameters. */
+interface AnalogSignalStructure { skeletons: AnalogStageSkeleton[]; output: string; island?: AnalogImageIsland }
 
-export function compileAnalogSignalGraph(graph: EffectOperatorGraph, params: Record<string, unknown> = {}): AnalogSignalPlan {
-  const errors = validateAnalogSignalGraph(graph); if (errors.length) throw new Error(errors[0]);
+const ISLAND_PROGRAM_LIMIT = 8;
+const ANALOG_SIGNAL_LAB_DEFAULTS: Record<string, unknown> = Object.fromEntries(Object.entries(ANALOG_SIGNAL_LAB_PARAMS).map(([id, spec]) => [id, spec.default]));
+
+function prepareAnalogSignalStructure(source: EffectOperatorGraph): AnalogSignalStructure {
+  const errors = validateAnalogSignalGraph(source); if (errors.length) throw new Error(errors[0]);
+  // A snapshot: cached structures must not follow later in-place edits of the caller's graph.
+  const graph = structuredClone(source);
   const nodes = new Map(graph.nodes.map(item => [item.id, item]));
   const incoming = (id: string, port?: string) => graph.edges.find(item => item.to === id && (!port || item.input === port));
   const outputNode = graph.nodes.find(item => item.operator === 'image.output')!;
@@ -172,7 +178,7 @@ export function compileAnalogSignalGraph(graph: EffectOperatorGraph, params: Rec
   emit(outputNode.id);
   const aliases = new Map<string, string>();
   const resolveId = (id: string): string => aliases.has(id) ? resolveId(aliases.get(id)!) : id;
-  const stages: AnalogSignalStage[] = [];
+  const skeletons: AnalogStageSkeleton[] = [];
   for (const item of order) {
     const definition = getEffectOperator(item.operator)!;
     if (item.operator === 'image.frame') continue;
@@ -184,14 +190,87 @@ export function compileAnalogSignalGraph(graph: EffectOperatorGraph, params: Rec
     }
     const kind = kindByOperator[item.operator];
     if (!kind) continue;
-    const values = stageParams(item, definition, params);
     const primaryPort = kind === 'resolve' ? 'decoded' : kind === 'decode' ? 'signal' : definition.inputs[0]?.id;
-    const stage: AnalogSignalStage = { nodeId: item.id, kind, params: values };
-    if (primaryPort) stage.input = resolveId(incoming(item.id, primaryPort)!.from);
-    if (kind === 'resolve') stage.source = resolveId(incoming(item.id, 'source')!.from);
-    if (kind === 'decode') stage.receiver = resolveId(incoming(item.id, 'receiver')!.from);
-    stages.push(stage);
+    const skeleton: AnalogStageSkeleton = { nodeId: item.id, kind, item, definition };
+    if (primaryPort) skeleton.input = resolveId(incoming(item.id, primaryPort)!.from);
+    if (kind === 'resolve') skeleton.source = resolveId(incoming(item.id, 'source')!.from);
+    if (kind === 'decode') skeleton.receiver = resolveId(incoming(item.id, 'receiver')!.from);
+    skeletons.push(skeleton);
   }
+  if (!hasImageIsland) return { skeletons, output: resolveId(outputNode.id) };
+  const islandNodes = new Set<string>(), frameBoundaries = new Set<string>(), decodeBoundaries = new Map<string, Set<string>>();
+  const collect = (id: string, outputPort?: string) => {
+    if (islandNodes.has(id)) return;
+    const item = nodes.get(id); if (!item) return;
+    if (item.operator === 'image.frame') { frameBoundaries.add(id); return; }
+    if (item.operator === 'analog.pal-decode') {
+      const ports = decodeBoundaries.get(id) ?? new Set<string>(); if (outputPort) ports.add(outputPort); decodeBoundaries.set(id, ports); return;
+    }
+    islandNodes.add(id); for (const dependency of graph.edges.filter(edgeItem => edgeItem.to === id)) collect(dependency.from, dependency.output);
+  };
+  collect(outputProducer.id);
+  if (frameBoundaries.size > 1 || decodeBoundaries.size > 1) throw new Error('Analog image island supports at most one frame and one decode boundary.');
+  const frameId = [...frameBoundaries][0], decodeId = [...decodeBoundaries.keys()][0], decodePorts = decodeId ? decodeBoundaries.get(decodeId)! : new Set<string>();
+  if (decodeId && !skeletons.some(stage => stage.nodeId === decodeId && stage.kind === 'decode')) throw new Error('Analog image island decode boundary is not reachable.');
+  const usedIds = new Set(graph.nodes.map(item => item.id));
+  const uniqueId = (base: string) => { let id = base, suffix = 1; while (usedIds.has(id)) id = `${base}-${suffix++}`; usedIds.add(id); return id; };
+  const usedEdgeIds = new Set(graph.edges.map(item => item.id));
+  const uniqueEdgeId = (base: string) => { let id = base, suffix = 1; while (usedEdgeIds.has(id)) id = `${base}-${suffix++}`; usedEdgeIds.add(id); return id; };
+  const sourceNode: BoundOperatorNode = { id: uniqueId('__analog-source'), operator: 'image.named-input', operatorVersion: 1, bindings: { resource: 'source' } };
+  const decodedNode: BoundOperatorNode = { id: uniqueId('__analog-decoded'), operator: 'image.named-input', operatorVersion: 1, bindings: { resource: 'decoded' } };
+  const amountNode: BoundOperatorNode = { id: uniqueId('__analog-signal-amount'), operator: 'values.number', operatorVersion: 1,
+    bindings: { value: ANALOG_SIGNAL_AMOUNT_PARAM }, constants: { value: 0 } };
+  const imageOutput: BoundOperatorNode = { id: uniqueId('__analog-output'), operator: 'image.output', operatorVersion: 1, bindings: {} };
+  const replace = (id: string, port: string) => id === frameId ? { id: sourceNode.id, port: 'image' }
+    : id === decodeId && port === 'image' ? { id: decodedNode.id, port: 'image' }
+      : id === decodeId && port === 'signalAmount' ? { id: amountNode.id, port: 'value' } : { id, port };
+  const imageEdges = graph.edges.filter(item => islandNodes.has(item.to)).map(item => {
+    const from = replace(item.from, item.output);
+    return { ...item, from: from.id, output: from.port };
+  });
+  imageEdges.push(edge(uniqueEdgeId('__analog-output-edge'), outputProducer.id, incoming(outputNode.id, 'image')!.output, imageOutput.id, 'image'));
+  const boundaryNodes = [...(frameId ? [sourceNode] : []), ...(decodePorts.has('image') ? [decodedNode] : []), ...(decodePorts.has('signalAmount') ? [amountNode] : [])];
+  const imageGraph: EffectOperatorGraph = { version: 1, schemaVersion: 1, domain: 'image',
+    nodes: [...graph.nodes.filter(item => islandNodes.has(item.id)), ...boundaryNodes, imageOutput], edges: imageEdges, layout: {} };
+  const context: ImageOperatorCompileContext = { parameterSchema: ANALOG_SIGNAL_LAB_PARAMS,
+    namedImages: [{ id: 'source', sampling: 'manual-bilinear-clamp' }, { id: 'decoded', sampling: 'manual-bilinear-clamp' }] };
+  return { skeletons, output: outputProducer.id, island: { producerId: outputProducer.id, ...(frameId ? { frameId } : {}), ...(decodeId ? { decodeId } : {}),
+    graph: imageGraph, expanded: expandOperatorCompositions(imageGraph), context,
+    expectedResources: [...(frameId ? ['source'] : []), ...(decodePorts.has('image') ? ['decoded'] : [])],
+    // Glyph atlases and memory windows size resources from parameters (as in imageEffectRuntimePlan).
+    rebindable: !imageGraph.nodes.some(item => item.operator === 'glyph.atlas' || item.operator === 'source.memory-window'), programs: new Map() } };
+}
+
+function compileAnalogImageIsland(island: AnalogImageIsland, params: Record<string, unknown>): ImageOperatorPlan {
+  const program = compileImageOperatorGraph(island.graph, params, island.context);
+  if (program.capabilities.includes('derivative')) throw new Error('Analog compute resolve does not support fragment derivatives.');
+  if (program.passes?.length || (program.resourceInputs?.length ?? 0) !== island.expectedResources.length
+    || island.expectedResources.some(id => !program.resourceInputs?.includes(id))) {
+    throw new Error('Analog image island compiled unexpected passes or resource inputs.');
+  }
+  return program;
+}
+
+/** The island program for these parameters: compiled once per identity-filter shortcut set, otherwise only rebound. */
+function analogImageIslandProgram(island: AnalogImageIsland, params: Record<string, unknown>): ImageOperatorPlan {
+  if (!island.rebindable) return compileAnalogImageIsland(island, params);
+  const shortcutKey = imageFilterShortcutKey(island.expanded, params, island.context);
+  const template = island.programs.get(shortcutKey);
+  if (!template) {
+    const program = compileAnalogImageIsland(island, params);
+    island.programs.set(shortcutKey, program);
+    if (island.programs.size > ISLAND_PROGRAM_LIMIT) island.programs.delete(island.programs.keys().next().value!);
+    return program;
+  }
+  validateImageOperatorValues(island.graph, params, island.context);
+  return bindImageOperatorValues(template, params, island.context);
+}
+
+function bindAnalogSignalStructure(structure: AnalogSignalStructure, params: Record<string, unknown>): AnalogSignalPlan {
+  const stages: AnalogSignalStage[] = structure.skeletons.map(({ nodeId, kind, item, definition, input, source, receiver }) => ({
+    nodeId, kind, params: stageParams(item, definition, params),
+    ...(input !== undefined ? { input } : {}), ...(source !== undefined ? { source } : {}), ...(receiver !== undefined ? { receiver } : {}),
+  }));
   const stageById = new Map(stages.map(stage => [stage.nodeId, stage]));
   const signalLineage = (start: string | undefined) => {
     const lineage: AnalogSignalStage[] = [], seen = new Set<string>(); let current = start;
@@ -230,63 +309,78 @@ export function compileAnalogSignalGraph(graph: EffectOperatorGraph, params: Rec
     const receiver = decode?.receiver ? stageById.get(decode.receiver) : undefined;
     resolve.params.receiverAmount = receiver?.params.receiverAmount ?? 0;
   }
-  let output = resolveId(outputNode.id);
-  if (hasImageIsland) {
-    const islandNodes = new Set<string>(), frameBoundaries = new Set<string>(), decodeBoundaries = new Map<string, Set<string>>();
-    const collect = (id: string, outputPort?: string) => {
-      if (islandNodes.has(id)) return;
-      const item = nodes.get(id); if (!item) return;
-      if (item.operator === 'image.frame') { frameBoundaries.add(id); return; }
-      if (item.operator === 'analog.pal-decode') {
-        const ports = decodeBoundaries.get(id) ?? new Set<string>(); if (outputPort) ports.add(outputPort); decodeBoundaries.set(id, ports); return;
-      }
-      islandNodes.add(id); for (const dependency of graph.edges.filter(edgeItem => edgeItem.to === id)) collect(dependency.from, dependency.output);
-    };
-    collect(outputProducer.id);
-    if (frameBoundaries.size > 1 || decodeBoundaries.size > 1) throw new Error('Analog image island supports at most one frame and one decode boundary.');
-    const frameId = [...frameBoundaries][0], decodeId = [...decodeBoundaries.keys()][0], decodePorts = decodeId ? decodeBoundaries.get(decodeId)! : new Set<string>();
-    const decode = decodeId ? stages.find(stage => stage.nodeId === decodeId && stage.kind === 'decode') : undefined;
-    if (decodeId && !decode) throw new Error('Analog image island decode boundary is not reachable.');
+  const island = structure.island;
+  if (island) {
+    const decode = island.decodeId ? stages.find(stage => stage.nodeId === island.decodeId && stage.kind === 'decode') : undefined;
     const signalAmount = decode ? Math.max(0, Math.min(1, Math.max(Number(decode.params.palAmount ?? 0), Number(decode.params.rfAmount ?? 0),
       Number(decode.params.vhsAmount ?? 0), Number(decode.params.receiverAmount ?? 0)))) : 0;
-    const usedIds = new Set(graph.nodes.map(item => item.id));
-    const uniqueId = (base: string) => { let id = base, suffix = 1; while (usedIds.has(id)) id = `${base}-${suffix++}`; usedIds.add(id); return id; };
-    const usedEdgeIds = new Set(graph.edges.map(item => item.id));
-    const uniqueEdgeId = (base: string) => { let id = base, suffix = 1; while (usedEdgeIds.has(id)) id = `${base}-${suffix++}`; usedEdgeIds.add(id); return id; };
-    const sourceNode: BoundOperatorNode = { id: uniqueId('__analog-source'), operator: 'image.named-input', operatorVersion: 1, bindings: { resource: 'source' } };
-    const decodedNode: BoundOperatorNode = { id: uniqueId('__analog-decoded'), operator: 'image.named-input', operatorVersion: 1, bindings: { resource: 'decoded' } };
-    const amountNode: BoundOperatorNode = { id: uniqueId('__analog-signal-amount'), operator: 'values.number', operatorVersion: 1, bindings: {}, constants: { value: signalAmount } };
-    const imageOutput: BoundOperatorNode = { id: uniqueId('__analog-output'), operator: 'image.output', operatorVersion: 1, bindings: {} };
-    const replace = (id: string, port: string) => id === frameId ? { id: sourceNode.id, port: 'image' }
-      : id === decodeId && port === 'image' ? { id: decodedNode.id, port: 'image' }
-        : id === decodeId && port === 'signalAmount' ? { id: amountNode.id, port: 'value' } : { id, port };
-    const imageEdges = graph.edges.filter(item => islandNodes.has(item.to)).map(item => {
-      const from = replace(item.from, item.output);
-      return { ...item, from: from.id, output: from.port };
-    });
-    imageEdges.push(edge(uniqueEdgeId('__analog-output-edge'), outputProducer.id, incoming(outputNode.id, 'image')!.output, imageOutput.id, 'image'));
-    const boundaryNodes = [...(frameId ? [sourceNode] : []), ...(decodePorts.has('image') ? [decodedNode] : []), ...(decodePorts.has('signalAmount') ? [amountNode] : [])];
-    const imageGraph: EffectOperatorGraph = { version: 1, schemaVersion: 1, domain: 'image',
-      nodes: [...graph.nodes.filter(item => islandNodes.has(item.id)), ...boundaryNodes, imageOutput], edges: imageEdges, layout: {} };
-    const defaults = Object.fromEntries(Object.entries(ANALOG_SIGNAL_LAB_PARAMS).map(([id, spec]) => [id, spec.default]));
-    const imageParams = { ...defaults, ...params };
-    const imageContext: ImageOperatorCompileContext = { parameterSchema: ANALOG_SIGNAL_LAB_PARAMS,
-      namedImages: [{ id: 'source', sampling: 'manual-bilinear-clamp' }, { id: 'decoded', sampling: 'manual-bilinear-clamp' }] };
-    const imageProgram = compileImageOperatorGraph(imageGraph, imageParams, imageContext);
-    if (imageProgram.capabilities.includes('derivative')) throw new Error('Analog compute resolve does not support fragment derivatives.');
-    const expectedResources = [...(frameId ? ['source'] : []), ...(decodePorts.has('image') ? ['decoded'] : [])];
-    if (imageProgram.passes?.length || (imageProgram.resourceInputs?.length ?? 0) !== expectedResources.length
-      || expectedResources.some(id => !imageProgram.resourceInputs?.includes(id))) {
-      throw new Error('Analog image island compiled unexpected passes or resource inputs.');
-    }
-    stages.push({ nodeId: outputProducer.id, kind: 'resolve', ...(decodeId ? { input: decodeId } : {}), ...(frameId ? { source: frameId } : {}), params: {
+    const imageParams = { ...ANALOG_SIGNAL_LAB_DEFAULTS, ...params, [ANALOG_SIGNAL_AMOUNT_PARAM]: signalAmount };
+    const imageProgram = analogImageIslandProgram(island, imageParams);
+    stages.push({ nodeId: island.producerId, kind: 'resolve', ...(island.decodeId ? { input: island.decodeId } : {}), ...(island.frameId ? { source: island.frameId } : {}), params: {
       palAmount: decode?.params.palAmount ?? 0, rfAmount: decode?.params.rfAmount ?? 0, vhsAmount: decode?.params.vhsAmount ?? 0,
       receiverAmount: decode?.params.receiverAmount ?? 0, signalAmount,
-    }, imageProgram, imagePreview: { graph: imageGraph, params: imageParams, context: imageContext } });
-    output = outputProducer.id;
+    }, imageProgram, imagePreview: { graph: island.graph, params: imageParams, context: island.context } });
   }
-  const stable = JSON.stringify({ stages, output });
-  return { key: `analog-signal-v1-${hash(stable)}`, stages, output, passthrough: stages.length === 0 };
+  // The key covers stage values and the island program by its code key and uniform values, not its whole instruction list.
+  const stable = JSON.stringify({ stages: stages.map(({ imageProgram, imagePreview: _preview, ...stage }) => imageProgram
+    ? { ...stage, image: [imageProgram.key, imageProgram.values] } : stage), output: structure.output });
+  return { key: `analog-signal-v1-${hash(stable)}`, stages, output: structure.output, passthrough: stages.length === 0 };
+}
+
+
+// Card positions and folders are editor presentation; the compiler never reads them.
+const analogStructureKey = (graph: EffectOperatorGraph) => JSON.stringify([graph.version, graph.schemaVersion, graph.domain, graph.nodes, graph.edges]);
+
+const deepFreeze = <T>(value: T): T => {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const item of Object.values(value)) deepFreeze(item);
+  }
+  return value;
+};
+let renderDefaultGraph: { graph: EffectOperatorGraph; key: string } | undefined;
+
+/** The default graph for effects that store none, built once for the render loop (frozen: callers only read it). */
+export function defaultAnalogSignalGraphForRender(): EffectOperatorGraph {
+  if (!renderDefaultGraph) {
+    const graph = deepFreeze(createDefaultAnalogSignalGraph());
+    renderDefaultGraph = { graph, key: analogStructureKey(graph) };
+  }
+  return renderDefaultGraph.graph;
+}
+
+interface CachedAnalogStructure { structure: AnalogSignalStructure; plans: Map<string, AnalogSignalPlan> }
+const cachedStructures = new Map<string, CachedAnalogStructure>();
+const STRUCTURE_LIMIT = 16;
+const PLANS_PER_STRUCTURE = 8;
+
+/**
+ * The plan of a graph and its parameters for the render loop. The graph is prepared once (validation, stage order, image
+ * island program); new parameter values (keyframes, MIDI) only refill stage values and island uniforms. A full compile
+ * per changed value cost about 3 ms of main thread per effect. The plan is shared: callers read it only.
+ */
+export function cachedAnalogSignalPlan(graph: EffectOperatorGraph, params: Record<string, unknown> = {}): AnalogSignalPlan {
+  const structureKey = graph === renderDefaultGraph?.graph ? renderDefaultGraph.key : analogStructureKey(graph);
+  let entry = cachedStructures.get(structureKey);
+  if (entry) {
+    cachedStructures.delete(structureKey);
+    cachedStructures.set(structureKey, entry);
+  } else {
+    entry = { structure: prepareAnalogSignalStructure(graph), plans: new Map() };
+    cachedStructures.set(structureKey, entry);
+    if (cachedStructures.size > STRUCTURE_LIMIT) cachedStructures.delete(cachedStructures.keys().next().value!);
+  }
+  const paramsKey = JSON.stringify(params);
+  const cached = entry.plans.get(paramsKey);
+  if (cached) return cached;
+  const plan = bindAnalogSignalStructure(entry.structure, params);
+  entry.plans.set(paramsKey, plan);
+  if (entry.plans.size > PLANS_PER_STRUCTURE) entry.plans.delete(entry.plans.keys().next().value!);
+  return plan;
+}
+
+export function compileAnalogSignalGraph(graph: EffectOperatorGraph, params: Record<string, unknown> = {}): AnalogSignalPlan {
+  return bindAnalogSignalStructure(prepareAnalogSignalStructure(graph), params);
 }
 
 /** Reuses the normal Analog compiler by projecting an explicit preview target onto a temporary image output. */

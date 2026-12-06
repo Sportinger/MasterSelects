@@ -15,6 +15,19 @@ describe('Analog Signal operator graph compiler', () => {
     graph.nodes.find(node => node.id === 'vhs')!.bypassed = true;
     expect(cachedAnalogSignalPlan(graph, { rfNoise: 0.4 }).stages.map(stage => stage.kind)).not.toContain('vhs');
   });
+  it('rebinds new parameter values (MIDI, keyframes) without recompiling the graph', () => {
+    const graph = createDefaultAnalogSignalGraph();
+    const first = cachedAnalogSignalPlan(graph, { signalStrength: 0.4, rfNoise: 0.3, scanlines: 0.2 });
+    const values = { signalStrength: 0.21, rfNoise: 0.77, scanlines: 0.6, syncInstability: 0.5, rfAmount: 0.4 };
+    const rebound = cachedAnalogSignalPlan(graph, values);
+    const resolve = (plan: typeof first) => plan.stages.find(stage => stage.kind === 'resolve' && stage.imageProgram)!.imageProgram!;
+    // Same compiled island program (shared instruction list), new uniform values and stage values.
+    expect(resolve(rebound).instructions).toBe(resolve(first).instructions);
+    expect(resolve(rebound).values).not.toEqual(resolve(first).values);
+    // Exactly what a full compile of these values produces, signal amount included.
+    expect(rebound).toEqual(compileAnalogSignalGraph(graph, values));
+    expect(rebound.stages.find(stage => stage.kind === 'decode')!.params.signalStrength).toBe(0.21);
+  });
   it('rejects fragment derivatives before building a compute program', () => {
     const graph = createDefaultAnalogSignalGraph();
     graph.nodes.push({ id: 'fragment-gradient', operator: 'image.derivative.coarse.scalar', operatorVersion: 1, bindings: {} });
