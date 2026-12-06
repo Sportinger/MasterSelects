@@ -81,6 +81,15 @@ describe('project composition duration persistence', () => {
     expect(video.still).toBeUndefined();
   });
 
+  it('restores the slot output flag and drops anything but true', () => {
+    const [output, plain] = convertProjectCompositionToStore([
+      { ...projectComposition(5, 5, true), slotOutput: true },
+      { ...projectComposition(5, 5, true), id: 'comp-2', slotOutput: 'yes' as never },
+    ]);
+    expect(output.slotOutput).toBe(true);
+    expect(plain.slotOutput).toBeUndefined();
+  });
+
   it('restores valid ruler guides and drops broken ones', () => {
     const [composition] = convertProjectCompositionToStore([{
       ...projectComposition(5, 5, true),

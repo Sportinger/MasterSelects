@@ -371,6 +371,12 @@ export interface Composition extends MediaItem {
   still?: boolean;
   /** Ruler guides in composition pixels, shown and snapped to in the Preview. */
   guides?: import('../../types/compositionGuides').CompositionGuide[];
+  /**
+   * Slot output ("Slot-Ausgang"): where this composition is nested, it shows the live slot
+   * program (layers A-D of the Slot Grid) instead of its own clips while a slot plays.
+   * See services/layerPlayback/slotOutput.ts and docs/Features/Slot-Grid.md.
+   */
+  slotOutput?: boolean;
 }
 
 // Folder for organization

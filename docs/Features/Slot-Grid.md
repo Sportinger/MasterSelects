@@ -14,6 +14,7 @@ The Slot Grid sits on top of the Timeline panel and turns compositions into laun
 - 12 columns provide launch positions per layer
 - grid/timeline transitions are animated through `slotGridProgress`
 - each active layer keeps its own wall-clock playback state
+- a composition marked as [Slot Output](#slot-output) shows what the grid plays, wherever it is nested (for example on the screens of a 3D stage)
 
 ---
 
@@ -135,6 +136,35 @@ Each active slot layer runs independently from the global editor timeline.
 - deactivating a layer releases its rig and media (a prepared rig goes back to its slot deck)
 
 The playback is managed by `layerPlaybackManager`; crossfade timing lives in `services/layerPlayback/slotTransition.ts`.
+
+---
+
+## Slot Output
+
+See how the slots play on a stage. A composition marked as slot output shows what the grid plays (layers `A` to `D`, with their faders, the `M` fader and the crossfades) wherever it is nested. Put it on the screens of a 3D stage, open the stage in the editor, and the screens change with every slot you trigger.
+
+1. Create a composition for the program, for example `Slot-Ausgang` at the size of the screens' picture (3840×800 for a row of eight screens).
+2. Right-click it in the Media panel > `Use as Slot Output`. It now shows a `Slot` badge. The same entry switches it off again.
+3. Nest it on the screens of the stage, as you would nest any composition (crop each screen with its source rectangle as before).
+4. Open the stage in the editor and switch to the Slot Grid. Trigger slots: the preview keeps showing the stage, and the screens show the slots.
+
+- While no slot plays, the slot output shows its own clips: put a still or a test pattern into it for the stage's resting picture.
+- The slots fill the slot output's frame as they fill the program: a slot with another aspect ratio is fitted whole and centred.
+- Without a slot output in the open composition the slot view shows only the program, as before.
+- A slot that plays the stage itself (or any composition holding the slot output) cannot show itself on its own screens: inside that slot the screens stay empty, and the console says so once.
+- Outputs that follow the preview (`Active Composition`, `Program`) show the stage while it is open with a live slot output, because they show what the preview shows. Outputs set to a composition or a slot are not affected.
+
+**Tip:** a 3D stage view of the show and a rehearsal of the cues are the same session: trigger the cues with MIDI as usual, the stage follows.
+
+### Technical details
+
+- The flag is `Composition.slotOutput` (`true` or absent), saved with the project. From code or the AI bridge: `useMediaStore.getState().updateComposition(compositionId, { slotOutput: true })`; `{ slotOutput: undefined }` switches it off.
+- `services/layerPlayback/slotOutput.ts` builds the inner layers of a composition clip that nests a slot output: `layerPlaybackManager.buildProgramLayers` stacks every live layer (incoming and fading-out slots) with `A` on top, fitted into the slot output's width and height (`programFrame` of `buildSlotRigLayer`). The hook sits in `buildLayerBuilderNestedLayers`, so it works at any nesting depth and also when the slot output has no clips of its own. The program is built once per frame and frame size; eight screens share it.
+- `LayerBuilderService.buildLayersFromStore`: when the open composition nests a slot output (`clipsContainSlotOutput`, at any depth) and a slot is live, the preview builds the composition every frame (the program runs on the slots' clocks, not on the editor playhead) and merges no live layers on top, in the slot view and in the timeline view. Without a slot output the program-only slot view is unchanged.
+- Loop guard: while the program is being built, a slot output met inside a slot rig returns no layers and logs `Slot output "…" is inside a playing slot` once per composition.
+- Audio, slot media sync, MIDI triggering and the Slot Grid behave as before: the slots still play in `layerPlaybackManager`; only where their picture is drawn changes.
+- Limits: export, thumbnails, previews pinned to another composition and outputs set to a composition render the slot output with its own clips, because the live program exists only in the editor preview.
+- Tests: `tests/unit/slotOutput.test.ts`.
 
 ---
 

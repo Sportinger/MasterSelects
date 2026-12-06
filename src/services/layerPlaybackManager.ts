@@ -28,6 +28,8 @@ import { createSlotRig, disposeSlotRig, forEachSlotRigClip, getSlotRigRoot, type
 import { attachSlotRigMedia, pauseSlotRigMedia, syncSlotRigMedia } from './layerPlayback/slotRigMedia';
 import { buildSlotRigLayer } from './layerPlayback/slotRigRender';
 import { registerLiveSlotClipSource } from './midi/midiSlotClipTargets';
+import { registerSlotProgramSource } from './layerPlayback/slotOutput';
+import type { CompositionPixelSize } from '../utils/parentPositionFrame';
 import {
   createSlotFade,
   getIncomingSlotOpacity,
@@ -296,8 +298,14 @@ class LayerPlaybackManager {
   /**
    * Render layers of one live layer, top first: the current slot, then slots fading
    * out under it. Each uses its own wall clock, not the editor playhead.
+   * `programFrame` is the frame the slots fit into (default: the preview's render reference).
    */
-  buildLayersForLayer(layerIndex: number, ctx: FrameContext, proxyFrames: LayerBuilderProxyFrames): Layer[] {
+  buildLayersForLayer(
+    layerIndex: number,
+    ctx: FrameContext,
+    proxyFrames: LayerBuilderProxyFrames,
+    programFrame?: CompositionPixelSize,
+  ): Layer[] {
     const now = performance.now();
     this.sweepOutgoing(now);
     const media = readMedia();
@@ -306,14 +314,26 @@ class LayerPlaybackManager {
     const state = this.layerStates.get(layerIndex);
     if (state) {
       this.swapRebuiltRig(layerIndex, state);
-      const layer = this.buildStateLayer(layerIndex, state, layerOpacity * this.getVisibleLevel(state, now), ctx, proxyFrames);
+      const layer = this.buildStateLayer(layerIndex, state, layerOpacity * this.getVisibleLevel(state, now), ctx, proxyFrames, programFrame);
       if (layer) layers.push(layer);
     }
     const underIncoming = state !== undefined;
     for (const entry of this.outgoing.get(layerIndex) ?? []) {
       const level = getOutgoingSlotOpacity(entry.fade, now, { underIncoming });
-      const layer = this.buildStateLayer(layerIndex, entry.state, layerOpacity * level, ctx, proxyFrames);
+      const layer = this.buildStateLayer(layerIndex, entry.state, layerOpacity * level, ctx, proxyFrames, programFrame);
       if (layer) layers.push(layer);
+    }
+    return layers;
+  }
+
+  /**
+   * The slot program: every live layer, A on top, fitted into `programFrame`. A slot-output
+   * composition shows it where it is nested (layerPlayback/slotOutput.ts).
+   */
+  buildProgramLayers(ctx: FrameContext, proxyFrames: LayerBuilderProxyFrames, programFrame: CompositionPixelSize): Layer[] {
+    const layers: Layer[] = [];
+    for (const layerIndex of this.getRenderLayerIndices().toSorted((a, b) => a - b)) {
+      layers.push(...this.buildLayersForLayer(layerIndex, ctx, proxyFrames, programFrame));
     }
     return layers;
   }
@@ -347,6 +367,7 @@ class LayerPlaybackManager {
     opacity: number,
     ctx: FrameContext,
     proxyFrames: LayerBuilderProxyFrames,
+    programFrame?: CompositionPixelSize,
   ): Layer | null {
     if (!state.rig || opacity <= 0) return null;
     const playback = this.resolveLayerPlayback(state, layerIndex);
@@ -358,6 +379,7 @@ class LayerPlaybackManager {
       opacity,
       ctx,
       proxyFrames,
+      ...(programFrame ? { programFrame } : {}),
     });
   }
 
@@ -555,3 +577,7 @@ class LayerPlaybackManager {
 // Singleton
 export const layerPlaybackManager = new LayerPlaybackManager();
 registerLiveSlotClipSource((sourceClipId) => layerPlaybackManager.findLiveClip(sourceClipId));
+registerSlotProgramSource({
+  isLive: () => layerPlaybackManager.hasActiveLayers(),
+  buildProgramLayers: (ctx, proxyFrames, programFrame) => layerPlaybackManager.buildProgramLayers(ctx, proxyFrames, programFrame),
+});
