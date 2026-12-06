@@ -140,6 +140,11 @@ export function DockTabPane({ group }: DockTabPaneProps) {
   const isActivePanelMaximized = activePanel?.id === maximizedPanelId;
   const layoutAnimationId = activePanel ? `panel:${activePanel.id}` : `group:${group.id}`;
   const hasTimelinePanel = timelinePanel !== null;
+  // In the slot view the composition tabs give way to the deck tabs next to the "Slot Grid"
+  // title (SlotGridPanel); the tab row collapses like the legacy morph did.
+  const timelinePanelInSlotGrid = useSlotGridPanelStore(state => (
+    timelinePanel !== null && state.modes[timelinePanel.id] === 'slot-grid'
+  ));
   const openCompositions = hasTimelinePanel ? getOpenCompositions() : [];
 
   const selectedPropertiesName = useMemo(() => {
@@ -424,7 +429,7 @@ export function DockTabPane({ group }: DockTabPaneProps) {
           hasTimelinePanel={hasTimelinePanel}
           timelinePanel={timelinePanel}
           openCompositions={openCompositions}
-          slotGridProgress={slotGridProgress}
+          slotGridProgress={timelinePanelInSlotGrid ? 1 : slotGridProgress}
           holdingTabId={holdDrag.holdingTabId}
           holdProgress={holdDrag.holdProgress}
           draggedCompIndex={compositionTabs.draggedCompIndex}

@@ -3169,6 +3169,67 @@
   z-index: 3;
 }
 
+/* Crossfade into or out of this slot, shown once over the Range, then gone (Slot-Grid.md, "Transitions"). */
+.slot-clip-transition {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(10, 12, 16, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(240, 196, 90, 0.55);
+  pointer-events: none;
+  animation: slot-clip-transition-appear 120ms ease-out;
+  transition: opacity 300ms ease-in;
+}
+
+.slot-clip-transition.done {
+  opacity: 0;
+  transition-delay: 150ms;
+}
+
+.slot-clip-transition-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(240, 196, 90, 0.08), rgba(240, 196, 90, 0.45));
+  border-right: 2px solid #f0c45a;
+}
+
+.slot-clip-transition-out .slot-clip-transition-fill {
+  background: linear-gradient(90deg, rgba(255, 107, 87, 0.08), rgba(255, 107, 87, 0.4));
+  border-right-color: #ff6b57;
+}
+
+.slot-clip-transition-label {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  height: 100%;
+  padding: 0 8px;
+  color: #f4f1e8;
+  font-size: 11px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.slot-clip-transition-label strong {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.slot-clip-transition-other {
+  color: rgba(244, 241, 232, 0.72);
+}
+
+@keyframes slot-clip-transition-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .slot-clip-playhead {
   position: absolute;
   top: 0;

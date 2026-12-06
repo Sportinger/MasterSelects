@@ -321,7 +321,7 @@ describe('SlotGrid live trigger flag', () => {
       { slotIndex: 0, transition: true },
     );
     expect(mockedLayerPlaybackManager.releaseLayer).toHaveBeenCalledWith(1, { transition: true });
-    expect(mediaState.triggerLiveColumn).toHaveBeenCalledWith(0);
+    expect(mediaState.triggerLiveColumn).toHaveBeenCalledWith(0, 0);
     expect(mediaState.openCompositionTab).not.toHaveBeenCalled();
     expect(mediaState.activateColumn).not.toHaveBeenCalled();
   });
