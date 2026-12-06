@@ -1,0 +1,201 @@
+// Top row of the MIDI Controller panel: connection state, device and profile choice, Calibrate,
+// and a menu for the background photo, the assignment plan and the button LEDs.
+
+import { useEffect, useRef, useState } from 'react';
+import { useMIDIControllerStore } from '../../../stores/midiControllerStore';
+import {
+  BUILT_IN_MIDI_CONTROLLER_PROFILES,
+  GENERIC_PROFILE_ID,
+} from '../../../services/midi/controller/midiControllerProfiles';
+import type { MIDIControllerModel } from './useMIDIControllerModel';
+
+const CONNECTION_TEXT: Record<MIDIControllerModel['connection'], string> = {
+  'midi-off': 'MIDI off',
+  'no-device': 'No device',
+  connected: 'Connected',
+  disconnected: 'Not connected',
+};
+
+interface MIDIControllerToolbarProps {
+  model: MIDIControllerModel;
+  hasPhoto: boolean;
+  photoShown: boolean;
+  photoPersistence: 'project' | 'session';
+  hasLeds: boolean;
+  calibrationActive: boolean;
+  calibratedCount: number;
+  onStartCalibration: () => void;
+  onResetCalibration: () => void;
+  onChoosePhoto: (file: File) => void;
+  onShowPhoto: (shown: boolean) => void;
+  onRemovePhoto: () => void;
+  onSavePlan: () => void;
+  onPrintPlan: () => void;
+}
+
+export function MIDIControllerToolbar({
+  model,
+  hasPhoto,
+  photoShown,
+  photoPersistence,
+  hasLeds,
+  calibrationActive,
+  calibratedCount,
+  onStartCalibration,
+  onResetCalibration,
+  onChoosePhoto,
+  onShowPhoto,
+  onRemovePhoto,
+  onSavePlan,
+  onPrintPlan,
+}: MIDIControllerToolbarProps) {
+  const setSelectedDeviceName = useMIDIControllerStore((state) => state.setSelectedDeviceName);
+  const setDeviceProfile = useMIDIControllerStore((state) => state.setDeviceProfile);
+  const clearLearnedMessages = useMIDIControllerStore((state) => state.clearLearnedMessages);
+  const ledsEnabled = useMIDIControllerStore((state) => state.ledsEnabled);
+  const setLedsEnabled = useMIDIControllerStore((state) => state.setLedsEnabled);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const isDevice = model.profile.layout === 'device';
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    window.addEventListener('mousedown', close);
+    return () => window.removeEventListener('mousedown', close);
+  }, [menuOpen]);
+
+  const deviceNames = [...new Set(model.devices.map((device) => device.name))];
+  if (model.deviceName && !deviceNames.includes(model.deviceName)) deviceNames.unshift(model.deviceName);
+  const runMenu = (action: () => void) => () => {
+    setMenuOpen(false);
+    action();
+  };
+
+  return (
+    <div className="midi-controller-toolbar">
+      <span className={`midi-controller-status is-${model.connection}`} title={CONNECTION_TEXT[model.connection]}>
+        <span className="midi-controller-status-dot" />
+        <span className="midi-controller-status-text">{CONNECTION_TEXT[model.connection]}</span>
+      </span>
+      {deviceNames.length > 0 && (
+        <select
+          className="midi-controller-select"
+          value={model.deviceName ?? ''}
+          onChange={(event) => setSelectedDeviceName(event.target.value || null)}
+          title="MIDI input shown in the panel"
+          aria-label="MIDI input"
+        >
+          {deviceNames.map((name) => {
+            const device = model.devices.find((candidate) => candidate.name === name);
+            const suffix = !device ? ' (not connected)' : device.virtual ? ' (internal)' : '';
+            return <option key={name} value={name}>{name}{suffix}</option>;
+          })}
+        </select>
+      )}
+      {model.deviceName && (
+        <select
+          className="midi-controller-select"
+          value={model.profileId}
+          onChange={(event) => {
+            if (!model.deviceName) return;
+            setDeviceProfile(model.deviceName, event.target.value === model.detectedProfileId ? null : event.target.value);
+          }}
+          title="Device profile: the picture and the CC/note map"
+          aria-label="Device profile"
+        >
+          {BUILT_IN_MIDI_CONTROLLER_PROFILES.map((profile) => (
+            <option key={profile.id} value={profile.id}>{profile.name}</option>
+          ))}
+          <option value={GENERIC_PROFILE_ID}>Generic (learned controls)</option>
+        </select>
+      )}
+      <span className="midi-controller-toolbar-spacer" />
+      {isDevice && (
+        <button
+          type="button"
+          className={`midi-controller-button${calibrationActive ? ' is-active' : ''}`}
+          onClick={onStartCalibration}
+          disabled={calibrationActive}
+          title="Touch every control once to confirm or correct what it sends"
+        >
+          Calibrate
+        </button>
+      )}
+      <div className="midi-controller-menu" ref={menuRef}>
+        <button
+          type="button"
+          className="midi-controller-button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          title="Background, assignment plan and more"
+        >
+          ⋯
+        </button>
+        {menuOpen && (
+          <div className="midi-controller-menu-list" role="menu">
+            {isDevice && (
+              <>
+                <div className="midi-controller-menu-heading">Background</div>
+                <button type="button" role="menuitemradio" aria-checked={!photoShown} onClick={runMenu(() => onShowPhoto(false))}>
+                  {!photoShown ? '● ' : ''}Drawing
+                </button>
+                <button type="button" role="menuitemradio" aria-checked={photoShown} disabled={!hasPhoto} onClick={runMenu(() => onShowPhoto(true))}>
+                  {photoShown ? '● ' : ''}Photo
+                </button>
+                <button type="button" role="menuitem" onClick={() => {
+                    setMenuOpen(false);
+                    fileInputRef.current?.click();
+                  }}>
+                  Choose photo…
+                </button>
+                {hasPhoto && <button type="button" role="menuitem" onClick={runMenu(onRemovePhoto)}>Remove photo</button>}
+                <div className="midi-controller-menu-note">
+                  {photoPersistence === 'project'
+                    ? 'The photo is saved in the project folder.'
+                    : 'Save the project to keep the photo.'}
+                </div>
+              </>
+            )}
+            <div className="midi-controller-menu-heading">Assignment plan</div>
+            <button type="button" role="menuitem" onClick={runMenu(onSavePlan)}>Save as PNG</button>
+            <button type="button" role="menuitem" onClick={runMenu(onPrintPlan)}>Print / PDF…</button>
+            {hasLeds && (
+              <>
+                <div className="midi-controller-menu-heading">Device</div>
+                <button type="button" role="menuitemcheckbox" aria-checked={ledsEnabled} onClick={runMenu(() => setLedsEnabled(!ledsEnabled))}>
+                  {ledsEnabled ? '✓ ' : ''}Light assigned buttons
+                </button>
+              </>
+            )}
+            {isDevice && calibratedCount > 0 && (
+              <button type="button" role="menuitem" onClick={runMenu(onResetCalibration)}>
+                Reset calibration ({calibratedCount})
+              </button>
+            )}
+            {!isDevice && model.deviceName && (
+              <button type="button" role="menuitem" onClick={runMenu(() => clearLearnedMessages(model.deviceName!))}>
+                Forget learned controls
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) onChoosePhoto(file);
+        }}
+      />
+    </div>
+  );
+}

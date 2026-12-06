@@ -15,6 +15,7 @@ import {
   type MIDIParameterMessageBinding,
 } from '../../types/midi';
 import { Logger } from '../logger';
+import { recordMIDIInputMessage } from './midiInputMonitor';
 import {
   triggerMarkerMIDIBinding,
   triggerMIDIParameterBinding,
@@ -252,12 +253,14 @@ function handleControlChange(channel: number, control: number, value: number): v
 }
 
 /**
- * Handle one raw MIDI message (status, data1, data2). Unknown types are ignored. A failure is
+ * Handle one raw MIDI message (status, data1, data2); `sourceId` is the Web MIDI input it came from
+ * (displays such as the MIDI Controller panel filter by it). Unknown types are ignored. A failure is
  * logged (rate-limited) and never thrown into the sender: a Web MIDI input or the Live Notes frame
  * loop keeps running.
  */
-export function dispatchMIDIInputMessage(data: ArrayLike<number>): void {
+export function dispatchMIDIInputMessage(data: ArrayLike<number>, sourceId?: string): void {
   try {
+    recordMIDIInputMessage(data, sourceId);
     const status = data[0] ?? 0;
     const data1 = data[1] ?? 0;
     const data2 = data[2] ?? 0;

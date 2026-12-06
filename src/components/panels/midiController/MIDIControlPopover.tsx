@@ -1,0 +1,172 @@
+// Popover of one controller control: every target it drives (range, invert, damping, remove),
+// Assign without touching the hardware, and per-control calibration.
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useMIDIStore } from '../../../stores/midiStore';
+import { useMIDIControllerStore } from '../../../stores/midiControllerStore';
+import { describeMIDILearnTarget } from '../../../types/midi';
+import {
+  armMIDIControllerAssign,
+  cancelMIDIControllerAssign,
+} from '../../../services/midi/controller/midiControllerAssign';
+import { clearMIDIMappingEntry } from '../../../services/midi/controller/midiControllerAssignments';
+import { formatMIDIControlMessage } from '../../../services/midi/controller/midiControllerProfiles';
+import { MIDIMappingParameterControls } from '../midiMapping/MIDIMappingParameterControls';
+import { useParameterRangeDrafts } from '../midiMapping/useParameterRangeDrafts';
+import type { MIDIControlDisplay } from './MIDIControllerSurface';
+import { useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
+
+const SCOPE_LABELS: Record<string, string> = {
+  transport: 'Transport',
+  marker: 'Marker',
+  slot: 'Slot',
+  parameter: 'Parameter',
+};
+
+interface MIDIControlPopoverProps {
+  display: MIDIControlDisplay;
+  liveSource: MIDIControllerLiveSource;
+  /** Anchor rectangle relative to the popover's positioned container. */
+  anchor: { left: number; top: number; width: number; height: number };
+  container: { width: number; height: number };
+  calibrated: boolean;
+  canCalibrate: boolean;
+  onRecalibrate: () => void;
+  onResetCalibration: () => void;
+  onClose: () => void;
+}
+
+export function MIDIControlPopover({
+  display,
+  liveSource,
+  anchor,
+  container,
+  calibrated,
+  canCalibrate,
+  onRecalibrate,
+  onResetCalibration,
+  onClose,
+}: MIDIControlPopoverProps) {
+  const { control, targets } = display;
+  const live = useMIDIControlLive(liveSource, control);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
+  const rangeControls = useParameterRangeDrafts();
+  const learnTarget = useMIDIStore((state) => state.learnTarget);
+  const assignTarget = useMIDIControllerStore((state) => state.assignTarget);
+  const isArmed = assignTarget?.controlId === control.id;
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const { width, height } = element.getBoundingClientRect();
+    const margin = 6;
+    const below = anchor.top + anchor.height + margin;
+    const top = below + height <= container.height || anchor.top - height - margin < 0
+      ? Math.min(below, Math.max(margin, container.height - height - margin))
+      : anchor.top - height - margin;
+    const left = Math.max(margin, Math.min(anchor.left + anchor.width / 2 - width / 2, container.width - width - margin));
+    setPosition({ left, top: Math.max(margin, top) });
+  }, [anchor.height, anchor.left, anchor.top, anchor.width, container.height, container.width, targets.length]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
+  const valueText = control.kind === 'button'
+    ? (live.pressed ? 'Pressed' : 'Released')
+    : live.value === null ? 'position unknown until it moves' : `Value ${live.value}`;
+
+  return (
+    <div
+      ref={ref}
+      className="midi-controller-popover"
+      style={{ left: position?.left ?? anchor.left, top: position?.top ?? anchor.top, visibility: position ? 'visible' : 'hidden' }}
+      onMouseDown={(event) => event.stopPropagation()}
+      role="dialog"
+      aria-label={control.name}
+    >
+      <div className="midi-controller-popover-header">
+        <div>
+          <div className="midi-controller-popover-title">{control.name}</div>
+          <div className="midi-controller-popover-sub">
+            {formatMIDIControlMessage(control.message)}
+            {calibrated ? ' · calibrated' : ''}
+            {control.message ? ` · ${valueText}` : ''}
+          </div>
+        </div>
+        <button type="button" className="midi-controller-icon-button" onClick={onClose} aria-label="Close">×</button>
+      </div>
+
+      {control.hint && <p className="midi-controller-popover-hint">{control.hint}</p>}
+
+      <div className="midi-controller-popover-targets">
+        {targets.length === 0 && <p className="midi-controller-muted">Nothing assigned.</p>}
+        {targets.map((target) => (
+          <div key={`${target.entry.id}-${target.layer ?? ''}`} className="midi-controller-target">
+            <div className="midi-controller-target-top">
+              <span className="midi-controller-target-label" title={target.label.full}>{target.label.full}</span>
+              <span className={`midi-controller-tag midi-controller-tag-${target.entry.scope}`}>
+                {target.layer ? `${target.layer} · ` : ''}{SCOPE_LABELS[target.entry.scope] ?? target.entry.scope}
+              </span>
+              {target.scopeLabel && <span className="midi-controller-tag midi-controller-tag-slot-scope">{target.scopeLabel}</span>}
+              <button
+                type="button"
+                className="midi-controller-button midi-controller-button--quiet"
+                onClick={() => clearMIDIMappingEntry(target.entry)}
+                title="Remove this assignment"
+              >
+                Remove
+              </button>
+            </div>
+            {target.entry.parameterBinding && (
+              <MIDIMappingParameterControls binding={target.entry.parameterBinding} controls={rangeControls} />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {control.message && (
+        <div className="midi-controller-popover-actions">
+          {isArmed ? (
+            <>
+              <p className="midi-controller-popover-hint">
+                Right-click a parameter in Properties and choose Learn MIDI (or Assign to selected control).
+                It binds to {control.name} without touching the controller.
+              </p>
+              <button type="button" className="midi-controller-button" onClick={cancelMIDIControllerAssign}>Cancel assign</button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="midi-controller-button midi-controller-button--primary"
+              onClick={() => armMIDIControllerAssign({ controlId: control.id, controlName: control.name, message: control.message! })}
+              title={learnTarget ? 'Bind the waiting MIDI learn to this control' : 'The next MIDI learn binds to this control'}
+            >
+              {learnTarget ? `Assign: ${describeMIDILearnTarget(learnTarget)?.replace(/^Waiting for (a note|MIDI) for /u, '') ?? 'waiting learn'}` : 'Assign…'}
+            </button>
+          )}
+          {canCalibrate && (
+            <button type="button" className="midi-controller-button" onClick={onRecalibrate} title="Touch the physical control to set what it sends">
+              Calibrate
+            </button>
+          )}
+          {calibrated && (
+            <button type="button" className="midi-controller-button midi-controller-button--quiet" onClick={onResetCalibration}>
+              Factory message
+            </button>
+          )}
+        </div>
+      )}
+      {!control.message && canCalibrate && (
+        <div className="midi-controller-popover-actions">
+          <button type="button" className="midi-controller-button" onClick={onRecalibrate}>Calibrate</button>
+        </div>
+      )}
+    </div>
+  );
+}

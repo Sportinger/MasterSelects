@@ -1,0 +1,514 @@
+.midi-controller-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  overflow: hidden;
+  font-size: var(--font-sm);
+}
+
+.midi-controller-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5);
+  padding: var(--sp-1-5) var(--sp-2);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+}
+
+.midi-controller-toolbar-spacer {
+  flex: 1;
+}
+
+.midi-controller-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.midi-controller-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.midi-controller-status.is-connected .midi-controller-status-dot {
+  background: var(--success-light);
+  box-shadow: 0 0 6px var(--success-light);
+}
+
+.midi-controller-status.is-disconnected .midi-controller-status-dot {
+  background: var(--amber-400);
+}
+
+.midi-controller-select {
+  max-width: 180px;
+  min-width: 0;
+  padding: 2px var(--sp-1);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-button {
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-xs);
+  line-height: 1.6;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.midi-controller-button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.midi-controller-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.midi-controller-button:focus-visible,
+.midi-controller-icon-button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.midi-controller-button.is-active,
+.midi-controller-button--primary {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-primary));
+}
+
+.midi-controller-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.midi-controller-icon-button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 var(--sp-1);
+}
+
+.midi-controller-menu {
+  position: relative;
+}
+
+.midi-controller-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 210px;
+  padding: var(--sp-1) 0;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-elevated, var(--bg-tertiary));
+  box-shadow: var(--shadow-lg);
+}
+
+.midi-controller-menu-list button {
+  padding: 4px var(--sp-3);
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.midi-controller-menu-list button:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.midi-controller-menu-list button:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.midi-controller-menu-heading {
+  padding: 6px var(--sp-3) 2px;
+  font-size: var(--font-2xs, 10px);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.midi-controller-menu-note {
+  padding: 2px var(--sp-3) 4px;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.midi-controller-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5) var(--sp-2);
+  padding: var(--sp-1-5) var(--sp-2-5);
+  border-bottom: 1px solid var(--border-color);
+  font-size: var(--font-sm);
+}
+
+.midi-controller-banner.is-warning {
+  background: color-mix(in srgb, var(--amber-500) 16%, transparent);
+}
+
+.midi-controller-banner.is-accent {
+  background: color-mix(in srgb, var(--accent-subtle) 70%, transparent);
+}
+
+.midi-controller-banner.is-calibrating {
+  background: color-mix(in srgb, var(--amber-400) 20%, transparent);
+  justify-content: space-between;
+}
+
+.midi-controller-banner.is-hint {
+  color: var(--text-secondary, var(--text-muted));
+  font-size: var(--font-xs);
+}
+
+.midi-controller-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2-5);
+  border-top: 1px solid var(--border-color);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-selection-ring {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: var(--sp-1-5);
+  border: 2px solid #4cc2ff;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.midi-controller-banner-help {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-banner-actions {
+  display: inline-flex;
+  gap: var(--sp-1);
+}
+
+.midi-controller-muted {
+  color: var(--text-muted);
+}
+
+.midi-controller-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.midi-controller-surface {
+  position: absolute;
+  inset: var(--sp-1-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.midi-controller-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+.midi-controller-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.midi-controller-hit:hover {
+  fill: rgba(255, 255, 255, 0.08);
+}
+
+.midi-controller-hit:focus-visible {
+  stroke: #4cc2ff;
+  stroke-width: 3px;
+}
+
+.midi-controller-flash {
+  pointer-events: none;
+  animation: midi-controller-flash 420ms ease-out forwards;
+}
+
+@keyframes midi-controller-flash {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.midi-controller-selected {
+  pointer-events: none;
+}
+
+.midi-controller-highlight {
+  pointer-events: none;
+  animation: midi-controller-pulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes midi-controller-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.midi-controller-popover {
+  position: absolute;
+  z-index: 30;
+  width: min(360px, calc(100% - 12px));
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  padding: var(--sp-2);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-elevated, var(--bg-tertiary));
+  box-shadow: var(--shadow-xl, var(--shadow-lg));
+}
+
+.midi-controller-popover-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.midi-controller-popover-title {
+  font-weight: var(--font-semibold);
+}
+
+.midi-controller-popover-sub {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-popover-hint {
+  margin: var(--sp-1-5) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-popover-targets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1-5);
+  margin-top: var(--sp-2);
+}
+
+.midi-controller-popover-targets p {
+  margin: 0;
+}
+
+.midi-controller-target {
+  padding: var(--sp-1-5);
+  border: 1px solid var(--border-subtle, var(--border-color));
+  border-radius: 6px;
+  background: var(--bg-primary);
+}
+
+.midi-controller-target-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.midi-controller-target-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.midi-controller-target .midi-mapping-parameter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5);
+  margin-top: var(--sp-1-5);
+}
+
+.midi-controller-target .midi-mapping-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.midi-controller-target .midi-mapping-field input {
+  width: 64px;
+  padding: 1px 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-input, var(--bg-secondary));
+  color: var(--text-primary);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-target .midi-mapping-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--font-xs);
+}
+
+.midi-controller-target .midi-mapping-invert-button.is-active {
+  border-color: var(--accent);
+}
+
+.midi-controller-tag {
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: var(--font-2xs, 10px);
+  line-height: 16px;
+  background: var(--bg-hover);
+  color: var(--text-secondary, var(--text-muted));
+  white-space: nowrap;
+}
+
+.midi-controller-tag-slot-scope {
+  background: color-mix(in srgb, #c792ff 30%, transparent);
+}
+
+.midi-controller-popover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
+.midi-controller-popover-actions .midi-controller-popover-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.midi-controller-grid {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+  gap: var(--sp-1-5);
+  padding: var(--sp-2);
+}
+
+.midi-controller-grid-empty {
+  padding: var(--sp-4) var(--sp-3);
+  color: var(--text-muted);
+}
+
+.midi-controller-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1-5);
+  padding: var(--sp-1-5);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.midi-controller-cell.is-empty {
+  opacity: 0.7;
+}
+
+.midi-controller-cell.is-selected {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+
+.midi-controller-cell.is-highlighted {
+  border-color: var(--amber-400);
+}
+
+.midi-controller-cell-gauge {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+
+.midi-controller-cell-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.midi-controller-cell-text span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.midi-controller-cell-code {
+  color: var(--text-muted);
+  font-size: var(--font-2xs, 10px);
+}
+
+.midi-controller-cell-title {
+  font-weight: var(--font-semibold);
+}
+
+.midi-controller-cell-detail {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-unmatched {
+  max-height: 30%;
+  overflow-y: auto;
+  padding: var(--sp-1) var(--sp-2-5);
+  border-top: 1px solid var(--border-color);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-unmatched summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.midi-controller-unmatched ul {
+  margin: var(--sp-1) 0 0;
+  padding-left: var(--sp-4);
+}

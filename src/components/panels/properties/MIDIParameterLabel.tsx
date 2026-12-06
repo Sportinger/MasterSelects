@@ -12,6 +12,7 @@ import {
   setParameterMIDIBinding,
   startLearningParameterMIDIBinding,
 } from '../../../services/midi/midiBindingMutations';
+import { AssignToSelectedControlMenuItem } from '../midiController/AssignToSelectedControlMenuItem';
 
 type MIDIParameterLabelElement = 'span' | 'label' | 'div' | 'h4';
 
@@ -157,6 +158,7 @@ export function MIDIParameterLabel({
           >
             {isLearningThisParameter ? 'Restart MIDI Learn' : 'Learn MIDI'}
           </div>
+          <AssignToSelectedControlMenuItem target={target} onDone={() => setMenu(null)} />
 
           {isLearningThisParameter && (
             <div

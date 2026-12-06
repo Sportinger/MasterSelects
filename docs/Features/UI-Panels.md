@@ -104,7 +104,7 @@ Every panel can be added from the **+** at the end of a tab bar, or swapped in w
 | **Nodes** | Nodes (the node graph of the whole timeline by default; its source selector follows the selected clip (**Active**) or pins one clip; first entry, opens directly) |
 | **Editing** | Preview, Multi Preview, Timeline, Curves, Media, Layers, Tools, Properties, History, Annotations, Notebook, Stats, Transitions |
 | **Color** | Color Nodes, Color Controls (the **Coloring** tab of the Video layout), Clips, Mini Timeline, Scopes, Keyframes |
-| **Audio** | Audio Mixer, MIDI Mapping |
+| **Audio** | Audio Mixer, MIDI Mapping, MIDI Controller, Live Notes |
 | **AI** | Discover, AI Studio, Story, AI Segment |
 | **3D** | 3D Scan |
 | **Live** | Go Live, Slot Grid, Stream Chat, Stream Analytics |
@@ -180,6 +180,12 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 - Parameter mappings expose inline `Min` / `Max` range inputs, an `Invert` toggle, and a `Damp` checkbox for smoothed value changes
 - `Learn` and `Clear` remain available directly from the panel
 - Marker bindings support `Jump To Marker`, `Play From Marker`, and `Jump To Marker And Stop`
+
+### MIDI Controller Panel
+
+- Open from **View → Panels → MIDI Controller**
+- Shows the controller as a picture (Akai MIDImix built in, any other device as a grid) with what every knob, fader and button drives, moving live
+- Details: [MIDI Controller Panel](./MIDI-Controller-Panel.md)
 - Slot bindings can be created from the Slot Grid filled-slot context menu, which opens this panel with a pending `Listening...` mapping
 
 ### Capture Panel
@@ -607,6 +613,7 @@ MIDI Control (N devices)
 - **View → Panels → MIDI Mapping** opens the dedicated mapping panel
 - The panel lists all assigned transport, marker, slot, and parameter bindings
 - Clicking a binding previews the exact trigger path without needing a physical MIDI note
+- **View → Panels → MIDI Controller** shows the same bindings on a picture of the controller: [MIDI Controller Panel](./MIDI-Controller-Panel.md)
 - Matching mappings flash in the panel when the hardware input is used
 - Parameter bindings can be range-adjusted, inverted, and damped directly in the mapping panel
 - Empty-state guidance points back to Settings and the marker right-click menu
