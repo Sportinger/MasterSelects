@@ -10,6 +10,7 @@ import {
   updateParameterMIDIBinding,
 } from '../../../services/midi/midiBindingMutations';
 import { AssignToSelectedControlMenuItem } from '../midiController/AssignToSelectedControlMenuItem';
+import { MIDISensitivitySlider } from '../midiMapping/MIDISensitivitySlider';
 import { LiveNotesMappingMenu, MIDIBoundMessageLine, MIDIControllerMappingMenu } from './MIDIParameterMappingMenus';
 import { resolveBindingSlotComposition, selectEditorParameterBinding } from '../../../services/midi/midiSlotScope';
 import { useMediaStore } from '../../../stores/mediaStore';
@@ -179,6 +180,7 @@ export function MIDIParameterLabel({
           {binding && (
             <>
               <MIDIBoundMessageLine binding={binding} />
+              <MIDISensitivitySlider key={binding.id} binding={binding} />
               <MIDISlotScopeMenuItems bindingId={binding.id} onDone={() => setMenu(null)} />
               <div
                 className="context-menu-item"

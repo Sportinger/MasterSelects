@@ -61,6 +61,8 @@ export interface MIDIParameterBinding extends MIDIParameterTarget {
   message: MIDIParameterMessageBinding;
   invert?: boolean;
   damping?: boolean;
+  /** Gain on the incoming MIDI value before Invert and the range (midiSensitivity.ts). Missing = 1. */
+  sensitivity?: number;
   /** Note bindings only: Note-Off sets the parameter back to its minimum (held key = on). Mirrors press 'momentary'. */
   gate?: boolean;
   /** Note bindings only: Toggle, Momentary or Set. Missing = Momentary with gate, else Set (saved before press modes). */

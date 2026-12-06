@@ -1,0 +1,27 @@
+.midi-sensitivity {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.midi-sensitivity input[type='range'] {
+  flex: 1;
+  min-width: 60px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.midi-sensitivity output {
+  width: 4ch;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.midi-parameter-menu .midi-sensitivity {
+  padding: 5px 12px;
+}

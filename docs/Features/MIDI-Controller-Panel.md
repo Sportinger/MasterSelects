@@ -33,12 +33,22 @@ Slot knobs pick their value up softly ([Slot Grid: Knobs Per Slot](./Slot-Grid.m
 - A fader assigned twice (in two slots) shows the target of the slot that is focused now.
 - If the parameter sits outside the binding's **Min** to **Max**, the target sits at the end of the travel and the tooltip says so.
 
+## Sensitivity
+
+Every parameter mapping has a **Sensitivity** slider: in its **MIDI Mapping** card, in the control's popover and in the right-click menu of the parameter name. It sets how strongly the signal moves the parameter between **Min** and **Max**, which stay as they are.
+
+- **1×** (middle): the full signal moves the parameter from Min to Max.
+- **Above 1×** (up to 10×): a quieter signal or a shorter turn already reaches Max. Use it when Live Notes hears quiet music.
+- **Below 1×** (down to 0.1×): the parameter only moves part of the way.
+
+Dragging acts at once; the project saves the value when you let go. Double-click sets 1×. Mapping the parameter to another signal starts at 1× again. Toggle buttons have no sensitivity: they only switch between Min and Max.
+
 ## A control's popover
 
 Click a control to open its popover:
 
 - every target it drives, with its kind (Parameter, Transport, Marker, Slot) and, for the MIDImix MUTE row, whether it is the **Solo** layer (hold SOLO and press MUTE);
-- for parameters: **Min**, **Max**, **Invert**, **Damp** and, on buttons, the press mode (**Toggle**, **Momentary**, **Set**), the same settings as in the MIDI Mapping panel;
+- for parameters: **Min**, **Max**, **Invert**, **Damp**, [**Sensitivity**](#sensitivity) and, on buttons, the press mode (**Toggle**, **Momentary**, **Set**), the same settings as in the MIDI Mapping panel;
 - **Remove** next to each target;
 - **Assign…**: the next **Learn MIDI** anywhere in the editor (a parameter in Properties, Play/Pause in Settings, a marker or a slot) binds to this control as if you had touched it. If a learn is already waiting, the button names it and binds it at once. A knob or fader sends a CC, which only parameters accept; transport, marker and slot actions need a button.
 - **Re-learn** (custom presets only): touch the real control once to record what it sends. **Factory message** undoes it.

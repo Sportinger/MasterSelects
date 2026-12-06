@@ -491,6 +491,7 @@ export const MIDIParameterBindingFields = {
   "slotScope": { class: 'content', owner: 'midi' },
   "pickup": { class: 'content', owner: 'midi' },
   "press": { class: 'content', owner: 'midi' },
+  "sensitivity": { class: 'content', owner: 'midi' },
 } as const satisfies FieldOwnershipMap<MIDIParameterBinding>;
 
 export const ModMatrixRouteFields = {

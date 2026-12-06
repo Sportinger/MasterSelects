@@ -13,6 +13,7 @@ import {
   type MIDIParameterTarget,
   type MIDITransportAction,
 } from '../../types/midi';
+import { formatMIDISensitivity, hasMIDISensitivity } from './midiSensitivity';
 
 export interface MIDIMappingSummaryEntry {
   id: string;
@@ -139,6 +140,8 @@ function getParameterBindingBehaviorLabel(binding: MIDIParameterBinding): string
   const modifiers = [
     binding.invert ? 'inverted' : null,
     binding.damping ? 'damped' : null,
+    binding.sensitivity !== undefined && hasMIDISensitivity(binding)
+      ? `sensitivity ${formatMIDISensitivity(binding.sensitivity)}` : null,
     pressModeLabel(binding),
     binding.slotScope ? 'focused slot only' : null,
     binding.pickup && binding.message.type === 'control-change' ? 'pickup' : null,

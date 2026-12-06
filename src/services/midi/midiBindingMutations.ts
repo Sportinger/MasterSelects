@@ -252,6 +252,8 @@ export function setParameterMIDIBinding(
     currentValue: target.currentValue ?? existingBinding?.currentValue,
     invert: existingBinding?.invert,
     damping,
+    // Set for one signal (a quiet Live Notes level, say), so another signal starts at 1x again.
+    sensitivity: midiParameterMessagesMatch(existingBinding?.message, message) ? existingBinding?.sensitivity : undefined,
     gate: message.type === 'note' ? existingBinding?.gate : undefined,
     // A new button binding toggles; a re-learned button keeps its mode (none = saved before modes).
     press: message.type !== 'note' ? undefined
@@ -271,7 +273,7 @@ export function setParameterMIDIBinding(
 
 export function updateParameterMIDIBinding(
   bindingId: string,
-  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'gate' | 'press' | 'slotScope' | 'pickup'>>
+  updates: Partial<Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'damping' | 'sensitivity' | 'gate' | 'press' | 'slotScope' | 'pickup'>>
 ): void {
   const midiStore = useMIDIStore.getState();
   const binding = midiStore.parameterBindings[bindingId];
