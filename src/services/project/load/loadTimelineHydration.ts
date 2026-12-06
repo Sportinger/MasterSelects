@@ -481,6 +481,7 @@ export function convertProjectCompositionToStore(
       renderSettings: pc.renderSettings ? normalizeCompositionRenderSettings(pc.renderSettings) : undefined,
       still: pc.still === true ? true : undefined,
       guides: normalizeCompositionGuides(pc.guides, pc.id),
+      slotOutput: pc.slotOutput === true ? true : undefined,
       timelineData,
     };
   });

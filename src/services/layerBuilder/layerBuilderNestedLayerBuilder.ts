@@ -34,6 +34,7 @@ import { bindTerrainLayer } from '../planarTracking/terrainLayerBindings';
 import { buildNestedFlockOverlayLayer, buildNestedLayerBuilderFlockLayer } from './layerBuilderFlockLayers';
 import { buildStrandsOverlayLayers } from './layerBuilderStrandsLayers';
 import { applyCompositionContentTiming, getCompositionContentTiming } from './freeRunLayerTiming';
+import { buildSlotOutputLayers, isSlotOutputClip } from '../layerPlayback/slotOutput';
 
 const log = Logger.create('LayerBuilderNestedLayers');
 
@@ -70,7 +71,7 @@ function buildNestedClipLayer(
   let nestedCanvasLayer: Layer | null = null;
   let nested3dLayer: Layer | null = null;
 
-  if (nestedClip.isComposition && nestedClip.nestedClips && nestedClip.nestedClips.length > 0) {
+  if (nestedClip.isComposition && (nestedClip.nestedClips?.length || isSlotOutputClip(nestedClip, ctx))) { // slot output: also without clips
     const { time: subCompTime, ctx: subCompCtx } = getCompositionContentTiming(
       nestedClip, ctx, getNestedClipSourceTime(nestedClip, nestedClipLocalTime));
     const subLayers = buildLayerBuilderNestedLayers({
@@ -143,8 +144,11 @@ function buildNestedClipLayer(
 
 export function buildLayerBuilderNestedLayers(params: BuildNestedLayersParams): Layer[] {
   const { clip, clipTime, ctx, depth = 0 } = params;
-  if (!clip.nestedClips || !clip.nestedTracks) return [];
   if (depth >= MAX_NESTING_DEPTH) return [];
+  // A slot-output composition shows the live slot program (layerPlayback/slotOutput.ts).
+  const slotProgramLayers = buildSlotOutputLayers(clip, ctx, params.proxyFrames);
+  if (slotProgramLayers) return slotProgramLayers;
+  if (!clip.nestedClips || !clip.nestedTracks) return [];
 
   const nestedVideoTracks = clip.nestedTracks.filter(t => t.type === 'video' && t.visible !== false);
   const layers: Layer[] = [];

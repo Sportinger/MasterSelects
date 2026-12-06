@@ -15,7 +15,7 @@ import { flags } from '../../engine/featureFlags';
 import type { RuntimeFrameProvider } from '../mediaRuntime/types';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';
-import { isSlotGridPanelActive } from '../../stores/slotGridPanelStore';
+import { isSlotGridPanelActive, slotPreviewShowsProgram } from '../../stores/slotGridPanelStore';
 import { videoBakeProxyCache } from '../videoBakeProxyCache';
 import { hydrateTimelineMediaWindow } from '../timeline/lazyMediaElements';
 import { getNativeDecoderForTimelineClip } from '../timeline/nativeDecoderRuntimeRegistry';
@@ -59,6 +59,7 @@ import {
 import { ensureTransitionCompositionsForActiveTimeline } from '../../stores/timeline/editOperations/transitionCompositionMaintenance';
 import { buildLayerBuilderTransitionCompositionLayers } from './layerBuilderTransitionComposition';
 import { bindTerrainLayer } from '../planarTracking/terrainLayerBindings';
+import { clipsContainSlotOutput, isSlotOutputClip } from '../layerPlayback/slotOutput';
 const log = Logger.create('LayerBuilder');
 /**
  * LayerBuilderService - Builds render layers from timeline state
@@ -140,11 +141,13 @@ export class LayerBuilderService {
     const hasActiveLayerSlots = Object.keys(activeLayerSlots).length > 0 || layerPlaybackManager.hasActiveLayers();
     const activeCompIsInProgram = activeCompositionId != null &&
       Object.values(activeLayerSlots).some((compositionId) => compositionId === activeCompositionId);
+    // A composition nesting a slot output (stage screens) shows the slot program inside, none on top.
+    const activeCompShowsSlotOutput = hasActiveLayerSlots && clipsContainSlotOutput(ctx.clips, ctx.compositionById);
     // Live slot triggering: in the slot view every layer plays its own clock, also the
     // one whose composition is open in the editor (one renderer, one crossfade path).
     const renderSlotProgramOnly =
       slotGridActive &&
-      hasActiveLayerSlots &&
+      hasActiveLayerSlots && slotPreviewShowsProgram(activeCompShowsSlotOutput) && // Slot Grid bar "Preview"
       (flags.useLiveSlotTrigger || !activeCompIsInProgram);
 
     // No active editor composition → no primary layers to build
@@ -168,6 +171,8 @@ export class LayerBuilderService {
       this.layerCache.invalidate();
       return this.mergeBackgroundLayers([bakedLayer], ctx);
     }
+
+    if (activeCompShowsSlotOutput && layerPlaybackManager.hasActiveLayers()) this.layerCache.invalidate(); // slots' own clocks
 
     // Check cache (only for primary layers — background layers are cheap to rebuild)
     const cacheResult = this.layerCache.checkCache(ctx);
@@ -201,11 +206,8 @@ export class LayerBuilderService {
     // (caching merged layers would cause double-rendering of background layers on cache hit)
     this.layerCache.setCachedLayers(primaryLayers);
 
-    // Merge background layers from active layer slots
-    return this.mergeBackgroundLayers(
-      applyLayerBuilderMaskEditPreview(primaryLayers, ctx.maskEditPreview),
-      ctx,
-    );
+    const editorLayers = applyLayerBuilderMaskEditPreview(primaryLayers, ctx.maskEditPreview);
+    return activeCompShowsSlotOutput ? editorLayers : this.mergeBackgroundLayers(editorLayers, ctx);
   }
 
   private getActiveCompositionVideoBakeRegion(ctx: FrameContext): VideoBakeRegion | undefined {
@@ -385,8 +387,8 @@ export class LayerBuilderService {
   private buildLayerForClip(clip: TimelineClip, layerIndex: number, ctx: FrameContext, opacityOverride?: number): Layer | null {
     let layer: Layer | null = null;
 
-    // Nested composition
-    if (clip.isComposition && clip.nestedClips && clip.nestedClips.length > 0) {
+    // Nested composition (a slot output nests the live slot program even without own clips)
+    if (clip.isComposition && (clip.nestedClips?.length || isSlotOutputClip(clip, ctx))) {
       layer = buildLayerBuilderNestedCompLayer({
         clip,
         layerIndex,

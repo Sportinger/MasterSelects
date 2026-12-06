@@ -4,6 +4,31 @@ import { Logger } from '../services/logger';
 const log = Logger.create('SlotGridPanelStore');
 
 export type TimelinePanelMode = 'timeline' | 'slot-grid';
+/**
+ * What the preview shows in the slot view (Slot Grid bar, "Preview"): the flat slot program
+ * or the active composition (with the program inside its slot outputs). Null: automatic.
+ */
+export type SlotPreviewSource = 'program' | 'composition';
+
+const SLOT_PREVIEW_STORAGE_KEY = 'masterselects.slotPreviewSource';
+
+function readStoredSlotPreviewSource(): SlotPreviewSource | null {
+  try {
+    const stored = globalThis.localStorage?.getItem(SLOT_PREVIEW_STORAGE_KEY);
+    return stored === 'program' || stored === 'composition' ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeSlotPreviewSource(source: SlotPreviewSource | null): void {
+  try {
+    if (source) globalThis.localStorage?.setItem(SLOT_PREVIEW_STORAGE_KEY, source);
+    else globalThis.localStorage?.removeItem(SLOT_PREVIEW_STORAGE_KEY);
+  } catch {
+    // The choice still holds for this session.
+  }
+}
 
 interface TimelinePanelModeState {
   modes: Record<string, TimelinePanelMode>;
@@ -13,12 +38,20 @@ interface TimelinePanelModeState {
   unregisterHost: (panelId: string) => void;
   showSlotGrid: (panelId: string) => void;
   showTimeline: (panelId: string) => void;
+  /** Saved in localStorage; null: the active composition if it nests a slot output, else the program. */
+  slotPreviewSource: SlotPreviewSource | null;
+  setSlotPreviewSource: (source: SlotPreviewSource | null) => void;
 }
 
 /** Runtime view modes for the shared Timeline / Slot Grid dock-panel host. */
 export const useSlotGridPanelStore = create<TimelinePanelModeState>((set) => ({
   modes: {},
   hostCounts: {},
+  slotPreviewSource: readStoredSlotPreviewSource(),
+  setSlotPreviewSource: source => {
+    storeSlotPreviewSource(source);
+    set({ slotPreviewSource: source });
+  },
   registerHost: (panelId, initialMode) => set(state => {
     const hostCount = state.hostCounts[panelId] ?? 0;
     const hostCounts = { ...state.hostCounts, [panelId]: hostCount + 1 };
@@ -72,8 +105,23 @@ export const useSlotGridPanelStore = create<TimelinePanelModeState>((set) => ({
   }),
 }));
 
+const readSlotGridPanelState = (): TimelinePanelModeState => useSlotGridPanelStore.getState();
+
 export function isSlotGridPanelActive(): boolean {
-  return Object.values(useSlotGridPanelStore.getState().modes).includes('slot-grid');
+  return Object.values(readSlotGridPanelState().modes).includes('slot-grid');
+}
+
+/** The preview's source in the slot view; `activeCompShowsSlotOutput` decides the automatic one. */
+export function resolveSlotPreviewSource(
+  source: SlotPreviewSource | null,
+  activeCompShowsSlotOutput: boolean,
+): SlotPreviewSource {
+  return source ?? (activeCompShowsSlotOutput ? 'composition' : 'program');
+}
+
+/** Whether the slot view's preview shows the flat slot program instead of the active composition. */
+export function slotPreviewShowsProgram(activeCompShowsSlotOutput: boolean): boolean {
+  return resolveSlotPreviewSource(readSlotGridPanelState().slotPreviewSource, activeCompShowsSlotOutput) === 'program';
 }
 
 export const selectIsSlotGridPanelActive = (state: TimelinePanelModeState): boolean => (

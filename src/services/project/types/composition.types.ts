@@ -247,6 +247,7 @@ export interface ProjectComposition {
   renderSettings?: import('../../../types/renderSettings').CompositionRenderSettings;
   still?: boolean;
   guides?: import('../../../types/compositionGuides').CompositionGuide[];
+  slotOutput?: boolean;
 
   // Tracks and clips
   tracks: ProjectTrack[];

@@ -7,6 +7,7 @@ import { useMediaStore } from '../../src/stores/mediaStore';
 import { useDockStore } from '../../src/stores/dockStore';
 import { useMIDIStore } from '../../src/stores/midiStore';
 import { layerPlaybackManager } from '../../src/services/layerPlaybackManager';
+import { triggerSlotMIDIAction } from '../../src/services/midi/midiSlotCommands';
 import type { SlotClipSettings, SlotDeckState } from '../../src/stores/mediaStore/types';
 
 vi.mock('../../src/services/layerBuilder', () => ({
@@ -293,6 +294,24 @@ describe('SlotGrid live trigger flag', () => {
     expect(mediaState.triggerLiveSlot).toHaveBeenCalledWith('comp-1', 0);
     expect(mediaState.openCompositionTab).not.toHaveBeenCalled();
     expect(mediaState.activateOnLayer).not.toHaveBeenCalled();
+  });
+
+  it('keeps the active composition through slot clicks, column launches, empty slots and MIDI notes', async () => {
+    flags.useLiveSlotTrigger = true;
+    // The open composition plays on layer A too: clearing that layer must not drop it.
+    mediaState.activeCompositionId = 'comp-1';
+    mediaState.activeLayerSlots = { 0: 'comp-1' };
+
+    const { container } = render(<SlotGrid opacity={1} />);
+    fireEvent.click(container.querySelector('[data-comp-id="comp-1"]') as HTMLElement);
+    fireEvent.click(screen.getByTitle('Activate column 1'));
+    fireEvent.click(container.querySelector('[data-slot-index="1"]') as HTMLElement);
+    await triggerSlotMIDIAction(0);
+
+    expect(mediaState.triggerLiveSlot).toHaveBeenCalledTimes(2);
+    expect(mediaState.activeCompositionId).toBe('comp-1');
+    expect(mediaState.setActiveComposition).not.toHaveBeenCalled();
+    expect(mediaState.openCompositionTab).not.toHaveBeenCalled();
   });
 
   it('fades a live layer out when an empty slot of its row is clicked', () => {

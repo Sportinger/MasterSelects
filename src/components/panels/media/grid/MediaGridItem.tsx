@@ -107,6 +107,12 @@ export function MediaGridItem({
           {isFolder && folderItemCount > 0 && (
             <span className="media-grid-badge">{folderItemCount}</span>
           )}
+          {'type' in item && item.type === 'composition' && item.slotOutput === true ? (
+            <span
+              className="media-item-slot-output-badge media-grid-slot-output-badge"
+              title="Slot output: where this composition is nested, it shows what the Slot Grid plays"
+            >Slot</span>
+          ) : null}
           {importProgress !== null && (
             <span className="media-grid-import-badge">{importProgress}%</span>
           )}
