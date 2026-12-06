@@ -5,6 +5,8 @@ import { mediaNeedsRelink } from '../../../services/project/relinkMedia';
 import { requestRelinkDialog } from '../../../services/project/relinkDialogRuntime';
 import { MAX_FILE_ACCESS_PROMPTS, getMediaReconnectProgress, mediaFilesNeedingAccess, mediaFoldersNeedingAccess, reconnectMedia, subscribeMediaReconnect, type MediaReconnectProgress, type MediaReconnectResult } from '../../../services/project/mediaReconnect';
 import { getProjectMediaSourceRootStates } from '../../../services/project/mediaSourceRoots';
+import { mediaPickerStart, rememberPickerIdUsed, savedFolderHint, type SavedFolderHint } from '../../../services/project/pickerMemory';
+import { getProjectMediaPickerContext } from '../../../services/project/projectMediaPicker';
 import { isLinkedMediaConnectionRunning, subscribeLinkedMediaConnection } from '../../../services/project/repository/transaction/editorLinkedMediaConnection';
 import { getEditorRepositorySession, subscribeEditorRepositorySession } from '../../../services/project/repository/transaction/editorMutationRuntime';
 import { takeOverEditing } from '../../../services/project/repository/lifecycle/editorWriterHandover';
@@ -22,6 +24,12 @@ const PHASES: Record<MediaReconnectProgress['phase'], string> = { access: 'Allow
 export function MediaReconnectHost() {
   const offlineNames = useMediaStore(state => state.files.filter(mediaNeedsRelink).map(file => file.name).join('\n'));
   const offline = offlineNames ? offlineNames.split('\n').length : 0;
+  // One saved location of an offline file (source folder id, relative path) names the folder to choose.
+  const savedLocation = useMediaStore(state => {
+    const file = state.files.find(candidate => mediaNeedsRelink(candidate) && candidate.sourceRootId && candidate.sourceRelativePath);
+    return file ? `${file.sourceRootId}\n${file.sourceRelativePath}` : '';
+  });
+  const [folderHint, setFolderHint] = useState<SavedFolderHint | null>(null);
   const [session, setSession] = useState(getEditorRepositorySession());
   const [connecting, setConnecting] = useState(isLinkedMediaConnectionRunning());
   const [dismissed, setDismissed] = useState<object | null>(null);
@@ -61,7 +69,9 @@ export function MediaReconnectHost() {
   const readOnly = Boolean(session && !session.opening.writable);
   useEffect(() => {
     if (!visible || connecting) return;
-    void Promise.all([mediaFoldersNeedingAccess(), mediaFilesNeedingAccess()]).then(([roots, files]) => {
+    void Promise.all([mediaFoldersNeedingAccess(), mediaFilesNeedingAccess(), getProjectMediaSourceRootStates()]).then(([roots, files, rootStates]) => {
+      const [sourceRootId, sourceRelativePath] = savedLocation.split('\n');
+      setFolderHint(savedFolderHint(sourceRootId ? [{ sourceRootId, sourceRelativePath }] : [], rootStates.filter(root => root.permission !== 'granted')));
       setFolders(roots.map(root => root.name));
       setKnownFiles(files.map(file => file.name));
       lastKnownLocation.current = files[0]?.handle ?? roots[0]?.handle ?? undefined;
@@ -74,7 +84,7 @@ export function MediaReconnectHost() {
         autoRun.current();
       }
     });
-  }, [visible, offlineNames, session, readOnly, connecting]);
+  }, [visible, offlineNames, savedLocation, session, readOnly, connecting]);
   useEffect(() => { if (visible) dialog.current?.querySelector<HTMLElement>('[data-primary]')?.focus(); }, [visible, busy]);
   if (!visible) return null;
   const close = () => { if (!busy) { setDismissed(session); setResult(null); } };
@@ -92,8 +102,13 @@ export function MediaReconnectHost() {
   async function chooseFolder() {
     if (!picker) return;
     // Start where the media were last found; a remembered folder still helps when its access has lapsed.
-    const startIn = lastKnownLocation.current ?? (await getProjectMediaSourceRootStates()).find(root => root.handle)?.handle ?? undefined;
-    try { const folder = await picker({ id: 'ms-media-reconnect', mode: 'read', ...(startIn ? { startIn } : {}) }); setChoseFolder(true); await run(folder); }
+    // Without one, the project's own media id: never the folder another project chose last.
+    const remembered = lastKnownLocation.current ?? (await getProjectMediaSourceRootStates()).find(root => root.handle)?.handle ?? undefined;
+    const media = getProjectMediaPickerContext();
+    try {
+      const folder = await picker({ mode: 'read', ...mediaPickerStart({ id: media.id, remembered, projectFolder: media.projectFolder }) });
+      rememberPickerIdUsed(media.id); setChoseFolder(true); await run(folder);
+    }
     catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) throw error; }
   }
   const stillMissing = Boolean(result?.missing);
@@ -141,7 +156,7 @@ export function MediaReconnectHost() {
         <p>{files(offline)} offline.{' '}
           {readOnly ? 'This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.'
             : oneClick ? `Allow access to “${[...folders, ...(fileAccess ? knownFiles : [])].join('”, “')}” once to reconnect them.`
-            : `Choose the folder that contains ${offline === 1 ? 'it' : 'them'}; a whole drive works too. MasterSelects finds and reconnects the files automatically.${knownFiles.length ? ` The folder picker opens where “${knownFiles[0]}” was last found.` : ''}`}</p>
+            : `${folderHint ? `Choose the folder that contains “${folderHint.path}” (was: “${folderHint.folderName}”); a parent folder` : `Choose the folder that contains ${offline === 1 ? 'it' : 'them'}; a whole drive`} works too. MasterSelects finds and reconnects the files automatically.${knownFiles.length ? ` The folder picker opens where “${knownFiles[0]}” was last found.` : ''}`}</p>
         {oneClick && !readOnly && <p>Tip: choose “Allow on every visit” in the browser prompt so this is not needed after a browser restart.</p>}
         {!readOnly && <InstallAppHint />}
         {status && <p role="status" aria-live="polite">{status}</p>}

@@ -29,6 +29,8 @@ import {
   requestProjectMediaSourceRootAccess,
   type ProjectMediaSourceRootState,
 } from '../../services/project/mediaSourceRoots';
+import { mediaPickerStart, rememberPickerIdUsed, savedFolderHint } from '../../services/project/pickerMemory';
+import { getProjectMediaPickerContext } from '../../services/project/projectMediaPicker';
 
 interface RelinkDialogProps {
   onClose: () => void;
@@ -52,8 +54,6 @@ type RelinkPickerWindow = Window & typeof globalThis & {
   showOpenFilePicker: (options?: object) => Promise<FileSystemFileHandle[]>;
 };
 
-/** Shared with the reconnect dialog: without a remembered folder, Chrome reopens the last folder chosen for this id. */
-const RELINK_PICKER_ID = 'ms-media-reconnect';
 const IMAGE_FILE_PATTERN = /\.(?:avif|bmp|gif|heic|heif|jpe?g|png|tiff?|webp)$/i;
 const VIDEO_FILE_PATTERN = /\.(?:3gp|avi|m4v|mkv|mov|mp4|mpe?g|webm|wmv)$/i;
 
@@ -253,11 +253,13 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         return;
       }
       try {
+        // The project's own media id (shared with the reconnect dialog), never another project's last folder.
+        const picker = getProjectMediaPickerContext();
         handle = await (window as RelinkPickerWindow).showDirectoryPicker({
-          id: RELINK_PICKER_ID,
           mode: 'read',
-          ...(root.handle ? { startIn: root.handle } : {}),
+          ...mediaPickerStart({ id: picker.id, remembered: root.handle, projectFolder: picker.projectFolder }),
         });
+        rememberPickerIdUsed(picker.id);
       } catch (error) {
         if (!isAbortError(error)) log.error('Source folder reconnect error', error);
         return;
@@ -302,13 +304,14 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
       }
 
       const remembered = sourceRoots.find(root => root.handle)?.handle;
+      const picker = getProjectMediaPickerContext();
       const dirHandle = await (window as RelinkPickerWindow).showDirectoryPicker({
-        id: RELINK_PICKER_ID,
         mode: 'read',
-        ...(remembered ? { startIn: remembered } : {}),
+        ...mediaPickerStart({ id: picker.id, remembered, projectFolder: picker.projectFolder }),
       });
 
       if (dirHandle) {
+        rememberPickerIdUsed(picker.id);
         await scanFolder(dirHandle);
       }
     } catch (e) {
@@ -335,13 +338,16 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
       return;
     }
 
+    const picker = getProjectMediaPickerContext();
     try {
       const handles = await (window as RelinkPickerWindow).showOpenFilePicker({
         multiple: allowMultiple, // Allow multiple selection if there are multiple missing files
         excludeAcceptAllOption: false,
+        ...mediaPickerStart({ id: picker.id, remembered: sourceRoots.find(root => root.handle)?.handle, projectFolder: picker.projectFolder }),
       });
 
       if (handles && handles.length > 0) {
+        rememberPickerIdUsed(picker.id);
         const selectedFiles = await createRelinkCandidateMapFromHandles(handles);
         const directCandidate = handles.length === 1
           ? [...selectedFiles.values()][0]?.[0]
@@ -361,6 +367,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
           // Automatically open folder picker starting from the selected file's location
           try {
             const dirHandle = await (window as RelinkPickerWindow).showDirectoryPicker({
+              id: picker.id,
               mode: 'read',
               startIn: handles[0], // Start in same folder as selected file
             });
@@ -381,7 +388,7 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         log.error('Pick file error', e);
       }
     }
-  }, [fileStatuses, files, scanFolder]);
+  }, [fileStatuses, files, scanFolder, sourceRoots]);
 
   const handleNativeFileChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.currentTarget.files ?? []);
@@ -475,6 +482,9 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     if (file.sourceRootId && file.sourceRelativePath && !savedRootPaths.has(file.sourceRootId)) savedRootPaths.set(file.sourceRootId, file.sourceRelativePath);
   }
   const foundCount = fileStatuses.filter(s => s.status === 'found').length;
+  // Which folder to pick, from the saved locations of missing media whose folder needs choosing again.
+  const missingIds = new Set(fileStatuses.filter(s => s.status === 'missing').map(s => s.id));
+  const folderHint = savedFolderHint(files.filter(file => missingIds.has(file.id)), sourceRoots.filter(root => root.permission !== 'granted'));
   const usesSafariFileFallback = typeof (window as RelinkPickerWindow).showOpenFilePicker !== 'function';
   const usesSafariFolderFallback = projectFileService.activeBackend !== 'native'
     && typeof (window as RelinkPickerWindow).showDirectoryPicker !== 'function';
@@ -543,6 +553,9 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         )}
         {folderSelectionError && (
           <div className="relink-folder-error" role="alert">{folderSelectionError}</div>
+        )}
+        {folderHint && missingCount > 0 && (
+          <div className="relink-folder-hint">Pick the folder that contains “{folderHint.path}” (was: “{folderHint.folderName}”).</div>
         )}
 
         {sourceRoots.length > 0 && missingCount > 0 && (

@@ -133,6 +133,13 @@
   line-height: 1.4;
 }
 
+.relink-folder-hint {
+  margin: 0 4px 12px;
+  color: var(--gray-100);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .relink-known-sources {
   display: flex;
   flex-direction: column;
