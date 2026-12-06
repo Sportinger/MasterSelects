@@ -4,6 +4,7 @@
 // livePitchStore; runtime handles stay here (never in a store).
 
 import beatModelUrl from './model/beat-this-live.onnx?url';
+import voicesModelUrl from './model/swift-f0.onnx?url';
 import modelUrl from './model/jit-mpe-s1.onnx?url';
 import { Logger } from '../logger';
 import { useMIDIStore } from '../../stores/midiStore';
@@ -14,7 +15,8 @@ import { createLiveCaptureNode, type LiveCaptureNode } from './capture/liveCaptu
 import { JIT_MPE_FRAME_MS, resolveDeadlineHead } from './jitMpeCalibration';
 import { LiveNotesMidiDevice, type LiveNotesLearnControl } from './liveNotesMidiDevice';
 import { openLivePitchSource, type LivePitchSourceHandle } from './livePitchSources';
-import { needsBeatModel } from './livePitchTypes';
+import { needsBeatModel, needsVoices } from './livePitchTypes';
+import type { LiveSplitMode, LiveVoicesFrame, LiveVoicesWorkerMessage, LiveVoicesWorkerRequest } from './voices/liveVoicesTypes';
 import type { LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 import type {
   LiveBeatWorkerMessage,
@@ -56,6 +58,9 @@ interface LivePitchSession {
   capture: LiveCaptureNode | null;
   worker: Worker | null;
   beatWorker: Worker | null;
+  voicesWorker: Worker | null;
+  voicesSplit: LiveSplitMode;
+  voices: LiveVoicesFrame | null;
   device: LiveNotesMidiDevice;
   roll: LivePitchRoll;
   rhythm: LiveRhythmView;
@@ -167,6 +172,9 @@ export class LivePitchManager {
       capture: null,
       worker: null,
       beatWorker: null,
+      voicesWorker: null,
+      voicesSplit: 'off',
+      voices: null,
       device: this.createDevice(settings),
       roll: {
         velocities: new Uint8Array(LIVE_PITCH_ROLL_FRAMES * 88),
@@ -217,6 +225,7 @@ export class LivePitchManager {
       worker.postMessage({ type: 'attach', port: channel.port2 } satisfies LivePitchWorkerRequest, [channel.port2]);
 
       this.syncBeatWorker(session, settingsOf(id) ?? settings);
+      this.syncVoicesWorker(session, settingsOf(id) ?? settings);
 
       session.sourceNode = context.createMediaStreamSource(source.stream);
       session.capture = await createLiveCaptureNode(context, settings.channel, channel.port1);
@@ -251,12 +260,13 @@ export class LivePitchManager {
     }
     session.source?.release();
     this.stopBeatWorker(session);
+    this.stopVoicesWorker(session);
     if (session.worker) {
       this.post(session.worker, { type: 'dispose' });
       const worker = session.worker;
       globalThis.setTimeout(() => worker.terminate(), 500);
     }
-    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180, bpm: 0, beatConfidence: 0 });
+    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180, bpm: 0, beatConfidence: 0, voices: null });
   }
 
   /** The beat model costs about a tenth of a CPU core: it runs only while an output needs it. */
@@ -291,6 +301,52 @@ export class LivePitchManager {
     globalThis.setTimeout(() => worker.terminate(), 500);
   }
 
+  /** Bass and melody run in their own worker; it also talks to the live stems server. */
+  private syncVoicesWorker(session: LivePitchSession, settings: LivePitchAnalysisSettings): void {
+    if (!session.worker) return;
+    if (!needsVoices(settings.outputs)) {
+      if (!session.voicesWorker) return;
+      this.stopVoicesWorker(session);
+      this.post(session.worker, { type: 'attachVoices', port: null });
+      setStatus(session.id, { voices: null });
+      return;
+    }
+    if (!session.voicesWorker) {
+      const worker = new Worker(new URL('./liveVoices.worker.ts', import.meta.url), { type: 'module', name: `live-voices-${session.id}` });
+      session.voicesWorker = worker;
+      const report = (message: string) => {
+        if (session.voicesWorker !== worker) return;
+        setStatus(session.id, { error: message });
+        log.warn('Live Notes voices worker reported an error', { id: session.id, message });
+      };
+      worker.onmessage = ({ data }: MessageEvent<LiveVoicesWorkerMessage>) => {
+        if (data.type === 'error') report(data.message);
+        else if (session.voicesWorker === worker) {
+          session.voices = data.frame;
+          session.device.handleVoices(data.frame);
+        }
+      };
+      worker.onerror = (event) => report(event.message || 'Bass and melody worker failed.');
+      const { port1, port2 } = new MessageChannel();
+      const url = new URL(voicesModelUrl, globalThis.location?.href).href;
+      worker.postMessage({ type: 'init', modelUrl: url, port: port2 } satisfies LiveVoicesWorkerRequest, [port2]);
+      session.worker.postMessage({ type: 'attachVoices', port: port1 } satisfies LivePitchWorkerRequest, [port1]);
+    }
+    if (settings.split === session.voicesSplit) return;
+    session.voicesSplit = settings.split;
+    session.voicesWorker.postMessage({ type: 'configure', split: settings.split } satisfies LiveVoicesWorkerRequest);
+  }
+
+  private stopVoicesWorker(session: LivePitchSession): void {
+    const worker = session.voicesWorker;
+    if (!worker) return;
+    session.voicesWorker = null;
+    session.voicesSplit = 'off';
+    session.voices = null;
+    worker.postMessage({ type: 'dispose' } satisfies LiveVoicesWorkerRequest);
+    globalThis.setTimeout(() => worker.terminate(), 500);
+  }
+
   /** Push changed settings into a running session (channel, deadline, MIDI, outputs). */
   private applySettings(settings: LivePitchAnalysisSettings): void {
     const session = this.sessions.get(settings.id);
@@ -299,6 +355,7 @@ export class LivePitchManager {
     session.device.setOutputs(settings.outputs);
     session.capture?.setChannel(settings.channel);
     this.syncBeatWorker(session, settings);
+    this.syncVoicesWorker(session, settings);
     if (session.worker) {
       this.post(session.worker, { type: 'configure', deadlineMs: settings.deadlineMs, sensitivity: settings.sensitivity });
     }
@@ -373,6 +430,7 @@ export class LivePitchManager {
       dominantPitchClass: result.summary.dominantPitchClass,
       bpm: session.bpm,
       beatConfidence: session.beatConfidence,
+      voices: session.voices,
       computeMs,
       deadlineMs: result.deadlineMs,
       // Head delay + one hop of buffering + compute + the context's input buffering.

@@ -14,11 +14,16 @@
 //   102..113 chroma C..B (share of the strongest pitch class)
 //   114 bass  115 mids  116 highs   smooth band levels with automatic gain
 //   117 beat  118 beat phase  119 bar phase (four beats)
+//   14 bass note (B0 = 1 .. C4 = 127, held)     15 bass strength, 0 between notes
+//   16 melody note (C3 = 1 .. C7 = 127, held)   17 melody strength
+//   80 drums  81 bass  82 vocals  83 rest       levels of the split parts
+//   85 piano  86 guitar  87 synth  89 strings  90 winds  9 voice   how sure each one sounds
 // While MIDI learn waits for a message, the continuous CCs pause (they would
 // be learned instead of the intended control); notes still pass, and the
 // panel's learn buttons send one chosen control on purpose.
 
 import type { LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
+import { LIVE_INSTRUMENTS, type LiveInstrument, type LiveVoice, type LiveVoicesFrame } from './voices/liveVoicesTypes';
 import type { LivePitchFrameResult, LivePitchOnset, LivePitchOutputs } from './livePitchTypes';
 
 export const LIVE_NOTES_CC = {
@@ -41,14 +46,32 @@ export const LIVE_NOTES_CC = {
   beat: 117,
   beatPhase: 118,
   barPhase: 119,
+  bassNote: 14,
+  bassStrength: 15,
+  melodyNote: 16,
+  melodyStrength: 17,
+  partDrums: 80,
+  partBass: 81,
+  partVocals: 82,
+  partRest: 83,
+  piano: 85,
+  guitar: 86,
+  synth: 87,
+  strings: 89,
+  winds: 90,
+  voice: 9,
 } as const;
 
 export type LiveNotesRhythmControl =
   | 'kick' | 'snare' | 'hat' | 'bass' | 'mids' | 'highs' | 'beat' | 'beatPhase' | 'barPhase' | 'tempo' | 'pattern';
 
+export type LiveNotesVoicesControl =
+  | 'bassNote' | 'bassStrength' | 'melodyNote' | 'melodyStrength' | 'partDrums' | 'partBass' | 'partVocals' | 'partRest' | LiveInstrument;
+
 export type LiveNotesLearnControl =
   | 'level' | 'onset' | 'onsetStrength' | 'count' | 'lowest' | 'highest' | 'pitchClass'
   | LiveNotesRhythmControl
+  | LiveNotesVoicesControl
   | `chroma${number}`;
 
 const ONSET_HOLD_FRAMES = 2;
@@ -62,6 +85,14 @@ const RHYTHM_CONTROLS = {
   pattern: ['pattern'],
 } as const satisfies Partial<Record<keyof LivePitchOutputs, readonly LiveNotesRhythmControl[]>>;
 const RHYTHM_OUTPUTS = Object.keys(RHYTHM_CONTROLS) as Array<keyof typeof RHYTHM_CONTROLS>;
+
+/** CCs that must not stay up when their switch goes off or the source stops. Held notes stay. */
+const VOICES_LEVELS = {
+  voices: ['bassStrength', 'melodyStrength'],
+  parts: ['partDrums', 'partBass', 'partVocals', 'partRest'],
+  instruments: LIVE_INSTRUMENTS,
+} as const satisfies Partial<Record<keyof LivePitchOutputs, readonly LiveNotesVoicesControl[]>>;
+const VOICES_OUTPUTS = Object.keys(VOICES_LEVELS) as Array<keyof typeof VOICES_LEVELS>;
 
 export interface LiveNotesMidiDeviceOptions {
   channel: number;
@@ -83,6 +114,11 @@ export function onsetStrengthToCC(strengthDb: number): number {
 /** 60 BPM = 1, 200 BPM = 127, in equal steps; 0 = no beat. */
 export function tempoToCC(bpm: number): number {
   return bpm > 0 ? Math.max(1, clamp7(1 + ((bpm - 60) * 126) / 140)) : 0;
+}
+
+/** A voice's range spread over the whole CC, so a mapped parameter moves over its full range. */
+export function voiceNoteToCC(note: number, low: number, high: number): number {
+  return Math.max(1, clamp7(1 + ((note - low) * 126) / (high - low)));
 }
 
 export function learnControlNumber(control: LiveNotesLearnControl): number {
@@ -129,6 +165,7 @@ export class LiveNotesMidiDevice {
     if (this.outputs.notes && !outputs.notes) this.releaseAll();
     // A parameter must not stay where the last pulse left it.
     for (const output of RHYTHM_OUTPUTS) if (this.outputs[output] && !outputs[output]) this.clearRhythm(output);
+    for (const output of VOICES_OUTPUTS) if (this.outputs[output] && !outputs[output]) this.clearVoices(output);
     this.outputs = { ...outputs };
   }
 
@@ -176,6 +213,33 @@ export class LiveNotesMidiDevice {
     }
   }
 
+  handleVoices(frame: LiveVoicesFrame): void {
+    const cc = LIVE_NOTES_CC;
+    const voice = (value: LiveVoice, note: number, strength: number, low: number, high: number) => {
+      if (value.note !== null) this.cc(note, voiceNoteToCC(value.note, low, high));
+      this.cc(strength, value.strength * 127);
+    };
+    if (this.outputs.voices) {
+      voice(frame.bass, cc.bassNote, cc.bassStrength, 23, 60);
+      voice(frame.melody, cc.melodyNote, cc.melodyStrength, 48, 96);
+    }
+    if (!frame.parts) this.clearVoices('parts');
+    else if (this.outputs.parts) {
+      this.cc(cc.partDrums, frame.parts.drums * 127);
+      this.cc(cc.partBass, frame.parts.bass * 127);
+      this.cc(cc.partVocals, frame.parts.vocals * 127);
+      this.cc(cc.partRest, frame.parts.rest * 127);
+    }
+    if (!frame.instruments) this.clearVoices('instruments');
+    else if (this.outputs.instruments) for (const name of LIVE_INSTRUMENTS) this.cc(cc[name], frame.instruments[name] * 127);
+  }
+
+  private clearVoices(output: keyof typeof VOICES_LEVELS): void {
+    for (const control of VOICES_LEVELS[output]) {
+      if (this.lastCC.get(LIVE_NOTES_CC[control])) this.cc(LIVE_NOTES_CC[control], 0);
+    }
+  }
+
   private clearRhythm(output: keyof typeof RHYTHM_CONTROLS): void {
     for (const control of RHYTHM_CONTROLS[output]) {
       if (this.lastCC.get(LIVE_NOTES_CC[control])) this.cc(LIVE_NOTES_CC[control], 0);
@@ -207,6 +271,7 @@ export class LiveNotesMidiDevice {
       if (this.outputs.onset) this.cc(LIVE_NOTES_CC.onset, 0);
     }
     for (const output of RHYTHM_OUTPUTS) this.clearRhythm(output);
+    for (const output of VOICES_OUTPUTS) this.clearVoices(output);
   }
 
   private cc(control: number, value: number): void {

@@ -89,7 +89,9 @@ describe('MIDI menu of a parameter: Live Notes flyout', () => {
     expect(screen.getByText('Ch 16 · stopped')).toBeTruthy();
     expect(screen.getByText('Ch 15 · stopped')).toBeTruthy();
     for (const label of ['Level (loudness)', 'Attack', 'Attack strength', 'Kick', 'Snare', 'Hi-hat', 'Bass', 'Mids',
-      'Highs', 'Beat', 'Beat phase', 'Bar phase', 'Tempo', 'Pattern (groove)', 'Note count', 'Lowest note', 'Highest note',
+      'Highs', 'Beat', 'Beat phase', 'Bar phase', 'Tempo', 'Pattern (groove)',
+      'Bass note', 'Bass strength', 'Melody note', 'Melody strength', 'Split: drums', 'Split: bass', 'Split: vocals', 'Split: rest',
+      'Hears piano', 'Hears guitar', 'Hears synthesizer', 'Hears strings', 'Hears winds', 'Hears voice', 'Note count', 'Lowest note', 'Highest note',
       'Pitch class', 'Chroma', 'Notes: next played note']) {
       expect(screen.getAllByText(label)).toHaveLength(2);
     }

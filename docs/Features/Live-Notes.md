@@ -106,6 +106,24 @@ New analyses have all rhythm outputs on. Beat, tempo and pattern share one model
 
 The analyses also appear under **Settings → MIDI → Internal devices** and in the status line of the **MIDI Mapping** panel.
 
+## Bass, melody and splitting
+
+**Bass** and **Melody** each follow one line: the note that sounds (it stays until the next one) and its strength, which falls to 0 between notes. They work best when each instrument has its own input. The lowest bass notes, below about D1, are often missed.
+
+**Split instruments** – for a full mix: separates the sound into drums, bass, vocals and the rest on the graphics card while it plays, and reads bass and melody from their own part. The melody comes from the vocals while someone sings, otherwise from the rest. Off, Fast, or Better, later; default Off.
+
+- **Fast** works on the last second of sound, **Better, later** on two seconds and reacts about 25 ms later. Both use a lot of graphics power, which the picture needs too.
+- Drums, beat, level and attack always come from the unsplit sound, so they stay fast.
+- The card shows the instruments it hears. They update once per second, so use them for moods, not for hits.
+
+| Output | MIDI | Value |
+|---|---|---|
+| **Bass / melody** | CC 14 / 15, CC 16 / 17 | note (bass B0 = 1 … C4 = 127, melody C3 = 1 … C7 = 127) / strength |
+| **Split parts** | CC 80–83 | level of drums, bass, vocals, rest |
+| **Instruments** | CC 85, 86, 87, 89, 90, 9 | how sure piano, guitar, synthesizer, strings, winds, voice sound |
+
+Splitting needs a local server, an NVIDIA graphics card and Linux: run `tools/live-stems-server/setup.sh` once (about 8 GB). `npm run dev:full` then starts it, or `npm run live-stems` on its own. It uses HT-Demucs on a sliding window and CED for the instrument names; pitch comes from SwiftF0. Without the server, bass and melody are read from the unsplit sound.
+
 ## Limits
 
 - Live Notes is trained on piano. Other instruments work when their tone is clear; voices, distorted guitars and dense mixes give more wrong notes.

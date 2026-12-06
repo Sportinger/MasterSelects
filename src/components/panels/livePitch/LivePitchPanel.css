@@ -163,6 +163,40 @@
   border-radius: 4px;
 }
 
+.live-notes-voices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--sp-3);
+  padding: 0 var(--sp-2) var(--sp-2);
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-notes-voices b {
+  display: inline-block;
+  min-width: 2.2em;
+}
+
+.live-notes-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.live-notes-part .live-notes-meter {
+  display: block;
+  width: 36px;
+}
+
+.live-notes-part .live-notes-meter-fill {
+  display: block;
+}
+
+.live-notes-voices-text {
+  flex-basis: 100%;
+}
+
 .live-notes-outputs {
   display: flex;
   flex-direction: column;

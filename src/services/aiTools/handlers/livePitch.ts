@@ -10,7 +10,7 @@ import type { ToolResult } from '../types';
 
 const SOURCES: readonly LivePitchSourceKind[] = ['input', 'tab', 'track', 'master'];
 const OUTPUT_KEYS: ReadonlyArray<keyof LivePitchOutputs> = [
-  'notes', 'level', 'onset', 'count', 'range', 'pitchClass', 'chroma', 'drums', 'bands', 'beat', 'tempo', 'pattern',
+  'notes', 'level', 'onset', 'count', 'range', 'pitchClass', 'chroma', 'drums', 'bands', 'beat', 'tempo', 'pattern', 'voices', 'parts', 'instruments',
 ];
 
 async function manager() {

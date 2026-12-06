@@ -36,6 +36,20 @@ export const LIVE_NOTES_MAPPABLE_OUTPUTS: readonly LiveNotesMappableOutput[] = [
   { control: 'barPhase', label: 'Bar phase', output: 'beat', damping: false },
   { control: 'tempo', label: 'Tempo', output: 'tempo', damping: true },
   { control: 'pattern', label: 'Pattern (groove)', output: 'pattern', damping: false },
+  { control: 'bassNote', label: 'Bass note', output: 'voices', damping: true, separated: true },
+  { control: 'bassStrength', label: 'Bass strength', output: 'voices', damping: false },
+  { control: 'melodyNote', label: 'Melody note', output: 'voices', damping: true },
+  { control: 'melodyStrength', label: 'Melody strength', output: 'voices', damping: false },
+  { control: 'partDrums', label: 'Split: drums', output: 'parts', damping: false, separated: true },
+  { control: 'partBass', label: 'Split: bass', output: 'parts', damping: false },
+  { control: 'partVocals', label: 'Split: vocals', output: 'parts', damping: false },
+  { control: 'partRest', label: 'Split: rest', output: 'parts', damping: false },
+  { control: 'piano', label: 'Hears piano', output: 'instruments', damping: true },
+  { control: 'guitar', label: 'Hears guitar', output: 'instruments', damping: true },
+  { control: 'synth', label: 'Hears synthesizer', output: 'instruments', damping: true },
+  { control: 'strings', label: 'Hears strings', output: 'instruments', damping: true },
+  { control: 'winds', label: 'Hears winds', output: 'instruments', damping: true },
+  { control: 'voice', label: 'Hears voice', output: 'instruments', damping: true },
   { control: 'count', label: 'Note count', output: 'count', damping: true, separated: true },
   { control: 'lowest', label: 'Lowest note', output: 'range', damping: true },
   { control: 'highest', label: 'Highest note', output: 'range', damping: true },
@@ -90,6 +104,8 @@ function switchOutputOn(analysisId: string, output: keyof LivePitchOutputs): Liv
   const store = useLivePitchStore.getState();
   const analysis = store.analyses.find((candidate) => candidate.id === analysisId);
   if (!analysis) return null;
+  // The split outputs stay silent without splitting.
+  if ((output === 'parts' || output === 'instruments') && analysis.split === 'off') store.updateAnalysis(analysis.id, { split: 'fast' });
   if (!analysis.outputs[output]) store.updateAnalysis(analysis.id, { outputs: { ...analysis.outputs, [output]: true } });
   return analysis;
 }
