@@ -110,7 +110,28 @@ function switchOutputOn(analysisId: string, output: keyof LivePitchOutputs): Liv
   return analysis;
 }
 
-/** Bind the parameter to an output's CC: the parameter's full range, Damp as the output suits. */
+/** How far Live Notes moves a placement value from where it is set; a full range would throw the picture out of frame. */
+const PLACEMENT_TRAVEL: ReadonlyArray<readonly [RegExp, number]> = [
+  [/^(?:scale\.\w+|speed)$|^effect\..+\.zoom[XY]?$/u, 1],
+  [/^(?:position|anchor)\.[xy]$/u, 0.5],
+  [/^position\.z$/u, 2],
+  [/^rotation\.[xyz]$/u, 90],
+];
+
+/**
+ * The range an output drives. Silence leaves a value that can go both ways (and a zoom) where it is set,
+ * and sound moves it up from there. The beat and bar clocks run through the whole range instead.
+ */
+export function liveNotesRange(target: MIDIParameterTarget, control: LiveNotesLearnControl): { min?: number; max?: number } {
+  const { min, max, currentValue } = target;
+  const travel = PLACEMENT_TRAVEL.find(([pattern]) => pattern.test(target.property))?.[1];
+  const clock = control === 'beatPhase' || control === 'barPhase';
+  if (clock || min === undefined || max === undefined || currentValue === undefined || currentValue >= max) return { min, max };
+  if (travel === undefined && min >= 0) return { min, max };
+  return { min: Math.max(min, currentValue), max: Math.min(max, currentValue + (travel ?? Infinity)) };
+}
+
+/** Bind the parameter to an output's CC: a range that suits it, Damp as the output suits. */
 export function mapParameterToLiveNotesOutput(
   target: MIDIParameterTarget,
   analysisId: string,
@@ -119,8 +140,7 @@ export function mapParameterToLiveNotesOutput(
   const analysis = switchOutputOn(analysisId, output.output);
   if (!analysis) return false;
   setParameterMIDIBinding(target, getLiveNotesOutputMessage(analysis, output.control), {
-    min: target.min,
-    max: target.max,
+    ...liveNotesRange(target, output.control),
     damping: output.damping,
   });
   return true;
