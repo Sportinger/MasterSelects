@@ -35,7 +35,9 @@ With several analyses each one is its own flyout, for example **Live Notes 1 · 
 
 Clicking an output maps the parameter at once, without MIDI learn:
 
-- The parameter moves over its full range (**Min**/**Max** from the parameter).
+- Position, zoom, rotation and speed start at the value you set and sound moves them up from there; other
+  values that can go both ways do the same up to their maximum. Beat phase, Bar phase and plain amounts use
+  the full range. Change it with **Min**/**Max**.
 - **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, tempo, chroma, position in a part) and off for **Attack**, **Pitch class** and the other rhythm outputs, so these jump.
 - Choosing the output the parameter already follows keeps your range, Damp and Sensitivity.
 - The same menu has the **Sensitivity** slider of the mapping: turn it up when the music is quiet.

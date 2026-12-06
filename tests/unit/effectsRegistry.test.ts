@@ -155,7 +155,7 @@ describe('Expected effects per category', () => {
 
   const expectedDistortEffects = [
     'pixelate', 'kaleidoscope', 'mirror', 'rgb-split', 'twirl', 'wave', 'bulge', 'fisheye',
-    'lens-correction', 'guided-perspective', 'ai-edge-fill',
+    'lens-correction', 'guided-perspective', 'ai-edge-fill', 'transform',
   ];
 
   const expectedStylizeEffects = [

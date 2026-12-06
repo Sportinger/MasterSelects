@@ -127,3 +127,4 @@ export const bricks = createCatalogEffect({ id: 'bricks', name: 'Toy Bricks', ca
 
 export { splatExploration } from './splat-exploration';
 export { meshMorph } from './meshMorph';
+export { projectorLight } from './projectorLight';

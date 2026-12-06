@@ -32,6 +32,7 @@ import {
 import type { EffectFrameHistoryContext } from '../../effects/EffectsPipeline';
 import type { EffectRenderClockContext } from '../../effects/_shared/byteTexture';
 import { prepareCanvasEdgeFill } from '../../effects/distort/ai-edge-fill/canvasPlacement';
+import { prepareTransformEffects } from '../../effects/distort/transform/canvas';
 import { LayerEffectTargetPool, resolveLayerEffectSize } from './layerEffectTargets';
 
 const log = Logger.create('Compositor');
@@ -239,16 +240,24 @@ export class Compositor {
         referenceWidth,
         referenceHeight,
       );
-      const canvasFill = prepareCanvasEdgeFill(layer, adjustmentEffects, sourceWidth, sourceHeight, referenceWidth, referenceHeight, Boolean(state.skipEffects));
+      const maskLookupId = layer.maskClipId || layer.id;
+      const maskInfo = this.maskTextureManager.getMaskInfo(maskLookupId);
+      const edgeFill = prepareCanvasEdgeFill(layer, adjustmentEffects, sourceWidth, sourceHeight, referenceWidth, referenceHeight, Boolean(state.skipEffects));
+      // A mask lives in the clip's own frame, so a masked clip keeps it: the picture moves behind the mask.
+      const transformed = prepareTransformEffects(layer, adjustmentEffects, { width: sourceWidth, height: sourceHeight },
+        { width: referenceWidth, height: referenceHeight }, {
+          skipEffects: Boolean(state.skipEffects), canvas: edgeFill,
+          keepFrame: isAdjustmentLayer || maskInfo.hasMask || Boolean(layer.terrainProjection || layer.trackingProjection)
+            || !state.effectTempView || !state.effectTempView2,
+        });
+      const canvasFill = transformed?.onCanvas ? transformed : edgeFill;
       const layerEffectSize = isAdjustmentLayer || canvasFill ? null : resolveLayerEffectSize(layer, sourceWidth, sourceHeight,
         state.outputWidth, state.outputHeight, referenceWidth, referenceHeight, state.device.limits?.maxTextureDimension2D);
-      const visualAdjustmentEffects = (canvasFill?.effects ?? adjustmentEffects).filter(effect => !effect.type.startsWith('audio-'))
+      const visualAdjustmentEffects = (transformed?.effects ?? canvasFill?.effects ?? adjustmentEffects).filter(effect => !effect.type.startsWith('audio-'))
         .map(effect => layer.source?.type === 'image' && effect.type === 'lens-correction'
           ? { ...effect, params: { ...effect.params, sourceAspect } } : effect);
 
       // Get mask texture (single lookup instead of two)
-      const maskLookupId = layer.maskClipId || layer.id;
-      const maskInfo = this.maskTextureManager.getMaskInfo(maskLookupId);
       const hasMask = maskInfo.hasMask;
       const maskTextureView = maskInfo.view;
       if (layer.sourceClipId) nodePreviewTextureTap.capture(`mask:${layer.sourceClipId}`, state.device, commandEncoder, state.sampler, maskTextureView, sourceWidth, sourceHeight);

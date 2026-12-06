@@ -8,7 +8,7 @@ export const EFFECT_GROUPS = [
   { id: 'blur', label: 'Blur & Sharpen', effects: ['box-blur', 'gaussian-blur', 'motion-blur', 'radial-blur', 'zoom-blur', 'sharpen'] },
   { id: 'stylize', label: 'Light & Stylize', effects: ['glow', 'sheen', 'vignette', 'edge-detect', 'acuarela', 'rom1'] },
   { id: 'generate', label: 'Generate', effects: ['color-wheel', 'perspective-grid', 'stick-figure'] },
-  { id: 'distort', label: 'Lens & Distort', effects: ['lens-correction', 'guided-perspective', 'ai-edge-fill', 'fisheye', 'bulge', 'twirl', 'wave', 'kaleidoscope', 'mirror', 'rgb-split', 'crystal', 'glass-dispersion', 'film-prism', 'holo'] },
+  { id: 'distort', label: 'Lens & Distort', effects: ['transform', 'lens-correction', 'guided-perspective', 'ai-edge-fill', 'fisheye', 'bulge', 'twirl', 'wave', 'kaleidoscope', 'mirror', 'rgb-split', 'crystal', 'glass-dispersion', 'film-prism', 'holo'] },
   { id: 'pixel', label: 'Pixel & Mosaic', effects: ['pixelate', 'block-mosaic', 'blockify', 'quadtree-zoom', 'scatter-mosaic', 'pixel-poster', 'pixel-sort', 'voronoi'] },
   { id: 'print', label: 'Print & Halftone', effects: ['halftone', 'pattern-halftone', 'dither', 'dither-studio', 'riso', 'riso-glow', 'paper-print', 'tone-geometry'] },
   { id: 'lines', label: 'Lines & Engraving', effects: ['crosshatch', 'vector-tiling', 'contour', 'contour-map', 'outline', 'wave-lines', 'drift-lines'] },
@@ -18,7 +18,7 @@ export const EFFECT_GROUPS = [
   { id: 'keying', label: 'Keying', effects: ['chroma-key'] },
   { id: 'time', label: 'Time', effects: ['slit-scan', 'time-stack', 'kinetic-trace'] },
   { id: 'tracking', label: 'Tracking & Overlays', effects: ['face-cables', 'hand-particles', 'hud-tracker', 'cctv', 'subject', 'tracked-scene', 'stardust', 'rain-reveal'] },
-  { id: 'scene', label: '3D & Particles', effects: ['mesh-morph', 'voxel-relief', 'splat-exploration', 'bricks', 'pixel-particle-disintegrate', 'flocking', 'weave'] },
+  { id: 'scene', label: '3D & Particles', effects: ['mesh-morph', 'projector-light', 'voxel-relief', 'splat-exploration', 'bricks', 'pixel-particle-disintegrate', 'flocking', 'weave'] },
 ] as const;
 export type EffectGroupId = typeof EFFECT_GROUPS[number]['id'];
 

@@ -235,6 +235,21 @@ and sits behind the FlashBoard Chat provider cap; the dev bridge
 - Voxel, slit-scan and face-cable surfaces ignore `sourceRect`.
 - No inspector control for `sourceRect` yet.
 
+### Projector
+
+A video, image or composition clip with the **Projector** effect and 3D switched on is a projector: its picture lights
+every model clip that carries baked light paths (glTF extension `MASTERSELECTS_projection`). The clip itself is not
+drawn as a plane. Without such a model, or outside the projector clip, models keep their normal shading.
+
+- The bake stores where each projector pixel lands after refraction, reflection and tint, not a finished picture, so any
+  video works. Each frame the picture is splatted along these paths into a light map, divided by the same splat of plain
+  white and multiplied by a clean white-light bake. Bounced light comes from a coarse grid of picture regions per vertex.
+- Brightness, Gauze (the share of the picture a veil at the glass holds), Fit, Size and Move change live. The projector
+  position, the glass and the room are part of the bake.
+- Specular highlights in the glass and on polished floors are not drawn. The first projector in the scene lights the models.
+- Code: `ProjectorLightPass.ts`, `ProjectorLight.wgsl`, `projector/projectionAsset.ts`; GPU check page
+  `tests/browser/projector-light-check.html` (about 5 ms per 720p frame with 2.2 million paths on an RTX 5080 laptop GPU).
+
 ### 3D Model Import
 
 - Supported import formats are `.obj`, `.fbx`, `.gltf`, and `.glb`.

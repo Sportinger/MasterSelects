@@ -33,6 +33,7 @@ import { GizmoPass } from './passes/GizmoPass';
 import { MeshPass, type SceneNativeMeshLayer } from './passes/MeshPass';
 import { PlanePass } from './passes/PlanePass';
 import { FaceCablePass } from './passes/FaceCablePass';
+import { ProjectorLightPass, type ProjectorDraw } from './passes/ProjectorLightPass';
 import { SplatPass } from './passes/SplatPass';
 import { VoxelPass } from './passes/VoxelPass';
 import {
@@ -84,6 +85,7 @@ export class NativeSceneRuntime {
   private readonly rasterSubSamples = new RasterSubSampleAccumulator();
   private readonly planePass = new PlanePass();
   private readonly faceCablePass = new FaceCablePass();
+  private projectorPass = new ProjectorLightPass(() => this.host.requestRender?.());
   private readonly meshPass = new MeshPass();
   private readonly gizmoPass = new GizmoPass();
   private readonly splatPass = new SplatPass();
@@ -121,6 +123,8 @@ export class NativeSceneRuntime {
     this.depthOfField = undefined;
     this.flockPass?.dispose?.();
     this.flockPass = new FlockPass(() => this.host.flockRuntime());
+    this.projectorPass?.dispose();
+    this.projectorPass = new ProjectorLightPass(() => this.host.requestRender?.());
     if (this.slitScanSurfaces?.setHost) this.slitScanSurfaces.setHost(host);
     else if (this.slitScanSurfaces) {
       this.slitScanSurfaces.destroy();
@@ -176,6 +180,7 @@ export class NativeSceneRuntime {
       this.slitScanSurfaces?.releaseTarget(key);
       this.strandImageEffects?.releaseTarget(key);this.strandIds?.forget(key);
       this.faceCablePass.releaseTarget(key);
+      this.projectorPass.releaseTarget(key);
     }
   }
 
@@ -195,6 +200,7 @@ export class NativeSceneRuntime {
     this.slitScanSurfaces?.releaseTarget(targetKey);
     this.strandImageEffects?.releaseTarget(targetKey);this.strandIds?.forget(targetKey);
     this.faceCablePass.releaseTarget(targetKey);
+    this.projectorPass.releaseTarget(targetKey);
     this.curveWake?.releaseTarget(targetKey);
   }
 
@@ -218,6 +224,10 @@ export class NativeSceneRuntime {
       return null;
     }
 
+    // A projector lights its models in its own pass; neither draws as a plane or mesh here.
+    const projectorDraws = this.projectorPass.collect(layers);
+    layers = layers.filter(layer => layer.kind !== 'projector' && !projectorDraws.some(draw => draw.model === layer));
+
     const planeLayers = this.planePass.collect(layers);
     const meshLayers = this.meshPass.collect(layers);
     const splatLayers = this.splatPass.collect(layers);
@@ -237,7 +247,7 @@ export class NativeSceneRuntime {
     );
     const nativeMeshLayers = this.meshPass.collectNativeLayers(preparedMeshLayers);
 
-    if (!canRenderNativeScene(layers, planeLayers, nativeMeshLayers, splatLayers, lightLayers)) {
+    if ((layers.length || !projectorDraws.length) && !canRenderNativeScene(layers, planeLayers, nativeMeshLayers, splatLayers, lightLayers)) {
       return null;
     }
 
@@ -250,6 +260,7 @@ export class NativeSceneRuntime {
       splatLayers,
       lightLayers,
       layers.filter((layer): layer is SceneFaceCableLayer => layer.kind === 'face-cables'),
+      projectorDraws,
       strandLayers,
       camera,
       effectors,
@@ -300,6 +311,7 @@ export class NativeSceneRuntime {
     this.initialized = false;
     this.planePass.dispose();
     this.faceCablePass.dispose();
+    this.projectorPass.dispose();
     this.meshPass.dispose();
     this.voxelPass.dispose();
     this.strandPass.dispose();this.strandIds?.clear();
@@ -341,6 +353,7 @@ export class NativeSceneRuntime {
     layers: SceneSplatLayer[],
     lightLayers: SceneLightLayer[],
     cableLayers: SceneFaceCableLayer[],
+    projectorDraws: ProjectorDraw[],
     strandLayers: SceneStrandLayer[],
     camera: SceneCamera,
     effectors: SceneSplatEffectorRuntimeData[],
@@ -406,13 +419,14 @@ export class NativeSceneRuntime {
       this.lastRenderableModelSequenceUrls,
     );
     this.geometrySurfaces.begin(targetKey, planeLayers.filter(layer => !!layer.slitScanGeometry), camera, device);
-    this.planePass.pruneTextureCache(new Set([...planeLayers, ...voxelLayers, ...cableLayers].map((layer) => layer.layerId)));
+    const pictureLayers = [...cableLayers, ...projectorDraws.slice(0, 1).map(draw => draw.projector)];
+    this.planePass.pruneTextureCache(new Set([...planeLayers, ...voxelLayers, ...pictureLayers].map((layer) => layer.layerId)));
     const effectedTextureViews = layerSpaceEffects
       ? this.layerSpaceEffectRenderer.prepare({
           ...layerSpaceEffects,
           device,
           commandEncoder,
-          layers: [...planeLayers, ...voxelLayers, ...cableLayers.map(layer => ({ ...layer, kind: 'plane' as const }))],
+          layers: [...planeLayers, ...voxelLayers, ...pictureLayers.map(layer => ({ ...layer, kind: 'plane' as const }))],
           targetKey,
           geometryCapture: (layer, frame) => {
             if (layer.kind === 'plane') this.geometrySurfaces.capture(targetKey, layer, camera, frame);
@@ -505,6 +519,8 @@ export class NativeSceneRuntime {
     }
     if (!this.faceCablePass.render(device, commandEncoder, this.sceneView, this.sceneDepthView, cableLayers, lightLayers, camera, targetKey,
       layer => effectedTextureViews.get(layer.layerId) ?? this.planePass.resolveTextureView(device, layer), temporaryBuffers)) return null;
+    this.projectorPass.render(device, commandEncoder, this.sceneView, this.sceneDepthView, projectorDraws, camera, targetKey,
+      layer => effectedTextureViews.get(layer.layerId) ?? this.planePass.resolveTextureView(device, layer), temporaryBuffers);
 
     if (!pathTraced && !this.voxelPass.render(device, commandEncoder, this.sceneView, this.sceneDepthView, readyVoxels, camera, temporaryBuffers)) return null;
     if (!this.flockPass.render(device, commandEncoder, this.sceneView, this.sceneDepthView, flockPlans, camera, 'opaque', temporaryBuffers, pathTraced)) return null;

@@ -63,6 +63,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.fov" value={camera.settings.fov} />}
           label="Field of View"
+          midiTarget={createMidiTarget('camera.fov', 'Camera FOV', camera.settings.fov, MIN_CAMERA_FOV_DEGREES, MAX_CAMERA_FOV_DEGREES)}
         >
           <div className="resolve-inspector-slider-value">
             <HandleOnlyRange
@@ -104,6 +105,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.fov" value={camera.settings.fov} />}
           label="Focal Length"
+          midiTarget={createMidiTarget('camera.fov', 'Camera FOV', camera.settings.fov, MIN_CAMERA_FOV_DEGREES, MAX_CAMERA_FOV_DEGREES)}
         >
           <LabeledValue
             ariaLabel="Focal Length"
@@ -127,6 +129,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.near" value={camera.settings.near} />}
           label="Near"
+          midiTarget={createMidiTarget('camera.near', 'Camera Near', camera.settings.near, 0.001, 100)}
         >
           <LabeledValue
             ariaLabel="Near Clipping Plane"
@@ -147,6 +150,7 @@ export const CameraSettingsSection = memo(function CameraSettingsSection({
         <ResolveInspectorRow
           actions={<KeyframeToggle clipId={clipId} property="camera.far" value={camera.settings.far} />}
           label="Far"
+          midiTarget={createMidiTarget('camera.far', 'Camera Far', camera.settings.far, 1, 100000)}
         >
           <LabeledValue
             ariaLabel="Far Clipping Plane"

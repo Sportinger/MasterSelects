@@ -23,6 +23,7 @@ export type EffectType =
   | 'ai-edge-fill'
   | 'lens-correction'
   | 'guided-perspective'
+  | 'transform'
   | 'slit-scan'
   | 'audio-math'
   | 'face-cables'
@@ -68,6 +69,7 @@ export type EffectType =
   | 'voxel-relief'
   | 'splat-exploration'
   | 'mesh-morph'
+  | 'projector-light'
   | 'pixel-particle-disintegrate'
   // Stylization catalog
   | 'dither'

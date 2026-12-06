@@ -297,6 +297,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
             ? <TransformNodeSourceActions clipId={clipId} properties={['opacity']} sources={opacitySources} />
             : <KeyframeToggle clipId={clipId} property="opacity" value={opacity} />}
           label="Opacity"
+          midiTarget={createMidiTarget('opacity', 'Opacity', opacity, 0, 1)}
         >
           <SliderValuePair
             disabled={opacitySources.has('opacity')}
@@ -367,6 +368,7 @@ export const ResolveVisualInspectorSections = memo(function ResolveVisualInspect
             actions={speedKeyframeControl}
             disabled={speedIgnored}
             label="Speed"
+            midiTarget={speedIgnored ? null : createMidiTarget('speed', 'Speed', speed, -10, 10)}
             title={speedIgnored ? speedHint : undefined}
           >
             <div className="resolve-inspector-speed-value">

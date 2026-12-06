@@ -10,6 +10,7 @@ photos. Add one in **Properties → Effects → + Add Effect → Lens & Distort*
 
 | Look | Use |
 |---|---|
+| a picture that moves, zooms, turns or tilts, several times over, each to its own sound | [Transform](./effects/transform.md) |
 | a lens bump or a squeeze in one round area, the rest untouched | [Bulge & Pinch](./effects/bulge.md) |
 | a swirl | [Twirl](./effects/twirl.md) |
 | ripples, heat shimmer | [Wave](./effects/wave.md) |

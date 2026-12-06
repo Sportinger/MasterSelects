@@ -3,6 +3,7 @@
 export { pixelate } from './pixelate';
 export { kaleidoscope } from './kaleidoscope';
 export { mirror } from './mirror';
+export { transform } from './transform';
 export { rgbSplit } from './rgb-split';
 export { twirl } from './twirl';
 export { wave } from './wave';
