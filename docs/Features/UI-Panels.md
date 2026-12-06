@@ -179,6 +179,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 - Mappings flash live while matching MIDI input is currently driving them
 - `Edit` opens inline controls for manual channel/note changes and marker reassignment
 - Parameter mappings expose inline `Min` / `Max` range inputs, an `Invert` toggle, and a `Damp` checkbox for smoothed value changes; each binding has its own, also when several share one message
+- Parameter mappings on a button (note) choose what a press does: `Toggle` (each press flips Min/Max, default for new button mappings), `Momentary` (Max while held) or `Set` (the press value stays); see [MIDI Controller Panel › Buttons](./MIDI-Controller-Panel.md#buttons-toggle-momentary-set)
 - `Learn` and `Clear` remain available directly from the panel
 - Marker bindings support `Jump To Marker`, `Play From Marker`, and `Jump To Marker And Stop`
 

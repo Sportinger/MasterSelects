@@ -1,7 +1,9 @@
-// Min/max/invert/damp/gate control row rendered on parameter MIDI mapping cards.
+// Min/max/invert/damp and, on buttons, the press mode (Toggle/Momentary/Set): the control row of
+// parameter MIDI mapping cards and of the MIDI Controller popover.
 
 import type { SyntheticEvent } from 'react';
-import type { MIDIParameterBinding } from '../../../types/midi';
+import { resolveMIDIButtonPressMode, type MIDIParameterBinding } from '../../../types/midi';
+import { MIDI_BUTTON_PRESS_MODES } from '../../../services/midi/midiButtonPress';
 import type { ParameterRangeDraftControls } from './useParameterRangeDrafts';
 
 const stopEventPropagation = (event: SyntheticEvent) => {
@@ -15,6 +17,7 @@ interface MIDIMappingParameterControlsProps {
 
 export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingParameterControlsProps) {
   const rangeDraft = controls.getParameterRangeDraft(binding);
+  const pressMode = resolveMIDIButtonPressMode(binding);
 
   return (
     <div
@@ -61,18 +64,22 @@ export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingP
         />
         <span>Damp</span>
       </label>
-      {binding.message.type === 'note' && (
-        <label
-          className="midi-mapping-checkbox"
-          title="Note-Off sets the parameter back to Min (the effect follows the held key)"
-        >
-          <input
-            type="checkbox"
-            checked={!!binding.gate}
-            onChange={() => controls.toggleParameterGate(binding)}
-          />
-          <span>Gate</span>
-        </label>
+      {pressMode && (
+        <div className="midi-mapping-press" role="radiogroup" aria-label="Button press">
+          {MIDI_BUTTON_PRESS_MODES.map((option) => (
+            <button
+              key={option.mode}
+              type="button"
+              role="radio"
+              aria-checked={pressMode === option.mode}
+              className={pressMode === option.mode ? 'is-active' : undefined}
+              title={option.title}
+              onClick={() => controls.setParameterPressMode(binding, option.mode)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

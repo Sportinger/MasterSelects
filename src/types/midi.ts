@@ -48,13 +48,18 @@ export interface MIDIParameterTarget {
   currentValue?: number;
 }
 
+/** What a button press does to a parameter bound to a note (services/midi/midiButtonPress.ts). */
+export type MIDIButtonPressMode = 'toggle' | 'momentary' | 'set';
+
 export interface MIDIParameterBinding extends MIDIParameterTarget {
   id: string;
   message: MIDIParameterMessageBinding;
   invert?: boolean;
   damping?: boolean;
-  /** Note bindings only: Note-Off sets the parameter back to its minimum (held key = on). */
+  /** Note bindings only: Note-Off sets the parameter back to its minimum (held key = on). Mirrors press 'momentary'. */
   gate?: boolean;
+  /** Note bindings only: Toggle, Momentary or Set. Missing = Momentary with gate, else Set (saved before press modes). */
+  press?: MIDIButtonPressMode;
   /**
    * Slot Grid knob setup: id of the slotted composition this binding belongs to. It fires only
    * while that slot is the focused slot (the most recently triggered one). Missing = always.
@@ -65,6 +70,13 @@ export interface MIDIParameterBinding extends MIDIParameterTarget {
    * reaches the parameter's current value, so switching slots never makes parameters jump.
    */
   pickup?: boolean;
+}
+
+/** Press mode of a note binding (null for CC bindings). Saved bindings without a mode keep their old behaviour. */
+export function resolveMIDIButtonPressMode(binding: Pick<MIDIParameterBinding, 'message' | 'press' | 'gate'>): MIDIButtonPressMode | null {
+  if (binding.message.type !== 'note') return null;
+  if (binding.press === 'toggle' || binding.press === 'momentary' || binding.press === 'set') return binding.press;
+  return binding.gate ? 'momentary' : 'set';
 }
 
 export interface MIDILastMessage {

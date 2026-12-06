@@ -3,7 +3,8 @@
 
 import { useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { updateParameterMIDIBinding } from '../../../services/midi/midiBindingMutations';
-import type { MIDIParameterBinding } from '../../../types/midi';
+import { midiButtonPressModeUpdates } from '../../../services/midi/midiButtonPress';
+import type { MIDIButtonPressMode, MIDIParameterBinding } from '../../../types/midi';
 
 export interface MIDIParameterRangeDraft {
   min: string;
@@ -57,7 +58,7 @@ export interface ParameterRangeDraftControls {
   ) => void;
   toggleParameterInvert: (binding: MIDIParameterBinding) => void;
   toggleParameterDamping: (binding: MIDIParameterBinding) => void;
-  toggleParameterGate: (binding: MIDIParameterBinding) => void;
+  setParameterPressMode: (binding: MIDIParameterBinding, mode: MIDIButtonPressMode) => void;
 }
 
 export function useParameterRangeDrafts(): ParameterRangeDraftControls {
@@ -142,8 +143,8 @@ export function useParameterRangeDrafts(): ParameterRangeDraftControls {
     updateParameterMIDIBinding(binding.id, { damping: !binding.damping });
   };
 
-  const toggleParameterGate = (binding: MIDIParameterBinding) => {
-    updateParameterMIDIBinding(binding.id, { gate: !binding.gate });
+  const setParameterPressMode = (binding: MIDIParameterBinding, mode: MIDIButtonPressMode) => {
+    updateParameterMIDIBinding(binding.id, midiButtonPressModeUpdates(mode));
   };
 
   return {
@@ -153,6 +154,6 @@ export function useParameterRangeDrafts(): ParameterRangeDraftControls {
     handleParameterRangeKeyDown,
     toggleParameterInvert,
     toggleParameterDamping,
-    toggleParameterGate,
+    setParameterPressMode,
   };
 }
