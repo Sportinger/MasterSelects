@@ -4,13 +4,13 @@ import { createPortal } from 'react-dom';
 import { useContextMenuPosition } from '../../../hooks/useContextMenuPosition';
 import { useMIDIStore } from '../../../stores/midiStore';
 import type { MIDIParameterTarget } from '../../../types/midi';
-import { formatMIDIParameterMessageBinding } from '../../../types/midi';
 import {
   removeParameterMIDIBinding,
   startLearningParameterMIDIBinding,
   updateParameterMIDIBinding,
 } from '../../../services/midi/midiBindingMutations';
 import { AssignToSelectedControlMenuItem } from '../midiController/AssignToSelectedControlMenuItem';
+import { LiveNotesMappingMenu, MIDIBoundMessageLine, MIDIControllerMappingMenu } from './MIDIParameterMappingMenus';
 import { resolveBindingSlotComposition, selectEditorParameterBinding } from '../../../services/midi/midiSlotScope';
 import { useMediaStore } from '../../../stores/mediaStore';
 
@@ -159,6 +159,8 @@ export function MIDIParameterLabel({
             {isLearningThisParameter ? 'Restart MIDI Learn' : 'Learn MIDI'}
           </div>
           <AssignToSelectedControlMenuItem target={target} onDone={() => setMenu(null)} />
+          <LiveNotesMappingMenu target={target} binding={binding} onDone={() => setMenu(null)} />
+          <MIDIControllerMappingMenu target={target} binding={binding} onDone={() => setMenu(null)} />
 
           {isLearningThisParameter && (
             <div
@@ -176,9 +178,7 @@ export function MIDIParameterLabel({
 
           {binding && (
             <>
-              <div className="context-menu-item disabled">
-                Bound: {formatMIDIParameterMessageBinding(binding.message)}
-              </div>
+              <MIDIBoundMessageLine binding={binding} />
               <MIDISlotScopeMenuItems bindingId={binding.id} onDone={() => setMenu(null)} />
               <div
                 className="context-menu-item"

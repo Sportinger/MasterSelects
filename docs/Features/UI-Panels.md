@@ -623,7 +623,7 @@ MIDI Control (N devices)
 - Matching mappings flash in the panel when the hardware input is used
 - Parameter bindings can be range-adjusted, inverted, and damped directly in the mapping panel
 - Empty-state guidance points back to Settings and the marker right-click menu
-- Right-click a numeric parameter name in the Properties panel to open its MIDI menu and learn or clear a MIDI note/CC binding. Right-clicking the numeric value itself still resets the value to its default. Learned CC values map across the parameter's configured range. Learning a note or CC that already drives other parameters adds a binding; the others keep theirs. A parameter note still takes the note from a transport, marker or slot binding, and those take it from parameters.
+- Right-click a numeric parameter name in the Properties panel to open its MIDI menu and learn or clear a MIDI note/CC binding. Two flyouts map without learning: **Live Notes ▸** lists every analysis and its outputs (Level, Attack, Note count, Chroma ▸ C…B, …; see [Live Notes › Mapping from the right-click menu](./Live-Notes.md#mapping-from-the-right-click-menu)), and the connected controller (for example **Akai MIDImix ▸**) lists its knobs by row and its faders with what each one drives now ([MIDI Controller Panel](./MIDI-Controller-Panel.md#from-a-parameters-right-click-menu)). The current mapping has a check mark. Right-clicking the numeric value itself still resets the value to its default. Learned CC values map across the parameter's configured range. Learning a note or CC that already drives other parameters adds a binding; the others keep theirs. A parameter note still takes the note from a transport, marker or slot binding, and those take it from parameters.
 
 ### Live MIDI values
 

@@ -102,6 +102,73 @@
   min-width: 210px;
 }
 
+/* Rows keep one line: the menu measures its width and moves left at the screen edge. */
+.midi-parameter-menu .context-menu-item {
+  white-space: nowrap;
+}
+
+/* Live Notes and controller flyouts of the MIDI menu: check column, label, hint on the right. */
+.midi-parameter-menu .midi-mapping-row {
+  gap: 6px;
+}
+
+.midi-parameter-menu .midi-mapping-submenu {
+  min-width: 200px;
+}
+
+.midi-parameter-menu .midi-mapping-check {
+  width: 12px;
+  flex-shrink: 0;
+  color: var(--accent, #2d8ceb);
+  text-align: center;
+}
+
+.midi-parameter-menu .midi-mapping-label {
+  white-space: nowrap;
+}
+
+.midi-parameter-menu .midi-mapping-hint {
+  margin-left: auto;
+  padding-left: 12px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.midi-parameter-menu .midi-mapping-row .submenu-arrow {
+  margin-left: 0;
+}
+
+.midi-parameter-menu .midi-mapping-row:not(:has(.midi-mapping-hint)) .submenu-arrow {
+  margin-left: auto;
+}
+
+/* An output switched off in its analysis: still clickable, choosing it switches it on. */
+.midi-parameter-menu .midi-mapping-row-off > .midi-mapping-label,
+.midi-parameter-menu .midi-mapping-row-off > .midi-mapping-check {
+  opacity: 0.45;
+}
+
+.midi-parameter-menu .midi-mapping-heading {
+  cursor: default;
+  opacity: 1;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.midi-parameter-menu .midi-mapping-heading .midi-mapping-hint {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .labeled-value .draggable-number-anchor {
   flex: 0 0 auto;
   min-width: 0;

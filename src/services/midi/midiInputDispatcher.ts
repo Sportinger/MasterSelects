@@ -8,6 +8,7 @@ import {
   getMIDINoteName,
   isValidMIDIParameterBinding,
   midiBindingsMatch,
+  midiLearnTargetAccepts,
   type MIDILastMessage,
   type MIDINoteBinding,
   type MIDIParameterBinding,
@@ -181,7 +182,8 @@ function handleNoteOn(channel: number, note: number, velocity: number): void {
 
   const midiStore = useMIDIStore.getState();
   const learnTarget = midiStore.learnTarget;
-  if (learnTarget) {
+  // A learn with a note filter (Live Notes "next played note") lets other channels play on.
+  if (learnTarget && midiLearnTargetAccepts(learnTarget, { type: 'note', channel })) {
     if (learnTarget.kind === 'transport') {
       setTransportMIDIBinding(learnTarget.action, learnedBinding);
     } else if (learnTarget.kind === 'marker') {
@@ -263,7 +265,7 @@ function handleControlChange(channel: number, control: number, value: number): v
   setLastControlMessage({ channel, type: 'control-change', control, value });
 
   const learnTarget = midiStore.learnTarget;
-  if (learnTarget?.kind === 'parameter') {
+  if (learnTarget?.kind === 'parameter' && midiLearnTargetAccepts(learnTarget, { type: 'control-change', channel })) {
     setParameterMIDIBinding({
       clipId: learnTarget.clipId,
       property: learnTarget.property,

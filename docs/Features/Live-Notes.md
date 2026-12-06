@@ -11,11 +11,33 @@ Each analysis listens to one source and becomes its own internal MIDI device, fo
 1. Open **View → Panels → Live Notes** (or add the panel from a dock tab's **Audio** group).
 2. Click **+ Input**, **+ Tab**, **+ Track** or **+ Master**, then pick the device, channel or track in the new card.
 3. Press **Start** in the card header. The keyboard strip shows the notes it hears. A stopped card stays open, so pick the input, channel and outputs before you start; **Stop** ends the analysis.
-4. Right-click a parameter name in the Properties panel, choose **Learn MIDI** and play a key. For a level or count value, press the matching **Send** button in the card instead.
+4. Right-click a parameter name in the Properties panel and point at **Live Notes**: pick an output, for example **Level (loudness)**, and the parameter follows it. For notes choose **Notes: next played note** and play a key. **Learn MIDI** with the card's **Send** buttons still works too.
 
 **Tip:** tick **Gate** on a note mapping in the **MIDI Mapping** panel. The parameter then jumps to the note's velocity while the key sounds and falls back to its minimum when the note ends.
 
-One output can drive several parameters: learn it on each of them. Every mapping follows it with its own range, **Invert**, **Damp** and **Gate**, so the same level can move eight effects differently.
+One output can drive several parameters: map it on each of them. Every mapping follows it with its own range, **Invert**, **Damp** and **Gate**, so the same level can move eight effects differently.
+
+## Mapping from the right-click menu
+
+Right-click a parameter name in the Properties panel (classic and Resolve effect rows, color, transform and the other number rows) and point at **Live Notes**. The flyout lists every analysis with its MIDI channel, and under it its outputs:
+
+- **Level (loudness)**, **Attack**, **Attack strength**, **Note count**, **Lowest note**, **Highest note**, **Pitch class**
+- **Chroma ▸ C … B**
+- **Notes: next played note**
+
+With several analyses each one is its own flyout, for example **Live Notes 1 · Ch 16 ▸**. A stopped analysis says **stopped**; its mapping works as soon as it runs.
+
+Clicking an output maps the parameter at once, without MIDI learn:
+
+- The parameter moves over its full range (**Min**/**Max** from the parameter).
+- **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, chroma) and off for **Attack** and **Pitch class**, so these jump.
+- Choosing the output the parameter already follows keeps your range and Damp.
+- The bound output has a check mark, and the **Live Notes** entry names it.
+- An output that is switched off in the card is dimmed and marked **off**. Choosing it switches it on.
+
+**Notes: next played note** starts a MIDI learn that only takes a note from this analysis: the parameter is mapped to the next key it hears. Notes and knobs of other devices keep working while it waits.
+
+Without an analysis the flyout says **No Live Notes running – add one in the Live Notes panel**.
 
 ## Sources
 
@@ -100,6 +122,8 @@ The card shows head + one block + computation + `baseLatency`. Measured in headl
 
 **AI tools.** `listLiveNoteAnalyses`, `createLiveNoteAnalysis`, `updateLiveNoteAnalysis`, `startLiveNoteAnalysis`, `stopLiveNoteAnalysis`. Tab analyses cannot be started by a tool, because the share dialog needs a click.
 
-**Tests.** `tests/unit/livePitchParity.test.ts` (front end and ONNX against the PyTorch fixture, engine on the fixture clip), `livePitchNoteTracker.test.ts` (note derivation, calibration, deadline heads), `livePitchCapture.test.ts` (resampling, blocks, channels, onsets, self-contained worklet), `livePitchMidiDevice.test.ts` (MIDI output, learn, gate), `livePitchTrackTap.test.ts`.
+**Right-click menu.** `src/components/panels/properties/MIDIParameterMappingMenus.tsx` (flyouts), `src/services/livePitch/liveNotesParameterMapping.ts` (outputs, Damp defaults, binding). A note learn carries `noteFilter` on the learn target; the input dispatcher then learns only a note on that channel.
+
+**Tests.** `tests/unit/midiParameterLiveNotesMenu.test.tsx` (right-click menu), `tests/unit/livePitchParity.test.ts` (front end and ONNX against the PyTorch fixture, engine on the fixture clip), `livePitchNoteTracker.test.ts` (note derivation, calibration, deadline heads), `livePitchCapture.test.ts` (resampling, blocks, channels, onsets, self-contained worklet), `livePitchMidiDevice.test.ts` (MIDI output, learn, gate), `livePitchTrackTap.test.ts`.
 
 **Updating the model.** `python scripts/export_jit_mpe_onnx.py --jit-mpe <checkout of jit-mpe> --seed 1` in a Python environment with `torch`, `onnx`, `onnxruntime` and the jit-mpe package; it writes the ONNX file, the calibration and the fixture, and fails when parity breaks.

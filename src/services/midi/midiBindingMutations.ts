@@ -4,6 +4,7 @@ import type {
   MarkerMIDIBinding,
   MarkerMIDIAction,
   MIDINoteBinding,
+  MIDILearnNoteFilter,
   MIDIParameterMessageBinding,
   MIDIParameterBinding,
   MIDIParameterTarget,
@@ -166,11 +167,23 @@ export function setSlotMIDIBinding(
   midiStore.setSlotBinding(slotIndex, binding);
 }
 
-export function startLearningParameterMIDIBinding(target: MIDIParameterTarget): void {
+/** Learn a parameter's MIDI; with `noteFilter` only a note on that channel answers (Live Notes notes). */
+export function startLearningParameterMIDIBinding(target: MIDIParameterTarget, noteFilter?: MIDILearnNoteFilter): void {
   useMIDIStore.getState().startLearning({
     kind: 'parameter',
     ...target,
+    ...(noteFilter ? { noteFilter } : {}),
   });
+}
+
+/**
+ * Settings for a mapping chosen from a menu (Properties "Live Notes"). They apply when the binding
+ * gets a new message; choosing the message it already has keeps its range and Damp.
+ */
+export interface MIDIParameterBindingDefaults {
+  min?: number;
+  max?: number;
+  damping?: boolean;
 }
 
 /**
@@ -199,7 +212,8 @@ export function removeParameterMIDIBinding(bindingId: string): void {
 
 export function setParameterMIDIBinding(
   target: MIDIParameterTarget,
-  message: MIDIParameterMessageBinding | null
+  message: MIDIParameterMessageBinding | null,
+  defaults?: MIDIParameterBindingDefaults,
 ): void {
   const midiStore = useMIDIStore.getState();
   // A binding learned while a slot is focused belongs to that slot when the parameter is in its
@@ -224,16 +238,20 @@ export function setParameterMIDIBinding(
     });
   }
 
+  const fresh = defaults && !midiParameterMessagesMatch(existingBinding?.message, message) ? defaults : undefined;
+  const damping = fresh?.damping !== undefined ? fresh.damping : existingBinding?.damping;
+  if (existingBinding?.damping && !damping) cancelDampedMIDIParameterBinding(existingBinding.id);
+
   const { slotScope: _targetScope, ...targetFields } = target;
   const binding: MIDIParameterBinding = {
     ...targetFields,
     id: bindingId,
     message,
-    min: existingBinding?.min ?? target.min,
-    max: existingBinding?.max ?? target.max,
+    min: fresh?.min ?? existingBinding?.min ?? target.min,
+    max: fresh?.max ?? existingBinding?.max ?? target.max,
     currentValue: target.currentValue ?? existingBinding?.currentValue,
     invert: existingBinding?.invert,
-    damping: existingBinding?.damping,
+    damping,
     gate: message.type === 'note' ? existingBinding?.gate : undefined,
     // A new button binding toggles; a re-learned button keeps its mode (none = saved before modes).
     press: message.type !== 'note' ? undefined
