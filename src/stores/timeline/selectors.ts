@@ -205,6 +205,7 @@ export const selectClipActions = (state: TimelineStore) => ({
   addStoryboardClip: state.addStoryboardClip,
   addMathSceneClip: state.addMathSceneClip,
   updateSolidColor: state.updateSolidColor,
+  updateSolidSize: state.updateSolidSize,
   moveClip: state.moveClip,
   trimClip: state.trimClip,
   removeClip: state.removeClip,

@@ -390,7 +390,7 @@ export const clipToolDefinitions: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'createSolidClip',
-      description: 'Create a solid color clip on a video track. blank: true (or color "#00000000") makes a transparent Blank clip to host generator effects (Stick Figure, particles).',
+      description: 'Create a solid color clip on a video track. blank: true (or color "#00000000") makes a transparent Blank clip to host generator effects (Stick Figure, particles). width+height give it an own pixel size (e.g. 768x576); its effects then run at that size and it is placed like an image of that size (scale 1 = native pixels, centred).',
       parameters: {
         type: 'object',
         properties: {
@@ -400,8 +400,28 @@ export const clipToolDefinitions: ToolDefinition[] = [
           color: { type: 'string', description: 'Fill as #rrggbb or #rrggbbaa (default #ffffff).' },
           blank: { type: 'boolean', description: 'Transparent Blank clip; overrides color.' },
           name: { type: 'string', description: 'Clip name.' },
+          width: { type: 'integer', description: 'Own pixel width 1..16384 (with height; default: composition size).' },
+          height: { type: 'integer', description: 'Own pixel height 1..16384 (with width; default: composition size).' },
         },
         required: [],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'updateSolidClip',
+      description: 'Change a solid clip: its color and/or its pixel size. width+height set an own size (its effects run at that size); compositionSize: true makes it composition-sized again. Transform, masks, effects and keyframes stay.',
+      parameters: {
+        type: 'object',
+        properties: {
+          clipId: { type: 'string', description: 'Solid clip ID.' },
+          color: { type: 'string', description: 'Fill as #rrggbb or #rrggbbaa.' },
+          width: { type: 'integer', description: 'Own pixel width 1..16384 (with height).' },
+          height: { type: 'integer', description: 'Own pixel height 1..16384 (with width).' },
+          compositionSize: { type: 'boolean', description: 'true: drop the own size; the solid is as large as the composition.' },
+        },
+        required: ['clipId'],
       },
     },
   },

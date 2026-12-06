@@ -191,6 +191,8 @@ export interface ProjectClip {
 
   // Solid clip support
   solidColor?: string;
+  /** Own pixel size of a solid; absent = the composition size (every older project). */
+  solidSize?: { width: number; height: number };
 
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;

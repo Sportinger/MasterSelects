@@ -42,8 +42,10 @@ export interface TextClipActions {
 }
 
 export interface SolidClipActions {
-  addSolidClip: (trackId: string, startTime: number, color?: string, duration?: number, skipMediaItem?: boolean) => string | null;
+  addSolidClip: (trackId: string, startTime: number, color?: string, duration?: number, skipMediaItem?: boolean, size?: import('../../../types').SolidClipSize) => string | null;
   updateSolidColor: (clipId: string, color: string) => void;
+  /** Own pixel size of a solid, or null for the composition size. */
+  updateSolidSize: (clipId: string, size: import('../../../types').SolidClipSize | null) => void;
 }
 
 export interface MidiClipActions {

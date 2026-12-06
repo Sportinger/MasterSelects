@@ -489,6 +489,8 @@ gray and cannot be opened until it has an implementation.
 
 - Solid clips show a color picker bar above the tabs
 - The picker updates the clip color in place
+- Below it, **Size** chooses the solid's pixel size: `Composition (W×H)` (default, follows the composition), `PAL 768×576`, `PAL 720×576`, `NTSC 640×480`, `HD 1920×1080` or `Custom`. Any size other than Composition shows a **Pixels** row with W and H fields (1–16384; Enter or leaving the field applies, Escape cancels). The reset button returns to the composition size. Each change is one undo step.
+- At scale 100% a sized solid covers exactly its pixel size in the composition; placement formulas, the AI tools (`createSolidClip` width/height, `updateSolidClip`) and mask behaviour are in [Timeline › Solid size](./Timeline.md#solid-size).
 
 ### Tab Behavior
 

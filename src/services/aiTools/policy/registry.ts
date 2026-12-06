@@ -624,6 +624,7 @@ const TOOL_POLICY_MAP = new Map<string, ToolPolicyEntry>([
   ['addMarker', mutatingLow()],
   ['createRig', mutatingLow()],
   ['createSolidClip', mutatingLow()],
+  ['updateSolidClip', mutatingLow()],
   ['createMidiClip', mutatingLow()],
   ['runEditorStream', mutatingMedium()],
   ['listScenes', readOnly()],

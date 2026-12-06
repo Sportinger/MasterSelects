@@ -11,7 +11,7 @@ export const SCENE_STREAM_TOOLS = [
   // Tracks
   'createTrack', 'renameTrack', 'setTrackVisibility', 'setTrackMuted',
   // Clips with their own content
-  'createSolidClip', 'createMidiClip', 'createTextClip', 'updateTextProperties', 'setTextBox', 'addTextBoundsKeyframe',
+  'createSolidClip', 'updateSolidClip', 'createMidiClip', 'createTextClip', 'updateTextProperties', 'setTextBox', 'addTextBoundsKeyframe',
   'createCaptionClip', 'updateCaptionProperties', 'addCompositionClip',
   // Motion Design
   'createMotionShapeClip', 'updateMotionProperties', 'updateMotionAppearances', 'applyMotionAppearancePreset',

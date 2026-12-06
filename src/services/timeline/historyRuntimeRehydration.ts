@@ -10,15 +10,30 @@ import {
   releaseReportedClipRuntimeResources,
   reportClipRuntimeResources,
 } from './runtimeResourceReporting';
+import { isSolidCanvasOwnSize, normalizeSolidClipSize } from './solidClipSize';
 
 const HISTORY_REHYDRATE_POLICY_ID = 'interactive' as const;
 const HISTORY_REHYDRATE_OWNER_PREFIX = 'history-rehydrate';
 const reportedOwnerIds = new Set<string>();
 
+/**
+ * A restored solid keeps its canvas unless its size no longer fits: an own size (solidSize) that
+ * differs, or a canvas drawn at an own size while the restored clip has none (back to composition size).
+ */
+function solidCanvasNeedsResize(clip: TimelineClip, canvas: HTMLCanvasElement): boolean {
+  const size = normalizeSolidClipSize(clip.solidSize);
+  if (size) return canvas.width !== size.width || canvas.height !== size.height;
+  return isSolidCanvasOwnSize(canvas);
+}
+
 function createGeneratedCanvasRuntime(
   clip: TimelineClip,
   dimensions?: TimelineGeneratedCanvasDimensions,
 ): HTMLCanvasElement | null {
+  if (clip.source?.type === 'solid' && clip.solidColor && clip.source.textCanvas
+    && solidCanvasNeedsResize(clip, clip.source.textCanvas)) {
+    return createTimelineSolidCanvasRuntime({ color: clip.solidColor, dimensions, size: normalizeSolidClipSize(clip.solidSize) });
+  }
   if (clip.source?.textCanvas) return clip.source.textCanvas;
 
   if (clip.source?.type === 'text' && clip.textProperties) {
@@ -28,7 +43,7 @@ function createGeneratedCanvasRuntime(
     });
   }
   if (clip.source?.type === 'solid' && clip.solidColor) {
-    return createTimelineSolidCanvasRuntime({ color: clip.solidColor, dimensions });
+    return createTimelineSolidCanvasRuntime({ color: clip.solidColor, dimensions, size: normalizeSolidClipSize(clip.solidSize) });
   }
   if (clip.source?.type === 'math-scene' && clip.mathScene) {
     return createTimelineMathSceneCanvasRuntime({

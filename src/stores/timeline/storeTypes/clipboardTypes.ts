@@ -63,6 +63,7 @@ export interface ClipboardClipData {
   captionLayerBinding?: CaptionLayerBinding;
   text3DProperties?: import('../../../types').Text3DProperties;
   solidColor?: string;
+  solidSize?: import('../../../types').SolidClipSize;
   storyboardProperties?: StoryboardClipProperties;
   transitionOverlay?: TransitionOverlayClipDefinition;
   mathScene?: MathSceneDefinition;

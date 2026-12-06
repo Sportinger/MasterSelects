@@ -1,3 +1,4 @@
+import { normalizeSolidClipSize } from '../../timeline/solidClipSize';
 import { clonePlanarTracks } from '../../planarTracking/clonePlanarTracks';
 import { cloneTerrainAnchorConnector, cloneTerrainAttachment, cloneTerrainScreenAnchor } from '../../../types/terrainAttachment';
 import { cloneTrackingBinding } from '../../../types/trackingBinding';
@@ -414,6 +415,7 @@ export function convertProjectCompositionToStore(
           : undefined,
         text3DProperties: c.text3DProperties,
         solidColor: c.solidColor,
+        solidSize: normalizeSolidClipSize(c.solidSize),
         storyboardProperties: cloneStoryboardClipProperties(c.storyboardProperties),
         transitionOverlay: c.transitionOverlay ? structuredClone(c.transitionOverlay) : undefined,
         mathScene: c.mathScene ? structuredClone(c.mathScene) : undefined,

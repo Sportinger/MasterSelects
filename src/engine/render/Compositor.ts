@@ -32,6 +32,7 @@ import {
 import type { EffectFrameHistoryContext } from '../../effects/EffectsPipeline';
 import type { EffectRenderClockContext } from '../../effects/_shared/byteTexture';
 import { prepareCanvasEdgeFill } from '../../effects/distort/ai-edge-fill/canvasPlacement';
+import { LayerEffectTargetPool, resolveLayerEffectSize } from './layerEffectTargets';
 
 const log = Logger.create('Compositor');
 
@@ -98,6 +99,7 @@ export class Compositor {
   private compositorPipeline: CompositorPipeline;
   private effectsPipeline: EffectsPipeline;
   private colorPipeline: ColorPipeline | null;
+  private readonly layerEffectTargets = new LayerEffectTargetPool();
   private maskTextureManager: MaskTextureManager;
   private terrainAnchorConnector?: TerrainAnchorConnectorPipeline;
   private planarTrackingProjection?: PlanarTrackingProjectionPipeline;
@@ -118,6 +120,7 @@ export class Compositor {
   }
 
   destroy(): void {
+    this.layerEffectTargets.destroy();
     this.terrainAnchorConnector?.destroy();
     this.terrainAnchorConnector = undefined;
     this.planarTrackingProjection?.destroy();
@@ -132,6 +135,7 @@ export class Compositor {
     let readView = state.pingView;
     let writeView = state.pongView;
     let usePing = true;
+    this.layerEffectTargets.prune();
     const displayedMediaTimes = indexDisplayedMediaTimes(layerData);
     const referenceWidth = state.referenceWidth ?? state.outputWidth;
     const referenceHeight = state.referenceHeight ?? state.outputHeight;
@@ -236,6 +240,8 @@ export class Compositor {
         referenceHeight,
       );
       const canvasFill = prepareCanvasEdgeFill(layer, adjustmentEffects, sourceWidth, sourceHeight, referenceWidth, referenceHeight, Boolean(state.skipEffects));
+      const layerEffectSize = isAdjustmentLayer || canvasFill ? null : resolveLayerEffectSize(layer, sourceWidth, sourceHeight,
+        state.outputWidth, state.outputHeight, referenceWidth, referenceHeight, state.device.limits?.maxTextureDimension2D);
       const visualAdjustmentEffects = (canvasFill?.effects ?? adjustmentEffects).filter(effect => !effect.type.startsWith('audio-'))
         .map(effect => layer.source?.type === 'image' && effect.type === 'lens-correction'
           ? { ...effect, params: { ...effect.params, sourceAspect } } : effect);
@@ -364,6 +370,16 @@ export class Compositor {
       let useExternalTexture = !isAdjustmentLayer && data.isVideo && !!data.externalTexture;
 
       if (needsSourcePreprocess && state.effectTempView && state.effectTempView2) {
+        // A solid with its own pixel size processes its effects at that size (layerEffectTargets.ts).
+        const layerTargets = layerEffectSize ? this.layerEffectTargets.acquire(state.device, resourceLayerId, layerEffectSize) : null;
+        const effectTempView = layerTargets?.pingView ?? state.effectTempView;
+        const effectTempView2 = layerTargets?.pongView ?? state.effectTempView2;
+        const effectTempTexture = layerTargets ? layerTargets.ping : state.effectTempTexture;
+        const effectTempTexture2 = layerTargets ? layerTargets.pong : state.effectTempTexture2;
+        const effectWidth = layerTargets?.width ?? state.outputWidth;
+        const effectHeight = layerTargets?.height ?? state.outputHeight;
+        // Split compare samples by uv, so its composition-sized target also takes a layer-sized result.
+        const effectCompareView = state.effectCompareView;
         let copied = false;
         let copiedToTempView = false;
 
@@ -382,7 +398,7 @@ export class Compositor {
           if (copyPipeline && copyBindGroup) {
             const copyPass = commandEncoder.beginRenderPass({
               colorAttachments: [{
-                view: state.effectTempView,
+                view: effectTempView,
                 loadOp: 'clear',
                 storeOp: 'store',
               }],
@@ -400,7 +416,7 @@ export class Compositor {
 
         if (copied) {
           if (copiedToTempView) {
-            sourceTextureView = state.effectTempView;
+            sourceTextureView = effectTempView;
           }
           if (sourceTextureView) {
             useExternalTexture = false;
@@ -409,13 +425,13 @@ export class Compositor {
             const applyComplexEffects = (effects: typeof complexEffects, compare: boolean) => {
               if (!effects.length || !sourceTextureView) return;
               const inputView = sourceTextureView;
-              const effectOutput = inputView === state.effectTempView ? state.effectTempView2! : state.effectTempView!;
+              const effectOutput = inputView === effectTempView ? effectTempView2 : effectTempView;
               const effectResult = this.effectsPipeline.applyEffects(
                 commandEncoder, effects, state.sampler, inputView, effectOutput,
-                state.effectTempView!, state.effectTempView2!, state.outputWidth, state.outputHeight,
-                state.effectTempTexture, state.effectTempTexture2,
-                compare && state.effectCompareView && state.splitCompare
-                  ? { outputView: state.effectCompareView, settings: state.splitCompare }
+                effectTempView, effectTempView2, effectWidth, effectHeight,
+                effectTempTexture, effectTempTexture2,
+                compare && effectCompareView && state.splitCompare
+                  ? { outputView: effectCompareView, settings: state.splitCompare }
                   : undefined,
                 layer.effectTimeSeconds ?? state.motionTime ?? layer.source?.mediaTime ?? 0,
                 state.frameHistory ? { ...state.frameHistory, scopeId: JSON.stringify([state.historyScopeId ?? 'timeline', resourceLayerId]) } : undefined,
@@ -429,13 +445,13 @@ export class Compositor {
               if (!effects.length || !sourceTextureView) return;
               const renderEffect = effects[0];
               const inputView = sourceTextureView;
-              const particleAccumulation = inputView === state.effectTempView ? state.effectTempView2! : state.effectTempView!;
-              const particleOutput = particleAccumulation === state.effectTempView ? state.effectTempView2! : state.effectTempView!;
+              const particleAccumulation = inputView === effectTempView ? effectTempView2 : effectTempView;
+              const particleOutput = particleAccumulation === effectTempView ? effectTempView2 : effectTempView;
               try {
                 getPixelParticleDisintegrateRenderer(state.device).render({
                   commandEncoder, sampler: state.sampler, sourceView: inputView,
                   accumulationView: particleAccumulation, outputView: particleOutput,
-                  outputWidth: state.outputWidth, outputHeight: state.outputHeight, effect: renderEffect,
+                  outputWidth: effectWidth, outputHeight: effectHeight, effect: renderEffect,
                   motionTime: layer.source?.mediaTime ?? state.motionTime ?? 0,
                   quality: state.particleQuality ?? 'preview',
                 });
@@ -459,10 +475,10 @@ export class Compositor {
                 layer.colorCorrection,
                 state.sampler,
                 sourceTextureView,
-                sourceTextureView === state.effectTempView2 ? state.effectTempView : state.effectTempView2,
+                sourceTextureView === effectTempView2 ? effectTempView : effectTempView2,
                 resourceLayerId,
                 undefined,
-                { width: state.outputWidth, height: state.outputHeight },
+                { width: effectWidth, height: effectHeight },
               );
               sourceTextureView = colorResult.finalView;
             }

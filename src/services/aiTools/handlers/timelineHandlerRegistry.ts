@@ -4,7 +4,7 @@ import type { CallerContext } from '../policy';
 import type { ToolResult } from '../types';
 import { compositionRuleHandlers } from './compositionRules';
 import { handleAddActionClip, handleCreateRig, handleListRigs, handleSetActionTarget, handleValidateChoreography } from './rig';
-import { handleCreateMidiClip, handleCreateSolidClip } from './generatedClips';
+import { handleCreateMidiClip, handleCreateSolidClip, handleUpdateSolidClip } from './generatedClips';
 import { handleCaptureAppScreenshot } from '../appScreenshot';
 import {
   handleGetTimelineRangeSelection,
@@ -275,6 +275,7 @@ export const timelineHandlers: Readonly<Record<string, TimelineHandler>> = {
   addMarker: handleAddMarker,
   createRig: handleCreateRig,
   createSolidClip: handleCreateSolidClip,
+  updateSolidClip: handleUpdateSolidClip,
   createMidiClip: handleCreateMidiClip,
   addActionClip: handleAddActionClip,
   setActionTarget: handleSetActionTarget,

@@ -20,6 +20,7 @@ import { createClipboardClipAnalysisMetadata } from './clipboard/clipboardClipAn
 import { clearProcessedAudioAnalysisRefsForKeyframeTargets } from './keyframes/audioEffectKeyframeValues';
 import { cloneTimelineTrackingMetadata } from './trackingMetadataClone';
 import { useMediaStore } from '../mediaStore';
+import { normalizeSolidClipSize } from '../../services/timeline/solidClipSize';
 import { toMotionParentTransform2D } from '../../services/motionDesign/contracts/timelineStructureAdapter';
 import { getPlayheadPosition } from '../../services/layerBuilder/PlayheadState';
 import {
@@ -129,6 +130,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
             ? { ...clip.source.text3DProperties }
             : undefined,
         solidColor: dataOnlySource?.type === 'solid' ? (clip.solidColor || clip.name.replace('Solid ', '')) : undefined,
+        solidSize: dataOnlySource?.type === 'solid' && clip.solidSize ? { ...clip.solidSize } : undefined,
         transitionOverlay: dataOnlySource?.type === 'transition-overlay'
           ? structuredClone(clip.transitionOverlay ?? dataOnlySource.transitionOverlay)
           : undefined,
@@ -264,7 +266,12 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
         if (newClip.source?.type === 'solid') {
           const originalClipData = clipboardData.find(cd => idMapping.get(cd.id) === newClip.id);
           const color = originalClipData?.solidColor || '#ffffff';
-          const canvas = createTimelineSolidCanvasRuntime({ color });
+          const pasteComp = useMediaStore.getState().getActiveComposition();
+          const canvas = createTimelineSolidCanvasRuntime({
+            color,
+            dimensions: pasteComp ? { width: pasteComp.width, height: pasteComp.height } : undefined,
+            size: normalizeSolidClipSize(originalClipData?.solidSize),
+          });
 
           set(state => ({
             clips: state.clips.map(c =>

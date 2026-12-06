@@ -60,6 +60,7 @@ export function serializeFallbackClip(clip: TimelineClip): SerializableClip {
     textProperties: clip.textProperties ? clone(clip.textProperties) : undefined,
     text3DProperties: clip.text3DProperties ? clone(clip.text3DProperties) : undefined,
     solidColor: clip.solidColor,
+    solidSize: clip.solidSize ? { ...clip.solidSize } : undefined,
     transitionOverlay: clip.transitionOverlay ? clone(clip.transitionOverlay) : clip.source?.transitionOverlay ? clone(clip.source.transitionOverlay) : undefined,
     midiData: clip.midiData ? clone(clip.midiData) : undefined,
     vectorAnimationSettings: clip.source?.vectorAnimationSettings,

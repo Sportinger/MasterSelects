@@ -4,6 +4,7 @@
 // serialized clip data of an inactive composition (text, math scene,
 // transition overlay, solid). File-backed sources go through sourceLoaders.
 
+import { normalizeSolidClipSize } from '../timeline/solidClipSize';
 import type { MediaFile } from '../../stores/mediaStore/types';
 import type { SerializableClip, TimelineClip } from '../../types/timeline';
 import type { TimelineSourceType } from '../../types/timelineSource';
@@ -167,7 +168,7 @@ export function createSerializedCanvasSource(
   }
 
   if (sourceType === 'solid' && clip.solidColor) {
-    const textCanvas = createTimelineSolidCanvasRuntime({ color: clip.solidColor, dimensions });
+    const textCanvas = createTimelineSolidCanvasRuntime({ color: clip.solidColor, dimensions, size: normalizeSolidClipSize(clip.solidSize) });
     addGeneratedEntry(sources, { ...base, type: 'solid', textCanvas });
   }
 }

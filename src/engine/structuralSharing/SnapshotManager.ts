@@ -204,6 +204,7 @@ export class SnapshotManager {
         ? structuredClone(clip.captionLayerBinding)
         : undefined,
       solidColor: clip.solidColor,
+      solidSize: clip.solidSize ? { ...clip.solidSize } : undefined,
       transitionOverlay: clip.transitionOverlay ? structuredClone(clip.transitionOverlay) : undefined,
       transitionIn: clip.transitionIn ? { ...clip.transitionIn } : undefined,
       transitionOut: clip.transitionOut ? { ...clip.transitionOut } : undefined,

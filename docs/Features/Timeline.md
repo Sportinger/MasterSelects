@@ -157,6 +157,22 @@ getTrackChildren()  // Query child tracks
 - Flat color clips used for mattes and backgrounds.
 - **Blank Clip** in the add menu creates a fully transparent, composition-sized solid named Blank: a canvas for generator effects such as Stick Figure.
 
+#### Solid size
+- A solid is as large as its composition unless it has an own **Size** (`solidSize`, whole pixels 1–16384). Then its picture has exactly that many pixels, and effects on it (noise, scanlines, analog looks) work on those pixels, whatever size it is shown at. Example: a PAL 768×576 solid keeps PAL noise grain when it is scaled onto a small TV in a 3840×2160 composition.
+- Effects on a sized solid also render at its size (half of it at Half preview resolution), then the result is scaled into place. A 768×576 solid in a 3840×2160 composition has 1/19 of the pixels, so pixel-by-pixel effects cost about that share; Analog Signal Lab, whose PAL stages always use the same raster, costs about 1/7. A composition-sized solid cut down to a small screen by a mask still pays for the whole frame.
+- Set it in Properties (Size: Composition, PAL 768×576, PAL 720×576, NTSC 640×480, HD 1920×1080, Custom with W/H fields) or with the AI tools: `createSolidClip` takes `width` + `height`; `updateSolidClip` takes `clipId` and any of `color`, `width` + `height`, or `compositionSize: true` (back to the composition size). Size changes are one undo step each.
+- Solids without a size, including every solid in older projects, stay composition-sized and follow composition size changes. A solid with a size keeps it when the composition changes, and keeps it through save/load, copy/paste, nesting and undo.
+
+#### Placing a sized solid in a larger composition
+- **Scale 1 = one solid pixel per composition pixel.** A 768×576 solid at scale 100% covers exactly 768×576 pixels of a 3840×2160 composition (20% of its width, 26.7% of its height), centred. The size of a layer at scale `s` is `w·s × h·s` composition pixels.
+- **Position** (Properties and AI `setTransform` x/y) is in composition pixels from the composition centre: x positive to the right, y positive **down**. Stored internally as a fraction of the half composition size (`position.x = x / (W/2)`). With the default anchor (0) the solid's centre sits at that point.
+- **Covering a rectangle** of `rw × rh` pixels whose centre is at `(cx, cy)` (measured from the composition's top-left corner, as in an image editor), with a `w × h` solid in a `W × H` composition:
+  - position `x = cx − W/2`, `y = cy − H/2`
+  - uniform scale to cover `s = max(rw / w, rh / h)` (fit inside: `min`), or exact per axis `scaleX = rw / w`, `scaleY = rh / h`
+  - Example: TV screen 589×442 centred at (1200, 800) in 3840×2160, PAL solid 768×576: position (−720, −280), scale 76.74% (= 442/576; covers 589.3×442), or Scale X 76.69% / Scale Y 76.74%.
+  - If the pixel count does not matter, a Custom size of 589×442 at scale 100% gives the same rectangle.
+- **Masks are in layer space:** mask points are 0–1 across the solid's own picture (`x = px / w`, `y = py / h` for solid pixel `(px, py)`), and the mask moves, scales and rotates with the layer. The mask texture itself is rasterised at the composition size and stretched over the layer.
+
 ### Motion Shape
 - Rectangle and ellipse shape clips are timeline clips with JSON motion definitions.
 - Video track-header context menus can add Motion Rectangle or Motion Ellipse clips at the current playhead position.

@@ -1,5 +1,6 @@
-import type { MathSceneDefinition, TextClipProperties, TimelineClip, TransitionOverlayClipDefinition } from '../../types';
+import type { MathSceneDefinition, SolidClipSize, TextClipProperties, TimelineClip, TransitionOverlayClipDefinition } from '../../types';
 import { markDynamicCanvasUpdated } from '../canvasVersion';
+import { markSolidCanvasOwnSize } from './solidClipSize';
 import { getTransitionOverlayCanvas } from '../layerBuilder/transitionOverlayCanvases';
 import { mathSceneRenderer } from '../mathScene/MathSceneRenderer';
 import { textRenderer } from '../textRenderer';
@@ -161,17 +162,20 @@ function drawTimelineTextCanvasRuntime(params: {
   return canvas;
 }
 
+/** `size` is the solid's own size (clip.solidSize); without it the canvas has the composition `dimensions`. */
 export function createTimelineSolidCanvasRuntime(params: {
   color: string;
   dimensions?: TimelineGeneratedCanvasDimensions;
+  size?: SolidClipSize;
 }): HTMLCanvasElement {
-  const canvas = getReusableCanvas(null, params.dimensions);
+  const canvas = getReusableCanvas(null, params.size ?? params.dimensions);
 
   const context = canvas.getContext('2d');
   if (context) {
     context.fillStyle = params.color;
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
+  markSolidCanvasOwnSize(canvas, params.size);
   markDynamicCanvasUpdated(canvas, 'solid');
 
   return canvas;
@@ -201,8 +205,10 @@ export function renderTimelineSolidCanvasRuntime(params: {
   color: string;
   currentCanvas?: HTMLCanvasElement | null;
   dimensions?: TimelineGeneratedCanvasDimensions;
+  size?: SolidClipSize;
 }): HTMLCanvasElement {
-  const canvas = getReusableCanvas(params.currentCanvas, params.dimensions);
+  const canvas = getReusableCanvas(params.currentCanvas, params.size ?? params.dimensions);
+  markSolidCanvasOwnSize(canvas, params.size);
   const context = canvas.getContext('2d');
   if (context) {
     // Clear first: a (semi-)transparent color, as on Blank clips, must not keep the previous fill.

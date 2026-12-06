@@ -1,3 +1,4 @@
+import { normalizeSolidClipSize } from '../../../services/timeline/solidClipSize';
 import type { SerializableClip, TimelineClip } from '../types';
 import { Logger } from '../../../services/logger';
 import { cloneClipNodeGraph } from '../../../services/nodeGraph';
@@ -121,7 +122,8 @@ export async function createLoadStateGeneratedClip(params: {
 
   if (serializedClip.sourceType === 'solid' && serializedClip.solidColor) {
     const dimensions = activeCompositionDimensions(mediaStore);
-    const canvas = createTimelineSolidCanvasRuntime({ color: serializedClip.solidColor, dimensions });
+    const solidSize = normalizeSolidClipSize(serializedClip.solidSize);
+    const canvas = createTimelineSolidCanvasRuntime({ color: serializedClip.solidColor, dimensions, size: solidSize });
 
     log.debug('Restored solid clip', { clip: serializedClip.name, color: serializedClip.solidColor });
     return {
@@ -144,6 +146,7 @@ export async function createLoadStateGeneratedClip(params: {
         naturalDuration: serializedClip.duration,
       },
       solidColor: serializedClip.solidColor,
+      solidSize,
       ...applyCommonRestoredClipFields(serializedClip),
       isLoading: false,
     };

@@ -128,6 +128,7 @@ export type {
   RulerLaneFormat,
   SerializableClip,
   SerializableMarker,
+  SolidClipSize,
   TempoEvent,
   TempoMap,
   TimelineClip,

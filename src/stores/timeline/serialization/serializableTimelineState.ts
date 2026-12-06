@@ -1,3 +1,4 @@
+import { normalizeSolidClipSize } from '../../../services/timeline/solidClipSize';
 import { cloneTimelineTrackingMetadata } from '../trackingMetadataClone';
 import type {
   CompositionTimelineData,
@@ -154,6 +155,7 @@ function createSerializableClip(
       : undefined,
     text3DProperties: clip.text3DProperties ?? dataOnlySource?.text3DProperties,
     solidColor: dataOnlySource?.type === 'solid' ? (clip.solidColor || clip.name.replace('Solid ', '')) : undefined,
+    solidSize: dataOnlySource?.type === 'solid' ? normalizeSolidClipSize(clip.solidSize) : undefined,
     storyboardProperties: dataOnlySource?.type === 'storyboard'
       ? cloneStoryboardClipProperties(clip.storyboardProperties)
       : undefined,

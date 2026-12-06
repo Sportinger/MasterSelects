@@ -1,3 +1,4 @@
+import { normalizeSolidClipSize } from '../../services/timeline/solidClipSize';
 import { clonePlanarTracks } from '../../services/planarTracking/clonePlanarTracks';
 import { cloneTerrainAnchorConnector, cloneTerrainAttachment, cloneTerrainScreenAnchor } from '../../types/terrainAttachment';
 import { cloneTrackingBinding } from '../../types/trackingBinding';
@@ -338,9 +339,11 @@ export function createRestoredSolidClip(
     return null;
   }
 
+  const solidSize = normalizeSolidClipSize(serializedClip.solidSize);
   const canvas = createTimelineSolidCanvasRuntime({
     color: serializedClip.solidColor,
     dimensions: options,
+    size: solidSize,
   });
   const clip = createRestoredNestedClipCommon(serializedClip, {
     clipId,
@@ -356,6 +359,7 @@ export function createRestoredSolidClip(
     needsReload: false,
   });
   clip.solidColor = serializedClip.solidColor;
+  if (solidSize) clip.solidSize = solidSize;
   return clip;
 }
 

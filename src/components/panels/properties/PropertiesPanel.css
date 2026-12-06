@@ -3450,3 +3450,7 @@
   padding: 2px;
   text-align: center;
 }
+
+.solid-size-rows {
+  padding: 0 10px 6px;
+}

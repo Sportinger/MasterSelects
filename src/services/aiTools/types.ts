@@ -104,7 +104,7 @@ export const MODIFYING_TOOLS = new Set([
   // Stick figure rigs
   'createRig', 'addActionClip', 'setActionTarget',
   // Content clips and editor streams
-  'createSolidClip', 'createMidiClip', 'runEditorStream',
+  'createSolidClip', 'updateSolidClip', 'createMidiClip', 'runEditorStream',
   // Transitions
   'addTransition', 'removeTransition',
   // Masks

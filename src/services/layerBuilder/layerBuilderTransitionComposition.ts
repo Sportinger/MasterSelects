@@ -1,3 +1,4 @@
+import { normalizeSolidClipSize } from '../timeline/solidClipSize';
 import type { Composition } from '../../stores/mediaStore/types';
 import { cloneAudioParameterSources } from '../parameterSources/audioParameterContext';
 import { DEFAULT_TRANSFORM } from '../../stores/timeline/constants';
@@ -208,6 +209,7 @@ function buildGeneratedSource(
           color: clip.solidColor ?? '#000000',
           currentCanvas,
           dimensions,
+          size: normalizeSolidClipSize(clip.solidSize),
         })
       ),
     };
@@ -371,6 +373,7 @@ function hydrateTransitionClip(
     textProperties: optionalClone(clip.textProperties),
     text3DProperties: optionalClone(clip.text3DProperties),
     solidColor: clip.solidColor,
+    solidSize: optionalClone(clip.solidSize),
     transitionOverlay: optionalClone(clip.transitionOverlay),
     midiData: optionalClone(clip.midiData),
     mathScene: optionalClone(clip.mathScene),

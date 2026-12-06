@@ -119,6 +119,12 @@ export type VideoInspectorSectionKey =
 /** Durable bypass state for the Resolve-style video inspector sections. */
 export type ClipVideoInspectorSections = Partial<Record<VideoInspectorSectionKey, boolean>>;
 
+/** Pixel size of a solid clip's own picture (positive integers). */
+export interface SolidClipSize {
+  width: number;
+  height: number;
+}
+
 export interface TimelineClip {
   planarTracks?: import('./planarTracking').PlanarTrack[];
   trackingBinding?: import('./trackingBinding').TrackingBinding;
@@ -220,6 +226,8 @@ export interface TimelineClip {
   text3DProperties?: Text3DProperties;
   // Solid clip support
   solidColor?: string;
+  /** Own pixel size of a solid; absent = the composition size. */
+  solidSize?: SolidClipSize;
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
   // Generated transition overlay support
@@ -350,6 +358,7 @@ export interface SerializableClip {
   text3DProperties?: Text3DProperties;
   // Solid clip support
   solidColor?: string;
+  solidSize?: SolidClipSize;
   // Storyboard scene-card projection
   storyboardProperties?: StoryboardClipProperties;
   // Generated transition overlay support

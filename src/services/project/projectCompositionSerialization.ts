@@ -1,3 +1,4 @@
+import { normalizeSolidClipSize } from '../timeline/solidClipSize';
 import { canonicalProjectKeyframe } from './projectKeyframeCodec';
 import type { Composition } from '../../stores/mediaStore';
 import type { ClipVideoState, Effect, Keyframe, SerializableClip, SerializableMarker, TimelineClip, VideoBakeRegion } from '../../types';
@@ -232,6 +233,7 @@ export function convertProjectClip(c: ProjectSaveClip): ProjectClip {
         : undefined,
       // Solid clip support
       solidColor: c.solidColor || undefined,
+      solidSize: normalizeSolidClipSize(c.solidSize),
       storyboardProperties: cloneStoryboardClipProperties(c.storyboardProperties),
       // Generated transition overlay support
       transitionOverlay: c.transitionOverlay || c.source?.transitionOverlay

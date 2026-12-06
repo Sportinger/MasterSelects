@@ -2788,8 +2788,8 @@ describe('timeline architecture registry', () => {
     expect(linkedSpeedRestoreSource).toContain('restoreLoadStateLinkedSpeedState');
     expect(sourceThumbnailRestoreSource).toContain('restoreLoadStateSourceThumbnails');
     expect(lineCount(serializationSource)).toBeLessThanOrEqual(340);
-    expect(lineCount(serializableStateSource)).toBeLessThanOrEqual(209);
-    expect(lineCount(generatedRestoreSource)).toBeLessThanOrEqual(310);
+    expect(lineCount(serializableStateSource)).toBeLessThanOrEqual(211);
+    expect(lineCount(generatedRestoreSource)).toBeLessThanOrEqual(313);
     expect(lineCount(storyboardRestoreSource)).toBeLessThanOrEqual(100);
     expect(lineCount(compositionRestoreSource)).toBeLessThanOrEqual(300);
     expect(lineCount(mediaRestoreSource)).toBeLessThanOrEqual(380);
@@ -2910,7 +2910,7 @@ describe('timeline architecture registry', () => {
 
     for (const moduleName of storeTypeModules) {
       expect(typesSource).toContain(`from './storeTypes/${moduleName}'`);
-      expect(lineCount(readRepoFile(`src/stores/timeline/storeTypes/${moduleName}.ts`))).toBeLessThanOrEqual(moduleName === 'clipActionTypes' ? 352 : 317);
+      expect(lineCount(readRepoFile(`src/stores/timeline/storeTypes/${moduleName}.ts`))).toBeLessThanOrEqual(moduleName === 'clipActionTypes' ? 354 : 317);
     }
 
     expect(typesSource).not.toContain('export interface TimelineState');

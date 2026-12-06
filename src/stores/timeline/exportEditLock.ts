@@ -99,6 +99,7 @@ const EXPORT_LOCKED_ACTION_NAMES = new Set<string>([
   'updateTextBoundsVertices',
   'addSolidClip',
   'updateSolidColor',
+  'updateSolidSize',
   'addStoryboardClip',
   'updateStoryboardScene',
   'commitMidiTranscription',

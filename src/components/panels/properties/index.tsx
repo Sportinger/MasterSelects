@@ -44,6 +44,7 @@ import './VolumeBlendshapeTabs.css';
 import './resolveInspector/ResolveInspector.css';
 import './resolveInspector/ResolveInspectorNarrow.css';
 import './resolveInspector/ResolveInspectorTabs.css';
+import { SolidClipBar } from './SolidClipBar';
 
 // Lazy load tab components for code splitting
 const SlotClipTab = lazy(() => import('./SlotClipTab').then(m => ({ default: m.SlotClipTab })));
@@ -464,11 +465,6 @@ export function PropertiesPanel() {
     ? getInterpolatedTransform(selectedClip.id, clipLocalTime)
     : DEFAULT_TRANSFORM);
 
-  const handleSolidColorChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!selectedClipId) return;
-    useTimelineStore.getState().updateSolidColor(selectedClipId, e.target.value);
-  }, [selectedClipId]);
-
   if (openedTrackingAssetId) return <div className="properties-panel" {...panelProps}>
     <div className="panel-header"><h3>Tracking</h3><button onPointerUp={e=>e.currentTarget.blur()} onClick={()=>useTrackingEditorStore.getState().setEditor({openedAssetId:null})}>Back to clip</button></div>
     <div className="properties-content"><Suspense fallback={<PropertiesTabLoading/>}><TrackingAssetTab assetId={openedTrackingAssetId}/></Suspense></div>
@@ -689,21 +685,9 @@ export function PropertiesPanel() {
 
   return (
     <div className="properties-panel" {...panelProps}>
-      {/* Solid color picker — always visible at top when a solid clip is selected */}
+      {/* Solid color and size — always visible at top when a solid clip is selected */}
       {isSolidClip && (
-        <div className="solid-color-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 10px' }}>
-            <input
-              type="color"
-              value={selectedClip.solidColor || '#ffffff'}
-              onChange={handleSolidColorChange}
-              style={{ width: '28px', height: '22px', padding: '0', border: '1px solid #3a3a3a', borderRadius: '3px', cursor: 'pointer', background: 'transparent' }}
-            />
-            <span style={{ fontSize: '11px', color: '#aaa', fontFamily: 'monospace' }}>
-              {selectedClip.solidColor || '#ffffff'}
-            </span>
-          </div>
-        </div>
+        <SolidClipBar clipId={selectedClip.id} color={selectedClip.solidColor || '#ffffff'} solidSize={selectedClip.solidSize} />
       )}
 
       <PropertiesClipTabStrip

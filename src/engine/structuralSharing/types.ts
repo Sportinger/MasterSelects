@@ -31,6 +31,7 @@ export interface SerializedClipState {
   captionProperties?: TimelineClip['captionProperties'];
   captionLayerBinding?: TimelineClip['captionLayerBinding'];
   solidColor?: string;
+  solidSize?: { width: number; height: number };
   transitionOverlay?: TimelineClip['transitionOverlay'];
   transitionIn?: TimelineClip['transitionIn'];
   transitionOut?: TimelineClip['transitionOut'];
