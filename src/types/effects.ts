@@ -68,6 +68,7 @@ export type EffectType =
   | 'voxel-relief'
   | 'splat-exploration'
   | 'mesh-morph'
+  | 'projector-light'
   | 'pixel-particle-disintegrate'
   // Stylization catalog
   | 'dither'

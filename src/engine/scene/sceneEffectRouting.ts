@@ -3,7 +3,7 @@ import type { SceneLayer3DData } from './types';
 
 /** Lights contribute illumination, not another image that would disable the object's effect stack. */
 export function sceneCompositeStyle(data: LayerRenderData[], scene: SceneLayer3DData[], sourceEffectsApplied: boolean, strandEffectsApplied = false) {
-  const visuals = scene.filter(layer => layer.kind !== 'light');
+  const visuals = scene.filter(layer => layer.kind !== 'light' && layer.kind !== 'projector');
   const visual = visuals.length === 1 ? visuals[0] : undefined;
   const owner = visual && data.find(entry => entry.layer.id === visual.layerId)?.layer;
   const applied = new Set(sourceEffectsApplied ? visual?.layerSpaceEffects?.map(effect => effect.id) : []);

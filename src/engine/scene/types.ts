@@ -26,7 +26,7 @@ export interface SceneWorldTransform {
 }
 
 export interface SceneLayerBase {
-  kind: 'splat' | 'plane' | 'primitive' | 'text3d' | 'model' | 'light' | 'voxel' | 'flock' | 'face-cables' | 'strands';
+  kind: 'splat' | 'plane' | 'primitive' | 'text3d' | 'model' | 'light' | 'voxel' | 'flock' | 'face-cables' | 'strands' | 'projector';
   layerId: string;
   clipId: string;
   opacity: number;
@@ -84,6 +84,12 @@ export interface SceneFaceCableLayer extends Omit<ScenePlaneLayer, 'kind'> {
   kind: 'face-cables';
   videoRotation?: number;
   cableParams: Record<string, unknown>;
+}
+
+/** A clip with the Projector effect: its picture lights models with baked light paths instead of showing as a plane. */
+export interface SceneProjectorLayer extends Omit<ScenePlaneLayer, 'kind'> {
+  kind: 'projector';
+  projectorParams: Record<string, unknown>;
 }
 
 /**
@@ -178,7 +184,8 @@ export type SceneLayer3DData =
   | SceneSplatLayer
   | SceneFlockLayer
   | SceneStrandLayer
-  | SceneFaceCableLayer;
+  | SceneFaceCableLayer
+  | SceneProjectorLayer;
 
 export interface SceneCameraConfig {
   position: SceneVector3;

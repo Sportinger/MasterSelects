@@ -466,6 +466,7 @@ export function labShot(effect, size) {
 /** Effects a still test image cannot show; they wait for a clip on suitable footage. */
 export const LAB_STILL_SKIP = {
   'mesh-morph': 'works on 3D mesh clips, and the Effect Lab renders picture clips',
+  'projector-light': 'lights a 3D model with baked light paths, and the Effect Lab renders picture clips',
   'face-cables': 'needs a face-tracking bake of moving footage',
   'hand-particles': 'needs tracked hands in moving footage',
   'splat-exploration': 'needs a Gaussian splat clip',

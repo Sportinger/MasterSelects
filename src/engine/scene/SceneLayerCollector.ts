@@ -257,6 +257,18 @@ export function collectScene3DLayers(
       continue;
     }
 
+    const projectorEffect = layer.effects?.find(e => e.enabled && e.type === 'projector-light');
+    if (projectorEffect && (base.kind === 'plane' || base.kind === 'voxel')) {
+      result.push({ ...base, kind: 'projector', projectorParams: projectorEffect.params,
+        layerSpaceEffects: layer.effects.filter(effect => effect.enabled && effect !== projectorEffect),
+        videoElement: source?.videoElement ?? undefined, videoFrame: source?.videoFrame ?? undefined,
+        imageElement: source?.imageElement ?? undefined, canvas: sceneTextCanvas(source),
+        textureView: nestedCompositionTexture(data),
+        preciseVideoSampling: options.preciseVideoSampling || !!source?.videoElement,
+        mediaTime: source?.mediaTime, alphaMode: 'opaque' });
+      continue;
+    }
+
     if (base.kind === 'splat') {
       const orientationMatrix = getSplatOrientationMatrix(
         source?.gaussianSplatSettings?.render.orientationPreset,
