@@ -85,7 +85,7 @@ export class NativeSceneRuntime {
   private readonly rasterSubSamples = new RasterSubSampleAccumulator();
   private readonly planePass = new PlanePass();
   private readonly faceCablePass = new FaceCablePass();
-  private readonly projectorPass = new ProjectorLightPass(() => this.host.requestRender?.());
+  private projectorPass = new ProjectorLightPass(() => this.host.requestRender?.());
   private readonly meshPass = new MeshPass();
   private readonly gizmoPass = new GizmoPass();
   private readonly splatPass = new SplatPass();
@@ -123,6 +123,8 @@ export class NativeSceneRuntime {
     this.depthOfField = undefined;
     this.flockPass?.dispose?.();
     this.flockPass = new FlockPass(() => this.host.flockRuntime());
+    this.projectorPass?.dispose();
+    this.projectorPass = new ProjectorLightPass(() => this.host.requestRender?.());
     if (this.slitScanSurfaces?.setHost) this.slitScanSurfaces.setHost(host);
     else if (this.slitScanSurfaces) {
       this.slitScanSurfaces.destroy();
