@@ -296,6 +296,7 @@ export class SharedScene3DProcessor {
       height,
       preciseVideoSampling: !isRealtimePlayback,
       preciseSplatSorting,
+      timelineTimeSeconds: this.options.getEffectiveTimelineTime(),
       includeLayer: (data) => includedLayers.has(data),
     });
 

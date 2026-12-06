@@ -67,6 +67,7 @@ export type EffectType =
   | 'rom1'
   | 'voxel-relief'
   | 'splat-exploration'
+  | 'mesh-morph'
   | 'pixel-particle-disintegrate'
   // Stylization catalog
   | 'dither'

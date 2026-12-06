@@ -61,6 +61,7 @@ export const EXPLICIT_UNAVAILABLE_ADJUSTMENT_EFFECTS: Readonly<Record<string, Ad
   flocking: 'scene-only',
   weave: 'scene-only',
   'splat-exploration': 'scene-only',
+  'mesh-morph': 'scene-only',
   'ai-edge-fill': 'source-artifact',
   'face-cables': 'tracked-source',
 });

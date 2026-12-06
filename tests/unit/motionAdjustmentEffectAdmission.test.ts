@@ -42,7 +42,7 @@ function effect(id: string, type: string, params: Effect['params'] = {}, enabled
 
 const EXPECTED_UNAVAILABLE = [
   'ai-edge-fill', 'cctv', 'face-cables', 'flocking', 'hand-particles', 'hud-tracker',
-  'kinetic-trace', 'rain-reveal', 'slit-scan', 'splat-exploration',
+  'kinetic-trace', 'mesh-morph', 'rain-reveal', 'slit-scan', 'splat-exploration',
   'stardust', 'subject', 'time-stack', 'tracked-scene', 'weave',
 ];
 

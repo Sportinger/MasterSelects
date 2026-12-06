@@ -19,6 +19,7 @@ import { createMeshPipelineResources } from './meshPass/pipelineResources';
 import { resolveMeshMaterialPlan } from './meshPass/materials';
 import { buildMeshMatrixPlan } from './meshPass/transforms';
 import { buildMeshUniformData } from './meshPass/uniforms';
+import { MeshMorphRenderer, type MorphGpuGeometry, type MorphSource } from './meshPass/morphRenderer';
 import { MeshStrandShadowBinding } from './meshPass/strandShadowReceiver';
 import type { StrandShadowReceiver } from './StrandPass';
 
@@ -64,6 +65,8 @@ export class MeshPass {
   private meshBindGroupLayout: GPUBindGroupLayout | null = null;
   private strandShadowLayout: GPUBindGroupLayout | null = null;
   private readonly strandShadow = new MeshStrandShadowBinding();
+  private readonly morph = new MeshMorphRenderer();
+  private depthFormat: GPUTextureFormat = 'depth24plus';
   private primitiveCache = new Map<ScenePrimitiveLayer['meshType'], PrimitiveGpuResources>();
   private textCache = new Map<string, PrimitiveGpuResources>();
   private modelCache = new Map<string, PrimitiveGpuResources[]>();
@@ -121,6 +124,7 @@ export class MeshPass {
     this.meshBindGroupLayout = resources.bindGroupLayout;
     this.strandShadowLayout = resources.strandShadowLayout;
     this.meshSampler = resources.sampler;
+    this.depthFormat = depthFormat;
     this.ensureDefaultTexture(device);
   }
 
@@ -153,6 +157,7 @@ export class MeshPass {
       return false;
     }
 
+    this.morph.beginPass();
     const renderPass = commandEncoder.beginRenderPass({
       colorAttachments: [
         {
@@ -180,6 +185,9 @@ export class MeshPass {
       }
 
       const { modelMatrix, mvp } = buildMeshMatrixPlan(layer, camera, effectors);
+      const morphParts = this.resolveMorph(device, layer, modelRuntimeCache);
+      const morphUniforms = morphParts && layer.morph
+        ? this.morph.createUniforms(device, layer.morph, morphParts, camera.cameraPosition, temporaryBuffers) : null;
 
       for (let resourceIndex = 0; resourceIndex < resourcesList.length; resourceIndex += 1) {
         const resources = resourcesList[resourceIndex]!;
@@ -206,6 +214,13 @@ export class MeshPass {
           uniformData.byteOffset,
           uniformData.byteLength,
         );
+
+        const morphPart = morphParts?.[resourceIndex];
+        if (morphPart && morphUniforms) {
+          this.morph.bind(device, renderPass, layer.wireframe === true ? 'wireframe' : transparent ? 'transparent' : 'opaque', morphPart,
+            uniformBuffer, morphUniforms, this.meshSampler, resources.textureView ?? this.defaultTextureView);
+          continue;
+        }
 
         const bindGroup = device.createBindGroup({
           layout: this.meshBindGroupLayout,
@@ -259,16 +274,23 @@ export class MeshPass {
     }
     const pass = commandEncoder.beginRenderPass({ label: 'native-scene-mesh-shadow-casters', colorAttachments: [],
       depthStencilAttachment: { view: depthView, depthLoadOp: 'load', depthStoreOp: 'store' } });
-    pass.setPipeline(this.meshPipelineCaster);
     for (const layer of casters) {
       const resourcesList = this.getOrCreateResources(device, layer, modelRuntimeCache) ?? [];
       const { modelMatrix, mvp } = buildMeshMatrixPlan(layer, light, effectors);
+      const morphParts = this.resolveMorph(device, layer, modelRuntimeCache);
+      const morphUniforms = morphParts && layer.morph ? this.morph.createUniforms(device, layer.morph, morphParts, undefined, temporaryBuffers) : null;
       for (const [resourceIndex, resources] of resourcesList.entries()) {
         const uniformBuffer = device.createBuffer({ size: MESH_UNIFORM_SIZE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
           label: `native-scene-mesh-caster-uniform-${layer.layerId}-${resourceIndex}` });
         temporaryBuffers.push(uniformBuffer);
         const uniformData = buildMeshUniformData(mvp, modelMatrix, [1, 1, 1, 1], 1, true);
         device.queue.writeBuffer(uniformBuffer, 0, uniformData.buffer, uniformData.byteOffset, uniformData.byteLength);
+        const morphPart = morphParts?.[resourceIndex];
+        if (morphPart && morphUniforms) {
+          this.morph.bind(device, pass, 'caster', morphPart, uniformBuffer, morphUniforms, this.meshSampler, this.defaultTextureView);
+          continue;
+        }
+        pass.setPipeline(this.meshPipelineCaster);
         pass.setBindGroup(0, device.createBindGroup({ layout: this.meshBindGroupLayout, entries: [
           { binding: 0, resource: { buffer: uniformBuffer } },
           { binding: 1, resource: this.meshSampler },
@@ -290,6 +312,7 @@ export class MeshPass {
     this.meshBindGroupLayout = null;
     this.strandShadowLayout = null;
     this.strandShadow.dispose();
+    this.morph.dispose();
     this.meshSampler = null;
     for (const resources of this.primitiveCache.values()) {
       this.destroyResources(resources);
@@ -330,29 +353,42 @@ export class MeshPass {
    */
   pathTraceGeometry(device: GPUDevice, layer: SceneNativeMeshLayer, modelRuntimeCache: ModelRuntimeCache): PathTraceMeshPrimitive[] | null {
     const resources = this.getOrCreateResources(device, layer, modelRuntimeCache);
-    if (!resources) return null;
-    let sources: Array<{ key: string; vertices: Float32Array; indices: Uint32Array }>;
-    if (layer.kind === 'primitive') {
-      const geometry = createPrimitiveGeometry(layer.meshType);
-      if (!geometry) return null;
-      sources = [{ key: `primitive:${layer.meshType}`, vertices: geometry.vertices, indices: geometry.indices }];
-    } else if (layer.kind === 'text3d') {
-      const geometry = this.textMeshCache.getOrCreate(layer.text3DProperties);
-      sources = [{ key: `text:${this.textMeshCache.getKey(layer.text3DProperties)}`, vertices: geometry.vertices, indices: geometry.indices }];
-    } else {
-      const runtime = layer.modelUrl ? modelRuntimeCache.get(layer.modelUrl) : undefined;
-      if (!runtime) return null;
-      const selected = getSelectedModelPrimitiveIndex(layer);
-      sources = selected !== undefined && runtime.primitives[selected]
-        ? [{ key: `model:${layer.modelUrl}:${selected}`, vertices: runtime.primitives[selected].centeredVertices ?? runtime.primitives[selected].vertices,
-          indices: runtime.primitives[selected].indices }]
-        : runtime.primitives.map((primitive, index) => ({ key: `model:${layer.modelUrl}:all:${index}`, vertices: primitive.vertices, indices: primitive.indices }));
-    }
+    const sources = resources && this.geometrySources(layer, modelRuntimeCache);
+    if (!resources || !sources) return null;
     return sources.map((source, index) => {
       const gpu = resources[index] ?? resources[0];
       return { ...source, material: resolveMeshMaterialPlan(layer, gpu.baseColor, gpu.unlit === true),
         ...(gpu.textureView ? { textureView: gpu.textureView } : {}) };
     });
+  }
+
+  /** The fine geometry of a layer with the 3D Morph effect, one entry per drawn primitive; null without it. */
+  private resolveMorph(device: GPUDevice, layer: SceneNativeMeshLayer, modelRuntimeCache: ModelRuntimeCache): MorphGpuGeometry[] | null {
+    if (!layer.morph || !this.strandShadowLayout) return null;
+    const sources = this.geometrySources(layer, modelRuntimeCache);
+    if (!sources) return null;
+    this.morph.prepare(device, this.depthFormat, this.strandShadowLayout);
+    return this.morph.resolveGeometry(device, sources, layer.morph);
+  }
+
+  /** Object-space geometry per drawn primitive, in the order of getOrCreateResources. */
+  private geometrySources(layer: SceneNativeMeshLayer, modelRuntimeCache: ModelRuntimeCache): MorphSource[] | null {
+    if (layer.kind === 'primitive') {
+      const geometry = createPrimitiveGeometry(layer.meshType);
+      if (!geometry) return null;
+      return [{ key: `primitive:${layer.meshType}`, vertices: geometry.vertices, indices: geometry.indices }];
+    }
+    if (layer.kind === 'text3d') {
+      const geometry = this.textMeshCache.getOrCreate(layer.text3DProperties);
+      return [{ key: `text:${this.textMeshCache.getKey(layer.text3DProperties)}`, vertices: geometry.vertices, indices: geometry.indices }];
+    }
+    const runtime = layer.modelUrl ? modelRuntimeCache.get(layer.modelUrl) : undefined;
+    if (!runtime) return null;
+    const selected = getSelectedModelPrimitiveIndex(layer);
+    return selected !== undefined && runtime.primitives[selected]
+      ? [{ key: `model:${layer.modelUrl}:${selected}`, vertices: runtime.primitives[selected].centeredVertices ?? runtime.primitives[selected].vertices,
+        indices: runtime.primitives[selected].indices }]
+      : runtime.primitives.map((primitive, index) => ({ key: `model:${layer.modelUrl}:all:${index}`, vertices: primitive.vertices, indices: primitive.indices }));
   }
 
   private getOrCreateResources(

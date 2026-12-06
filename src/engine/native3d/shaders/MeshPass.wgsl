@@ -55,17 +55,11 @@ fn vertexMain(input: VertexInput) -> VertexOutput {
   return output;
 }
 
-@fragment
-fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
-  let uv = input.uv * uniforms.uvTransform.xy + uniforms.uvTransform.zw;
-  let sampledTextureColor = textureSample(baseColorTexture, meshSampler, uv);
-  let textureColor = mix(vec4f(1.0), sampledTextureColor, uniforms.shading.w);
-  let color = uniforms.color * textureColor;
+fn meshLitColor(color: vec4f, normal: vec3f, worldPosition: vec3f) -> vec4f {
   if (uniforms.shading.x > 0.5) {
     return vec4f(color.rgb, color.a);
   }
 
-  let normal = normalize(input.normalWorld);
   if (uniforms.shading.z < 0.5) {
     let lightDir = normalize(vec3f(1.0, 2.0, 3.0));
     let ambient = 0.6;
@@ -85,7 +79,7 @@ fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
     }
 
     let light = uniforms.lights[i];
-    let toLight = light.positionKind.xyz - input.worldPosition;
+    let toLight = light.positionKind.xyz - worldPosition;
     let distanceToLight = max(length(toLight), 0.001);
     let dirToLight = toLight / distanceToLight;
     let diameter = max(light.directionDiameter.w, 0.001);
@@ -97,7 +91,7 @@ fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
     }
 
     if (f32(i) == strandShadow.params.x) {
-      attenuation = attenuation * strandShadowTransmittance(input.worldPosition, strandShadow.matrix, strandShadow.params.y,
+      attenuation = attenuation * strandShadowTransmittance(worldPosition, strandShadow.matrix, strandShadow.params.y,
         strandShadow.params.w, strandShadow.range, 0.0, strandShadowDepth, strandShadowOpacity, strandShadowSampler);
     }
 
@@ -106,4 +100,12 @@ fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
   }
 
   return vec4f(color.rgb * min(lighting, vec3f(8.0)), color.a);
+}
+
+@fragment
+fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
+  let uv = input.uv * uniforms.uvTransform.xy + uniforms.uvTransform.zw;
+  let sampledTextureColor = textureSample(baseColorTexture, meshSampler, uv);
+  let textureColor = mix(vec4f(1.0), sampledTextureColor, uniforms.shading.w);
+  return meshLitColor(uniforms.color * textureColor, normalize(input.normalWorld), input.worldPosition);
 }
