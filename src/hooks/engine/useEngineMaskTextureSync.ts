@@ -19,6 +19,12 @@ const log = Logger.create('Engine');
 const MASK_TEXTURE_DRAG_THROTTLE_MS = 33;
 const MASK_TEXTURE_DRAG_MAX_EDGE = 384;
 const MASK_TEXTURE_PLAYBACK_MAX_EDGE = 960;
+/**
+ * After a composition switch, masks first render at playback size (a 4K mask costs about
+ * 50 ms at full size, a composition with ten of them half a second before its first frame);
+ * the full-size pass follows when this time has passed.
+ */
+export const MASK_TEXTURE_SWITCH_REFINE_MS = 400;
 
 export function resolvePreviewMaskTexturePlan(input: {
   width: number;
@@ -149,6 +155,7 @@ export function useEngineMaskTextureSync(isEngineReady: boolean): (
   }, []);
 
   const lastMaskTextureUpdate = useRef(0);
+  const switchPreviewUntil = useRef(0);
 
   const updateMaskTextures = useCallback((force = false, timelineTime?: number) => {
     const {
@@ -175,7 +182,7 @@ export function useEngineMaskTextureSync(isEngineReady: boolean): (
     const engineDimensions = renderHostPort.getOutputDimensions();
     const maskTexturePlan = resolvePreviewMaskTexturePlan({
       ...engineDimensions,
-      isPlaying,
+      isPlaying: isPlaying || performance.now() < switchPreviewUntil.current,
       maskDragging,
     });
     const maskDimensions = {
@@ -286,14 +293,27 @@ export function useEngineMaskTextureSync(isEngineReady: boolean): (
       () => updateMaskTextures()
     );
 
+    let refineTimer: ReturnType<typeof setTimeout> | null = null;
     const unsubscribeComp = useMediaStore.subscribe(
       (state) => state.activeCompositionId,
       () => {
+        switchPreviewUntil.current = performance.now() + MASK_TEXTURE_SWITCH_REFINE_MS;
+        if (refineTimer) clearTimeout(refineTimer);
+        refineTimer = setTimeout(() => {
+          refineTimer = null;
+          switchPreviewUntil.current = 0;
+          updateMaskTextures();
+        }, MASK_TEXTURE_SWITCH_REFINE_MS + 20);
         for (const clipId of maskVersionRef.current.keys()) {
           renderHostPort.removeMaskTexture(clipId);
         }
         maskVersionRef.current.clear();
-        updateMaskTextures();
+        // A composition switch sets the active composition before it swaps the timeline
+        // store (editorCompositionNavigation): rebuilding now would render every mask of
+        // the composition being left (about 55 ms per 4K mask) and throw them away. The
+        // timeline swap rebuilds through the clips subscription; this catch-up finds
+        // nothing left to do then.
+        queueMicrotask(() => updateMaskTextures());
       }
     );
 
@@ -325,6 +345,7 @@ export function useEngineMaskTextureSync(isEngineReady: boolean): (
     );
 
     return () => {
+      if (refineTimer) clearTimeout(refineTimer);
       unsubscribeClips();
       unsubscribeTracks();
       unsubscribeKeyframes();
