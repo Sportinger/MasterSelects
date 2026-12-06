@@ -3,10 +3,17 @@ import { useMIDIStore } from '../stores/midiStore';
 import type { MIDIDeviceInfo } from '../types/midi';
 import { dispatchMIDIInputMessage } from '../services/midi/midiInputDispatcher';
 
+// Linux (ALSA) always exposes a "Midi Through" loopback port. It is not a
+// controller, so listing it made "1 device" appear with nothing plugged in.
+const SYSTEM_LOOPBACK_PORT = /^midi through\b/i;
+
 function buildDeviceList(access: MIDIAccess): MIDIDeviceInfo[] {
   const devices: MIDIDeviceInfo[] = [];
 
   access.inputs.forEach((input) => {
+    if (input.state === 'disconnected' || SYSTEM_LOOPBACK_PORT.test(input.name ?? '')) {
+      return;
+    }
     devices.push({
       id: input.id,
       name: input.name || 'Unknown',
