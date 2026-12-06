@@ -12,6 +12,7 @@ export interface MultiLayerActions {
   triggerLiveColumn: (colIndex: number) => void;
   deactivateAllLayers: () => void;
   setLayerOpacity: (layerIndex: number, opacity: number) => void;
+  setMasterLayerOpacity: (opacity: number) => void;
 }
 
 function assignCompositionToLayer(
@@ -95,6 +96,14 @@ export const createMultiLayerSlice: MediaSliceCreator<MultiLayerActions> = (set,
 
   setLayerOpacity: (layerIndex: number, opacity: number) => {
     const { layerOpacities } = get();
-    set({ layerOpacities: { ...layerOpacities, [layerIndex]: Math.max(0, Math.min(1, opacity)) } });
+    const next = Math.max(0, Math.min(1, Number.isFinite(opacity) ? opacity : 1));
+    if (layerOpacities[layerIndex] === next) return;
+    set({ layerOpacities: { ...layerOpacities, [layerIndex]: next } });
+  },
+
+  setMasterLayerOpacity: (opacity: number) => {
+    const next = Math.max(0, Math.min(1, Number.isFinite(opacity) ? opacity : 1));
+    if (get().masterLayerOpacity === next) return;
+    set({ masterLayerOpacity: next });
   },
 });

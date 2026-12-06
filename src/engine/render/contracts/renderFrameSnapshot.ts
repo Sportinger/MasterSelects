@@ -200,6 +200,7 @@ export interface RenderSlotClipSettings {
   readonly trimIn: number;
   readonly trimOut: number;
   readonly endBehavior: 'loop' | 'hold' | 'clear';
+  readonly transitionTime?: number;
 }
 
 export interface RenderFrameTimelineSnapshot {

@@ -3258,6 +3258,12 @@
   color: var(--text-primary);
 }
 
+.slot-clip-hint {
+  padding: 2px var(--sp-2) var(--sp-1);
+  font-size: var(--font-xs, 11px);
+  color: var(--text-secondary);
+}
+
 .properties-tab-content.masks-tab .section-header-with-button {
   margin-bottom: var(--sp-2);
 }

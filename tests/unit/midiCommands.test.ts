@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTimelineStore } from '../../src/stores/timeline';
+import { layerPlaybackManager } from '../../src/services/layerPlaybackManager';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { useEngineStore } from '../../src/stores/engineStore';
 import { resolveOrbitCameraFrame } from '../../src/engine/gaussian/core/SplatCameraUtils';
@@ -144,6 +145,7 @@ describe('midiCommands', () => {
       },
       triggerLiveSlot,
     } as ReturnType<typeof useMediaStore.getState>);
+    const activateLayer = vi.spyOn(layerPlaybackManager, 'activateLayer').mockImplementation(() => {});
 
     await triggerSlotMIDIAction(13);
     await triggerSlotMIDIBinding({
@@ -155,6 +157,9 @@ describe('midiCommands', () => {
 
     expect(triggerLiveSlot).toHaveBeenCalledTimes(2);
     expect(triggerLiveSlot).toHaveBeenCalledWith('comp-slot', 1);
+    // Like a click: the layer switches with the slot's crossfade.
+    expect(activateLayer).toHaveBeenCalledWith(1, 'comp-slot', undefined, { slotIndex: 13, transition: true });
+    activateLayer.mockRestore();
   });
 
   it('maps MIDI parameter bindings to a live value without writing the project', async () => {

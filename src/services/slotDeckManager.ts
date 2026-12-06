@@ -1,683 +1,259 @@
-import type { TimelineClip } from '../types/timeline';
+// SlotDeckManager - prepared slot decks for instant live triggers (docs/Features/Slot-Grid.md).
+// Every filled slot of the visible grid gets its composition hydrated as a slot rig
+// (layerPlayback/slotRig.ts) before it is triggered. Triggering a prepared slot hands
+// its rig to the live layer (layerPlaybackManager) without loading anything; when the
+// layer lets go, the rig goes back to its deck, paused and still warm.
+//
+// Rigs without media cost a little memory only. Rigs with video or audio hold media
+// elements (decoders), so at most SLOT_DECK_MEDIA_CAP of them stay prepared; the least
+// recently used one is released first. Edited compositions are prepared again.
+
 import { flags } from '../engine/featureFlags';
-import type { Composition, SlotDeckState } from '../stores/mediaStore/types';
+import type { SlotDeckState } from '../stores/mediaStore/types';
 import { useMediaStore } from '../stores/mediaStore';
-import { renderHostPort } from './render/renderHostPort';
-import {
-  bindSourceRuntimeForOwner,
-  planSourceRuntimeBindingForOwner,
-} from './mediaRuntime/clipBindings';
-import { mediaRuntimeRegistry } from './mediaRuntime/registry';
-import { vectorAnimationRuntimeManager } from './vectorAnimation/VectorAnimationRuntimeManager';
-import { isVectorAnimationSourceType, type VectorAnimationProvider } from '../types/vectorAnimation';
-import {
-  releaseReportedClipRuntimeResources,
-  reportClipRuntimeResources,
-  reservePlannedClipRuntimeResources,
-} from './timeline/runtimeResourceReporting';
-import {
-  startTimelineImageHydration,
-  type TimelineImageHydrationHandle,
-} from './timeline/imageRuntimeHydrator';
-import { buildSlotDeckClip } from './slotDeck/clipPlanning';
-import { findEvictionCandidate, resolveAssignedCompositionId } from './slotDeck/planning';
-import { createSlotDeckImageDemand, getRuntimeSrcKind } from './slotDeck/runtimePlanning';
-import {
-  buildDeckState,
-  createDisposedSlotDeckState,
-  createPinnedWarmingSlotDeckState,
-  markSlotDeckClipReady,
-  sanitizeSlotDeckError,
-} from './slotDeck/state';
-import type {
-  DecoderMode,
-  PreparedSlotDeck,
-  SlotDeckEntry,
-  SlotDeckManagerSnapshot,
-} from './slotDeck/types';
+import { Logger } from './logger';
+import { createSlotRig, disposeSlotRig, type SlotRig } from './layerPlayback/slotRig';
+import { attachSlotRigMedia, countSlotRigMediaClips, pauseSlotRigMedia } from './layerPlayback/slotRigMedia';
 
-const SLOT_DECK_SOFT_CAP = 8;
+const log = Logger.create('SlotDeck');
+export const SLOT_DECK_MEDIA_CAP = 8;
+const REPREPARE_DEBOUNCE_MS = 400;
 
-export type { PreparedSlotDeck, SlotDeckManagerSnapshot } from './slotDeck/types';
+interface SlotDeckEntry {
+  slotIndex: number;
+  compositionId: string;
+  rig: SlotRig | null;
+  status: SlotDeckState['status'];
+  mediaClipCount: number;
+  pinnedLayerIndex: number | null;
+  lastPreparedAt: number | null;
+  lastActivatedAt: number | null;
+  lastUsedAt: number;
+  lastError: string | null;
+  /** Bumped on every (re)preparation: stale async results are dropped. */
+  generation: number;
+  /** Composition data of the last preparation attempt (a failure is not retried for it). */
+  preparedFrom: unknown;
+}
+
+export interface SlotDeckManagerSnapshot {
+  mediaCap: number;
+  deckCount: number;
+  pinnedDeckCount: number;
+  states: SlotDeckState[];
+}
+
+/** The one store read of this service. */
+function readMedia() {
+  return useMediaStore.getState();
+}
+
+function toDeckState(entry: SlotDeckEntry): SlotDeckState {
+  return {
+    slotIndex: entry.slotIndex,
+    compositionId: entry.compositionId,
+    status: entry.status,
+    preparedClipCount: entry.rig?.sourceIds.size ?? 0,
+    readyClipCount: entry.status === 'warm' || entry.status === 'hot' ? entry.rig?.sourceIds.size ?? 0 : 0,
+    firstFrameReady: entry.status === 'warm' || entry.status === 'hot',
+    decoderMode: entry.mediaClipCount > 0 ? 'html' : 'unknown',
+    lastPreparedAt: entry.lastPreparedAt,
+    lastActivatedAt: entry.lastActivatedAt,
+    lastError: entry.lastError,
+    pinnedLayerIndex: entry.pinnedLayerIndex,
+  };
+}
 
 class SlotDeckManager {
   private decks = new Map<number, SlotDeckEntry>();
-  private pendingImageHydrations = new Map<string, TimelineImageHydrationHandle>();
-  private pendingVideoDisposers = new Map<string, () => void>();
+  private reprepareTimer: ReturnType<typeof setTimeout> | null = null;
+  private unsubscribeCompositions: (() => void) | null = null;
 
   constructor() {
     (globalThis as typeof globalThis & { __slotDeckManager?: SlotDeckManager }).__slotDeckManager = this;
   }
 
-  private getDeckOwnerId(slotIndex: number, clipId: string): string {
-    return `slot-deck:${slotIndex}:${clipId}`;
+  /**
+   * Edited compositions are prepared again. Subscribed on first use, not at module load:
+   * the media store imports modules that import this one.
+   */
+  private ensureSubscribed(): void {
+    if (this.unsubscribeCompositions) return;
+    this.unsubscribeCompositions = useMediaStore.subscribe(
+      (state) => state.compositions,
+      () => this.scheduleReprepare(),
+    );
   }
 
-  private cleanupVideoElement(video: HTMLVideoElement): void {
-    video.pause();
-    renderHostPort.cleanupVideo(video);
-    video.removeAttribute('src');
-    video.src = '';
-    try {
-      video.load();
-    } catch {
-      // Browser teardown can race media loading; releasing GPU/cache state is the important part.
-    }
-  }
-
-  private disposePendingVideo(ownerId: string): void {
-    const dispose = this.pendingVideoDisposers.get(ownerId);
-    if (!dispose) {
-      return;
-    }
-    dispose();
-  }
-
-  private pushDeckState(entry: SlotDeckEntry): void {
-    const mediaStore = useMediaStore.getState();
-    const setSlotDeckState = mediaStore.setSlotDeckState as
-      | ((slotIndex: number, next: SlotDeckState) => void)
-      | undefined;
-    setSlotDeckState?.(entry.slotIndex, buildDeckState(entry));
-  }
-
-  private pushDisposedState(slotIndex: number): void {
-    const mediaStore = useMediaStore.getState();
-    const setSlotDeckState = mediaStore.setSlotDeckState as
-      | ((slotIndex: number, next: SlotDeckState) => void)
-      | undefined;
-    setSlotDeckState?.(slotIndex, createDisposedSlotDeckState(slotIndex));
-  }
-
-  private resolveComposition(compositionId: string): Composition | null {
-    return useMediaStore.getState().compositions.find((comp) => comp.id === compositionId) ?? null;
-  }
-
-  private enforceSoftCap(preferredPreserveSlotIndex?: number | null): void {
-    while (this.decks.size > SLOT_DECK_SOFT_CAP) {
-      const candidate = findEvictionCandidate(this.decks.values(), preferredPreserveSlotIndex);
-      if (!candidate) {
-        return;
-      }
-      this.disposeEntry(candidate);
-    }
-  }
-
-  private markClipReady(entry: SlotDeckEntry, mode: DecoderMode, options?: { visual?: boolean }): void {
-    if (this.decks.get(entry.slotIndex) !== entry) {
-      return;
-    }
-
-    markSlotDeckClipReady(entry, mode, Date.now(), options);
-    this.pushDeckState(entry);
-  }
-
-  private markDeckFailure(entry: SlotDeckEntry, error: unknown): void {
-    if (this.decks.get(entry.slotIndex) !== entry) {
-      return;
-    }
-
-    entry.status = 'failed';
-    entry.lastError = sanitizeSlotDeckError(error);
-    this.pushDeckState(entry);
-  }
-
-  private disposeEntry(entry: SlotDeckEntry): void {
-    for (const clip of entry.clips) {
-      const ownerId = this.getDeckOwnerId(entry.slotIndex, clip.id);
-      this.pendingImageHydrations.get(ownerId)?.cancel();
-      this.pendingImageHydrations.delete(ownerId);
-      this.disposePendingVideo(ownerId);
-      releaseReportedClipRuntimeResources('slot-deck', ownerId);
-      if (clip.source?.runtimeSourceId && clip.source.runtimeSessionKey) {
-        mediaRuntimeRegistry.releaseSession(
-          clip.source.runtimeSourceId,
-          clip.source.runtimeSessionKey
-        );
-        mediaRuntimeRegistry.releaseRuntime(
-          clip.source.runtimeSourceId,
-          ownerId
-        );
-      }
-      if (clip.source?.videoElement) {
-        this.cleanupVideoElement(clip.source.videoElement);
-      }
-      if (clip.source?.audioElement) {
-        clip.source.audioElement.pause();
-        clip.source.audioElement.src = '';
-        clip.source.audioElement.load();
-      }
-      if (clip.source?.imageElement) {
-        clip.source.imageElement.removeAttribute('src');
-        clip.source.imageElement.src = '';
-      }
-      if (isVectorAnimationSourceType(clip.source?.type)) {
-        vectorAnimationRuntimeManager.destroyClipRuntime(clip.id, clip.source.type);
-      }
-    }
-    this.decks.delete(entry.slotIndex);
-    this.pushDisposedState(entry.slotIndex);
-  }
-
-  private loadVideoForClip(entry: SlotDeckEntry, clip: TimelineClip, url: string, mediaFileId: string): boolean {
-    const ownerId = this.getDeckOwnerId(entry.slotIndex, clip.id);
-    const runtimePlan = planSourceRuntimeBindingForOwner({
-      ownerId,
-      source: {
-        type: 'video',
-        mediaFileId,
-        naturalDuration: clip.source?.naturalDuration ?? clip.duration,
-      },
-      mediaFileId,
-      sessionPolicy: 'background',
-      sessionOwnerId: ownerId,
-    });
-    const admission = reservePlannedClipRuntimeResources({
-      policyId: 'slot-deck',
-      ownerId,
-      ownerType: 'slot',
-      compositionId: entry.compositionId,
-      clip,
-      source: runtimePlan?.source ?? {
-        type: 'video',
-        mediaFileId,
-        naturalDuration: clip.source?.naturalDuration ?? clip.duration,
-      },
-      mediaElementKind: 'video',
-      srcKind: getRuntimeSrcKind(url),
-      label: `Slot ${entry.slotIndex} clip resource`,
-      tags: ['slot-deck', `slot-${entry.slotIndex}`],
-    });
-    if (!admission.admitted) {
-      clip.isLoading = false;
-      if (this.decks.get(entry.slotIndex) === entry && !entry.pendingDispose) {
-        this.pushDeckState(entry);
-      }
-      return false;
-    }
-
-    this.disposePendingVideo(ownerId);
-    const video = document.createElement('video');
-    video.src = url;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-    video.crossOrigin = 'anonymous';
-
-    let disposed = false;
-    const disposePending = () => {
-      if (disposed) {
-        return;
-      }
-      disposed = true;
-      video.removeEventListener('canplaythrough', onCanPlayThrough);
-      video.removeEventListener('error', onError);
-      admission.release();
-      this.cleanupVideoElement(video);
-      if (this.pendingVideoDisposers.get(ownerId) === disposePending) {
-        this.pendingVideoDisposers.delete(ownerId);
-      }
-    };
-    const onCanPlayThrough = () => {
-      if (disposed) {
-        return;
-      }
-      if (this.decks.get(entry.slotIndex) !== entry || entry.pendingDispose) {
-        disposePending();
-        return;
-      }
-
-      disposed = true;
-      video.removeEventListener('error', onError);
-      if (this.pendingVideoDisposers.get(ownerId) === disposePending) {
-        this.pendingVideoDisposers.delete(ownerId);
-      }
-      clip.source = bindSourceRuntimeForOwner({
-        ownerId,
-        source: {
-          type: 'video',
-          videoElement: video,
-          naturalDuration: video.duration,
-          mediaFileId,
-        },
-        mediaFileId,
-        sessionPolicy: 'background',
-        sessionOwnerId: ownerId,
-      });
-      this.reportClipResources(entry, clip);
-      clip.isLoading = false;
-      renderHostPort.preCacheVideoFrame(video);
-      this.markClipReady(entry, 'html', { visual: true });
-    };
-
-    const onError = (event: Event) => {
-      disposePending();
-      clip.isLoading = false;
-      this.markDeckFailure(entry, event);
-    };
-
-    this.pendingVideoDisposers.set(ownerId, disposePending);
-    video.addEventListener('canplaythrough', onCanPlayThrough, { once: true });
-    video.addEventListener('error', onError, { once: true });
-
-    return true;
-  }
-
-  private loadAudioForClip(entry: SlotDeckEntry, clip: TimelineClip, url: string, mediaFileId: string): boolean {
-    const ownerId = this.getDeckOwnerId(entry.slotIndex, clip.id);
-    const runtimePlan = planSourceRuntimeBindingForOwner({
-      ownerId,
-      source: {
-        type: 'audio',
-        mediaFileId,
-        naturalDuration: clip.source?.naturalDuration ?? clip.duration,
-      },
-      mediaFileId,
-      sessionPolicy: 'background',
-      sessionOwnerId: ownerId,
-    });
-    const admission = reservePlannedClipRuntimeResources({
-      policyId: 'slot-deck',
-      ownerId,
-      ownerType: 'slot',
-      compositionId: entry.compositionId,
-      clip,
-      source: runtimePlan?.source ?? {
-        type: 'audio',
-        mediaFileId,
-        naturalDuration: clip.source?.naturalDuration ?? clip.duration,
-      },
-      mediaElementKind: 'audio',
-      srcKind: getRuntimeSrcKind(url),
-      label: `Slot ${entry.slotIndex} clip resource`,
-      tags: ['slot-deck', `slot-${entry.slotIndex}`],
-    });
-    if (!admission.admitted) {
-      clip.isLoading = false;
-      if (this.decks.get(entry.slotIndex) === entry && !entry.pendingDispose) {
-        this.pushDeckState(entry);
-      }
-      return false;
-    }
-
-    const audio = document.createElement('audio');
-    audio.src = url;
-    audio.preload = 'auto';
-
-    audio.addEventListener('canplaythrough', () => {
-      if (this.decks.get(entry.slotIndex) !== entry || entry.pendingDispose) {
-        admission.release();
-        audio.pause();
-        audio.src = '';
-        audio.load();
-        return;
-      }
-
-      clip.source = bindSourceRuntimeForOwner({
-        ownerId,
-        source: {
-          type: 'audio',
-          audioElement: audio,
-          naturalDuration: audio.duration,
-          mediaFileId,
-        },
-        mediaFileId,
-        sessionPolicy: 'background',
-        sessionOwnerId: ownerId,
-      });
-      this.reportClipResources(entry, clip);
-      clip.isLoading = false;
-      this.markClipReady(entry, 'html');
-    }, { once: true });
-
-    audio.addEventListener('error', (event) => {
-      admission.release();
-      clip.isLoading = false;
-      this.markDeckFailure(entry, event);
-    }, { once: true });
-
-    return true;
-  }
-
-  private loadImageForClip(entry: SlotDeckEntry, clip: TimelineClip, url: string): boolean {
-    const ownerId = this.getDeckOwnerId(entry.slotIndex, clip.id);
-    this.pendingImageHydrations.get(ownerId)?.cancel();
-    const handle = startTimelineImageHydration({
-      url,
-      resource: {
-        demand: createSlotDeckImageDemand(entry, clip, ownerId, url),
-        imageId: `${ownerId}:image`,
-        label: 'Slot deck image hydration',
-        tags: ['slot-deck', 'image'],
-      },
-      isCurrent: () => this.decks.get(entry.slotIndex) === entry && !entry.pendingDispose,
-      onReady: (image) => {
-        this.pendingImageHydrations.delete(ownerId);
-        clip.source = bindSourceRuntimeForOwner({
-          ownerId,
-          source: {
-            type: 'image',
-            imageElement: image,
-            mediaFileId: clip.mediaFileId,
-            naturalDuration: clip.duration,
-          },
-          mediaFileId: clip.mediaFileId,
-          sessionPolicy: 'background',
-          sessionOwnerId: ownerId,
-        });
-        this.reportClipResources(entry, clip);
-        clip.isLoading = false;
-        this.markClipReady(entry, 'html', { visual: true });
-      },
-      onError: (event) => {
-        this.pendingImageHydrations.delete(ownerId);
-        clip.isLoading = false;
-        this.markDeckFailure(entry, event);
-      },
-      onStale: () => {
-        this.pendingImageHydrations.delete(ownerId);
-        clip.isLoading = false;
-      },
-      onAdmissionDenied: (decision) => {
-        this.pendingImageHydrations.delete(ownerId);
-        clip.isLoading = false;
-        if (this.decks.get(entry.slotIndex) === entry && !entry.pendingDispose) {
-          this.pushDeckState(entry);
-        }
-        void decision;
-      },
-    });
-    if (!handle.admitted) {
-      return false;
-    }
-    this.pendingImageHydrations.set(ownerId, handle);
-    return true;
-  }
-
-  private loadVectorAnimationForClip(entry: SlotDeckEntry, clip: TimelineClip, file: File, sourceType: VectorAnimationProvider): void {
-    void (async () => {
-      try {
-        if (clip.source?.type !== sourceType) {
-          clip.source = {
-            type: sourceType,
-            mediaFileId: clip.mediaFileId,
-            naturalDuration: clip.duration,
-          };
-        }
-
-        const ownerId = this.getDeckOwnerId(entry.slotIndex, clip.id);
-        const runtime = await vectorAnimationRuntimeManager.prepareClipSource(clip, file, {
-          policyId: 'slot-deck',
-          ownerId,
-          ownerType: 'slot',
-          label: `Slot ${entry.slotIndex} vector runtime canvas`,
-          tags: ['slot-deck', `slot-${entry.slotIndex}`, 'vector-animation'],
-        });
-        if (this.decks.get(entry.slotIndex) !== entry || entry.pendingDispose) {
-          vectorAnimationRuntimeManager.destroyClipRuntime(clip.id, sourceType);
-          return;
-        }
-
-        const naturalDuration =
-          runtime.metadata.duration ??
-          clip.source?.naturalDuration ??
-          clip.duration;
-        clip.file = file;
-        clip.source = {
-          type: sourceType,
-          textCanvas: runtime.canvas,
-          mediaFileId: clip.mediaFileId,
-          naturalDuration,
-          vectorAnimationSettings: clip.source?.vectorAnimationSettings,
-        };
-        this.reportClipResources(entry, clip);
-        clip.isLoading = false;
-        vectorAnimationRuntimeManager.renderClipAtTime(clip, clip.startTime);
-        this.markClipReady(entry, 'html', { visual: true });
-      } catch (error) {
-        clip.isLoading = false;
-        this.markDeckFailure(entry, error);
-      }
-    })();
-  }
-
-  private reportClipResources(entry: SlotDeckEntry, clip: TimelineClip): void {
-    reportClipRuntimeResources({
-      policyId: 'slot-deck',
-      ownerId: this.getDeckOwnerId(entry.slotIndex, clip.id),
-      ownerType: 'slot',
-      clip,
-      compositionId: entry.compositionId,
-      label: `Slot ${entry.slotIndex} clip resource`,
-      tags: ['slot-deck', `slot-${entry.slotIndex}`],
-    });
-  }
-
+  /** Prepare the slot's composition (no-op when its deck is already current). */
   prepareSlot(slotIndex: number, compositionId: string): void {
-    if (!flags.useWarmSlotDecks) {
-      return;
-    }
-
+    if (!flags.useWarmSlotDecks) return;
+    this.ensureSubscribed();
     const existing = this.decks.get(slotIndex);
-    if (
-      existing &&
-      existing.compositionId === compositionId &&
-      !existing.pendingDispose &&
-      existing.status !== 'failed' &&
-      existing.status !== 'disposed'
-    ) {
-      return;
+    const composition = readMedia().compositions.find((comp) => comp.id === compositionId);
+    if (!composition) return;
+    if (existing && existing.compositionId === compositionId) {
+      if (existing.pinnedLayerIndex !== null) return;
+      const attempted = existing.preparedFrom === composition.timelineData;
+      if (attempted && (existing.status === 'warming' || existing.status === 'failed')) return;
+      if (existing.rig && existing.rig.timelineData === composition.timelineData) return;
     }
+    if (existing && existing.compositionId !== compositionId) this.disposeSlot(slotIndex);
 
-    if (existing && existing.pinnedLayerIndex !== null) {
-      existing.pendingDispose = true;
-      existing.status = 'warming';
-      existing.lastError = null;
-      existing.lastPreparedAt = Date.now();
-      const mediaStore = useMediaStore.getState();
-      const setSlotDeckState = mediaStore.setSlotDeckState as
-        | ((slotIndex: number, next: SlotDeckState) => void)
-        | undefined;
-      setSlotDeckState?.(
-        slotIndex,
-        createPinnedWarmingSlotDeckState(
-          slotIndex,
-          compositionId,
-          existing.pinnedLayerIndex,
-          Date.now()
-        )
-      );
-      return;
-    }
-
-    if (existing) {
-      this.disposeEntry(existing);
-    }
-
-    const composition = this.resolveComposition(compositionId);
-    if (!composition) {
-      return;
-    }
-
-    const entry: SlotDeckEntry = {
+    const entry: SlotDeckEntry = this.decks.get(slotIndex) ?? {
       slotIndex,
       compositionId,
-      composition,
-      clips: [],
-      tracks: composition.timelineData?.tracks ?? [],
-      duration: composition.duration,
+      rig: null,
       status: 'warming',
-      preparedClipCount: 0,
-      readyClipCount: 0,
-      firstFrameReady: false,
-      decoderMode: 'unknown',
-      lastPreparedAt: Date.now(),
-      lastActivatedAt: null,
-      lastError: null,
+      mediaClipCount: 0,
       pinnedLayerIndex: null,
-      pendingDispose: false,
+      lastPreparedAt: null,
+      lastActivatedAt: null,
+      lastUsedAt: Date.now(),
+      lastError: null,
+      generation: 0,
+      preparedFrom: undefined,
     };
-
+    entry.generation += 1;
+    entry.preparedFrom = composition.timelineData;
+    if (!entry.rig) entry.status = 'warming';
     this.decks.set(slotIndex, entry);
-    this.pushDeckState(entry);
-    this.enforceSoftCap(slotIndex);
+    this.pushState(entry);
+    const generation = entry.generation;
 
-    const timelineData = composition.timelineData;
-    if (!timelineData?.clips?.length) {
-      entry.status = 'warm';
-      entry.firstFrameReady = true;
-      this.pushDeckState(entry);
-      return;
-    }
-
-    const { files } = useMediaStore.getState();
-
-    for (const serializedClip of timelineData.clips) {
-      const mediaFile = files.find((file) => file.id === serializedClip.mediaFileId);
-      const clip = buildSlotDeckClip(serializedClip, mediaFile);
-
-      const sourceType = serializedClip.sourceType;
-      const fileUrl = mediaFile?.url;
-
-      if (sourceType === 'video' && fileUrl && serializedClip.mediaFileId) {
-        clip.isLoading = true;
-        if (this.loadVideoForClip(entry, clip, fileUrl, serializedClip.mediaFileId)) {
-          entry.preparedClipCount += 1;
-        }
-      } else if (sourceType === 'audio' && fileUrl && serializedClip.mediaFileId) {
-        clip.isLoading = true;
-        if (this.loadAudioForClip(entry, clip, fileUrl, serializedClip.mediaFileId)) {
-          entry.preparedClipCount += 1;
-        }
-      } else if (sourceType === 'image' && fileUrl) {
-        clip.isLoading = true;
-        if (this.loadImageForClip(entry, clip, fileUrl)) {
-          entry.preparedClipCount += 1;
-        } else {
-          clip.isLoading = false;
-        }
-      } else if (isVectorAnimationSourceType(sourceType) && mediaFile?.file) {
-        entry.preparedClipCount += 1;
-        clip.isLoading = true;
-        clip.source = {
-          type: sourceType,
-          mediaFileId: serializedClip.mediaFileId,
-          naturalDuration: serializedClip.naturalDuration,
-          vectorAnimationSettings: serializedClip.vectorAnimationSettings,
-        };
-        this.loadVectorAnimationForClip(entry, clip, mediaFile.file, sourceType);
-      } else {
-        clip.isLoading = false;
+    void createSlotRig(composition).then((rig) => {
+      if (this.decks.get(slotIndex) !== entry || entry.generation !== generation || entry.pinnedLayerIndex !== null) {
+        disposeSlotRig(rig);
+        return;
       }
-
-      entry.clips.push(clip);
-    }
-
-    if (entry.preparedClipCount === 0) {
+      if (rig.status === 'failed') {
+        disposeSlotRig(rig);
+        entry.status = entry.rig ? entry.status : 'failed';
+        entry.lastError = rig.lastError;
+        this.pushState(entry);
+        return;
+      }
+      attachSlotRigMedia(rig, readMedia().files, Math.floor(slotIndex / 12));
+      pauseSlotRigMedia(rig);
+      if (entry.rig) disposeSlotRig(entry.rig);
+      entry.rig = rig;
+      entry.mediaClipCount = countSlotRigMediaClips(rig);
       entry.status = 'warm';
-      entry.firstFrameReady = true;
-      this.pushDeckState(entry);
-      return;
-    }
-
-    this.pushDeckState(entry);
+      entry.lastError = null;
+      entry.lastPreparedAt = Date.now();
+      this.pushState(entry);
+      this.enforceMediaCap(slotIndex);
+      log.debug(`Prepared slot ${slotIndex} (${composition.name})`);
+    });
   }
 
   disposeSlot(slotIndex: number): void {
     const entry = this.decks.get(slotIndex);
-    if (!entry) {
-      return;
-    }
-
-    if (entry.pinnedLayerIndex !== null) {
-      entry.pendingDispose = true;
-      this.pushDeckState(entry);
-      return;
-    }
-
-    this.disposeEntry(entry);
+    if (!entry) return;
+    this.decks.delete(slotIndex);
+    entry.generation += 1;
+    if (entry.rig && entry.pinnedLayerIndex === null) disposeSlotRig(entry.rig);
+    // A pinned rig stays with its live layer, which now owns it (releaseLayerPin disposes it).
+    readMedia().setSlotDeckState?.(slotIndex, { ...toDeckState(entry), status: 'disposed', compositionId: null });
   }
 
   disposeAll(): void {
-    for (const entry of Array.from(this.decks.values())) {
-      this.disposeEntry(entry);
-    }
+    for (const slotIndex of Array.from(this.decks.keys())) this.disposeSlot(slotIndex);
   }
 
-  adoptDeckToLayer(slotIndex: number, layerIndex: number, _initialElapsed?: number): boolean {
-    if (!flags.useWarmSlotDecks) {
-      return false;
-    }
-
+  /** The prepared rig of a slot, pinned to a live layer; null when it is not ready. */
+  adoptRig(slotIndex: number, compositionId: string, layerIndex: number): SlotRig | null {
     const entry = this.decks.get(slotIndex);
-    if (!entry || entry.pendingDispose || entry.status === 'failed' || entry.status === 'disposed') {
-      return false;
-    }
-
+    if (!entry?.rig || entry.compositionId !== compositionId || entry.pinnedLayerIndex !== null) return null;
+    if (entry.status !== 'warm' && entry.status !== 'hot') return null;
+    const composition = readMedia().compositions.find((comp) => comp.id === compositionId);
+    if (composition && entry.rig.timelineData !== composition.timelineData) return null;
     entry.pinnedLayerIndex = layerIndex;
+    entry.status = 'hot';
     entry.lastActivatedAt = Date.now();
-    if (entry.firstFrameReady) {
-      entry.status = 'hot';
-    }
-    this.pushDeckState(entry);
-    return true;
+    entry.lastUsedAt = Date.now();
+    this.pushState(entry);
+    return entry.rig;
   }
 
-  releaseLayerPin(slotIndex: number, layerIndex: number): void {
+  /** A live layer lets go of a deck's rig: back to warm, or disposed when the deck moved on. */
+  releaseLayerPin(slotIndex: number, layerIndex: number, rig?: SlotRig): void {
     const entry = this.decks.get(slotIndex);
-    if (!entry || entry.pinnedLayerIndex !== layerIndex) {
+    if (!entry || entry.pinnedLayerIndex !== layerIndex || (rig && entry.rig !== rig)) {
+      if (rig) disposeSlotRig(rig);
       return;
     }
-
     entry.pinnedLayerIndex = null;
+    entry.status = entry.rig ? 'warm' : 'cold';
+    entry.lastUsedAt = Date.now();
+    this.pushState(entry);
+    this.enforceMediaCap();
+    // An edit while the slot was live: prepare the newer composition now.
+    this.scheduleReprepare();
+  }
 
-    if (entry.pendingDispose) {
-      const { slotAssignments } = useMediaStore.getState();
-      const nextCompositionId = resolveAssignedCompositionId(slotAssignments, slotIndex);
-      this.disposeEntry(entry);
-      if (nextCompositionId) {
-        this.prepareSlot(slotIndex, nextCompositionId);
-      }
-      return;
-    }
-
-    if (entry.status === 'hot' && !entry.firstFrameReady) {
-      entry.status = 'warm';
-    }
-    this.pushDeckState(entry);
-    this.enforceSoftCap();
+  /** The live layer rebuilt a deck rig after an edit; the deck keeps the new one. */
+  replacePinnedRig(slotIndex: number, layerIndex: number, previous: SlotRig, next: SlotRig): void {
+    const entry = this.decks.get(slotIndex);
+    disposeSlotRig(previous);
+    if (!entry || entry.pinnedLayerIndex !== layerIndex || entry.rig !== previous) return;
+    entry.rig = next;
+    entry.mediaClipCount = countSlotRigMediaClips(next);
+    entry.lastPreparedAt = Date.now();
+    this.pushState(entry);
   }
 
   getSlotState(slotIndex: number): SlotDeckState | null {
     const entry = this.decks.get(slotIndex);
-    return entry ? buildDeckState(entry) : null;
-  }
-
-  getPreparedDeck(slotIndex: number, compositionId?: string): PreparedSlotDeck | null {
-    const entry = this.decks.get(slotIndex);
-    if (!entry || entry.pendingDispose) {
-      return null;
-    }
-    if (compositionId && entry.compositionId !== compositionId) {
-      return null;
-    }
-    if (entry.status === 'failed' || entry.status === 'disposed') {
-      return null;
-    }
-    return entry;
+    return entry ? toDeckState(entry) : null;
   }
 
   getSnapshot(): SlotDeckManagerSnapshot {
     const states = Array.from(this.decks.values())
-      .map((entry) => buildDeckState(entry))
+      .map(toDeckState)
       .sort((left, right) => left.slotIndex - right.slotIndex);
-
     return {
-      softCap: SLOT_DECK_SOFT_CAP,
+      mediaCap: SLOT_DECK_MEDIA_CAP,
       deckCount: states.length,
       pinnedDeckCount: states.filter((state) => state.pinnedLayerIndex !== null).length,
       states,
     };
+  }
+
+  private pushState(entry: SlotDeckEntry): void {
+    if (this.decks.get(entry.slotIndex) !== entry) return;
+    readMedia().setSlotDeckState?.(entry.slotIndex, toDeckState(entry));
+  }
+
+  /** Release the least recently used unpinned media rigs above the cap. */
+  private enforceMediaCap(preserveSlotIndex?: number): void {
+    const mediaDecks = Array.from(this.decks.values())
+      .filter((entry) => entry.rig && entry.mediaClipCount > 0 && entry.pinnedLayerIndex === null);
+    let excess = mediaDecks.length - SLOT_DECK_MEDIA_CAP;
+    for (const entry of mediaDecks.toSorted((a, b) => a.lastUsedAt - b.lastUsedAt)) {
+      if (excess <= 0) break;
+      if (entry.slotIndex === preserveSlotIndex) continue;
+      disposeSlotRig(entry.rig!);
+      entry.rig = null;
+      entry.status = 'cold';
+      this.pushState(entry);
+      excess -= 1;
+    }
+  }
+
+  private scheduleReprepare(): void {
+    if (this.reprepareTimer !== null) clearTimeout(this.reprepareTimer);
+    this.reprepareTimer = setTimeout(() => {
+      this.reprepareTimer = null;
+      const { compositions } = readMedia();
+      for (const entry of Array.from(this.decks.values())) {
+        if (!entry.rig || entry.pinnedLayerIndex !== null) continue;
+        const composition = compositions.find((comp) => comp.id === entry.compositionId);
+        if (composition && entry.rig.timelineData !== composition.timelineData) {
+          this.prepareSlot(entry.slotIndex, entry.compositionId);
+        }
+      }
+    }, REPREPARE_DEBOUNCE_MS);
   }
 }
 

@@ -59,7 +59,7 @@ describe('render host service caller boundary', () => {
     'src/stores/mediaStore/slices/fileManage/deleteRuntimeCleanup.ts',
     'src/services/layerPlaybackManager.ts',
     'src/services/layerPlayback/clipMediaLoaders.ts',
-    'src/services/slotDeckManager.ts',
+    'src/services/layerPlayback/slotRig.ts',
     'src/stores/mediaStore/slices/projectSlice.ts',
     'src/hooks/useEngine.ts',
     'src/hooks/engine/useEngineTimelineStateSync.ts',

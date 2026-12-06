@@ -93,6 +93,7 @@ export const createProjectSlice: MediaSliceCreator<ProjectActions> = (set, get) 
       selectedSlotCompositionId: null,
       activeLayerSlots: {},
       layerOpacities: {},
+      masterLayerOpacity: 1,
       currentProjectId: null,
       currentProjectName: 'Untitled Project',
       proxyEnabled: false,

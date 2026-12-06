@@ -27,6 +27,8 @@ import {
   readMIDILiveTransformBase,
   setMIDILiveValue,
 } from './midiLiveValues';
+import { applySlotLayerMIDIValue, isSlotLayerMIDIBinding } from './midiSlotLayerTargets';
+import { applyLiveSlotClipValue } from './midiSlotClipTargets';
 
 type ClipSource = NonNullable<TimelineClip['source']>;
 
@@ -392,7 +394,7 @@ export function publishMIDILiveValueChange(): void {
 /**
  * Apply the values of one frame for any number of bindings. Live targets update the overlay;
  * the remaining store writes run inside one history batch. Returns the ids of bindings whose clip
- * is not in the open timeline.
+ * is neither in the open timeline nor playing on a Slot Grid layer.
  */
 export function applyMIDIParameterBindingValues(writes: readonly MIDIParameterWrite[]): string[] {
   if (writes.length === 0) return [];
@@ -403,9 +405,17 @@ export function applyMIDIParameterBindingValues(writes: readonly MIDIParameterWr
   let liveChanged = false;
 
   for (const { binding, value } of writes) {
+    // Slot Grid layer opacities (midiSlotLayerTargets): no clip behind them.
+    if (isSlotLayerMIDIBinding(binding)) {
+      if (!applySlotLayerMIDIValue(binding.property, value)) missing.push(binding.id);
+      continue;
+    }
     const clip = clipsById.get(binding.clipId);
     if (!clip) {
-      missing.push(binding.id);
+      // Not in the open timeline: a clip of a composition playing on a Slot Grid layer.
+      const live = applyLiveSlotClipValue(binding, value);
+      if (live === 'missing') missing.push(binding.id);
+      else if (live) liveChanged = true;
       continue;
     }
     const properties = binding.properties && binding.properties.length > 0 ? binding.properties : [binding.property];

@@ -165,6 +165,7 @@ export interface ProjectFile {
     trimIn: number;
     trimOut: number;
     endBehavior: 'loop' | 'hold' | 'clear';
+    transitionTime?: number;
   }>;
 
   // Legacy source-folder labels kept for older project files.

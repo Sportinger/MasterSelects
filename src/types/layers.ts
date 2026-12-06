@@ -216,4 +216,14 @@ export interface NestedCompositionData {
    * even while the timeline is paused, so the preview renders it at playback scale.
    */
   realtimePreview?: boolean;
+  /**
+   * Runtime-only: a live Slot Grid layer. It is the program picture, not a preview of
+   * a nested clip, so it renders at output resolution also while it plays.
+   */
+  liveSlot?: boolean;
+  /**
+   * Runtime-only: changes when content that the frame time does not capture changed
+   * (MIDI live values of a live slot), so the nested frame cache renders again.
+   */
+  contentRevision?: number;
 }

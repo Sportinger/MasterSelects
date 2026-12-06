@@ -101,6 +101,11 @@ export interface SlotClipSettings {
   trimIn: number;
   trimOut: number;
   endBehavior: SlotClipEndBehavior;
+  /**
+   * Crossfade in seconds when this slot replaces another slot on its live layer
+   * (0 = cut). Missing in older projects: the default applies (see slotClipSettingsModel).
+   */
+  transitionTime?: number;
 }
 
 // Label colors (AE-style)
@@ -465,6 +470,7 @@ export interface MediaState {
   // Multi-layer playback (Resolume-style)
   activeLayerSlots: Record<number, string | null>;  // layerIndex (0=A..3=D) → compositionId
   layerOpacities: Record<number, number>;            // layerIndex (0=A..3=D) → opacity (0-1)
+  masterLayerOpacity: number;                        // all live layers together (0-1), the Slot Grid master fader
 
   // Selection
   selectedIds: string[];

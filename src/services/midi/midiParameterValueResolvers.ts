@@ -1,4 +1,6 @@
 import { DEFAULT_GAUSSIAN_SPLAT_SETTINGS } from '../../engine/gaussian/types';
+import { isSlotLayerMIDIBinding, parseSlotLayerOpacityProperty, readSlotLayerOpacity } from './midiSlotLayerTargets';
+import { readLiveSlotClipValue } from './midiSlotClipTargets';
 import { useEngineStore } from '../../stores/engineStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { DEFAULT_TEXT_3D_PROPERTIES, DEFAULT_TRANSFORM } from '../../stores/timeline/constants';
@@ -277,9 +279,13 @@ function resolveLiveParameterValue(clip: TimelineClip, property: string): number
 }
 
 export function resolveMIDIParameterCurrentValue(binding: MIDIParameterBinding, fallbackValue: number): number {
+  if (isSlotLayerMIDIBinding(binding)) {
+    const layer = parseSlotLayerOpacityProperty(binding.property);
+    return layer === null ? fallbackValue : readSlotLayerOpacity(layer);
+  }
   const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === binding.clipId);
   if (!clip) {
-    return fallbackValue;
+    return readLiveSlotClipValue(binding) ?? fallbackValue;
   }
 
   const value =

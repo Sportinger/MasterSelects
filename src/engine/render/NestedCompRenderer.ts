@@ -162,6 +162,7 @@ export class NestedCompRenderer {
   private lastRenderTime: Map<string, number> = new Map();
   private lastLayerCount: Map<string, number> = new Map();
   private lastMotionFrameRevision: Map<string, string> = new Map();
+  private lastContentRevision: Map<string, number | undefined> = new Map();
   private activeOccurrenceCacheKeys = new Set<string>();
   private readonly layerCollector: NestedLayerCollector;
 
@@ -251,6 +252,8 @@ export class NestedCompRenderer {
     frameRate = 30,
     /** False when the layers are only part of the composition: its full output cannot stand in for them. */
     layersAreComplete = true,
+    /** Content revision the frame time does not capture (live slot MIDI values); see NestedCompositionData. */
+    contentRevision?: number,
   ): GPUTextureView | null {
     if (depth >= MAX_NESTING_DEPTH) {
       log.warn('Max nesting depth reached in preRender', { compositionId, depth });
@@ -347,7 +350,7 @@ export class NestedCompRenderer {
 
     const cachedEffectFrameIndex = compTexture.lastRenderedTimeSeconds !== undefined && compTexture.frameRate !== undefined
       ? Math.floor(compTexture.lastRenderedTimeSeconds * compTexture.frameRate) : -1;
-    if (!nestedLayers.some(isCriticalNestedLayer) && !hasMutableAuthoredContent(nestedLayers) && compTexture.initialized && quantizedTime >= 0 && lastTime === quantizedTime && lastCount === nestedLayers.length && lastMotionFrameRevision === motionFrameRevision && compTexture.frameRate === normalizedFrameRate && cachedEffectFrameIndex === effectFrameIndex) {
+    if (!nestedLayers.some(isCriticalNestedLayer) && !hasMutableAuthoredContent(nestedLayers) && compTexture.initialized && quantizedTime >= 0 && lastTime === quantizedTime && lastCount === nestedLayers.length && lastMotionFrameRevision === motionFrameRevision && compTexture.frameRate === normalizedFrameRate && cachedEffectFrameIndex === effectFrameIndex && this.lastContentRevision.get(cacheKey) === contentRevision) {
       // Same frame, return cached texture
       return compTexture.view;
     }
@@ -436,6 +439,7 @@ export class NestedCompRenderer {
         this.lastRenderTime.set(cacheKey, quantizedTime);
         this.lastLayerCount.set(cacheKey, nestedLayers.length);
         this.lastMotionFrameRevision.set(cacheKey, motionFrameRevision);
+        this.lastContentRevision.set(cacheKey, contentRevision);
         return compTexture.view;
       }
 
@@ -475,6 +479,7 @@ export class NestedCompRenderer {
       this.lastRenderTime.set(cacheKey, quantizedTime);
       this.lastLayerCount.set(cacheKey, nestedLayers.length);
       this.lastMotionFrameRevision.set(cacheKey, motionFrameRevision);
+      this.lastContentRevision.set(cacheKey, contentRevision);
       return compTexture.view;
     } finally {
       this.texturePool.release(effectTexturePair);
@@ -596,6 +601,7 @@ export class NestedCompRenderer {
       this.lastRenderTime.delete(cacheKey);
       this.lastLayerCount.delete(cacheKey);
       this.lastMotionFrameRevision.delete(cacheKey);
+      this.lastContentRevision.delete(cacheKey);
     }
     this.activeOccurrenceCacheKeys.clear();
     this.motionRenderer?.cleanupPendingCaches();

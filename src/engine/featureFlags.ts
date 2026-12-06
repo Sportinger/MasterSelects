@@ -8,8 +8,8 @@ export const flags = {
   disableHtmlPreviewFallback: false,  // Synced with useFullWebCodecsPlayback via settingsStore
   turboResProRes: true,
   mxfBrowserDecode: import.meta.env.DEV,  // Browser-local MXF demux/decode (docs/Features/MXF-Browser-Decode.md); dev-only until rollout
-  useLiveSlotTrigger: false,  // Slot Grid click triggers live layers without forcing editor switching
-  useWarmSlotDecks: false,  // Prepare reusable slot-owned live decks for low-latency triggering
+  useLiveSlotTrigger: true,  // Slot Grid click triggers live layers (crossfade, own clock) without an editor switch
+  useWarmSlotDecks: true,  // Prepare every filled slot of the grid as a live rig for instant triggering
   use3DLayers: true,  // Shared 3D scene support
   useGaussianSplat: true,  // Gaussian Splat avatar rendering (old WebGL path)
   advancedAudio: false,  // Advanced audio workstation foundation

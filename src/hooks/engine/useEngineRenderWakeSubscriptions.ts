@@ -127,6 +127,11 @@ export function useEngineRenderWakeSubscriptions(isEngineReady: boolean): void {
       () => renderHostPort.requestRender()
     );
 
+    const unsubMasterLayerOpacity = useMediaStore.subscribe(
+      (state) => state.masterLayerOpacity,
+      () => renderHostPort.requestRender()
+    );
+
     return () => {
       if (compositionSourceRebindTimer !== null) {
         clearTimeout(compositionSourceRebindTimer);
@@ -143,6 +148,7 @@ export function useEngineRenderWakeSubscriptions(isEngineReady: boolean): void {
       unsubLayerSlots();
       unsubSlotGridProgress();
       unsubLayerOpacities();
+      unsubMasterLayerOpacity();
     };
   }, [activeCompositionId, isEngineReady]);
 }

@@ -472,7 +472,8 @@ export class RenderDispatcher {
           outputWidth: width,
           outputHeight: height,
           // A free-running composition changes every frame while paused: playback cost, not more.
-          isPlaying: isPlaying || nc.realtimePreview === true,
+          // A live slot layer is the program picture: output resolution while it plays.
+          isPlaying: (isPlaying || nc.realtimePreview === true) && nc.liveSlot !== true,
           particleQuality: isExporting ? 'export' : 'preview',
         });
         const view = d.nestedCompRenderer!.preRender(
@@ -496,6 +497,7 @@ export class RenderDispatcher {
           nestedPreviewRenderScale,
           nc.frameRate ?? 30,
           nc.partial !== true,
+          nc.contentRevision,
         );
         if (view) {
           data.textureView = view;
