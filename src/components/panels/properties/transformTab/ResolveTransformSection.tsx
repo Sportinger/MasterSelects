@@ -311,6 +311,8 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               </>
             ))}
             label="Zoom"
+            midiTarget={nodeSources.has('scale.x') || nodeSources.has('scale.y') ? null
+              : createMidiTarget('scale.x', 'Zoom', transform.scale.x, -4, 4, zoomLinked ? ['scale.x', 'scale.y'] : undefined)}
           >
             <div className="resolve-inspector-values resolve-inspector-values--pair">
               <LabeledValue
@@ -422,6 +424,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             </>
           ))}
           label="Rotation Angle"
+          midiTarget={createMidiTarget('rotation.z', 'Rotation Angle', transform.rotation.z, -360, 360)}
         >
           <SliderValue
             createMidiTarget={createMidiTarget}
@@ -474,7 +477,10 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               disabled={!isEffectively3D}
               key={axis}
               label={label}
-              title={!isEffectively3D ? 'Enable 3D layer controls to edit this value' : undefined}
+              midiTarget={isEffectively3D
+                ? createMidiTarget(property, usesCameraControls ? `Camera ${label}` : `Rotation ${axis.toUpperCase()}`, value, -360, 360)
+                : null}
+              title={!isEffectively3D ? 'Switch Layer Mode to 3D, or add a Transform effect, to tilt the picture' : undefined}
             >
               {isEffectively3D ? (
                 <SliderValue
@@ -544,6 +550,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
               </>
             )}
             label="Position Z"
+            midiTarget={createMidiTarget('position.z', 'Position Z', transform.position.z, -20, 20)}
           >
             <div className="resolve-inspector-values resolve-inspector-values--single">
               <LabeledValue
@@ -576,6 +583,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             )}
             className="resolve-inspector-master-only"
             label="Scale All"
+            midiTarget={createMidiTarget('scale.all', 'Scale All', transform.scale.all, 0.01, 4)}
           >
             <LabeledValue
               ariaLabel="Scale All"
@@ -607,6 +615,7 @@ export const ResolveTransformSection = memo(function ResolveTransformSection({
             )}
             className="resolve-inspector-master-only"
             label="Zoom Z"
+            midiTarget={createMidiTarget('scale.z', 'Zoom Z', transform.scale.z ?? 1, 0.01, 4)}
           >
             <LabeledValue
               ariaLabel="Zoom Z"

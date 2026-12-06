@@ -513,7 +513,7 @@ export const TransformTab = memo(function TransformTab({
       )}
       {usesCameraControls && (
         <CameraLensSection
-          clipId={clipId}
+          clipId={clipId} createMidiTarget={createMIDIParameterTarget}
           settings={cameraSettings}
           onEnabledChange={(physicalCameraEnabled) => {
             const current = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
@@ -533,7 +533,7 @@ export const TransformTab = memo(function TransformTab({
         />
       )}
 
-      {usesCameraControls && <CameraShakeSection clipId={clipId} settings={cameraSettings}
+      {usesCameraControls && <CameraShakeSection clipId={clipId} createMidiTarget={createMIDIParameterTarget} settings={cameraSettings}
         onBatchStart={handleBatchStart} onBatchEnd={handleBatchEnd} onPropertyChange={handlePropertyChange} />}
 
       <ResolveTransformSection

@@ -6,6 +6,7 @@ import { InspectorSelect, type InspectorSelectOption } from '../../../inspector/
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { ResolveInspectorRow, ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPrimitives';
 import { KeyframeToggle } from '../shared';
+import type { CreateMidiTarget } from './transformTabTypes';
 
 const TONE_MAPPING_OPTIONS: InspectorSelectOption<ToneMapping>[] = [
   { value: 'auto', label: 'Auto', title: 'Standard for Raster, AgX for Path Traced' },
@@ -17,6 +18,7 @@ const TONE_MAPPING_OPTIONS: InspectorSelectOption<ToneMapping>[] = [
 
 interface CameraLensSectionProps {
   clipId: string;
+  createMidiTarget: CreateMidiTarget;
   settings: SceneCameraSettings;
   onBatchEnd: () => void;
   onBatchStart: () => void;
@@ -30,7 +32,7 @@ interface CameraLensSectionProps {
  * both engines; aperture, focus and shutter for depth of field and motion blur. An f-stop of 0 is a
  * pinhole, a focus distance of 0 focuses on the camera target, a shutter angle of 0 disables blur.
  */
-export const CameraLensSection = memo(function CameraLensSection({ clipId, settings, onBatchEnd, onBatchStart, onPropertyChange, onToneMappingChange, onEnabledChange }: CameraLensSectionProps) {
+export const CameraLensSection = memo(function CameraLensSection({ clipId, createMidiTarget, settings, onBatchEnd, onBatchStart, onPropertyChange, onToneMappingChange, onEnabledChange }: CameraLensSectionProps) {
   const exposure = settings.exposure ?? DEFAULT_CAMERA_LENS.exposure;
   const fStop = settings.fStop ?? DEFAULT_CAMERA_LENS.fStop;
   const focusDistance = settings.focusDistance ?? DEFAULT_CAMERA_LENS.focusDistance;
@@ -41,7 +43,7 @@ export const CameraLensSection = memo(function CameraLensSection({ clipId, setti
       onEnabledChange={onEnabledChange} title="Physical Camera">
       <ResolveInspectorNumberRow label="Exposure" suffix="EV" decimals={2} value={exposure} defaultValue={DEFAULT_CAMERA_LENS.exposure}
         min={-8} max={8} step={0.01} numberMin={-16} numberMax={16} hardMin={-16} hardMax={16} sensitivity={0.05}
-        keyframeToggle={toggle('camera.exposure', exposure)} onDragStart={onBatchStart} onDragEnd={onBatchEnd}
+        midiTarget={createMidiTarget('camera.exposure', 'Camera Exposure', exposure, -8, 8)} keyframeToggle={toggle('camera.exposure', exposure)} onDragStart={onBatchStart} onDragEnd={onBatchEnd}
         onChange={value => onPropertyChange('camera.exposure', value)} />
       <ResolveInspectorRow label="Tone Mapping">
         <InspectorSelect ariaLabel="Tone mapping" value={settings.toneMapping ?? DEFAULT_CAMERA_LENS.toneMapping}
@@ -49,18 +51,18 @@ export const CameraLensSection = memo(function CameraLensSection({ clipId, setti
       </ResolveInspectorRow>
       <ResolveInspectorNumberRow label="f-Stop" ariaLabel="Aperture f-stop (0 disables depth of field)" decimals={2} value={fStop}
         defaultValue={DEFAULT_CAMERA_LENS.fStop} min={0} max={22} step={0.1} numberMax={64} hardMin={0} hardMax={64} sensitivity={0.05}
-        keyframeToggle={toggle('camera.fStop', fStop)} onDragStart={onBatchStart} onDragEnd={onBatchEnd}
+        midiTarget={createMidiTarget('camera.fStop', 'Camera f-Stop', fStop, 0, 22)} keyframeToggle={toggle('camera.fStop', fStop)} onDragStart={onBatchStart} onDragEnd={onBatchEnd}
         onChange={value => onPropertyChange('camera.fStop', value)} />
       <ResolveInspectorRow label="Depth of Field">
         <span>{fStop > 0 ? 'On · lower f-stop = more blur' : 'Off · set f-stop above 0'}</span>
       </ResolveInspectorRow>
       <ResolveInspectorNumberRow label="Focus Distance" ariaLabel="Focus distance (0 focuses on the camera target)" decimals={3}
         value={focusDistance} defaultValue={DEFAULT_CAMERA_LENS.focusDistance} min={0} max={20} step={0.001} numberMax={100000}
-        hardMin={0} sensitivity={0.01} keyframeToggle={toggle('camera.focusDistance', focusDistance)} onDragStart={onBatchStart}
+        hardMin={0} sensitivity={0.01} midiTarget={createMidiTarget('camera.focusDistance', 'Camera Focus Distance', focusDistance, 0, 20)} keyframeToggle={toggle('camera.focusDistance', focusDistance)} onDragStart={onBatchStart}
         onDragEnd={onBatchEnd} onChange={value => onPropertyChange('camera.focusDistance', value)} />
       <ResolveInspectorNumberRow label="Shutter" ariaLabel="Shutter angle (0 disables motion blur)" suffix="°" decimals={0}
         value={shutterAngle} defaultValue={DEFAULT_CAMERA_LENS.shutterAngle} min={0} max={360} step={1} hardMin={0} hardMax={360}
-        sensitivity={1} keyframeToggle={toggle('camera.shutterAngle', shutterAngle)} onDragStart={onBatchStart} onDragEnd={onBatchEnd}
+        sensitivity={1} midiTarget={createMidiTarget('camera.shutterAngle', 'Camera Shutter', shutterAngle, 0, 360)} keyframeToggle={toggle('camera.shutterAngle', shutterAngle)} onDragStart={onBatchStart} onDragEnd={onBatchEnd}
         onChange={value => onPropertyChange('camera.shutterAngle', value)} />
     </ResolveInspectorSection>
   );

@@ -4,15 +4,17 @@ import type { SceneCameraSettings } from '../../../../stores/mediaStore/types';
 import { ResolveInspectorSection } from '../resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from '../resolveInspector/ResolveInspectorNumberRow';
 import { KeyframeToggle } from '../shared';
+import type { CreateMidiTarget } from './transformTabTypes';
 
 interface Props {
   clipId: string;
+  createMidiTarget: CreateMidiTarget;
   settings: SceneCameraSettings;
   onBatchStart: () => void;
   onBatchEnd: () => void;
   onPropertyChange: (property: AnimatableProperty, value: number) => void;
 }
-export const CameraShakeSection = memo(function CameraShakeSection({ clipId, settings, onBatchStart, onBatchEnd, onPropertyChange }: Props) {
+export const CameraShakeSection = memo(function CameraShakeSection({ clipId, createMidiTarget, settings, onBatchStart, onBatchEnd, onPropertyChange }: Props) {
   const fields = [
     ['shakeAmount', 'Strength', 0, 0, 20, .01, '°'],
     ['shakeFrequency', 'Frequency', 8, .1, 30, .1, 'Hz'],
@@ -25,6 +27,7 @@ export const CameraShakeSection = memo(function CameraShakeSection({ clipId, set
       return <ResolveInspectorNumberRow key={key} label={label} value={value} defaultValue={initial}
         min={min} max={max} hardMin={min} hardMax={max} step={step} suffix={suffix}
         decimals={step === 1 ? 0 : step === .1 ? 1 : 2} sensitivity={step}
+        midiTarget={createMidiTarget(property, `Camera Shake ${label}`, value, min, max)}
         keyframeToggle={<KeyframeToggle clipId={clipId} property={property} value={value} />}
         onDragStart={onBatchStart} onDragEnd={onBatchEnd} onChange={next => onPropertyChange(property, next)} />;
     })}

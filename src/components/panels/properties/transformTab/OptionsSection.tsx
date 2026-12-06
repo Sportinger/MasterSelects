@@ -13,6 +13,7 @@ import {
 } from './SceneNavIcons';
 import { LayerModeControls } from './LayerModeControls';
 import { LabeledValue } from './ValueControls';
+import { MIDIParameterLabel } from '../MIDIParameterLabel';
 import type { CreateMidiTarget } from './transformTabTypes';
 import {
   CLIP_SPEED_MAX_MULTIPLIER,
@@ -314,7 +315,7 @@ export const OptionsSection = memo(function OptionsSection({
       {!isCameraClip && (
         <div className="control-row transform-blend-opacity-row">
           <div className="transform-inline-opacity-control">
-            <label className="prop-label">Opacity</label>
+            <MIDIParameterLabel as="label" className="prop-label" target={createMidiTarget('opacity', 'Opacity', opacity, 0, 1)}>Opacity</MIDIParameterLabel>
             <LabeledValue
               className="transform-inline-keyframed-value"
               label=""
@@ -356,7 +357,8 @@ export const OptionsSection = memo(function OptionsSection({
       )}
       {!isCameraClip && (
         <div className="control-row transform-speed-row">
-          <label className="prop-label">Speed</label>
+          <MIDIParameterLabel as="label" className="prop-label"
+            target={createMidiTarget('speed', 'Speed', speed, CLIP_SPEED_MIN_SIGNED_MULTIPLIER, CLIP_SPEED_MAX_MULTIPLIER)}>Speed</MIDIParameterLabel>
           <div className="transform-speed-controls">
             <LabeledValue
               className="transform-inline-keyframed-value"

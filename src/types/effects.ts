@@ -23,6 +23,7 @@ export type EffectType =
   | 'ai-edge-fill'
   | 'lens-correction'
   | 'guided-perspective'
+  | 'transform'
   | 'slit-scan'
   | 'audio-math'
   | 'face-cables'

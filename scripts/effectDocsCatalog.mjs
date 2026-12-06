@@ -473,7 +473,7 @@ export const LAB_STILL_SKIP = {
   'tracked-scene': 'needs tracked landmarks in moving footage',
 };
 /** Effects without a still or thumbnail yet, and why; every other effect with a page needs both. */
-export const PICTURE_PENDING = { ...LAB_STILL_SKIP, 'ai-edge-fill': 'needs a generated fill of a corrected photo (cloud credits)' };
+export const PICTURE_PENDING = { ...LAB_STILL_SKIP, transform: 'its picture is not rendered yet', 'ai-edge-fill': 'needs a generated fill of a corrected photo (cloud credits)' };
 const LAB_IMAGE_TEXT = {
   black: 'black',
   dancer_stage: 'the dancer on a dark stage',
