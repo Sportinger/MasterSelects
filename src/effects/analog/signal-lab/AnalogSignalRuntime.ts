@@ -3,6 +3,7 @@ import type { AnalogSignalPlan, AnalogSignalStage, AnalogSignalStageKind } from 
 import type { ImageOperatorPlan } from '../../../services/operators/imageOperatorGraph';
 import { packImageOperatorRuntimeUniforms } from '../../../services/operators/imageOperatorRuntimeUniforms';
 import { analogImageResolveShader } from './analogImageResolveShader';
+import { ANALOG_ROLL_PHASE_PARAM, advanceAnalogRollPhase, analogRollSpeed, type AnalogRollState } from './rollPhase';
 
 interface PipelineState {
   signature: string;
@@ -14,6 +15,8 @@ interface InstanceResources {
   textures: Map<string, GPUTexture>;
   lineStates: Map<string, GPUBuffer>;
   uniformBuffers: Map<string, GPUBuffer>;
+  /** Per decode stage: the roll phase of the last frame, continued at the current roll speed (rollPhase.ts). */
+  rollStates: Map<string, AnalogRollState>;
 }
 interface ImageResolvePipeline { pipeline: GPUComputePipeline; layout: GPUBindGroupLayout; uniformSize: number }
 export interface AnalogImagePreviewInputs {
@@ -154,7 +157,7 @@ export class AnalogSignalRuntime {
       stage.imageProgram?.key]));
     const current = this.resources.get(instanceId); if (current?.planKey === resourceKey) return current;
     if (current) this.destroyResources(current);
-    const result: InstanceResources = { planKey: resourceKey, textures: new Map(), lineStates: new Map(), uniformBuffers: new Map() };
+    const result: InstanceResources = { planKey: resourceKey, textures: new Map(), lineStates: new Map(), uniformBuffers: new Map(), rollStates: new Map() };
     for (const stage of plan.stages) {
       if (stage.kind === 'encode' || stage.kind === 'rf' || stage.kind === 'vhs') result.textures.set(stage.nodeId, this.createTexture(stage.nodeId, ...SIGNAL_SIZE));
       if (stage.kind === 'encode') result.textures.set(footprintId(stage.nodeId), this.createTexture(footprintId(stage.nodeId), ...DECODED_SIZE));
@@ -168,7 +171,13 @@ export class AnalogSignalRuntime {
     return this.device.createTexture({ label: `analog-${nodeId}`, size: [width, height], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING });
   }
   private writeStageUniform(definition: ComputeEffectDefinition, resources: InstanceResources, stage: AnalogSignalStage, width: number, height: number, time: number): GPUBuffer {
-    const data = definition.packUniforms(stage.params, width, height, time) as Float32Array;
+    let values = stage.params;
+    if (stage.kind === 'decode') {
+      const roll = advanceAnalogRollPhase(resources.rollStates.get(stage.nodeId), time, analogRollSpeed(stage.params));
+      resources.rollStates.set(stage.nodeId, roll);
+      values = { ...stage.params, [ANALOG_ROLL_PHASE_PARAM]: roll.phase };
+    }
+    const data = definition.packUniforms(values, width, height, time) as Float32Array;
     let buffer = resources.uniformBuffers.get(stage.nodeId);
     if (!buffer) { buffer = this.device.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); resources.uniformBuffers.set(stage.nodeId, buffer); }
     this.device.queue.writeBuffer(buffer, 0, data.buffer, data.byteOffset, data.byteLength); return buffer;

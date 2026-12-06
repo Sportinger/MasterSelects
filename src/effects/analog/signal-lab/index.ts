@@ -1,6 +1,7 @@
 import shader from './shader.wgsl?raw';
 import type { ComputeEffectDefinition, EffectPreset } from '../../types';
 import { ANALOG_SIGNAL_LAB_PARAMS } from './parameters';
+import { ANALOG_ROLL_PHASE_PARAM } from './rollPhase';
 
 type Primitive = number | boolean | string;
 function numberValue(values: Record<string, Primitive>, key: string, fallback: number): number {
@@ -62,7 +63,7 @@ export const analogSignalLab: ComputeEffectDefinition = {
     mappedValue(values, 'tapeSpeed', { sp: 0, lp: 1, ep: 2 }, 'sp'), numberValue(values, 'crtAmount', 0.25),
     numberValue(values, 'scanlines', 0.22), numberValue(values, 'maskStrength', 0.12), numberValue(values, 'bloom', 0.16),
     numberValue(values, 'curvature', 0.08), numberValue(values, 'flicker', 0.06),
-    mappedValue(values, 'decoder', { simple: 0, 'delay-line': 1, comb: 2 }, 'delay-line'), 0,
+    mappedValue(values, 'decoder', { simple: 0, 'delay-line': 1, comb: 2 }, 'delay-line'), numberValue(values, ANALOG_ROLL_PHASE_PARAM, -1),
     numberValue(values, 'palAmount', 1), numberValue(values, 'lumaBandwidth', 0.72), numberValue(values, 'chromaBandwidth', 0.38),
     numberValue(values, 'chromaLevel', 1), numberValue(values, 'ycCrosstalk', 0.18), numberValue(values, 'palPhaseError', 0),
     numberValue(values, 'rfAmount', 1), numberValue(values, 'receiverAmount', 1),

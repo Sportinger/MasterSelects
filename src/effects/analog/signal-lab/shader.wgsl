@@ -63,7 +63,8 @@ struct AnalogParams {
   curvature: f32,
   flicker: f32,
   decoderMode: f32,
-  _padding: f32,
+  // Roll phase in [0, 1) integrated by the runtime (rollPhase.ts); negative = time × speed.
+  rollPhase: f32,
 
   palAmount: f32,
   lumaBandwidth: f32,
@@ -595,7 +596,8 @@ fn palDecodeCompute(@builtin(global_invocation_id) invocation: vec3u, @builtin(l
   let weakSignal = 1.0 - effectiveSignalStrength;
   let syncInstability = params.syncInstability * receiverAmount;
   let verticalLoss = clamp((weakSignal - 0.64) * 2.8 * syncInstability, 0.0, 1.0);
-  let rollLines = i32(floor(fract(params.time * (0.08 + params.syncInstability * 0.22)) * f32(DECODED_HEIGHT) * verticalLoss));
+  let rollPhase = select(fract(params.time * (0.08 + params.syncInstability * 0.22)), params.rollPhase, params.rollPhase >= 0.0);
+  let rollLines = i32(floor(rollPhase * f32(DECODED_HEIGHT) * verticalLoss));
   let activeLine = (outputPixel.y + rollLines) % DECODED_HEIGHT;
   let signalLine = activeLine + ACTIVE_TOP;
   let state = lineStates.lines[signalLine];
