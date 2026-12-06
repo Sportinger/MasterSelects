@@ -9,7 +9,7 @@ import type { MIDILearnTarget, MIDIParameterMessageBinding, MIDIParameterTarget 
 import { startLearningParameterMIDIBinding } from '../midiBindingMutations';
 import { dispatchMIDIInputMessage } from '../midiInputDispatcher';
 import { getMIDIInputMonitorValue, MIDI_SYNTHETIC_SOURCE_ID } from '../midiInputMonitor';
-import { getMIDIMessageKey } from './midiControllerProfiles';
+import { getMIDIMessageKey, type MIDIControllerControl } from './midiControllerProfiles';
 
 /** Raw bytes that make the dispatcher learn `message` (a Note On or a CC with its last value). */
 export function createMIDIAssignMessageBytes(message: MIDIParameterMessageBinding): number[] {
@@ -25,7 +25,12 @@ export function getMIDIAssignIncompatibility(
   message: MIDIParameterMessageBinding,
   controlName: string,
 ): string | null {
-  if (learnTarget.kind === 'parameter' || message.type === 'note') return null;
+  if (learnTarget.kind === 'parameter') {
+    const filter = learnTarget.noteFilter;
+    if (!filter || (message.type === 'note' && message.channel === filter.channel)) return null;
+    return `${controlName} is not a note from ${filter.sourceLabel}.`;
+  }
+  if (message.type === 'note') return null;
   const what = learnTarget.kind === 'transport'
     ? (learnTarget.action === 'playPause' ? 'Play/Pause' : 'Stop')
     : learnTarget.kind === 'slot' ? 'a slot trigger' : 'a marker action';
@@ -54,17 +59,54 @@ export function cancelMIDIControllerAssign(): void {
   useMIDIControllerStore.getState().setAssignTarget(null);
 }
 
+/** Learn this parameter and answer with `control`'s message, as if the control had been touched. */
+export function assignParameterToMIDIControl(target: MIDIParameterTarget, control: MIDIControllerAssignTarget): void {
+  useMIDIControllerStore.getState().setAssignTarget(control);
+  startLearningParameterMIDIBinding(target);
+}
+
 /** Properties "Assign to selected control": learn this parameter and answer with the selected control. */
 export function assignParameterToSelectedMIDIControl(target: MIDIParameterTarget): boolean {
   const selected = useMIDIControllerStore.getState().selectedControl;
   if (!selected?.message) return false;
-  useMIDIControllerStore.getState().setAssignTarget({
+  assignParameterToMIDIControl(target, {
     controlId: selected.controlId,
     controlName: selected.controlName,
     message: selected.message,
   });
-  startLearningParameterMIDIBinding(target);
   return true;
+}
+
+export interface MIDIParameterAssignGroup {
+  label: string;
+  controls: MIDIControllerControl[];
+}
+
+/**
+ * Knobs and faders (a slider takes a continuous control, never a button), knobs split into rows:
+ * the MIDImix lists its knobs row by row, so a row ends where the strip number starts again.
+ */
+export function getMIDIParameterAssignGroups(controls: readonly MIDIControllerControl[]): MIDIParameterAssignGroup[] {
+  const knobRows: MIDIControllerControl[][] = [];
+  const faders: MIDIControllerControl[] = [];
+  let lastStrip = Number.POSITIVE_INFINITY;
+  for (const control of controls) {
+    if (!control.message) continue;
+    if (control.kind === 'fader') {
+      faders.push(control);
+    } else if (control.kind === 'knob') {
+      const strip = control.strip ?? 0;
+      if (knobRows.length === 0 || (control.strip !== undefined && strip <= lastStrip)) knobRows.push([]);
+      knobRows[knobRows.length - 1].push(control);
+      lastStrip = strip;
+    }
+  }
+  const groups: MIDIParameterAssignGroup[] = knobRows.map((row, index) => ({
+    label: knobRows.length > 1 ? `Knobs row ${index + 1}` : 'Knobs',
+    controls: row,
+  }));
+  if (faders.length > 0) groups.push({ label: 'Faders', controls: faders });
+  return groups;
 }
 
 // One subscription across module reloads: a learn that starts while a control is armed is answered.

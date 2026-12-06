@@ -1,0 +1,106 @@
+// Map a parameter straight to a Live Notes output from its MIDI context menu (Properties), without
+// MIDI learn: the binding listens to the output's CC on the analysis's channel. An output that is
+// switched off in the analysis is switched on. Notes still need a played key: that learn takes
+// only notes from the analysis's channel.
+
+import { useLivePitchStore } from '../../stores/livePitchStore';
+import { setParameterMIDIBinding, startLearningParameterMIDIBinding } from '../midi/midiBindingMutations';
+import { getMIDINoteName, type MIDIParameterBinding, type MIDIParameterMessageBinding, type MIDIParameterTarget } from '../../types/midi';
+import { learnControlNumber, type LiveNotesLearnControl } from './liveNotesMidiDevice';
+import type { LivePitchAnalysisSettings, LivePitchOutputs } from './livePitchTypes';
+
+export interface LiveNotesMappableOutput {
+  control: LiveNotesLearnControl;
+  label: string;
+  /** The analysis switch that sends this CC. */
+  output: keyof LivePitchOutputs;
+  /** Damp smooths continuous values; triggers and steps jump. */
+  damping: boolean;
+}
+
+/** The CC outputs in menu order (Chroma has its own list). */
+export const LIVE_NOTES_MAPPABLE_OUTPUTS: readonly LiveNotesMappableOutput[] = [
+  { control: 'level', label: 'Level (loudness)', output: 'level', damping: true },
+  { control: 'onset', label: 'Attack', output: 'onset', damping: false },
+  { control: 'onsetStrength', label: 'Attack strength', output: 'onset', damping: true },
+  { control: 'count', label: 'Note count', output: 'count', damping: true },
+  { control: 'lowest', label: 'Lowest note', output: 'range', damping: true },
+  { control: 'highest', label: 'Highest note', output: 'range', damping: true },
+  { control: 'pitchClass', label: 'Pitch class', output: 'pitchClass', damping: false },
+];
+
+export const LIVE_NOTES_PITCH_CLASS_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
+
+export const LIVE_NOTES_CHROMA_OUTPUTS: readonly LiveNotesMappableOutput[] = LIVE_NOTES_PITCH_CLASS_NAMES.map((name, pc) => ({
+  control: `chroma${pc}` as LiveNotesLearnControl,
+  label: name,
+  output: 'chroma',
+  damping: true,
+}));
+
+export function getLiveNotesOutputMessage(
+  analysis: Pick<LivePitchAnalysisSettings, 'midiChannel'>,
+  control: LiveNotesLearnControl,
+): MIDIParameterMessageBinding {
+  return { type: 'control-change', channel: analysis.midiChannel, control: learnControlNumber(control) };
+}
+
+/** Whether `binding` listens to this output of the analysis. */
+export function isBoundToLiveNotesOutput(
+  binding: Pick<MIDIParameterBinding, 'message'> | null | undefined,
+  analysis: Pick<LivePitchAnalysisSettings, 'midiChannel'>,
+  control: LiveNotesLearnControl,
+): boolean {
+  const message = binding?.message;
+  return message?.type === 'control-change' &&
+    message.channel === analysis.midiChannel &&
+    message.control === learnControlNumber(control);
+}
+
+/** The Live Notes output a binding listens to ("Live Notes 1", "Level"), or null. */
+export function findLiveNotesBindingSource(
+  binding: Pick<MIDIParameterBinding, 'message'> | null | undefined,
+  analyses: readonly LivePitchAnalysisSettings[],
+): { analysis: LivePitchAnalysisSettings; label: string } | null {
+  const message = binding?.message;
+  if (!message) return null;
+  const analysis = analyses.find((candidate) => candidate.midiChannel === message.channel);
+  if (!analysis) return null;
+  if (message.type === 'note') return { analysis, label: `Note ${getMIDINoteName(message.note)}` };
+  const output = LIVE_NOTES_MAPPABLE_OUTPUTS.find((candidate) => learnControlNumber(candidate.control) === message.control);
+  if (output) return { analysis, label: output.label };
+  const chroma = LIVE_NOTES_CHROMA_OUTPUTS.find((candidate) => learnControlNumber(candidate.control) === message.control);
+  return chroma ? { analysis, label: `Chroma ${chroma.label}` } : null;
+}
+
+function switchOutputOn(analysisId: string, output: keyof LivePitchOutputs): LivePitchAnalysisSettings | null {
+  const store = useLivePitchStore.getState();
+  const analysis = store.analyses.find((candidate) => candidate.id === analysisId);
+  if (!analysis) return null;
+  if (!analysis.outputs[output]) store.updateAnalysis(analysis.id, { outputs: { ...analysis.outputs, [output]: true } });
+  return analysis;
+}
+
+/** Bind the parameter to an output's CC: the parameter's full range, Damp as the output suits. */
+export function mapParameterToLiveNotesOutput(
+  target: MIDIParameterTarget,
+  analysisId: string,
+  output: LiveNotesMappableOutput,
+): boolean {
+  const analysis = switchOutputOn(analysisId, output.output);
+  if (!analysis) return false;
+  setParameterMIDIBinding(target, getLiveNotesOutputMessage(analysis, output.control), {
+    min: target.min,
+    max: target.max,
+    damping: output.damping,
+  });
+  return true;
+}
+
+/** Learn the next note this analysis plays (other MIDI keeps working meanwhile). */
+export function learnParameterFromLiveNotesNote(target: MIDIParameterTarget, analysisId: string): boolean {
+  const analysis = switchOutputOn(analysisId, 'notes');
+  if (!analysis) return false;
+  startLearningParameterMIDIBinding(target, { channel: analysis.midiChannel, sourceLabel: analysis.label });
+  return true;
+}

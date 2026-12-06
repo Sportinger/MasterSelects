@@ -115,7 +115,28 @@ export type MIDILearnTarget =
     }
   | ({
       kind: 'parameter';
+      /**
+       * Learn only a note on this channel (Live Notes "next played note"); every other message
+       * keeps working as usual while the learn waits.
+       */
+      noteFilter?: MIDILearnNoteFilter;
     } & MIDIParameterTarget);
+
+export interface MIDILearnNoteFilter {
+  channel: number;
+  /** The sender, for the waiting hint, e.g. "Live Notes 1". */
+  sourceLabel: string;
+}
+
+/** Whether a learn waiting for `target` takes this message (a note filter takes only its notes). */
+export function midiLearnTargetAccepts(
+  target: MIDILearnTarget,
+  message: { type: 'note' | 'control-change'; channel: number },
+): boolean {
+  if (target.kind !== 'parameter') return message.type === 'note';
+  if (!target.noteFilter) return true;
+  return message.type === 'note' && message.channel === target.noteFilter.channel;
+}
 
 export type MIDIParameterBindings = Record<string, MIDIParameterBinding>;
 
@@ -236,7 +257,9 @@ export function describeMIDILearnTarget(target: MIDILearnTarget | null): string 
   }
 
   if (target.kind === 'parameter') {
-    return `Waiting for MIDI for ${target.label}`;
+    return target.noteFilter
+      ? `Waiting for a note from ${target.noteFilter.sourceLabel} (Ch ${target.noteFilter.channel}) for ${target.label}: play a key`
+      : `Waiting for MIDI for ${target.label}`;
   }
 
   const markerLabel = target.markerLabel || 'Marker';

@@ -11,11 +11,12 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { livePitchManager } from '../../../services/livePitch/livePitchManager';
 import { resolveDeadlineHead, DEFAULT_LIVE_PITCH_DEADLINE_MS } from '../../../services/livePitch/jitMpeCalibration';
 import { LIVE_NOTES_CC, type LiveNotesLearnControl } from '../../../services/livePitch/liveNotesMidiDevice';
+import { LIVE_NOTES_PITCH_CLASS_NAMES } from '../../../services/livePitch/liveNotesParameterMapping';
 import type { LivePitchAnalysisSettings, LivePitchOutputs } from '../../../services/livePitch/livePitchTypes';
 import { getMIDINoteName } from '../../../types/midi';
 import { LivePitchRollCanvas } from './LivePitchRollCanvas';
 
-const PITCH_CLASSES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const PITCH_CLASSES = LIVE_NOTES_PITCH_CLASS_NAMES;
 const SOURCE_LABELS: Record<LivePitchAnalysisSettings['source'], string> = {
   input: 'Audio input',
   tab: 'Browser tab',
