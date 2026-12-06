@@ -19,8 +19,12 @@ vi.mock('../../src/services/layerBuilder', () => ({
 vi.mock('../../src/services/layerPlaybackManager', () => ({
   layerPlaybackManager: {
     activateLayer: vi.fn(),
+    ensureLayer: vi.fn(),
+    restartLayer: vi.fn(),
+    releaseLayer: vi.fn(),
     deactivateLayer: vi.fn(),
     buildLayersForLayer: vi.fn(),
+    getLayerState: vi.fn(() => undefined),
     getLayerPlaybackInfo: vi.fn(() => null),
   },
 }));
@@ -34,9 +38,8 @@ vi.mock('../../src/services/slotDeckManager', () => ({
     prepareSlot: vi.fn(),
     disposeSlot: vi.fn(),
     disposeAll: vi.fn(),
-    adoptDeckToLayer: vi.fn(),
+    adoptRig: vi.fn(() => null),
     getSlotState: vi.fn(),
-    getPreparedDeck: vi.fn(),
     releaseLayerPin: vi.fn(),
   },
 }));
@@ -114,7 +117,9 @@ type MockMediaState = {
   assignMediaFileToSlot: ReturnType<typeof vi.fn>;
   getSlotMap: ReturnType<typeof vi.fn>;
   layerOpacities: Record<number, number>;
+  masterLayerOpacity: number;
   setLayerOpacity: ReturnType<typeof vi.fn>;
+  setMasterLayerOpacity: ReturnType<typeof vi.fn>;
   compositions: MockComposition[];
   files: Array<{ id: string; thumbnailUrl?: string }>;
   activateOnLayer: ReturnType<typeof vi.fn>;
@@ -125,7 +130,11 @@ type MockMediaState = {
 const mockedUseMediaStore = useMediaStore as unknown as MockMediaStore;
 const mockedLayerPlaybackManager = layerPlaybackManager as unknown as {
   activateLayer: MockFn;
+  ensureLayer: MockFn;
+  restartLayer: MockFn;
+  releaseLayer: MockFn;
   deactivateLayer: MockFn;
+  getLayerState: MockFn;
   getLayerPlaybackInfo: MockFn;
 };
 
@@ -161,8 +170,9 @@ describe('SlotGrid live trigger flag', () => {
   beforeEach(() => {
     flags.useLiveSlotTrigger = false;
     flags.useWarmSlotDecks = false;
-    mockedLayerPlaybackManager.activateLayer.mockClear();
-    mockedLayerPlaybackManager.deactivateLayer.mockClear();
+    vi.useRealTimers();
+    for (const fn of Object.values(mockedLayerPlaybackManager)) fn.mockClear();
+    mockedLayerPlaybackManager.getLayerState.mockReturnValue(undefined);
     mockedLayerPlaybackManager.getLayerPlaybackInfo.mockReturnValue(null);
     useMIDIStore.persist.setOptions({
       storage: createJSONStorage(() => ({
@@ -206,7 +216,9 @@ describe('SlotGrid live trigger flag', () => {
       assignMediaFileToSlot: vi.fn(),
       getSlotMap: vi.fn(() => slotMap),
       layerOpacities: {},
+      masterLayerOpacity: 1,
       setLayerOpacity: vi.fn(),
+      setMasterLayerOpacity: vi.fn(),
       compositions: [comp],
       files: [],
       activateOnLayer: vi.fn(),
@@ -271,9 +283,28 @@ describe('SlotGrid live trigger flag', () => {
 
     fireEvent.click(slot);
 
+    // The layer switches first, with the slot's crossfade; the store follows.
+    expect(mockedLayerPlaybackManager.activateLayer).toHaveBeenCalledWith(
+      0,
+      'comp-1',
+      undefined,
+      { slotIndex: 0, transition: true },
+    );
     expect(mediaState.triggerLiveSlot).toHaveBeenCalledWith('comp-1', 0);
     expect(mediaState.openCompositionTab).not.toHaveBeenCalled();
     expect(mediaState.activateOnLayer).not.toHaveBeenCalled();
+  });
+
+  it('fades a live layer out when an empty slot of its row is clicked', () => {
+    flags.useLiveSlotTrigger = true;
+    mediaState.activeLayerSlots = { 0: 'comp-1' };
+
+    const { container } = render(<SlotGrid opacity={1} />);
+    const emptySlot = container.querySelector('[data-slot-index="1"]') as HTMLElement;
+    fireEvent.click(emptySlot);
+
+    expect(mockedLayerPlaybackManager.releaseLayer).toHaveBeenCalledWith(0, { transition: true });
+    expect(mediaState.deactivateLayer).toHaveBeenCalledWith(0);
   });
 
   it('routes column header click through live triggering without opening the editor when the flag is on', () => {
@@ -282,6 +313,14 @@ describe('SlotGrid live trigger flag', () => {
     render(<SlotGrid opacity={1} />);
     fireEvent.click(screen.getByTitle('Activate column 1'));
 
+    // Filled rows switch with their crossfade, rows empty in this column fade out.
+    expect(mockedLayerPlaybackManager.ensureLayer).toHaveBeenCalledWith(
+      0,
+      'comp-1',
+      undefined,
+      { slotIndex: 0, transition: true },
+    );
+    expect(mockedLayerPlaybackManager.releaseLayer).toHaveBeenCalledWith(1, { transition: true });
     expect(mediaState.triggerLiveColumn).toHaveBeenCalledWith(0);
     expect(mediaState.openCompositionTab).not.toHaveBeenCalled();
     expect(mediaState.activateColumn).not.toHaveBeenCalled();
@@ -293,17 +332,19 @@ describe('SlotGrid live trigger flag', () => {
 
     render(<SlotGrid opacity={1} />);
 
-    expect(mockedLayerPlaybackManager.activateLayer).toHaveBeenCalledWith(
+    expect(mockedLayerPlaybackManager.ensureLayer).toHaveBeenCalledWith(
       0,
       'comp-1',
       undefined,
-      { slotIndex: 0 }
+      { slotIndex: 0, transition: false }
     );
   });
 
   it('re-clicking an active live slot restarts layer playback at the slot range start', () => {
     flags.useLiveSlotTrigger = true;
     mediaState.activeLayerSlots = { 0: 'comp-1' };
+
+    mockedLayerPlaybackManager.getLayerState.mockReturnValue({ compositionId: 'comp-1' });
 
     const { container } = render(<SlotGrid opacity={1} />);
     mockedLayerPlaybackManager.activateLayer.mockClear();
@@ -312,12 +353,9 @@ describe('SlotGrid live trigger flag', () => {
     fireEvent.click(slot);
 
     expect(mediaState.triggerLiveSlot).toHaveBeenCalledWith('comp-1', 0);
-    expect(mockedLayerPlaybackManager.activateLayer).toHaveBeenCalledWith(
-      0,
-      'comp-1',
-      undefined,
-      { slotIndex: 0 }
-    );
+    // Restart keeps the prepared rig: no reload, no crossfade with itself.
+    expect(mockedLayerPlaybackManager.restartLayer).toHaveBeenCalledWith(0);
+    expect(mockedLayerPlaybackManager.activateLayer).not.toHaveBeenCalled();
   });
 
   it('keeps an explicit editor-open action available through the slot context menu', () => {

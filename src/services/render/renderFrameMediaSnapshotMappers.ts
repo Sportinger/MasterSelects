@@ -92,6 +92,7 @@ export function mapSlotClipSettings(settings: Record<string, SlotClipSettings> |
       trimIn: value.trimIn,
       trimOut: value.trimOut,
       endBehavior: value.endBehavior,
+      ...(value.transitionTime !== undefined ? { transitionTime: value.transitionTime } : {}),
     },
   ]));
 }

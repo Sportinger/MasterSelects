@@ -11,7 +11,13 @@ import type {
   SlotDeckState,
 } from '../types';
 
-export const MIN_SLOT_CLIP_WINDOW_SECONDS = 0.05;
+import {
+  areSlotClipSettingsEqual,
+  getDefaultSlotClipSettings,
+  normalizeSlotClipSettings,
+} from './slotClipSettingsModel';
+
+export { MIN_SLOT_CLIP_WINDOW_SECONDS } from './slotClipSettingsModel';
 
 export interface SlotActions {
   moveSlot: (compId: string, toSlotIndex: number) => void;
@@ -28,7 +34,6 @@ interface SlotDeckManagerLike {
   prepareSlot: (slotIndex: number, compositionId: string) => void;
   disposeSlot: (slotIndex: number) => void;
   disposeAll: () => void;
-  adoptDeckToLayer: (slotIndex: number, layerIndex: number, initialElapsed?: number) => boolean;
   getSlotState: (slotIndex: number) => SlotDeckState | null;
 }
 
@@ -90,45 +95,6 @@ function findCompAtSlot(slotAssignments: Record<string, number>, slotIndex: numb
     }
   }
   return undefined;
-}
-
-function getDefaultSlotClipSettings(duration: number): SlotClipSettings {
-  const safeDuration = Math.max(duration, MIN_SLOT_CLIP_WINDOW_SECONDS);
-  return {
-    trimIn: 0,
-    trimOut: safeDuration,
-    endBehavior: 'loop',
-  };
-}
-
-function normalizeSlotClipSettings(duration: number, settings?: Partial<SlotClipSettings> | null): SlotClipSettings {
-  const defaults = getDefaultSlotClipSettings(duration);
-  const safeDuration = defaults.trimOut;
-  const requestedTrimIn = settings?.trimIn ?? defaults.trimIn;
-  const requestedTrimOut = settings?.trimOut ?? defaults.trimOut;
-  const endBehavior = settings?.endBehavior ?? defaults.endBehavior;
-
-  if (safeDuration <= MIN_SLOT_CLIP_WINDOW_SECONDS) {
-    return {
-      trimIn: 0,
-      trimOut: safeDuration,
-      endBehavior,
-    };
-  }
-
-  const trimIn = Math.max(0, Math.min(requestedTrimIn, safeDuration - MIN_SLOT_CLIP_WINDOW_SECONDS));
-  const minTrimOut = Math.min(safeDuration, trimIn + MIN_SLOT_CLIP_WINDOW_SECONDS);
-  const trimOut = Math.max(minTrimOut, Math.min(requestedTrimOut, safeDuration));
-
-  return {
-    trimIn,
-    trimOut,
-    endBehavior,
-  };
-}
-
-function areSlotClipSettingsEqual(a: SlotClipSettings, b: SlotClipSettings): boolean {
-  return a.trimIn === b.trimIn && a.trimOut === b.trimOut && a.endBehavior === b.endBehavior;
 }
 
 export const createSlotSlice: MediaSliceCreator<SlotActions> = (set, get) => ({

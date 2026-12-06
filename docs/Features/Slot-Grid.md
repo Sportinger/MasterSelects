@@ -2,7 +2,7 @@
 
 [Back to Index](./README.md)
 
-12x4 live grid overlay for composition triggering, per-composition slot-playback trim settings, and multi-layer background playback.
+12x4 live grid overlay for composition triggering, per-composition slot-playback settings (range, end behavior, crossfade), and multi-layer live playback.
 
 ---
 
@@ -30,50 +30,93 @@ Zooming back into the timeline from the grid is only allowed while hovering a fi
 
 ## Slot Interaction
 
-### Default Click Flow
+### Click Flow
 
-On the current default path, clicking a filled slot:
+Clicking a filled slot triggers it live:
 
-1. ensures slot-clip settings exist for that composition
-2. selects the slot composition
-3. opens the Properties panel to the `Slot Clip` tab
-4. opens the composition in the editor and activates it on the corresponding live layer
+1. its layer switches to the slot at once (a prepared slot shows on the next frame), with the slot's crossfade
+2. the slot is selected and the Properties panel opens the `Slot Clip` tab
+3. the editor keeps the composition it shows; double-click a slot (or `Open in Editor` in its context menu) to edit it
 
-### Live Trigger Flag
-
-When `window.__ENGINE_FLAGS__.useLiveSlotTrigger` is enabled, the primary click path changes:
-
-- clicking a slot triggers the live layer directly without forcing the editor switch first
-- column-header clicks use the same live-trigger path for the whole column
+`window.__ENGINE_FLAGS__.useLiveSlotTrigger = false` brings back the older editor-first click, which opens the composition in the editor and activates it on its layer.
 
 ### Other Actions
 
-- re-clicking an active slot restarts playback from the slot `trimIn` point
-- clicking an empty slot clears that layer
+- re-clicking the playing slot restarts it from the slot `trimIn` point (no reload, no fade)
+- clicking an empty slot fades its layer out
+- clicking a column header triggers every filled slot of that column; rows empty in that column fade out
 - dragging moves or swaps slot assignments
-- clicking a column header activates every filled slot in that column
 - dragging media from the Media panel onto a slot creates and assigns a composition for that media
-- each row has an opacity slider for its live layer; filled slots show a miniature timeline and live time overlay
+- each row has an opacity fader for its layer; the `M` fader in the corner sets the opacity of all layers together
+- filled slots show a miniature timeline and live time overlay
 - right-clicking a filled slot opens `Open in Editor`, `Map MIDI to Slot`, and `Remove from Slot`
 - `Map MIDI to Slot` opens the MIDI Mapping panel and arms a pending MIDI-learn target for that slot; a binding is saved after MIDI input is learned
 
 ---
 
+## Live Session
+
+### Set Up Slots
+
+1. Drag compositions (or media) onto the grid. Row `A` is the top layer, `D` the bottom one.
+2. Click a slot to select it. The `Slot Clip` tab sets its range (`In`, `Out`), what happens at the end (`Loop`, `Hold`, `Clear`) and its transition.
+3. Open the grid once before the show: every filled slot is prepared in the background (badge `Wa`), so a click shows it on the next frame.
+
+### Transitions
+
+- `Slot Clip` > `Transition` > `Crossfade` is the fade time when this slot replaces another slot on its layer. Default `1 s`, `0` is a hard cut.
+- The new slot fades in above the old one; the old slot keeps playing until the fade ends.
+- Clearing a layer (empty slot click) fades the old slot out over its own crossfade time.
+- Clicking another slot during a fade continues from the current mix, without a jump.
+- Column launches use the same fade per row.
+- The setting is saved with the project.
+
+### Triggering
+
+- A click switches the layer before anything else happens; the editor does not switch.
+- Prepared slots (badge `Wa`, playing `H`) start without loading. A slot that is not prepared yet loads first; until then the old slot stays on screen.
+- Slots render at output resolution, also during playback.
+- Edits to a slotted composition reach its layer while it plays: the edited version replaces the playing one as soon as it has loaded.
+
+### Knobs Per Slot
+
+Each slot can have its own knob setup: the same controller knob drives opacity, speed or an effect parameter of the slot you just triggered, and something else in the next slot.
+
+1. Trigger the slot (click). It is now the focused slot; the `Slot Clip` tab shows `Focused slot`.
+2. Double-click it to open its composition in the editor, select a clip, right-click a parameter name > `Learn MIDI`, move the knob.
+3. The knob now belongs to this slot: it fires only while this slot is the focused slot (the slot triggered last; a column launch focuses its top filled row). Knobs learned while no slot is focused, or on parameters outside the focused slot's composition, fire always.
+4. `Slot Clip` > `Knobs` lists the slot's knobs (controller, parameter, range). `S` switches a knob between this slot only and every slot, `P` switches pickup.
+
+- Pickup (soft takeover) is on for slot knobs (CC): after a slot change, a knob takes over only once it reaches the parameter's current value, so nothing jumps. Notes and unscoped knobs apply at once unless pickup is switched on.
+- A knob works whether its slot is playing on a layer, open in the editor, or both. Keyframed parameters keep their animation on a live layer.
+- The right-click menu of a bound parameter shows the scope and pickup too; the MIDI Mapping panel marks slot knobs `focused slot only`.
+- The scope belongs to the composition, not the grid position: moving a slot keeps its knobs.
+
+### MIDI For Layers
+
+- Right-click a row fader (`A`-`D`) or the `M` fader > `Learn MIDI`, then move a knob or fader on the controller.
+- `Clear MIDI Binding` in the same menu removes it. The bindings are listed in the MIDI Mapping panel with range, invert and damping.
+- Layer opacity and the master opacity multiply: `A` at 50 % with `M` at 50 % shows layer `A` at 25 %.
+
+---
+
 ## Slot Clip Settings
 
-Each slotted composition has its own slot-playback trim state:
+Each slotted composition has its own slot-playback settings:
 
 - `trimIn`
 - `trimOut`
 - `endBehavior`
+- `transitionTime` (crossfade in seconds, `0` = cut)
 
 The current defaults are:
 
 - `trimIn = 0`
 - `trimOut = composition duration`
 - `endBehavior = loop`
+- `transitionTime = 1`
 
-These settings are stored in `mediaStore.slotClipSettings`, persisted with the project, and edited through the `Slot Clip` properties tab.
+These settings are stored in `mediaStore.slotClipSettings`, persisted with the project, and edited through the `Slot Clip` properties tab. Projects saved before `transitionTime` existed use the default.
 
 Slot launches use the configured slot window, not the composition editor playhead. The `Slot Clip` tab renders the composition tracks, the active trim window, and the current layer playhead in the same timeline surface so the tab reflects the playback state used by `layerPlaybackManager`.
 
@@ -83,31 +126,30 @@ Slot launches use the configured slot window, not the composition editor playhea
 
 Each active slot layer runs independently from the global editor timeline.
 
-- background layers keep their own anchor time
-- active layers can keep running even when the editor focus changes
-- background video elements are muted by default
-- deactivating a layer removes its active assignment and cleans up its background media
+- every layer keeps its own anchor time; layers keep running when the editor focus changes
+- a layer plays its composition as a slot rig (`services/layerPlayback/slotRig.ts`): the composition restored with the editor's nested-composition loader and rendered through the same nested builder as a composition clip, so solids, text, effects with keyframes, masks, 3D models with the composition camera and nested compositions look as in the editor
+- MIDI live values reach the clips of a playing slot by their clip id in the slot composition
+- only top-level audio of a slot plays; video elements follow the layer clock
+- deactivating a layer releases its rig and media (a prepared rig goes back to its slot deck)
 
-The background playback plumbing is managed by `layerPlaybackManager`.
+The playback is managed by `layerPlaybackManager`; crossfade timing lives in `services/layerPlayback/slotTransition.ts`.
 
 ---
 
-## Warm Decks
+## Prepared Slots (Warm Decks)
 
-Warm decks are implemented but disabled by default. When `window.__ENGINE_FLAGS__.useWarmSlotDecks` is enabled, the grid can prepare reusable slot-owned playback decks before activation.
+On by default (`window.__ENGINE_FLAGS__.useWarmSlotDecks`). While the grid is mounted, `slotDeckManager` prepares a rig for every filled slot and prepares it again after the composition was edited. At most 8 rigs with video or audio stay prepared; the least recently used is released first (rigs without media have no cap).
 
 Deck badges use these states:
 
 | Badge | Meaning |
 |------|---------|
-| `C` | cold |
+| `C` | cold (released, prepared again on the next change) |
 | `Wi` | warming |
-| `Wa` | warm |
-| `H` | hot |
+| `Wa` | warm (ready to trigger) |
+| `H` | hot (playing on its layer) |
 | `F` | failed |
 | `D` | disposed |
-
-Warm decks let a prepared slot be adopted onto a live layer with less activation work at trigger time.
 
 ---
 

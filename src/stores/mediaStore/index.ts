@@ -149,6 +149,8 @@ const createMediaStore = () => create<MediaStoreState>()(
     sourceMonitorOutPoint: null,
     activeLayerSlots: {},
     layerOpacities: {},
+    masterLayerOpacity: 1,
+    focusedSlotCompositionId: null,
     selectedIds: [],
     expandedFolderIds: [],
     currentProjectId: null,

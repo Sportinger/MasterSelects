@@ -157,6 +157,20 @@ assertions; timing budgets are `perf-soft` annotations unless
 annotated `host-busy`.
 Details and numbers: `docs/Features/Inspector-Performance.md` ("Drag latency").
 
+`performance/slot-live-latency.spec.ts` is a diagnostic benchmark (no budgets) for the Slot
+Grid in live use. One worker-scoped, show-shaped project (`slotLiveProject.ts`, 3840×2160 at
+25 fps): three "noise" compositions of ten solids with `analog-signal-lab` and a mask each (red,
+green, blue), a 3D composition with two generated GLB boxes (`fixtures/glbBoxModel.ts`, test media
+cache) and a camera, a nested composition (the noise comps in vertical thirds) and a magenta image
+control, all in Slot Grid row A. An in-page recorder (`slotLiveRecorder.ts`) classifies the preview
+canvas on every animation frame, so each run times a real click (composition tab or slot) to the
+first frame of the new composition, flags off, `useLiveSlotTrigger`, and `useLiveSlotTrigger +
+useWarmSlotDecks`; misses (content that never appears) are recorded, not failed. A last case
+takes one CDP CPU profile per switch and breaks it down by function, file and area
+(`slotLiveProfile.ts`). The JSON summary and `.cpuprofile` files land in
+`test-results/playwright/slot-live-latency/`; `MASTERSELECTS_SLOT_BENCH_RUNS` (default 5),
+`..._TIMEOUT_MS`, `..._LIVE_TIMEOUT_MS` and `..._PROFILE=0` tune it.
+
 ## Module and test tags
 
 Every journey carries its canonical `@module:*` tag. Add `@smoke` only to the

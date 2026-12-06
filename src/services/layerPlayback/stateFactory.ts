@@ -1,35 +1,36 @@
 import type { Composition } from '../../stores/mediaStore/types';
-import type { TimelineClip, TimelineTrack } from '../../types/timeline';
 import type { LayerCompState } from './layerPlaybackState';
+import type { SlotRig } from './slotRig';
+import type { SlotFade } from './slotTransition';
 
 interface CreateActiveLayerStateInput {
   compositionId: string;
   composition: Composition;
-  clips: TimelineClip[];
-  tracks: TimelineTrack[];
   duration: number;
   initialTime: number;
   nowMs: number;
   resourceOwnership: LayerCompState['resourceOwnership'];
   slotIndex: number | null;
+  rig: SlotRig | null;
+  token: number;
+  fade: SlotFade | null;
 }
 
 export function createActiveLayerState({
   compositionId,
   composition,
-  clips,
-  tracks,
   duration,
   initialTime,
   nowMs,
   resourceOwnership,
   slotIndex,
+  rig,
+  token,
+  fade,
 }: CreateActiveLayerStateInput): LayerCompState {
   return {
     compositionId,
     composition,
-    clips,
-    tracks,
     duration,
     anchorTime: initialTime,
     anchorStartedAt: nowMs,
@@ -37,5 +38,9 @@ export function createActiveLayerState({
     clearRequested: false,
     resourceOwnership,
     slotIndex,
+    rig,
+    token,
+    fade,
+    pendingRig: null,
   };
 }

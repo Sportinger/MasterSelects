@@ -11,6 +11,7 @@ import { AudioTrackSyncManager } from './AudioTrackSyncManager';
 import { layerPlaybackManager } from '../layerPlaybackManager';
 import { renderHostPort } from '../render/renderHostPort';
 import { Logger } from '../logger';
+import { flags } from '../../engine/featureFlags';
 import type { RuntimeFrameProvider } from '../mediaRuntime/types';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';
@@ -136,13 +137,15 @@ export class LayerBuilderService {
     syncLayerBuilderCanvasRuntimeSources(ctx);
     const { activeLayerSlots = {}, activeCompositionId } = useMediaStore.getState();
     const slotGridActive = isSlotGridPanelActive();
-    const hasActiveLayerSlots = Object.keys(activeLayerSlots).length > 0;
+    const hasActiveLayerSlots = Object.keys(activeLayerSlots).length > 0 || layerPlaybackManager.hasActiveLayers();
     const activeCompIsInProgram = activeCompositionId != null &&
       Object.values(activeLayerSlots).some((compositionId) => compositionId === activeCompositionId);
+    // Live slot triggering: in the slot view every layer plays its own clock, also the
+    // one whose composition is open in the editor (one renderer, one crossfade path).
     const renderSlotProgramOnly =
       slotGridActive &&
       hasActiveLayerSlots &&
-      !activeCompIsInProgram;
+      (flags.useLiveSlotTrigger || !activeCompIsInProgram);
 
     // No active editor composition → no primary layers to build
     // (all active comps are background layers managed by layerPlaybackManager)
@@ -150,12 +153,12 @@ export class LayerBuilderService {
     const hasStandaloneTimelineContent = ctx.clips.length > 0;
     if (renderSlotProgramOnly) {
       this.layerCache.invalidate();
-      return this.mergeBackgroundLayers([], ctx.playheadPosition);
+      return this.mergeBackgroundLayers([], ctx);
     }
 
     if (!hasActiveComp && !hasStandaloneTimelineContent) {
       this.layerCache.invalidate();
-      return this.mergeBackgroundLayers([], ctx.playheadPosition);
+      return this.mergeBackgroundLayers([], ctx);
     }
 
     this.lastSplatLookaheadTime = prewarmGaussianSplatClips(ctx, this.lastSplatLookaheadTime);
@@ -163,7 +166,7 @@ export class LayerBuilderService {
     const bakedLayer = this.buildActiveCompositionVideoBakeLayer(ctx);
     if (bakedLayer) {
       this.layerCache.invalidate();
-      return this.mergeBackgroundLayers([bakedLayer], ctx.playheadPosition);
+      return this.mergeBackgroundLayers([bakedLayer], ctx);
     }
 
     // Check cache (only for primary layers — background layers are cheap to rebuild)
@@ -201,7 +204,7 @@ export class LayerBuilderService {
     // Merge background layers from active layer slots
     return this.mergeBackgroundLayers(
       applyLayerBuilderMaskEditPreview(primaryLayers, ctx.maskEditPreview),
-      ctx.playheadPosition,
+      ctx,
     );
   }
 
@@ -249,15 +252,22 @@ export class LayerBuilderService {
    * Render order: D (bottom) → C → B → A (top)
    * The primary composition's layers go at the position of its layer slot.
    */
-  private mergeBackgroundLayers(primaryLayers: Layer[], playheadPosition: number): Layer[] {
+  private mergeBackgroundLayers(primaryLayers: Layer[], ctx: FrameContext): Layer[] {
     const {
       activeLayerSlots = {},
       activeCompositionId,
+      layerOpacities = {},
+      masterLayerOpacity = 1,
     } = useMediaStore.getState();
     const slotEntries = Object.entries(activeLayerSlots);
+    // Layers still fading out after their slot was cleared draw too.
+    const layerIndexSet = new Set([
+      ...slotEntries.map(([key]) => Number(key)),
+      ...layerPlaybackManager.getRenderLayerIndices(),
+    ]);
 
-    // No active layer slots → return primary layers as-is (backwards compatible)
-    if (slotEntries.length === 0) {
+    // No live layers → return primary layers as-is (backwards compatible)
+    if (layerIndexSet.size === 0) {
       return primaryLayers;
     }
 
@@ -272,20 +282,15 @@ export class LayerBuilderService {
       }
     }
 
-    // Collect all layer indices, sorted A=0 (top) → D=3 (bottom)
-    // layers[0] is rendered last (on top) by the compositor's reverse iteration
-    const layerIndices = slotEntries
-      .map(([key]) => Number(key))
-      .sort((a, b) => a - b); // Ascending: A=0 first (top) → D=3 last (bottom)
-
+    // Sorted A=0 (top) → D=3 (bottom); layers[0] is rendered last (on top) by the
+    // compositor's reverse iteration.
+    const layerIndices = [...layerIndexSet].sort((a, b) => a - b);
     const merged: Layer[] = [];
-
-    const { layerOpacities = {} } = useMediaStore.getState();
 
     for (const layerIndex of layerIndices) {
       if (layerIndex === primaryLayerIndex) {
         // Insert primary layers at this position, applying layer opacity
-        const layerOpacity = layerOpacities[layerIndex] ?? 1;
+        const layerOpacity = (layerOpacities[layerIndex] ?? 1) * masterLayerOpacity;
         // Filter out undefined entries from sparse arrays (buildLayers uses layers[trackIndex]=...)
         const actualPrimaryLayers = primaryLayers.filter((l): l is Layer => l != null);
         if (layerOpacity < 1 && actualPrimaryLayers.length > 0) {
@@ -298,11 +303,8 @@ export class LayerBuilderService {
           merged.push(...actualPrimaryLayers);
         }
       } else {
-        // Build background layer from LayerPlaybackManager
-        const bgLayer = layerPlaybackManager.buildLayersForLayer(layerIndex, playheadPosition);
-        if (bgLayer) {
-          merged.push(bgLayer);
-        }
+        // Live slot layer (and a slot fading out under it) from LayerPlaybackManager
+        merged.push(...layerPlaybackManager.buildLayersForLayer(layerIndex, ctx, this.proxyFrames));
       }
     }
 

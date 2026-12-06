@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { layerPlaybackManager } from '../../../services/layerPlaybackManager';
 import { useMediaStore } from '../../../stores/mediaStore';
-import type { Composition, SlotClipEndBehavior, SlotClipSettings } from '../../../stores/mediaStore';
+import type { Composition, SlotClipSettings } from '../../../stores/mediaStore';
+import {
+  DEFAULT_SLOT_TRANSITION_SECONDS,
+  MAX_SLOT_TRANSITION_SECONDS,
+  normalizeSlotClipSettings,
+  resolveSlotTransitionSeconds,
+} from '../../../stores/mediaStore/slices/slotClipSettingsModel';
 import type { SerializableClip, TimelineSourceType, TimelineTrack } from '../../../types';
+import { ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
+import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
+import { SlotClipKnobs } from './SlotClipKnobs';
 
 const GRID_COLS = 12;
 const MIN_SLOT_WINDOW_SECONDS = 0.05;
@@ -54,34 +63,6 @@ function getSlotLabel(slotIndex: number): string {
   const row = Math.floor(slotIndex / GRID_COLS);
   const col = slotIndex % GRID_COLS;
   return `${String.fromCharCode(65 + row)}${col + 1}`;
-}
-
-function getDefaultSettings(duration: number): SlotClipSettings {
-  return {
-    trimIn: 0,
-    trimOut: Math.max(duration, MIN_SLOT_WINDOW_SECONDS),
-    endBehavior: 'loop',
-  };
-}
-
-function normalizeSettings(duration: number, settings?: SlotClipSettings): SlotClipSettings {
-  const defaults = getDefaultSettings(duration);
-  const safeDuration = defaults.trimOut;
-  const requestedTrimIn = settings?.trimIn ?? defaults.trimIn;
-  const requestedTrimOut = settings?.trimOut ?? defaults.trimOut;
-  const endBehavior = settings?.endBehavior ?? defaults.endBehavior;
-
-  if (safeDuration <= MIN_SLOT_WINDOW_SECONDS) {
-    return {
-      trimIn: 0,
-      trimOut: safeDuration,
-      endBehavior,
-    };
-  }
-
-  const trimIn = clamp(requestedTrimIn, 0, safeDuration - MIN_SLOT_WINDOW_SECONDS);
-  const trimOut = clamp(requestedTrimOut, trimIn + MIN_SLOT_WINDOW_SECONDS, safeDuration);
-  return { trimIn, trimOut, endBehavior };
 }
 
 function getTrackLabel(track: TimelineTrack, index: number): string {
@@ -142,14 +123,14 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
   const updateSlotClipSettings = useMediaStore(state => state.updateSlotClipSettings) as (
     compositionId: string,
     duration: number,
-    updates: Partial<{ trimIn: number; trimOut: number; endBehavior: SlotClipEndBehavior }>
+    updates: Partial<SlotClipSettings>
   ) => void;
   const activateOnLayer = useMediaStore(state => state.activateOnLayer) as (compositionId: string, layerIndex: number) => void;
 
   const layerIndex = Math.floor(slotIndex / GRID_COLS);
   const duration = Math.max(composition.duration || composition.timelineData?.duration || 0, MIN_SLOT_WINDOW_SECONDS);
   const settings = useMemo(
-    () => normalizeSettings(duration, slotClipSettings),
+    () => normalizeSlotClipSettings(duration, slotClipSettings),
     [duration, slotClipSettings]
   );
   const isLayerActive = activeLayerSlots[layerIndex] === composition.id;
@@ -456,6 +437,29 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
           ))}
         </div>
       </div>
+
+      <ResolveInspectorSection title="Transition">
+        <ResolveInspectorNumberRow
+          label="Crossfade"
+          title="Fade time when this slot replaces another slot on its layer. 0 = cut."
+          suffix=" s"
+          decimals={2}
+          value={resolveSlotTransitionSeconds(settings)}
+          defaultValue={DEFAULT_SLOT_TRANSITION_SECONDS}
+          min={0}
+          max={4}
+          numberMax={MAX_SLOT_TRANSITION_SECONDS}
+          hardMin={0}
+          hardMax={MAX_SLOT_TRANSITION_SECONDS}
+          step={0.05}
+          onChange={(transitionTime) => updateSlotClipSettings(composition.id, duration, { transitionTime })}
+        />
+        <div className="slot-clip-hint">
+          {resolveSlotTransitionSeconds(settings) === 0 ? 'Cut' : 'Crossfade from the slot playing on this layer'}
+        </div>
+      </ResolveInspectorSection>
+
+      <SlotClipKnobs composition={composition} />
     </div>
   );
 }

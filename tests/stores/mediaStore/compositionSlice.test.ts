@@ -758,7 +758,7 @@ describe('compositionSlice', () => {
       prepareSlot,
       disposeSlot,
       disposeAll: vi.fn(),
-      adoptDeckToLayer: vi.fn(),
+      adoptRig: vi.fn(),
       getSlotState: vi.fn(),
     };
 

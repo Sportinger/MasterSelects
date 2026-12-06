@@ -16,6 +16,7 @@ import { flags } from '../../engine/featureFlags';
 import { MiniTimeline } from './MiniTimeline';
 import { SlotGridDeckBadge } from './components/SlotGridDeckBadge';
 import { SlotGridTimeOverlay } from './components/SlotGridTimeOverlay';
+import { SlotGridLayerFader } from './components/SlotGridLayerFader';
 import type { Composition } from '../../stores/mediaStore';
 import type { SlotDeckState } from '../../stores/mediaStore/types';
 import './SlotGrid.css';
@@ -90,8 +91,6 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
   );
   const assignMediaFileToSlot = useMediaStore(state => state.assignMediaFileToSlot);
   const getSlotMap = useMediaStore(state => state.getSlotMap);
-  const layerOpacities = useMediaStore(state => state.layerOpacities);
-  const setLayerOpacity = useMediaStore(state => state.setLayerOpacity) as (layerIndex: number, opacity: number) => void;
   const compositions = useMediaStore(state => state.compositions);
   const files = useMediaStore(state => state.files);
 
@@ -183,22 +182,22 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
       ...Object.keys(desired).map(Number),
     ]);
 
+    // Live slot switches crossfade (layerPlaybackManager); switching between the slot
+    // view and the timeline hands a layer to the editor and back without a fade.
+    const transition = flags.useLiveSlotTrigger && slotModeActive;
     for (const layerIndex of allLayerIndices) {
       const prevCompId = prev[layerIndex] ?? null;
       const newCompId = desired[layerIndex] ?? null;
       if (prevCompId === newCompId) continue; // unchanged — skip
 
-      // Deactivate old background layer
-      if (prevCompId) {
-        layerPlaybackManager.deactivateLayer(layerIndex);
-      }
-
-      // Activate new background layer
       if (newCompId) {
+        // A click may already have started this slot (live trigger): ensure, don't restart.
         const comp = compositions.find(c => c.id === newCompId);
         const slotIndex = slotAssignments[newCompId] ?? null;
         const initialElapsed = slotIndex === null ? (comp?.timelineData?.playheadPosition ?? 0) : undefined;
-        layerPlaybackManager.activateLayer(layerIndex, newCompId, initialElapsed, { slotIndex });
+        layerPlaybackManager.ensureLayer(layerIndex, newCompId, initialElapsed, { slotIndex, transition });
+      } else if (prevCompId) {
+        layerPlaybackManager.releaseLayer(layerIndex, { transition });
       }
     }
 
@@ -258,33 +257,43 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
     });
   }, [ensureSlotClipSettings, openCompositionTab]);
 
-  // Click = select slot, open Slot Clip tab, and keep layer activation local to slot view.
-  const handleSlotClick = useCallback((comp: Composition, slotIndex: number) => {
-    const layerIndex = Math.floor(slotIndex / GRID_COLS);
-    const wasLayerActiveForComp = useMediaStore.getState().activeLayerSlots[layerIndex] === comp.id;
-    ensureSlotClipSettings?.(comp.id, comp.duration);
-    selectSlotComposition?.(comp.id);
+  const showSlotClipProperties = useCallback((compId: string, duration: number) => {
+    ensureSlotClipSettings?.(compId, duration);
+    selectSlotComposition?.(compId);
     try {
       useDockStore.getState().activatePanelType('clip-properties');
     } catch {
       // Keep slot triggering functional even if dock persistence is unavailable.
     }
     window.dispatchEvent(new CustomEvent('openPropertiesTab', { detail: { tab: 'slot-clip' } }));
+  }, [ensureSlotClipSettings, selectSlotComposition]);
+
+  // Click = select slot, open Slot Clip tab, and keep layer activation local to slot view.
+  const handleSlotClick = useCallback((comp: Composition, slotIndex: number) => {
+    const layerIndex = Math.floor(slotIndex / GRID_COLS);
+    const wasLayerActiveForComp = useMediaStore.getState().activeLayerSlots[layerIndex] === comp.id;
 
     if (flags.useLiveSlotTrigger) {
-      triggerLiveSlot(comp.id, layerIndex);
-      if (wasLayerActiveForComp) {
-        layerPlaybackManager.activateLayer(layerIndex, comp.id, undefined, { slotIndex });
+      // The layer switches first (a prepared slot shows on the next frame); the store and
+      // the Slot Clip tab follow. A click on the playing slot restarts it without a reload.
+      if (wasLayerActiveForComp && layerPlaybackManager.getLayerState(layerIndex)?.compositionId === comp.id) {
+        layerPlaybackManager.restartLayer(layerIndex);
+      } else {
+        layerPlaybackManager.activateLayer(layerIndex, comp.id, undefined, { slotIndex, transition: true });
       }
+      triggerLiveSlot(comp.id, layerIndex);
+      window.setTimeout(() => showSlotClipProperties(comp.id, comp.duration), 0);
       return;
     }
+
+    showSlotClipProperties(comp.id, comp.duration);
 
     openSlotInEditor(comp.id);
     useMediaStore.getState().activateOnLayer(comp.id, layerIndex);
     if (wasLayerActiveForComp) {
       layerPlaybackManager.activateLayer(layerIndex, comp.id, undefined, { slotIndex });
     }
-  }, [ensureSlotClipSettings, openSlotInEditor, selectSlotComposition, triggerLiveSlot]);
+  }, [openSlotInEditor, showSlotClipProperties, triggerLiveSlot]);
 
   const handleSlotDoubleClick = useCallback((comp: Composition) => {
     openSlotInEditor(comp.id);
@@ -297,6 +306,12 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
     const compOnLayer = activeLayerSlots[layerIndex];
 
     selectSlotComposition?.(null);
+    if (flags.useLiveSlotTrigger) {
+      // Live slots never took over the editor: the layer fades out, the editor stays as it is.
+      layerPlaybackManager.releaseLayer(layerIndex, { transition: true });
+      deactivateLayer(layerIndex);
+      return;
+    }
     deactivateLayer(layerIndex);
 
     // Check which layers are still active after removing this one
@@ -360,6 +375,16 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
   const handleColumnClick = useCallback((colIndex: number) => {
     const slotMap = getSlotMap(TOTAL_SLOTS);
     if (flags.useLiveSlotTrigger) {
+      // Every row switches with its slot's crossfade; rows empty in this column fade out.
+      for (let row = 0; row < GRID_ROWS; row++) {
+        const slotIndex = row * GRID_COLS + colIndex;
+        const comp = slotMap[slotIndex];
+        if (comp) {
+          layerPlaybackManager.ensureLayer(row, comp.id, undefined, { slotIndex, transition: true });
+        } else {
+          layerPlaybackManager.releaseLayer(row, { transition: true });
+        }
+      }
       triggerLiveColumn(colIndex);
       return;
     }
@@ -504,8 +529,10 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
           gridTemplateRows: `24px repeat(${GRID_ROWS}, ${SLOT_SIZE}px)`,
         }}
       >
-        {/* Empty corner */}
-        <div className="slot-grid-corner" />
+        {/* Corner: master opacity of all live layers */}
+        <div className="slot-grid-corner">
+          <SlotGridLayerFader layer="master" />
+        </div>
 
         {/* Column headers — clickable to activate column */}
         {Array.from({ length: GRID_COLS }, (_, i) => (
@@ -522,19 +549,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
         {/* Rows: label + slots */}
         {Array.from({ length: GRID_ROWS }, (_, rowIndex) => (
           <Fragment key={`row-${rowIndex}`}>
-            <div className="slot-grid-row-label">
-              <span className="slot-grid-row-letter">{String.fromCharCode(65 + rowIndex)}</span>
-              <input
-                type="range"
-                className="slot-grid-opacity-slider"
-                min={0}
-                max={1}
-                step={0.01}
-                value={layerOpacities[rowIndex] ?? 1}
-                onChange={(e) => setLayerOpacity(rowIndex, parseFloat(e.target.value))}
-                title={`Layer ${String.fromCharCode(65 + rowIndex)} opacity: ${Math.round((layerOpacities[rowIndex] ?? 1) * 100)}%`}
-              />
-            </div>
+            <SlotGridLayerFader layer={rowIndex} />
             {Array.from({ length: GRID_COLS }, (_, colIndex) => {
               const slotIndex = rowIndex * GRID_COLS + colIndex;
               const comp = slotMap[slotIndex];
@@ -565,6 +580,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
                       `${isDragOver && !isSelf ? ' drag-over' : ''}`
                     }
                     data-comp-id={comp.id}
+                    data-slot-index={slotIndex}
                     style={{
                       position: 'relative',
                       ...(thumbUrl
@@ -620,6 +636,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
                 <div
                   key={slotIndex}
                   className={`slot-grid-item empty${isDragOver ? ' drag-over' : ''}`}
+                  data-slot-index={slotIndex}
                   style={{ position: 'relative' }}
                   onClick={() => handleEmptySlotClick(slotIndex)}
                   onDragEnter={handleDragEnter}

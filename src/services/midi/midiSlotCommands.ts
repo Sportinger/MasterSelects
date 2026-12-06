@@ -1,5 +1,7 @@
+import { flags } from '../../engine/featureFlags';
 import { useMediaStore } from '../../stores/mediaStore';
 import type { SlotMIDIBinding } from '../../types/midi';
+import { layerPlaybackManager } from '../layerPlaybackManager';
 
 export async function triggerSlotMIDIAction(slotIndex: number): Promise<void> {
   const mediaStore = useMediaStore.getState();
@@ -12,6 +14,15 @@ export async function triggerSlotMIDIAction(slotIndex: number): Promise<void> {
   }
 
   const layerIndex = Math.floor(slotIndex / 12);
+  if (flags.useLiveSlotTrigger) {
+    // Same as a click on the slot: the layer switches with the slot's crossfade (also
+    // while the Slot Grid is closed); the playing slot restarts.
+    if (layerPlaybackManager.getLayerState(layerIndex)?.compositionId === compositionId) {
+      layerPlaybackManager.restartLayer(layerIndex);
+    } else {
+      layerPlaybackManager.activateLayer(layerIndex, compositionId, undefined, { slotIndex, transition: true });
+    }
+  }
   mediaStore.triggerLiveSlot(compositionId, layerIndex);
 }
 
