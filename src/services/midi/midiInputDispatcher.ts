@@ -15,6 +15,7 @@ import {
 } from '../../types/midi';
 import { Logger } from '../logger';
 import { recordMIDIInputMessage } from './midiInputMonitor';
+import { markEditorInputActivity } from '../render/editorInputActivity';
 import {
   triggerMarkerMIDIBinding,
   triggerMIDIParameterBinding,
@@ -286,6 +287,7 @@ function handleControlChange(channel: number, control: number, value: number): v
  */
 export function dispatchMIDIInputMessage(data: ArrayLike<number>, sourceId?: string): void {
   try {
+    markEditorInputActivity();
     recordMIDIInputMessage(data, sourceId);
     const status = data[0] ?? 0;
     const data1 = data[1] ?? 0;
