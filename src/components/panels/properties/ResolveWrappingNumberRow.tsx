@@ -57,7 +57,7 @@ export function ResolveWrappingNumberRow({
   const change = (next: number) => { if (Number.isFinite(next)) onChange(next); };
   // The turn is the declared one (min..max), also when the slider range was narrowed in its settings.
   const sliderValue = wrappedSliderValue(value, min, max);
-  return <ResolveInspectorRow label={label} disabled={disabled} title={title} className={actions ? 'resolve-inspector-row--extra-action' : undefined} actions={<>
+  return <ResolveInspectorRow label={label} midiTarget={midiTarget} disabled={disabled} title={title} className={actions ? 'resolve-inspector-row--extra-action' : undefined} actions={<>
     {actions}
     {keyframeToggle}
     <ResolveInspectorIconButton ariaLabel={`Reset ${label}`} className="resolve-inspector-reset-button"
