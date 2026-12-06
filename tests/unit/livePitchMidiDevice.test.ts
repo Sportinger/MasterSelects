@@ -103,8 +103,9 @@ describe('LiveNotesMidiDevice rhythm outputs', () => {
   };
 
   it('keeps every CC number to itself and clear of the existing ones', () => {
-    const { chromaBase, ...single } = LIVE_NOTES_CC;
-    const numbers = [...Object.values(single), ...Array.from({ length: 12 }, (_, pc) => chromaBase + pc)];
+    const { chromaBase, taughtPlayingBase, taughtPositionBase, ...single } = LIVE_NOTES_CC;
+    const range = (base: number, length: number) => Array.from({ length }, (_, i) => base + i);
+    const numbers = [...Object.values(single), ...range(chromaBase, 12), ...range(taughtPlayingBase, 8), ...range(taughtPositionBase, 8)];
     expect(new Set(numbers).size).toBe(numbers.length);
     expect(Math.max(...numbers)).toBeLessThan(120);
   });

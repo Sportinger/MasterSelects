@@ -2,6 +2,7 @@
 // worker frame results and the worker/worklet message shapes (runtime only).
 
 import type { LiveNoteEvent, LiveNoteSummary } from './liveNoteTracker';
+import type { TaughtPart } from './parts/taughtParts';
 import type { LiveSplitMode } from './voices/liveVoicesTypes';
 import type { BeatModelFrame, LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 
@@ -30,6 +31,8 @@ export interface LivePitchOutputs {
   parts: boolean;
   /** Instruments heard (needs `split`). */
   instruments: boolean;
+  /** Taught parts: playing and position of each. */
+  taught: boolean;
 }
 
 /** Durable settings of one analysis (no runtime handles). */
@@ -49,6 +52,8 @@ export interface LivePitchAnalysisSettings {
   sensitivity: number;
   /** Split the sound into drums, bass, vocals and the rest on the graphics card. */
   split: LiveSplitMode;
+  /** Changed only through the store's part actions, so no edit can drop another part. */
+  taughtParts: TaughtPart[];
   outputs: LivePitchOutputs;
 }
 
@@ -141,6 +146,7 @@ export const DEFAULT_LIVE_PITCH_OUTPUTS: LivePitchOutputs = {
   voices: true,
   parts: true,
   instruments: true,
+  taught: true,
 };
 
 /** Bass, melody, parts and instruments share one worker. */

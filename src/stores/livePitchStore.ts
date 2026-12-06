@@ -3,14 +3,18 @@
 // worker and virtual MIDI device live in livePitchManager.
 
 import { create } from 'zustand';
-import { persist, subscribeWithSelector } from 'zustand/middleware';
+import { createJSONStorage, persist, subscribeWithSelector, type PersistStorage } from 'zustand/middleware';
 import { DEFAULT_LIVE_PITCH_DEADLINE_MS } from '../services/livePitch/jitMpeCalibration';
 import {
   DEFAULT_LIVE_PITCH_OUTPUTS,
   type LivePitchAnalysisSettings,
   type LivePitchSourceKind,
 } from '../services/livePitch/livePitchTypes';
+import { freePartSlot, newPartName, type TaughtPart, type TaughtPartDraft, type TaughtPartStatus } from '../services/livePitch/parts/taughtParts';
+import { Logger } from '../services/logger';
 import type { LiveVoicesFrame } from '../services/livePitch/voices/liveVoicesTypes';
+
+const log = Logger.create('LivePitchStore');
 
 export type LivePitchRunState = 'stopped' | 'starting' | 'running' | 'error';
 
@@ -35,6 +39,12 @@ export interface LivePitchRuntimeStatus {
   beatConfidence: number;
   /** Bass, melody, split parts and instruments; null while switched off. */
   voices: LiveVoicesFrame | null;
+  /** Taught parts: which one plays and how well each matches. */
+  taught: TaughtPartStatus[];
+  /** While a part is being taught: what was heard so far. */
+  teaching: { seconds: number; notes: number } | null;
+  /** Result of the last teaching that needs the user's attention. */
+  teachingNote: string | null;
   /** Mean frontend + network time per hop (ms). */
   computeMs: number;
   /** Estimated audio-to-MIDI latency (ms): head delay + hop + compute + input buffering. */
@@ -60,6 +70,9 @@ export const IDLE_LIVE_PITCH_STATUS: LivePitchRuntimeStatus = {
   bpm: 0,
   beatConfidence: 0,
   voices: null,
+  taught: [],
+  teaching: null,
+  teachingNote: null,
   computeMs: 0,
   latencyMs: 0,
   deadlineMs: DEFAULT_LIVE_PITCH_DEADLINE_MS,
@@ -71,7 +84,11 @@ interface LivePitchStoreState {
   analyses: LivePitchAnalysisSettings[];
   runtime: Record<string, LivePitchRuntimeStatus>;
   addAnalysis: (source: LivePitchSourceKind, patch?: Partial<LivePitchAnalysisSettings>) => LivePitchAnalysisSettings;
-  updateAnalysis: (id: string, patch: Partial<Omit<LivePitchAnalysisSettings, 'id'>>) => void;
+  updateAnalysis: (id: string, patch: Partial<Omit<LivePitchAnalysisSettings, 'id' | 'taughtParts'>>) => void;
+  /** Null when the analysis is gone or all slots are taken. */
+  addTaughtPart: (id: string, draft: TaughtPartDraft) => TaughtPart | null;
+  renameTaughtPart: (id: string, partId: string, name: string) => void;
+  removeTaughtPart: (id: string, partId: string) => void;
   removeAnalysis: (id: string) => void;
   setRuntime: (id: string, patch: Partial<LivePitchRuntimeStatus>) => void;
   clearRuntime: (id: string) => void;
@@ -91,11 +108,53 @@ function nextLabel(analyses: readonly LivePitchAnalysisSettings[]): string {
 
 /** Saved analyses from before a setting or an output existed get its default. */
 function withAllOutputs(analysis: LivePitchAnalysisSettings): LivePitchAnalysisSettings {
-  return { ...analysis, split: analysis.split ?? 'off', outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS, ...analysis.outputs } };
+  return { ...analysis, split: analysis.split ?? 'off', taughtParts: analysis.taughtParts ?? [], outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS, ...analysis.outputs } };
 }
 
-function createId(): string {
-  return `live-notes-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
+function withParts(
+  analyses: readonly LivePitchAnalysisSettings[],
+  id: string,
+  change: (parts: TaughtPart[]) => TaughtPart[],
+): LivePitchAnalysisSettings[] {
+  return analyses.map((analysis) => (analysis.id === id ? { ...analysis, taughtParts: change(analysis.taughtParts) } : analysis));
+}
+
+const STORAGE_KEY = 'masterselects-live-notes';
+type SavedState = Pick<LivePitchStoreState, 'analyses'>;
+
+/** The analyses last read from or written to the browser's storage. */
+let storedAnalyses: LivePitchAnalysisSettings[] | null = null;
+let lastWriteFailed = false;
+
+/** True when the browser refused the last write (storage full): the changes are gone after a reload. */
+export function didSavingLivePitchSettingsFail(): boolean {
+  return lastWriteFailed;
+}
+
+/**
+ * Writes only when the analyses changed. The runtime status changes many times per second: writing
+ * the taught parts each time would cost time, and a second tab would overwrite what this one saved.
+ */
+function createSettingsStorage(): PersistStorage<SavedState> | undefined {
+  const json = createJSONStorage<SavedState>(() => localStorage);
+  return json && {
+    ...json,
+    setItem: (name, value) => {
+      if (value.state.analyses === storedAnalyses) return;
+      storedAnalyses = value.state.analyses;
+      try {
+        json.setItem(name, value);
+        lastWriteFailed = false;
+      } catch (error) {
+        lastWriteFailed = true;
+        log.error('Live Notes settings could not be saved', error);
+      }
+    },
+  };
+}
+
+function createId(kind = 'live-notes'): string {
+  return `${kind}-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`;
 }
 
 export const useLivePitchStore = create<LivePitchStoreState>()(
@@ -117,6 +176,7 @@ export const useLivePitchStore = create<LivePitchStoreState>()(
             midiChannel: nextFreeMidiChannel(analyses),
             sensitivity: 0,
             split: 'off',
+            taughtParts: [],
             outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS },
             ...patch,
           };
@@ -127,6 +187,20 @@ export const useLivePitchStore = create<LivePitchStoreState>()(
           set((state) => ({
             analyses: state.analyses.map((analysis) => (analysis.id === id ? { ...analysis, ...patch, id } : analysis)),
           })),
+        addTaughtPart: (id, draft) => {
+          const parts = get().analyses.find((analysis) => analysis.id === id)?.taughtParts;
+          const slot = parts ? freePartSlot(parts) : -1;
+          if (!parts || slot < 0) return null;
+          const part: TaughtPart = { id: createId('part'), name: newPartName(parts, slot), slot, ...draft };
+          set((state) => ({ analyses: withParts(state.analyses, id, (list) => [...list, part]) }));
+          return part;
+        },
+        renameTaughtPart: (id, partId, name) =>
+          set((state) => ({
+            analyses: withParts(state.analyses, id, (parts) => parts.map((part) => (part.id === partId ? { ...part, name } : part))),
+          })),
+        removeTaughtPart: (id, partId) =>
+          set((state) => ({ analyses: withParts(state.analyses, id, (parts) => parts.filter((part) => part.id !== partId)) })),
         removeAnalysis: (id) =>
           set((state) => {
             const runtime = { ...state.runtime };
@@ -146,13 +220,22 @@ export const useLivePitchStore = create<LivePitchStoreState>()(
           }),
       }),
       {
-        name: 'masterselects-live-notes',
+        name: STORAGE_KEY,
+        storage: createSettingsStorage(),
         partialize: (state) => ({ analyses: state.analyses }),
-        merge: (saved, current) => ({
-          ...current,
-          analyses: ((saved as Partial<LivePitchStoreState> | undefined)?.analyses ?? current.analyses).map(withAllOutputs),
-        }),
+        merge: (saved, current) => {
+          const stored = (saved as Partial<SavedState> | undefined)?.analyses;
+          const analyses = (stored ?? current.analyses).map(withAllOutputs);
+          if (stored) storedAnalyses = analyses;
+          return { ...current, analyses };
+        },
       },
     ),
   ),
 );
+
+// Another tab of the editor changed the settings: take them over, or the next change here would drop its parts.
+globalThis.addEventListener?.('storage', (event: Event) => {
+  if (!(event instanceof StorageEvent)) return;
+  if (event.key === STORAGE_KEY && event.newValue) void useLivePitchStore.persist.rehydrate();
+});

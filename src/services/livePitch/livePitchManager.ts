@@ -8,13 +8,14 @@ import voicesModelUrl from './model/swift-f0.onnx?url';
 import modelUrl from './model/jit-mpe-s1.onnx?url';
 import { Logger } from '../logger';
 import { useMIDIStore } from '../../stores/midiStore';
-import { useLivePitchStore, IDLE_LIVE_PITCH_STATUS } from '../../stores/livePitchStore';
+import { didSavingLivePitchSettingsFail, useLivePitchStore, IDLE_LIVE_PITCH_STATUS } from '../../stores/livePitchStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { dispatchMIDIInputMessage } from '../midi/midiInputDispatcher';
 import { createLiveCaptureNode, type LiveCaptureNode } from './capture/liveCaptureWorklet';
 import { JIT_MPE_FRAME_MS, resolveDeadlineHead } from './jitMpeCalibration';
 import { LiveNotesMidiDevice, type LiveNotesLearnControl } from './liveNotesMidiDevice';
 import { openLivePitchSource, type LivePitchSourceHandle } from './livePitchSources';
+import { LiveParts } from './parts/liveParts';
 import { needsBeatModel, needsVoices } from './livePitchTypes';
 import type { LiveSplitMode, LiveVoicesFrame, LiveVoicesWorkerMessage, LiveVoicesWorkerRequest } from './voices/liveVoicesTypes';
 import type { LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
@@ -62,6 +63,7 @@ interface LivePitchSession {
   voicesSplit: LiveSplitMode;
   voices: LiveVoicesFrame | null;
   device: LiveNotesMidiDevice;
+  parts: LiveParts;
   roll: LivePitchRoll;
   rhythm: LiveRhythmView;
   bpm: number;
@@ -140,6 +142,39 @@ export class LivePitchManager {
     return true;
   }
 
+  /** Records the next notes as a new part until finishTeaching. */
+  startTeaching(id: string): void {
+    const session = this.sessions.get(id);
+    if (!session) return;
+    session.parts.startTeaching();
+    setStatus(id, { teaching: session.parts.teaching, teachingNote: null });
+  }
+
+  finishTeaching(id: string): void {
+    const session = this.sessions.get(id);
+    if (session) this.saveTaughtPart(session);
+  }
+
+  cancelTeaching(id: string): void {
+    this.sessions.get(id)?.parts.cancelTeaching();
+    setStatus(id, { teaching: null });
+  }
+
+  private saveTaughtPart({ id, parts }: LivePitchSession): void {
+    const result = parts.finishTeaching();
+    if (!result || !settingsOf(id)) return;
+    let note: string | null = null;
+    if ('problem' in result) {
+      note = result.problem;
+    } else {
+      const part = useLivePitchStore.getState().addTaughtPart(id, result.draft);
+      if (!part) note = 'Not saved: all eight parts are taken. Delete one first.';
+      else if (didSavingLivePitchSettingsFail()) note = `${part.name} works now but is gone after a reload: the browser storage is full.`;
+      else if (result.similar) note = `${part.name} is much like ${result.similar}: they may not be told apart.`;
+    }
+    setStatus(id, { teaching: null, teachingNote: note });
+  }
+
   private createDevice(settings: LivePitchAnalysisSettings): LiveNotesMidiDevice {
     return new LiveNotesMidiDevice({
       channel: settings.midiChannel,
@@ -176,6 +211,7 @@ export class LivePitchManager {
       voicesSplit: 'off',
       voices: null,
       device: this.createDevice(settings),
+      parts: new LiveParts(),
       roll: {
         velocities: new Uint8Array(LIVE_PITCH_ROLL_FRAMES * 88),
         onsets: new Uint8Array(LIVE_PITCH_ROLL_FRAMES),
@@ -191,6 +227,7 @@ export class LivePitchManager {
       onsets: 0,
       pendingOnset: false,
     };
+    session.parts.setParts(settings.taughtParts);
     this.sessions.set(id, session);
     setStatus(id, { ...IDLE_LIVE_PITCH_STATUS, state: 'starting', deadlineMs: resolveDeadlineHead(settings.deadlineMs).deadlineMs });
     const alive = () => this.sessions.get(id)?.generation === generation;
@@ -251,6 +288,8 @@ export class LivePitchManager {
     const session = this.sessions.get(id);
     if (!session) return;
     this.sessions.delete(id);
+    // What was played so far is not lost when the source stops.
+    this.saveTaughtPart(session);
     session.device.releaseAll();
     session.capture?.dispose();
     try {
@@ -266,7 +305,7 @@ export class LivePitchManager {
       const worker = session.worker;
       globalThis.setTimeout(() => worker.terminate(), 500);
     }
-    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180, bpm: 0, beatConfidence: 0, voices: null });
+    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180, bpm: 0, beatConfidence: 0, voices: null, taught: [], teaching: null });
   }
 
   /** The beat model costs about a tenth of a CPU core: it runs only while an output needs it. */
@@ -353,6 +392,7 @@ export class LivePitchManager {
     if (!session) return;
     session.device.setChannel(settings.midiChannel);
     session.device.setOutputs(settings.outputs);
+    session.parts.setParts(settings.taughtParts);
     session.capture?.setChannel(settings.channel);
     this.syncBeatWorker(session, settings);
     this.syncVoicesWorker(session, settings);
@@ -402,8 +442,21 @@ export class LivePitchManager {
     session.rhythm.version += 1;
   }
 
+  private handleParts({ id, parts, device }: LivePitchSession, result: LivePitchFrameResult): void {
+    const states = parts.push(result);
+    const taught = settingsOf(id)?.taughtParts;
+    if (states && taught) {
+      device.handleTaught(taught.map(({ id: partId, slot }) => {
+        const state = states.find((candidate) => candidate.id === partId);
+        return { slot, playing: state?.playing ?? false, position: state?.position ?? 0 };
+      }));
+    }
+    if (parts.full) this.finishTeaching(id);
+  }
+
   private handleFrame(session: LivePitchSession, result: LivePitchFrameResult): void {
     session.device.handleFrame(result);
+    this.handleParts(session, result);
     if (result.frame < 0) return;
     const { roll } = session;
     const row = roll.head;
@@ -431,6 +484,8 @@ export class LivePitchManager {
       bpm: session.bpm,
       beatConfidence: session.beatConfidence,
       voices: session.voices,
+      taught: session.parts.states(),
+      teaching: session.parts.teaching,
       computeMs,
       deadlineMs: result.deadlineMs,
       // Head delay + one hop of buffering + compute + the context's input buffering.

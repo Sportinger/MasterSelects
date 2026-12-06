@@ -15,6 +15,7 @@ import { LIVE_NOTES_PITCH_CLASS_NAMES } from '../../../services/livePitch/liveNo
 import { needsBeatModel, type LivePitchAnalysisSettings, type LivePitchOutputs } from '../../../services/livePitch/livePitchTypes';
 import { getMIDINoteName } from '../../../types/midi';
 import { LiveRhythmStrip } from './LiveRhythmStrip';
+import { LiveTaughtParts } from './LiveTaughtParts';
 import { LiveVoicesStrip } from './LiveVoicesStrip';
 import { LivePitchRollCanvas } from './LivePitchRollCanvas';
 
@@ -166,6 +167,18 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
     label: `Channel ${index + 1}`,
   }));
 
+  const outputRows: OutputRow[] = [
+    {
+      key: 'taught',
+      label: 'Taught parts',
+      detail: `CC ${LIVE_NOTES_CC.taughtPlayingBase}-${LIVE_NOTES_CC.taughtPlayingBase + 7} playing, ${LIVE_NOTES_CC.taughtPositionBase}-${LIVE_NOTES_CC.taughtPositionBase + 7} position`,
+      learn: analysis.taughtParts.toSorted((a, b) => a.slot - b.slot).flatMap(({ name, slot }) => [
+        { control: `taughtPlaying${slot}` as const, label: name },
+        { control: `taughtPosition${slot}` as const, label: 'Pos' },
+      ]),
+    },
+    ...OUTPUT_ROWS,
+  ];
   const levelPercent = Math.max(0, Math.min(100, ((status.levelDb + 60) / 60) * 100));
   const notesText = status.notes.length
     ? status.notes.map((note) => getMIDINoteName(note)).join(' ')
@@ -301,9 +314,10 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
         />
 
         <LiveVoicesStrip voices={running ? status.voices : null} split={analysis.split} />
+        <LiveTaughtParts analysis={analysis} status={status} />
 
         <div className="live-notes-outputs">
-          {OUTPUT_ROWS.map((row) => (
+          {outputRows.map((row) => (
             <div key={row.key} className="live-notes-output-row">
               <label className="live-notes-checkbox" title={row.detail}>
                 <input

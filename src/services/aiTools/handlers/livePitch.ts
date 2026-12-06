@@ -1,6 +1,7 @@
 // Live Notes tool handlers (see definitions/livePitch.ts).
 
 import { IDLE_LIVE_PITCH_STATUS, useLivePitchStore } from '../../../stores/livePitchStore';
+import { LIVE_NOTES_CC } from '../../livePitch/liveNotesMidiDevice';
 import type {
   LivePitchAnalysisSettings,
   LivePitchOutputs,
@@ -10,7 +11,7 @@ import type { ToolResult } from '../types';
 
 const SOURCES: readonly LivePitchSourceKind[] = ['input', 'tab', 'track', 'master'];
 const OUTPUT_KEYS: ReadonlyArray<keyof LivePitchOutputs> = [
-  'notes', 'level', 'onset', 'count', 'range', 'pitchClass', 'chroma', 'drums', 'bands', 'beat', 'tempo', 'pattern', 'voices', 'parts', 'instruments',
+  'notes', 'level', 'onset', 'count', 'range', 'pitchClass', 'chroma', 'drums', 'bands', 'beat', 'tempo', 'pattern', 'voices', 'parts', 'instruments', 'taught',
 ];
 
 async function manager() {
@@ -23,6 +24,13 @@ function describe(analysis: LivePitchAnalysisSettings) {
   const status = useLivePitchStore.getState().runtime[analysis.id] ?? IDLE_LIVE_PITCH_STATUS;
   return {
     ...analysis,
+    taughtParts: analysis.taughtParts.map(({ id, name, slot, seconds }) => ({
+      name,
+      seconds,
+      playingCC: LIVE_NOTES_CC.taughtPlayingBase + slot,
+      positionCC: LIVE_NOTES_CC.taughtPositionBase + slot,
+      playing: status.taught.some((part) => part.id === id && part.playing),
+    })),
     state: status.state,
     error: status.error,
     sourceLabel: status.sourceLabel,

@@ -6,7 +6,8 @@
 import { useLivePitchStore } from '../../stores/livePitchStore';
 import { setParameterMIDIBinding, startLearningParameterMIDIBinding } from '../midi/midiBindingMutations';
 import { getMIDINoteName, type MIDIParameterBinding, type MIDIParameterMessageBinding, type MIDIParameterTarget } from '../../types/midi';
-import { learnControlNumber, type LiveNotesLearnControl } from './liveNotesMidiDevice';
+import { LIVE_NOTES_CC, learnControlNumber, type LiveNotesLearnControl } from './liveNotesMidiDevice';
+import { MAX_TAUGHT_PARTS } from './parts/taughtParts';
 import type { LivePitchAnalysisSettings, LivePitchOutputs } from './livePitchTypes';
 
 export interface LiveNotesMappableOutput {
@@ -65,6 +66,20 @@ export const LIVE_NOTES_CHROMA_OUTPUTS: readonly LiveNotesMappableOutput[] = LIV
   damping: true,
 }));
 
+/** Two outputs per taught part, by its name. */
+export function taughtPartOutputs(analysis: Pick<LivePitchAnalysisSettings, 'taughtParts'>): LiveNotesMappableOutput[] {
+  return analysis.taughtParts.toSorted((a, b) => a.slot - b.slot).flatMap(({ name, slot }): LiveNotesMappableOutput[] => [
+    { control: `taughtPlaying${slot}`, label: `${name}: playing`, output: 'taught', damping: false },
+    { control: `taughtPosition${slot}`, label: `${name}: position`, output: 'taught', damping: true },
+  ]);
+}
+
+/** Slot of a taught part's CC whose part was deleted: the next part taught takes it over. */
+function emptyTaughtLabel(control: number): string | null {
+  const slot = control - LIVE_NOTES_CC.taughtPlayingBase;
+  return slot >= 0 && slot < 2 * MAX_TAUGHT_PARTS ? `Deleted part ${(slot % MAX_TAUGHT_PARTS) + 1}` : null;
+}
+
 export function getLiveNotesOutputMessage(
   analysis: Pick<LivePitchAnalysisSettings, 'midiChannel'>,
   control: LiveNotesLearnControl,
@@ -94,10 +109,12 @@ export function findLiveNotesBindingSource(
   const analysis = analyses.find((candidate) => candidate.midiChannel === message.channel);
   if (!analysis) return null;
   if (message.type === 'note') return { analysis, label: `Note ${getMIDINoteName(message.note)}` };
-  const output = LIVE_NOTES_MAPPABLE_OUTPUTS.find((candidate) => learnControlNumber(candidate.control) === message.control);
+  const output = [...LIVE_NOTES_MAPPABLE_OUTPUTS, ...taughtPartOutputs(analysis)].find((candidate) => learnControlNumber(candidate.control) === message.control);
   if (output) return { analysis, label: output.label };
   const chroma = LIVE_NOTES_CHROMA_OUTPUTS.find((candidate) => learnControlNumber(candidate.control) === message.control);
-  return chroma ? { analysis, label: `Chroma ${chroma.label}` } : null;
+  if (chroma) return { analysis, label: `Chroma ${chroma.label}` };
+  const empty = emptyTaughtLabel(message.control);
+  return empty ? { analysis, label: empty } : null;
 }
 
 function switchOutputOn(analysisId: string, output: keyof LivePitchOutputs): LivePitchAnalysisSettings | null {

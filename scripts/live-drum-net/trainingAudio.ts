@@ -62,7 +62,7 @@ function pcm(zone: Zone): Float32Array {
 }
 
 /** One GM note; `detune` in semitones, unit peak. */
-function gmNote(file: string, note: number, seconds: number, detune = 0): Float32Array {
+export function gmNote(file: string, note: number, seconds: number, detune = 0): Float32Array {
   const { zones, isDrum, sampleRate } = asset(file);
   const zone = zones.find((z) => note >= z.loKey && note <= z.hiKey) ?? zones[zones.length - 1];
   const source = pcm(zone);

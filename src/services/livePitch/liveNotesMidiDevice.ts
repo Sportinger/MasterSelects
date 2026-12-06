@@ -17,6 +17,7 @@
 //   14 bass note (B0 = 1 .. C4 = 127, held)     15 bass strength, 0 between notes
 //   16 melody note (C3 = 1 .. C7 = 127, held)   17 melody strength
 //   80 drums  81 bass  82 vocals  83 rest       levels of the split parts
+//   40..47 taught part 1..8 plays (127, else 0)  48..55 position in it (0..127, 0 while it does not play)
 //   85 piano  86 guitar  87 synth  89 strings  90 winds  9 voice   how sure each one sounds
 // While MIDI learn waits for a message, the continuous CCs pause (they would
 // be learned instead of the intended control); notes still pass, and the
@@ -24,6 +25,7 @@
 
 import type { LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 import { LIVE_INSTRUMENTS, type LiveInstrument, type LiveVoice, type LiveVoicesFrame } from './voices/liveVoicesTypes';
+import { MAX_TAUGHT_PARTS } from './parts/taughtParts';
 import type { LivePitchFrameResult, LivePitchOnset, LivePitchOutputs } from './livePitchTypes';
 
 export const LIVE_NOTES_CC = {
@@ -60,6 +62,9 @@ export const LIVE_NOTES_CC = {
   strings: 89,
   winds: 90,
   voice: 9,
+  /** First of eight, one per slot of a taught part. */
+  taughtPlayingBase: 40,
+  taughtPositionBase: 48,
 } as const;
 
 export type LiveNotesRhythmControl =
@@ -72,7 +77,18 @@ export type LiveNotesLearnControl =
   | 'level' | 'onset' | 'onsetStrength' | 'count' | 'lowest' | 'highest' | 'pitchClass'
   | LiveNotesRhythmControl
   | LiveNotesVoicesControl
+  | LiveNotesTaughtControl
   | `chroma${number}`;
+
+/** Number = slot of the part. */
+export type LiveNotesTaughtControl = `taughtPlaying${number}` | `taughtPosition${number}`;
+
+export interface TaughtPartValues {
+  slot: number;
+  playing: boolean;
+  /** 0..1 */
+  position: number;
+}
 
 const ONSET_HOLD_FRAMES = 2;
 
@@ -126,7 +142,12 @@ export function learnControlNumber(control: LiveNotesLearnControl): number {
     const pc = Number(control.slice('chroma'.length));
     return LIVE_NOTES_CC.chromaBase + Math.max(0, Math.min(11, Number.isFinite(pc) ? pc : 0));
   }
-  return LIVE_NOTES_CC[control as Exclude<LiveNotesLearnControl, `chroma${number}`>];
+  const taught = /^taught(Playing|Position)(\d+)$/.exec(control);
+  if (taught) {
+    const base = taught[1] === 'Playing' ? LIVE_NOTES_CC.taughtPlayingBase : LIVE_NOTES_CC.taughtPositionBase;
+    return base + Math.min(MAX_TAUGHT_PARTS - 1, Number(taught[2]));
+  }
+  return LIVE_NOTES_CC[control as Exclude<LiveNotesLearnControl, `chroma${number}` | LiveNotesTaughtControl>];
 }
 
 export class LiveNotesMidiDevice {
@@ -166,6 +187,7 @@ export class LiveNotesMidiDevice {
     // A parameter must not stay where the last pulse left it.
     for (const output of RHYTHM_OUTPUTS) if (this.outputs[output] && !outputs[output]) this.clearRhythm(output);
     for (const output of VOICES_OUTPUTS) if (this.outputs[output] && !outputs[output]) this.clearVoices(output);
+    if (this.outputs.taught && !outputs.taught) this.sendTaught([]);
     this.outputs = { ...outputs };
   }
 
@@ -234,6 +256,22 @@ export class LiveNotesMidiDevice {
     else if (this.outputs.instruments) for (const name of LIVE_INSTRUMENTS) this.cc(cc[name], frame.instruments[name] * 127);
   }
 
+  /** The states of all taught parts; a slot that is not listed goes to 0. */
+  handleTaught(parts: readonly TaughtPartValues[]): void {
+    if (this.outputs.taught) this.sendTaught(parts);
+  }
+
+  private sendTaught(parts: readonly TaughtPartValues[]): void {
+    for (let slot = 0; slot < MAX_TAUGHT_PARTS; slot += 1) {
+      const part = parts.find((candidate) => candidate.slot === slot);
+      const values = part?.playing ? [127, part.position * 127] : [0, 0];
+      [LIVE_NOTES_CC.taughtPlayingBase + slot, LIVE_NOTES_CC.taughtPositionBase + slot].forEach((control, i) => {
+        // A slot that never played stays quiet instead of sending a first 0.
+        if (values[i] > 0 || this.lastCC.get(control)) this.cc(control, values[i]);
+      });
+    }
+  }
+
   private clearVoices(output: keyof typeof VOICES_LEVELS): void {
     for (const control of VOICES_LEVELS[output]) {
       if (this.lastCC.get(LIVE_NOTES_CC[control])) this.cc(LIVE_NOTES_CC[control], 0);
@@ -272,6 +310,7 @@ export class LiveNotesMidiDevice {
     }
     for (const output of RHYTHM_OUTPUTS) this.clearRhythm(output);
     for (const output of VOICES_OUTPUTS) this.clearVoices(output);
+    this.sendTaught([]);
   }
 
   private cc(control: number, value: number): void {

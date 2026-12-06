@@ -14,6 +14,7 @@ import {
   LIVE_NOTES_CHROMA_OUTPUTS,
   LIVE_NOTES_MAPPABLE_OUTPUTS,
   mapParameterToLiveNotesOutput,
+  taughtPartOutputs,
   type LiveNotesMappableOutput,
 } from '../../../services/livePitch/liveNotesParameterMapping';
 import { learnControlNumber } from '../../../services/livePitch/liveNotesMidiDevice';
@@ -141,6 +142,12 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
 
   return (
     <>
+      {analysis.taughtParts.length > 0 && (
+        <>
+          {taughtPartOutputs(analysis).map((output) => outputRow(output))}
+          <div className="context-menu-separator" />
+        </>
+      )}
       {LIVE_NOTES_MAPPABLE_OUTPUTS.map((output) => (
         <Fragment key={output.control}>
           {output.separated && <div className="context-menu-separator" />}
