@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { hydrateTransitionCompositionTimeline } from '../../src/services/layerBuilder/layerBuilderTransitionComposition';
 import { createDefaultColorCorrectionState } from '../../src/types/colorCorrection';
-import type { SerializableClip } from '../../src/types';
+import type { SerializableClip } from '../../src/types/timeline';
 
 it('renders a transition with the live clips’ grades, not the copy stored when it was made', () => {
   const stale = { ...createDefaultColorCorrectionState(), enabled: false };

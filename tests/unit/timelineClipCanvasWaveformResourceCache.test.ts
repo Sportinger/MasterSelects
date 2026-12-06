@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { quantizeWaveformWidth } from '../../src/components/timeline/utils/waveformLod';
 import { createTimelineClipCanvasWorkerWaveformResource } from '../../src/components/timeline/utils/timelineClipCanvasWaveformResource';
 import { createTimelineClipCanvasWorkerPreparedResourcesByClipId } from '../../src/components/timeline/utils/timelineClipCanvasPreparedResources';
 import type { TimelineWaveformPyramid } from '../../src/components/timeline/utils/waveformLod';
@@ -53,7 +54,8 @@ describe('prepared timeline waveform reuse', () => {
     expect(trimmed?.columns).not.toEqual(original?.columns);
 
     const zoomed = createTimelineClipCanvasWorkerWaveformResource(clip, undefined, 'detailed', 62, (time) => time * 80, clip);
-    expect(zoomed?.columnCount).toBe(640);
+    // 640 px of waveform, rounded up to the next quarter-octave width so small zoom steps share columns.
+    expect(zoomed?.columnCount).toBe(quantizeWaveformWidth(640));
     const edited = createTimelineClipCanvasWorkerWaveformResource({ ...clip, waveform: [0, 0] }, undefined, 'detailed', 62, zoom, clip);
     expect(edited?.columns.every((value) => value === 0)).toBe(true);
 

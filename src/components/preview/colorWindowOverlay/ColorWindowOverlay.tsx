@@ -5,7 +5,7 @@ import { clearLiveColorPreview, getLiveColorPreview, setLiveColorPreview, subscr
 import { useTimelineStore } from '../../../stores/timeline';
 import { startBatch, endBatch } from '../../../stores/historyStore';
 import { createColorProperty, ensureColorCorrectionState, getActiveColorVersion, getEditableColorNodes, setColorNodeParamValue, type ColorCorrectionState } from '../../../types/colorCorrection';
-import type { AnimatableProperty } from '../../../types';
+import type { AnimatableProperty } from '../../../types/animationProperties';
 import { interpolateKeyframes } from '../../../utils/keyframeInterpolation';
 import { projectLayerUvToCanvas, unprojectCanvasToLayerUv } from '../editModeOverlayMath';
 import { getClipProjectionParams } from '../maskOverlay/maskOverlayProjectionPlans';

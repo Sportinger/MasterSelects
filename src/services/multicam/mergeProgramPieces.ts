@@ -1,5 +1,5 @@
 import type { TimelineClip } from '../../types/timeline';
-import type { Keyframe } from '../../types';
+import type { Keyframe } from '../../types/keyframes';
 
 /**
  * Joins neighbouring multicam program pieces that are one uninterrupted shot: same camera track,

@@ -8,8 +8,6 @@ import { analyzeMaskRetention, type NormalizedRoi } from '../assertions/maskFram
 
 interface CapturedFrame { width: number; height: number; dataUrl: string }
 
-const MASK_NAME = 'Rectangle Mask'
-
 test.describe.configure({ timeout: 240_000 })
 
 /**

@@ -461,7 +461,10 @@ describe('TimelineTrack empty lane right mouse behavior', () => {
   it('mounts a fade shell without the legacy overlay body for an active fade clip', () => {
     const onFadeStart = vi.fn();
 
+    // 4 s at 30 px/s: wide enough for fade handles (narrow clips below NARROW_CLIP_PX get none).
     const { container } = renderTimelineTrack({
+      zoom: 30,
+      timeToPixel: (time) => time * 30,
       clips: [createClip()],
       clipKeyframes: new Map([
         [
@@ -523,8 +526,9 @@ describe('TimelineTrack empty lane right mouse behavior', () => {
     expect(shell?.dataset.activeSlots).toBe('trim fade');
     expect(shell?.style.pointerEvents).toBe('none');
     expect(container.querySelectorAll('.shell-fade-handle')).toHaveLength(2);
-    expect(leftFadeHandle?.style.left).toBe('4px');
-    expect(rightFadeHandle?.style.right).toBe('4px');
+    // A handle sits at the end of its 1 s fade: 30 px minus half the 12 px handle.
+    expect(leftFadeHandle?.style.left).toBe('24px');
+    expect(rightFadeHandle?.style.right).toBe('24px');
     expect(container.querySelector('.fade-curve-svg')).toBeTruthy();
     expect(container.querySelector('.timeline-canvas-dom-overlay .timeline-clip')).toBeNull();
 

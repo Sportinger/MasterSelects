@@ -122,13 +122,8 @@ export class VideoSyncNestedCompositionCoordinator {
     for (const nestedClip of compClip.nestedClips) {
       const nestedVideo = this.deps.getClipHtmlVideoElement(nestedClip);
       if (!nestedVideo) {
-        syncNestedCodecProviderClip({
-          nestedClip,
-          compositionTime: compTime,
-          compositionRate: compRate,
-          ctx,
-          shouldSeekPaused: (provider, time) => this.deps.shouldSeekPausedWebCodecsProvider(provider, time),
-        });
+        syncNestedCodecProviderClip({ nestedClip, compositionTime: compTime, compositionRate: compRate, ctx,
+          shouldSeekPaused: (provider, time) => this.deps.shouldSeekPausedWebCodecsProvider(provider, time) });
         continue;
       }
 

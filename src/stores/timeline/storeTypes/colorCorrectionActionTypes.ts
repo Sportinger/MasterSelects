@@ -3,7 +3,7 @@ import type {
   ColorNodeType,
   ColorParamValue,
   ColorViewMode,
-} from '../../../types';
+} from '../../../types/colorCorrection';
 
 /** Color correction (grade graph, versions, node scope) actions of the timeline store. */
 export interface ColorCorrectionActions {
