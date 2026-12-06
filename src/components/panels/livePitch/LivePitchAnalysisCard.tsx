@@ -1,5 +1,5 @@
 // One Live Notes analysis: source, channel, deadline, sensitivity, MIDI
-// channel, outputs with learn buttons, level meter and piano roll.
+// channel, outputs with learn buttons, level meter, piano roll, tempo and drum pattern.
 
 import { useMemo } from 'react';
 import { InspectorSection } from '../../inspector/InspectorPrimitives';
@@ -12,8 +12,9 @@ import { livePitchManager } from '../../../services/livePitch/livePitchManager';
 import { resolveDeadlineHead, DEFAULT_LIVE_PITCH_DEADLINE_MS } from '../../../services/livePitch/jitMpeCalibration';
 import { LIVE_NOTES_CC, type LiveNotesLearnControl } from '../../../services/livePitch/liveNotesMidiDevice';
 import { LIVE_NOTES_PITCH_CLASS_NAMES } from '../../../services/livePitch/liveNotesParameterMapping';
-import type { LivePitchAnalysisSettings, LivePitchOutputs } from '../../../services/livePitch/livePitchTypes';
+import { needsBeatModel, type LivePitchAnalysisSettings, type LivePitchOutputs } from '../../../services/livePitch/livePitchTypes';
 import { getMIDINoteName } from '../../../types/midi';
+import { LiveRhythmStrip } from './LiveRhythmStrip';
 import { LivePitchRollCanvas } from './LivePitchRollCanvas';
 
 const PITCH_CLASSES = LIVE_NOTES_PITCH_CLASS_NAMES;
@@ -40,6 +41,26 @@ const OUTPUT_ROWS: OutputRow[] = [
     detail: `CC ${LIVE_NOTES_CC.onset} trigger, CC ${LIVE_NOTES_CC.onsetStrength} strength`,
     learn: [{ control: 'onset', label: 'Trigger' }, { control: 'onsetStrength', label: 'Strength' }],
   },
+  {
+    key: 'drums',
+    label: 'Drums',
+    detail: `CC ${LIVE_NOTES_CC.kick} kick, ${LIVE_NOTES_CC.snare} snare, ${LIVE_NOTES_CC.hat} hi-hat`,
+    learn: [{ control: 'kick', label: 'Kick' }, { control: 'snare', label: 'Snare' }, { control: 'hat', label: 'Hat' }],
+  },
+  {
+    key: 'bands',
+    label: 'Bands',
+    detail: `CC ${LIVE_NOTES_CC.bass} bass, ${LIVE_NOTES_CC.mids} mids, ${LIVE_NOTES_CC.highs} highs`,
+    learn: [{ control: 'bass', label: 'Bass' }, { control: 'mids', label: 'Mids' }, { control: 'highs', label: 'Highs' }],
+  },
+  {
+    key: 'beat',
+    label: 'Beat',
+    detail: `CC ${LIVE_NOTES_CC.beat} pulse, ${LIVE_NOTES_CC.beatPhase} beat phase, ${LIVE_NOTES_CC.barPhase} bar phase`,
+    learn: [{ control: 'beat', label: 'Beat' }, { control: 'beatPhase', label: 'Phase' }, { control: 'barPhase', label: 'Bar' }],
+  },
+  { key: 'tempo', label: 'Tempo', detail: `CC ${LIVE_NOTES_CC.tempo} (60 BPM = 1, 200 BPM = 127)`, learn: [{ control: 'tempo', label: 'Send' }] },
+  { key: 'pattern', label: 'Pattern', detail: `CC ${LIVE_NOTES_CC.pattern} (pulses on the learned groove)`, learn: [{ control: 'pattern', label: 'Send' }] },
   { key: 'count', label: 'Note count', detail: `CC ${LIVE_NOTES_CC.count} (12 notes = 127)`, learn: [{ control: 'count', label: 'Send' }] },
   {
     key: 'range',
@@ -230,6 +251,13 @@ export function LivePitchAnalysisCard({ analysis, inputDevices, onShowInputs, in
           {status.error && <div className="live-notes-error" role="alert">{status.error}</div>}
         </div>
         <LivePitchRollCanvas analysisId={analysis.id} running={running} />
+        <LiveRhythmStrip
+          analysisId={analysis.id}
+          running={running}
+          tracking={needsBeatModel(analysis.outputs)}
+          bpm={status.bpm}
+          confidence={status.beatConfidence}
+        />
 
         <div className="live-notes-outputs">
           {OUTPUT_ROWS.map((row) => (

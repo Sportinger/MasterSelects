@@ -28,6 +28,10 @@ export interface LivePitchRuntimeStatus {
   lowest: number | null;
   highest: number | null;
   dominantPitchClass: number | null;
+  /** Tempo of the beat tracking, 0 without a beat. */
+  bpm: number;
+  /** 0..1: how regular the beats are. */
+  beatConfidence: number;
   /** Mean frontend + network time per hop (ms). */
   computeMs: number;
   /** Estimated audio-to-MIDI latency (ms): head delay + hop + compute + input buffering. */
@@ -50,6 +54,8 @@ export const IDLE_LIVE_PITCH_STATUS: LivePitchRuntimeStatus = {
   lowest: null,
   highest: null,
   dominantPitchClass: null,
+  bpm: 0,
+  beatConfidence: 0,
   computeMs: 0,
   latencyMs: 0,
   deadlineMs: DEFAULT_LIVE_PITCH_DEADLINE_MS,
@@ -77,6 +83,11 @@ export function nextFreeMidiChannel(analyses: readonly LivePitchAnalysisSettings
 function nextLabel(analyses: readonly LivePitchAnalysisSettings[]): string {
   const used = new Set(analyses.map((analysis) => analysis.label));
   for (let n = 1; ; n += 1) if (!used.has(`Live Notes ${n}`)) return `Live Notes ${n}`;
+}
+
+/** Saved analyses from before an output existed get its default. */
+function withAllOutputs(analysis: LivePitchAnalysisSettings): LivePitchAnalysisSettings {
+  return { ...analysis, outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS, ...analysis.outputs } };
 }
 
 function createId(): string {
@@ -132,6 +143,10 @@ export const useLivePitchStore = create<LivePitchStoreState>()(
       {
         name: 'masterselects-live-notes',
         partialize: (state) => ({ analyses: state.analyses }),
+        merge: (saved, current) => ({
+          ...current,
+          analyses: ((saved as Partial<LivePitchStoreState> | undefined)?.analyses ?? current.analyses).map(withAllOutputs),
+        }),
       },
     ),
   ),

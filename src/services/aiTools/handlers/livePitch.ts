@@ -9,7 +9,9 @@ import type {
 import type { ToolResult } from '../types';
 
 const SOURCES: readonly LivePitchSourceKind[] = ['input', 'tab', 'track', 'master'];
-const OUTPUT_KEYS: ReadonlyArray<keyof LivePitchOutputs> = ['notes', 'level', 'onset', 'count', 'range', 'pitchClass', 'chroma'];
+const OUTPUT_KEYS: ReadonlyArray<keyof LivePitchOutputs> = [
+  'notes', 'level', 'onset', 'count', 'range', 'pitchClass', 'chroma', 'drums', 'bands', 'beat', 'tempo', 'pattern',
+];
 
 async function manager() {
   const { livePitchManager } = await import('../../livePitch/livePitchManager');
@@ -27,6 +29,8 @@ function describe(analysis: LivePitchAnalysisSettings) {
     channels: status.channels,
     notes: status.notes,
     levelDb: Math.round(status.levelDb * 10) / 10,
+    bpm: Math.round(status.bpm * 10) / 10,
+    beatConfidence: Math.round(status.beatConfidence * 100) / 100,
     latencyMs: Math.round(status.latencyMs),
     computeMs: Math.round(status.computeMs * 100) / 100,
     frames: status.frames,

@@ -8,11 +8,17 @@
 //   22 attack strength              23 sounding notes (12 notes = 127)
 //   24 lowest note number (0=none)  25 highest note number (0=none)
 //   26 pitch class of the strongest note (C=0 .. B=127, held)
+//   27 kick  28 snare  29 hi-hat     hit strength, falling back to 0 in 220 ms
+//   30 pattern                      pulse on the steps the last bars have in common
+//   31 tempo                        60 BPM = 1 .. 200 BPM = 127, 0 = no beat
 //   102..113 chroma C..B (share of the strongest pitch class)
+//   114 bass  115 mids  116 highs   smooth band levels with automatic gain
+//   117 beat  118 beat phase  119 bar phase (four beats)
 // While MIDI learn waits for a message, the continuous CCs pause (they would
 // be learned instead of the intended control); notes still pass, and the
 // panel's learn buttons send one chosen control on purpose.
 
+import type { LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 import type { LivePitchFrameResult, LivePitchOnset, LivePitchOutputs } from './livePitchTypes';
 
 export const LIVE_NOTES_CC = {
@@ -23,14 +29,39 @@ export const LIVE_NOTES_CC = {
   lowest: 24,
   highest: 25,
   pitchClass: 26,
+  kick: 27,
+  snare: 28,
+  hat: 29,
+  pattern: 30,
+  tempo: 31,
   chromaBase: 102,
+  bass: 114,
+  mids: 115,
+  highs: 116,
+  beat: 117,
+  beatPhase: 118,
+  barPhase: 119,
 } as const;
+
+export type LiveNotesRhythmControl =
+  | 'kick' | 'snare' | 'hat' | 'bass' | 'mids' | 'highs' | 'beat' | 'beatPhase' | 'barPhase' | 'tempo' | 'pattern';
 
 export type LiveNotesLearnControl =
   | 'level' | 'onset' | 'onsetStrength' | 'count' | 'lowest' | 'highest' | 'pitchClass'
+  | LiveNotesRhythmControl
   | `chroma${number}`;
 
 const ONSET_HOLD_FRAMES = 2;
+
+/** The CCs of each rhythm switch. */
+const RHYTHM_CONTROLS = {
+  drums: ['kick', 'snare', 'hat'],
+  bands: ['bass', 'mids', 'highs'],
+  beat: ['beat', 'beatPhase', 'barPhase'],
+  tempo: ['tempo'],
+  pattern: ['pattern'],
+} as const satisfies Partial<Record<keyof LivePitchOutputs, readonly LiveNotesRhythmControl[]>>;
+const RHYTHM_OUTPUTS = Object.keys(RHYTHM_CONTROLS) as Array<keyof typeof RHYTHM_CONTROLS>;
 
 export interface LiveNotesMidiDeviceOptions {
   channel: number;
@@ -47,6 +78,11 @@ export function levelToCC(levelDb: number): number {
 
 export function onsetStrengthToCC(strengthDb: number): number {
   return clamp7(((strengthDb - 6) / 30) * 127);
+}
+
+/** 60 BPM = 1, 200 BPM = 127, in equal steps; 0 = no beat. */
+export function tempoToCC(bpm: number): number {
+  return bpm > 0 ? Math.max(1, clamp7(1 + ((bpm - 60) * 126) / 140)) : 0;
 }
 
 export function learnControlNumber(control: LiveNotesLearnControl): number {
@@ -91,6 +127,8 @@ export class LiveNotesMidiDevice {
 
   setOutputs(outputs: LivePitchOutputs): void {
     if (this.outputs.notes && !outputs.notes) this.releaseAll();
+    // A parameter must not stay where the last pulse left it.
+    for (const output of RHYTHM_OUTPUTS) if (this.outputs[output] && !outputs[output]) this.clearRhythm(output);
     this.outputs = { ...outputs };
   }
 
@@ -127,6 +165,23 @@ export class LiveNotesMidiDevice {
     }
   }
 
+  handleRhythm(rhythm: LiveRhythmFrame): void {
+    for (const output of RHYTHM_OUTPUTS) {
+      if (!this.outputs[output]) continue;
+      for (const control of RHYTHM_CONTROLS[output]) {
+        const value = control === 'tempo' ? tempoToCC(rhythm.bpm)
+          : control === 'beatPhase' || control === 'barPhase' ? Math.floor(rhythm[control] * 128) : rhythm[control] * 127;
+        this.cc(LIVE_NOTES_CC[control], value);
+      }
+    }
+  }
+
+  private clearRhythm(output: keyof typeof RHYTHM_CONTROLS): void {
+    for (const control of RHYTHM_CONTROLS[output]) {
+      if (this.lastCC.get(LIVE_NOTES_CC[control])) this.cc(LIVE_NOTES_CC[control], 0);
+    }
+  }
+
   handleOnset(onset: LivePitchOnset): void {
     if (!this.outputs.onset) return;
     this.cc(LIVE_NOTES_CC.onsetStrength, onsetStrengthToCC(onset.strengthDb));
@@ -142,7 +197,7 @@ export class LiveNotesMidiDevice {
     this.send([0xb0 | (this.channel - 1), number, 127]);
   }
 
-  /** Note-Off for every held note and the trigger back to 0 (source stopped or removed). */
+  /** Note-Off for every held note, the trigger and the rhythm values back to 0 (source stopped or removed). */
   releaseAll(): void {
     const status = this.channel - 1;
     for (const note of this.heldNotes()) this.send([0x80 | status, note, 0]);
@@ -151,6 +206,7 @@ export class LiveNotesMidiDevice {
       this.onsetHold = 0;
       if (this.outputs.onset) this.cc(LIVE_NOTES_CC.onset, 0);
     }
+    for (const output of RHYTHM_OUTPUTS) this.clearRhythm(output);
   }
 
   private cc(control: number, value: number): void {
