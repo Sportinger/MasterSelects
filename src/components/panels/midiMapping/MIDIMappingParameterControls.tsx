@@ -1,9 +1,10 @@
-// Min/max/invert/damp and, on buttons, the press mode (Toggle/Momentary/Set): the control row of
+// Min/max/invert/damp, sensitivity and, on buttons, the press mode (Toggle/Momentary/Set): the control row of
 // parameter MIDI mapping cards and of the MIDI Controller popover.
 
 import type { SyntheticEvent } from 'react';
 import { resolveMIDIButtonPressMode, type MIDIParameterBinding } from '../../../types/midi';
 import { MIDI_BUTTON_PRESS_MODES } from '../../../services/midi/midiButtonPress';
+import { MIDISensitivitySlider } from './MIDISensitivitySlider';
 import type { ParameterRangeDraftControls } from './useParameterRangeDrafts';
 
 const stopEventPropagation = (event: SyntheticEvent) => {
@@ -64,6 +65,7 @@ export function MIDIMappingParameterControls({ binding, controls }: MIDIMappingP
         />
         <span>Damp</span>
       </label>
+      <MIDISensitivitySlider binding={binding} />
       {pressMode && (
         <div className="midi-mapping-press" role="radiogroup" aria-label="Button press">
           {MIDI_BUTTON_PRESS_MODES.map((option) => (

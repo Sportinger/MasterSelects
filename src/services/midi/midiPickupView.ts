@@ -11,6 +11,7 @@
 import type { MIDIParameterBinding } from '../../types/midi';
 import { resolveParameterRange } from './midiParameterUtils';
 import { resolveMIDIParameterCurrentValue } from './midiParameterValueResolvers';
+import { resolveMIDISensitivity } from './midiSensitivity';
 import { isMIDIPickupBinding, isMIDIPickupPending, subscribeMIDIPickup } from './midiSlotScope';
 
 export interface MIDIPickupView {
@@ -37,18 +38,21 @@ const NO_VIEWS: readonly MIDIPickupView[] = Object.freeze([]);
 
 /**
  * A parameter value as a knob position 0..1: the inverse of the CC mapping
- * (min + cc / 127 * (max - min), Invert flips the knob). Clamped to the travel.
+ * (min + cc / 127 * sensitivity * (max - min), Invert flips the signal). Clamped to the travel.
  */
 export function toMIDIKnobPosition(
-  binding: Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'currentValue'>,
+  binding: Pick<MIDIParameterBinding, 'min' | 'max' | 'invert' | 'currentValue' | 'sensitivity'>
+    & Partial<Pick<MIDIParameterBinding, 'id' | 'message' | 'press' | 'gate'>>,
   parameterValue: number,
 ): { position: number; outOfRange: boolean } {
   const { min, max } = resolveParameterRange(binding as MIDIParameterBinding);
   const span = max - min;
   const raw = span > 0 ? (parameterValue - min) / span : 0;
-  const outOfRange = raw < -TARGET_STEP || raw > 1 + TARGET_STEP;
   const clamped = Math.max(0, Math.min(1, raw));
-  return { position: binding.invert ? 1 - clamped : clamped, outOfRange };
+  // Below 1x the knob's full travel does not cover the whole range.
+  const travel = (binding.invert ? 1 - clamped : clamped) / resolveMIDISensitivity(binding);
+  const outOfRange = raw < -TARGET_STEP || raw > 1 + TARGET_STEP || travel > 1 + TARGET_STEP;
+  return { position: Math.min(1, travel), outOfRange };
 }
 
 /** Pickup view of one binding, read now. */

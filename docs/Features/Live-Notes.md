@@ -15,7 +15,7 @@ Each analysis listens to one source and becomes its own internal MIDI device, fo
 
 **Tip:** tick **Gate** on a note mapping in the **MIDI Mapping** panel. The parameter then jumps to the note's velocity while the key sounds and falls back to its minimum when the note ends.
 
-One output can drive several parameters: map it on each of them. Every mapping follows it with its own range, **Invert**, **Damp** and **Gate**, so the same level can move eight effects differently.
+One output can drive several parameters: map it on each of them. Every mapping follows it with its own range, [**Sensitivity**](./MIDI-Controller-Panel.md#sensitivity), **Invert**, **Damp** and **Gate**, so the same level can move eight effects differently.
 
 ## Mapping from the right-click menu
 
@@ -31,7 +31,8 @@ Clicking an output maps the parameter at once, without MIDI learn:
 
 - The parameter moves over its full range (**Min**/**Max** from the parameter).
 - **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, chroma) and off for **Attack** and **Pitch class**, so these jump.
-- Choosing the output the parameter already follows keeps your range and Damp.
+- Choosing the output the parameter already follows keeps your range, Damp and Sensitivity.
+- The same menu has the **Sensitivity** slider of the mapping: turn it up when the music is quiet.
 - The bound output has a check mark, and the **Live Notes** entry names it.
 - An output that is switched off in the card is dimmed and marked **off**. Choosing it switches it on.
 

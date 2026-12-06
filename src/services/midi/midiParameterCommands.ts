@@ -8,6 +8,7 @@ import {
 import { pruneMIDILiveValues } from './midiLiveValues';
 import { resolveMIDIParameterCurrentValue } from './midiParameterValueResolvers';
 import { resolveParameterRange } from './midiParameterUtils';
+import { resolveMIDISensitivity } from './midiSensitivity';
 import { isMIDIParameterBindingInScope, shouldApplyPickup } from './midiSlotScope';
 
 const MIDI_PARAMETER_DAMPING_TIME_CONSTANT_MS = 90;
@@ -31,7 +32,8 @@ let frameId: number | null = null;
 let lastFrameTimestamp: number | null = null;
 
 function mapMIDIValueToParameter(binding: MIDIParameterBinding, midiValue: number): number {
-  const safeMIDIValue = Math.max(0, Math.min(127, Number.isFinite(midiValue) ? midiValue : 0));
+  const signal = (Number.isFinite(midiValue) ? midiValue : 0) * resolveMIDISensitivity(binding);
+  const safeMIDIValue = Math.max(0, Math.min(127, signal));
   const { min, max } = resolveParameterRange(binding);
   const normalizedValue = binding.invert ? 127 - safeMIDIValue : safeMIDIValue;
   return min + (normalizedValue / 127) * (max - min);
