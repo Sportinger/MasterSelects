@@ -15,7 +15,7 @@ import type { RenderDeps } from '../RenderDispatcher';
 import type { PreviewFrameRecorder } from './dispatcherTelemetry';
 import { TargetPreviewLayerCollector } from './targetPreviewLayerCollector';
 import { calculateSourcePixelScale } from '../../../utils/sourcePixelScale';
-import type { RenderSurfaceFrameContext } from '../../../services/render/renderHostTypes';
+import type { RenderSurfaceFrameContext, RenderSurfaceSceneContext } from '../../../services/render/renderHostTypes';
 import { Logger } from '../../../services/logger';
 import { resolveNestedPreviewRenderScale } from '../NestedCompRenderer';
 import { useTimelineStore } from '../../../stores/timeline';
@@ -49,7 +49,26 @@ type Process3DLayers = (
   targetId?: string,
   timelineTimeSeconds?: number,
   effectRenderClock?: EffectRenderClockContext,
+  scene?: RenderSurfaceSceneContext & { compositionId: string },
 ) => void;
+
+/**
+ * Render size of a composition that is not open in the editor: its own size at the editor's
+ * preview quality. The engine resolution belongs to the active composition; a 16:9 stage drawn
+ * into a 3840×800 frame came out squeezed. Null = the engine resolution fits.
+ */
+export function resolvePinnedRenderSize(
+  composition: { width: number; height: number } | undefined,
+  activeComposition: { width: number; height: number } | undefined,
+  baseResolution: { width: number; height: number },
+): { width: number; height: number } | null {
+  if (!composition || !activeComposition || composition === activeComposition) return null;
+  if (!(composition.width > 0 && composition.height > 0 && activeComposition.width > 0)) return null;
+  const quality = Math.min(1, baseResolution.width / activeComposition.width);
+  const width = Math.max(1, Math.round(composition.width * quality));
+  const height = Math.max(1, Math.round(composition.height * quality));
+  return width === baseResolution.width && height === baseResolution.height ? null : { width, height };
+}
 
 export class TargetPreviewRenderer {
   private readonly deps: RenderDeps;
@@ -160,10 +179,15 @@ export class TargetPreviewRenderer {
       : null;
     if (!multicamFrame) this.multicamPresentation.release(canvasId, true);
     if (multicamFrame?.unchanged) return;
+    const pinnedSize = viewportOverride || multicamFrame ? null : resolvePinnedRenderSize(
+      composition,
+      mediaState.compositions.find((candidate) => candidate.id === mediaState.activeCompositionId),
+      baseResolution,
+    );
     const width = multicamFrame?.width
-      ?? Math.max(1, Math.min(maxTextureSize, Math.round(viewportOverride?.width ?? baseResolution.width)));
+      ?? Math.max(1, Math.min(maxTextureSize, Math.round(viewportOverride?.width ?? pinnedSize?.width ?? baseResolution.width)));
     const height = multicamFrame?.height
-      ?? Math.max(1, Math.min(maxTextureSize, Math.round(viewportOverride?.height ?? baseResolution.height)));
+      ?? Math.max(1, Math.min(maxTextureSize, Math.round(viewportOverride?.height ?? pinnedSize?.height ?? baseResolution.height)));
     d.compositorPipeline.beginFrame();
     const layerData = this.layerCollector.collect(layers);
     // Layer scales are defined against COMPOSITION pixels even in editor
@@ -172,7 +196,7 @@ export class TargetPreviewRenderer {
     // past the editor camera. camera.viewport stays the panel size.
     const referenceWidth = composition?.width ?? width;
     const referenceHeight = composition?.height ?? height;
-    const usesLocalBuffers = Boolean(viewportOverride) || Boolean(multicamFrame);
+    const usesLocalBuffers = Boolean(viewportOverride) || Boolean(multicamFrame) || pinnedSize !== null;
     if (!usesLocalBuffers) this.releaseTargetBuffers(canvasId);
     const localBuffers = usesLocalBuffers
       ? this.getTargetBuffers(canvasId, device, width, height)
@@ -194,6 +218,7 @@ export class TargetPreviewRenderer {
       canvasId,
       targetTimelineTime,
       effectRenderClock,
+      frameContext?.scene ? { ...frameContext.scene, compositionId: frameContext.compositionId } : undefined,
     );
 
     d.outputPipeline.updateResolution(width, height);

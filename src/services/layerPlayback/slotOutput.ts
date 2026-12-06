@@ -31,6 +31,11 @@ export function registerSlotProgramSource(source: SlotProgramSource | null): voi
   programSource = source;
 }
 
+/** A slot plays or fades out: slot-output compositions show the program, not their own clips. */
+export function isSlotProgramLive(): boolean {
+  return programSource?.isLive() ?? false;
+}
+
 export function isSlotOutputComposition(composition: Pick<Composition, 'slotOutput'> | null | undefined): boolean {
   return composition?.slotOutput === true;
 }

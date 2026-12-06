@@ -6,6 +6,8 @@ import type {
   WorkerFirstCacheRuntimeSnapshot,
 } from '../../engine/texture/ScrubbingCache';
 import type { EngineStats, Layer } from '../../types';
+import type { Keyframe } from '../../types/keyframes';
+import type { TimelineClip, TimelineTrack } from '../../types/timeline';
 import type { FrameHistoryDiscontinuity } from '../../effects/frameHistoryTransition';
 import type { RamPreviewRenderEngine } from '../ramPreviewEngine';
 import type { RenderCapabilityProbeResult, RenderPresentationStrategy } from './renderCapabilityProbe';
@@ -19,9 +21,18 @@ export interface RenderCaptureCanvas {
   source: string;
 }
 
+/** Clips the 3D scene of a frame takes its camera and effectors from. */
+export interface RenderSurfaceSceneContext {
+  clips: TimelineClip[];
+  tracks: TimelineTrack[];
+  clipKeyframes: Map<string, Keyframe[]>;
+}
+
 export interface RenderSurfaceFrameContext {
   compositionId: string;
   timelineTimeSeconds: number;
+  /** Set for a composition that is not open in the editor; without it the live timeline counts. */
+  scene?: RenderSurfaceSceneContext;
   /** Portable transient metadata; multiple render surfaces may observe one revision. */
   frameHistory?: {
     eventRevision: number;

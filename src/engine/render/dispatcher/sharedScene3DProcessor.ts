@@ -2,6 +2,7 @@ import { withCurveLabelCameras } from '../../scene/curveLabelCamera';
 import { sceneCompositeStyle } from '../../scene/sceneEffectRouting';
 import { resolveSceneRenderOptions } from '../../native3d/sceneRenderer/sceneRenderOptionsResolver';
 import { nodePreviewTextureTap } from '../../../services/nodePreview/NodePreviewTextureTap';
+import type { RenderSurfaceSceneContext } from '../../../services/render/renderHostTypes';
 import type { Layer, LayerRenderData } from '../../core/types';
 import { getGaussianSplatGpuRenderer } from '../../gaussian/core/GaussianSplatGpuRenderer';
 import { resolveOrbitCameraFrame } from '../../gaussian/core/SplatCameraUtils';
@@ -122,7 +123,9 @@ interface SharedScene3DProcessorOptions {
   gaussianSequenceFacet: GaussianSequenceFacet;
   getLastRenderDebugSnapshot: () => RenderDispatcherDebugSnapshot | null;
   getEffectiveTimelineTime: () => number;
-  collectActiveSplatEffectors: (width: number, height: number) => SceneSplatEffectorRuntimeData[];
+  collectActiveSplatEffectors: (
+    width: number, height: number, time?: number, scene?: RenderSurfaceSceneContext,
+  ) => SceneSplatEffectorRuntimeData[];
   getNativeGaussianSplatSceneKey: (clipId: string, runtimeKey?: string) => string;
   isSplatLoading: (sceneKey: string) => boolean;
   ensureGaussianSplatSceneLoaded: (request: GaussianSplatSceneLoadRequest) => Promise<boolean>;
@@ -243,6 +246,8 @@ export class SharedScene3DProcessor {
     targetId?: string,
     timelineTimeSeconds = 0,
     effectRenderClock?: EffectRenderClockContext,
+    /** Scene of a composition that is not open in the editor: its own camera, effectors and time. */
+    scene?: RenderSurfaceSceneContext & { compositionId: string },
   ): void {
     const hasReferenceSize = typeof referenceWidthOrCameraOverride === 'number';
     const referenceWidth = hasReferenceSize ? referenceWidthOrCameraOverride : width;
@@ -290,28 +295,33 @@ export class SharedScene3DProcessor {
       }
       return;
     }
+    const sceneTime = scene ? timelineTimeSeconds : this.options.getEffectiveTimelineTime();
+    const cameraContext = scene || resolvedCameraOverride
+      ? { ...(scene ? { ...scene, sceneNavClipId: null } : {}), ...(resolvedCameraOverride ? { previewCameraOverride: resolvedCameraOverride } : {}) }
+      : undefined;
     const includedLayers = new Set(indices3D.map((index) => layerData[index]));
     const layers3D = collectScene3DLayers(layerData, {
       width,
       height,
       preciseVideoSampling: !isRealtimePlayback,
       preciseSplatSorting,
-      timelineTimeSeconds: this.options.getEffectiveTimelineTime(),
+      timelineTimeSeconds: sceneTime,
       includeLayer: (data) => includedLayers.has(data),
     });
 
     const baseCamera = {
       ...resolveRenderableSharedSceneCamera(
         { width, height },
-        this.options.getEffectiveTimelineTime(),
-        resolvedCameraOverride ? { previewCameraOverride: resolvedCameraOverride } : undefined,
+        sceneTime,
+        cameraContext,
       ),
       referenceSize: { width: referenceWidth, height: referenceHeight },
     };
-    const camera = withCurveLabelCameras(baseCamera, layers3D, this.options.getEffectiveTimelineTime(),
-      time => resolveRenderableSharedSceneCamera({ width, height }, time,
-        resolvedCameraOverride ? { previewCameraOverride: resolvedCameraOverride } : undefined));
-    const activeSplatEffectors = this.options.collectActiveSplatEffectors(width, height);
+    const camera = withCurveLabelCameras(baseCamera, layers3D, sceneTime,
+      time => resolveRenderableSharedSceneCamera({ width, height }, time, cameraContext));
+    const activeSplatEffectors = scene
+      ? this.options.collectActiveSplatEffectors(width, height, sceneTime, scene)
+      : this.options.collectActiveSplatEffectors(width, height);
     const renderLayers3D = layers3D.map((layer) => {
       if (layer.kind !== 'splat' || layer.gaussianSplatIsSequence !== true) {
         return layer;
@@ -348,7 +358,7 @@ export class SharedScene3DProcessor {
     const primarySelectedClipId = timelineState.primarySelectedClipId && timelineState.selectedClipIds.has(timelineState.primarySelectedClipId)
       ? timelineState.primarySelectedClipId
       : timelineState.selectedClipIds.values().next().value as string | undefined;
-    const sceneGizmoVisible = engineState.sceneGizmoVisible !== false;
+    const sceneGizmoVisible = engineState.sceneGizmoVisible !== false && !scene;
     const sceneOverlayActive = (engineState.activeSceneOverlayOwners?.size ?? 0) > 0;
     const sceneGizmoClipId = sceneGizmoVisible
       ? engineState.sceneGizmoClipIdOverride ?? (
@@ -453,7 +463,7 @@ export class SharedScene3DProcessor {
       d.effectsPipeline && d.sampler
         ? { effectsPipeline: d.effectsPipeline, sampler: d.sampler, timelineTimeSeconds, effectRenderClock }
         : undefined,
-      resolveSceneRenderOptions(),
+      resolveSceneRenderOptions(scene?.compositionId),
     );
     const gizmoTextureView = sceneGizmo
       ? renderer.getGizmoOverlayView?.(sceneTargetKey) ?? null
