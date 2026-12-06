@@ -28,6 +28,10 @@ import {
   syncMulticamAngles,
 } from './multicam/multicamAngleRuntime';
 import { programSyncShift } from './multicam/multicamPlan';
+import { clipsContainSlotOutput } from './layerPlayback/slotOutput';
+import { getMIDILiveValueRevision } from './midi/midiLiveValues';
+import { isSceneComposition } from './pinnedScene/pinnedSceneComposition';
+import { pinnedSceneRigs } from './pinnedScene/pinnedSceneRig';
 import { cameraRuntimeGrade } from './colorGrades/cameraColorGradeQueries';
 
 interface NestedCompInfo {
@@ -350,6 +354,7 @@ class RenderSchedulerService {
 
     log.info('Stopping render scheduler loop');
     this.isRunning = false;
+    pinnedSceneRigs.releaseAll();
 
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -520,6 +525,31 @@ class RenderSchedulerService {
       // re-store the active composition) count only when one composition contains the other.
       const followsTimeline = playhead.syncSource === 'nested' || playhead.syncSource === 'reverse-nested';
       const ownComposition = mediaState.compositions.find((composition) => composition.id === compId);
+      // A 3D composition renders with its own models, lights and camera (pinnedScene/pinnedSceneRig.ts).
+      const sceneRig = ownComposition && compId !== activeCompId && !target.viewportOverride
+        && target.source.type !== 'layer' && target.source.type !== 'layer-index' && isSceneComposition(ownComposition)
+        ? pinnedSceneRigs.acquire(ownComposition, frameNow) : 'failed';
+      if (ownComposition && sceneRig !== 'failed') {
+        // Screens that show the active composition or the slot program change with each main-loop frame.
+        const showsLiveContent = followsTimeline || clipsContainSlotOutput(
+          ownComposition.timelineData?.clips, new Map(mediaState.compositions.map((composition) => [composition.id, composition])));
+        const sceneKey = `scene|${compId}|${sceneRig?.id ?? '-'}|${playheadTime}|${referenceKey(ownComposition)}|${getMIDILiveValueRevision()}|${showsLiveContent ? this.activeCompFrameSequence : '-'}|${keyBase}`;
+        if (!gate(targetId, sceneKey, INDEPENDENT_TARGET_SETTLE_MS)) continue;
+        const liveFrame = this.activeCompFrame;
+        const frame = sceneRig && pinnedSceneRigs.buildFrame(ownComposition, playheadTime, followsTimeline && timelineState.isPlaying,
+          liveFrame && { layers: liveFrame.layers, compositionId: liveFrame.frameContext.compositionId });
+        if (frame) {
+          renderHostPort.renderToPreviewCanvas(targetId, frame.layers, { compositionId: compId, timelineTimeSeconds: playheadTime, scene: frame.scene });
+          markRendered(targetId, sceneKey, frame.layers.some((layer) => effectStackNeedsContinuousRender(layer.effects)));
+        }
+        this.recordRuntimeJob({
+          targetId,
+          compositionId: compId,
+          state: frame ? 'completed' : 'dropped',
+          reason: frame ? 'composition-render' : 'composition-not-ready',
+        });
+        continue;
+      }
       const compositionKey = `comp|${compId}|${playheadTime}|${referenceKey(ownComposition)},${mediaFilesKey}|${followsTimeline ? relatedKey : '-'}|${keyBase}`;
       if (!gate(targetId, compositionKey, INDEPENDENT_TARGET_SETTLE_MS)) continue;
 
@@ -579,6 +609,7 @@ class RenderSchedulerService {
         reason: 'composition-render',
       });
     }
+    pinnedSceneRigs.releaseUnused(frameNow);
   }
 
   /**

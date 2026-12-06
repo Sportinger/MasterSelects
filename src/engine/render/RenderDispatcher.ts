@@ -203,10 +203,11 @@ export class RenderDispatcher {
       gaussianSequenceFacet: this.gaussianSequenceFacet,
       getLastRenderDebugSnapshot: () => this.lastRenderDebugSnapshot,
       getEffectiveTimelineTime: () => this.getEffectiveTimelineTime(),
-      collectActiveSplatEffectors: (width, height) => collectActiveSceneSplatEffectors(
+      collectActiveSplatEffectors: (width, height, time, scene) => collectActiveSceneSplatEffectors(
         width,
         height,
-        this.getEffectiveTimelineTime(),
+        time ?? this.getEffectiveTimelineTime(),
+        scene,
       ),
       getNativeGaussianSplatSceneKey: (clipId, runtimeKey) => resolveSharedSplatSceneKey({ clipId, runtimeKey }),
       isSplatLoading: (sceneKey) => this.splatSceneLoader.isLoading(sceneKey),
@@ -233,6 +234,7 @@ export class RenderDispatcher {
         targetId,
         timelineTimeSeconds,
         effectRenderClock,
+        scene,
       ) => {
         if (flags.use3DLayers) {
           this.sharedScene3DProcessor.process3DLayers(
@@ -246,6 +248,7 @@ export class RenderDispatcher {
             targetId,
             timelineTimeSeconds,
             effectRenderClock,
+            scene,
           );
         }
       },
