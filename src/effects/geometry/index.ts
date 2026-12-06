@@ -126,3 +126,4 @@ export const outline = createCatalogEffect({ id: 'outline', name: 'Outline', cat
 export const bricks = createCatalogEffect({ id: 'bricks', name: 'Toy Bricks', category: 'geometry', shader, entryPoint: 'bricksFragment', scaleFloor: 5, animated: true, retired: ignoredBaseParams('Toy Bricks', ['angle', 'colorA', 'colorB']) });
 
 export { splatExploration } from './splat-exploration';
+export { meshMorph } from './meshMorph';

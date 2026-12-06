@@ -86,6 +86,7 @@ export function process3DLayersForNestedScene(params: Process3DLayersForNestedPa
     height,
     preciseVideoSampling: !isRealtimePlayback,
     preciseSplatSorting,
+    timelineTimeSeconds: currentTime ?? 0,
     includeLayer: (data) => includedLayers.has(data),
   });
   const sceneContext = sceneClips && sceneTracks

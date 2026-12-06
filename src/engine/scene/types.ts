@@ -111,12 +111,16 @@ export interface ScenePrimitiveLayer extends SceneLayerBase {
   kind: 'primitive';
   meshType: Exclude<MeshPrimitiveType, 'text3d'>;
   wireframe?: boolean;
+  /** 3D Morph effect of the clip at this frame. */
+  morph?: import('../../effects/geometry/meshMorph').MeshMorphPlan;
 }
 
 export interface SceneText3DLayer extends SceneLayerBase {
   kind: 'text3d';
   text3DProperties?: Text3DProperties;
   wireframe?: boolean;
+  /** 3D Morph effect of the clip at this frame. */
+  morph?: import('../../effects/geometry/meshMorph').MeshMorphPlan;
 }
 
 export interface SceneModelLayer extends SceneLayerBase {
@@ -127,6 +131,8 @@ export interface SceneModelLayer extends SceneLayerBase {
   modelPrimitiveIndex?: number;
   modelMaterialSettings?: ModelMaterialSettings;
   wireframe?: boolean;
+  /** 3D Morph effect of the clip at this frame. */
+  morph?: import('../../effects/geometry/meshMorph').MeshMorphPlan;
 }
 
 export interface SceneSplatLayer extends SceneLayerBase {

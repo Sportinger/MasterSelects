@@ -10,6 +10,7 @@ blow away. Add one in **Properties → Effects → + Add Effect → 3D & Particl
 
 | Look | Use |
 |---|---|
+| a cube, 3D text or 3D model that swells, spikes and shatters to the music | [3D Morph](./effects/mesh-morph.md) |
 | the picture as a relief of blocks you can look at from any angle | [Voxel Relief](./effects/voxel-relief.md) |
 | a stylized Gaussian splat with light streaks and a wire mesh | [Splat Exploration](./effects/splat-exploration.md) |
 | the picture rebuilt from toy bricks | [Toy Bricks](./effects/bricks.md) |
@@ -23,6 +24,8 @@ These effects build geometry or particles from the clip instead of changing its 
 
 - **In the 3D scene**: Voxel Relief, Flocking, Weave and Splat Exploration draw real 3D objects, so
   depth, light and the camera matter. Splat Exploration needs a Gaussian splat clip.
+- **On a 3D mesh**: 3D Morph bends the mesh of a primitive, 3D text or imported model. It does nothing on
+  a flat picture clip.
 - **As particles**: Pixel Particle Disintegrate splits the frame into particles; it comes last in the
   effect stack, so effects after it are ignored.
 - **Flat**: Toy Bricks is a 2D look of the pattern engine with a bevel on each brick.

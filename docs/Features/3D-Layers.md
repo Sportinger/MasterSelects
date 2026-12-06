@@ -277,6 +277,20 @@ Create primitive mesh clips from the Media Panel via `+ Add > 3D > Mesh` or the 
   solid tint and opacity; source-image textures and UV transforms are not yet
   mapped onto them.
 
+#### 3D Morph
+
+The [3D Morph](./effects/mesh-morph.md) effect deforms the mesh of a primitive, 3D text or imported model
+clip on the graphics card: target shapes, punch, stretch, twist, blob, spikes, ripples and shattering
+pieces, with colour, glow and wire lines. Add it under Properties > Effects.
+
+- Every number can be mapped to a MIDI knob or a [Live Notes](./Live-Notes.md) output: right-click its name.
+- Blob, Ripple and Spin movement follows the timeline, so it holds still while playback is paused; mapped
+  values still move the mesh.
+- Map sound to amounts (Punch, Spikes, Shatter) or to Ripple Phase. A speed that changes live makes the
+  movement jump.
+- The path tracer draws the mesh without the morph. Meshes over one million triangles stay unmorphed, and
+  a GLB sequence rebuilds its morph geometry for every frame.
+
 ### Preview Scene Gizmo
 
 - Selected scene objects expose a viewport transform gizmo for Move, Rotate, and Scale.

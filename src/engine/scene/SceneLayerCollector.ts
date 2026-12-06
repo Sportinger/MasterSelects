@@ -13,6 +13,7 @@ import { buildSceneWorldMatrix, getSplatOrientationMatrix, multiplyMat4 } from '
 import { mergeLightClipSettings } from '../../types/light';
 import { isMobileAppleWebKit } from '../../utils/mobileAppleWebKit';
 import { expandSceneOperatorGraph } from './sceneGraphRuntime';
+import { resolveMeshMorph } from '../../effects/geometry/meshMorph';
 import { compileVoxelGraph } from '../../services/operators/voxelGraph';
 import { effectOperatorCompileParams } from '../../services/operators/effectGraphOwner';
 import { getFullFrameCanvas } from '../../services/text/textCanvasFrameRegistry';
@@ -173,6 +174,8 @@ export interface CollectScene3DLayerOptions {
   height: number;
   preciseVideoSampling?: boolean;
   preciseSplatSorting?: boolean;
+  /** Composition time of the frame, for effects that move meshes. */
+  timelineTimeSeconds?: number;
   includeLayer?: (data: LayerRenderData) => boolean;
 }
 
@@ -373,12 +376,16 @@ export function collectScene3DLayers(
       continue;
     }
 
+    const morphEffect = layer.effects?.findLast((effect) => effect.enabled && effect.type === 'mesh-morph');
+    const morph = morphEffect ? { morph: resolveMeshMorph(morphEffect.params as Parameters<typeof resolveMeshMorph>[0],
+      layer.effectTimeSeconds ?? options.timelineTimeSeconds) } : {};
     if (base.kind === 'text3d') {
       result.push({
         ...base,
         kind: 'text3d',
         text3DProperties: source?.text3DProperties ?? undefined,
         wireframe: layer.wireframe,
+        ...morph,
       });
       continue;
     }
@@ -389,6 +396,7 @@ export function collectScene3DLayers(
         kind: 'primitive',
         meshType: source.meshType,
         wireframe: layer.wireframe,
+        ...morph,
       });
       continue;
     }
@@ -402,6 +410,7 @@ export function collectScene3DLayers(
       modelPrimitiveIndex: source?.modelPrimitiveIndex,
       modelMaterialSettings: source?.modelMaterialSettings,
       wireframe: layer.wireframe,
+      ...morph,
     });
   }
 

@@ -49,8 +49,8 @@ export function splitLayerEffects(
     invert: false,
   };
 
-  // Flocking and Weave draw in the 3D scene; they never change the clip's own pixels.
-  effects = effects?.filter(effect => effect.type !== 'flocking' && effect.type !== 'weave');
+  // Flocking, Weave and 3D Morph draw in the 3D scene; they never change the clip's own pixels.
+  effects = effects?.filter(effect => effect.type !== 'flocking' && effect.type !== 'weave' && effect.type !== 'mesh-morph');
   // An effect mixed out to 0 is skipped instead of computing a picture that is then discarded.
   effects = effects?.filter(effect => !(effect.enabled && isMixedOut(effect)));
   if (skipEffects || !effects || effects.length === 0) {
