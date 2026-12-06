@@ -16,6 +16,8 @@ export interface LiveNotesMappableOutput {
   output: keyof LivePitchOutputs;
   /** Damp smooths continuous values; triggers and steps jump. */
   damping: boolean;
+  /** Starts a group in the menu. */
+  separated?: boolean;
 }
 
 /** The CC outputs in menu order (Chroma has its own list). */
@@ -23,7 +25,18 @@ export const LIVE_NOTES_MAPPABLE_OUTPUTS: readonly LiveNotesMappableOutput[] = [
   { control: 'level', label: 'Level (loudness)', output: 'level', damping: true },
   { control: 'onset', label: 'Attack', output: 'onset', damping: false },
   { control: 'onsetStrength', label: 'Attack strength', output: 'onset', damping: true },
-  { control: 'count', label: 'Note count', output: 'count', damping: true },
+  { control: 'kick', label: 'Kick', output: 'drums', damping: false, separated: true },
+  { control: 'snare', label: 'Snare', output: 'drums', damping: false },
+  { control: 'hat', label: 'Hi-hat', output: 'drums', damping: false },
+  { control: 'bass', label: 'Bass', output: 'bands', damping: false },
+  { control: 'mids', label: 'Mids', output: 'bands', damping: false },
+  { control: 'highs', label: 'Highs', output: 'bands', damping: false },
+  { control: 'beat', label: 'Beat', output: 'beat', damping: false },
+  { control: 'beatPhase', label: 'Beat phase', output: 'beat', damping: false },
+  { control: 'barPhase', label: 'Bar phase', output: 'beat', damping: false },
+  { control: 'tempo', label: 'Tempo', output: 'tempo', damping: true },
+  { control: 'pattern', label: 'Pattern (groove)', output: 'pattern', damping: false },
+  { control: 'count', label: 'Note count', output: 'count', damping: true, separated: true },
   { control: 'lowest', label: 'Lowest note', output: 'range', damping: true },
   { control: 'highest', label: 'Highest note', output: 'range', damping: true },
   { control: 'pitchClass', label: 'Pitch class', output: 'pitchClass', damping: false },

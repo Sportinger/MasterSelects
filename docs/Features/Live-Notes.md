@@ -4,6 +4,8 @@
 
 Live Notes listens to a piano (or any pitched instrument) while you play and turns what it hears into MIDI notes inside the editor. Map those notes to effect parameters with MIDI learn, and the picture reacts to the music live: a chord brightens the image, the bass note moves a parameter, the loudness drives opacity.
 
+It also hears rhythm in any music: kick, snare and hi-hat, the level of bass, mids and highs, the beat with its tempo, and the drum pattern that repeats.
+
 Each analysis listens to one source and becomes its own internal MIDI device, for example **Live Notes 1**. Several analyses run at the same time: one per microphone channel, a browser tab and a timeline track, for example.
 
 **How to use it**
@@ -22,6 +24,7 @@ One output can drive several parameters: map it on each of them. Every mapping f
 Right-click a parameter name in the Properties panel (classic and Resolve effect rows, color, transform and the other number rows) and point at **Live Notes**. The flyout lists every analysis with its MIDI channel, and under it its outputs:
 
 - **Level (loudness)**, **Attack**, **Attack strength**, **Note count**, **Lowest note**, **Highest note**, **Pitch class**
+- **Kick**, **Snare**, **Hi-hat**, **Bass**, **Mids**, **Highs**, **Beat**, **Beat phase**, **Bar phase**, **Tempo**, **Pattern (groove)**
 - **Chroma ▸ C … B**
 - **Notes: next played note**
 
@@ -30,7 +33,7 @@ With several analyses each one is its own flyout, for example **Live Notes 1 · 
 Clicking an output maps the parameter at once, without MIDI learn:
 
 - The parameter moves over its full range (**Min**/**Max** from the parameter).
-- **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, chroma) and off for **Attack** and **Pitch class**, so these jump.
+- **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, tempo, chroma) and off for **Attack**, **Pitch class** and the other rhythm outputs, so these jump.
 - Choosing the output the parameter already follows keeps your range, Damp and Sensitivity.
 - The same menu has the **Sensitivity** slider of the mapping: turn it up when the music is quiet.
 - The bound output has a check mark, and the **Live Notes** entry names it.
@@ -79,14 +82,37 @@ Each output can be switched off with its checkbox. Live values pause while MIDI 
 | **Lowest / highest** | CC 24 / CC 25 | note number of the lowest and highest sounding note |
 | **Pitch class** | CC 26 | strongest pitch class, C = 0 … B = 127 |
 | **Chroma** | CC 102–113 | one CC per pitch class C … B, its share of the sound (off by default) |
+| **Drums** | CC 27 / 28 / 29 | kick, snare, hi-hat: jumps to the strength of the hit, back to 0 after 220 ms |
+| **Pattern** | CC 30 | pulses on the steps the last bars have in common |
+| **Tempo** | CC 31 | 60 BPM = 1, 130 BPM = 64, 200 BPM = 127; 0 = no beat |
+| **Bands** | CC 114 / 115 / 116 | smooth level of bass, mids and highs |
+| **Beat** | CC 117 / 118 / 119 | pulse on every beat; ramp 0 to 127 over one beat; ramp 0 to 127 over four beats |
 
 **Attack** does not wait for the model. It reacts to every sudden rise in loudness within a few milliseconds, so it is the fastest trigger, also for drums and other unpitched sounds.
+
+## Rhythm
+
+The strip under the keyboard shows the tempo and the last bar in sixteenths: kick on top, snare in the middle, hi-hat below. The white frame is the step playing now. The word under the BPM says how regular the beats are: **steady**, **fair** or **unsure**; **listening** means no beat yet.
+
+**Drums** react to each hit, also inside a full mix. A hit's strength is compared with the recent hits of the same drum, so quiet and loud recordings give similar values.
+
+**Bands** adjust themselves to the music. A louder passage sets the range at once, a quieter one within about ten seconds.
+
+**Beat** is predicted, so it does not come late. It needs a few seconds of music to find the tempo, runs on through a short break and stops after three seconds of silence. After a tempo change it needs several seconds to follow.
+
+**Pattern** learns the groove: a step pulses when at least three of the last four bars had a hit there. It starts after two bars and keeps playing the groove when a single hit is missing.
+
+New analyses have all rhythm outputs on. Beat, tempo and pattern share one model that uses about a tenth of a CPU core per analysis; switch all three off to save it. The graphics card is not used.
 
 The analyses also appear under **Settings → MIDI → Internal devices** and in the status line of the **MIDI Mapping** panel.
 
 ## Limits
 
 - Live Notes is trained on piano. Other instruments work when their tone is clear; voices, distorted guitars and dense mixes give more wrong notes.
+- Drums can be confused: a bass note under a snare may also read as a kick, and a loud chord with a hi-hat as a snare.
+- Toms, shakers and hand drums have no output of their own and may show up as one of the three drums.
+- The beat counts four beats to the bar. In a waltz the beat is right, bar phase and pattern are not.
+- Music without drums can have a beat too; it may then start later or follow half or double the tempo.
 - Notes from A0 to C8 (the 88 piano keys).
 - A recording of a full band (for example a tab with a pop song) mainly finds the loudest pitched parts.
 - A tab or screen source needs **Share tab audio** in Chrome; on Linux only tabs deliver sound.
@@ -101,11 +127,11 @@ The front end (two asymmetric windows of 3763 and 15053 samples, FFT 4096 and 16
 
 EffeTune's Note Spectrogram (also by Frieve-A, MIT) uses a related real-time model with other delay heads, outputs and training data, so the paper's calibration does not describe it. Live Notes uses the paper's system S because every step could be checked against the reference.
 
-**Signal path.** Source `MediaStream` → `MediaStreamAudioSourceNode` → AudioWorklet (`capture/liveCaptureCore.ts`: channel pick or mono sum, low-pass and Catmull-Rom resampling to 44.1 kHz, 882-sample blocks, model-free onset detector) → `MessagePort` → worker (`livePitch.worker.ts`: front end, ONNX step, `liveNoteTracker.ts`) → main thread (`livePitchManager.ts`) → `LiveNotesMidiDevice` → `dispatchMIDIInputMessage`, the same path hardware MIDI takes. Tracks are tapped after their fader (`audio/routing/trackTap.ts`), the master through `masterTap`.
+**Signal path.** Source `MediaStream` → `MediaStreamAudioSourceNode` → AudioWorklet (`capture/liveCaptureCore.ts`: channel pick or mono sum, low-pass and Catmull-Rom resampling to 44.1 kHz, 294-sample blocks, model-free onset detector) → `MessagePort` → worker (`livePitch.worker.ts`: rhythm analysis on every block, then front end and ONNX step on every third one, `liveNoteTracker.ts`) → main thread (`livePitchManager.ts`) → `LiveNotesMidiDevice` → `dispatchMIDIInputMessage`, the same path hardware MIDI takes. Tracks are tapped after their fader (`audio/routing/trackTap.ts`), the master through `masterTap`.
 
 **Note derivation.** Hysteresis: a note starts at score ≥ threshold (Sensitivity shifts it), ends after two frames below it or at once below −0.6. A held note retriggers when its own level rises by 1.2 (log units) after at least four frames, so repeated keys give new Note-Ons. Velocity maps the note's level in the front end (fundamental or second harmonic, −54 to −6 dB) to 1–127. Silence releases all notes.
 
-**Latency budget** (deadline 50 ms, head 40 ms):
+**Latency budget of notes** (deadline 50 ms, head 40 ms):
 
 | Part | Time |
 |---|---|
@@ -117,6 +143,22 @@ EffeTune's Note Spectrogram (also by Frieve-A, MIT) uses a related real-time mod
 
 The card shows head + one block + computation + `baseLatency`. Measured in headless Chrome with a test file (C4, E4, G4, a C major chord, A2, two repeated C5, F♯3, in a loop): all notes found with the right pitch, no extra notes, Note-On a median 45 ms (32–85 ms) after the Attack trigger, 1.6–4.3 ms computation per block with three analyses running at once.
 
+**Rhythm modules** (`src/services/livePitch/rhythm/`). They do not know each other's internals; `liveRhythmAnalyzer.ts` joins them.
+
+- `rhythmSpectrum.ts`: every 294 samples (6.7 ms) a 512-point spectrum for transients and a 2048-point one, asymmetric, for kick and bass below 517 Hz.
+- `percussiveSpectrum.ts`: splits a spectrum into its sustained part (running median per bin) and what is new.
+- `drumFeatures.ts`, `drumNet.ts`, `drumHitDetector.ts`: a small network (231-64-24-3) on 21 bands of the last ten frames, independent of loudness, decides 16–30 ms after the start of a drum. `scripts/live-drum-net/train.ts` trains it on generated mixes plus the General MIDI sounds of the editor and writes `drumNetWeights.ts` (here `--mixes 4000 --epochs 14`).
+- `bandLevels.ts`: bass 35–200 Hz, mids 300–3000 Hz, highs 4–15 kHz.
+- `beatMel.ts`, `beatThisLiveRunner.ts`, `liveBeatEngine.ts`, `liveBeat.worker.ts`: the beat model in its own worker.
+- `tempoTracker.ts`, `beatClock.ts`: tempo and position from the model's probabilities. The clock runs on between the answers, so the model's lateness does not delay the beat.
+- `rhythmPattern.ts`: the 16-step grid and the learned groove.
+
+**Beat model.** Beat This! Live, small variant, by the Institute of Computational Perception, JKU Linz, MIT licence: [github.com/CPJKU/beat_this_live](https://github.com/CPJKU/beat_this_live) at commit `353065f`, arXiv 2611.34277. Its README notes that some of the training recordings are copyrighted. `scripts/export_beat_this_live_onnx.py` exports a streaming step of four 20 ms frames with a memory of 512 frames (`model/beat-this-live.onnx`, 4.4 MB, weights stored in half precision) and checks it against PyTorch. One step takes about 8 ms on one CPU thread, every 80 ms.
+
+**Measured on generated clips with known hits.** Drums, eight mixes not used for tuning: kick 99 % found, 89 % of the reported kicks right; snare 97 % and 86 %; hi-hat 99 % and 98 %. No hits in five clips without drums. The General MIDI sounds in five of these mixes were also in the training. Beat: locked after 1.7–3.3 s, tempo within about 0.3 BPM, a new tempo followed after about 5 s, the "one" right in 19 of 20 clips.
+
+**Latency of drums**, from the sound to the MIDI value, in headless Chrome with the real worklet and workers on the Track/Master kind of route: kick 47 ms (95 % within 52), snare 48 ms (58), hi-hat 47 ms (53). About 21 ms of that is the `MediaStream` between the two audio contexts. The route of a microphone or interface is not measured yet.
+
 **Saved data.** Analyses are kept in `localStorage` (`masterselects-live-notes`); a note mapping's **Gate** is saved with the project's MIDI mappings.
 
 **Load.** Parameters driven by Live Notes are live values, not project edits (see *Live MIDI values* in [UI Panels](./UI-Panels.md#live-midi-values)): 19 CCs at 50/s on nine analog-signal-lab clips in a 4K comp run at about 47–55 fps (headless, Effects tab open), before about 1–2 fps.
@@ -125,6 +167,6 @@ The card shows head + one block + computation + `baseLatency`. Measured in headl
 
 **Right-click menu.** `src/components/panels/properties/MIDIParameterMappingMenus.tsx` (flyouts), `src/services/livePitch/liveNotesParameterMapping.ts` (outputs, Damp defaults, binding). A note learn carries `noteFilter` on the learn target; the input dispatcher then learns only a note on that channel.
 
-**Tests.** `tests/unit/midiParameterLiveNotesMenu.test.tsx` (right-click menu), `tests/unit/livePitchParity.test.ts` (front end and ONNX against the PyTorch fixture, engine on the fixture clip), `livePitchNoteTracker.test.ts` (note derivation, calibration, deadline heads), `livePitchCapture.test.ts` (resampling, blocks, channels, onsets, self-contained worklet), `livePitchMidiDevice.test.ts` (MIDI output, learn, gate), `livePitchTrackTap.test.ts`.
+**Tests.** `tests/unit/midiParameterLiveNotesMenu.test.tsx` (right-click menu), `tests/unit/livePitchParity.test.ts` (front end and ONNX against the PyTorch fixture, engine on the fixture clip), `livePitchNoteTracker.test.ts` (note derivation, calibration, deadline heads), `livePitchCapture.test.ts` (resampling, blocks, channels, onsets, self-contained worklet), `livePitchMidiDevice.test.ts` (MIDI output, learn, gate), `livePitchTrackTap.test.ts`, `liveRhythmDrums.test.ts` (drum hits and bands on generated loops), `liveRhythmBeat.test.ts` (clock, pattern, assembled analysis), `liveBeatModel.test.ts` (beat model against its PyTorch fixture, and from sound to beat).
 
 **Updating the model.** `python scripts/export_jit_mpe_onnx.py --jit-mpe <checkout of jit-mpe> --seed 1` in a Python environment with `torch`, `onnx`, `onnxruntime` and the jit-mpe package; it writes the ONNX file, the calibration and the fixture, and fails when parity breaks.

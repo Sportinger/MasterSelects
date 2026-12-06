@@ -1,8 +1,9 @@
 // AudioWorklet of the Live Notes capture: wraps LiveCaptureCore and posts
-// 882-sample hops (transferred) and onsets to the analysis worker over a
+// 294-sample blocks (6.7 ms, a third of a hop; transferred) and onsets to the analysis worker over a
 // MessagePort, without a round trip through the main thread.
 
 import { LiveCaptureCore } from './liveCaptureCore';
+import { RHYTHM_STEP } from '../rhythm/rhythmSpectrum';
 
 export const LIVE_CAPTURE_PROCESSOR = 'masterselects-live-pitch-capture';
 
@@ -12,7 +13,7 @@ class MasterSelectsLivePitchCapture extends AudioWorkletProcessor {
   constructor(options) {
     super();
     const opts = (options && options.processorOptions) || {};
-    this.core = new LiveCaptureCore(sampleRate, { channel: typeof opts.channel === 'number' ? opts.channel : -1 });
+    this.core = new LiveCaptureCore(sampleRate, { channel: typeof opts.channel === 'number' ? opts.channel : -1, blockSize: ${RHYTHM_STEP} });
     this.target = null;
     this.channels = 0;
     this.stopped = false;

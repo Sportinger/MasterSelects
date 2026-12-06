@@ -2,12 +2,18 @@
 // Live Notes analysis worker: one per analysis. Receives hops from the
 // capture worklet over a transferred MessagePort, runs LivePitchEngine with
 // JIT-MPE on ONNX Runtime's single-threaded WASM backend and posts one frame
-// result per hop (and every onset at once) to the main thread.
+// result per hop (and every onset at once) to the main thread. Blocks arrive as
+// thirds of a hop: the rhythm analysis takes each at once, before the notes, so a
+// drum hit waits neither for the hop nor for the note network.
 
 import * as ort from 'onnxruntime-web/wasm';
 import { JitMpeOrtRunner } from './jitMpeOrtRunner';
+import { JIT_MPE_HOP } from './dsp/jitMpeFrontend';
 import { LivePitchEngine } from './livePitchEngine';
+import { LiveRhythmAnalyzer } from './rhythm/liveRhythmAnalyzer';
+import { RHYTHM_STEP } from './rhythm/rhythmSpectrum';
 import type {
+  LiveBeatPortMessage,
   LivePitchCaptureMessage,
   LivePitchWorkerMessage,
   LivePitchWorkerRequest,
@@ -26,6 +32,10 @@ let capturePort: MessagePort | null = null;
 let settings = { deadlineMs: 50, sensitivity: 0 };
 const queue: Float32Array[] = [];
 let draining = false;
+const rhythm = new LiveRhythmAnalyzer();
+let beatPort: MessagePort | null = null;
+let hop = new Float32Array(JIT_MPE_HOP);
+let hopFill = 0;
 
 function post(message: LivePitchWorkerMessage): void {
   scope.postMessage(message);
@@ -84,14 +94,42 @@ async function drain(): Promise<void> {
   }
 }
 
+function takeBlock(samples: Float32Array): void {
+  for (let offset = 0; offset + RHYTHM_STEP <= samples.length; offset += RHYTHM_STEP) {
+    const frame = rhythm.push(samples, offset);
+    hop.set(samples.subarray(offset, offset + RHYTHM_STEP), hopFill);
+    hopFill += RHYTHM_STEP;
+    const full = hopFill === JIT_MPE_HOP;
+    if (full || frame.urgent || frame.grid) post({ type: 'rhythm', rhythm: frame });
+    if (!full) continue;
+    if (beatPort) {
+      const copy = hop.slice();
+      beatPort.postMessage({ type: 'hop', samples: copy, stepCount: rhythm.stepCount } satisfies LiveBeatPortMessage, [copy.buffer]);
+    }
+    queue.push(hop);
+    hop = new Float32Array(JIT_MPE_HOP);
+    hopFill = 0;
+  }
+  void drain();
+}
+
+function attachBeat(port: MessagePort | null): void {
+  beatPort?.close();
+  beatPort = port;
+  rhythm.resetBeat();
+  if (!port) return;
+  port.onmessage = ({ data }: MessageEvent<LiveBeatPortMessage>) => {
+    if (data.type === 'beat') rhythm.pushBeatFrames(data.frames, data.stepCount);
+  };
+}
+
 function attach(port: MessagePort): void {
   capturePort?.close();
   capturePort = port;
   port.onmessage = (event: MessageEvent<LivePitchCaptureMessage>) => {
     const data = event.data;
     if (data.type === 'block') {
-      queue.push(data.samples);
-      void drain();
+      takeBlock(data.samples);
     } else if (data.type === 'onset') {
       post({ type: 'onset', onset: { strengthDb: data.strengthDb, levelDb: data.levelDb } });
     } else if (data.type === 'format') {
@@ -109,17 +147,24 @@ scope.onmessage = (event: MessageEvent<LivePitchWorkerRequest>) => {
     case 'attach':
       attach(data.port);
       break;
+    case 'attachBeat':
+      attachBeat(data.port);
+      break;
     case 'configure':
       settings = { deadlineMs: data.deadlineMs, sensitivity: data.sensitivity };
       engine?.configure(settings);
       break;
     case 'reset':
       queue.length = 0;
+      hopFill = 0;
+      rhythm.reset();
       postRelease();
       break;
     case 'dispose':
       capturePort?.close();
       capturePort = null;
+      beatPort?.close();
+      beatPort = null;
       queue.length = 0;
       void runner?.dispose();
       runner = null;

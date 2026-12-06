@@ -2,6 +2,7 @@
 // worker frame results and the worker/worklet message shapes (runtime only).
 
 import type { LiveNoteEvent, LiveNoteSummary } from './liveNoteTracker';
+import type { BeatModelFrame, LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 
 export type LivePitchSourceKind = 'input' | 'tab' | 'track' | 'master';
 
@@ -14,6 +15,14 @@ export interface LivePitchOutputs {
   range: boolean;
   pitchClass: boolean;
   chroma: boolean;
+  /** Kick, snare and hi-hat. */
+  drums: boolean;
+  /** Bass, mids and highs. */
+  bands: boolean;
+  /** Beat, beat phase and bar phase. */
+  beat: boolean;
+  tempo: boolean;
+  pattern: boolean;
 }
 
 /** Durable settings of one analysis (no runtime handles). */
@@ -76,6 +85,8 @@ export type LivePitchCaptureMessage =
 export type LivePitchWorkerRequest =
   | { type: 'init'; modelUrl: string }
   | { type: 'attach'; port: MessagePort }
+  /** Port to the beat worker; null when beat tracking is switched off. */
+  | { type: 'attachBeat'; port: MessagePort | null }
   | { type: 'configure'; deadlineMs: number; sensitivity: number }
   | { type: 'reset' }
   | { type: 'dispose' };
@@ -84,9 +95,24 @@ export type LivePitchWorkerRequest =
 export type LivePitchWorkerMessage =
   | { type: 'ready'; backend: string }
   | { type: 'frame'; result: LivePitchFrameResult }
+  | { type: 'rhythm'; rhythm: LiveRhythmFrame }
   | { type: 'onset'; onset: LivePitchOnset }
   | { type: 'format'; inputRate: number; channels: number }
   | { type: 'error'; message: string };
+
+/** Main -> beat worker. */
+export type LiveBeatWorkerRequest =
+  | { type: 'init'; modelUrl: string; port: MessagePort }
+  | { type: 'dispose' };
+
+/** Beat worker -> main. */
+export type LiveBeatWorkerMessage = { type: 'error'; message: string };
+
+/** Between the analysis worker (hops) and the beat worker (answers). */
+export type LiveBeatPortMessage =
+  | { type: 'hop'; samples: Float32Array; stepCount: number }
+  /** The last frame ends where the hop with this `stepCount` ended. */
+  | { type: 'beat'; frames: BeatModelFrame[]; stepCount: number };
 
 export const DEFAULT_LIVE_PITCH_OUTPUTS: LivePitchOutputs = {
   notes: true,
@@ -96,4 +122,14 @@ export const DEFAULT_LIVE_PITCH_OUTPUTS: LivePitchOutputs = {
   range: true,
   pitchClass: true,
   chroma: false,
+  drums: true,
+  bands: true,
+  beat: true,
+  tempo: true,
+  pattern: true,
 };
+
+/** Outputs that need the beat model. */
+export function needsBeatModel(outputs: LivePitchOutputs): boolean {
+  return outputs.beat || outputs.tempo || outputs.pattern;
+}

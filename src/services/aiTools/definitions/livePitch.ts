@@ -18,7 +18,7 @@ const SETTINGS_PROPERTIES = {
   sensitivity: { type: 'number', description: 'Decision threshold shift -2..2 (default 0 = calibrated).' },
   outputs: {
     type: 'object',
-    description: 'Which values the device sends: notes, level (CC20), onset (CC21/22), count (CC23), range (CC24/25), pitchClass (CC26), chroma (CC102-113).',
+    description: 'Which values the device sends: notes, level (CC20), onset (CC21/22), count (CC23), range (CC24/25), pitchClass (CC26), chroma (CC102-113), drums (kick CC27, snare CC28, hi-hat CC29), pattern (learned groove, CC30), tempo (CC31, 60 BPM = 1, 200 BPM = 127), bands (bass CC114, mids CC115, highs CC116), beat (pulse CC117, beat phase CC118, bar phase CC119).',
     properties: {
       notes: { type: 'boolean' },
       level: { type: 'boolean' },
@@ -27,6 +27,11 @@ const SETTINGS_PROPERTIES = {
       range: { type: 'boolean' },
       pitchClass: { type: 'boolean' },
       chroma: { type: 'boolean' },
+      drums: { type: 'boolean' },
+      bands: { type: 'boolean' },
+      beat: { type: 'boolean' },
+      tempo: { type: 'boolean' },
+      pattern: { type: 'boolean' },
     },
   },
 } as const;
@@ -36,7 +41,7 @@ export const livePitchToolDefinitions: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'listLiveNoteAnalyses',
-      description: 'List the Live Notes analyses (live note detection per audio source) with their settings and runtime status: state, held notes, level, latency.',
+      description: 'List the Live Notes analyses (live note detection per audio source) with their settings and runtime status: state, held notes, level, tempo, latency.',
       parameters: { type: 'object', properties: {}, required: [] },
     },
   },

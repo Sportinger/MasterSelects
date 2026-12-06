@@ -141,6 +141,28 @@
   border-radius: 4px;
 }
 
+.live-notes-rhythm {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2) var(--sp-2);
+}
+
+.live-notes-tempo {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-notes-pattern {
+  display: block;
+  width: 100%;
+  height: 42px;
+  border-radius: 4px;
+}
+
 .live-notes-outputs {
   display: flex;
   flex-direction: column;

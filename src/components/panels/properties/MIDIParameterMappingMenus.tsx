@@ -2,7 +2,7 @@
 // "Live Notes" lists every analysis and its outputs, the controller entry lists the knobs and
 // faders of the connected controller with what each one drives now.
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { handleSubmenuHover, handleSubmenuLeave } from '../media/submenuPosition';
 import { useLivePitchStore } from '../../../stores/livePitchStore';
 import { useMIDIStore } from '../../../stores/midiStore';
@@ -141,7 +141,12 @@ function LiveNotesAnalysisItems({ analysis, target, binding, onDone }: MappingMe
 
   return (
     <>
-      {LIVE_NOTES_MAPPABLE_OUTPUTS.map((output) => outputRow(output))}
+      {LIVE_NOTES_MAPPABLE_OUTPUTS.map((output) => (
+        <Fragment key={output.control}>
+          {output.separated && <div className="context-menu-separator" />}
+          {outputRow(output)}
+        </Fragment>
+      ))}
       <SubmenuRow
         label="Chroma"
         checked={chromaBound}

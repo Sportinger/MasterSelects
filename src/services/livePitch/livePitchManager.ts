@@ -1,8 +1,9 @@
 // Runtime owner of the Live Notes analyses: per analysis one source stream,
 // one capture worklet node (in a shared low-latency AudioContext), one
-// analysis worker and one virtual MIDI device. Settings live in
+// analysis worker, a beat worker while a beat output is on, and one virtual MIDI device. Settings live in
 // livePitchStore; runtime handles stay here (never in a store).
 
+import beatModelUrl from './model/beat-this-live.onnx?url';
 import modelUrl from './model/jit-mpe-s1.onnx?url';
 import { Logger } from '../logger';
 import { useMIDIStore } from '../../stores/midiStore';
@@ -13,7 +14,11 @@ import { createLiveCaptureNode, type LiveCaptureNode } from './capture/liveCaptu
 import { JIT_MPE_FRAME_MS, resolveDeadlineHead } from './jitMpeCalibration';
 import { LiveNotesMidiDevice, type LiveNotesLearnControl } from './liveNotesMidiDevice';
 import { openLivePitchSource, type LivePitchSourceHandle } from './livePitchSources';
+import { needsBeatModel } from './livePitchTypes';
+import type { LiveRhythmFrame } from './rhythm/liveRhythmAnalyzer';
 import type {
+  LiveBeatWorkerMessage,
+  LiveBeatWorkerRequest,
   LivePitchAnalysisSettings,
   LivePitchFrameResult,
   LivePitchWorkerMessage,
@@ -34,6 +39,15 @@ export interface LivePitchRoll {
   version: number;
 }
 
+/** What the card's rhythm strip draws. */
+export interface LiveRhythmView {
+  /** Last bar of kick, snare, hat: 3 x 16 strengths 0..255. */
+  grid: Uint8Array;
+  /** Column playing now, -1 without a beat. */
+  step: number;
+  version: number;
+}
+
 interface LivePitchSession {
   id: string;
   generation: number;
@@ -41,8 +55,12 @@ interface LivePitchSession {
   sourceNode: MediaStreamAudioSourceNode | null;
   capture: LiveCaptureNode | null;
   worker: Worker | null;
+  beatWorker: Worker | null;
   device: LiveNotesMidiDevice;
   roll: LivePitchRoll;
+  rhythm: LiveRhythmView;
+  bpm: number;
+  beatConfidence: number;
   computeSum: number;
   computeCount: number;
   frames: number;
@@ -99,6 +117,10 @@ export class LivePitchManager {
     return this.sessions.get(id)?.roll ?? null;
   }
 
+  getRhythm(id: string): LiveRhythmView | null {
+    return this.sessions.get(id)?.rhythm ?? null;
+  }
+
   heldNotes(id: string): number[] {
     return this.sessions.get(id)?.device.heldNotes() ?? [];
   }
@@ -144,6 +166,7 @@ export class LivePitchManager {
       sourceNode: null,
       capture: null,
       worker: null,
+      beatWorker: null,
       device: this.createDevice(settings),
       roll: {
         velocities: new Uint8Array(LIVE_PITCH_ROLL_FRAMES * 88),
@@ -151,6 +174,9 @@ export class LivePitchManager {
         head: 0,
         version: 0,
       },
+      rhythm: { grid: new Uint8Array(48), step: -1, version: 0 },
+      bpm: 0,
+      beatConfidence: 0,
       computeSum: 0,
       computeCount: 0,
       frames: 0,
@@ -190,6 +216,8 @@ export class LivePitchManager {
       this.post(worker, { type: 'configure', deadlineMs: settings.deadlineMs, sensitivity: settings.sensitivity });
       worker.postMessage({ type: 'attach', port: channel.port2 } satisfies LivePitchWorkerRequest, [channel.port2]);
 
+      this.syncBeatWorker(session, settingsOf(id) ?? settings);
+
       session.sourceNode = context.createMediaStreamSource(source.stream);
       session.capture = await createLiveCaptureNode(context, settings.channel, channel.port1);
       if (!alive()) return;
@@ -222,12 +250,45 @@ export class LivePitchManager {
       // Already disconnected.
     }
     session.source?.release();
+    this.stopBeatWorker(session);
     if (session.worker) {
       this.post(session.worker, { type: 'dispose' });
       const worker = session.worker;
       globalThis.setTimeout(() => worker.terminate(), 500);
     }
-    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180 });
+    if (settingsOf(id)) setStatus(id, { state: 'stopped', notes: [], levelDb: -180, peakDb: -180, bpm: 0, beatConfidence: 0 });
+  }
+
+  /** The beat model costs about a tenth of a CPU core: it runs only while an output needs it. */
+  private syncBeatWorker(session: LivePitchSession, settings: LivePitchAnalysisSettings): void {
+    const needed = needsBeatModel(settings.outputs);
+    if (!session.worker || needed === (session.beatWorker !== null)) return;
+    if (!needed) {
+      this.stopBeatWorker(session);
+      this.post(session.worker, { type: 'attachBeat', port: null });
+      return;
+    }
+    const worker = new Worker(new URL('./liveBeat.worker.ts', import.meta.url), { type: 'module', name: `live-beat-${session.id}` });
+    session.beatWorker = worker;
+    const report = (message: string) => {
+      if (session.beatWorker !== worker) return;
+      setStatus(session.id, { error: message });
+      log.warn('Live Notes beat worker reported an error', { id: session.id, message });
+    };
+    worker.onmessage = (event: MessageEvent<LiveBeatWorkerMessage>) => report(event.data.message);
+    worker.onerror = (event) => report(event.message || 'Beat worker failed.');
+    const { port1, port2 } = new MessageChannel();
+    const url = new URL(beatModelUrl, globalThis.location?.href).href;
+    worker.postMessage({ type: 'init', modelUrl: url, port: port2 } satisfies LiveBeatWorkerRequest, [port2]);
+    session.worker.postMessage({ type: 'attachBeat', port: port1 } satisfies LivePitchWorkerRequest, [port1]);
+  }
+
+  private stopBeatWorker(session: LivePitchSession): void {
+    const worker = session.beatWorker;
+    if (!worker) return;
+    session.beatWorker = null;
+    worker.postMessage({ type: 'dispose' } satisfies LiveBeatWorkerRequest);
+    globalThis.setTimeout(() => worker.terminate(), 500);
   }
 
   /** Push changed settings into a running session (channel, deadline, MIDI, outputs). */
@@ -237,6 +298,7 @@ export class LivePitchManager {
     session.device.setChannel(settings.midiChannel);
     session.device.setOutputs(settings.outputs);
     session.capture?.setChannel(settings.channel);
+    this.syncBeatWorker(session, settings);
     if (session.worker) {
       this.post(session.worker, { type: 'configure', deadlineMs: settings.deadlineMs, sensitivity: settings.sensitivity });
     }
@@ -255,6 +317,9 @@ export class LivePitchManager {
       case 'format':
         setStatus(id, { channels: message.channels, inputRate: message.inputRate });
         break;
+      case 'rhythm':
+        this.handleRhythm(session, message.rhythm);
+        break;
       case 'onset':
         session.device.handleOnset(message.onset);
         session.onsets += 1;
@@ -268,6 +333,16 @@ export class LivePitchManager {
         this.handleFrame(session, message.result);
         break;
     }
+  }
+
+  private handleRhythm(session: LivePitchSession, frame: LiveRhythmFrame): void {
+    session.device.handleRhythm(frame);
+    session.bpm = frame.bpm;
+    session.beatConfidence = frame.confidence;
+    if (!frame.grid) return;
+    session.rhythm.grid = frame.grid;
+    session.rhythm.step = frame.step;
+    session.rhythm.version += 1;
   }
 
   private handleFrame(session: LivePitchSession, result: LivePitchFrameResult): void {
@@ -296,6 +371,8 @@ export class LivePitchManager {
       lowest: result.summary.lowest,
       highest: result.summary.highest,
       dominantPitchClass: result.summary.dominantPitchClass,
+      bpm: session.bpm,
+      beatConfidence: session.beatConfidence,
       computeMs,
       deadlineMs: result.deadlineMs,
       // Head delay + one hop of buffering + compute + the context's input buffering.

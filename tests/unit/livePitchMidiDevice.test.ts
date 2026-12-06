@@ -7,9 +7,11 @@ vi.mock('../../src/services/midi/midiCommands', () => ({
   triggerSlotMIDIAction: vi.fn(async () => {}),
 }));
 
-import { LiveNotesMidiDevice, LIVE_NOTES_CC, levelToCC } from '../../src/services/livePitch/liveNotesMidiDevice';
+import { LiveNotesMidiDevice, LIVE_NOTES_CC, levelToCC, tempoToCC } from '../../src/services/livePitch/liveNotesMidiDevice';
 import { dispatchMIDIInputMessage } from '../../src/services/midi/midiInputDispatcher';
 import { triggerMIDIParameterBinding } from '../../src/services/midi/midiCommands';
+import type { LiveRhythmFrame } from '../../src/services/livePitch/rhythm/liveRhythmAnalyzer';
+import { useLivePitchStore } from '../../src/stores/livePitchStore';
 import { useMIDIStore } from '../../src/stores/midiStore';
 import { DEFAULT_LIVE_PITCH_OUTPUTS, type LivePitchFrameResult } from '../../src/services/livePitch/livePitchTypes';
 
@@ -92,6 +94,52 @@ describe('LiveNotesMidiDevice', () => {
     expect(sent).toContainEqual([0x92, 50, 50]);
     device.releaseAll();
     expect(sent).toContainEqual([0x82, 50, 0]);
+  });
+});
+
+describe('LiveNotesMidiDevice rhythm outputs', () => {
+  const still: LiveRhythmFrame = {
+    kick: 0, snare: 0, hat: 0, bass: 0, mids: 0, highs: 0, beat: 0, pattern: 0, beatPhase: 0, barPhase: 0, bpm: 0, confidence: 0, grid: null, step: -1, urgent: false,
+  };
+
+  it('keeps every CC number to itself and clear of the existing ones', () => {
+    const { chromaBase, ...single } = LIVE_NOTES_CC;
+    const numbers = [...Object.values(single), ...Array.from({ length: 12 }, (_, pc) => chromaBase + pc)];
+    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(Math.max(...numbers)).toBeLessThan(120);
+  });
+
+  it('sends changed values only and returns to 0 when an output is switched off or the source stops', () => {
+    let sent: number[][] = [];
+    const device = new LiveNotesMidiDevice({ channel: 16, outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS }, send: (data) => sent.push(data) });
+    device.handleRhythm({ ...still, kick: 1, beatPhase: 0.5, bpm: 130 });
+    expect(sent).toContainEqual([0xbf, LIVE_NOTES_CC.kick, 127]);
+    expect(sent).toContainEqual([0xbf, LIVE_NOTES_CC.beatPhase, 64]);
+    expect(sent).toContainEqual([0xbf, LIVE_NOTES_CC.tempo, 64]);
+    sent = [];
+    device.handleRhythm({ ...still, kick: 1, beatPhase: 0.5, bpm: 130 });
+    expect(sent).toEqual([]);
+    device.setOutputs({ ...DEFAULT_LIVE_PITCH_OUTPUTS, drums: false });
+    expect(sent).toEqual([[0xbf, LIVE_NOTES_CC.kick, 0]]);
+    device.releaseAll();
+    expect(sent).toContainEqual([0xbf, LIVE_NOTES_CC.beatPhase, 0]);
+    expect(sent).toContainEqual([0xbf, LIVE_NOTES_CC.tempo, 0]);
+  });
+
+  it('maps 60..200 BPM to 1..127 and no beat to 0', () => {
+    expect([0, 60, 130, 200, 240].map(tempoToCC)).toEqual([0, 1, 64, 127, 127]);
+  });
+
+  it('saved analyses without the new switches load with their defaults', async () => {
+    const { notes, level, onset, count, range, pitchClass } = DEFAULT_LIVE_PITCH_OUTPUTS;
+    const old = { id: 'a', label: 'Live Notes 1', source: 'input', deviceId: '', trackId: '', channel: -1, deadlineMs: 50, midiChannel: 16, sensitivity: 0 };
+    localStorage.setItem('masterselects-live-notes', JSON.stringify({
+      state: { analyses: [{ ...old, outputs: { notes, level: !level, onset, count, range, pitchClass, chroma: true } }] }, version: 0,
+    }));
+    await useLivePitchStore.persist.rehydrate();
+    expect(useLivePitchStore.getState().analyses).toHaveLength(1);
+    expect(useLivePitchStore.getState().analyses[0].outputs).toEqual({ ...DEFAULT_LIVE_PITCH_OUTPUTS, level: false, chroma: true });
+    useLivePitchStore.setState({ analyses: [] });
   });
 });
 
