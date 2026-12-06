@@ -1,4 +1,5 @@
 import { SlotGrid } from '../../timeline/SlotGrid';
+import { SlotDeckTabs } from './SlotDeckTabs';
 import './SlotGridPanel.css';
 
 /**
@@ -28,6 +29,7 @@ export function SlotGridPanel({ onShowTimeline }: SlotGridPanelProps) {
           </svg>
         </button>
         <span className="slot-grid-toolbar-title">Slot Grid</span>
+        <SlotDeckTabs />
       </div>
       <div className="slot-grid-panel-content">
         <SlotGrid opacity={1} standalone onShowTimeline={onShowTimeline} />

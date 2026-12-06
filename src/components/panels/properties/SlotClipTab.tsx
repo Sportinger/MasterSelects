@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { layerPlaybackManager } from '../../../services/layerPlaybackManager';
+import { layerPlaybackManager, type LayerTransitionInfo } from '../../../services/layerPlaybackManager';
+import { getSlotGridLabel, getSlotLayerIndex } from '../../../stores/mediaStore/slotGridGeometry';
 import { useMediaStore } from '../../../stores/mediaStore';
 import type { Composition, SlotClipSettings } from '../../../stores/mediaStore';
 import {
@@ -13,7 +14,6 @@ import { ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrim
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
 import { SlotClipKnobs } from './SlotClipKnobs';
 
-const GRID_COLS = 12;
 const MIN_SLOT_WINDOW_SECONDS = 0.05;
 
 interface SlotClipTabProps {
@@ -59,10 +59,35 @@ function formatTime(seconds: number): string {
   return `${secs}.${tenths}s`;
 }
 
-function getSlotLabel(slotIndex: number): string {
-  const row = Math.floor(slotIndex / GRID_COLS);
-  const col = slotIndex % GRID_COLS;
-  return `${String.fromCharCode(65 + row)}${col + 1}`;
+/** How long the finished crossfade stays in the Range before it fades away. */
+const TRANSITION_HOLD_MS = 450;
+
+interface SlotTransitionView {
+  /** The slot this view belongs to; a view left over from another slot is not shown. */
+  compositionId: string;
+  /** 'in': this slot fades in; 'out': this slot fades out (replaced or its layer cleared). */
+  direction: 'in' | 'out';
+  progress: number;
+  durationMs: number;
+  loading: boolean;
+  /** The slot on the other side of the crossfade, if any. */
+  otherCompositionId: string | null;
+  done: boolean;
+}
+
+function toTransitionView(info: LayerTransitionInfo | null, compositionId: string): SlotTransitionView | null {
+  if (!info) return null;
+  const fadingIn = info.compositionId === compositionId;
+  if (!fadingIn && !info.outgoingCompositionIds.includes(compositionId)) return null;
+  return {
+    compositionId,
+    direction: fadingIn ? 'in' : 'out',
+    progress: info.progress,
+    durationMs: info.durationMs,
+    loading: info.loading,
+    otherCompositionId: fadingIn ? (info.outgoingCompositionIds[0] ?? null) : info.compositionId,
+    done: false,
+  };
 }
 
 function getTrackLabel(track: TimelineTrack, index: number): string {
@@ -127,7 +152,7 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
   ) => void;
   const activateOnLayer = useMediaStore(state => state.activateOnLayer) as (compositionId: string, layerIndex: number) => void;
 
-  const layerIndex = Math.floor(slotIndex / GRID_COLS);
+  const layerIndex = getSlotLayerIndex(slotIndex);
   const duration = Math.max(composition.duration || composition.timelineData?.duration || 0, MIN_SLOT_WINDOW_SECONDS);
   const settings = useMemo(
     () => normalizeSlotClipSettings(duration, slotClipSettings),
@@ -144,6 +169,14 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
     currentTime: settings.trimIn,
     playbackState: 'stopped',
   });
+
+  const [transitionState, setTransition] = useState<SlotTransitionView | null>(null);
+  const transition = transitionState?.compositionId === composition.id ? transitionState : null;
+  const otherTransitionName = useMediaStore(state => (
+    transition?.otherCompositionId
+      ? state.compositions.find(comp => comp.id === transition.otherCompositionId)?.name ?? null
+      : null
+  ));
 
   const rows = useMemo(() => {
     const timelineData = composition.timelineData;
@@ -185,12 +218,42 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
         });
       }
 
+      // A crossfade into or out of this slot shows over the Range; when it ends it is
+      // marked done and fades away (see the effect below).
+      const next = toTransitionView(layerPlaybackManager.getLayerTransition(layerIndex), composition.id);
+      setTransition((current) => {
+        if (!next) {
+          if (!current || current.done) return current;
+          return { ...current, progress: 1, loading: false, done: true };
+        }
+        if (
+          current && !current.done &&
+          current.compositionId === next.compositionId &&
+          current.direction === next.direction &&
+          current.loading === next.loading &&
+          current.otherCompositionId === next.otherCompositionId &&
+          Math.abs(current.progress - next.progress) < 0.004
+        ) {
+          return current;
+        }
+        return next;
+      });
+
       rafId = requestAnimationFrame(update);
     };
 
     rafId = requestAnimationFrame(update);
     return () => cancelAnimationFrame(rafId);
   }, [composition.id, layerIndex, settings.trimIn]);
+
+  useEffect(() => {
+    if (!transition?.done) return undefined;
+    const timer = window.setTimeout(() => {
+      setTransition((current) => (current?.done ? null : current));
+    }, TRANSITION_HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [transition?.done]);
+
 
   const getTimeFromClientX = useCallback((clientX: number) => {
     const rect = timelineRef.current?.getBoundingClientRect();
@@ -271,7 +334,7 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
   const trimOutPercent = getPercent(settings.trimOut, duration);
   const rangeWidthPercent = Math.max(0, trimOutPercent - trimInPercent);
   const playheadPercent = getPercent(playback.currentTime, duration);
-  const slotLabel = useMemo(() => getSlotLabel(slotIndex), [slotIndex]);
+  const slotLabel = useMemo(() => getSlotGridLabel(slotIndex), [slotIndex]);
   const currentWithinRange = clamp(
     ((playback.currentTime - settings.trimIn) / Math.max(settings.trimOut - settings.trimIn, MIN_SLOT_WINDOW_SECONDS)) * 100,
     0,
@@ -378,6 +441,30 @@ export function SlotClipTab({ composition, slotIndex }: SlotClipTabProps) {
               }}
             />
             <div className="slot-clip-playhead" style={{ left: `${playheadPercent}%` }} />
+            {transition && (
+              <div
+                className={`slot-clip-transition slot-clip-transition-${transition.direction}${transition.done ? ' done' : ''}`}
+                role="status"
+                aria-live="polite"
+              >
+                <div className="slot-clip-transition-fill" style={{ width: `${transition.progress * 100}%` }} />
+                <div className="slot-clip-transition-label">
+                  <strong>
+                    {transition.loading
+                      ? 'Loading…'
+                      : transition.direction === 'in' ? 'Crossfade in' : 'Crossfade out'}
+                  </strong>
+                  <span>
+                    {formatTime((transition.progress * transition.durationMs) / 1000)} / {formatTime(transition.durationMs / 1000)}
+                  </span>
+                  {otherTransitionName && (
+                    <span className="slot-clip-transition-other">
+                      {transition.direction === 'in' ? `from ${otherTransitionName}` : `to ${otherTransitionName}`}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
             <button
               type="button"
               className={`slot-clip-handle slot-clip-handle-in${draggingEdge === 'in' ? ' dragging' : ''}`}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SlotClipTab } from '../../src/components/panels/properties/SlotClipTab';
 import { layerPlaybackManager } from '../../src/services/layerPlaybackManager';
@@ -12,6 +12,7 @@ vi.mock('../../src/services/layerPlaybackManager', () => ({
     pauseLayer: vi.fn(),
     stopLayer: vi.fn(),
     getLayerPlaybackInfo: vi.fn(() => null),
+    getLayerTransition: vi.fn(() => null),
   },
 }));
 
@@ -38,6 +39,7 @@ const mockedLayerPlaybackManager = layerPlaybackManager as unknown as {
   pauseLayer: MockFn;
   stopLayer: MockFn;
   getLayerPlaybackInfo: MockFn;
+  getLayerTransition: MockFn;
 };
 
 function createTransform(): ClipTransform {
@@ -116,6 +118,7 @@ describe('SlotClipTab', () => {
     mockedLayerPlaybackManager.pauseLayer.mockClear();
     mockedLayerPlaybackManager.stopLayer.mockClear();
     mockedLayerPlaybackManager.getLayerPlaybackInfo.mockReturnValue(null);
+    mockedLayerPlaybackManager.getLayerTransition.mockReturnValue(null);
 
     mediaState = {
       slotClipSettings: {
@@ -153,6 +156,34 @@ describe('SlotClipTab', () => {
       left: '16.666666666666664%',
       width: '33.333333333333336%',
     });
+  });
+
+  it('shows a running crossfade into the slot over the range', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.mocked(window.requestAnimationFrame).mockImplementation((callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    (mediaState as MockMediaState & { compositions: Array<{ id: string; name: string }> }).compositions = [
+      { id: 'comp-0', name: 'Old Slot' },
+    ];
+    mediaState.activeLayerSlots = { 0: 'comp-1' };
+    mockedLayerPlaybackManager.getLayerTransition.mockReturnValue({
+      compositionId: 'comp-1',
+      outgoingCompositionIds: ['comp-0'],
+      progress: 0.4,
+      durationMs: 1000,
+      loading: false,
+    });
+
+    const { container } = render(<SlotClipTab composition={createComposition()} slotIndex={0} />);
+    act(() => {
+      frames.splice(0).forEach((callback) => callback(0));
+    });
+
+    expect(screen.getByText('Crossfade in')).toBeInTheDocument();
+    expect(screen.getByText('from Old Slot')).toBeInTheDocument();
+    expect(container.querySelector('.slot-clip-transition-fill')).toHaveStyle({ width: '40%' });
   });
 
   it('restarts an active slot from its range start', () => {

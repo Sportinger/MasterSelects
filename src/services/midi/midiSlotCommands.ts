@@ -1,5 +1,6 @@
 import { flags } from '../../engine/featureFlags';
 import { useMediaStore } from '../../stores/mediaStore';
+import { getSlotLayerIndex } from '../../stores/mediaStore/slotGridGeometry';
 import type { SlotMIDIBinding } from '../../types/midi';
 import { layerPlaybackManager } from '../layerPlaybackManager';
 
@@ -13,7 +14,7 @@ export async function triggerSlotMIDIAction(slotIndex: number): Promise<void> {
     return;
   }
 
-  const layerIndex = Math.floor(slotIndex / 12);
+  const layerIndex = getSlotLayerIndex(slotIndex);
   if (flags.useLiveSlotTrigger) {
     // Same as a click on the slot: the layer switches with the slot's crossfade (also
     // while the Slot Grid is closed); the playing slot restarts.

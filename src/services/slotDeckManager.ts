@@ -11,6 +11,7 @@
 import { flags } from '../engine/featureFlags';
 import type { SlotDeckState } from '../stores/mediaStore/types';
 import { useMediaStore } from '../stores/mediaStore';
+import { getSlotLayerIndex } from '../stores/mediaStore/slotGridGeometry';
 import { Logger } from './logger';
 import { createSlotRig, disposeSlotRig, type SlotRig } from './layerPlayback/slotRig';
 import { attachSlotRigMedia, countSlotRigMediaClips, pauseSlotRigMedia } from './layerPlayback/slotRigMedia';
@@ -133,7 +134,7 @@ class SlotDeckManager {
         this.pushState(entry);
         return;
       }
-      attachSlotRigMedia(rig, readMedia().files, Math.floor(slotIndex / 12));
+      attachSlotRigMedia(rig, readMedia().files, getSlotLayerIndex(slotIndex));
       pauseSlotRigMedia(rig);
       if (entry.rig) disposeSlotRig(entry.rig);
       entry.rig = rig;

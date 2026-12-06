@@ -12,6 +12,7 @@ The Slot Grid sits on top of the Timeline panel and turns compositions into laun
 
 - 4 rows map to playback layers `A` through `D`
 - 12 columns provide launch positions per layer
+- several decks (pages of 4 x 12 slots) can be switched next to the `Slot Grid` title
 - grid/timeline transitions are animated through `slotGridProgress`
 - each active layer keeps its own wall-clock playback state
 - a composition marked as [Slot Output](#slot-output) shows what the grid plays, wherever it is nested (for example on the screens of a 3D stage)
@@ -26,6 +27,21 @@ You can switch between the timeline and Slot Grid through:
 - `Ctrl+Shift+Scroll` / `Cmd+Shift+Scroll`
 
 Zooming back into the timeline from the grid is only allowed while hovering a filled slot.
+
+In the slot view the composition tab row of the timeline panel collapses. The `Slot Grid` bar then carries the timeline toggle (☰) and the deck tabs.
+
+---
+
+## Decks
+
+A deck is one page of the grid: 4 layers x 12 columns. The tabs `Deck 1`, `Deck 2`, ... sit next to the `Slot Grid` title, `+` opens a new empty deck.
+
+- Switching decks only changes what the grid shows. Live layers keep playing, also those started on another deck.
+- A slot plays on the layer of its row on every deck (row `B` of deck 2 plays on layer `B`).
+- A green dot on a deck tab marks a deck with a slot playing right now.
+- Slot indices run on across decks (`slotGridGeometry.ts`): deck 1 holds `0..47`, deck 2 `48..95`. `mediaStore.slotAssignments` keeps them, so decks are saved with the project. Labels on later decks carry the deck number (`2·A3`).
+- Column launches (column header click) act on the shown deck.
+- Decks that hold slots always show as tabs; an empty deck opened with `+` stays for the session.
 
 ---
 
@@ -70,6 +86,7 @@ Clicking a filled slot triggers it live:
 - Clearing a layer (empty slot click) fades the old slot out over its own crossfade time.
 - Clicking another slot during a fade continues from the current mix, without a jump.
 - Column launches use the same fade per row.
+- While a crossfade runs, the `Range` of the `Slot Clip` tab shows it once over the track: a bar fills over the fade time with `Crossfade in` / `Crossfade out`, the time and the slot on the other side, then fades away. Source: `layerPlaybackManager.getLayerTransition(layer)`.
 - The setting is saved with the project.
 
 ### Triggering
@@ -172,7 +189,7 @@ See how the slots play on a stage. A composition marked as slot output shows wha
 
 On by default (`window.__ENGINE_FLAGS__.useWarmSlotDecks`). While the grid is mounted, `slotDeckManager` prepares a rig for every filled slot and prepares it again after the composition was edited. At most 8 rigs with video or audio stay prepared; the least recently used is released first (rigs without media have no cap).
 
-Deck badges use these states:
+These prepared rigs are not the decks above (pages of the grid). Their badges (tooltip `Preload:`) use these states:
 
 | Badge | Meaning |
 |------|---------|

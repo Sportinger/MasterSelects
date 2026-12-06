@@ -12,6 +12,8 @@ import { playheadState } from '../../services/layerBuilder';
 import { layerPlaybackManager } from '../../services/layerPlaybackManager';
 import { slotDeckManager } from '../../services/slotDeckManager';
 import { getSlotGridLabel } from '../../services/midi/midiMappingSummary';
+import { useSlotDeckViewStore } from '../../stores/slotDeckViewStore';
+import { getSlotIndex, getSlotLayerIndex, SLOT_GRID_COLS, SLOT_GRID_ROWS, SLOTS_PER_DECK } from '../../stores/mediaStore/slotGridGeometry';
 import { flags } from '../../engine/featureFlags';
 import { MiniTimeline } from './MiniTimeline';
 import { SlotGridDeckBadge } from './components/SlotGridDeckBadge';
@@ -32,9 +34,9 @@ interface SlotGridProps {
 }
 
 const SLOT_SIZE = 100; // fixed slot size in px
-const GRID_COLS = 12;
-const GRID_ROWS = 4;
-const TOTAL_SLOTS = GRID_COLS * GRID_ROWS;
+const GRID_COLS = SLOT_GRID_COLS;
+const GRID_ROWS = SLOT_GRID_ROWS;
+const TOTAL_SLOTS = SLOTS_PER_DECK;
 const LABEL_WIDTH = 40;
 const EMPTY_SLOT_DECK_STATES: Record<number, SlotDeckState> = {};
 
@@ -71,6 +73,9 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
   const isSyncOwner = useIsSlotGridSyncOwner();
 
   const slotGridProgress = useTimelineStore(state => state.slotGridProgress);
+  // Deck (page) shown: its slots are deckBase .. deckBase + 47; rows stay layers A-D.
+  const activeDeck = useSlotDeckViewStore(state => state.activeDeck);
+  const deckBase = activeDeck * TOTAL_SLOTS;
   const activeCompositionId = useMediaStore(state => state.activeCompositionId);
   const slotAssignments = useMediaStore(state => state.slotAssignments);
   const selectedSlotCompositionId = useMediaStore(state => state.selectedSlotCompositionId);
@@ -80,7 +85,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
   const deactivateLayer = useMediaStore(state => state.deactivateLayer);
   const activateColumn = useMediaStore(state => state.activateColumn);
   const triggerLiveSlot = useMediaStore(state => state.triggerLiveSlot) as (compositionId: string, layerIndex: number) => void;
-  const triggerLiveColumn = useMediaStore(state => state.triggerLiveColumn) as (colIndex: number) => void;
+  const triggerLiveColumn = useMediaStore(state => state.triggerLiveColumn);
   const moveSlot = useMediaStore(state => state.moveSlot);
   const unassignSlot = useMediaStore(state => state.unassignSlot);
   const selectSlotComposition = useMediaStore(
@@ -270,7 +275,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
 
   // Click = select slot, open Slot Clip tab, and keep layer activation local to slot view.
   const handleSlotClick = useCallback((comp: Composition, slotIndex: number) => {
-    const layerIndex = Math.floor(slotIndex / GRID_COLS);
+    const layerIndex = getSlotLayerIndex(slotIndex);
     const wasLayerActiveForComp = useMediaStore.getState().activeLayerSlots[layerIndex] === comp.id;
 
     if (flags.useLiveSlotTrigger) {
@@ -301,7 +306,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
 
   // Click empty slot = fully deactivate that layer
   const handleEmptySlotClick = useCallback((slotIndex: number) => {
-    const layerIndex = Math.floor(slotIndex / GRID_COLS);
+    const layerIndex = getSlotLayerIndex(slotIndex);
     const { activeLayerSlots, activeCompositionId } = useMediaStore.getState();
     const compOnLayer = activeLayerSlots[layerIndex];
 
@@ -373,11 +378,11 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
 
   // Click column header = activate all compositions in that column
   const handleColumnClick = useCallback((colIndex: number) => {
-    const slotMap = getSlotMap(TOTAL_SLOTS);
+    const slotMap = getSlotMap(deckBase + TOTAL_SLOTS);
     if (flags.useLiveSlotTrigger) {
       // Every row switches with its slot's crossfade; rows empty in this column fade out.
       for (let row = 0; row < GRID_ROWS; row++) {
-        const slotIndex = row * GRID_COLS + colIndex;
+        const slotIndex = getSlotIndex(activeDeck, row, colIndex);
         const comp = slotMap[slotIndex];
         if (comp) {
           layerPlaybackManager.ensureLayer(row, comp.id, undefined, { slotIndex, transition: true });
@@ -385,20 +390,20 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
           layerPlaybackManager.releaseLayer(row, { transition: true });
         }
       }
-      triggerLiveColumn(colIndex);
+      triggerLiveColumn(colIndex, activeDeck);
       return;
     }
 
-    activateColumn(colIndex);
+    activateColumn(colIndex, activeDeck);
     // Open topmost (row A first) filled slot in that column in editor
     for (let row = 0; row < GRID_ROWS; row++) {
-      const comp = slotMap[row * GRID_COLS + colIndex];
+      const comp = slotMap[getSlotIndex(activeDeck, row, colIndex)];
       if (comp) {
         openSlotInEditor(comp.id);
         break;
       }
     }
-  }, [activateColumn, getSlotMap, openSlotInEditor, triggerLiveColumn]);
+  }, [activateColumn, activeDeck, deckBase, getSlotMap, openSlotInEditor, triggerLiveColumn]);
 
   // Right-click context menu on filled slots
   const handleContextMenu = useCallback((e: React.MouseEvent, comp: Composition, slotIndex: number) => {
@@ -512,9 +517,9 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
 
   // Build slot map from assignments (reacts to slotAssignments + compositions changes)
   const slotMap = useMemo(() => {
-    return getSlotMap(TOTAL_SLOTS);
+    return getSlotMap(deckBase + TOTAL_SLOTS);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getSlotMap, slotAssignments, compositions]);
+  }, [getSlotMap, slotAssignments, compositions, deckBase]);
 
   return (
     <div
@@ -551,7 +556,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
           <Fragment key={`row-${rowIndex}`}>
             <SlotGridLayerFader layer={rowIndex} />
             {Array.from({ length: GRID_COLS }, (_, colIndex) => {
-              const slotIndex = rowIndex * GRID_COLS + colIndex;
+              const slotIndex = deckBase + rowIndex * GRID_COLS + colIndex;
               const comp = slotMap[slotIndex];
               const isDragOver = slotIndex === dragOverIndex && (dragCompId !== null || isExternalDrag);
               const deckState = flags.useWarmSlotDecks ? resolvedSlotDeckStates[slotIndex] : undefined;
@@ -594,7 +599,7 @@ export function SlotGrid({ opacity, onShowTimeline, standalone = false }: SlotGr
                       `${flags.useLiveSlotTrigger
                         ? `${comp.name} - Click to trigger live, double-click to open in editor`
                         : comp.name}` +
-                      (slotDeckTitle ? ` | Deck: ${slotDeckTitle}` : '')
+                      (slotDeckTitle ? ` | Preload: ${slotDeckTitle}` : '')
                     }
                     draggable
                     onDragStart={(e) => handleDragStart(e, comp)}
