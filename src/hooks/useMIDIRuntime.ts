@@ -27,6 +27,20 @@ function buildDeviceList(access: MIDIAccess): MIDIDeviceInfo[] {
 export function useMIDIRuntime() {
   const isEnabled = useMIDIStore((state) => state.isEnabled);
 
+  // Controller button lights follow the editor state while MIDI is on (MIDI Controller panel docs).
+  useEffect(() => {
+    if (!isEnabled) return undefined;
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    void import('../services/midi/controller/midiControllerLedSync').then((module) => {
+      if (!cancelled) stop = module.startMIDIControllerLedSync();
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [isEnabled]);
+
   useEffect(() => {
     if (!navigator.requestMIDIAccess) {
       useMIDIStore.getState().setSupported(false);

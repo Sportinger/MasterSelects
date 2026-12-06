@@ -1,12 +1,12 @@
 // The controller picture with what each control drives: the built-in drawing or the user's photo,
-// and on top of it per control the live value (knob ring, fader fill, lit button), a flash when
+// and on top of it per control the live value (knob ring, fader fill, lit button), a glow while
 // MIDI arrives, and a short label. Also renders the static assignment plan (variant "plan").
 // Live marks subscribe per control (useMIDIControlLive), so moving a knob re-renders only its ring.
 
 import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type Ref } from 'react';
 import type { MIDIMappingSummaryEntry } from '../../../services/midi/midiMappingSummary';
 import type { MIDIControlTargetLabel } from '../../../services/midi/controller/midiControllerLabels';
-import { shortenMIDILabel } from '../../../services/midi/controller/midiControllerLabels';
+import { wrapMIDILabel } from '../../../services/midi/controller/midiControllerLabels';
 import type { MIDIControllerControl, MIDIControllerProfile } from '../../../services/midi/controller/midiControllerProfiles';
 import { MIDIControllerDrawing } from './MIDIControllerDrawing';
 import {
@@ -22,7 +22,7 @@ import {
   polarPoint,
   SURFACE_COLORS,
 } from './midiControllerGeometry';
-import { useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
+import { useMIDIControlGlow, useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
 
 export interface MIDIControlTargetView {
   entry: MIDIMappingSummaryEntry;
@@ -51,7 +51,12 @@ interface MIDIControllerSurfaceProps {
   variant: 'panel' | 'plan';
   selectedControlId?: string | null;
   highlightControlId?: string | null;
-  ledsLit?: boolean;
+  /** Control of the mapping card under the pointer (MIDI Mapping panel). */
+  linkedControlId?: string | null;
+  /** The user's own label wording per control id. */
+  customLabels?: Readonly<Record<string, string>>;
+  /** Button lights as on the device (control id -> lit). */
+  ledStates?: ReadonlyMap<string, boolean>;
   onControlClick?: (control: MIDIControllerControl, anchor: DOMRect) => void;
   svgRef?: Ref<SVGSVGElement>;
 }
@@ -64,6 +69,7 @@ interface OverlayProps {
   drawn: boolean;
   interactive: boolean;
   selected: boolean;
+  linked: boolean;
   highlighted: boolean;
   ledOn: boolean;
   title: string;
@@ -92,7 +98,7 @@ interface LiveMarksProps {
   drawn: boolean;
 }
 
-/** The moving part of one control: value ring and pointer, fader fill and cap, pressed light, flash. */
+/** The moving part of one control: value ring and pointer, fader fill and cap, pressed light. */
 const ControlLiveMarks = memo(function ControlLiveMarks({ control, source, assigned, viewHeight, drawn }: LiveMarksProps) {
   const live = useMIDIControlLive(source, control);
   const box = getMIDIControlBox(control, viewHeight);
@@ -113,9 +119,6 @@ const ControlLiveMarks = memo(function ControlLiveMarks({ control, source, assig
         )}
         {known && <path d={describeKnobArc(box.cx, box.cy, ringRadius, live.value!)} fill="none" stroke={color} strokeWidth={6} strokeLinecap="round" />}
         {!known && hasMessage && <UnknownMark x={box.cx} y={box.cy} size={radius * 0.9} />}
-        {live.flashKey > 0 && (
-          <circle key={live.flashKey} className="midi-controller-flash" cx={box.cx} cy={box.cy} r={radius * 1.32} fill="none" stroke="#ffffff" strokeWidth={5} />
-        )}
       </g>
     );
   }
@@ -148,9 +151,6 @@ const ControlLiveMarks = memo(function ControlLiveMarks({ control, source, assig
               fontFamily="Inter, 'Segoe UI', Arial, sans-serif" fill={UNKNOWN_STROKE}>?</text>
           </g>
         )}
-        {live.flashKey > 0 && (
-          <rect key={live.flashKey} className="midi-controller-flash" x={box.cx - box.w / 2} y={box.cy - box.h / 2} width={box.w} height={box.h} rx={8} fill="none" stroke="#ffffff" strokeWidth={4} />
-        )}
       </g>
     );
   }
@@ -160,25 +160,48 @@ const ControlLiveMarks = memo(function ControlLiveMarks({ control, source, assig
   return (
     <g pointerEvents="none">
       {live.pressed && <rect x={x} y={y} width={box.w} height={box.h} rx={6} fill={SURFACE_COLORS.pressed} opacity={0.9} />}
-      {live.flashKey > 0 && (
-        <rect key={live.flashKey} className="midi-controller-flash" x={x - 6} y={y - 6} width={box.w + 12} height={box.h + 12} rx={9} fill="none" stroke="#ffffff" strokeWidth={4} />
-      )}
     </g>
   );
 });
 
+const GLOW_SOFT = 'rgba(140, 220, 255, 0.35)';
+const GLOW_CORE = '#e8f7ff';
+
+/** Activity glow: its opacity is written by the live source's frame loop, never by React. */
+function ControlGlow({ control, source, viewHeight }: { control: MIDIControllerControl; source: MIDIControllerLiveSource; viewHeight: number }) {
+  const glowRef = useMIDIControlGlow<SVGGElement>(source, control);
+  const box = getMIDIControlBox(control, viewHeight);
+  if (control.kind === 'knob') {
+    const r = (box.w / 2) * 1.34;
+    return (
+      <g ref={glowRef} pointerEvents="none">
+        <circle cx={box.cx} cy={box.cy} r={r} fill="none" stroke={GLOW_SOFT} strokeWidth={14} />
+        <circle cx={box.cx} cy={box.cy} r={r} fill="none" stroke={GLOW_CORE} strokeWidth={3.5} />
+      </g>
+    );
+  }
+  const pad = control.kind === 'fader' ? 0 : 6;
+  const shape = { x: box.cx - box.w / 2 - pad, y: box.cy - box.h / 2 - pad, width: box.w + pad * 2, height: box.h + pad * 2, rx: control.kind === 'fader' ? 8 : 9 };
+  return (
+    <g ref={glowRef} pointerEvents="none">
+      <rect {...shape} fill="none" stroke={GLOW_SOFT} strokeWidth={12} />
+      <rect {...shape} fill="none" stroke={GLOW_CORE} strokeWidth={3} />
+    </g>
+  );
+}
+
 /** Ring around the selected control (solid) or the control Calibrate waits for (pulsing). */
-function selectionStroke(highlighted: boolean) {
+function selectionStroke(highlighted: boolean, linked: boolean) {
   return {
     className: highlighted ? 'midi-controller-highlight' : 'midi-controller-selected',
-    fill: 'none',
-    stroke: highlighted ? SURFACE_COLORS.led : SURFACE_COLORS.accent,
-    strokeWidth: highlighted ? 3 : 4,
+    fill: linked && !highlighted ? 'rgba(76, 194, 255, 0.16)' : 'none',
+    stroke: highlighted ? SURFACE_COLORS.led : linked ? '#ffffff' : SURFACE_COLORS.accent,
+    strokeWidth: highlighted ? 3 : linked ? 5 : 4,
   } as const;
 }
 
 function ControlOverlay({
-  control, assigned, live, viewHeight, drawn, interactive, selected, highlighted, ledOn, title, onControlClick,
+  control, assigned, live, viewHeight, drawn, interactive, selected, highlighted, linked, ledOn, title, onControlClick,
 }: OverlayProps) {
   const box = getMIDIControlBox(control, viewHeight);
   const handleClick = (event: MouseEvent<SVGElement>) => {
@@ -192,14 +215,20 @@ function ControlOverlay({
   };
   const hitProps = interactive ? {
     className: 'midi-controller-hit',
+    'data-control-id': control.id,
     role: 'button',
     tabIndex: 0,
     'aria-label': title,
     onClick: handleClick,
     onKeyDown: handleKeyDown,
   } : { pointerEvents: 'none' as const };
-  const liveMarks = live && <ControlLiveMarks control={control} source={live} assigned={assigned} viewHeight={viewHeight} drawn={drawn} />;
-  const ring = selected || highlighted;
+  const liveMarks = live && (
+    <>
+      <ControlLiveMarks control={control} source={live} assigned={assigned} viewHeight={viewHeight} drawn={drawn} />
+      <ControlGlow control={control} source={live} viewHeight={viewHeight} />
+    </>
+  );
+  const ring = selected || highlighted || linked;
 
   if (control.kind === 'knob') {
     const radius = box.w / 2;
@@ -208,7 +237,7 @@ function ControlOverlay({
       <g>
         {track && <path d={track} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth={6} strokeLinecap="round" />}
         {liveMarks}
-        {ring && <circle cx={box.cx} cy={box.cy} r={radius * 1.5} {...selectionStroke(highlighted)} />}
+        {ring && <circle cx={box.cx} cy={box.cy} r={radius * 1.5} {...selectionStroke(highlighted, linked)} />}
         <circle cx={box.cx} cy={box.cy} r={radius * 1.45} fill="transparent" {...hitProps}>
           <title>{title}</title>
         </circle>
@@ -222,7 +251,7 @@ function ControlOverlay({
         {liveMarks}
         {ring && (
           <rect x={box.cx - box.w / 2 - 5} y={box.cy - box.h / 2 - 5} width={box.w + 10} height={box.h + 10} rx={10}
-            {...selectionStroke(highlighted)} />
+            {...selectionStroke(highlighted, linked)} />
         )}
         <rect x={box.cx - box.w / 2} y={box.cy - box.h / 2} width={box.w} height={box.h} fill="transparent" {...hitProps}>
           <title>{title}</title>
@@ -235,10 +264,13 @@ function ControlOverlay({
   const y = box.cy - box.h / 2;
   return (
     <g>
-      {ledOn && <rect x={x} y={y} width={box.w} height={box.h} rx={6} fill={SURFACE_COLORS.led} opacity={drawn ? 0.75 : 0.45} />}
+      {ledOn && (
+        <rect x={x} y={y} width={box.w} height={box.h} rx={6}
+          fill={control.led === 'red' ? SURFACE_COLORS.ledRed : SURFACE_COLORS.ledYellow} opacity={drawn ? 0.9 : 0.6} />
+      )}
       {liveMarks}
       {assigned && !ledOn && <rect x={x - 2} y={y - 2} width={box.w + 4} height={box.h + 4} rx={7} fill="none" stroke={SURFACE_COLORS.accent} strokeWidth={3} />}
-      {ring && <rect x={x - 9} y={y - 9} width={box.w + 18} height={box.h + 18} rx={10} {...selectionStroke(highlighted)} />}
+      {ring && <rect x={x - 9} y={y - 9} width={box.w + 18} height={box.h + 18} rx={10} {...selectionStroke(highlighted, linked)} />}
       <rect x={x - 8} y={y - 8} width={box.w + 16} height={box.h + 16} fill="transparent" {...hitProps}>
         <title>{title}</title>
       </rect>
@@ -248,45 +280,51 @@ function ControlOverlay({
 
 interface LabelProps {
   control: MIDIControllerControl;
-  label: MIDIControlTargetLabel;
+  /** The label text: the user's own wording or the short form of the first target (+N). */
+  text: string;
+  /** Full text of every target, for the tooltip. */
+  tooltip: string;
   viewHeight: number;
   pixelsPerUnit: number;
   slotScoped: boolean;
+  custom: boolean;
   variant: 'panel' | 'plan';
 }
 
-function ControlLabel({ control, label, viewHeight, pixelsPerUnit, slotScoped, variant }: LabelProps) {
-  const layout = layoutMIDIControlLabel(control, pixelsPerUnit, variant === 'plan' ? { preferredFont: 16, maxFont: 16 } : undefined);
-  const lines = [shortenMIDILabel(label.title, layout.maxChars)];
-  if (layout.maxLines > 1 && label.detail) lines.push(shortenMIDILabel(label.detail, layout.maxChars));
+function ControlLabel({ control, text, tooltip, viewHeight, pixelsPerUnit, slotScoped, custom, variant }: LabelProps) {
+  const layout = layoutMIDIControlLabel(control, pixelsPerUnit, viewHeight, variant === 'plan' ? { preferredFont: 17, maxFont: 17 } : undefined);
+  const lines = wrapMIDILabel(text, layout.maxChars, layout.maxLines);
+  if (lines.length === 0) return null;
   const longest = Math.max(...lines.map((line) => line.length));
   const width = Math.min(control.label.width * MIDI_SURFACE_VIEW_WIDTH, longest * layout.fontSize * LABEL_CHAR_WIDTH + 12);
   const lineHeight = layout.fontSize * LABEL_LINE_HEIGHT;
   const height = lines.length * lineHeight + 6;
   const cx = control.label.x * MIDI_SURFACE_VIEW_WIDTH;
-  const cy = control.label.y * viewHeight;
+  const top = control.label.y * viewHeight;
   return (
     <g pointerEvents="none">
+      <title>{tooltip}</title>
       <rect
         x={cx - width / 2}
-        y={cy - height / 2}
+        y={top}
         width={width}
         height={height}
         rx={5}
         fill={SURFACE_COLORS.labelBg}
-        stroke={slotScoped ? SURFACE_COLORS.slot : 'none'}
-        strokeWidth={slotScoped ? 2 : 0}
+        stroke={slotScoped ? SURFACE_COLORS.slot : custom ? SURFACE_COLORS.labelDetail : 'none'}
+        strokeWidth={slotScoped || custom ? 2 : 0}
+        strokeDasharray={custom && !slotScoped ? '4 3' : undefined}
       />
       {lines.map((line, index) => (
         <text
           key={index}
           x={cx}
-          y={cy - height / 2 + 3 + lineHeight * (index + 0.78)}
+          y={top + 3 + lineHeight * (index + 0.78)}
           textAnchor="middle"
           fontSize={layout.fontSize}
-          fontWeight={index === 0 ? 600 : 400}
+          fontWeight={600}
           fontFamily="Inter, 'Segoe UI', Arial, sans-serif"
-          fill={index === 0 ? SURFACE_COLORS.labelTitle : SURFACE_COLORS.labelDetail}
+          fill={SURFACE_COLORS.labelTitle}
         >
           {line}
         </text>
@@ -325,7 +363,9 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
   variant,
   selectedControlId,
   highlightControlId,
-  ledsLit = false,
+  linkedControlId,
+  customLabels,
+  ledStates,
   onControlClick,
   svgRef,
 }: MIDIControllerSurfaceProps) {
@@ -368,7 +408,8 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
             interactive={interactive}
             selected={interactive && selectedControlId === control.id}
             highlighted={interactive && highlightControlId === control.id}
-            ledOn={ledsLit && Boolean(control.led) && assigned}
+            linked={interactive && linkedControlId === control.id}
+            ledOn={Boolean(control.led) && Boolean(ledStates?.get(control.id))}
             title={title}
             onControlClick={onControlClick}
           />
@@ -386,15 +427,19 @@ export const MIDIControllerSurface = memo(function MIDIControllerSurface({
       })}
       {profile.controls.map((control) => {
         const display = displays.get(control.id);
-        if (!display?.summary) return null;
+        const custom = customLabels?.[control.id];
+        if (!display?.summary && !custom) return null;
+        const targetsText = display?.targets.map((target) => `${target.layer ? `${target.layer}: ` : ''}${target.label.full}`).join('\n') ?? '';
         return (
           <ControlLabel
             key={`label-${control.id}`}
             control={control}
-            label={display.summary}
+            text={custom ?? display?.summary?.short ?? ''}
+            tooltip={[control.name, targetsText || 'Not assigned'].join('\n')}
             viewHeight={viewHeight}
             pixelsPerUnit={pixelsPerUnit}
-            slotScoped={display.targets.some((target) => Boolean(target.scopeLabel))}
+            slotScoped={Boolean(display?.targets.some((target) => Boolean(target.scopeLabel)))}
+            custom={Boolean(custom)}
             variant={variant}
           />
         );

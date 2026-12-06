@@ -11,6 +11,7 @@
 import {
   getMIDINoteName,
   midiParameterMessagesMatch,
+  type MIDIDeviceInfo,
   type MIDIParameterMessageBinding,
 } from '../../../types/midi';
 
@@ -41,14 +42,20 @@ export interface MIDIControllerControl {
   /** Faders: cap centre at value 127 and at value 0 (normalised y). */
   travel?: { top: number; bottom: number };
   /** Button with an LED the host can light with a Note On. */
-  led?: boolean;
+  /** The button has a light, and its colour on the device. */
+  led?: MIDIControllerLedColor;
   strip?: number;
   /** Printed caption on the device (vector drawing). */
   caption?: string;
-  /** Where its assignment label goes (normalised centre) and how wide it may be. */
-  label: { x: number; y: number; width: number };
+  /**
+   * Where its assignment label goes, normalised: x is the centre, y the top edge; width is how
+   * wide it may be and room how far down it may grow (both as shares of the device outline).
+   */
+  label: { x: number; y: number; width: number; room: number };
   hint?: string;
 }
+
+export type MIDIControllerLedColor = 'yellow' | 'red';
 
 export interface MIDIControllerProfile {
   id: string;
@@ -85,15 +92,26 @@ const REC_Y = [1410, 1408, 1406, 1404, 1402, 1401, 1399, 1397];
 const SIDE_X = 2295;
 const FADER_TOP_Y = 1622;
 const FADER_BOTTOM_Y = 1910;
-const FADER_LABEL_Y = 2018;
 const KNOB_CC = [16, 20, 24, 28, 46, 50, 54, 58];
 
 const KNOB_SIZE = { w: nx(176), h: ny(176) };
 const BUTTON_SIZE = { w: nx(112), h: ny(58) };
 const FADER_SIZE = { w: nx(200), h: ny(530) };
-const STRIP_LABEL_WIDTH = nx(250);
-const KNOB_LABEL_OFFSET = 161;
-const BUTTON_LABEL_OFFSET = 67;
+const STRIP_LABEL_WIDTH = nx(262);
+// Labels start just under their control and may grow down to the next row (photo pixels).
+const KNOB_LABEL_TOP = 92;
+const KNOB_LABEL_ROOM = 156;
+const BUTTON_LABEL_TOP = 34;
+const MUTE_LABEL_ROOM = 106;
+// REC ARM labels may reach into the empty top of the fader faceplate.
+const REC_LABEL_ROOM = 150;
+const SIDE_LABEL_ROOM = 150;
+const FADER_LABEL_TOP = 30;
+const FADER_LABEL_ROOM = 140;
+
+function labelBox(x: number, top: number, width: number, room: number) {
+  return { x: nx(x), y: ny(top), width, room: room / PHOTO_HEIGHT };
+}
 
 function createMIDImixControls(): MIDIControllerControl[] {
   const controls: MIDIControllerControl[] = [];
@@ -111,7 +129,7 @@ function createMIDImixControls(): MIDIControllerControl[] {
         y: ny(y),
         ...KNOB_SIZE,
         strip,
-        label: { x: nx(x), y: ny(y + KNOB_LABEL_OFFSET), width: STRIP_LABEL_WIDTH },
+        label: labelBox(x, y + KNOB_LABEL_TOP, STRIP_LABEL_WIDTH, KNOB_LABEL_ROOM),
       });
     });
   });
@@ -132,10 +150,9 @@ function createMIDImixControls(): MIDIControllerControl[] {
       x: nx(x),
       y: ny(MUTE_Y[stripIndex]),
       ...BUTTON_SIZE,
-      led: true,
+      led: 'yellow',
       strip,
-      caption: 'MUTE',
-      label: { x: nx(x), y: ny(MUTE_Y[stripIndex] + BUTTON_LABEL_OFFSET), width: STRIP_LABEL_WIDTH },
+      label: labelBox(x, MUTE_Y[stripIndex] + BUTTON_LABEL_TOP, STRIP_LABEL_WIDTH, MUTE_LABEL_ROOM),
       hint: 'Hold SOLO and press this button to send its Solo note.',
     });
     recButtons.push({
@@ -147,10 +164,9 @@ function createMIDImixControls(): MIDIControllerControl[] {
       x: nx(x),
       y: ny(REC_Y[stripIndex]),
       ...BUTTON_SIZE,
-      led: true,
+      led: 'red',
       strip,
-      caption: 'REC ARM',
-      label: { x: nx(x), y: ny(REC_Y[stripIndex] + BUTTON_LABEL_OFFSET), width: STRIP_LABEL_WIDTH },
+      label: labelBox(x, REC_Y[stripIndex] + BUTTON_LABEL_TOP, STRIP_LABEL_WIDTH, REC_LABEL_ROOM),
     });
   });
   controls.push(...muteButtons, ...recButtons);
@@ -171,7 +187,7 @@ function createMIDImixControls(): MIDIControllerControl[] {
       ...FADER_SIZE,
       travel: { top: ny(FADER_TOP_Y - tilt), bottom: ny(FADER_BOTTOM_Y - tilt) },
       strip: isMaster ? undefined : strip,
-      label: { x: nx(x), y: ny(FADER_LABEL_Y - tilt), width: nx(190) },
+      label: labelBox(x, FADER_BOTTOM_Y + FADER_LABEL_TOP - tilt, nx(256), FADER_LABEL_ROOM),
     });
   });
 
@@ -181,8 +197,9 @@ function createMIDImixControls(): MIDIControllerControl[] {
     code: string,
     y: number,
     message: MIDIParameterMessageBinding | null,
-    led: boolean,
+    led: MIDIControllerLedColor | undefined,
     hint?: string,
+    printed = true,
   ): MIDIControllerControl => ({
     id,
     kind: 'button',
@@ -193,16 +210,19 @@ function createMIDImixControls(): MIDIControllerControl[] {
     y: ny(y),
     ...BUTTON_SIZE,
     led,
-    caption: name.toUpperCase(),
-    label: { x: nx(SIDE_X), y: ny(y + BUTTON_LABEL_OFFSET), width: STRIP_LABEL_WIDTH },
+    // Only SEND ALL and the BANK buttons keep their printed names; the space under the other
+    // controls belongs to the assignment labels.
+    caption: printed ? name.toUpperCase() : undefined,
+    label: labelBox(SIDE_X, y + BUTTON_LABEL_TOP, STRIP_LABEL_WIDTH, SIDE_LABEL_ROOM),
     hint,
   });
 
   controls.push(
-    sideButton('send-all', 'Send All', 'SND', 269, null, false, 'Sends the current value of every knob and fader; it has no message of its own.'),
-    sideButton('bank-left', 'Bank Left', 'BKL', 608, note(25), true),
-    sideButton('bank-right', 'Bank Right', 'BKR', 945, note(26), true),
-    sideButton('solo', 'Solo', 'SOLO', 1228, note(27), false, 'Hold SOLO and press a MUTE button to send its Solo note.'),
+    sideButton('send-all', 'Send All', 'SND', 269, null, undefined, 'Sends the current value of every knob and fader; it has no message of its own.'),
+    // MUTE lights yellow and REC ARM red (checked on a unit); the BANK colour is assumed.
+    sideButton('bank-left', 'Bank Left', 'BKL', 608, note(25), 'yellow'),
+    sideButton('bank-right', 'Bank Right', 'BKR', 945, note(26), 'yellow'),
+    sideButton('solo', 'Solo', 'SOLO', 1228, note(27), undefined, 'Hold SOLO and press a MUTE button to send its Solo note.', false),
   );
 
   return controls;
@@ -286,7 +306,7 @@ export function createGenericMIDIControllerProfile(messages: readonly MIDIParame
         y: 0,
         w: 0,
         h: 0,
-        label: { x: 0, y: 0, width: 0 },
+        label: { x: 0, y: 0, width: 0, room: 0 },
       } satisfies MIDIControllerControl;
     }),
   };
@@ -318,4 +338,19 @@ export function getMIDIControllerCalibrationOrder(profile: MIDIControllerProfile
   const factory = getBuiltInMIDIControllerProfile(profile.id) ?? profile;
   const calibratable = new Set(factory.controls.filter((control) => control.message).map((control) => control.id));
   return profile.controls.filter((control) => calibratable.has(control.id));
+}
+
+/**
+ * The device the controller picture shows: the chosen one, else the first connected hardware
+ * device with a built-in profile, else any hardware device, else the one shown last time.
+ */
+export function pickMIDIControllerDevice(
+  devices: readonly MIDIDeviceInfo[],
+  selectedName: string | null,
+  lastName: string | null = null,
+): string | null {
+  if (selectedName) return selectedName;
+  const hardware = devices.filter((device) => !device.virtual);
+  const withProfile = hardware.find((device) => findMIDIControllerProfileId(device.name) !== GENERIC_PROFILE_ID);
+  return withProfile?.name ?? hardware[0]?.name ?? lastName ?? devices[0]?.name ?? null;
 }

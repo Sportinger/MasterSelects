@@ -2,6 +2,11 @@
 // filtered to the shown device, and once per animation frame wakes only the controls whose
 // messages arrived: each control subscribes to its own CC or notes, so a moving knob re-renders
 // its own ring and nothing else of the panel.
+//
+// Activity glow: every control has a glow whose strength rises while its messages arrive, stays
+// up while they keep coming and fades out slowly after the last one. The level is decayed in an
+// animation-frame loop and written straight to the glow element's opacity (no React render, no
+// CSS animation that restarts per message).
 
 import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import {
@@ -16,11 +21,32 @@ export interface MIDIControlLive {
   /** Last value from the device (0–127); null until the control has sent anything. */
   value: number | null;
   pressed: boolean;
-  /** Counts the messages that arrived; re-keys the flash so its animation restarts. */
-  flashKey: number;
 }
 
-export const NO_MIDI_CONTROL_LIVE: MIDIControlLive = { value: null, pressed: false, flashKey: 0 };
+export const NO_MIDI_CONTROL_LIVE: MIDIControlLive = { value: null, pressed: false };
+
+/** Glow keeps rising this long after a message, so a knob turned steadily glows steadily. */
+export const MIDI_GLOW_HOLD_MS = 120;
+/** Rise time constant while messages arrive. */
+export const MIDI_GLOW_RISE_MS = 60;
+/** Fade from full to off after the last message. */
+export const MIDI_GLOW_FADE_MS = 800;
+
+interface GlowActivity {
+  level: number;
+  lastAt: number;
+}
+
+interface GlowRegistration {
+  keys: readonly string[];
+  element: { style: { opacity: string } };
+  shown: number;
+}
+
+/** Smoothstep: soft start and end of the fade. */
+function easeGlow(level: number): number {
+  return level * level * (3 - 2 * level);
+}
 
 /** Messages without a source (Live Notes, tests) and the editor's own Assign messages always count. */
 export function acceptsMIDISource(deviceIds: ReadonlySet<string>, sourceId: string | undefined): boolean {
@@ -41,7 +67,10 @@ function sameDeviceIds(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean 
 
 export class MIDIControllerLiveSource {
   private deviceIds: ReadonlySet<string> = new Set();
-  private readonly flashCounts = new Map<string, number>();
+  private readonly activity = new Map<string, GlowActivity>();
+  private readonly glows = new Set<GlowRegistration>();
+  private glowFrame: number | null = null;
+  private lastGlowTick: number | null = null;
   private readonly listeners = new Map<string, Set<() => void>>();
   private readonly dirty = new Set<string>();
   private readonly snapshots = new Map<string, MIDIControlLive>();
@@ -56,8 +85,29 @@ export class MIDIControllerLiveSource {
   stop(): void {
     this.stopMonitor?.();
     this.stopMonitor = null;
-    if (this.frame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.frame);
+    if (typeof cancelAnimationFrame === 'function') {
+      if (this.frame !== null) cancelAnimationFrame(this.frame);
+      if (this.glowFrame !== null) cancelAnimationFrame(this.glowFrame);
+    }
     this.frame = null;
+    this.glowFrame = null;
+    this.lastGlowTick = null;
+  }
+
+  /** Lets the source drive one glow element's opacity from the activity of the given messages. */
+  registerGlow(keys: readonly string[], element: { style: { opacity: string } }): () => void {
+    const registration: GlowRegistration = { keys, element, shown: 0 };
+    element.style.opacity = '0';
+    this.glows.add(registration);
+    if (keys.some((key) => this.activity.has(key))) this.scheduleGlow();
+    return () => {
+      this.glows.delete(registration);
+    };
+  }
+
+  /** Current glow level (0–1) of one message, for tests and diagnostics. */
+  getGlowLevel(key: string): number {
+    return this.activity.get(key)?.level ?? 0;
   }
 
   /** Called for every accepted message, synchronously (Calibrate, generic auto-learn). */
@@ -101,9 +151,7 @@ export class MIDIControllerLiveSource {
     const keys = getMIDIControlKeys(control);
     let value: number | null = null;
     let pressed = false;
-    let flashKey = 0;
     keys.forEach((key, index) => {
-      flashKey += this.flashCounts.get(key) ?? 0;
       const stored = getMIDIInputMonitorValue(key);
       if (!stored || !acceptsMIDISource(this.deviceIds, stored.sourceId)) return;
       if (index === 0 && control.message) value = stored.value;
@@ -111,8 +159,8 @@ export class MIDIControllerLiveSource {
     });
     const cacheKey = `${control.id}|${keys.join(',')}`;
     const cached = this.snapshots.get(cacheKey);
-    if (cached && cached.value === value && cached.pressed === pressed && cached.flashKey === flashKey) return cached;
-    const next = { value, pressed, flashKey };
+    if (cached && cached.value === value && cached.pressed === pressed) return cached;
+    const next = { value, pressed };
     this.snapshots.set(cacheKey, next);
     return next;
   }
@@ -120,10 +168,47 @@ export class MIDIControllerLiveSource {
   private readonly handleEvent = (event: MIDIInputMonitorEvent): void => {
     if (!acceptsMIDISource(this.deviceIds, event.sourceId)) return;
     this.onEvent?.(event);
-    // A Note Off only releases the button; the flash belongs to the press.
-    if (event.kind !== 'note-off') this.flashCounts.set(event.key, (this.flashCounts.get(event.key) ?? 0) + 1);
+    // A Note Off only releases the button; the glow belongs to the press.
+    if (event.kind !== 'note-off') this.markActivity(event.key);
     this.dirty.add(event.key);
     this.schedule();
+  };
+
+  private markActivity(key: string): void {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const current = this.activity.get(key);
+    if (current) current.lastAt = now;
+    else this.activity.set(key, { level: 0, lastAt: now });
+    this.scheduleGlow();
+  }
+
+  private scheduleGlow(): void {
+    if (this.glowFrame !== null || typeof requestAnimationFrame !== 'function') return;
+    this.glowFrame = requestAnimationFrame(this.tickGlow);
+  }
+
+  private readonly tickGlow = (now: number): void => {
+    this.glowFrame = null;
+    const dt = this.lastGlowTick === null ? 16 : Math.min(100, Math.max(0, now - this.lastGlowTick));
+    this.lastGlowTick = now;
+    for (const [key, entry] of this.activity) {
+      if (now - entry.lastAt < MIDI_GLOW_HOLD_MS) {
+        entry.level += (1 - entry.level) * (1 - Math.exp(-dt / MIDI_GLOW_RISE_MS));
+      } else {
+        entry.level = Math.max(0, entry.level - dt / MIDI_GLOW_FADE_MS);
+        if (entry.level === 0) this.activity.delete(key);
+      }
+    }
+    for (const glow of this.glows) {
+      let level = 0;
+      for (const key of glow.keys) level = Math.max(level, this.activity.get(key)?.level ?? 0);
+      const shown = easeGlow(level);
+      if (Math.abs(shown - glow.shown) < 0.004 && !(shown === 0 && glow.shown !== 0)) continue;
+      glow.shown = shown;
+      glow.element.style.opacity = shown === 0 ? '0' : shown.toFixed(3);
+    }
+    if (this.activity.size > 0) this.scheduleGlow();
+    else this.lastGlowTick = null;
   };
 
   private schedule(): void {
@@ -185,4 +270,16 @@ export function useMIDIUnknownCount(source: MIDIControllerLiveSource, keys: read
   );
   const getSnapshot = () => keys.reduce((count, key) => count + (source.getValue(key) === null ? 1 : 0), 0);
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+/** Registers a glow element (by ref) whose opacity follows the control's activity. */
+export function useMIDIControlGlow<T extends SVGElement | HTMLElement>(
+  source: MIDIControllerLiveSource | undefined,
+  control: MIDIControllerControl,
+): (element: T | null) => void {
+  const signature = getMIDIControlKeys(control).join(' ');
+  return useCallback((element: T | null) => {
+    if (!element || !source || !signature) return undefined;
+    return source.registerGlow(signature.split(' '), element);
+  }, [signature, source]);
 }

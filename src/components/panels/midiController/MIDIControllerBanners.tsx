@@ -109,7 +109,7 @@ export function MIDIPositionSyncHint({ profile, source }: { profile: MIDIControl
 }
 
 /** Explains the ring around the selected control and what it is for. */
-export function MIDISelectionBar({ profileId }: { profileId: string }) {
+export function MIDISelectionBar({ profileId, onDetails }: { profileId: string; onDetails?: () => void }) {
   const selectedControl = useMIDIControllerStore((state) => state.selectedControl);
   const selectControl = useMIDIControllerStore((state) => state.selectControl);
   if (!selectedControl?.message || selectedControl.profileId !== profileId) return null;
@@ -120,7 +120,10 @@ export function MIDISelectionBar({ profileId }: { profileId: string }) {
         Selected: <strong>{selectedControl.controlName}</strong> ({formatMIDIControlMessage(selectedControl.message)}).
         <span className="midi-controller-muted"> Right-click a parameter name in Properties → Assign to {selectedControl.controlName}.</span>
       </span>
-      <button type="button" className="midi-controller-icon-button" onClick={() => selectControl(null)} aria-label="Clear selection" title="Clear selection">×</button>
+      <span className="midi-controller-banner-actions">
+        {onDetails && <button type="button" className="midi-controller-button" onClick={onDetails}>Details…</button>}
+        <button type="button" className="midi-controller-icon-button" onClick={() => selectControl(null)} aria-label="Clear selection" title="Clear selection">×</button>
+      </span>
     </div>
   );
 }

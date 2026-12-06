@@ -1,5 +1,6 @@
-// Button LEDs on the controller: a button with an assignment is lit (Note On, velocity 127, on the
-// button's own note), an empty one is dark. Only notes whose state changed are sent again.
+// Button LEDs on the controller: Note On on the button's own note, velocity 127 = lit, 0 = dark
+// (the MIDImix knows no brightness levels). Only notes whose state changed are sent again; which
+// buttons are lit is decided in midiControllerLedSync.ts.
 
 import { Logger } from '../../logger';
 import type { MIDIParameterMessageBinding } from '../../../types/midi';
@@ -68,4 +69,9 @@ export async function syncMIDIControllerLeds(deviceName: string, states: readonl
 export function resetMIDIControllerLedCache(): void {
   sentStates.clear();
   currentOutputId = null;
+}
+
+/** Send this note's light again on the next sync (the device may have changed it itself). */
+export function forgetMIDIControllerLed(key: string): void {
+  sentStates.delete(key);
 }

@@ -367,3 +367,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Cards of the control clicked in the Controller section. */
+.midi-mapping-card.is-linked {
+  border-color: #4cc2ff;
+  box-shadow: 0 0 0 1px #4cc2ff, 0 0 12px rgba(76, 194, 255, 0.35);
+}

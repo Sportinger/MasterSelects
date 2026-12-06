@@ -31,6 +31,9 @@ interface MIDIControlPopoverProps {
   container: { width: number; height: number };
   calibrated: boolean;
   canCalibrate: boolean;
+  /** The user's own label for this control ('' = automatic). */
+  customLabel: string;
+  onCustomLabelChange: (label: string) => void;
   onRecalibrate: () => void;
   onResetCalibration: () => void;
   onClose: () => void;
@@ -43,6 +46,8 @@ export function MIDIControlPopover({
   container,
   calibrated,
   canCalibrate,
+  customLabel,
+  onCustomLabelChange,
   onRecalibrate,
   onResetCalibration,
   onClose,
@@ -55,6 +60,10 @@ export function MIDIControlPopover({
   const learnTarget = useMIDIStore((state) => state.learnTarget);
   const assignTarget = useMIDIControllerStore((state) => state.assignTarget);
   const isArmed = assignTarget?.controlId === control.id;
+  const [labelDraft, setLabelDraft] = useState(customLabel);
+  const commitLabel = () => {
+    if (labelDraft.trim() !== customLabel) onCustomLabelChange(labelDraft);
+  };
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -129,6 +138,22 @@ export function MIDIControlPopover({
           </div>
         ))}
       </div>
+
+      <label className="midi-controller-popover-label">
+        <span>Label</span>
+        <input
+          type="text"
+          value={labelDraft}
+          maxLength={60}
+          placeholder={display.summary?.short ?? 'Own label'}
+          onChange={(event) => setLabelDraft(event.target.value)}
+          onBlur={commitLabel}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+          }}
+          title="Your own wording for the label under this control; empty = automatic"
+        />
+      </label>
 
       {control.message && (
         <div className="midi-controller-popover-actions">

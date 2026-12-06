@@ -171,6 +171,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 ### MIDI Mapping Panel
 
 - Open from **View → Panels → MIDI Mapping**
+- At the top: the **Controller** section, the controller picture of the [MIDI Controller Panel](./MIDI-Controller-Panel.md) (fold it with its header; the state is remembered). Clicking a control scrolls to its mapping cards and outlines them; pointing at a card outlines its control
 - Shows all currently assigned MIDI notes and control-change bindings in one list
 - Includes global transport bindings, per-marker bindings, Slot Grid trigger bindings, and property parameter bindings
 - Each row shows the note, target, and resulting command behavior; a parameter row whose message drives several parameters says so (`· 3 parameters`)
@@ -183,7 +184,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 
 ### MIDI Controller Panel
 
-- Open from **View → Panels → MIDI Controller**
+- Open from **View → Panels → MIDI Controller**; the same picture is the Controller section of the MIDI Mapping panel
 - Shows the controller as a picture (Akai MIDImix built in, any other device as a grid) with what every knob, fader and button drives, moving live
 - Details: [MIDI Controller Panel](./MIDI-Controller-Panel.md)
 - Slot bindings can be created from the Slot Grid filled-slot context menu, which opens this panel with a pending `Listening...` mapping
