@@ -39,6 +39,8 @@ import {
 } from './midiMapping/MIDIMappingCardEditor';
 import { MIDIMappingParameterControls } from './midiMapping/MIDIMappingParameterControls';
 import { useParameterRangeDrafts } from './midiMapping/useParameterRangeDrafts';
+import { MIDIControllerMappingSection } from './midiController/MIDIControllerMappingSection';
+import { useMIDIControllerStore } from '../../stores/midiControllerStore';
 import './MIDIMappingPanel.css';
 
 function MIDIMappingEmptyState({ isEnabled }: { isEnabled: boolean }) {
@@ -79,6 +81,10 @@ export function MIDIMappingPanel() {
   const [draft, setDraft] = useState<MIDIMappingDraft | null>(null);
   const parameterRangeControls = useParameterRangeDrafts();
   const [previewingMappingId, setPreviewingMappingId] = useState<string | null>(null);
+  // Controller section: the cards of a clicked control light up; hovering a card lights its control.
+  const linkedMappingIds = useMIDIControllerStore((state) => state.linkedMappingIds);
+  const setHoveredMappingId = useMIDIControllerStore((state) => state.setHoveredMappingId);
+  useEffect(() => () => setHoveredMappingId(null), [setHoveredMappingId]);
   const previewResetTimeoutRef = useRef<number | null>(null);
 
   const slotTargets = useMemo<MIDISlotTarget[]>(() => {
@@ -326,6 +332,8 @@ export function MIDIMappingPanel() {
         </div>
       )}
 
+      <MIDIControllerMappingSection />
+
       {mappings.length === 0 && !shouldShowPendingSlotCard ? (
         <MIDIMappingEmptyState isEnabled={isEnabled} />
       ) : (
@@ -388,7 +396,10 @@ export function MIDIMappingPanel() {
             return (
               <div
                 key={mapping.id}
-                className={`midi-mapping-card${isPreviewable && !isEditing ? ' is-clickable' : ''}${previewingMappingId === mapping.id ? ' is-previewing' : ''}${isActiveMapping ? ' is-active' : ''}`}
+                data-midi-mapping-id={mapping.id}
+                onMouseEnter={() => setHoveredMappingId(mapping.id)}
+                onMouseLeave={() => setHoveredMappingId(null)}
+                className={`midi-mapping-card${isPreviewable && !isEditing ? ' is-clickable' : ''}${previewingMappingId === mapping.id ? ' is-previewing' : ''}${isActiveMapping ? ' is-active' : ''}${linkedMappingIds.includes(mapping.id) ? ' is-linked' : ''}`}
                 role={isPreviewable && !isEditing ? 'button' : undefined}
                 tabIndex={isPreviewable && !isEditing ? 0 : undefined}
                 onClick={isPreviewable && !isEditing ? () => previewMapping(mapping) : undefined}

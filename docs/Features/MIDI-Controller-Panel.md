@@ -1,18 +1,20 @@
 # MIDI Controller Panel
 
-The MIDI Controller panel shows your hardware controller as a picture. Every knob, fader and button carries a short label of what it drives, and it moves when you touch the real control: knobs get a value ring, faders fill up, pressed buttons light, and a control flashes when its MIDI arrives. Controls with nothing assigned stay empty, so you see at a glance what is free.
+The MIDI Controller panel shows your hardware controller as a picture. Every knob, fader and button carries a short label of what it drives, and it moves when you touch the real control: knobs get a value ring, faders fill up, pressed buttons light, and a control glows while its MIDI arrives. Controls with nothing assigned stay empty, so you see at a glance what is free.
 
-Open it from **View → Panels → MIDI Controller**, or from the **+** menu of any dock tab bar (group **Audio**).
+The main place for it is the **MIDI Mapping** tab: the picture sits at the top as the **Controller** section, above the mapping cards. Click the section header to fold it; the tab remembers it. The same picture is also a panel of its own: **View → Panels → MIDI Controller**, or the **+** menu of any dock tab bar (group **Audio**).
 
 1. If the panel says **MIDI is off**, click **Enable MIDI**. The browser asks once for MIDI access.
 2. Pick your controller in the device list at the top. A known device (the Akai MIDImix) gets its own picture; any other controller gets a grid of the controls it sends.
-3. Turn a knob: its ring follows. Click a control to see everything it drives.
+3. Turn a knob: its ring follows. Click a control to see everything it drives. In the MIDI Mapping tab, a click on a control scrolls to its mapping cards and outlines them; pointing at a card outlines its control in the picture.
 
 **Tip:** a knob or fader shows **?** until it has sent its position once. Press **SEND ALL** on the MIDImix and every knob and fader sends its position at once. Mapped parameters jump to those positions too.
 
 ## The picture
 
-The Akai MIDImix comes as a clean built-in drawing. The labels sit where tape would go: under each knob row, between the MUTE and REC ARM rows and at the foot of each fader. Each label names the parameter first and the clip second ("Blur Amount" over "Stage Wide"); in a small panel the text gets shorter instead of smaller. A control with several targets shows the first one and "+N". A slot-scoped assignment has a purple frame around its label.
+The Akai MIDImix comes as a clean built-in drawing. Of the printed hardware names only **SEND ALL**, **BANK LEFT** and **BANK RIGHT** remain; everything else is your own labels. Every assigned control has a label right under it, like tape: the clip first, then the parameter, without filler words ("T2 Sync" for *T2 / Sync Instability*, "T1 PAL-Phase" for *T1 / PAL Phase Error*). A control with several targets shows the first one and "+N". Long labels wrap to two lines where there is room and end with "…"; point at a label for the full text. A control without an assignment has no label. A slot-scoped assignment has a purple frame around its label and only shows while its slot is the focused one.
+
+**Your own wording.** Open a control's popover (**Details…** on the selection line in the MIDI Mapping tab) and type in **Label**. Your text replaces the automatic one (dashed frame); clear the field to go back. Own labels belong to the controller and are kept in this browser.
 
 **Your own photo.** Open the **⋯** menu and choose **Choose photo…**. The photo is stretched to the device outline, so crop it to the edges of the device first (a straight, top-down picture works best). It is saved in the project folder, next to the project's media, so it travels with the project. Switch between **Drawing** and **Photo** in the same menu; **Remove photo** deletes it from the project. Without a saved project the photo is kept until you reload.
 
@@ -42,12 +44,18 @@ The MIDImix map in the panel is the factory map. If your unit runs a custom pres
 
 ## Button LEDs
 
-With **Light assigned buttons** on (**⋯** menu, on by default), the MIDImix lights every MUTE, REC ARM and BANK button that has an assignment and darkens the others. The panel sends the lights while it is open.
+The button lights show whether a button's function is on: **lit = on, dark = off**. Buttons without an assignment stay dark. The picture shows the same lights in the device's colours: MUTE yellow, REC ARM red.
+
+- **Parameter** on a button: lit while the parameter sits in the upper half of its range (after a press it is at its maximum; with **Gate** it drops back on release). **Invert** turns this round.
+- **Play/Pause**: lit while playing. **Slot**: lit while that slot plays on a layer. **Stop** and marker jumps have no state and stay dark.
+
+The MIDImix forgets its lights when it is plugged in and after **SEND ALL**, so all lights are sent again on connect and after SEND ALL; a pressed button gets its real light again right away. The lights follow the editor whenever MIDI is on, also with the panel closed. **Button lights show on/off** in the **⋯** menu (on by default) switches them off.
 
 ## Technical details
 
-- **Factory map (MIDImix, channel 1).** Knobs per strip, top to bottom: CC 16–18, 20–22, 24–26, 28–30, 46–48, 50–52, 54–56, 58–60. Faders CC 19, 23, 27, 31, 49, 53, 57, 61; master CC 62. MUTE notes 1, 4, 7 … 22; with SOLO held 2, 5, 8 … 23; REC ARM 3, 6, 9 … 24; BANK LEFT 25, BANK RIGHT 26, SOLO 27. SEND ALL has no message of its own: it sends every knob and fader value. The map matches Ardour's `AKAI_MIDIMix_Normal_Mode` and `AKAI_MIDIMix_EQ_Mode` binding maps and published MIDImix code. LEDs are lit with Note On (velocity 127 on, 0 off) on the button's note.
-- **Live view.** Every control listens to its own messages and redraws at most once per screen frame, so a moving knob redraws only its own ring. A value counts from the moment MIDI is on, also while the panel is closed.
+- **Factory map (MIDImix, channel 1).** Knobs per strip, top to bottom: CC 16–18, 20–22, 24–26, 28–30, 46–48, 50–52, 54–56, 58–60. Faders CC 19, 23, 27, 31, 49, 53, 57, 61; master CC 62. MUTE notes 1, 4, 7 … 22; with SOLO held 2, 5, 8 … 23; REC ARM 3, 6, 9 … 24; BANK LEFT 25, BANK RIGHT 26, SOLO 27. SEND ALL has no message of its own: it sends every knob and fader value. The map matches Ardour's `AKAI_MIDIMix_Normal_Mode` and `AKAI_MIDIMix_EQ_Mode` binding maps and published MIDImix code. LEDs are lit with Note On on the button's note: velocity 127 on, 0 off; the MIDImix knows no brightness levels. The BANK buttons are assumed to light yellow.
+- **Live view.** Every control listens to its own messages and redraws at most once per screen frame, so a moving knob redraws only its own ring. A value counts from the moment MIDI is on, also while the panel is closed. The glow is an activity level per control: it rises over about 60 ms while messages keep coming, holds, and fades over 0.8 s after the last one. One animation-frame loop writes the glow opacities directly; nothing restarts per message.
+- **LED sync.** `midiControllerLedSync.ts` runs while MIDI is on (started by `useMIDIRuntime`), works out lit/dark per LED button from the mappings and the editor state, and sends only the notes that changed (`midiControllerLeds.ts`). A burst of 16 or more different knob/fader CCs within 150 ms counts as SEND ALL and resends all lights.
 - **Device filter.** The picture follows the Web MIDI input chosen in the panel. Internal sources (Live Notes) carry no input id and always show.
-- **Where things are saved.** Calibration, the chosen device and profile, learned grid controls and display choices are saved in this browser (`localStorage` `masterselects-midi-controller`); they belong to the controller, not to a project. The photo lives in the project folder under `Raw/midi-controller/` with a small `backgrounds.json`. The assignments themselves are the project's MIDI mappings ([UI Panels: MIDI Control](./UI-Panels.md#midi-control)).
+- **Where things are saved.** Calibration, the chosen device and profile, learned grid controls, own labels, the folded state of the Controller section and display choices are saved in this browser (`localStorage` `masterselects-midi-controller`); they belong to the controller, not to a project. The photo lives in the project folder under `Raw/midi-controller/` with a small `backgrounds.json`. The assignments themselves are the project's MIDI mappings ([UI Panels: MIDI Control](./UI-Panels.md#midi-control)).
 - **Code.** Profile and positions: `src/services/midi/controller/midiControllerProfiles.ts` (positions measured on a rectified photo, normalised to the device outline). Labels: `midiControllerLabels.ts`. Mapping to controls: `midiControllerAssignments.ts`. Assign without hardware: `midiControllerAssign.ts` (sends the control's message through `dispatchMIDIInputMessage` while a learn waits). Raw input view: `src/services/midi/midiInputMonitor.ts`. Panel: `src/components/panels/midiController/`.

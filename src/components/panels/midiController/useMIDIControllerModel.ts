@@ -28,7 +28,7 @@ import {
   createGenericMIDIControllerProfile,
   findMIDIControllerProfileId,
   getBuiltInMIDIControllerProfile,
-  GENERIC_PROFILE_ID,
+  pickMIDIControllerDevice,
   type MIDIControllerProfile,
 } from '../../../services/midi/controller/midiControllerProfiles';
 import type { MIDIControlDisplay, MIDIControlTargetView } from './MIDIControllerSurface';
@@ -72,17 +72,6 @@ function useMIDISlotTargets(slotBindings: Record<number, unknown>): MIDISlotTarg
  * The device the panel shows: the chosen one, else a connected one with a built-in profile, else
  * the first connected hardware, else the one shown last time (MIDI off or unplugged).
  */
-export function pickMIDIControllerDevice(
-  devices: readonly MIDIDeviceInfo[],
-  selectedName: string | null,
-  lastName: string | null = null,
-): string | null {
-  if (selectedName) return selectedName;
-  const hardware = devices.filter((device) => !device.virtual);
-  const withProfile = hardware.find((device) => findMIDIControllerProfileId(device.name) !== GENERIC_PROFILE_ID);
-  return withProfile?.name ?? hardware[0]?.name ?? lastName ?? devices[0]?.name ?? null;
-}
-
 export function useMIDIControllerModel(): MIDIControllerModel {
   const isEnabled = useMIDIStore((state) => state.isEnabled);
   const hardwareDevices = useMIDIStore((state) => state.devices);
@@ -97,6 +86,9 @@ export function useMIDIControllerModel(): MIDIControllerModel {
   const profileByDevice = useMIDIControllerStore((state) => state.profileByDevice);
   const calibrations = useMIDIControllerStore((state) => state.calibrations);
   const learnedMessages = useMIDIControllerStore((state) => state.learnedMessages);
+  // Slot Grid knobs: a binding scoped to a slot shows only while that slot is focused.
+  const focusedSlotCompositionId = useMediaStore((state) => state.focusedSlotCompositionId ?? null);
+  const compositions = useMediaStore((state) => state.compositions);
   const slotTargets = useMIDISlotTargets(slotBindings);
 
   const devices = useMemo(() => [...hardwareDevices, ...virtualDevices], [hardwareDevices, virtualDevices]);
@@ -130,18 +122,25 @@ export function useMIDIControllerModel(): MIDIControllerModel {
   }, [clips]);
 
   const { displays, unmatched } = useMemo(() => {
-    const assignments = matchMIDIControllerAssignments(profile.controls, entries);
+    const scopedEntries = entries.filter((entry) => {
+      const scope = entry.parameterBinding?.slotScope;
+      return !scope || scope === focusedSlotCompositionId;
+    });
+    const focusedName = compositions.find((composition) => composition.id === focusedSlotCompositionId)?.name;
+    const assignments = matchMIDIControllerAssignments(profile.controls, scopedEntries);
     const nextDisplays = new Map<string, MIDIControlDisplay>();
     for (const control of profile.controls) {
       const targets: MIDIControlTargetView[] = (assignments.byControl.get(control.id) ?? []).map(({ entry, layer }) => ({
         entry,
         layer,
         label: describeMIDIMappingTarget(entry, resolveClip),
+        scopeLabel: entry.parameterBinding?.slotScope ? `Slot ${focusedName ?? 'focused'}` : undefined,
       }));
       const own = targets.filter((target) => !target.layer).map((target) => target.label);
       const layered = targets.filter((target) => target.layer).map((target) => ({
         ...target.label,
         title: `${target.layer}: ${target.label.title}`,
+        short: `${target.layer}: ${target.label.short}`,
       }));
       nextDisplays.set(control.id, { control, targets, summary: summarizeMIDIControlTargets(own.length > 0 ? own : layered) });
     }
@@ -149,7 +148,7 @@ export function useMIDIControllerModel(): MIDIControllerModel {
       displays: nextDisplays,
       unmatched: assignments.unmatched.map((entry) => ({ entry, label: describeMIDIMappingTarget(entry, resolveClip) })),
     };
-  }, [entries, profile, resolveClip]);
+  }, [compositions, entries, focusedSlotCompositionId, profile, resolveClip]);
 
   return {
     devices,

@@ -55,6 +55,9 @@ describe('MIDI controller profiles', () => {
     expect(control('bank-right').message).toEqual(note(26));
     expect(control('solo').message).toEqual(note(27));
     expect(control('send-all').message).toBeNull();
+    // Printed names only where they help: SEND ALL and the BANK buttons.
+    expect(MIDIMIX_PROFILE.controls.filter((entry) => entry.caption).map((entry) => entry.id))
+      .toEqual(['send-all', 'bank-left', 'bank-right']);
   });
 
   it('never gives two MIDImix controls the same message and keeps them on the device outline', () => {

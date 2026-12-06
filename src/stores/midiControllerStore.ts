@@ -48,6 +48,15 @@ interface MIDIControllerState {
   learnedMessages: Record<string, MIDIParameterMessageBinding[]>;
   backgroundModes: Record<string, MIDIControllerBackgroundMode>;
   ledsEnabled: boolean;
+  /** Own wording for a control's label, per profile and control id (replaces the automatic one). */
+  customLabels: Record<string, Record<string, string>>;
+  /** The Controller section at the top of the MIDI Mapping panel is open. */
+  mappingSectionOpen: boolean;
+
+  /** Mapping card under the pointer in the MIDI Mapping panel: its control lights up. */
+  hoveredMappingId: string | null;
+  /** Mapping cards of the control clicked in the Controller section, highlighted in the list. */
+  linkedMappingIds: readonly string[];
 
   /** The control clicked in the panel; "Assign to selected control" in Properties binds to it. */
   selectedControl: MIDIControllerSelectedControl | null;
@@ -56,6 +65,10 @@ interface MIDIControllerState {
   assignNotice: string | null;
   calibration: MIDIControllerCalibrationSession | null;
 
+  setCustomLabel: (profileId: string, controlId: string, label: string | null) => void;
+  setMappingSectionOpen: (open: boolean) => void;
+  setHoveredMappingId: (mappingId: string | null) => void;
+  setLinkedMappingIds: (mappingIds: readonly string[]) => void;
   setSelectedDeviceName: (name: string | null) => void;
   setLastDeviceName: (name: string) => void;
   setDeviceProfile: (deviceName: string, profileId: string | null) => void;
@@ -100,11 +113,29 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
       learnedMessages: {},
       backgroundModes: {},
       ledsEnabled: true,
+      customLabels: {},
+      mappingSectionOpen: true,
+      hoveredMappingId: null,
+      linkedMappingIds: [],
       selectedControl: null,
       assignTarget: null,
       assignNotice: null,
       calibration: null,
 
+      setCustomLabel: (profileId, controlId, label) =>
+        set((state) => {
+          const profileLabels = { ...(state.customLabels[profileId] ?? {}) };
+          const text = label?.replace(/\s+/gu, ' ').trim().slice(0, 60) ?? '';
+          if (text) profileLabels[controlId] = text;
+          else delete profileLabels[controlId];
+          const next = { ...state.customLabels, [profileId]: profileLabels };
+          if (Object.keys(profileLabels).length === 0) delete next[profileId];
+          return { customLabels: next };
+        }),
+      setMappingSectionOpen: (mappingSectionOpen) => set({ mappingSectionOpen }),
+      setHoveredMappingId: (hoveredMappingId) =>
+        set((state) => (state.hoveredMappingId === hoveredMappingId ? {} : { hoveredMappingId })),
+      setLinkedMappingIds: (linkedMappingIds) => set({ linkedMappingIds }),
       setSelectedDeviceName: (selectedDeviceName) => set({ selectedDeviceName }),
       setLastDeviceName: (lastDeviceName) => set((state) => (state.lastDeviceName === lastDeviceName ? {} : { lastDeviceName })),
       setDeviceProfile: (deviceName, profileId) =>
@@ -162,6 +193,8 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
         learnedMessages: state.learnedMessages,
         backgroundModes: state.backgroundModes,
         ledsEnabled: state.ledsEnabled,
+        customLabels: state.customLabels,
+        mappingSectionOpen: state.mappingSectionOpen,
       }),
       merge: (persisted, current) => {
         const saved = (persisted && typeof persisted === 'object' ? persisted : {}) as Record<string, unknown>;
@@ -176,6 +209,11 @@ export const useMIDIControllerStore = create<MIDIControllerState>()(
             entry === 'drawing' || entry === 'photo' ? entry : null
           )),
           ledsEnabled: typeof saved.ledsEnabled === 'boolean' ? saved.ledsEnabled : true,
+          customLabels: sanitizeMessageRecord(saved.customLabels, (entry) => {
+            const labels = sanitizeMessageRecord(entry, (text) => (typeof text === 'string' && text.trim() ? text.trim().slice(0, 60) : null));
+            return Object.keys(labels).length > 0 ? labels : null;
+          }),
+          mappingSectionOpen: typeof saved.mappingSectionOpen === 'boolean' ? saved.mappingSectionOpen : true,
         };
       },
     },

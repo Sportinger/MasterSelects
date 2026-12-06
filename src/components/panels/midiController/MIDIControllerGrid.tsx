@@ -1,16 +1,17 @@
 // Generic controller view: one cell per CC or note the device has sent or a mapping uses, with
-// the same live value, flash and label as on a device picture.
+// the same live value, activity glow and label as on a device picture.
 
 import { memo, type KeyboardEvent, type MouseEvent } from 'react';
-import { shortenMIDILabel } from '../../../services/midi/controller/midiControllerLabels';
+import { wrapMIDILabel } from '../../../services/midi/controller/midiControllerLabels';
 import type { MIDIControllerControl, MIDIControllerProfile } from '../../../services/midi/controller/midiControllerProfiles';
 import { describeKnobArc, SURFACE_COLORS } from './midiControllerGeometry';
 import type { MIDIControlDisplay } from './MIDIControllerSurface';
-import { useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
+import { useMIDIControlGlow, useMIDIControlLive, type MIDIControllerLiveSource } from './useMIDIControllerLive';
 
 /** The moving gauge of one cell; re-renders only when this control's messages arrive. */
 const CellGauge = memo(function CellGauge({ control, source, assigned }: { control: MIDIControllerControl; source: MIDIControllerLiveSource; assigned: boolean }) {
   const live = useMIDIControlLive(source, control);
+  const glowRef = useMIDIControlGlow<SVGCircleElement>(source, control);
   const color = assigned ? SURFACE_COLORS.accent : SURFACE_COLORS.idle;
   return (
     <svg viewBox="0 0 40 40" className="midi-controller-cell-gauge" aria-hidden="true">
@@ -24,7 +25,7 @@ const CellGauge = memo(function CellGauge({ control, source, assigned }: { contr
       ) : (
         <rect x={8} y={12} width={24} height={16} rx={3} fill={live.pressed ? SURFACE_COLORS.pressed : 'rgba(255,255,255,0.12)'} stroke={color} strokeWidth={assigned ? 2 : 1} />
       )}
-      {live.flashKey > 0 && <circle key={live.flashKey} className="midi-controller-flash" cx={20} cy={20} r={18} fill="none" stroke="#fff" strokeWidth={2} />}
+      <circle ref={glowRef} cx={20} cy={20} r={18} fill="none" stroke="#e8f7ff" strokeWidth={2} />
     </svg>
   );
 });
@@ -89,8 +90,9 @@ export function MIDIControllerGrid({
               <span className="midi-controller-cell-code">{control.name}</span>
               {display?.summary ? (
                 <>
-                  <span className="midi-controller-cell-title">{shortenMIDILabel(display.summary.title, 22)}</span>
-                  {display.summary.detail && <span className="midi-controller-cell-detail">{shortenMIDILabel(display.summary.detail, 22)}</span>}
+                  {wrapMIDILabel(display.summary.short, 20, 2).map((line, index) => (
+                    <span key={index} className="midi-controller-cell-title">{line}</span>
+                  ))}
                 </>
               ) : (
                 <span className="midi-controller-cell-detail">—</span>

@@ -1,5 +1,7 @@
-// MIDI Controller panel: the physical controller as a picture, and on every knob, fader and
+// MIDI Controller view: the physical controller as a picture, and on every knob, fader and
 // button what it drives, moving live. Click a control for its targets, Assign and calibration.
+// Shown as its own panel and as the Controller section at the top of the MIDI Mapping panel,
+// where a click on a control scrolls to its mapping cards instead.
 // Docs: docs/Features/MIDI-Controller-Panel.md
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -8,7 +10,7 @@ import { Logger } from '../../../services/logger';
 import type { MIDIInputMonitorEvent } from '../../../services/midi/midiInputMonitor';
 import { MIDI_SYNTHETIC_SOURCE_ID } from '../../../services/midi/midiInputMonitor';
 import { midiControllerBackgroundManager } from '../../../services/midi/controller/midiControllerBackground';
-import { resetMIDIControllerLedCache, syncMIDIControllerLeds } from '../../../services/midi/controller/midiControllerLeds';
+import { getMIDIControllerLedStates, subscribeMIDIControllerLedStates } from '../../../services/midi/controller/midiControllerLedSync';
 import {
   getMIDIMessageKey,
   GENERIC_PROFILE_ID,
@@ -34,13 +36,31 @@ import './MIDIControllerPanel.css';
 
 const log = Logger.create('MIDIControllerPanel');
 
+/** How long the mapping cards of a clicked control stay highlighted. */
+const LINKED_CARDS_MS = 4000;
+
+/** Scroll the first mapping card of a control into view (MIDI Mapping panel). */
+function revealMappingCards(from: HTMLElement | null, mappingIds: readonly string[]): void {
+  const panel = from?.closest('.midi-mapping-panel');
+  if (!panel || mappingIds.length === 0) return;
+  const escape = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape : (value: string) => value.replace(/"/gu, '\\"');
+  const card = panel.querySelector<HTMLElement>(`[data-midi-mapping-id="${escape(mappingIds[0])}"]`);
+  card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
 interface PopoverState {
   controlId: string;
   anchor: { left: number; top: number; width: number; height: number };
   container: { width: number; height: number };
 }
 
+export type MIDIControllerViewMode = 'panel' | 'section';
+
 export function MIDIControllerPanel() {
+  return <MIDIControllerView mode="panel" />;
+}
+
+export function MIDIControllerView({ mode }: { mode: MIDIControllerViewMode }) {
   const model = useMIDIControllerModel();
   const { profile, deviceName, displays } = model;
   const selectedControl = useMIDIControllerStore((state) => state.selectedControl);
@@ -49,14 +69,18 @@ export function MIDIControllerPanel() {
   const addLearnedMessage = useMIDIControllerStore((state) => state.addLearnedMessage);
   const backgroundMode = useMIDIControllerStore((state) => state.backgroundModes[model.profileId]);
   const setBackgroundMode = useMIDIControllerStore((state) => state.setBackgroundMode);
-  const ledsEnabled = useMIDIControllerStore((state) => state.ledsEnabled);
+  const setCustomLabel = useMIDIControllerStore((state) => state.setCustomLabel);
   const calibratedCount = useMIDIControllerStore((state) => Object.keys(state.calibrations[model.profileId] ?? {}).length);
   const calibrationOverrides = useMIDIControllerStore((state) => state.calibrations[model.profileId]);
+  const customLabels = useMIDIControllerStore((state) => state.customLabels[model.profileId]);
+  const hoveredMappingId = useMIDIControllerStore((state) => state.hoveredMappingId);
+  const setLinkedMappingIds = useMIDIControllerStore((state) => state.setLinkedMappingIds);
   const background = useSyncExternalStore(midiControllerBackgroundManager.subscribe, midiControllerBackgroundManager.getSnapshot);
   const calibration = useMIDIControllerCalibration(profile);
   const [popover, setPopover] = useState<PopoverState | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const linkedTimer = useRef<number | null>(null);
 
   const photoUrl = background.urls[model.profileId] ?? null;
   const photoShown = Boolean(photoUrl) && backgroundMode !== 'drawing';
@@ -80,24 +104,26 @@ export function MIDIControllerPanel() {
   }, [addLearnedMessage, calibration, deviceName, model.profileId]);
   const liveSource = useMIDIControllerLiveSource(model.deviceIds, handleEvent);
 
-  // Button LEDs follow the assignments.
+  // Button lights: the app-wide LED sync decides them (midiControllerLedSync); the picture mirrors it.
   const hasLeds = profile.controls.some((control) => control.led);
-  const ledStates = useMemo(() => profile.controls.flatMap((control) => (
-    control.led && control.message?.type === 'note'
-      ? [{ message: control.message, on: ledsEnabled && Boolean(displays.get(control.id)?.summary) }]
-      : []
-  )), [displays, ledsEnabled, profile]);
-  useEffect(() => {
-    resetMIDIControllerLedCache();
-  }, [model.deviceIds]);
-  useEffect(() => {
-    if (!hasLeds || model.connection !== 'connected' || !deviceName) return;
-    void syncMIDIControllerLeds(deviceName, ledStates);
-  }, [deviceName, hasLeds, ledStates, model.connection, model.deviceIds]);
+  const ledStates = useSyncExternalStore(subscribeMIDIControllerLedStates, getMIDIControllerLedStates);
 
-  const openControl = useCallback((control: MIDIControllerControl, rect: DOMRect) => {
+  // A mapping card under the pointer lights up its control.
+  const linkedControlId = useMemo(() => {
+    if (!hoveredMappingId) return null;
+    for (const [controlId, display] of displays) {
+      if (display.targets.some((target) => target.entry.id === hoveredMappingId)) return controlId;
+    }
+    return null;
+  }, [displays, hoveredMappingId]);
+
+  useEffect(() => () => {
+    if (linkedTimer.current !== null) window.clearTimeout(linkedTimer.current);
+    setLinkedMappingIds([]);
+  }, [setLinkedMappingIds]);
+
+  const showPopover = useCallback((control: MIDIControllerControl, rect: DOMRect) => {
     const body = bodyRef.current?.getBoundingClientRect();
-    selectControl({ profileId: profile.id, controlId: control.id, controlName: control.name, message: control.message });
     setPopover({
       controlId: control.id,
       anchor: {
@@ -108,7 +134,32 @@ export function MIDIControllerPanel() {
       },
       container: { width: body?.width ?? 400, height: body?.height ?? 300 },
     });
-  }, [profile.id, selectControl]);
+  }, []);
+
+  const openControl = useCallback((control: MIDIControllerControl, rect: DOMRect) => {
+    selectControl({ profileId: profile.id, controlId: control.id, controlName: control.name, message: control.message });
+    const mappingIds = displays.get(control.id)?.targets.map((target) => target.entry.id) ?? [];
+    if (mode === 'section' && mappingIds.length > 0) {
+      // In the MIDI Mapping panel the cards below are the details: scroll to them.
+      setPopover(null);
+      setLinkedMappingIds(mappingIds);
+      revealMappingCards(bodyRef.current, mappingIds);
+      if (linkedTimer.current !== null) window.clearTimeout(linkedTimer.current);
+      linkedTimer.current = window.setTimeout(() => {
+        linkedTimer.current = null;
+        setLinkedMappingIds([]);
+      }, LINKED_CARDS_MS);
+      return;
+    }
+    showPopover(control, rect);
+  }, [displays, mode, profile.id, selectControl, setLinkedMappingIds, showPopover]);
+
+  const openSelectedDetails = useCallback(() => {
+    if (!selectedControl) return;
+    const control = profile.controls.find((candidate) => candidate.id === selectedControl.controlId);
+    const element = bodyRef.current?.querySelector(`[data-control-id="${selectedControl.controlId}"]`);
+    if (control && element) showPopover(control, element.getBoundingClientRect());
+  }, [profile.controls, selectedControl, showPopover]);
 
   // The selected control follows calibration changes (its message may have changed).
   useEffect(() => {
@@ -141,7 +192,7 @@ export function MIDIControllerPanel() {
   };
 
   return (
-    <div className="midi-controller-panel">
+    <div className={`midi-controller-panel is-${mode}`}>
       <MIDIControllerToolbar
         model={model}
         hasPhoto={Boolean(photoUrl)}
@@ -194,7 +245,9 @@ export function MIDIControllerPanel() {
             variant="panel"
             selectedControlId={selectedControl?.profileId === profile.id ? selectedControl.controlId : null}
             highlightControlId={calibration.current?.id ?? null}
-            ledsLit={ledsEnabled}
+            linkedControlId={linkedControlId}
+            customLabels={customLabels}
+            ledStates={ledStates}
             onControlClick={openControl}
           />
         ) : (
@@ -209,12 +262,15 @@ export function MIDIControllerPanel() {
         )}
         {popover && popoverDisplay && (
           <MIDIControlPopover
+            key={popoverDisplay.control.id}
             display={popoverDisplay}
             liveSource={liveSource}
             anchor={popover.anchor}
             container={popover.container}
             calibrated={Boolean(calibrationOverrides?.[popoverDisplay.control.id])}
             canCalibrate={profile.layout === 'device' && Boolean(popoverDisplay.control.message || calibrationOverrides?.[popoverDisplay.control.id])}
+            customLabel={customLabels?.[popoverDisplay.control.id] ?? ''}
+            onCustomLabelChange={(label) => setCustomLabel(profile.id, popoverDisplay.control.id, label)}
             onRecalibrate={() => {
               setPopover(null);
               calibration.startSingle(popoverDisplay.control.id);
@@ -224,8 +280,8 @@ export function MIDIControllerPanel() {
           />
         )}
       </div>
-      {!popover && <MIDISelectionBar profileId={profile.id} />}
-      {model.unmatched.length > 0 && (
+      {!popover && <MIDISelectionBar profileId={profile.id} onDetails={mode === 'section' ? openSelectedDetails : undefined} />}
+      {mode === 'panel' && model.unmatched.length > 0 && (
         <details className="midi-controller-unmatched">
           <summary>{model.unmatched.length} assignment{model.unmatched.length === 1 ? '' : 's'} on messages this controller does not send</summary>
           <ul>

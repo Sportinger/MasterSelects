@@ -259,20 +259,6 @@
   stroke-width: 3px;
 }
 
-.midi-controller-flash {
-  pointer-events: none;
-  animation: midi-controller-flash 420ms ease-out forwards;
-}
-
-@keyframes midi-controller-flash {
-  from {
-    opacity: 0.95;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
 .midi-controller-selected {
   pointer-events: none;
 }
@@ -511,4 +497,86 @@
 .midi-controller-unmatched ul {
   margin: var(--sp-1) 0 0;
   padding-left: var(--sp-4);
+}
+
+.midi-controller-popover-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.midi-controller-popover-label input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+}
+
+/* Controller section at the top of the MIDI Mapping panel. */
+.midi-controller-section {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.midi-controller-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-1-5) var(--sp-3);
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.midi-controller-section-header:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.04));
+}
+
+.midi-controller-section-chevron {
+  display: inline-block;
+  width: 10px;
+  color: var(--text-muted);
+  transition: transform 120ms ease;
+}
+
+.midi-controller-section.is-open .midi-controller-section-chevron {
+  transform: rotate(90deg);
+}
+
+.midi-controller-section-status {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.midi-controller-panel.is-section {
+  height: auto;
+}
+
+.midi-controller-panel.is-section .midi-controller-body {
+  flex: none;
+  height: auto;
+}
+
+.midi-controller-panel.is-section .midi-controller-surface {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  padding: var(--sp-1-5);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 838;
+  max-height: 46vh;
 }

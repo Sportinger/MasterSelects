@@ -168,7 +168,7 @@ export function MIDIControllerToolbar({
               <>
                 <div className="midi-controller-menu-heading">Device</div>
                 <button type="button" role="menuitemcheckbox" aria-checked={ledsEnabled} onClick={runMenu(() => setLedsEnabled(!ledsEnabled))}>
-                  {ledsEnabled ? '✓ ' : ''}Light assigned buttons
+                  {ledsEnabled ? '✓ ' : ''}Button lights show on/off
                 </button>
               </>
             )}

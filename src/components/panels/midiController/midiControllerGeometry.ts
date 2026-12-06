@@ -7,6 +7,9 @@ export const SURFACE_COLORS = {
   accent: '#4cc2ff',
   idle: '#8b93a1',
   led: '#ffae2b',
+  /** Button lights as on the MIDImix: MUTE yellow, REC ARM red. */
+  ledYellow: '#ffd23f',
+  ledRed: '#ff4636',
   pressed: '#7fe0ff',
   labelBg: 'rgba(10, 11, 14, 0.8)',
   labelTitle: '#f3f5f9',
@@ -85,17 +88,18 @@ export interface MIDILabelLayout {
 export function layoutMIDIControlLabel(
   control: MIDIControllerControl,
   pixelsPerUnit: number,
+  viewHeight: number,
   options: { minScreenPx?: number; preferredFont?: number; maxFont?: number } = {},
 ): MIDILabelLayout {
-  const minScreenPx = options.minScreenPx ?? 10.5;
+  const minScreenPx = options.minScreenPx ?? 10;
   const preferredFont = options.preferredFont ?? 15;
   const maxFont = options.maxFont ?? 26;
   const needed = minScreenPx / Math.max(pixelsPerUnit, 0.01);
   const fontSize = Math.min(maxFont, Math.max(preferredFont, needed));
   const width = control.label.width * MIDI_SURFACE_VIEW_WIDTH;
-  const maxChars = Math.max(3, Math.floor(width / (fontSize * LABEL_CHAR_WIDTH)));
-  // Knobs have the tape-wide gap under them; buttons and faders one line.
-  const room = control.kind === 'knob' ? 60 : 30;
-  const maxLines = Math.max(1, Math.min(2, Math.floor(room / (fontSize * LABEL_LINE_HEIGHT))));
+  const maxChars = Math.max(3, Math.floor((width - 10) / (fontSize * LABEL_CHAR_WIDTH)));
+  // Two lines where the gap under the control allows it, otherwise one.
+  const room = control.label.room * viewHeight;
+  const maxLines = Math.max(1, Math.min(2, Math.floor((room - 6) / (fontSize * LABEL_LINE_HEIGHT))));
   return { fontSize, maxChars, maxLines };
 }
