@@ -197,6 +197,43 @@
   flex-basis: 100%;
 }
 
+.live-notes-taught {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: var(--sp-2);
+}
+
+.live-notes-taught-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1-5);
+}
+
+.live-notes-button.is-teaching {
+  border-color: var(--danger, #e5534b);
+  background: var(--danger, #e5534b);
+  color: #fff;
+}
+
+.live-notes-taught-row {
+  display: grid;
+  grid-template-columns: minmax(6em, 1fr) minmax(4em, 2fr) auto auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2);
+}
+
+/* Not playing: how close it is. Playing: the position. */
+.live-notes-taught-row .live-notes-meter-fill {
+  background: var(--text-muted);
+}
+
+.live-notes-taught-row.is-playing .live-notes-meter-fill {
+  background: var(--accent);
+}
+
 .live-notes-outputs {
   display: flex;
   flex-direction: column;

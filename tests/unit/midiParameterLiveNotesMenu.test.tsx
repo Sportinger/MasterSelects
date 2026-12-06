@@ -40,6 +40,8 @@ function analysis(patch: Partial<LivePitchAnalysisSettings>): LivePitchAnalysisS
     deadlineMs: 50,
     midiChannel: 16,
     sensitivity: 0,
+    split: 'off',
+    taughtParts: [],
     outputs: { ...DEFAULT_LIVE_PITCH_OUTPUTS },
     ...patch,
   };
@@ -193,6 +195,22 @@ describe('MIDI menu of a parameter: Live Notes flyout', () => {
     act(() => { dispatchMIDIInputMessage([0x9f, 60, 90]); });
     expect(useMIDIStore.getState().learnTarget).toBeNull();
     expect(bindings()[0].message).toEqual({ type: 'note', channel: 16, note: 60 });
+  });
+
+  it('lists taught parts by name and keeps their CC when another part is deleted', () => {
+    const part = (slot: number, name: string) => ({ id: `part-${slot}`, name, slot, seconds: 10, notes: '1:' });
+    useLivePitchStore.setState({ analyses: [analysis({ taughtParts: [part(0, 'Intro'), part(1, 'Storm')] })], runtime: {} });
+    openMenu();
+    fireEvent.click(screen.getByText('Storm: playing'));
+    const message = { type: 'control-change', channel: 16, control: LIVE_NOTES_CC.taughtPlayingBase + 1 };
+    expect(bindings()[0]).toMatchObject({ message, damping: false });
+
+    act(() => useLivePitchStore.getState().removeTaughtPart('live-notes-a', 'part-0'));
+    fireEvent.contextMenu(screen.getByText('Amount'));
+    expect(screen.queryByText('Intro: playing')).toBeNull();
+    expect(row('Live Notes').textContent).toContain('Storm: playing');
+    fireEvent.click(screen.getByText('Storm: position'));
+    expect(bindings()[0].message).toEqual({ ...message, control: LIVE_NOTES_CC.taughtPositionBase + 1 });
   });
 
   it('shows one disabled line without analyses', () => {

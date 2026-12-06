@@ -6,6 +6,8 @@ Live Notes listens to a piano (or any pitched instrument) while you play and tur
 
 It also hears rhythm in any music: kick, snare and hi-hat, the level of bass, mids and highs, the beat with its tempo, and the drum pattern that repeats.
 
+It can also learn parts of your music: play a melody or section once, and Live Notes tells you when it comes back.
+
 Each analysis listens to one source and becomes its own internal MIDI device, for example **Live Notes 1**. Several analyses run at the same time: one per microphone channel, a browser tab and a timeline track, for example.
 
 **How to use it**
@@ -23,6 +25,7 @@ One output can drive several parameters: map it on each of them. Every mapping f
 
 Right-click a parameter name in the Properties panel (classic and Resolve effect rows, color, transform and the other number rows) and point at **Live Notes**. The flyout lists every analysis with its MIDI channel, and under it its outputs:
 
+- **Part A: playing**, **Part A: position** and so on, once you have [taught parts](#taught-parts)
 - **Level (loudness)**, **Attack**, **Attack strength**, **Note count**, **Lowest note**, **Highest note**, **Pitch class**
 - **Kick**, **Snare**, **Hi-hat**, **Bass**, **Mids**, **Highs**, **Beat**, **Beat phase**, **Bar phase**, **Tempo**, **Pattern (groove)**
 - **Chroma ▸ C … B**
@@ -33,7 +36,7 @@ With several analyses each one is its own flyout, for example **Live Notes 1 · 
 Clicking an output maps the parameter at once, without MIDI learn:
 
 - The parameter moves over its full range (**Min**/**Max** from the parameter).
-- **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, tempo, chroma) and off for **Attack**, **Pitch class** and the other rhythm outputs, so these jump.
+- **Damp** is on for the smooth signals (level, attack strength, note count, lowest and highest note, tempo, chroma, position in a part) and off for **Attack**, **Pitch class** and the other rhythm outputs, so these jump.
 - Choosing the output the parameter already follows keeps your range, Damp and Sensitivity.
 - The same menu has the **Sensitivity** slider of the mapping: turn it up when the music is quiet.
 - The bound output has a check mark, and the **Live Notes** entry names it.
@@ -124,6 +127,30 @@ The analyses also appear under **Settings → MIDI → Internal devices** and in
 
 Splitting needs a local server, an NVIDIA graphics card and Linux: run `tools/live-stems-server/setup.sh` once (about 8 GB). `npm run dev:full` then starts it, or `npm run live-stems` on its own. It uses HT-Demucs on a sliding window and CED for the instrument names; pitch comes from SwiftF0. Without the server, bass and melody are read from the unsplit sound.
 
+## Taught parts
+
+Teach Live Notes a part of your piece, and scenes and effects follow it when you play it again.
+
+1. Press **Start**, then **Learn part**.
+2. Play the part once, then press **Finish**. **Cancel** drops the recording.
+3. Type a name, for example "Storm".
+4. Right-click a parameter, point at **Live Notes** and choose **Storm: playing** or **Storm: position**.
+
+The bar is grey while the part does not play and shows how close the music is. It turns blue when the part is recognised and then shows the position.
+
+| Output | MIDI | Value |
+|---|---|---|
+| **Playing** | CC 40–47 (part 1–8) | 127 while the part plays, otherwise 0 |
+| **Position** | CC 48–55 (part 1–8) | 0 to 127 through the part, 0 while it does not play |
+
+- A part is recognised after about two to four seconds, also from the middle. Many wrong notes or a held pedal make it later. It would rather come late than be wrong.
+- Tempo may be half to double. Loudness and instrument may change, the register not: an octave higher is another part.
+- When other music follows, **Playing** goes off after two to three seconds; after a pause of three seconds too. Played again at once, the part stays on.
+- A part needs at least 4 seconds and 6 notes and may last 3 minutes. 10 to 30 seconds with a clear melody work best.
+- Two parts that are alike are not told apart until the music differs; the card says so after **Finish**. A phrase that repeats inside a part counts as its first time until the music tells.
+- Each analysis has up to eight parts. A part keeps its CCs when you delete another one. A new part takes the first free place, and with it the mappings of the part that was there.
+- Slots, markers and transport learn notes only, so a part cannot launch them directly.
+
 ## Limits
 
 - Live Notes is trained on piano. Other instruments work when their tone is clear; voices, distorted guitars and dense mixes give more wrong notes.
@@ -177,7 +204,16 @@ The card shows head + one block + computation + `baseLatency`. Measured in headl
 
 **Latency of drums**, from the sound to the MIDI value, in headless Chrome with the real worklet and workers on the Track/Master kind of route: kick 47 ms (95 % within 52), snare 48 ms (58), hi-hat 47 ms (53). About 21 ms of that is the `MediaStream` between the two audio contexts. The route of a microphone or interface is not measured yet.
 
-**Saved data.** Analyses are kept in `localStorage` (`masterselects-live-notes`); a note mapping's **Gate** is saved with the project's MIDI mappings.
+**Taught parts** (`src/services/livePitch/parts/`), on the main thread, no model and no graphics card.
+
+- `partNotes.ts`: records the notes of the note network and saves them as text, about 5 bytes per note. Features are computed on load, so a better matcher can read old parts.
+- `partFeatures.ts`: ten times per second the sounding keys, fresh notes stronger than held ones. Pauses are left out.
+- `partMatcher.ts`: local alignment (subsequence DTW with a score) per part, any start, half to double tempo. The score is the matched music in seconds; ticks without an attack count 40 %.
+- `partRecognizer.ts`: a part starts at a score of 1.0 that is 1.25 times the second best.
+
+Measured with `scripts/live-parts/benchmark.ts` through the real note engine: five generated shows that were not used for tuning, each with six parts, four of them in one key and two of these over the same chords. 270 replays (15 % slower and faster, other velocities, Rhodes, saw synth, strings, from the middle, with pedal, with 8 % wrong and 10 % missing notes): all recognised, none confused, after a median 2.7 s (95 % within 6.8 s; with wrong notes median 5.7 s). 20 takes of music never taught, 15 of them in that key: no false alarm. In the other eleven sets, 4 of 594 replays were missed, all with wrong notes, and none confused. Real instruments in a room are not measured yet.
+
+**Saved data.** Analyses and their taught parts are kept in `localStorage` (`masterselects-live-notes`), written only when a setting changes; open editor tabs take over each other's changes; a note mapping's **Gate** is saved with the project's MIDI mappings.
 
 **Load.** Parameters driven by Live Notes are live values, not project edits (see *Live MIDI values* in [UI Panels](./UI-Panels.md#live-midi-values)): 19 CCs at 50/s on nine analog-signal-lab clips in a 4K comp run at about 47–55 fps (headless, Effects tab open), before about 1–2 fps.
 
@@ -185,6 +221,6 @@ The card shows head + one block + computation + `baseLatency`. Measured in headl
 
 **Right-click menu.** `src/components/panels/properties/MIDIParameterMappingMenus.tsx` (flyouts), `src/services/livePitch/liveNotesParameterMapping.ts` (outputs, Damp defaults, binding). A note learn carries `noteFilter` on the learn target; the input dispatcher then learns only a note on that channel.
 
-**Tests.** `tests/unit/midiParameterLiveNotesMenu.test.tsx` (right-click menu), `tests/unit/livePitchParity.test.ts` (front end and ONNX against the PyTorch fixture, engine on the fixture clip), `livePitchNoteTracker.test.ts` (note derivation, calibration, deadline heads), `livePitchCapture.test.ts` (resampling, blocks, channels, onsets, self-contained worklet), `livePitchMidiDevice.test.ts` (MIDI output, learn, gate), `livePitchTrackTap.test.ts`, `liveRhythmDrums.test.ts` (drum hits and bands on generated loops), `liveRhythmBeat.test.ts` (clock, pattern, assembled analysis), `liveBeatModel.test.ts` (beat model against its PyTorch fixture, and from sound to beat).
+**Tests.** `tests/unit/midiParameterLiveNotesMenu.test.tsx` (right-click menu), `tests/unit/livePitchParity.test.ts` (front end and ONNX against the PyTorch fixture, engine on the fixture clip), `livePitchNoteTracker.test.ts` (note derivation, calibration, deadline heads), `livePitchCapture.test.ts` (resampling, blocks, channels, onsets, self-contained worklet), `livePitchMidiDevice.test.ts` (MIDI output, learn, gate), `livePitchTrackTap.test.ts`, `liveRhythmDrums.test.ts` (drum hits and bands on generated loops), `liveRhythmBeat.test.ts` (clock, pattern, assembled analysis), `liveTaughtParts.test.tsx` (saving, teaching, recognising, MIDI and the card), `liveTaughtPartsEngine.test.ts` (parts from sound to decision), `liveBeatModel.test.ts` (beat model against its PyTorch fixture, and from sound to beat).
 
 **Updating the model.** `python scripts/export_jit_mpe_onnx.py --jit-mpe <checkout of jit-mpe> --seed 1` in a Python environment with `torch`, `onnx`, `onnxruntime` and the jit-mpe package; it writes the ONNX file, the calibration and the fixture, and fails when parity breaks.

@@ -18,7 +18,7 @@ const SETTINGS_PROPERTIES = {
   sensitivity: { type: 'number', description: 'Decision threshold shift -2..2 (default 0 = calibrated).' },
   outputs: {
     type: 'object',
-    description: 'Which values the device sends: notes, level (CC20), onset (CC21/22), count (CC23), range (CC24/25), pitchClass (CC26), chroma (CC102-113), drums (kick CC27, snare CC28, hi-hat CC29), pattern (learned groove, CC30), tempo (CC31, 60 BPM = 1, 200 BPM = 127), bands (bass CC114, mids CC115, highs CC116), beat (pulse CC117, beat phase CC118, bar phase CC119), voices (bass note/strength CC14/15, melody CC16/17), parts (split drums/bass/vocals/rest CC80-83) and instruments (piano CC85, guitar CC86, synth CC87, strings CC89, winds CC90, voice CC9), both only while the user has Split instruments on.',
+    description: 'Which values the device sends: notes, level (CC20), onset (CC21/22), count (CC23), range (CC24/25), pitchClass (CC26), chroma (CC102-113), drums (kick CC27, snare CC28, hi-hat CC29), pattern (learned groove, CC30), tempo (CC31, 60 BPM = 1, 200 BPM = 127), bands (bass CC114, mids CC115, highs CC116), beat (pulse CC117, beat phase CC118, bar phase CC119), voices (bass note/strength CC14/15, melody CC16/17), parts (split drums/bass/vocals/rest CC80-83), instruments (piano CC85, guitar CC86, synth CC87, strings CC89, winds CC90, voice CC9), both only while the user has Split instruments on, and taught (parts the user taught in the panel: playing CC40-47, position CC48-55, one per slot).',
     properties: {
       notes: { type: 'boolean' },
       level: { type: 'boolean' },
@@ -35,6 +35,7 @@ const SETTINGS_PROPERTIES = {
       voices: { type: 'boolean' },
       parts: { type: 'boolean' },
       instruments: { type: 'boolean' },
+      taught: { type: 'boolean' },
     },
   },
 } as const;
