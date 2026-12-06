@@ -83,6 +83,7 @@ export function MIDIMappingPanel() {
   const [previewingMappingId, setPreviewingMappingId] = useState<string | null>(null);
   // Controller section: the cards of a clicked control light up; hovering a card lights its control.
   const linkedMappingIds = useMIDIControllerStore((state) => state.linkedMappingIds);
+  const controllerOpen = useMIDIControllerStore((state) => state.mappingSectionOpen);
   const setHoveredMappingId = useMIDIControllerStore((state) => state.setHoveredMappingId);
   useEffect(() => () => setHoveredMappingId(null), [setHoveredMappingId]);
   const previewResetTimeoutRef = useRef<number | null>(null);
@@ -332,6 +333,8 @@ export function MIDIMappingPanel() {
         </div>
       )}
 
+      {/* Wide tab: the controller picture left, the cards in their own column right (MIDIMappingPanel.css). */}
+      <div className={`midi-mapping-body${controllerOpen ? ' has-controller' : ''}`}>
       <MIDIControllerMappingSection />
 
       {mappings.length === 0 && !shouldShowPendingSlotCard ? (
@@ -477,6 +480,7 @@ export function MIDIMappingPanel() {
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }

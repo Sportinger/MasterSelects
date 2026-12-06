@@ -2,7 +2,7 @@
 
 The MIDI Controller panel shows your hardware controller as a picture. Every knob, fader and button carries a short label of what it drives, and it moves when you touch the real control: knobs get a value ring, faders fill up, pressed buttons light, and a control glows while its MIDI arrives. Controls with nothing assigned stay empty, so you see at a glance what is free.
 
-The main place for it is the **MIDI Mapping** tab: the picture sits at the top as the **Controller** section, above the mapping cards. Click the section header to fold it; the tab remembers it. The same picture is also a panel of its own: **View → Panels → MIDI Controller**, or the **+** menu of any dock tab bar (group **Audio**).
+The main place for it is the **MIDI Mapping** tab: the picture sits at the top as the **Controller** section, above the mapping cards. In a wide tab (900 px and more) the picture moves to the left and the cards scroll in their own column on the right. The header row **▾ Controller · Akai MIDImix** folds the picture: click anywhere on the row; the tab remembers it. The same picture is also a panel of its own, with the same fold row: **View → Panels → MIDI Controller**, or the **+** menu of any dock tab bar (group **Audio**).
 
 1. If the panel says **MIDI is off**, click **Enable MIDI**. The browser asks once for MIDI access.
 2. Pick your controller in the device list at the top. A known device (the Akai MIDImix) gets its own picture; any other controller gets a grid of the controls it sends.
@@ -30,13 +30,17 @@ Click a control to open its popover:
 - for parameters: **Min**, **Max**, **Invert**, **Damp** and, on buttons, the press mode (**Toggle**, **Momentary**, **Set**), the same settings as in the MIDI Mapping panel;
 - **Remove** next to each target;
 - **Assign…**: the next **Learn MIDI** anywhere in the editor (a parameter in Properties, Play/Pause in Settings, a marker or a slot) binds to this control as if you had touched it. If a learn is already waiting, the button names it and binds it at once. A knob or fader sends a CC, which only parameters accept; transport, marker and slot actions need a button.
-- **Calibrate**: touch the real control once to record what it sends. **Factory message** undoes it.
+- **Re-learn** (custom presets only): touch the real control once to record what it sends. **Factory message** undoes it.
 
 The clicked control stays selected: a cyan ring, and a line under the picture names it. While it is selected, the MIDI menu of every parameter name in Properties offers **Assign to <control>** next to **Learn MIDI**, so you can assign without touching the controller. **×** on that line clears the selection.
 
-## Calibrate
+## Custom presets: re-learn the controller map
 
-The MIDImix map in the panel is the factory map. If your unit runs a custom preset, click **Calibrate** in the toolbar and touch each control when it is highlighted: knobs row by row, then the MUTE row, the REC ARM row, the faders and the side buttons. **Skip** keeps a control as it is, **Back** returns to the previous one, **Done** stops. A control that sends its factory message keeps no override; **Reset calibration** in the **⋯** menu returns to the factory map. Mappings you already made keep firing while you calibrate.
+The picture uses the MIDImix factory map, which is right for a unit as it ships; there is nothing to set up. Only if your unit runs a custom preset, open **⋯ → Re-learn controller map (custom presets)…** and touch each control once when it is highlighted: knobs row by row, then the MUTE row, the REC ARM row, the faders and the side buttons. **Skip** keeps a control as it is, **Back** returns to the previous one, **Done** stops.
+
+- One deliberate touch per step: **SEND ALL** and anything that arrives from several controls at once is ignored.
+- If the touched control sends what another control of the map already sends (probably the wrong one), the panel asks: **Use anyway** or **Ignore**.
+- While the map differs from the factory map, the toolbar shows a **custom map** badge. **⋯ → Reset to factory map** returns to the factory map. Mappings you already made keep firing meanwhile.
 
 ## Assignment plan
 
@@ -68,5 +72,5 @@ The MIDImix forgets its lights when it is plugged in and after **SEND ALL**, so 
 - **Press modes.** `press` on the parameter binding (`'toggle' | 'momentary' | 'set'`, notes only); `gate` mirrors Momentary for older builds. The dispatcher asks `midiButtonPress.ts` for each binding's Note-On value: Toggle sends 0 when the parameter is on, else 127.
 - **LED sync.** `midiControllerLedSync.ts` runs while MIDI is on (started by `useMIDIRuntime`), works out lit/dark per LED button from the mappings and the editor state, and sends only the notes that changed (`midiControllerLeds.ts`). A burst of 16 or more different knob/fader CCs within 150 ms counts as SEND ALL and resends all lights.
 - **Device filter.** The picture follows the Web MIDI input chosen in the panel. Internal sources (Live Notes) carry no input id and always show.
-- **Where things are saved.** Calibration, the chosen device and profile, learned grid controls, own labels, the folded state of the Controller section and display choices are saved in this browser (`localStorage` `masterselects-midi-controller`); they belong to the controller, not to a project. The photo lives in the project folder under `Raw/midi-controller/` with a small `backgrounds.json`. The assignments themselves are the project's MIDI mappings ([UI Panels: MIDI Control](./UI-Panels.md#midi-control)).
+- **Where things are saved.** The re-learned controller map, the chosen device and profile, learned grid controls, own labels, the folded state of the picture (tab and panel) and display choices are saved in this browser (`localStorage` `masterselects-midi-controller`); they belong to the controller, not to a project. The photo lives in the project folder under `Raw/midi-controller/` with a small `backgrounds.json`. The assignments themselves are the project's MIDI mappings ([UI Panels: MIDI Control](./UI-Panels.md#midi-control)).
 - **Code.** Profile and positions: `src/services/midi/controller/midiControllerProfiles.ts` (positions measured on a rectified photo, normalised to the device outline). Labels: `midiControllerLabels.ts`. Mapping to controls: `midiControllerAssignments.ts`. Assign without hardware: `midiControllerAssign.ts` (sends the control's message through `dispatchMIDIInputMessage` while a learn waits). Raw input view: `src/services/midi/midiInputMonitor.ts`. Panel: `src/components/panels/midiController/`.

@@ -171,7 +171,7 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 ### MIDI Mapping Panel
 
 - Open from **View → Panels → MIDI Mapping**
-- At the top: the **Controller** section, the controller picture of the [MIDI Controller Panel](./MIDI-Controller-Panel.md) (fold it with its header; the state is remembered). Clicking a control scrolls to its mapping cards and outlines them; pointing at a card outlines its control
+- At the top: the **Controller** section, the controller picture of the [MIDI Controller Panel](./MIDI-Controller-Panel.md); the full-width row `▾ Controller · <device>` folds it (remembered). In a tab 900 px or wider the picture sits left and the cards scroll in a column on the right. Clicking a control scrolls to its mapping cards and outlines them; pointing at a card outlines its control
 - Shows all currently assigned MIDI notes and control-change bindings in one list
 - Includes global transport bindings, per-marker bindings, Slot Grid trigger bindings, and property parameter bindings
 - Each row shows the note, target, and resulting command behavior; a parameter row whose message drives several parameters says so (`· 3 parameters`)

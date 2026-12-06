@@ -29,6 +29,7 @@ import { MIDIControllerSurface } from './MIDIControllerSurface';
 import { MIDIControllerToolbar } from './MIDIControllerToolbar';
 import { MIDIControlPopover } from './MIDIControlPopover';
 import { downloadMIDIControllerPlan, printMIDIControllerPlan } from './midiControllerPlanExport';
+import { MIDIControllerFoldHeader } from './MIDIControllerFoldHeader';
 import { useMIDIControllerCalibration } from './useMIDIControllerCalibration';
 import { useMIDIControllerLiveSource } from './useMIDIControllerLive';
 import { useMIDIControllerModel } from './useMIDIControllerModel';
@@ -56,8 +57,16 @@ interface PopoverState {
 
 export type MIDIControllerViewMode = 'panel' | 'section';
 
+/** The standalone panel: the fold header, then the picture (folded state remembered). */
 export function MIDIControllerPanel() {
-  return <MIDIControllerView mode="panel" />;
+  const open = useMIDIControllerStore((state) => state.panelPictureOpen);
+  const setOpen = useMIDIControllerStore((state) => state.setPanelPictureOpen);
+  return (
+    <div className={`midi-controller-standalone${open ? ' is-open' : ''}`}>
+      <MIDIControllerFoldHeader open={open} onToggle={() => setOpen(!open)} />
+      {open && <MIDIControllerView mode="panel" />}
+    </div>
+  );
 }
 
 export function MIDIControllerView({ mode }: { mode: MIDIControllerViewMode }) {

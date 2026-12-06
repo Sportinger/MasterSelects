@@ -104,7 +104,7 @@ export function MIDIControlPopover({
           <div className="midi-controller-popover-title">{control.name}</div>
           <div className="midi-controller-popover-sub">
             {formatMIDIControlMessage(control.message)}
-            {calibrated ? ' · calibrated' : ''}
+            {calibrated ? ' · custom map' : ''}
             {control.message ? ` · ${valueText}` : ''}
           </div>
         </div>
@@ -176,8 +176,8 @@ export function MIDIControlPopover({
             </button>
           )}
           {canCalibrate && (
-            <button type="button" className="midi-controller-button" onClick={onRecalibrate} title="Touch the physical control to set what it sends">
-              Calibrate
+            <button type="button" className="midi-controller-button" onClick={onRecalibrate} title="Custom presets only: touch the physical control to set what it sends">
+              Re-learn
             </button>
           )}
           {calibrated && (
@@ -189,7 +189,7 @@ export function MIDIControlPopover({
       )}
       {!control.message && canCalibrate && (
         <div className="midi-controller-popover-actions">
-          <button type="button" className="midi-controller-button" onClick={onRecalibrate}>Calibrate</button>
+          <button type="button" className="midi-controller-button" onClick={onRecalibrate}>Re-learn</button>
         </div>
       )}
     </div>

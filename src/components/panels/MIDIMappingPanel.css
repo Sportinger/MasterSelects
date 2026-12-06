@@ -5,6 +5,47 @@
   background: var(--bg-secondary);
   color: var(--text-primary);
   overflow: hidden;
+  container: midi-mapping / inline-size;
+}
+
+/* Controller section + cards: stacked when narrow, side by side when the tab is wide. */
+.midi-mapping-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.midi-mapping-body > .midi-mapping-list,
+.midi-mapping-body > .midi-mapping-empty {
+  min-height: 0;
+}
+
+@container midi-mapping (min-width: 900px) {
+  .midi-mapping-body.has-controller {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(340px, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .midi-mapping-body.has-controller > .midi-controller-section {
+    min-height: 0;
+    overflow-y: auto;
+    border-bottom: none;
+    border-right: 1px solid var(--border-color);
+    container: midi-controller-column / size;
+  }
+
+  .midi-mapping-body.has-controller > .midi-mapping-list,
+  .midi-mapping-body.has-controller > .midi-mapping-empty {
+    overflow-y: auto;
+  }
+}
+
+@container midi-controller-column (min-height: 1px) {
+  .midi-mapping-body .midi-controller-panel.is-section .midi-controller-surface {
+    max-height: max(240px, calc(100cqh - 120px));
+  }
 }
 
 .midi-mapping-header {
