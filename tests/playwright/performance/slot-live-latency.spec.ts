@@ -36,13 +36,16 @@ import { analyzeCpuProfile, type CpuProfile, type ProfileSummary } from './slotL
  * Env: MASTERSELECTS_SLOT_BENCH_RUNS (default 5 per target type),
  *      MASTERSELECTS_SLOT_BENCH_TIMEOUT_MS (default 20000, wait for a target frame),
  *      MASTERSELECTS_SLOT_BENCH_LIVE_TIMEOUT_MS (default 6000 on the live paths),
- *      MASTERSELECTS_SLOT_BENCH_PROFILE=0 skips the CPU profile.
+ *      MASTERSELECTS_SLOT_BENCH_PROFILE=0 skips the CPU profile,
+ *      MASTERSELECTS_SLOT_BENCH_TRANSITION (default 0 = cut; slot crossfade seconds).
  */
 
 const RUNS = positiveInt(process.env.MASTERSELECTS_SLOT_BENCH_RUNS, 5)
 const TARGET_TIMEOUT_MS = positiveInt(process.env.MASTERSELECTS_SLOT_BENCH_TIMEOUT_MS, 20_000)
 const LIVE_TIMEOUT_MS = positiveInt(process.env.MASTERSELECTS_SLOT_BENCH_LIVE_TIMEOUT_MS, 6_000)
 const PROFILE = process.env.MASTERSELECTS_SLOT_BENCH_PROFILE !== '0'
+// Slot transition time on the live paths: 0 (cut) measures the trigger, not the crossfade.
+const TRANSITION_SECONDS = Math.max(0, Number(process.env.MASTERSELECTS_SLOT_BENCH_TRANSITION ?? 0) || 0)
 const OUT_DIR = path.join(DEFAULT_REPO_ROOT, 'test-results', 'playwright', 'slot-live-latency')
 /** Time recorded after the target frame was confirmed (flicker-back check). */
 const TAIL_MS = 600
@@ -231,8 +234,10 @@ async function runSlotMode(page: Page, testInfo: TestInfo, mode: string, flags: 
   await page.locator('.dock-tab[role="tab"][title="Main Comp"]').click()
   await waitForEditor(page, null)
   await showSlotGrid(page)
+  await setSlotTransitions(page, project, TRANSITION_SECONDS)
   if (flags.useWarmSlotDecks) await rearmWarmDecks(page, project)
   const result = newMode(mode, flags)
+  result.notes.push(`slot transition ${TRANSITION_SECONDS} s`)
   if (flags.useWarmSlotDecks) result.notes.push(`deck states before first trigger: ${JSON.stringify(await deckStates(page))}`)
   let current: SlotCompKey | null = null
   for (let round = 0; round < RUNS; round++) {
@@ -336,24 +341,41 @@ async function deckStates(page: Page): Promise<Record<string, string>> {
   })
 }
 
-/** What the background playback manager holds for a layer and how many inner layers it would render now. */
+/** What the live layer holds: its slot rig (status, clip count) and whether it draws a layer now. */
 async function probeLayer(page: Page, layerIndex: number): Promise<LayerProbe> {
   return page.evaluate(async (layerIndex) => {
     const module = await import(/* @vite-ignore */ String('/src/services/layerPlaybackManager.ts')).catch(() => null) as null | {
       layerPlaybackManager?: {
-        getLayerState?(index: number): { clips: Array<{ name: string; source?: { type?: string } | null; isComposition?: boolean; isLoading?: boolean }> } | undefined
-        buildLayersForLayer?(index: number, time: number): { source?: { nestedComposition?: { layers?: unknown[] } } } | null
+        getLayerState?(index: number): { rig?: { status: string; sourceIds: Map<string, string> } | null } | undefined
+        getLayerPlaybackInfo?(index: number): { shouldRender: boolean } | null
       }
     }
     const manager = module?.layerPlaybackManager
     const state = manager?.getLayerState?.(layerIndex)
-    const layer = manager?.buildLayersForLayer?.(layerIndex, 0)
+    const rig = state?.rig
     return {
       layerActive: Boolean(state),
-      clipSources: (state?.clips ?? []).slice(0, 4).map(clip => `${clip.name}:${clip.isComposition ? 'composition' : clip.source?.type ?? 'no-source'}${clip.isLoading ? '(loading)' : ''}`),
-      innerLayers: manager?.buildLayersForLayer ? (layer?.source?.nestedComposition?.layers?.length ?? 0) : null,
+      clipSources: rig ? [`rig:${rig.status}:${rig.sourceIds.size} clips`] : [],
+      innerLayers: manager?.getLayerPlaybackInfo?.(layerIndex)?.shouldRender ? 1 : 0,
     }
   }, layerIndex)
+}
+
+/** Every slot's crossfade time (Slot Clip settings). */
+async function setSlotTransitions(page: Page, project: SlotLiveProject, seconds: number): Promise<void> {
+  await page.evaluate(async ({ ids, seconds }) => {
+    const { useMediaStore } = await import(/* @vite-ignore */ String('/src/stores/mediaStore/index.ts')) as {
+      useMediaStore: { getState(): {
+        compositions: Array<{ id: string; duration: number }>
+        updateSlotClipSettings(compId: string, duration: number, updates: Record<string, unknown>): void
+      } }
+    }
+    const media = useMediaStore.getState()
+    for (const id of ids) {
+      const comp = media.compositions.find(candidate => candidate.id === id)
+      if (comp) media.updateSlotClipSettings(id, comp.duration, { transitionTime: seconds })
+    }
+  }, { ids: Object.values(project.comps).map(comp => comp.id), seconds })
 }
 
 async function showSlotGrid(page: Page): Promise<void> {
