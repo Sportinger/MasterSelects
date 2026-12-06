@@ -1,6 +1,7 @@
 import { DEFAULT_GAUSSIAN_SPLAT_SETTINGS } from '../../engine/gaussian/types';
 import { isSlotLayerMIDIBinding, parseSlotLayerOpacityProperty, readSlotLayerOpacity } from './midiSlotLayerTargets';
 import { readLiveSlotClipValue } from './midiSlotClipTargets';
+import { getEditorCompositionId, isMIDIBindingInEditorTimeline } from './midiSlotScope';
 import { useEngineStore } from '../../stores/engineStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { DEFAULT_TEXT_3D_PROPERTIES, DEFAULT_TRANSFORM } from '../../stores/timeline/constants';
@@ -257,9 +258,12 @@ function resolveCustomMIDIParameterValue(clip: TimelineClip, property: string): 
   return null;
 }
 
-/** The live MIDI value shown for a static property (midiLiveValues.ts), if one applies. */
-function resolveLiveParameterValue(clip: TimelineClip, property: string): number | undefined {
-  if (!hasMIDILiveValues(clip.id)) {
+/**
+ * The live MIDI value shown for a static property (midiLiveValues.ts), if one applies; `scope` is
+ * the composition the editor shows (its slot knobs' values first).
+ */
+function resolveLiveParameterValue(clip: TimelineClip, property: string, scope: string | null): number | undefined {
+  if (!hasMIDILiveValues(clip.id, scope)) {
     return undefined;
   }
 
@@ -270,12 +274,12 @@ function resolveLiveParameterValue(clip: TimelineClip, property: string): number
   }
 
   if (isMIDILiveTransformProperty(property)) {
-    return getMIDILiveValue(clip.id, property, readMIDILiveTransformBase(clip.transform, property));
+    return getMIDILiveValue(clip.id, property, readMIDILiveTransformBase(clip.transform, property), scope);
   }
 
   const target = parseMIDILiveEffectProperty(property);
   const base = target ? clip.effects?.find((effect) => effect.id === target.effectId)?.params?.[target.paramName] : undefined;
-  return typeof base === 'number' ? getMIDILiveValue(clip.id, property, base) : undefined;
+  return typeof base === 'number' ? getMIDILiveValue(clip.id, property, base, scope) : undefined;
 }
 
 export function resolveMIDIParameterCurrentValue(binding: MIDIParameterBinding, fallbackValue: number): number {
@@ -283,13 +287,16 @@ export function resolveMIDIParameterCurrentValue(binding: MIDIParameterBinding, 
     const layer = parseSlotLayerOpacityProperty(binding.property);
     return layer === null ? fallbackValue : readSlotLayerOpacity(layer);
   }
-  const clip = useTimelineStore.getState().clips.find((candidate) => candidate.id === binding.clipId);
+  // A slot knob reads its own composition's clip: the editor's only while it shows that composition.
+  const clip = isMIDIBindingInEditorTimeline(binding)
+    ? useTimelineStore.getState().clips.find((candidate) => candidate.id === binding.clipId)
+    : undefined;
   if (!clip) {
     return readLiveSlotClipValue(binding) ?? fallbackValue;
   }
 
   const value =
-    resolveLiveParameterValue(clip, binding.property) ??
+    resolveLiveParameterValue(clip, binding.property, getEditorCompositionId()) ??
     resolveTransformParameterValue(clip, binding.property) ??
     resolveEffectParameterValue(clip, binding.property) ??
     resolveCustomMIDIParameterValue(clip, binding.property) ??

@@ -267,9 +267,13 @@ class LayerPlaybackManager {
     return state ? this.resolveLayerPlayback(state, layerIndex) : null;
   }
 
-  /** A clip of a playing slot by its clip id in the slot composition (MIDI targets). */
-  findLiveClip(sourceClipId: string): TimelineClip | null {
+  /**
+   * A clip of a playing slot by its clip id in the slot composition (MIDI targets). With a
+   * composition id only that composition's rigs count: duplicated slots share clip ids.
+   */
+  findLiveClip(sourceClipId: string, compositionId?: string): TimelineClip | null {
     for (const rig of this.getLiveRigs()) {
+      if (compositionId !== undefined && rig.compositionId !== compositionId) continue;
       let found: TimelineClip | null = null;
       forEachSlotRigClip(getSlotRigRoot(rig)?.nestedClips, (clip) => {
         if (!found && (rig.sourceIds.get(clip.id) ?? clip.id) === sourceClipId) found = clip;
@@ -583,4 +587,4 @@ class LayerPlaybackManager {
 
 // Singleton
 export const layerPlaybackManager = new LayerPlaybackManager();
-registerLiveSlotClipSource((sourceClipId) => layerPlaybackManager.findLiveClip(sourceClipId));
+registerLiveSlotClipSource((sourceClipId, compositionId) => layerPlaybackManager.findLiveClip(sourceClipId, compositionId));

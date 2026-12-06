@@ -206,6 +206,7 @@ function handleNoteOn(channel: number, note: number, velocity: number): void {
         min: learnTarget.min,
         max: learnTarget.max,
         currentValue: learnTarget.currentValue,
+        slotScope: learnTarget.slotScope,
       }, { type: 'note', channel, note });
     }
     midiStore.cancelLearning();
@@ -271,6 +272,7 @@ function handleControlChange(channel: number, control: number, value: number): v
       min: learnTarget.min,
       max: learnTarget.max,
       currentValue: learnTarget.currentValue,
+      slotScope: learnTarget.slotScope,
     }, { type: 'control-change', channel, control });
     midiStore.cancelLearning();
     return;

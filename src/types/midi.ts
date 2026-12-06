@@ -46,6 +46,11 @@ export interface MIDIParameterTarget {
   min?: number;
   max?: number;
   currentValue?: number;
+  /**
+   * Learn/remove targets only: the slot scope of the binding meant (null = the unscoped one).
+   * Missing = decided at learn time (midiSlotScope.resolveLearnSlotScope).
+   */
+  slotScope?: string | null;
 }
 
 /** What a button press does to a parameter bound to a note (services/midi/midiButtonPress.ts). */
@@ -150,8 +155,18 @@ export function sanitizeMIDIParameterBindings(value: unknown): MIDIParameterBind
   return result;
 }
 
-export function createMIDIParameterBindingId(target: Pick<MIDIParameterTarget, 'clipId' | 'property'>): string {
-  return `parameter:${target.clipId}:${target.property}`;
+/**
+ * Id of a parameter binding: `parameter:<clipId>:<property>`, and for a Slot Grid knob
+ * `parameter:<slotScope>/<clipId>:<property>`. Duplicated slot compositions keep their clip ids,
+ * so the scope keeps one slot's knob from replacing the same parameter's knob of another slot.
+ */
+export function createMIDIParameterBindingId(
+  target: Pick<MIDIParameterTarget, 'clipId' | 'property'>,
+  slotScope?: string | null,
+): string {
+  return slotScope
+    ? `parameter:${slotScope}/${target.clipId}:${target.property}`
+    : `parameter:${target.clipId}:${target.property}`;
 }
 
 export function formatMIDIParameterMessageBinding(binding: MIDIParameterMessageBinding): string {

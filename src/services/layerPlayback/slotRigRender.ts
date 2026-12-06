@@ -1,7 +1,8 @@
 // Render layers of a slot rig (slotRig.ts) at its layer's clock, through the
 // editor's nested-composition builder. MIDI live values (midiLiveValues.ts) apply
 // to the rig's clips by their source clip id, so a knob that drives a clip of the
-// slot composition also drives it while the slot plays on a live layer. The slot
+// slot composition also drives it while the slot plays on a live layer; values of a slot
+// knob only to the rig of its own composition (duplicated slots share clip ids). The slot
 // is the program picture: it fits the program frame whatever its own size.
 
 import type { Layer, NestedCompositionData } from '../../types/layers';
@@ -28,6 +29,7 @@ import { getSlotRigRoot, type SlotRig } from './slotRig';
 export function applyMIDILiveValuesToSlotRigClips(
   clips: TimelineClip[] | undefined,
   sourceIds: ReadonlyMap<string, string>,
+  compositionId: string | null = null,
 ): TimelineClip[] | undefined {
   if (!clips?.length || !hasMIDILiveValues()) return clips;
   let result: TimelineClip[] | null = null;
@@ -35,14 +37,14 @@ export function applyMIDILiveValuesToSlotRigClips(
     const clip = clips[index];
     const sourceId = sourceIds.get(clip.id) ?? clip.id;
     let next = clip;
-    if (hasMIDILiveValues(sourceId)) {
-      const effects = applyMIDILiveValuesToEffects(sourceId, clip.effects ?? []);
-      const transform = applyMIDILiveValuesToTransform(sourceId, clip.transform);
+    if (hasMIDILiveValues(sourceId, compositionId)) {
+      const effects = applyMIDILiveValuesToEffects(sourceId, clip.effects ?? [], compositionId);
+      const transform = applyMIDILiveValuesToTransform(sourceId, clip.transform, compositionId);
       if (effects !== (clip.effects ?? []) || transform !== clip.transform) {
         next = { ...clip, effects, transform };
       }
     }
-    const nestedClips = applyMIDILiveValuesToSlotRigClips(clip.nestedClips, sourceIds);
+    const nestedClips = applyMIDILiveValuesToSlotRigClips(clip.nestedClips, sourceIds, compositionId);
     if (nestedClips !== clip.nestedClips) next = { ...next, nestedClips };
     if (next !== clip) {
       result ??= [...clips];
@@ -67,7 +69,7 @@ export function buildSlotRigInnerLayers(
 ): { layers: Layer[]; root: TimelineClip } | null {
   const root = getSlotRigRoot(frame.rig);
   if (!root || frame.rig.status !== 'ready') return null;
-  const nestedClips = applyMIDILiveValuesToSlotRigClips(root.nestedClips, frame.rig.sourceIds);
+  const nestedClips = applyMIDILiveValuesToSlotRigClips(root.nestedClips, frame.rig.sourceIds, frame.rig.compositionId);
   const liveRoot = nestedClips === root.nestedClips ? root : { ...root, nestedClips };
   const layerCtx = createFrameContextAtTime(ctx, frame.time, { playing: frame.playing });
   const layers = buildLayerBuilderNestedLayers({

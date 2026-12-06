@@ -7,10 +7,19 @@
 //
 // Soft takeover (binding.pickup): when a scoped binding becomes active again, its knob
 // first has to reach the parameter's current value; until then CC values are ignored.
+// The pickup state is subscribable (subscribeMIDIPickup): the MIDI Controller picture shows
+// where each knob still has to go (midiPickupView.ts).
 
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
-import { formatMIDIParameterMessageBinding, type MIDIParameterBinding, type MIDIParameterTarget } from '../../types/midi';
+import {
+  createMIDIParameterBindingId,
+  formatMIDIParameterMessageBinding,
+  type MIDIParameterBinding,
+  type MIDIParameterTarget,
+} from '../../types/midi';
+import { registerMIDILiveEditorScope } from './midiLiveValues';
+import { resolveParameterRange } from './midiParameterUtils';
 import { isSlotLayerMIDIBinding } from './midiSlotLayerTargets';
 
 /** Share of the parameter range within which a knob picks the value up. */
@@ -18,6 +27,23 @@ const PICKUP_TOLERANCE = 0.04;
 
 export function getFocusedSlotCompositionId(): string | null {
   return useMediaStore.getState().focusedSlotCompositionId ?? null;
+}
+
+/** The composition the editor timeline shows. */
+export function getEditorCompositionId(): string | null {
+  return useMediaStore.getState().activeCompositionId ?? null;
+}
+
+// A slot knob's live values apply to editor clips while the editor shows its composition.
+registerMIDILiveEditorScope(getEditorCompositionId);
+
+/**
+ * Whether a binding's clip is the one in the editor timeline: always for an unscoped binding; a
+ * slot knob only while the editor shows its composition (duplicated slots share clip ids, so a
+ * same-id clip of another composition is never its target).
+ */
+export function isMIDIBindingInEditorTimeline(binding: Pick<MIDIParameterBinding, 'slotScope'>): boolean {
+  return !binding.slotScope || binding.slotScope === getEditorCompositionId();
 }
 
 export function isMIDIParameterBindingInScope(
@@ -59,6 +85,20 @@ export function resolveBindingSlotComposition(binding: Pick<MIDIParameterBinding
   return findSlotCompositionOfClip(binding.clipId);
 }
 
+/**
+ * The binding of a parameter as the editor shows it: the slot knob of the composition the editor
+ * shows (`compositionId`), else the unscoped binding.
+ */
+export function selectEditorParameterBinding(
+  bindings: Readonly<Record<string, MIDIParameterBinding>>,
+  target: Pick<MIDIParameterTarget, 'clipId' | 'property'>,
+  compositionId: string | null,
+): MIDIParameterBinding | null {
+  return (compositionId ? bindings[createMIDIParameterBindingId(target, compositionId)] : undefined)
+    ?? bindings[createMIDIParameterBindingId(target)]
+    ?? null;
+}
+
 /** Knobs of a slot (Slot Clip tab): scoped to it, or unscoped on its clips; sorted by message. */
 export function selectSlotKnobs(
   bindings: Record<string, MIDIParameterBinding>,
@@ -77,7 +117,24 @@ interface PickupState {
 }
 
 const pickupStates = new Map<string, PickupState>();
+const pickupListeners = new Set<() => void>();
 let unsubscribeFocus: (() => void) | null = null;
+
+function notifyPickupListeners(): void {
+  for (const listener of [...pickupListeners]) listener();
+}
+
+/**
+ * Hears every change of the pickup state: a knob caught its value, a slot became focused (its
+ * knobs have to pick up again), a binding was learned. Called synchronously, at most once per change.
+ */
+export function subscribeMIDIPickup(listener: () => void): () => void {
+  ensureFocusSubscription();
+  pickupListeners.add(listener);
+  return () => {
+    pickupListeners.delete(listener);
+  };
+}
 
 /**
  * Focus changes reset the pickup of the newly focused slot. Subscribed on first use, not at
@@ -105,14 +162,15 @@ export function shouldApplyPickup(binding: MIDIParameterBinding, targetValue: nu
   const state = pickupStates.get(binding.id) ?? { slotScope: binding.slotScope, pickedUp: false, lastValue: null };
   pickupStates.set(binding.id, state);
   if (state.pickedUp) return true;
-  const min = binding.min ?? 0;
-  const max = binding.max ?? 1;
+  // The knob's own range (as the CC is mapped), so the tolerance is a share of its travel.
+  const { min, max } = resolveParameterRange(binding);
   const tolerance = Math.max(Math.abs(max - min), Number.EPSILON) * PICKUP_TOLERANCE;
   const offset = targetValue - currentValue;
   const crossed = state.lastValue !== null && Math.sign(state.lastValue - currentValue) !== Math.sign(offset);
   state.lastValue = targetValue;
   if (Math.abs(offset) <= tolerance || crossed) {
     state.pickedUp = true;
+    notifyPickupListeners();
     return true;
   }
   return false;
@@ -120,22 +178,37 @@ export function shouldApplyPickup(binding: MIDIParameterBinding, targetValue: nu
 
 /** Bindings of a slot that becomes focused have to pick their values up again. */
 export function resetMIDIPickup(slotScope?: string | null): void {
+  let changed = false;
   if (slotScope === undefined) {
+    changed = [...pickupStates.values()].some((state) => state.pickedUp);
     pickupStates.clear();
-    return;
+  } else {
+    for (const [bindingId, state] of pickupStates) {
+      if (state.slotScope !== (slotScope ?? undefined)) continue;
+      changed ||= state.pickedUp;
+      pickupStates.delete(bindingId);
+    }
   }
-  for (const [bindingId, state] of pickupStates) {
-    if (state.slotScope === (slotScope ?? undefined)) pickupStates.delete(bindingId);
-  }
+  if (changed) notifyPickupListeners();
 }
 
 /** A binding just learned starts picked up: the knob is where it was moved. */
 export function markMIDIPickedUp(binding: Pick<MIDIParameterBinding, 'id' | 'slotScope'>): void {
   ensureFocusSubscription();
+  const changed = !pickupStates.get(binding.id)?.pickedUp;
   pickupStates.set(binding.id, { slotScope: binding.slotScope, pickedUp: true, lastValue: null });
+  if (changed) notifyPickupListeners();
 }
 
-export function isMIDIPickupPending(bindingId: string): boolean {
-  const state = pickupStates.get(bindingId);
-  return state !== undefined && !state.pickedUp;
+/** Whether a binding uses pickup at all: soft takeover applies to CC knobs and faders only. */
+export function isMIDIPickupBinding(binding: Pick<MIDIParameterBinding, 'pickup' | 'message'>): boolean {
+  return Boolean(binding.pickup) && binding.message.type === 'control-change';
+}
+
+/**
+ * Whether a pickup binding still ignores its knob: it has not reached the parameter's value since
+ * its slot became focused (or since the app started). Bindings without pickup are never pending.
+ */
+export function isMIDIPickupPending(binding: Pick<MIDIParameterBinding, 'id' | 'pickup' | 'message'>): boolean {
+  return isMIDIPickupBinding(binding) && !pickupStates.get(binding.id)?.pickedUp;
 }

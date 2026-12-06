@@ -22,6 +22,17 @@ The Akai MIDImix comes as a clean built-in drawing. Of the printed hardware name
 
 Assignments on a channel or number that no control of the picture sends are listed under the picture.
 
+## Pickup: where to move a knob
+
+Slot knobs pick their value up softly ([Slot Grid: Knobs Per Slot](./Slot-Grid.md#knobs-per-slot)): after a slot change a knob or fader does nothing until it reaches the parameter's current value. The picture shows where that is, so you see at once how to set the MIDImix for the slot you just triggered:
+
+- **Knob:** a dashed amber needle and a dot on the ring at the parameter's value, and an amber arc with an arrow from the knob's position to it. Turn the knob along the arc.
+- **Fader:** a dashed amber cap at the parameter's value and an arrow beside the fader from its cap to it. Move the fader along the arrow.
+- The label stays dimmed until the control has caught the value; then everything looks normal again.
+- If the control has not sent its position yet (it still shows **?**), only the target shows. Point at the control: the tooltip says "Move to catch" and the target in percent; with a known position it says which way and how far ("Move down to 25 % to take over (now 100 %)").
+- A fader assigned twice (in two slots) shows the target of the slot that is focused now.
+- If the parameter sits outside the binding's **Min** to **Max**, the target sits at the end of the travel and the tooltip says so.
+
 ## A control's popover
 
 Click a control to open its popover:
@@ -71,6 +82,7 @@ The MIDImix forgets its lights when it is plugged in and after **SEND ALL**, so 
 - **Live view.** Every control listens to its own messages and redraws at most once per screen frame, so a moving knob redraws only its own ring. A value counts from the moment MIDI is on, also while the panel is closed. The glow is an activity level per control: it rises over about 60 ms while messages keep coming, holds, and fades over 0.8 s after the last one. One animation-frame loop writes the glow opacities directly; nothing restarts per message.
 - **Press modes.** `press` on the parameter binding (`'toggle' | 'momentary' | 'set'`, notes only); `gate` mirrors Momentary for older builds. The dispatcher asks `midiButtonPress.ts` for each binding's Note-On value: Toggle sends 0 when the parameter is on, else 127.
 - **LED sync.** `midiControllerLedSync.ts` runs while MIDI is on (started by `useMIDIRuntime`), works out lit/dark per LED button from the mappings and the editor state, and sends only the notes that changed (`midiControllerLeds.ts`). A burst of 16 or more different knob/fader CCs within 150 ms counts as SEND ALL and resends all lights.
+- **Pickup view.** `midiSlotScope.ts` tracks per binding whether it has picked up and notifies `subscribeMIDIPickup` listeners when a knob catches its value, a slot becomes focused (its knobs have to pick up again) or a binding is learned. `midiPickupView.ts` turns the parameter's current value into a knob position 0..1 (the inverse of the CC mapping: Min, Max and Invert applied). Each control with pickup bindings has its own watch: it refreshes at once on a pickup change and about 20 times per second while one of its bindings still waits (parameters can move on their own: keyframes, the slider). Only a control whose target or state changed re-renders; the poll stops once everything has picked up. Bindings without pickup (and notes) never wait.
 - **Device filter.** The picture follows the Web MIDI input chosen in the panel. Internal sources (Live Notes) carry no input id and always show.
 - **Where things are saved.** The re-learned controller map, the chosen device and profile, learned grid controls, own labels, the folded state of the picture (tab and panel) and display choices are saved in this browser (`localStorage` `masterselects-midi-controller`); they belong to the controller, not to a project. The photo lives in the project folder under `Raw/midi-controller/` with a small `backgrounds.json`. The assignments themselves are the project's MIDI mappings ([UI Panels: MIDI Control](./UI-Panels.md#midi-control)).
 - **Code.** Profile and positions: `src/services/midi/controller/midiControllerProfiles.ts` (positions measured on a rectified photo, normalised to the device outline). Labels: `midiControllerLabels.ts`. Mapping to controls: `midiControllerAssignments.ts`. Assign without hardware: `midiControllerAssign.ts` (sends the control's message through `dispatchMIDIInputMessage` while a learn waits). Raw input view: `src/services/midi/midiInputMonitor.ts`. Panel: `src/components/panels/midiController/`.

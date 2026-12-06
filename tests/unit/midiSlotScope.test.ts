@@ -6,6 +6,7 @@ import { resetDampedMIDIParameterBindings } from '../../src/services/midi/midiCo
 import { dispatchMIDIInputMessage } from '../../src/services/midi/midiInputDispatcher';
 import { clearMIDILiveValues, getMIDILiveValue } from '../../src/services/midi/midiLiveValues';
 import { setParameterMIDIBinding } from '../../src/services/midi/midiBindingMutations';
+import { registerLiveSlotClipSource } from '../../src/services/midi/midiSlotClipTargets';
 import {
   isMIDIParameterBindingInScope,
   resetMIDIPickup,
@@ -72,6 +73,7 @@ describe('knob setups per slot', () => {
   });
 
   afterEach(() => {
+    registerLiveSlotClipSource(null);
     resetDampedMIDIParameterBindings();
     clearMIDILiveValues();
     useMIDIStore.setState({ parameterBindings: {}, learnTarget: null, lastMessage: null, activeMappingIds: {} });
@@ -86,18 +88,22 @@ describe('knob setups per slot', () => {
   });
 
   it('lets one controller knob drive a different parameter per focused slot', () => {
+    // comp-a is open in the editor, comp-b plays on a live layer.
+    useTimelineStore.setState({ clips: [solid('solid-a')] } as unknown as Partial<TimelineState>);
+    registerLiveSlotClipSource((clipId, compositionId) =>
+      (clipId === 'solid-b' && (compositionId === undefined || compositionId === 'comp-b') ? solid('solid-b') : null));
     useMIDIStore.getState().setParameterBinding(knob('solid-a', 21, { slotScope: 'comp-a' }));
     useMIDIStore.getState().setParameterBinding(knob('solid-b', 21, { slotScope: 'comp-b' }));
 
     mediaState.focusedSlotCompositionId = 'comp-b';
     dispatchMIDIInputMessage([0xb0, 21, 0]);
-    expect(getMIDILiveValue('solid-b', 'opacity', 1)).toBe(0);
-    expect(getMIDILiveValue('solid-a', 'opacity', 1)).toBeUndefined();
+    expect(getMIDILiveValue('solid-b', 'opacity', 1, 'comp-b')).toBe(0);
+    expect(getMIDILiveValue('solid-a', 'opacity', 1, 'comp-a')).toBeUndefined();
 
     mediaState.focusedSlotCompositionId = 'comp-a';
     dispatchMIDIInputMessage([0xb0, 21, 64]);
-    expect(getMIDILiveValue('solid-a', 'opacity', 1)).toBeCloseTo(64 / 127, 3);
-    expect(getMIDILiveValue('solid-b', 'opacity', 1)).toBe(0);
+    expect(getMIDILiveValue('solid-a', 'opacity', 1, 'comp-a')).toBeCloseTo(64 / 127, 3);
+    expect(getMIDILiveValue('solid-b', 'opacity', 1, 'comp-b')).toBe(0);
   });
 
   it('scopes a knob learned while a slot is focused to that slot, with pickup for CC', () => {
@@ -112,7 +118,7 @@ describe('knob setups per slot', () => {
       { clipId: 'solid-a', property: 'opacity', label: 'Opacity', min: 0, max: 1 },
       { type: 'control-change', channel: 1, control: 21 },
     );
-    expect(useMIDIStore.getState().parameterBindings['parameter:solid-a:opacity']).toMatchObject({ slotScope: 'comp-a', pickup: true });
+    expect(useMIDIStore.getState().parameterBindings['parameter:comp-a/solid-a:opacity']).toMatchObject({ slotScope: 'comp-a', pickup: true });
 
     // The same knob learned for the next slot keeps the first slot's binding.
     mediaState.focusedSlotCompositionId = 'comp-b';
@@ -121,8 +127,8 @@ describe('knob setups per slot', () => {
       { type: 'control-change', channel: 1, control: 21 },
     );
     expect(Object.keys(useMIDIStore.getState().parameterBindings).sort()).toEqual([
-      'parameter:solid-a:opacity',
-      'parameter:solid-b:opacity',
+      'parameter:comp-a/solid-a:opacity',
+      'parameter:comp-b/solid-b:opacity',
     ]);
 
     // Without a focused slot (or a note) nothing is scoped and no pickup is set.
@@ -160,10 +166,10 @@ describe('knob setups per slot', () => {
     useMIDIStore.getState().setParameterBinding(knob('solid-a', 21, { slotScope: 'comp-a', pickup: true }));
     // Opacity is 1; the knob at 0 does nothing until it comes up to 1.
     dispatchMIDIInputMessage([0xb0, 21, 0]);
-    expect(getMIDILiveValue('solid-a', 'opacity', 1)).toBeUndefined();
+    expect(getMIDILiveValue('solid-a', 'opacity', 1, 'comp-a')).toBeUndefined();
     dispatchMIDIInputMessage([0xb0, 21, 126]);
-    expect(getMIDILiveValue('solid-a', 'opacity', 1)).toBeCloseTo(126 / 127, 3);
+    expect(getMIDILiveValue('solid-a', 'opacity', 1, 'comp-a')).toBeCloseTo(126 / 127, 3);
     dispatchMIDIInputMessage([0xb0, 21, 64]);
-    expect(getMIDILiveValue('solid-a', 'opacity', 1)).toBeCloseTo(64 / 127, 3);
+    expect(getMIDILiveValue('solid-a', 'opacity', 1, 'comp-a')).toBeCloseTo(64 / 127, 3);
   });
 });

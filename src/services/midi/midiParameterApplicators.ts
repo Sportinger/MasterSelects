@@ -29,6 +29,7 @@ import {
 } from './midiLiveValues';
 import { applySlotLayerMIDIValue, isSlotLayerMIDIBinding } from './midiSlotLayerTargets';
 import { applyLiveSlotClipValue } from './midiSlotClipTargets';
+import { isMIDIBindingInEditorTimeline } from './midiSlotScope';
 
 type ClipSource = NonNullable<TimelineClip['source']>;
 
@@ -410,7 +411,7 @@ export function applyMIDIParameterBindingValues(writes: readonly MIDIParameterWr
       if (!applySlotLayerMIDIValue(binding.property, value)) missing.push(binding.id);
       continue;
     }
-    const clip = clipsById.get(binding.clipId);
+    const clip = isMIDIBindingInEditorTimeline(binding) ? clipsById.get(binding.clipId) : undefined;
     if (!clip) {
       // Not in the open timeline: a clip of a composition playing on a Slot Grid layer.
       const live = applyLiveSlotClipValue(binding, value);
@@ -427,7 +428,7 @@ export function applyMIDIParameterBindingValues(writes: readonly MIDIParameterWr
           storeWrites.push({ binding, clip, property, value });
           continue;
         }
-        if (setMIDILiveValue(clip.id, property, value, base, binding.id)) liveChanged = true;
+        if (setMIDILiveValue(clip.id, property, value, base, binding.id, binding.slotScope)) liveChanged = true;
       } catch (error) {
         reportWriteError(binding, property, error);
       }

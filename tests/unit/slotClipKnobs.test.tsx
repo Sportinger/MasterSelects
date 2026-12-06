@@ -59,8 +59,13 @@ describe('Slot Clip knobs', () => {
     expect(scopedButton.getAttribute('aria-pressed')).toBe('true');
     expect(unscopedButton.getAttribute('aria-pressed')).toBe('false');
 
+    // Scoping re-keys the binding: a slot knob's id carries its slot.
     fireEvent.click(unscopedButton);
-    expect(useMIDIStore.getState().parameterBindings['parameter:solid-a2:effect.fx.rfNoise']?.slotScope).toBe('comp-a');
+    expect(useMIDIStore.getState().parameterBindings['parameter:solid-a2:effect.fx.rfNoise']).toBeUndefined();
+    expect(useMIDIStore.getState().parameterBindings['parameter:comp-a/solid-a2:effect.fx.rfNoise']).toMatchObject({
+      id: 'parameter:comp-a/solid-a2:effect.fx.rfNoise',
+      slotScope: 'comp-a',
+    });
 
     const [pickupButton] = screen.getAllByRole('button', { name: 'Pickup (soft takeover)' });
     fireEvent.click(pickupButton);
