@@ -9,6 +9,8 @@ import { findContainingPresentationIndex, getSamplePresentationGrid, presentatio
 export const BUFFER_AHEAD_FRAMES = 60;
 export const BACKGROUND_DECODE_MARGIN_FRAMES = 180;
 export const MAX_BUFFER_SIZE = 300;
+/** Decoded frames all clips of one export may hold together (NV12/I420, 1.5 bytes per pixel). */
+export const DECODED_FRAME_BUDGET_BYTES = 2 * 1024 ** 3;
 export const DECODE_BATCH_SIZE = 90;
 export const SEEK_BATCH_MULTIPLIER = 5;
 export const FAR_TARGET_SEEK_THRESHOLD_FRAMES = 30;
@@ -99,13 +101,27 @@ export function getBufferedTimeRangeForLog(timestamps: readonly number[]): { sta
   };
 }
 
+/**
+ * How far a clip decodes beyond BUFFER_AHEAD_FRAMES while its current frame is
+ * ready. The full margin for every clip filled the tab's memory when many clips
+ * play at once (17 videos in one 3D scene: about 10 GB, then Chrome killed the
+ * tab), so all clips share one budget.
+ */
+export function getBackgroundDecodeMargin(width: number, height: number, activeClipCount: number): number {
+  const frameBytes = Math.max(1, width * height * 1.5);
+  const framesPerClip = Math.floor(DECODED_FRAME_BUDGET_BYTES / (frameBytes * Math.max(1, activeClipCount)));
+  return Math.max(0, Math.min(BACKGROUND_DECODE_MARGIN_FRAMES, framesPerClip - BUFFER_AHEAD_FRAMES));
+}
+
 export function createDecodeSchedulingPlan(params: {
   sampleIndex: number;
   targetSampleIndex: number;
   frameBufferSize: number;
   frameInBuffer: boolean;
+  /** Margin from getBackgroundDecodeMargin; the full margin when omitted. */
+  maxBackgroundMargin?: number;
 }): DecodeSchedulingPlan {
-  const backgroundMargin = params.frameInBuffer ? BACKGROUND_DECODE_MARGIN_FRAMES : 0;
+  const backgroundMargin = params.frameInBuffer ? params.maxBackgroundMargin ?? BACKGROUND_DECODE_MARGIN_FRAMES : 0;
   const decodeTarget = params.targetSampleIndex + BUFFER_AHEAD_FRAMES + backgroundMargin;
   const needsDecodingAhead = params.sampleIndex < decodeTarget;
   const needsDecodingBack = !params.frameInBuffer && params.sampleIndex > params.targetSampleIndex + 30;

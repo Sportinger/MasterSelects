@@ -23,6 +23,7 @@ import {
   UPCOMING_CLIP_PREFETCH_SECONDS,
   createDecodeSchedulingPlan,
   findSampleIndexForSourceTime,
+  getBackgroundDecodeMargin,
   getBufferedTimeRangeForLog,
   hasUsableBufferedFrame,
 } from './scheduling';
@@ -154,6 +155,11 @@ export async function prefetchFramesForTime(
       targetSampleIndex,
       frameBufferSize: clipDecoder.frameBuffer.size,
       frameInBuffer: frameReady,
+      maxBackgroundMargin: getBackgroundDecodeMargin(
+        clipDecoder.videoTrack.video.width,
+        clipDecoder.videoTrack.video.height,
+        deps.clipDecoders.size,
+      ),
     });
     const {
       decodeTarget,

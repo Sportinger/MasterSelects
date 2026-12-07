@@ -14,6 +14,7 @@ it('decodes a speed-mapped source once at the requested source time', async () =
     samples: Array.from({ length: 100 }, (_, index) => ({ cts: index, timescale: 1 })),
     presentationOffsetSeconds: 0,
     sampleIndex: 0,
+    videoTrack: { video: { width: 1920, height: 1080 } },
     frameBuffer: new Map(),
     sortedTimestamps: [] as number[],
     oldestTimestamp: Infinity,

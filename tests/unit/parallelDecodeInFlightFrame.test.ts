@@ -26,6 +26,7 @@ function clipDecoder(buffered: number[], overrides: Partial<ClipDecoder> = {}): 
     clipId: 'clip', clipName: 'Clip',
     clipInfo: { clipId: 'clip', clipName: 'Clip', startTime: 0, duration: 4, inPoint: 0, outPoint: 4, speed: 1, reversed: false },
     samples, presentationOffsetSeconds: 0, sampleIndex: 0,
+    videoTrack: { video: { width: 1920, height: 1080 } },
     frameBuffer: new Map(), sortedTimestamps: [] as number[],
     oldestTimestamp: Infinity, newestTimestamp: -Infinity, lastDecodedTimestamp: 0,
     isDecoding: false, pendingDecode: null, decoder: null, needsKeyframe: false,
