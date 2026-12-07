@@ -148,6 +148,13 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
         references: [], blobs: record.blobs } as unknown as RepositoryRecord;
     };
     const { records, updates, changes, beforeReferences } = await prepareStructuralPublication(revision.changes, state.references, state.groups, read, prefix);
+    if (revision.shared) {
+      // A member's result can arrive before its bytes. The content keeps naming them; only what is stored
+      // here becomes a required dependency of the record.
+      const needed = new Map(records.flatMap(record => record.blobs).map(blob => [blob.hash, blob]));
+      const absent = new Set(needed.size ? await this.client.request<string[]>({ type: 'absent-blobs', references: [...needed.values()] }) : []);
+      if (absent.size) for (const record of records) record.blobs = record.blobs.filter(blob => !absent.has(blob.hash));
+    }
     const afterPointers = function* (current: ReadonlyMap<EntityKey, StructuralPointer>) {
       for (const [key, reference] of current) if (!updates.has(key)) yield [key, reference] as const;
       for (const [key, reference] of updates) if (reference) yield [key, reference] as const;
@@ -198,6 +205,7 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
       transactionId: revision.transactionId, parentRevisionId: revision.parentRevisionId,
       parent: typeof parent === 'string' ? local(parent) : parent, label: revision.label,
       source: revision.source, createdAt: revision.createdAt, changes: revisionChanges,
+      ...(revision.author ? { author: revision.author } : {}), ...(revision.shared ? { shared: revision.shared } : {}),
       checkpointDistance: checkpoint ? 0 : nextCheckpointCount,
       checkpointBytes: checkpoint ? 0 : nextCheckpointBytes,
       ...(changeBlocks.length ? { changeBlocks: changeBlocks.map(local) } : {}),

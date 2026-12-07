@@ -1,6 +1,7 @@
 import { REPOSITORY_LIMITS, RepositoryError, toRepositoryError } from '../contracts';
 import { canonicalJson, frozenJson } from '../segments/canonical';
-import type { CheckoutResult, EntityDTO, EntityKey, JsonValue, OperationReceipt, RepositoryProjection, RevisionMetadata, RecordReference, BlobReference } from '../contracts';
+import type { RevisionAuthor, SharedRevisionPosition, CheckoutResult, EntityDTO, EntityKey, JsonValue, OperationReceipt, RepositoryProjection, RevisionMetadata, RecordReference, BlobReference } from '../contracts';
+import { rootKey, sameContent } from '../../../../collab/operations/aggregate';
 import { Logger } from '../../../logger';
 import { MAX_SYSTEM_REVISION_WALK, isSystemRevisionSource, planRedo, planUndo, type NavigationGraph, type NavigationPlan } from './historyNavigationPlan';
 
@@ -11,6 +12,22 @@ export interface LogicalEntityChange { entityKey: EntityKey; before: EntityDTO |
 export interface LogicalRevision {
   revisionId: string; transactionId: string; parentRevisionId: string | null;
   label: string; source: string; createdAt: number; changes: readonly LogicalEntityChange[];
+  author?: RevisionAuthor; shared?: SharedRevisionPosition;
+}
+/** A confirmed operation of a shared project, as every member stores it. */
+export interface SharedRevision extends Required<Pick<LogicalRevision, 'revisionId' | 'label' | 'source' | 'createdAt' | 'shared' | 'changes'>> { author?: RevisionAuthor }
+/**
+ * Connects the coordinator to a shared project. A finished transaction becomes an operation instead of a
+ * revision; revisions follow in the shared order (`publishSharedRevision`).
+ */
+export interface SharedProjectBinding {
+  commit(edit: { label: string; source: string; changes: readonly LogicalEntityChange[] }): void;
+  /** The shared value of an entity, with the own unconfirmed operations applied. */
+  current(key: EntityKey): EntityDTO | null;
+  /** Entities whose shown value changed because an edit ended differently than it was typed. */
+  settled(changes: readonly LogicalEntityChange[]): void;
+  navigate(direction: 'undo' | 'redo'): Promise<CheckoutResult | null>;
+  availability(): { canUndo: boolean; canRedo: boolean };
 }
 export interface TransactionToken { readonly transactionId: string; readonly owner: symbol; readonly sessionEpoch: string; }
 export interface RevisionPublication { revision: LogicalRevision; redo: Readonly<Record<string, string>>; sequence: number; }
@@ -91,6 +108,9 @@ export class ProjectTransactionCoordinator {
   private closing = false;
   private activating = false;
   private readonly activeCheckouts = new Set<Promise<CheckoutResult>>();
+  private shared: SharedProjectBinding | null = null;
+  /** Entities of others that wait for an open transaction on the same object. */
+  private readonly heldShared = new Set<EntityKey>();
   private listeners = new Set<(status: CoordinatorStatus) => void>();
   readonly repositoryId: string;
   readonly workspaceId: string;
@@ -99,6 +119,7 @@ export class ProjectTransactionCoordinator {
   constructor(repositoryId: string, workspaceId: string, storage: CoordinatorStorage, activation: CoordinatorActivation) {
     this.repositoryId = repositoryId; this.workspaceId = workspaceId; this.storage = storage; this.activation = activation;}
   async getNavigationAvailability(): Promise<{ canUndo: boolean; canRedo: boolean }> {
+    if (this.shared) return this.shared.availability();
     const current = this.revisionId;
     if (!current) return { canUndo: false, canRedo: false };
     const [undo, redo] = await Promise.all([planUndo(this.navigationGraph, current), planRedo(this.navigationGraph, current)]);
@@ -176,7 +197,8 @@ export class ProjectTransactionCoordinator {
       const bytes = new TextEncoder().encode(JSON.stringify(changes)).byteLength;
       if (this.queuedBytes + bytes > REPOSITORY_LIMITS.queueBytes) throw new RepositoryError('budget', 'Project transaction exceeds remaining recovery queue budget');
       if (!isSystemRevisionSource(tx.source)) this.cancelNavigation();
-      this.appendRevision(token.transactionId, tx.label, tx.source, changes, bytes);
+      if (this.shared) this.shared.commit({ label: tx.label, source: tx.source, changes });
+      else this.appendRevision(token.transactionId, tx.label, tx.source, changes, bytes);
     }
     this.finishTransaction(tx);
     this.notify();
@@ -214,6 +236,44 @@ export class ProjectTransactionCoordinator {
   private finishTransaction(tx: OpenTransaction): void {
     for (const key of tx.before.keys()) if (this.entityOwners.get(key) === tx.token.owner) this.entityOwners.delete(key);
     this.transactions.delete(tx.token.owner);
+    if (!this.shared) return;
+    // What others changed meanwhile in the objects this transaction held, and what its own edit became.
+    const changes = this.applyShared([...new Set([...tx.before.keys(), ...this.heldShared])]);
+    if (changes.length) this.shared.settled(changes);
+  }
+  /** Connects an open project to its shared room, or disconnects it. Not while a transaction is open. */
+  bindShared(binding: SharedProjectBinding | null): void {
+    if (this.transactions.size) throw new RepositoryError('ownership', 'Finish open edits before changing project sharing');
+    this.cancelNavigation(); this.heldShared.clear(); this.shared = binding; this.notify();
+  }
+  isShared(): boolean { return this.shared !== null; }
+  /**
+   * Takes over the shared value of these entities and returns what changed. Objects an open transaction holds
+   * (a drag in progress) keep the value under the pointer as a whole and follow when it ends.
+   */
+  applyShared(keys: readonly EntityKey[]): LogicalEntityChange[] {
+    const changes: LogicalEntityChange[] = [];
+    if (!this.shared) return changes;
+    const open = new Set([...this.entityOwners.keys()].map(rootKey));
+    for (const entityKey of keys) {
+      if (open.has(rootKey(entityKey))) { this.heldShared.add(entityKey); continue; }
+      this.heldShared.delete(entityKey);
+      const before = this.entities.get(entityKey) ?? null, after = this.shared.current(entityKey);
+      if (sameContent(before, after)) continue;
+      if (after) this.entities.set(entityKey, after); else this.entities.delete(entityKey);
+      changes.push({ entityKey, before, after });
+    }
+    if (changes.length) { this.generation++; this.notify(); }
+    return changes;
+  }
+  /** Records a confirmed operation as the next revision of the shared history. */
+  publishSharedRevision(shared: SharedRevision): OperationReceipt {
+    this.storage.assertOwned();
+    const revision: LogicalRevision = Object.freeze({ ...shared, transactionId: shared.revisionId, parentRevisionId: this.revisionId });
+    const bytes = new TextEncoder().encode(JSON.stringify(shared.changes)).byteLength, sequence = ++this.sequence, redo = Object.freeze({ ...this.redo });
+    this.revisionId = revision.revisionId; this.generation++; this.localRevisions.set(revision.revisionId, revision);
+    this.enqueue(sequence, bytes, () => this.storage.publishRevision(revision, this.workspaceId, redo, sequence), undefined, { revision, redo, sequence });
+    this.notify(); return this.receipt();
   }
   private enqueue(sequence: number, bytes: number, run: () => Promise<void>, journal?: string, revision?: RevisionPublication): void {
     this.pending.set(sequence, { run, bytes, ...(journal === undefined ? {} : { journal }), ...(revision ? { revision } : {}) });
@@ -341,6 +401,7 @@ export class ProjectTransactionCoordinator {
   undo(): Promise<CheckoutResult | null> { return this.navigate('undo'); }
   redoRevision(): Promise<CheckoutResult | null> { return this.navigate('redo'); }
   private navigate(direction: 'undo' | 'redo'): Promise<CheckoutResult | null> {
+    if (this.shared) return this.shared.navigate(direction);
     const epoch = this.navigationEpoch;
     this.navigationState = 'pending'; this.notify();
     const idle = () => { this.navigationState = 'idle'; this.notify(); return null; };
@@ -392,7 +453,8 @@ export class ProjectTransactionCoordinator {
     return job;
   }
   private async performCheckout(target: string, expectedNavigationEpoch: number, plan?: NavigationPlan): Promise<CheckoutResult> {
-    if (this.transactions.size || this.closing || this.activating || !this.activation.canActivate()) return { status: 'cancelled', revisionId: target };
+    // Jumping to an old revision would take back everybody's work; a shared project undoes own steps only.
+    if (this.shared || this.transactions.size || this.closing || this.activating || !this.activation.canActivate()) return { status: 'cancelled', revisionId: target };
     const base = this.revisionId;
     const generation = this.generation;
     const controller = new AbortController();

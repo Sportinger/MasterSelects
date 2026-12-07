@@ -29,6 +29,15 @@ export interface EntityChange {
   before: RecordReference | null;
   after: RecordReference | null;
 }
+/** Who made a revision of a shared project, and its place in the shared order. */
+export interface RevisionAuthor { memberId: string; deviceId: string; kind: 'person' | 'agent'; name: string }
+export interface SharedRevisionPosition {
+  sequence: number;
+  /** Highest own operation (by its local count) confirmed up to this revision: those entries of the outbox are done. */
+  ownOrdinal: number;
+  /** Operation this one took back (undo) or restored (redo). */
+  undoes?: string;
+}
 export interface RevisionPayload {
   revisionId: string;
   transactionId: string;
@@ -45,6 +54,9 @@ export interface RevisionPayload {
   /** Persisted distance prevents reopen from restarting checkpoint intervals. */
   checkpointDistance?: number;
   checkpointBytes?: number;
+  /** Shared projects only. */
+  author?: RevisionAuthor;
+  shared?: SharedRevisionPosition;
 }
 export interface NavigationPayload {
   workspaceId: string;

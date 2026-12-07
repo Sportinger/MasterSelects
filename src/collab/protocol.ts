@@ -84,7 +84,8 @@ export type CollabClientMessage =
   | { type: 'member-role'; memberId: string; /** null removes the member. */ role: CollabRole | null };
 export type CollabServerMessage =
   /** `floor`: operations up to it are only available inside the snapshot. `snapshot`: its sequence, null before the first. */
-  | { type: 'welcome'; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number }
+  | { type: 'welcome'; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number;
+      /** Last operation of this device that has a place in the shared order. */ lastOperation: string | null }
   | { type: 'operations'; operations: SequencedOperation[]; head: number }
   /** The sequencer is waiting for `deviceSequence`; the device resends from there. */
   | { type: 'resend'; deviceSequence: number }

@@ -1,0 +1,189 @@
+import { CollabClient, type CollabClientEvents, type OutboxEntry } from '../../collab/client/CollabClient';
+import type { EntityReader } from '../../collab/operations/aggregate';
+import type { LostStep, OverwrittenValue, RejectionCode } from '../../collab/operations/applyOperation';
+import { deriveOperation } from '../../collab/operations/deriveOperation';
+import { planUndo } from '../../collab/operations/undoOperation';
+import type { OperationAuthor, OperationBody, SubmitRefusal } from '../../collab/protocol';
+import type { ConfirmedOperation } from '../../collab/replica/Replica';
+import { Logger } from '../logger';
+import type { CheckoutResult, EntityDTO, EntityKey, JsonValue, RecordReference, SharedRevisionPosition } from '../project/repository/contracts';
+import type { LogicalEntityChange, ProjectTransactionCoordinator, SharedProjectBinding } from '../project/repository/transaction/ProjectTransactionCoordinator';
+import { isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
+import { UndoStack } from './UndoStack';
+
+const log = Logger.create('SharedProject');
+
+/** Something an edit did not do as typed. Never resolved silently: the author always gets one of these. */
+export type CollabNotice =
+  | { kind: 'rejected'; label: string; code: RejectionCode | SubmitRefusal; entities: EntityKey[]; body: OperationBody }
+  | { kind: 'lost'; label: string; steps: LostStep[]; body: OperationBody }
+  /** Someone replaced a value this person had just set; `value` is the own one, to bring back. */
+  | { kind: 'overwritten'; label: string; by: OperationAuthor; values: OverwrittenValue[] }
+  | { kind: 'undo-kept'; label: string; steps: LostStep[] }
+  | { kind: 'undo-blocked'; label: string; entities: EntityKey[] };
+
+export interface SharedProjectHooks {
+  /** Shows changed entities in the editor. Never called for what the person's own edit already shows. */
+  project(changes: readonly LogicalEntityChange[]): void;
+  notice(notice: CollabNotice): void;
+}
+
+const OUTBOX_BLOCK = 32;
+const outboxJournal = (block: number): string => `collab/outbox/${block}`;
+interface OutboxBlock { entries: Omit<OutboxEntry, 'body'>[] }
+interface OutboxIndex { first: number; next: number }
+const OUTBOX_INDEX = 'collab/outbox';
+
+/** Own unconfirmed operations as stored, without those the stored history already contains. */
+export async function readOutbox(readJournal: (id: string) => Promise<JsonValue | null>, confirmedOrdinal: number): Promise<{ outbox: OutboxEntry[]; nextOrdinal: number }> {
+  const index = await readJournal(OUTBOX_INDEX) as unknown as OutboxIndex | null;
+  if (!index) return { outbox: [], nextOrdinal: confirmedOrdinal + 1 };
+  const outbox: OutboxEntry[] = [];
+  for (let block = Math.floor(index.first / OUTBOX_BLOCK); block <= Math.floor((index.next - 1) / OUTBOX_BLOCK); block++) {
+    const stored = await readJournal(outboxJournal(block)) as unknown as OutboxBlock | null;
+    for (const entry of stored?.entries ?? []) if (entry.ordinal > confirmedOrdinal && entry.ordinal >= index.first) outbox.push({ ...entry, body: JSON.parse(entry.payload) as OperationBody });
+  }
+  return { outbox, nextOrdinal: Math.max(index.next, confirmedOrdinal + 1, (outbox.at(-1)?.ordinal ?? 0) + 1) };
+}
+
+/** One open project that other people edit too: connects the repository, the replica and the editor. */
+export class SharedProject implements SharedProjectBinding {
+  readonly client: CollabClient;
+  private readonly coordinator: ProjectTransactionCoordinator;
+  private readonly hooks: SharedProjectHooks;
+  private readonly undoStack = new UndoStack();
+  private ownOrdinal: number;
+  private nextOrdinal: number;
+  /** Operations per stored outbox block. */
+  private readonly storedBlocks = new Map<number, string[]>();
+  /** What the author was already told about an own operation. */
+  private readonly reported = new Map<string, string>();
+  /** Record references of own results. They describe this disk, so operations do not carry them. */
+  private readonly references = new Map<EntityKey, RecordReference[]>();
+  constructor(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: { outbox: OutboxEntry[]; nextOrdinal: number }, hooks: SharedProjectHooks, events: CollabClientEvents = {}) {
+    this.coordinator = coordinator; this.hooks = hooks; this.ownOrdinal = position.ownOrdinal; this.nextOrdinal = stored.nextOrdinal;
+    this.client = new CollabClient(deviceId, { sequence: position.sequence, entities: coordinator.getEntities(), ...stored }, {
+      ...events,
+      confirmed: (operations, visible) => { this.confirmed(operations); this.show(visible.map(write => write.entityKey)); events.confirmed?.(operations, visible); },
+      refused: (entry, code, visible) => {
+        this.undoStack.removed(entry.operationId); this.storedBlocks.clear(); this.storeOutbox(this.client.pending, this.nextOrdinal); this.show(visible.map(write => write.entityKey));
+        this.hooks.notice({ kind: 'rejected', label: entry.body.label, code, entities: [], body: entry.body }); events.refused?.(entry, code, visible);
+      },
+      reset: (sequence, visible, confirmed) => {
+        this.coordinator.publishSharedRevision({ revisionId: crypto.randomUUID(), label: 'Catch up with the shared project', source: 'background', createdAt: Date.now(), shared: { sequence, ownOrdinal: this.ownOrdinal }, changes: confirmed.map(write => this.withReferences(write)) });
+        this.show(visible.map(write => write.entityKey)); events.reset?.(sequence, visible, confirmed);
+      },
+      absorbed: (entries, visible) => { this.ownOrdinal = entries.at(-1)!.ordinal; this.show(visible.map(write => write.entityKey)); events.absorbed?.(entries, visible); },
+      outbox: (entries, nextOrdinal) => { this.storeOutbox(entries, nextOrdinal); events.outbox?.(entries, nextOrdinal); },
+    });
+    coordinator.bindShared(this);
+    for (const entry of stored.outbox) this.undoStack.edited(entry.operationId, entry.body.source, this.client.replica.pendingWrites(entry.operationId) ?? []);
+    // Edits made before the last close that the others do not have yet.
+    this.show([...new Set(stored.outbox.flatMap(entry => (this.client.replica.pendingWrites(entry.operationId) ?? []).map(write => write.entityKey)))]);
+  }
+  close(): void { this.client.disconnect(); this.coordinator.bindShared(null); }
+
+  current(key: EntityKey): EntityDTO | null {
+    const entity = this.client.replica.entities.get(key) ?? null, references = this.references.get(key);
+    return entity && references && !entity.references.length ? { ...entity, references } : entity;
+  }
+  commit(edit: { label: string; source: string; changes: readonly LogicalEntityChange[] }): void {
+    for (const change of edit.changes) if (change.after?.references.length) this.references.set(change.entityKey, [...change.after.references]);
+    // The state the person saw, which can lack changes others made to the objects held during this edit.
+    const reader: EntityReader = this.coordinator.getEntities();
+    const derived = deriveOperation(edit.changes, reader, { label: edit.label, source: edit.source, createdAt: Date.now() });
+    if (!derived) return;
+    if (!derived.intentful) log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, derived.body);
+    if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
+    this.report(operationId, derived.body, outcome);
+  }
+  settled(changes: readonly LogicalEntityChange[]): void { this.hooks.project(changes); }
+
+  availability(): { canUndo: boolean; canRedo: boolean } { return { canUndo: this.undoStack.canUndo, canRedo: this.undoStack.canRedo }; }
+  async navigate(direction: 'undo' | 'redo'): Promise<CheckoutResult | null> {
+    const step = this.undoStack.take(direction);
+    if (!step) return null;
+    const label = direction === 'undo' ? 'Undo' : 'Redo', last = step.operations.at(-1)!;
+    const plan = planUndo(this.client.replica.entities, step.operations.map(operation => operation.writes), { label, source: step.source, createdAt: Date.now(), undoes: last.operationId });
+    if (plan.status === 'blocked') {
+      this.undoStack.restore(direction, step); this.hooks.notice({ kind: 'undo-blocked', label, entities: plan.entities });
+      return { status: 'failed', revisionId: last.operationId, error: plan.code };
+    }
+    if (plan.kept.length) this.hooks.notice({ kind: 'undo-kept', label, steps: plan.kept });
+    if (plan.status === 'nothing') return { status: 'cancelled', revisionId: last.operationId };
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, plan.body);
+    this.reported.set(operationId, JSON.stringify(plan.kept));
+    if (outcome.status !== 'applied') return { status: 'failed', revisionId: last.operationId, error: outcome.status };
+    this.undoStack.reversed(direction, step.source, operationId, outcome.writes);
+    this.show(outcome.writes.map(write => write.entityKey));
+    return { status: 'applied', revisionId: operationId };
+  }
+
+  private confirmed(operations: readonly ConfirmedOperation[]): void {
+    for (const operation of operations) {
+      const { outcome, body } = operation;
+      const entry = this.client.pending.find(candidate => candidate.operationId === operation.operationId);
+      if (entry) this.ownOrdinal = Math.max(this.ownOrdinal, entry.ordinal);
+      if (outcome.status === 'applied') {
+        if (operation.own) this.undoStack.confirmed(operation.operationId, outcome.writes);
+        this.coordinator.publishSharedRevision({ revisionId: operation.operationId, label: body!.label, source: body!.source, createdAt: operation.acceptedAt, author: operation.author,
+          shared: { sequence: operation.sequence, ownOrdinal: this.ownOrdinal, ...(body!.undoes ? { undoes: body!.undoes } : {}) },
+          changes: outcome.writes.map(write => this.withReferences(write)) });
+      } else if (operation.own) this.undoStack.removed(operation.operationId);
+      if (operation.own && body) { this.report(operation.operationId, body, outcome); this.reported.delete(operation.operationId); }
+      if (!operation.own && outcome.status === 'applied' && outcome.overwritten.length && !isSystemRevisionSource(body!.source)) {
+        const mine = outcome.overwritten.filter(value => this.setByMe(value));
+        if (mine.length) this.hooks.notice({ kind: 'overwritten', label: body!.label, by: operation.author, values: mine });
+      }
+    }
+    for (const operation of operations) if (operation.own) this.rememberOwn(operation);
+  }
+  private readonly recentOwn: { body: OperationBody; at: number }[] = [];
+  private rememberOwn(operation: ConfirmedOperation): void {
+    if (!operation.body) return;
+    this.recentOwn.push({ body: operation.body, at: operation.sequence });
+    if (this.recentOwn.length > 100) this.recentOwn.shift();
+  }
+  /** An unseen value that was replaced is mine when one of my recent operations wrote that place. */
+  private setByMe(value: OverwrittenValue): boolean {
+    const path = JSON.stringify(value.path);
+    return this.recentOwn.some(({ body }) => body.steps.some(step => step.entity === value.entity
+      && (!value.path.length || ('path' in step && JSON.stringify(step.kind === 'insert' ? [...step.path, { id: step.id }] : step.path).startsWith(path.slice(0, -1))))));
+  }
+  private withReferences(write: LogicalEntityChange): LogicalEntityChange {
+    const references = this.references.get(write.entityKey);
+    return write.after && references && !write.after.references.length ? { ...write, after: { ...write.after, references } } : write;
+  }
+  private report(operationId: string, body: OperationBody, outcome: ConfirmedOperation['outcome']): void {
+    if (isSystemRevisionSource(body.source)) return;
+    const told = JSON.stringify(outcome.status === 'applied' ? outcome.lost : outcome.status);
+    if (this.reported.get(operationId) === told) return;
+    this.reported.set(operationId, told);
+    if (outcome.status === 'rejected') this.hooks.notice({ kind: 'rejected', label: body.label, code: outcome.code, entities: outcome.entities, body });
+    else if (outcome.status === 'applied' && outcome.lost.length) this.hooks.notice(body.undoes ? { kind: 'undo-kept', label: body.label, steps: outcome.lost } : { kind: 'lost', label: body.label, steps: outcome.lost, body });
+  }
+  private show(keys: readonly EntityKey[]): void {
+    const changes = this.coordinator.applyShared(keys);
+    if (changes.length) this.hooks.project(changes);
+  }
+
+  /** Writes only the block that changed, so hours of offline work do not rewrite the whole outbox per edit. */
+  private storeOutbox(entries: readonly OutboxEntry[], nextOrdinal: number): void {
+    this.nextOrdinal = nextOrdinal;
+    const blocks = new Map<number, Omit<OutboxEntry, 'body'>[]>();
+    for (const { body: _body, ...entry } of entries) {
+      const block = Math.floor(entry.ordinal / OUTBOX_BLOCK), list = blocks.get(block);
+      if (list) list.push(entry); else blocks.set(block, [entry]);
+    }
+    for (const [block, list] of blocks) {
+      // Entries leave from the front, where the index hides them; only other changes need a write.
+      const ids = list.map(entry => entry.operationId), stored = this.storedBlocks.get(block);
+      if (stored && ids.every((id, index) => stored[stored.length - ids.length + index] === id)) continue;
+      this.storedBlocks.set(block, ids);
+      this.coordinator.appendJournal(outboxJournal(block), { entries: list } as unknown as JsonValue);
+    }
+    for (const block of this.storedBlocks.keys()) if (!blocks.has(block)) this.storedBlocks.delete(block);
+    this.coordinator.appendJournal(OUTBOX_INDEX, { first: entries[0]?.ordinal ?? nextOrdinal, next: nextOrdinal });
+  }
+}

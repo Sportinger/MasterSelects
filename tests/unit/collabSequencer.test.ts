@@ -64,6 +64,18 @@ describe('sequencer rights', () => {
   });
 });
 
+describe('a crash around an unconfirmed edit', () => {
+  it('neither loses the next edit nor repeats one when the last outbox write never reached the disk', () => {
+    const { network, cluster } = setup(), ed = cluster.addDevice('ed'); network.settle();
+    const add = (id: string) => ed.edit('effect', new Draft(ed.entities).patch('b', { effects: [...fieldOf(ed.entities, 'b', 'effects') as never[], { id }] }).changes);
+    add('sent'); network.advance(1.5); // reached the sequencer, the confirmation is still under way
+    ed.crash(true); add('offline'); ed.connect(); network.settle();
+    expect((fieldOf(ed.entities, 'b', 'effects') as { id: string }[]).map(effect => effect.id).toSorted()).toEqual(['offline', 'sent']);
+    add('confirmed'); network.settle(); ed.crash(true); ed.connect(); network.settle(); // confirmed, but the outbox still lists it
+    expect(cluster.store.room()!.head).toBe(3); expect(ed.client.pending).toHaveLength(0);
+  });
+});
+
 describe('joining from a snapshot', () => {
   it('gives an empty device the project without replaying the log, and keeps what it typed meanwhile', async () => {
     const { network, cluster } = setup(), ed = cluster.addDevice('ed'); network.settle();

@@ -4,7 +4,7 @@ import { COLLAB_RULES_VERSION, type OperationBody, type OperationPath, type Oper
 import { aggregateWrites, contentPrint, isObject, readAggregate, sameJson, type Aggregate, type EntityReader, type EntityWrite, type JsonObject } from './aggregate';
 import { insertionIndex, isIdentifiedList, itemId } from './identifiedList';
 import { resolvePlacement, resolveRipple, shiftCandidates } from './placement';
-import { TIMING_FIELDS, compositionOf, isClipKey, overlappingPairs, pairId, readClips, readTracks, sameTiming, timingOf, topFields, type PlacedClip } from './timelineState';
+import { TIME_EPSILON, TIMING_FIELDS, compositionOf, isClipKey, overlappingPairs, pairId, readClips, readTracks, sameTiming, timingOf, topFields, type PlacedClip } from './timelineState';
 
 export type RejectionCode = 'rules' | 'overlap' | 'missing-track' | 'missing-target' | 'outside-timeline' | 'invalid';
 /** A step that had no effect because someone else changed or removed its target first. */
@@ -109,6 +109,8 @@ function applyContentStep(work: Workspace, step: Exclude<OperationStep, PlaceSte
       if (step.guard) { lose('changed'); return; }
       overwritten.push({ entity, path: [], value: current.value, by: undefined });
     }
+    // Undoing an import must not take the media away from a clip someone made of it meanwhile.
+    if (step.guard && isUsed(work, entity)) { lose('changed'); return; }
     work.write(entity, null); return;
   }
   if (!current) {
@@ -134,12 +136,15 @@ function applyContentStep(work: Workspace, step: Exclude<OperationStep, PlaceSte
   if (!isIdentifiedList(list)) { lose('changed'); return; }
   const position = list.findIndex(item => itemId(item) === step.id);
   if (step.kind === 'insert') {
+    if (step.guard && isObject(step.value) && typeof step.value.$repositoryEntity === 'string' && !work.get(step.value.$repositoryEntity)) { lose('deleted'); return; }
     if (position >= 0) { if (!sameJson(list[position], step.value)) lose('changed'); return; }
     put(list.toSpliced(insertionIndex(list, step.after, step.before), 0, step.value)); return;
   }
   if (position < 0) { lose('deleted'); return; }
   const item = list[position]!, rest = list.toSpliced(position, 1);
   if (step.kind === 'move') { put(rest.toSpliced(insertionIndex(rest, step.after, step.before), 0, item)); return; }
+  // A guarded deletion that kept the object keeps its list entry too.
+  if (step.guard && isObject(item) && typeof item.$repositoryEntity === 'string' && work.get(item.$repositoryEntity)) { lose('changed'); return; }
   if (!matchesSeen(item, step.seen)) {
     if (step.guard) { lose('changed'); return; }
     overwritten.push({ entity, path: [...step.path, { id: step.id }], value: item, by: undefined });
@@ -147,8 +152,30 @@ function applyContentStep(work: Workspace, step: Exclude<OperationStep, PlaceSte
   put(rest);
 }
 
+/** Whether a clip, track or composition still needs this media, track or composition. */
+function isUsed(work: Workspace, key: EntityKey): boolean {
+  const [domain, owner, encoded] = key.split('/'), id = decodeURIComponent(encoded ?? '');
+  if (domain === 'track') return readClips(work, decodeURIComponent(owner!)).some(clip => clip.trackId === id);
+  if (domain !== 'media' && domain !== 'composition') return false;
+  const compositions = readAggregate(work, 'membership/project/compositions')?.value;
+  return Array.isArray(compositions) && compositions.some(item => {
+    const composition = itemId(item)?.split('/')[2];
+    return composition !== undefined && `composition/project/${composition}` !== key && readClips(work, decodeURIComponent(composition)).some(clip => topFields(work, clip.key)?.[domain === 'media' ? 'mediaId' : 'compositionId'] === id);
+  });
+}
+/** A clip nobody placed since the author saw it: unchanged, or carried along with a neighbour by a ripple. */
+function keepsPlace(entities: EntityReader, step: PlaceStep, seen: NonNullable<PlaceStep['seen']>): boolean {
+  const current = timingOf(topFields(entities, step.entity) ?? undefined);
+  if (!current || sameTiming(current, seen)) return true;
+  const shift = current.startTime - seen.startTime;
+  return sameTiming({ ...current, startTime: 0 }, { ...seen, startTime: 0 }) && step.witnesses.some(witness => {
+    const clip = timingOf(topFields(entities, witness.clip) ?? undefined);
+    return !!clip && Math.abs((witness.edge === 'start' ? clip.startTime : clip.startTime + clip.duration) - witness.time - shift) <= TIME_EPSILON;
+  });
+}
+
 /** Writes resolved clip times into `work` for one candidate shift; null when the result is impossible. */
-function placeClips(work: Workspace, body: OperationBody, before: ReadonlyMap<string, PlacedClip[]>, shift: number): Map<EntityKey, JsonValue> | null {
+function placeClips(work: Workspace, body: Pick<OperationBody, 'steps'>, before: ReadonlyMap<string, PlacedClip[]>, shift: number): Map<EntityKey, JsonValue> | null {
   const result = new Map<EntityKey, JsonValue>();
   const places = body.steps.filter(step => step.kind === 'place');
   const seenByClip = new Map(places.map(step => [step.entity, step.seen]));
@@ -223,7 +250,11 @@ export function applyOperation(entities: EntityReader, body: OperationBody): Ope
       if (key.startsWith('membership/')) compositions.add(composition);
       else if (isClipKey(key) && !sameTiming(timingOf(topFields(work, key) ?? undefined), timingOf(topFields(entities, key) ?? undefined))) { compositions.add(composition); retimed.add(key); }
     }
-    const timing = body.steps.filter(step => step.kind === 'place' || step.kind === 'ripple');
+    const steps = body.steps.filter((step, index) => {
+      if (step.kind !== 'place' || !step.guard || !step.seen || !work.get(step.entity) || keepsPlace(entities, step, step.seen)) return true;
+      lost.push({ step: index, entity: step.entity, reason: 'changed' }); return false;
+    });
+    const timing = steps.filter(step => step.kind === 'place' || step.kind === 'ripple');
     for (const step of timing) {
       const composition = step.kind === 'ripple' ? decodeURIComponent(step.entity.split('/')[2] ?? '') : compositionOf(step.entity);
       if (composition === null) throw new Rejection('invalid', [step.entity]);
@@ -233,8 +264,8 @@ export function applyOperation(entities: EntityReader, body: OperationBody): Ope
       const before = new Map([...compositions].map(id => [id, readClips(entities, id)]));
       const current = new Map([...before.values()].flat().map(clip => [clip.key, clip]));
       let violation: Rejection | null = null, settled = false;
-      for (const shift of shiftCandidates(body.steps.filter(step => step.kind === 'place'), current)) {
-        const placed = placeClips(work, body, before, shift);
+      for (const shift of shiftCandidates(steps.filter(step => step.kind === 'place'), current)) {
+        const placed = placeClips(work, { steps }, before, shift);
         if (!placed) { violation ??= new Rejection('outside-timeline', timing.map(step => step.entity)); continue; }
         const originals = new Map([...placed.keys()].map(key => [key, work.read(key)!]));
         for (const [key, value] of placed) work.write(key, { ...originals.get(key)!, value });

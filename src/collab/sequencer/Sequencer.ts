@@ -3,7 +3,7 @@ import { COLLAB_PROTOCOL_VERSION, type CollabClientMessage, type CollabInvite, t
 export const SEQUENCER_LIMITS = { payloadChars: 8 * 1024 * 1024, batchChars: 512 * 1024, snapshotEvery: 2000, keepBehindSnapshot: 10_000, presenceChars: 16 * 1024 } as const;
 
 export interface RoomState { rules: number; head: number; floor: number; snapshot: { snapshotId: string; sequence: number } | null }
-export interface DeviceState { memberId: string; lastSequence: number }
+export interface DeviceState { memberId: string; lastSequence: number; lastOperation: string | null }
 /** Durable room data. Writes of one `transact` call are stored together or not at all. */
 export interface SequencerStore {
   transact<T>(action: () => T): T;
@@ -95,10 +95,12 @@ export class Sequencer {
     if (message.rules !== room.rules) { this.deny(session, 'rules'); return; }
     const device = this.store.device(message.deviceId);
     if (device && device.memberId !== member.memberId) { this.deny(session, 'device'); return; }
-    if (!device) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: 0 });
+    if (!device) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: 0, lastOperation: null });
+    // One live connection per device: a late message of a dead one must not take a number of the new one.
+    for (const other of [...this.sessions.values()]) if (other !== session && other.deviceId === message.deviceId) { this.sessions.delete(other.connection); other.connection.close('replaced'); }
     session.deviceId = message.deviceId;
     session.connection.send({ type: 'welcome', member, members: this.store.members(), head: room.head, floor: room.floor,
-      snapshot: room.snapshot?.sequence ?? null, deviceSequence: (device?.lastSequence ?? 0) + 1 });
+      snapshot: room.snapshot?.sequence ?? null, deviceSequence: (device?.lastSequence ?? 0) + 1, lastOperation: device?.lastOperation ?? null });
     if (message.since >= room.floor) this.sendOperations(session, message.since);
     if (member.role === 'manage') this.sendInvites(session);
   }
@@ -114,7 +116,7 @@ export class Sequencer {
         device.lastSequence++;
         const code = this.refusal(member, operation);
         if (code) { refused.push({ operation, code }); continue; }
-        room.head++;
+        room.head++; device.lastOperation = operation.operationId;
         const sequenced: SequencedOperation = { operationId: operation.operationId, deviceSequence: operation.deviceSequence, scope: operation.scope, payload: operation.payload,
           sequence: room.head, acceptedAt: this.now(), author: { memberId: member.memberId, deviceId, kind: member.kind, name: member.name } };
         this.store.append(sequenced); accepted.push(sequenced);

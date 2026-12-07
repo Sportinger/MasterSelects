@@ -1,7 +1,7 @@
 import type { EntityDTO, EntityKey } from '../../services/project/repository/contracts';
 import { canonicalJson } from '../../services/project/repository/segments/canonical';
 import type { OperationAuthor, OperationBody } from '../protocol';
-import { contentPrint, type EntityWrite } from '../operations/aggregate';
+import { contentPrint, sameContent, type EntityWrite } from '../operations/aggregate';
 import { applyOperation, type OperationOutcome } from '../operations/applyOperation';
 
 export interface PendingOperation { operationId: string; body: OperationBody }
@@ -50,6 +50,12 @@ export class Replica {
     return outcome;
   }
 
+  /** What an own unconfirmed operation currently changes. */
+  pendingWrites(operationId: string): readonly EntityWrite[] | null {
+    const operation = this.pending.find(candidate => candidate.operationId === operationId);
+    return operation ? writesOf(operation.outcome) : null;
+  }
+
   /** Takes the next confirmed operations. `visible` is the net change of what this device shows. */
   confirm(inputs: readonly ConfirmedInput[]): { confirmed: ConfirmedOperation[]; visible: EntityWrite[] } {
     const confirmed: ConfirmedOperation[] = [];
@@ -81,17 +87,17 @@ export class Replica {
     return this.netChange(original);
   }
   /** Replaces the confirmed state by a snapshot and puts the own unconfirmed operations back on top. */
-  reset(confirmed: ReadonlyMap<EntityKey, EntityDTO>, sequence: number): EntityWrite[] {
+  reset(confirmed: ReadonlyMap<EntityKey, EntityDTO>, sequence: number): { confirmed: EntityWrite[]; visible: EntityWrite[] } {
     const original = new Map<EntityKey, EntityDTO | null>();
     this.rewind(original);
     const writes: EntityWrite[] = [];
     for (const key of new Set([...this.entities.keys(), ...confirmed.keys()])) {
       const before = this.entities.get(key) ?? null, after = confirmed.get(key) ?? null;
-      if (canonicalJson(before) !== canonicalJson(after)) writes.push({ entityKey: key, before, after });
+      if (!sameContent(before, after)) writes.push({ entityKey: key, before, after });
     }
     this.confirmedDigest.change(writes); this.write(writes, original); this.confirmedSequence = sequence;
     this.replay(this.pending, original);
-    return this.netChange(original);
+    return { confirmed: writes, visible: this.netChange(original) };
   }
 
   private advance(input: ConfirmedInput, outcome: OperationOutcome, own: boolean, confirmed: ConfirmedOperation[]): void {
@@ -120,7 +126,7 @@ export class Replica {
   private netChange(original: ReadonlyMap<EntityKey, EntityDTO | null>): EntityWrite[] {
     return [...original].flatMap(([entityKey, before]) => {
       const after = this.entities.get(entityKey) ?? null;
-      return before === after || canonicalJson(before) === canonicalJson(after) ? [] : [{ entityKey, before, after }];
+      return sameContent(before, after) ? [] : [{ entityKey, before, after }];
     });
   }
 }

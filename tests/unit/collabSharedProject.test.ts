@@ -1,0 +1,122 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import { CollabCluster, contentHash } from '../helpers/collab/collabCluster';
+import { SharedEditor } from '../helpers/collab/sharedEditor';
+import { SimulatedNetwork, seededRandom } from '../helpers/collab/simulatedNetwork';
+import { Draft, brokenRules, clipValue, clipsOf, fieldOf, idOf, layout, timelineProject } from '../helpers/collab/timelineFixture';
+
+const clips = [['a', 'v1', 0, 5], ['b', 'v1', 5, 5], ['c', 'v1', 10, 5]] as const;
+async function setup(seed = 1, options = { minDelay: 1, maxDelay: 2 }) {
+  const random = seededRandom(seed), network = new SimulatedNetwork(random, options), base = timelineProject(clips);
+  const cluster = new CollabCluster(network, base);
+  const [ann, ben] = [await SharedEditor.open(cluster, 'ann', base), await SharedEditor.open(cluster, 'ben', base)];
+  network.settle();
+  return { random, network, cluster, ann, ben, base };
+}
+
+describe('editing a shared project through the transaction coordinator', () => {
+  it('shows an edit to the others and stores it there with its author', async () => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); network.settle();
+    expect(fieldOf(ben.shown, 'a', 'color')).toBe('red');
+    await ben.coordinator.flush(ben.coordinator.receipt());
+    expect(ben.revisions.at(-1)).toMatchObject({ label: 'Colour', author: { memberId: 'ann', deviceId: 'editor-ann', kind: 'person' }, shared: { sequence: 1 } });
+  });
+  it('keeps a clip under the pointer while others change it, then combines both', async () => {
+    const { network, ann, ben } = await setup(), drag = ann.begin('Move');
+    ann.write(drag, new Draft(ann.entities).patch('c', { startTime: 20 }).changes);
+    ben.edit('Colour', new Draft(ben.entities).patch('c', { color: 'blue' }).changes); ben.edit('Name', new Draft(ben.entities).patch('a', { name: 'New' }).changes); network.settle();
+    expect(fieldOf(ann.shown, 'c', 'color')).toBe('none'); expect(fieldOf(ann.shown, 'a', 'name')).toBe('New');
+    ann.coordinator.commit(drag); network.settle();
+    for (const editor of [ann, ben]) { expect(fieldOf(editor.shown, 'c', 'color')).toBe('blue'); expect(layout(editor.shown)).toContain('c@20+5'); }
+  });
+  it('shows what others did to a clip once a drag on it is cancelled', async () => {
+    const { network, ann, ben } = await setup(), drag = ann.begin('Move');
+    ann.write(drag, new Draft(ann.entities).patch('c', { startTime: 20 }).changes);
+    ben.edit('Delete', new Draft(ben.entities).remove('c').changes); network.settle();
+    ann.coordinator.cancel(drag);
+    expect(layout(ann.shown)).toBe('a@0+5 b@5+5');
+  });
+  it('keeps offline work over a restart and tells the author once what could not be applied', async () => {
+    const { network, ann, ben } = await setup();
+    ann.disconnect();
+    for (let i = 0; i < 100; i++) ann.edit('Name', new Draft(ann.entities).patch('a', { name: `offline ${i}` }).changes);
+    ann.edit('Add', new Draft(ann.entities).add(clipValue('x', 'v1', 20, 5)).changes);
+    ben.edit('Add', new Draft(ben.entities).add(clipValue('y', 'v1', 22, 5)).changes); network.settle();
+    await ann.reopen(); expect(fieldOf(ann.shown, 'a', 'name')).toBe('offline 99'); expect(ann.shared.client.pending).toHaveLength(101);
+    ann.connect(); network.settle();
+    expect(fieldOf(ben.shown, 'a', 'name')).toBe('offline 99'); expect(layout(ben.shown)).toBe(layout(ann.shown));
+    expect(ann.notices).toMatchObject([{ kind: 'rejected', label: 'Add', code: 'overlap' }]);
+    await ann.reopen(); expect(ann.shared.client.pending).toHaveLength(0);
+  });
+});
+
+describe('undo per person', () => {
+  it('takes back the own last step and leaves newer work of others', async () => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); network.settle();
+    ben.edit('Colour', new Draft(ben.entities).patch('b', { color: 'blue' }).changes); network.settle();
+    const before = await contentHash(ann.entities);
+    await ann.coordinator.undo(); network.settle();
+    for (const editor of [ann, ben]) { expect(fieldOf(editor.shown, 'a', 'color')).toBe('none'); expect(fieldOf(editor.shown, 'b', 'color')).toBe('blue'); }
+    await ann.coordinator.redoRevision(); network.settle();
+    expect(await contentHash(ben.entities)).toBe(before);
+  });
+  it('does not take back a value someone else replaced, and says so once', async () => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); network.settle();
+    ben.edit('Colour', new Draft(ben.entities).patch('a', { color: 'blue' }).changes); network.settle();
+    await ann.coordinator.undo(); network.settle();
+    expect(fieldOf(ben.shown, 'a', 'color')).toBe('blue'); expect(ann.notices.map(notice => notice.kind)).toEqual(['undo-kept']);
+  });
+  it('holds when the other change reaches the sequencer before the undo', async () => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); network.settle();
+    ann.disconnect(); await ann.coordinator.undo(); ben.edit('Colour', new Draft(ben.entities).patch('a', { color: 'blue' }).changes); network.settle();
+    ann.connect(); network.settle();
+    for (const editor of [ann, ben]) expect(fieldOf(editor.shown, 'a', 'color')).toBe('blue');
+  });
+  it('undoes and redoes a ripple delete exactly', async () => {
+    const { network, ann } = await setup(), before = layout(ann.entities);
+    ann.edit('Ripple delete', new Draft(ann.entities).rippleDelete('a').changes); network.settle();
+    expect(layout(ann.shown)).toBe('b@0+5 c@5+5');
+    await ann.coordinator.undo(); expect(layout(ann.shown)).toBe(before);
+    await ann.coordinator.redoRevision(); expect(layout(ann.shown)).toBe('b@0+5 c@5+5');
+  });
+  it('treats all edits of one assistant request as one step', async () => {
+    const { network, ann } = await setup(), before = await contentHash(ann.entities);
+    ann.edit('One', new Draft(ann.entities).patch('a', { color: 'red' }).changes, 'agent-request:1');
+    ann.edit('Two', new Draft(ann.entities).patch('b', { startTime: 30 }).changes, 'agent-request:1'); network.settle();
+    const after = await contentHash(ann.entities);
+    await ann.coordinator.undo(); expect(await contentHash(ann.entities)).toBe(before);
+    await ann.coordinator.redoRevision(); expect(await contentHash(ann.entities)).toBe(after);
+  });
+});
+
+it('converges with drags, undo, redo, disconnects and restarts, and shows exactly the project', async () => {
+  for (let seed = 1; seed <= 25; seed++) {
+    const { random, network, cluster, ann, ben, base } = await setup(seed, { minDelay: 5, maxDelay: 400, reorder: true, duplicate: 0.05 } as never);
+    const editors = [ann, ben, await SharedEditor.open(cluster, 'cleo', base)];
+    for (let round = 0; round < 100; round++) {
+      const editor = editors[Math.floor(random() * 3)]!, list = clipsOf(editor.entities), clip = list[Math.floor(random() * list.length)], draft = new Draft(editor.entities), choice = random(), id = `n${seed}-${round}`;
+      if (choice < 0.2) await editor.coordinator.undo(); else if (choice < 0.28) await editor.coordinator.redoRevision();
+      else if (choice < 0.4 || !clip) { const end = Math.max(0, ...list.map(item => item.startTime + item.duration)); editor.edit('Add', draft.add(clipValue(id, 'v1', end, 3)).changes); }
+      else if (choice < 0.55) editor.edit('Colour', draft.patch(idOf(clip), { color: id }).changes);
+      else if (choice < 0.65) editor.edit('Ripple', draft.rippleDelete(idOf(clip)).changes);
+      else if (choice < 0.75 && clip.duration > 1) editor.edit('Split', draft.split(idOf(clip), clip.startTime + clip.duration / 2, id).changes);
+      else {
+        const drag = editor.begin('Trim'); editor.write(drag, draft.patch(idOf(clip), { duration: clip.duration * 0.9, outPoint: (clip.outPoint ?? 0) - clip.duration * 0.1 }).changes);
+        network.advance(random() * 300); if (random() < 0.3) editor.coordinator.cancel(drag); else editor.coordinator.commit(drag);
+        // A cancelled gesture is restored in the stores by the editor itself.
+        for (const key of new Set([...editor.shown.keys(), ...editor.entities.keys()])) { const value = editor.entities.get(key); if (value) editor.shown.set(key, value); else editor.shown.delete(key); }
+      }
+      const event = random();
+      if (event < 0.05) editor.disconnect(); else if (event < 0.08) await editor.reopen(); else if (event < 0.2) editor.connect();
+      network.advance(random() * 120);
+    }
+    for (const editor of editors) editor.connect();
+    network.settle();
+    const hashes = await Promise.all(editors.flatMap(editor => [contentHash(editor.entities), contentHash(editor.shown), contentHash(editor.shared.client.replica.entities)]));
+    expect(new Set(hashes).size, `seed ${seed}`).toBe(1); expect(brokenRules(ann.entities), `seed ${seed}`).toEqual([]);
+  }
+}, 120_000);

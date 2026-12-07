@@ -132,7 +132,7 @@ function timelineSteps(composition: string, before: EntityReader, after: EntityR
   return [...places, ...ripples];
 }
 
-function build(keys: readonly EntityKey[], before: EntityReader, after: EntityReader, meta: OperationMeta, intent: boolean): OperationBody {
+export function buildOperation(keys: readonly EntityKey[], before: EntityReader, after: EntityReader, meta: OperationMeta, intent: boolean): OperationBody {
   const steps: OperationStep[] = [], compositions = new Set<string>(), overlaps: [EntityKey, EntityKey][] = [];
   for (const key of keys) {
     const previous = readAggregate(before, key), next = readAggregate(after, key);
@@ -172,10 +172,10 @@ function reproduces(body: OperationBody, keys: readonly EntityKey[], before: Ent
 export function deriveOperation(changes: readonly EntityWrite[], after: EntityReader, meta: OperationMeta): DerivedOperation | null {
   const before = stateBefore(after, changes);
   const keys = [...new Set(changes.map(change => rootKey(change.entityKey)))].toSorted();
-  const body = build(keys, before, after, meta, true);
+  const body = buildOperation(keys, before, after, meta, true);
   if (!body.steps.length) return null;
   if (reproduces(body, keys, before, after)) return { body, intentful: true };
-  const plain = build(keys, before, after, meta, false);
+  const plain = buildOperation(keys, before, after, meta, false);
   if (!reproduces(plain, keys, before, after)) throw new Error(`The edit "${meta.label}" cannot be shared: replaying it gives a different result`);
   return { body: plain, intentful: false };
 }

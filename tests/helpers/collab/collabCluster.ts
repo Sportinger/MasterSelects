@@ -22,25 +22,28 @@ export class TestDevice {
   readonly refused: string[] = [];
   /** Ids of every edit this device made, with the immediate local verdict. */
   readonly submitted = new Map<string, OperationOutcome>();
-  private disk: { entities: Map<EntityKey, EntityDTO>; sequence: number; outbox: OutboxEntry[]; nextDeviceSequence: number };
+  private disk: { entities: Map<EntityKey, EntityDTO>; sequence: number; outbox: OutboxEntry[]; nextOrdinal: number };
+  private previousOutbox: { outbox: OutboxEntry[]; nextOrdinal: number } | null = null;
+  private ownOrdinal = 0;
   private connection: { open: boolean; server: SequencerConnection } | null = null;
   private count = 0;
   readonly deviceId: string; readonly memberId: string;
   private readonly cluster: CollabCluster;
   constructor(cluster: CollabCluster, deviceId: string, memberId: string, state: CollabClientState) {
     this.cluster = cluster; this.deviceId = deviceId; this.memberId = memberId;
-    this.disk = { entities: new Map(state.entities), sequence: state.sequence, outbox: [...state.outbox], nextDeviceSequence: state.nextDeviceSequence };
+    this.disk = { entities: new Map(state.entities), sequence: state.sequence, outbox: [...state.outbox], nextOrdinal: state.nextOrdinal };
     this.client = this.start();
   }
   private start(): CollabClient {
     const events: CollabClientEvents = {
       confirmed: operations => { for (const operation of operations) {
         this.confirmed.push(operation); this.disk.sequence = operation.sequence;
+        this.ownOrdinal = Math.max(this.ownOrdinal, this.disk.outbox.find(entry => entry.operationId === operation.operationId)?.ordinal ?? 0);
         if (operation.outcome.status === 'applied') this.store(operation.outcome.writes);
       } },
       refused: entry => { this.refused.push(entry.operationId); },
       reset: sequence => { if (this.client.replica.pendingCount) throw new Error('Test device resets only without pending edits'); this.disk.sequence = sequence; this.disk.entities = new Map(this.client.replica.entities); },
-      outbox: (entries, nextDeviceSequence) => { this.disk.outbox = [...entries]; this.disk.nextDeviceSequence = nextDeviceSequence; },
+      outbox: (entries, nextOrdinal) => { this.previousOutbox = { outbox: this.disk.outbox, nextOrdinal: this.disk.nextOrdinal }; this.disk.outbox = [...entries]; this.disk.nextOrdinal = nextOrdinal; },
     };
     return new CollabClient(this.deviceId, this.disk, events);
   }
@@ -57,7 +60,14 @@ export class TestDevice {
   /** Cuts the connection; messages under way are lost in both directions. */
   disconnect(): void { if (!this.connection) return; this.connection.open = false; this.cluster.sequencer.disconnect(this.connection.server); this.connection = null; this.client.disconnect(); }
   /** Closes the editor without warning and starts it again from what it had stored. */
-  crash(): void { this.disconnect(); this.client = this.start(); }
+  crash(lastOutboxWriteLost = false): void {
+    this.disconnect();
+    if (lastOutboxWriteLost && this.previousOutbox) Object.assign(this.disk, this.previousOutbox);
+    this.previousOutbox = null;
+    // Confirmed revisions are stored before the outbox; their ordinal tells which entries are already done.
+    this.disk.outbox = this.disk.outbox.filter(entry => entry.ordinal > this.ownOrdinal);
+    this.client = this.start();
+  }
   /** Changes whole objects the way an editor transaction does; the intent is derived from the result. */
   edit(label: string, change: ReadonlyMap<EntityKey, Aggregate | null>): OperationOutcome | null {
     const after = new Map(this.entities), writes: EntityWrite[] = [];
@@ -85,7 +95,7 @@ export class CollabCluster {
   }
   addDevice(name: string, role: CollabRole = 'edit', base: ReadonlyMap<EntityKey, EntityDTO> = this.base): TestDevice {
     if (!this.sequencer.member(name)) this.store.saveMember({ memberId: name, name, kind: 'person', role });
-    const device = new TestDevice(this, `device-${name}-${this.devices.length}`, name, { entities: base, sequence: 0, outbox: [], nextDeviceSequence: 1 });
+    const device = new TestDevice(this, `device-${name}-${this.devices.length}`, name, { entities: base, sequence: 0, outbox: [], nextOrdinal: 1 });
     this.devices.push(device); device.connect(); return device;
   }
   /** The sequencer restarts (a Durable Object is evicted); everybody has to reconnect. */

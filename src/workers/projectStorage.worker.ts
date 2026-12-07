@@ -115,7 +115,7 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
       const actual = parseJson<RepositoryDescriptor>(await backend.read('project.msrepo.json', 0, existing.length, signal));
       if (actual.format !== descriptor.format || actual.formatVersion !== 1 || actual.repositoryId !== descriptor.repositoryId || actual.lineageId !== descriptor.lineageId)
         throw new RepositoryError('conflict', 'Repository descriptor identity changed before opening');
-      const supported = new Set(['records-v1', 'views-v1', 'sha256']);
+      const supported = new Set(['records-v1', 'views-v1', 'sha256', 'shared-v1']);
       if (actual.requiredReaderCapabilities.some(value => !supported.has(value))) throw new RepositoryError('unsupported', 'Repository requires a newer reader');
     }
 
@@ -282,6 +282,11 @@ async function execute(request: StorageRequest, signal: AbortSignal, onRead?: Bl
         const { hash } = await hashSourceResumable(request.blob, signal, onRead);
         return { hash, length: request.blob.size };
       } finally { hashingSources--; }
+    }
+    case 'absent-blobs': {
+      const absent: string[] = [];
+      for (const reference of request.references) if ((await requireBackend().stat(blobPath(reference.hash)))?.length !== reference.length) absent.push(reference.hash);
+      return absent;
     }
     case 'verify-blob': return sessionBlobs.verify(requireBackend(), request.reference, signal);
     case 'blob-hash': {

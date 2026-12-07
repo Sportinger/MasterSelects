@@ -35,6 +35,8 @@ export type StorageRequest =
   | { type: 'hash-source'; blob: Blob }
   | { type: 'index-status' }
   | { type: 'verify-blob'; reference: BlobReference }
+  /** Which of these blobs are not stored here. Checks presence and length, not content. */
+  | { type: 'absent-blobs'; references: BlobReference[] }
   | { type: 'blob-read'; reference: BlobReference; mimeType?: string }
   | { type: 'blob-range'; reference: BlobReference; offset: number; length: number }
   | { type: 'journal-read'; id: string }

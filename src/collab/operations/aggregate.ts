@@ -17,6 +17,11 @@ export function sameJson(a: JsonValue | undefined, b: JsonValue | undefined): bo
   return a === b || (a !== undefined && b !== undefined && typeof a === 'object' && typeof b === 'object' && canonicalJson(a) === canonicalJson(b));
 }
 
+/** Equal content. Where the records of an entity lie on this disk is not content. */
+export function sameContent(a: EntityDTO | null | undefined, b: EntityDTO | null | undefined): boolean {
+  return a === b || (!!a && !!b && canonicalJson({ ...a, references: [] }) === canonicalJson({ ...b, references: [] }));
+}
+
 /** Resolves structural blocks of `key` only; references to other objects stay references. Collects the blocks read. */
 function unpackOwned(key: EntityKey, entities: EntityReader, blocks: Set<EntityKey>): JsonValue {
   const read = (id: EntityKey): JsonValue => {
@@ -70,7 +75,7 @@ export function aggregateWrites(entities: EntityReader, key: EntityKey, next: Ag
   const writes: EntityWrite[] = [];
   for (const [entityKey, after] of encoded) {
     const before = entities.get(entityKey) ?? null;
-    if (!before || canonicalJson(before) !== canonicalJson(after)) writes.push({ entityKey, before, after });
+    if (!sameContent(before, after)) writes.push({ entityKey, before, after });
   }
   for (const entityKey of previous) if (!encoded.has(entityKey)) writes.push({ entityKey, before: entities.get(entityKey)!, after: null });
   return writes;
