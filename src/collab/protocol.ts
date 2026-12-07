@@ -1,0 +1,97 @@
+/**
+ * Shared-project protocol: operations, sequencing and presence. Pure types, no runtime objects.
+ * The contract is documented in docs/Features/Collaboration-Protocol.md and is only ever extended.
+ */
+import type { BlobReference, EntityKey, JsonValue } from '../services/project/repository/contracts';
+
+export const COLLAB_PROTOCOL_VERSION = 1;
+/** Version of the deterministic rules in `operations/`. Every replica of a room must run the same one. */
+export const COLLAB_RULES_VERSION = 1;
+
+/** A field name, or the item with this id inside an identified list. */
+export type PathSegment = string | { id: string };
+export type OperationPath = PathSegment[];
+/** Value an author saw before the change: inline when small, otherwise its fingerprint. Absent: no value. */
+export interface SeenValue { value?: JsonValue; print?: string }
+
+export interface ClipTiming { trackId: string; startTime: number; duration: number; inPoint?: number; outPoint?: number }
+/** A neighbour at the place a clip was put, with the edge that faced it when the author looked. */
+export interface PlacementWitness { clip: EntityKey; edge: 'start' | 'end'; time: number }
+
+interface StepBase {
+  entity: EntityKey;
+  /** Undo/redo: apply only while the current value is still the one the author saw. */
+  guard?: true;
+}
+export type OperationStep =
+  | StepBase & { kind: 'set'; path: OperationPath; seen: SeenValue; value?: JsonValue }
+  | StepBase & { kind: 'insert'; path: OperationPath; id: string; after: string | null; before: string | null; value: JsonValue }
+  | StepBase & { kind: 'remove'; path: OperationPath; id: string; seen: SeenValue }
+  | StepBase & { kind: 'move'; path: OperationPath; id: string; after: string | null; before: string | null }
+  | StepBase & { kind: 'create'; type: string; value: JsonValue; blobs?: BlobReference[];
+    /** Objects the author built on (a clip's media, a nested composition). Gone: the operation is rejected. */ requires?: EntityKey[] }
+  | StepBase & { kind: 'delete'; seen: SeenValue }
+  | StepBase & { kind: 'blobs'; blobs: BlobReference[] }
+  /** Clip position and trim. Times are resolved against the neighbours, never taken as absolute. */
+  | StepBase & { kind: 'place'; /** null: the clip is new. */ seen: ClipTiming | null; value: ClipTiming; witnesses: PlacementWitness[];
+    /** The second half of a split follows the first half, wherever that is now. */ follows?: EntityKey }
+  /**
+   * Ripple on one track of the composition `entity`: everything from the first surviving clip of `clips` onwards
+   * moves by `delta`. `exact` lists [clip, seen start, new start] where adding delta is off by float rounding.
+   */
+  | StepBase & { kind: 'ripple'; trackId: string; clips: EntityKey[]; delta: number; exact?: [EntityKey, number, number][];
+    /** Deleted clips and durations whose gap this ripple closes. */ closes?: [EntityKey, number][] };
+export type PlaceStep = Extract<OperationStep, { kind: 'place' }>;
+export type RippleStep = Extract<OperationStep, { kind: 'ripple' }>;
+
+export interface OperationBody {
+  rules: number; label: string; source: string; createdAt: number; steps: OperationStep[];
+  /** Clip pairs whose overlap the author made on purpose. Any other new overlap rejects the operation. */
+  overlaps?: [EntityKey, EntityKey][];
+  /** The operation this one takes back (undo) or restores (redo). */
+  undoes?: string;
+}
+
+export type CollabRole = 'view' | 'comment' | 'edit' | 'manage';
+export interface CollabMember { memberId: string; name: string; kind: 'person' | 'agent'; role: CollabRole; color?: string }
+export interface OperationAuthor { memberId: string; deviceId: string; kind: 'person' | 'agent'; name: string }
+
+/** What a device sends. `deviceSequence` is gapless per device, which makes resending safe. */
+export interface SubmittedOperation {
+  operationId: string; deviceSequence: number;
+  /** `comment` operations may only touch review comments; the sequencer admits them for the comment role. */
+  scope: 'edit' | 'comment';
+  /** JSON of an OperationBody, or ciphertext in an end-to-end encrypted room. The sequencer never reads it. */
+  payload: string;
+}
+export interface SequencedOperation extends SubmittedOperation { sequence: number; acceptedAt: number; author: OperationAuthor }
+
+export type SubmitRefusal = 'role' | 'size' | 'protocol';
+/** The secret stays in the invitation link; the sequencer only stores its SHA-256 hash. */
+export interface CollabInvite { inviteId: string; secretHash: string; role: CollabRole; expiresAt: number; usesLeft: number }
+/** Part of the project state at `sequence`, so joining does not replay the whole history. */
+export interface SnapshotChunk { snapshotId: string; sequence: number; digest: string; index: number; count: number; data: string }
+
+export type CollabClientMessage =
+  | { type: 'hello'; protocol: number; rules: number; deviceId: string; since: number }
+  | { type: 'submit'; operations: SubmittedOperation[] }
+  | { type: 'fetch'; since: number }
+  | { type: 'presence'; state: JsonValue }
+  | { type: 'snapshot-put'; chunk: SnapshotChunk }
+  | { type: 'snapshot-get' }
+  | { type: 'invite-create'; invite: CollabInvite }
+  | { type: 'invite-revoke'; inviteId: string }
+  | { type: 'member-role'; memberId: string; /** null removes the member. */ role: CollabRole | null };
+export type CollabServerMessage =
+  /** `floor`: operations up to it are only available inside the snapshot. `snapshot`: its sequence, null before the first. */
+  | { type: 'welcome'; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number }
+  | { type: 'operations'; operations: SequencedOperation[]; head: number }
+  /** The sequencer is waiting for `deviceSequence`; the device resends from there. */
+  | { type: 'resend'; deviceSequence: number }
+  | { type: 'refused'; operationId: string; deviceSequence: number; code: SubmitRefusal }
+  | { type: 'presence'; memberId: string; deviceId: string; /** null: the device left. */ state: JsonValue | null }
+  | { type: 'snapshot'; chunk: SnapshotChunk }
+  | { type: 'snapshot-wanted' }
+  | { type: 'members'; members: CollabMember[] }
+  | { type: 'invites'; invites: Omit<CollabInvite, 'secretHash'>[] }
+  | { type: 'denied'; code: 'membership' | 'protocol' | 'rules' | 'device' };

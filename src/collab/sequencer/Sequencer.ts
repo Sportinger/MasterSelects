@@ -1,0 +1,195 @@
+import { COLLAB_PROTOCOL_VERSION, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabRole, type CollabServerMessage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
+
+export const SEQUENCER_LIMITS = { payloadChars: 8 * 1024 * 1024, batchChars: 512 * 1024, snapshotEvery: 2000, keepBehindSnapshot: 10_000, presenceChars: 16 * 1024 } as const;
+
+export interface RoomState { rules: number; head: number; floor: number; snapshot: { snapshotId: string; sequence: number } | null }
+export interface DeviceState { memberId: string; lastSequence: number }
+/** Durable room data. Writes of one `transact` call are stored together or not at all. */
+export interface SequencerStore {
+  transact<T>(action: () => T): T;
+  room(): RoomState | null; saveRoom(room: RoomState): void;
+  device(deviceId: string): DeviceState | null; saveDevice(deviceId: string, device: DeviceState): void;
+  append(operation: SequencedOperation): void;
+  /** Operations after `since` in order, at least one if any, up to about `maxChars` of payload. */
+  operations(since: number, maxChars: number): SequencedOperation[];
+  dropThrough(sequence: number): void;
+  members(): CollabMember[]; saveMember(member: CollabMember): void; removeMember(memberId: string): void;
+  invites(): CollabInvite[]; saveInvite(invite: CollabInvite): void; removeInvite(inviteId: string): void;
+  saveSnapshotChunk(chunk: SnapshotChunk): void; snapshotChunk(snapshotId: string, index: number): SnapshotChunk | null;
+  snapshotChunkCount(snapshotId: string): number; dropSnapshotsExcept(snapshotIds: readonly string[]): void;
+}
+export interface SequencerConnection { send(message: CollabServerMessage): void; close(reason: string): void }
+interface Session { connection: SequencerConnection; memberId: string; deviceId: string | null }
+
+const RANK: Record<CollabRole, number> = { view: 0, comment: 1, edit: 2, manage: 3 };
+const isRole = (value: unknown): value is CollabRole => typeof value === 'string' && Object.hasOwn(RANK, value);
+
+/**
+ * Puts the operations of one room into one order and enforces membership and roles. It never reads an
+ * operation's payload, so the same code serves the cloud, a computer in the local network and encrypted rooms;
+ * the project rules are checked by every replica alike.
+ */
+export class Sequencer {
+  private readonly sessions = new Map<SequencerConnection, Session>();
+  private readonly store: SequencerStore;
+  private readonly now: () => number;
+  constructor(store: SequencerStore, now: () => number = Date.now) { this.store = store; this.now = now; }
+
+  /** Creates the room once; its creator manages it. */
+  create(owner: Omit<CollabMember, 'role'>, rules: number): boolean {
+    return this.store.transact(() => {
+      if (this.store.room()) return false;
+      this.store.saveRoom({ rules, head: 0, floor: 0, snapshot: null });
+      this.store.saveMember({ ...owner, role: 'manage' });
+      return true;
+    });
+  }
+  member(memberId: string): CollabMember | null { return this.store.members().find(member => member.memberId === memberId) ?? null; }
+
+  /** Adds `identity` through an invitation. An existing member keeps a higher role. */
+  redeem(identity: Omit<CollabMember, 'role'>, secretHash: string): CollabMember | null {
+    const member = this.store.transact(() => {
+      const invite = this.store.invites().find(candidate => candidate.secretHash === secretHash);
+      if (!invite || invite.expiresAt <= this.now() || invite.usesLeft < 1) return null;
+      const existing = this.member(identity.memberId);
+      if (existing && RANK[existing.role] >= RANK[invite.role]) return existing;
+      const joined: CollabMember = { ...identity, role: invite.role };
+      this.store.saveMember(joined);
+      if (invite.usesLeft === 1) this.store.removeInvite(invite.inviteId); else this.store.saveInvite({ ...invite, usesLeft: invite.usesLeft - 1 });
+      return joined;
+    });
+    if (member) this.announceMembers();
+    return member;
+  }
+
+  /** `memberId` must already be authenticated by the host. */
+  connect(connection: SequencerConnection, memberId: string, deviceId: string | null = null): void { this.sessions.set(connection, { connection, memberId, deviceId }); }
+  disconnect(connection: SequencerConnection): void {
+    const session = this.sessions.get(connection);
+    if (!this.sessions.delete(connection) || !session?.deviceId) return;
+    if ([...this.sessions.values()].some(other => other.deviceId === session.deviceId)) return;
+    this.broadcast({ type: 'presence', memberId: session.memberId, deviceId: session.deviceId, state: null });
+  }
+
+  receive(connection: SequencerConnection, message: CollabClientMessage): void {
+    const session = this.sessions.get(connection), room = this.store.room();
+    if (!session) return;
+    const member = this.member(session.memberId);
+    if (!room || !member) { this.deny(session, 'membership'); return; }
+    if (message.type === 'hello') { this.hello(session, member, room, message); return; }
+    if (!session.deviceId) { this.deny(session, 'device'); return; }
+    switch (message.type) {
+      case 'submit': this.submit(session, session.deviceId, member, message.operations); break;
+      case 'fetch': this.sendOperations(session, message.since); break;
+      case 'presence':
+        if (JSON.stringify(message.state).length <= SEQUENCER_LIMITS.presenceChars) this.broadcast({ type: 'presence', memberId: member.memberId, deviceId: session.deviceId, state: message.state }, session);
+        break;
+      case 'snapshot-put': if (RANK[member.role] >= RANK.edit) this.putSnapshot(room, message.chunk); break;
+      case 'snapshot-get': this.sendSnapshot(session, room); break;
+      default: if (member.role === 'manage') this.manage(session, message);
+    }
+  }
+
+  private hello(session: Session, member: CollabMember, room: RoomState, message: Extract<CollabClientMessage, { type: 'hello' }>): void {
+    if (message.protocol !== COLLAB_PROTOCOL_VERSION) { this.deny(session, 'protocol'); return; }
+    if (message.rules !== room.rules) { this.deny(session, 'rules'); return; }
+    const device = this.store.device(message.deviceId);
+    if (device && device.memberId !== member.memberId) { this.deny(session, 'device'); return; }
+    if (!device) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: 0 });
+    session.deviceId = message.deviceId;
+    session.connection.send({ type: 'welcome', member, members: this.store.members(), head: room.head, floor: room.floor,
+      snapshot: room.snapshot?.sequence ?? null, deviceSequence: (device?.lastSequence ?? 0) + 1 });
+    if (message.since >= room.floor) this.sendOperations(session, message.since);
+    if (member.role === 'manage') this.sendInvites(session);
+  }
+
+  private submit(session: Session, deviceId: string, member: CollabMember, operations: readonly SubmittedOperation[]): void {
+    const accepted: SequencedOperation[] = [], refused: { operation: SubmittedOperation; code: SubmitRefusal }[] = [];
+    let expected = 0, gap = false;
+    this.store.transact(() => {
+      const room = { ...this.store.room()! }, device = { ...this.store.device(deviceId)! };
+      for (const operation of operations.toSorted((a, b) => a.deviceSequence - b.deviceSequence)) {
+        if (operation.deviceSequence <= device.lastSequence) continue; // resent after a lost connection
+        if (operation.deviceSequence !== device.lastSequence + 1) { gap = true; break; }
+        device.lastSequence++;
+        const code = this.refusal(member, operation);
+        if (code) { refused.push({ operation, code }); continue; }
+        room.head++;
+        const sequenced: SequencedOperation = { operationId: operation.operationId, deviceSequence: operation.deviceSequence, scope: operation.scope, payload: operation.payload,
+          sequence: room.head, acceptedAt: this.now(), author: { memberId: member.memberId, deviceId, kind: member.kind, name: member.name } };
+        this.store.append(sequenced); accepted.push(sequenced);
+      }
+      this.store.saveDevice(deviceId, device); this.store.saveRoom(room); expected = device.lastSequence + 1;
+    });
+    for (const { operation, code } of refused) session.connection.send({ type: 'refused', operationId: operation.operationId, deviceSequence: operation.deviceSequence, code });
+    if (gap) session.connection.send({ type: 'resend', deviceSequence: expected });
+    if (!accepted.length) return;
+    const room = this.store.room()!;
+    this.broadcast({ type: 'operations', operations: accepted, head: room.head });
+    const since = room.snapshot?.sequence ?? 0;
+    if (Math.floor((room.head - since) / SEQUENCER_LIMITS.snapshotEvery) > Math.floor((room.head - accepted.length - since) / SEQUENCER_LIMITS.snapshotEvery)
+      && RANK[member.role] >= RANK.edit) session.connection.send({ type: 'snapshot-wanted' });
+  }
+  private refusal(member: CollabMember, operation: SubmittedOperation): SubmitRefusal | null {
+    if (operation.scope !== 'edit' && operation.scope !== 'comment') return 'protocol';
+    if (RANK[member.role] < RANK[operation.scope]) return 'role';
+    return operation.payload.length > SEQUENCER_LIMITS.payloadChars ? 'size' : null;
+  }
+  private sendOperations(session: Session, since: number): void {
+    const head = this.store.room()!.head;
+    for (let from = since; from < head;) {
+      const operations = this.store.operations(from, SEQUENCER_LIMITS.batchChars);
+      if (!operations.length) return;
+      session.connection.send({ type: 'operations', operations, head });
+      from = operations.at(-1)!.sequence;
+    }
+  }
+
+  private putSnapshot(room: RoomState, chunk: SnapshotChunk): void {
+    const current = room.snapshot?.sequence ?? -1;
+    if (chunk.sequence <= current || chunk.sequence > room.head || chunk.index < 0 || chunk.index >= chunk.count || chunk.data.length > SEQUENCER_LIMITS.batchChars * 2) return;
+    this.store.transact(() => {
+      this.store.saveSnapshotChunk(chunk);
+      if (this.store.snapshotChunkCount(chunk.snapshotId) < chunk.count) return;
+      const floor = Math.max(room.floor, chunk.sequence - SEQUENCER_LIMITS.keepBehindSnapshot);
+      this.store.saveRoom({ ...room, floor, snapshot: { snapshotId: chunk.snapshotId, sequence: chunk.sequence } });
+      this.store.dropSnapshotsExcept([chunk.snapshotId]);
+      if (floor > room.floor) this.store.dropThrough(floor);
+    });
+  }
+  private sendSnapshot(session: Session, room: RoomState): void {
+    if (!room.snapshot) return;
+    for (let index = 0, count = 1; index < count; index++) {
+      const chunk = this.store.snapshotChunk(room.snapshot.snapshotId, index);
+      if (!chunk) return;
+      count = chunk.count; session.connection.send({ type: 'snapshot', chunk });
+    }
+  }
+
+  private manage(session: Session, message: Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>): void {
+    if (message.type === 'member-role') {
+      const target = this.member(message.memberId);
+      if (!target || (message.role !== null && !isRole(message.role))) return;
+      const managers = this.store.members().filter(member => member.role === 'manage');
+      // A room always keeps someone who can manage it.
+      if (target.role === 'manage' && message.role !== 'manage' && managers.length === 1) return;
+      if (message.role) this.store.saveMember({ ...target, role: message.role }); else this.store.removeMember(target.memberId);
+      this.announceMembers();
+      if (!message.role) for (const other of [...this.sessions.values()]) if (other.memberId === target.memberId) this.deny(other, 'membership');
+      return;
+    }
+    if (message.type === 'invite-revoke') this.store.removeInvite(message.inviteId);
+    else if (message.type === 'invite-create' && isRole(message.invite.role) && message.invite.usesLeft >= 1) this.store.saveInvite(message.invite);
+    this.sendInvites(session);
+  }
+  private sendInvites(session: Session): void {
+    session.connection.send({ type: 'invites', invites: this.store.invites().filter(invite => invite.expiresAt > this.now()).map(({ secretHash: _hash, ...invite }) => invite) });
+  }
+  private announceMembers(): void { this.broadcast({ type: 'members', members: this.store.members() }); }
+  private broadcast(message: CollabServerMessage, except?: Session): void {
+    for (const session of this.sessions.values()) if (session !== except && session.deviceId) session.connection.send(message);
+  }
+  private deny(session: Session, code: Extract<CollabServerMessage, { type: 'denied' }>['code']): void {
+    session.connection.send({ type: 'denied', code }); this.disconnect(session.connection); session.connection.close(code);
+  }
+}
