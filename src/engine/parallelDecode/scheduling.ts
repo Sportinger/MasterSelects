@@ -9,6 +9,28 @@ import { findContainingPresentationIndex, getSamplePresentationGrid, presentatio
 export const BUFFER_AHEAD_FRAMES = 60;
 export const BACKGROUND_DECODE_MARGIN_FRAMES = 180;
 export const MAX_BUFFER_SIZE = 300;
+/** Hardware decoder sessions are scarce; software decoders only cost memory and threads. */
+export const MAX_HARDWARE_DECODE_POOL_SIZE = 8;
+export const MAX_SOFTWARE_DECODE_POOL_SIZE = 32;
+
+/**
+ * Decoders that may be open at once. With fewer decoders than videos on screen,
+ * every clip took another clip's decoder on every frame: 84 frames of a scene with
+ * 15 videos created 1,406 decoders and queued 77,000 chunks for 2,400 pictures,
+ * until the tab ran out of memory.
+ */
+export function getDecodePoolLimit(modes: readonly (HardwareAcceleration | undefined)[]): number {
+  return modes.every(mode => mode === 'prefer-software') ? MAX_SOFTWARE_DECODE_POOL_SIZE : MAX_HARDWARE_DECODE_POOL_SIZE;
+}
+
+/**
+ * A clip without a decoder leases one for look-ahead only when its buffered frames
+ * run low. Topping up by one frame each time recycled other clips' decoders.
+ */
+export function shouldDeferLookahead(hasDecoder: boolean, sampleIndex: number, targetSampleIndex: number): boolean {
+  return !hasDecoder && sampleIndex - targetSampleIndex > BUFFER_AHEAD_FRAMES / 2;
+}
+
 /** Decoded frames all clips of one export may hold together (NV12/I420, 1.5 bytes per pixel). */
 export const DECODED_FRAME_BUDGET_BYTES = 2 * 1024 ** 3;
 export const DECODE_BATCH_SIZE = 90;

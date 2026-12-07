@@ -22,6 +22,7 @@ vi.mock('../../src/engine/ParallelDecodeManager', () => ({
   },
 }));
 vi.mock('../../src/engine/export/clipPreparation/sourceResolution', () => ({
+  getClipSourceCacheKey: (clip: { id: string }) => clip.id,
   loadClipFileData: vi.fn(async () => new ArrayBuffer(8)),
 }));
 

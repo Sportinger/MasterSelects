@@ -26,6 +26,7 @@ import {
   getBackgroundDecodeMargin,
   getBufferedTimeRangeForLog,
   hasUsableBufferedFrame,
+  shouldDeferLookahead,
 } from './scheduling';
 import { hasExpectedBufferedFrame, isExpectedFrameInFlight, type ClipDecoder } from './clipDecoderState';
 import { FAST_EXPORT_NEIGHBOUR_TOLERANCE_MULTIPLIER } from './frameLookup';
@@ -211,7 +212,7 @@ export async function prefetchFramesForTime(
             log.warn(`"${clipDecoder.clipName}": upcoming-frame prefetch failed`, error);
           });
         }
-      } else {
+      } else if (!shouldDeferLookahead(clipDecoder.decoder !== null, clipDecoder.sampleIndex, targetSampleIndex)) {
         // Frame buffered or still decoding - background decode for future frames
         log.debug(`"${clipInfo.clipName}": Background decode (frame ${frameInBuffer ? 'in buffer' : 'in flight'})`);
         void deps.decodeAhead(clipDecoder, decodeTarget, false).catch(error => {

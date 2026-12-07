@@ -20,6 +20,8 @@ export interface ParallelDecodeClipWindow {
 export interface ParallelDecodeClipInfo extends ParallelDecodeClipWindow {
   clipId: string;
   clipName: string;
+  /** Same key = same file: clips share its parsed samples. */
+  sourceKey?: string;
   fileData?: ArrayBuffer;
   loadFileData?: () => Promise<ArrayBuffer>;
   parentClipId?: string;

@@ -34,6 +34,7 @@ import { exportDiagnostics } from '../services/export/exportDiagnostics';
 import { getNormalizedSampleSourceTime, getPresentationOffsetSeconds } from './parallelDecode/sampleTiming';
 import {
   MAX_BUFFER_SIZE,
+  getDecodePoolLimit,
   UPCOMING_CLIP_PREFETCH_SECONDS,
   collectPresentationKeyframeCandidates,
   createDecodeSchedulingPlan,
@@ -48,7 +49,8 @@ import {
   createParallelDecodeRuntimeSnapshot,
   type ParallelDecodeRuntimeSnapshot,
 } from './parallelDecode/runtimeSnapshot';
-import { createEncodedChunkForSample, parseMP4TrackInfo } from './parallelDecode/mp4Parsing';
+import { createEncodedChunkForSample } from './parallelDecode/mp4Parsing';
+import { SharedParsedSources } from './parallelDecode/sharedSources';
 import {
   buildClipRuntimeSnapshot,
   clearFrameBufferState,
@@ -85,8 +87,6 @@ export type {
   ParallelDecodeRuntimeSnapshot,
 } from './parallelDecode/runtimeSnapshot';
 
-export const MAX_PARALLEL_DECODE_POOL_SIZE = 8;
-
 /** A neighbour frame stood in for the right one: never silent, counted like a previous-frame fallback. */
 function recordNeighbourFallback(fallback: ParallelDecodeNeighbourFallback): void {
   exportDiagnostics.recordNeighbourFrameFallback(fallback);
@@ -96,6 +96,7 @@ export class ParallelDecodeManager {
   private clipDecoders: Map<string, ClipDecoder> = new Map();
   private clipInfos: Map<string, ClipInfo> = new Map();
   private clipInitializationPromises: Map<string, Promise<ClipDecoder>> = new Map();
+  private readonly parsedSources = new SharedParsedSources();
   private isActive = false;
   private decodePromises: Map<string, Promise<void>> = new Map();
   private frameTolerance = 50_000;  // Default 50ms in microseconds
@@ -120,11 +121,7 @@ export class ParallelDecodeManager {
    * later, when the sliding export window reaches this clip.
    */
   private async initializeClip(clipInfo: ClipInfo): Promise<ClipDecoder> {
-    const fileData = clipInfo.fileData ?? await clipInfo.loadFileData?.();
-    if (!fileData) {
-      throw new Error(`FAST export failed: Could not load file data for clip "${clipInfo.clipName}".`);
-    }
-    const parseResult = await parseMP4TrackInfo({ ...clipInfo, fileData });
+    const parseResult = await this.parsedSources.acquire(clipInfo);
     const hwAccel = await this.findSupportedHwAccel(parseResult.baseConfig, clipInfo.clipName);
     const codecConfig = createHardwareDecoderConfig(parseResult.baseConfig, hwAccel);
 
@@ -239,7 +236,7 @@ export class ParallelDecodeManager {
     this.touchDecoder(clipDecoder);
     log.info(
       `Decoder leased to "${clipDecoder.clipName}" ` +
-      `(${this.getActiveDecoderCount()}/${MAX_PARALLEL_DECODE_POOL_SIZE} active)`
+      `(${this.getActiveDecoderCount()}/${this.getPoolLimit(clipDecoder)} active)`
     );
     return decoder;
   }
@@ -252,6 +249,11 @@ export class ParallelDecodeManager {
       }
     }
     return count;
+  }
+
+  private getPoolLimit(clipDecoder: ClipDecoder): number {
+    const open = Array.from(this.clipDecoders.values()).filter(item => item.decoder && item.decoder.state !== 'closed');
+    return getDecodePoolLimit([clipDecoder, ...open].map(item => item.codecConfig.hardwareAcceleration));
   }
 
   private releaseDecoderHandle(clipDecoder: ClipDecoder): void {
@@ -281,7 +283,8 @@ export class ParallelDecodeManager {
       this.releaseDecoderHandle(clipDecoder);
     }
 
-    while (this.getActiveDecoderCount() >= MAX_PARALLEL_DECODE_POOL_SIZE) {
+    const poolLimit = this.getPoolLimit(clipDecoder);
+    while (this.getActiveDecoderCount() >= poolLimit) {
       const candidate = Array.from(this.clipDecoders.values())
         .filter(item =>
           item !== clipDecoder &&
@@ -303,7 +306,7 @@ export class ParallelDecodeManager {
         .filter((promise): promise is Promise<void> => promise !== null);
       if (pending.length === 0) {
         throw new Error(
-          `FAST export decoder pool is saturated (${MAX_PARALLEL_DECODE_POOL_SIZE} active decoders).`
+          `FAST export decoder pool is saturated (${poolLimit} active decoders).`
         );
       }
       await Promise.race(pending);
@@ -815,6 +818,7 @@ export class ParallelDecodeManager {
         }
         clearFrameBufferState(clipDecoder);
         this.clipDecoders.delete(clipDecoder.clipId);
+        this.parsedSources.release(clipInfo);
         continue;
       }
 
@@ -947,6 +951,7 @@ export class ParallelDecodeManager {
     this.clipDecoders.clear();
     this.clipInfos.clear();
     this.clipInitializationPromises.clear();
+    this.parsedSources.clear();
     this.decodePromises.clear();
     log.info('Cleaned up');
   }

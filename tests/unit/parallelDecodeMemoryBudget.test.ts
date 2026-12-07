@@ -5,6 +5,8 @@ import {
   DECODED_FRAME_BUDGET_BYTES,
   createDecodeSchedulingPlan,
   getBackgroundDecodeMargin,
+  getDecodePoolLimit,
+  shouldDeferLookahead,
 } from '../../src/engine/parallelDecode/scheduling';
 
 describe('parallel decode memory budget', () => {
@@ -16,6 +18,17 @@ describe('parallel decode memory budget', () => {
     const margin = getBackgroundDecodeMargin(1920, 1080, 6);
     expect(margin).toBeGreaterThan(0);
     expect((margin + BUFFER_AHEAD_FRAMES) * 1920 * 1080 * 1.5 * 6).toBeLessThanOrEqual(DECODED_FRAME_BUDGET_BYTES);
+  });
+
+  it('gives every software-decoded clip of a busy scene its own decoder and keeps hardware sessions scarce', () => {
+    expect(getDecodePoolLimit(Array(15).fill('prefer-software'))).toBeGreaterThan(15);
+    expect(getDecodePoolLimit(['prefer-software', 'prefer-hardware'])).toBe(8);
+  });
+
+  it('leases a decoder for look-ahead only when the buffered frames run low', () => {
+    expect(shouldDeferLookahead(false, 159, 100)).toBe(true);
+    expect(shouldDeferLookahead(false, 120, 100)).toBe(false);
+    expect(shouldDeferLookahead(true, 159, 100)).toBe(false);
   });
 
   it('drops the background margin when many clips play at once, never the base look-ahead', () => {

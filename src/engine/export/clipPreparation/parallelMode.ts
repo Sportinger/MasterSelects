@@ -5,7 +5,7 @@ import { ParallelDecodeManager } from '../../ParallelDecodeManager';
 import { FAST_EXPORT_NEIGHBOUR_TOLERANCE_MULTIPLIER } from '../../parallelDecode/frameLookup';
 import type { ClipPreparationModeResult, ExportClipState } from '../ClipPreparation';
 import { getClipMediaFileId } from './admission';
-import { type ClipFileDataCache, loadClipFileData } from './sourceResolution';
+import { type ClipFileDataCache, getClipSourceCacheKey, loadClipFileData } from './sourceResolution';
 import type { NestedVideoClip } from './nestedVideoClips';
 
 const log = Logger.create('ClipPreparation');
@@ -60,6 +60,7 @@ export async function initializeParallelDecoding(
 
       return {
         clipId: clip.id,
+        sourceKey: getClipSourceCacheKey(clip, mediaFile),
         clipName: clip.name,
         loadFileData: createFileDataLoader(clip, mediaFile ?? null, false),
         startTime: clip.startTime,
@@ -84,6 +85,7 @@ export async function initializeParallelDecoding(
 
       return {
         clipId: clip.id,
+        sourceKey: getClipSourceCacheKey(clip, mediaFile),
         clipName: `${parentClip.name}/${clip.name}`,
         loadFileData: createFileDataLoader(clip, mediaFile ?? null, true),
         startTime: clip.startTime,
