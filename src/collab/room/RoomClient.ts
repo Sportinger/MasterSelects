@@ -3,14 +3,17 @@ import { COLLAB_RULES_VERSION, type CollabClientMessage, type CollabInvite, type
 import { MemorySequencerStore } from '../sequencer/MemorySequencerStore';
 import { Sequencer, type SequencerConnection } from '../sequencer/Sequencer';
 import type { JsonValue } from '../../services/project/repository/contracts';
-import { ROOM_HOST, type ManageMessage, type OrderPosition, type RoomClientMessage, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
+import { ROOM_HOST, type IceServer, type RelayState, type ManageMessage, type OrderPosition, type RoomClientMessage, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
 
 /** An open, ordered and reliable line to another device. */
 export interface PeerChannel { readonly deviceId: string; send(message: CollabClientMessage | CollabServerMessage): void; close(): void }
 export interface PeerEvents { opened(channel: PeerChannel): void; message(channel: PeerChannel, message: CollabClientMessage | CollabServerMessage): void; closed(channel: PeerChannel): void }
 /** Direct connections between devices. `signal` carries what the room passed on from the other side. */
-export interface PeerNetwork { connect(deviceId: string): void; signal(deviceId: string, data: JsonValue): void; close(deviceId: string): void }
-export interface RoomView { online: boolean; mode: RoomMode; host: string | null; members: CollabMember[]; peers: RoomPeer[]; invites: Omit<CollabInvite, 'secretHash'>[] }
+export interface PeerNetwork { connect(deviceId: string): void; signal(deviceId: string, data: JsonValue): void; close(deviceId: string): void;
+  /** `relay`: whether the servers include one. Lines through a relay that is no longer allowed end. */
+  configure?(iceServers: IceServer[], relay: RelayState): void;
+}
+export interface RoomView { online: boolean; mode: RoomMode; host: string | null; members: CollabMember[]; peers: RoomPeer[]; invites: Omit<CollabInvite, 'secretHash'>[]; relay: RelayState }
 export interface RoomClientEvents { changed?(view: RoomView): void; refused?(code: Extract<RoomServerMessage, { type: 'refused' }>['code']): void; /** Delays a new attempt to reach the ordering device. */ later?(action: () => void): void }
 const REDIAL_MS = 1000;
 
@@ -27,7 +30,8 @@ export class RoomClient {
   /** Where the own edits go: a device id, the room, or nobody yet. */
   private source: string | null = null;
   private line: PeerChannel | null = null;
-  private view: RoomView = { online: false, mode: 'device', host: null, members: [], peers: [], invites: [] };
+  private view: RoomView = { online: false, mode: 'device', host: null, members: [], peers: [], invites: [], relay: 'unavailable' };
+  private iceExpiresAt: number | null = null;
   constructor(client: CollabClient, network: (events: PeerEvents, signal: (to: string, data: JsonValue) => void) => PeerNetwork, events: RoomClientEvents = {}) {
     this.client = client; this.events = events;
     this.peers = network({ opened: channel => this.opened(channel), message: (channel, message) => this.peerMessage(channel, message), closed: channel => this.closed(channel) },
@@ -46,6 +50,7 @@ export class RoomClient {
     if (this.source === ROOM_HOST) this.leave();
   }
   close(): void { this.sendToRoom = null; this.leave(); this.stopHosting(); }
+  relayUsed(bytes: number): boolean { if (!this.sendToRoom) return false; this.sendToRoom({ type: 'relay-used', bytes }); return true; }
   manage(message: ManageMessage): void { this.sendToRoom?.({ type: 'manage', message }); }
   setMode(mode: RoomMode): void { this.sendToRoom?.({ type: 'mode', mode }); }
 
@@ -60,6 +65,7 @@ export class RoomClient {
         break;
       }
       case 'position-wanted': this.sendToRoom?.({ type: 'position', position: this.position() }); break;
+      case 'ice': this.iceExpiresAt = message.expiresAt; this.peers.configure?.(message.iceServers, message.relay); this.show({ relay: message.relay }); break;
       case 'state-wanted': {
         const { lineage } = this.client.order;
         for (const chunk of this.client.createSnapshot()) this.sendToRoom?.({ type: 'state', rules: COLLAB_RULES_VERSION, lineage, chunk });
@@ -109,7 +115,10 @@ export class RoomClient {
   /** The ordering device may just be starting or reloading. */
   private redial(): void {
     (this.events.later ?? (action => { setTimeout(action, REDIAL_MS); }))(() => {
-      if (this.source && this.source === this.view.host && this.view.online && !this.hosted && !this.line && this.source !== ROOM_HOST) this.peers.connect(this.source);
+      if (this.source && this.source === this.view.host && this.view.online && !this.hosted && !this.line && this.source !== ROOM_HOST) {
+        if (this.iceExpiresAt !== null && Date.now() > this.iceExpiresAt) this.sendToRoom?.({ type: 'ice-renew' });
+        this.peers.connect(this.source);
+      }
     });
   }
   private opened(channel: PeerChannel): void {

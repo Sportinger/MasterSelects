@@ -9,7 +9,7 @@ const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
-  const { roomId, room, member, connection } = useCollabStore();
+  const { roomId, room, member, connection, relayed } = useCollabStore();
   const signedIn = useAccountStore(state => state.session?.authenticated === true), openAuthDialog = useAccountStore(state => state.openAuthDialog);
   const [name, setName] = useState(getCollabName), [role, setRole] = useState<CollabRole>('edit');
   const [link, setLink] = useState<string | null>(null), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
@@ -39,6 +39,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     <CollabDialog title="People in this project" onClose={onClose}>
       {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.</p>}
       {connection === 'offline' && <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>}
+      {relayed && <p>Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.</p>}
+      {room?.relay === 'limit' && <p className="collab-error">This project has used up its relay traffic for this month. People in other networks may not reach you until next month.</p>}
       <ul className="collab-people">
         {room?.members.map(person => (
           <li key={person.memberId}>

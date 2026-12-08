@@ -14,6 +14,8 @@ interface CollabStore {
   /** Own edits the others do not have yet. */
   waiting: number;
   room: RoomView | null;
+  /** Edits pass through the relay because the networks allow no direct line. */
+  relayed: boolean;
   /** What happened to own edits; nothing is taken back silently. */
   messages: CollabMessage[];
   dialog: 'share' | 'join' | null;
@@ -21,7 +23,7 @@ interface CollabStore {
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, relayed: false, messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 /** Live state of the shared project for the interface. Nothing here is saved. */

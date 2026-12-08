@@ -10,6 +10,10 @@ export interface OrderPosition { term: string | null; sequence: number }
 export interface RoomPeer { deviceId: string; memberId: string }
 export type ManageMessage = Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>;
 
+export interface IceServer { urls: string | string[]; username?: string; credential?: string }
+/** `limit`: the room used up its relay traffic for this month. */
+export type RelayState = 'available' | 'limit' | 'unavailable';
+
 export type RoomClientMessage =
   | { type: 'join'; deviceId: string; position: OrderPosition; /** This device is still ordering under this term. */ hosting: string | null }
   | { type: 'position'; position: OrderPosition }
@@ -21,7 +25,11 @@ export type RoomClientMessage =
   | { type: 'mode'; mode: RoomMode }
   /** The ordering device hands its state to the room. */
   | { type: 'state'; rules: number; lineage: OrderLineage; chunk: SnapshotChunk }
-  | { type: 'order'; message: CollabClientMessage };
+  | { type: 'order'; message: CollabClientMessage }
+  /** The relay credentials ran out. */
+  | { type: 'ice-renew' }
+  /** Bytes this device sent and received through the relay since the last report. */
+  | { type: 'relay-used'; bytes: number };
 export type RoomServerMessage =
   | { type: 'room'; mode: RoomMode; host: string | null; member: CollabMember; members: CollabMember[]; peers: RoomPeer[] }
   /** Nobody orders right now: answer with the own position. */
@@ -30,6 +38,8 @@ export type RoomServerMessage =
   | { type: 'signal'; from: string; memberId: string; data: JsonValue }
   | { type: 'invites'; invites: Omit<CollabInvite, 'secretHash'>[] }
   | { type: 'order'; message: CollabServerMessage }
+  /** How to reach the other devices; the first message on a new connection. */
+  | { type: 'ice'; iceServers: IceServer[]; relay: RelayState; expiresAt: number | null }
   | { type: 'refused'; code: 'membership' | 'device' | 'cloud' };
 /** Checked by whoever runs the room, before a connection reaches it. */
 export interface RoomIdentity { memberId: string; name: string; kind: CollabMember['kind']; guest?: true; /** May move the order into the always reachable room. */ cloud?: true }

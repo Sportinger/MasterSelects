@@ -1,5 +1,6 @@
 import type { CollabClientMessage, CollabServerMessage } from '../../collab/protocol';
 import type { PeerChannel, PeerEvents, PeerNetwork } from '../../collab/room/RoomClient';
+import type { IceServer, RelayState } from '../../collab/room/roomProtocol';
 import type { JsonValue } from '../project/repository/contracts';
 import { Logger } from '../logger';
 
@@ -7,22 +8,34 @@ const log = Logger.create('PeerLinks');
 /** Data channels carry small messages everywhere; longer ones travel in parts. */
 const PART_CHARS = 16 * 1024, HIGH_WATER = 4 * 1024 * 1024, LOW_WATER = 1024 * 1024;
 /** An attempt whose signals got lost never fails by itself. */
-const CONNECT_MS = 10_000;
+const CONNECT_MS = 10_000, RELAY_CHECK_MS = 10_000;
 type Signal = { offer: string } | { answer: string } | { candidate: RTCIceCandidateInit } | { bye: true };
-interface Link { connection: RTCPeerConnection; channel: RTCDataChannel | null; peer: PeerChannel | null; candidates: RTCIceCandidateInit[]; queue: string[]; parts: string[]; done: boolean }
+interface Link { connection: RTCPeerConnection; channel: RTCDataChannel | null; peer: PeerChannel | null; candidates: RTCIceCandidateInit[]; queue: string[]; parts: string[]; done: boolean; /** This side reports the relay traffic. */ caller: boolean; relayed: boolean; counted: number; /** Characters carried since the last count, for a line that ends in between. */ carried: number }
 
-/** Direct WebRTC lines to other devices; edits never pass through a server on this way. */
+export interface RelayEvents { /** Some line runs through the relay, or none does any more. */ relayed?(relayed: boolean): void; /** False: try again later. */ used?(bytes: number): boolean }
+
+/** WebRTC lines to other devices: direct where the networks allow it, otherwise encrypted through a relay. */
 export class PeerLinks implements PeerNetwork {
   private readonly links = new Map<string, Link>();
   private readonly events: PeerEvents;
   private readonly sendSignal: (to: string, data: JsonValue) => void;
-  private readonly configuration: RTCConfiguration;
-  constructor(events: PeerEvents, sendSignal: (to: string, data: JsonValue) => void, iceServers: RTCIceServer[]) {
-    this.events = events; this.sendSignal = sendSignal; this.configuration = { iceServers };
+  private readonly relay: RelayEvents;
+  private configuration: RTCConfiguration = { iceServers: [] };
+  private readonly timer: ReturnType<typeof setInterval>;
+  constructor(events: PeerEvents, sendSignal: (to: string, data: JsonValue) => void, relay: RelayEvents = {}) {
+    this.events = events; this.sendSignal = sendSignal; this.relay = relay;
+    this.timer = setInterval(() => { for (const link of this.links.values()) void this.checkRelay(link); }, RELAY_CHECK_MS);
   }
+  configure(iceServers: IceServer[], relay: RelayState): void {
+    this.configuration = { iceServers };
+    if (relay === 'limit') for (const [deviceId, link] of [...this.links]) if (link.relayed) this.end(deviceId, link);
+  }
+  /** True when edits to this device pass through the relay. Original media must not use such a line. */
+  isRelayed(deviceId: string): boolean { return this.links.get(deviceId)?.relayed ?? false; }
+  dispose(): void { clearInterval(this.timer); this.closeAll(); }
   connect(deviceId: string): void {
     this.drop(deviceId);
-    const link = this.create(deviceId);
+    const link = this.create(deviceId, true);
     this.bind(deviceId, link, link.connection.createDataChannel('collab', { ordered: true }));
     void link.connection.createOffer().then(async offer => { await link.connection.setLocalDescription(offer); this.signalTo(deviceId, { offer: offer.sdp! }); }).catch(error => this.failed(deviceId, link, error));
   }
@@ -30,7 +43,7 @@ export class PeerLinks implements PeerNetwork {
     const signal = data as unknown as Signal;
     if ('offer' in signal) {
       this.drop(deviceId);
-      const link = this.create(deviceId);
+      const link = this.create(deviceId, false);
       link.connection.ondatachannel = event => this.bind(deviceId, link, event.channel);
       void (async () => {
         await this.describe(link, { type: 'offer', sdp: signal.offer });
@@ -49,9 +62,9 @@ export class PeerLinks implements PeerNetwork {
   closeAll(): void { for (const deviceId of [...this.links.keys()]) this.close(deviceId); }
 
   private signalTo(deviceId: string, signal: Signal): void { this.sendSignal(deviceId, signal as unknown as JsonValue); }
-  private create(deviceId: string): Link {
+  private create(deviceId: string, caller: boolean): Link {
     const connection = new RTCPeerConnection(this.configuration);
-    const link: Link = { connection, channel: null, peer: null, candidates: [], queue: [], parts: [], done: false };
+    const link: Link = { connection, channel: null, peer: null, candidates: [], queue: [], parts: [], done: false, caller, relayed: false, counted: 0, carried: 0 };
     this.links.set(deviceId, link);
     connection.onicecandidate = event => { if (event.candidate) this.signalTo(deviceId, { candidate: event.candidate.toJSON() }); };
     connection.onconnectionstatechange = () => { if (connection.connectionState === 'failed' || connection.connectionState === 'closed') this.end(deviceId, link); };
@@ -66,11 +79,12 @@ export class PeerLinks implements PeerNetwork {
     link.channel = channel; channel.bufferedAmountLowThreshold = LOW_WATER;
     const peer: PeerChannel = { deviceId, send: message => this.send(link, message), close: () => this.end(deviceId, link) };
     link.peer = peer;
-    channel.onopen = () => { if (!link.done) this.events.opened(peer); };
+    channel.onopen = () => { if (link.done) return; this.events.opened(peer); void this.checkRelay(link); };
     channel.onbufferedamountlow = () => this.pump(link);
     channel.onclose = () => this.end(deviceId, link);
     channel.onmessage = event => {
       const part = event.data as string;
+      link.carried += part.length;
       link.parts.push(part.slice(1));
       if (part[0] === '+') return;
       const text = link.parts.join(''); link.parts = [];
@@ -88,15 +102,30 @@ export class PeerLinks implements PeerNetwork {
   }
   private pump(link: Link): void {
     let sent = 0;
-    while (sent < link.queue.length && link.channel?.readyState === 'open' && link.channel.bufferedAmount < HIGH_WATER) link.channel.send(link.queue[sent++]!);
+    while (sent < link.queue.length && link.channel?.readyState === 'open' && link.channel.bufferedAmount < HIGH_WATER) { const part = link.queue[sent++]!; link.carried += part.length; link.channel.send(part); }
     if (sent) link.queue.splice(0, sent);
   }
+  private async checkRelay(link: Link): Promise<void> {
+    if (link.done || link.channel?.readyState !== 'open') return;
+    const stats = await link.connection.getStats(), reports = new Map<string, Record<string, unknown>>();
+    stats.forEach((report: Record<string, unknown>) => { reports.set(report.id as string, report); });
+    const transport = [...reports.values()].find(report => report.type === 'transport'), pair = reports.get(transport?.selectedCandidatePairId as string);
+    if (!pair || link.done) return;
+    const was = link.relayed;
+    link.relayed = [pair.localCandidateId, pair.remoteCandidateId].some(id => reports.get(id as string)?.candidateType === 'relay');
+    const total = (pair.bytesSent as number) + (pair.bytesReceived as number);
+    if (link.relayed && link.caller && total > link.counted && this.relay.used?.(total - link.counted)) { link.counted = total; link.carried = 0; }
+    if (was !== link.relayed) this.showRelay();
+  }
+  private showRelay(): void { this.relay.relayed?.([...this.links.values()].some(link => link.relayed)); }
   private failed(deviceId: string, link: Link, error: unknown): void { log.warn('Direct connection to another device failed', error); this.end(deviceId, link); }
   private drop(deviceId: string): void { const link = this.links.get(deviceId); if (link) this.end(deviceId, link); }
   private end(deviceId: string, link: Link): void {
     if (link.done) return;
     link.done = true; link.queue = [];
+    if (link.relayed && link.caller && link.carried) this.relay.used?.(link.carried);
     if (this.links.get(deviceId) === link) this.links.delete(deviceId);
+    if (link.relayed) this.showRelay();
     link.connection.onconnectionstatechange = null; link.connection.close();
     this.events.closed(link.peer ?? { deviceId, send: () => {}, close: () => {} });
   }

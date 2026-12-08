@@ -7,6 +7,15 @@ workers_dev = false
 name = "COLLAB_ROOM"
 class_name = "CollabRoom"
 
+[[durable_objects.bindings]]
+name = "COLLAB_RELAY_USAGE"
+class_name = "RelayUsage"
+
+# Relay (TURN) for networks without a direct way between devices. The key is set with
+# `wrangler secret put TURN_KEY_ID` and `wrangler secret put TURN_KEY_TOKEN`, never here.
+[vars]
+RELAY_ROOM_LIMIT_MB = "2000"
+
 [[migrations]]
 tag = "v1"
-new_sqlite_classes = ["CollabRoom"]
+new_sqlite_classes = ["CollabRoom", "RelayUsage"]

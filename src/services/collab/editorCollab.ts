@@ -21,12 +21,9 @@ import { readOutbox, SharedProject, type StoredOutbox } from './SharedProject';
 
 const log = Logger.create('EditorCollab');
 const ROOM_JOURNAL = 'collab/room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100;
-/** Servers that help devices in different networks find each other. None: direct lines work in the same network only. */
-const ICE_SERVERS: RTCIceServer[] = [];
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
 interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
-const peerNetwork: ConstructorParameters<typeof RoomClient>[1] = (events, signal) => new PeerLinks(events, signal, ICE_SERVERS);
 
 let active: { session: RepositorySession; record: RoomRecord; room: RoomClient; stop(): void } | null = null;
 
@@ -69,7 +66,8 @@ function start(session: RepositorySession, record: RoomRecord, position: SharedR
     outbox: entries => setState({ waiting: entries.length }),
     status: status => { if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state); },
   });
-  const room = new RoomClient(project.client, peerNetwork, {
+  let links!: PeerLinks;
+  const room: RoomClient = new RoomClient(project.client, (events, signal) => links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used: bytes => room.relayUsed(bytes) }), {
     changed: (view: RoomView) => setState({ room: view, member: view.members.find(member => member.memberId === view.peers.find(peer => peer.deviceId === record.deviceId)?.memberId) ?? useCollabStore.getState().member }),
     refused: code => {
       if (code !== 'cloud') { showConnection('refused'); log.warn(`The room turned this device away (${code})`); return; }
@@ -80,7 +78,7 @@ function start(session: RepositorySession, record: RoomRecord, position: SharedR
   const stop = (): void => {
     if (active?.session !== session) return;
     active = null; if (waitTimer) clearInterval(waitTimer);
-    socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
+    links.dispose(); socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
   active = { session, record, room, stop };
   return stop;
@@ -125,12 +123,13 @@ function fetchState(roomId: string, secret: string, deviceId: string, signal?: A
     const finish = (error: Error | null): void => {
       clearTimeout(timer); signal?.removeEventListener('abort', cancel);
       const { lineage, devices } = client.order, entities = client.replica.confirmedEntities(), { sequence } = client.replica;
-      queueMicrotask(() => { socket.close(); room.close(); });
+      queueMicrotask(() => { links.dispose(); socket.close(); room.close(); });
       if (error) reject(error); else resolve({ entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
     };
     const cancel = (): void => finish(new DOMException('Joining was cancelled', 'AbortError'));
     const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') finish(null); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
-    const room = new RoomClient(client, peerNetwork, { refused: () => finish(new Error('This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
+    let links!: PeerLinks;
+    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { refused: () => finish(new Error('This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
     const socket = new RoomSocket(roomId, room, secret);
     const timer = setTimeout(() => finish(new Error('Nobody who has this project open could be reached. Ask them to open it and try again.')), JOIN_WAIT_MS);
     signal?.addEventListener('abort', cancel);

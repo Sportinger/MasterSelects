@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { build } from 'esbuild';
 import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -10,15 +12,18 @@ import { timelineProject } from '../helpers/collab/timelineFixture';
 
 const ROOM = 'room-0123456789-abcdefgh', ORIGIN = 'https://editor.test', URL_ = `${ORIGIN}/api/collab/rooms/${ROOM}`;
 let worker: Miniflare;
+const asked: { authorization?: string; body: string }[] = [];
+const turn = createServer((request, response) => { let body = ''; request.on('data', part => { body += part; }).on('end', () => { asked.push({ authorization: request.headers.authorization, body }); response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify({ iceServers: { urls: ['turn:relay.test'], username: 'u', credential: 'short-lived' } })); }); });
 beforeAll(async () => {
+  await new Promise<void>(resolve => { turn.listen(0, '127.0.0.1', resolve); });
   // The real door and the real Durable Object; only the login is replaced by a header.
-  const entry = `export { CollabRoom } from './workers/collab-room/src/index.ts'; import { onRequest } from './functions/api/collab/rooms/[id].ts';
+  const entry = `export { CollabRoom, RelayUsage } from './workers/collab-room/src/index.ts'; import { onRequest } from './functions/api/collab/rooms/[id].ts';
     export default { fetch(request, env) { const id = request.headers.get('X-Test-User'); return onRequest({ request, env, params: { id: new URL(request.url).pathname.split('/').at(-1) }, data: { user: id ? { id, email: id + '@private.test' } : null } }); } };`;
   const { outputFiles } = await build({ stdin: { contents: entry, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', write: false, target: 'es2022' });
-  worker = new Miniflare(convertV4MiniflareOptions({ modules: true, script: outputFiles[0]!.text, compatibilityDate: '2026-03-18', durableObjects: { COLLAB_ROOM: { className: 'CollabRoom', useSQLite: true } }, bindings: { SESSION_SECRET: 'test-only', COLLAB_CLOUD_ROOMS: 'on' } }));
+  worker = new Miniflare(convertV4MiniflareOptions({ modules: true, script: outputFiles[0]!.text, compatibilityDate: '2026-03-18', durableObjects: { COLLAB_ROOM: { className: 'CollabRoom', useSQLite: true }, COLLAB_RELAY_USAGE: { className: 'RelayUsage', useSQLite: true } }, bindings: { SESSION_SECRET: 'test-only', COLLAB_CLOUD_ROOMS: 'on', TURN_KEY_ID: 'key', TURN_KEY_TOKEN: 'turn-secret', TURN_API_ORIGIN: `http://127.0.0.1:${(turn.address() as AddressInfo).port}`, RELAY_ROOM_LIMIT_MB: '1' } }));
   await worker.ready;
 }, 60_000);
-afterAll(async () => { await worker?.dispose(); });
+afterAll(async () => { await worker?.dispose(); turn.close(); });
 
 const door = (headers: Record<string, string>, method = 'GET') => worker.dispatchFetch(URL_, { method, headers: { Origin: ORIGIN, ...headers } });
 async function join(client: CollabClient, user: string | null, protocols: string) {
@@ -51,4 +56,10 @@ it('runs a shared project in the real worker: door, invitation, cloud order, gue
   const body = { rules: 1, label: 'Try', source: 'user', createdAt: 0, steps: [{ kind: 'create' as const, entity: 'comments/x', type: 'comment', value: { text: 'Hi' } }] };
   guestClient.submit('edit', body, 'edit'); await until(() => guestClient.pending.length === 0); expect(annClient.replica.entities.has('comments/x')).toBe(false);
   guestClient.submit('comment', body, 'comment'); await until(() => annClient.replica.entities.has('comments/x'));
+  // Relay: only short-lived credentials reach a device, strangers get none, and everyone hears when the limit is reached.
+  expect(ann.seen[0]).toMatchObject({ type: 'ice', relay: 'available' }); expect(ann.text()).toContain('short-lived'); expect(ann.text()).not.toContain('turn-secret');
+  expect(asked[0]!.authorization).toBe('Bearer turn-secret'); expect(stranger.text()).not.toContain('"ice"');
+  ann.room.relayUsed(1_500_000); await until(() => guest.room.getView().relay === 'limit' && ann.room.getView().relay === 'limit');
+  const usage = await worker.getDurableObjectNamespace('COLLAB_RELAY_USAGE'), report = await (await usage.get(usage.idFromName('all')).fetch('https://relay/')).json();
+  expect(report).toMatchObject({ months: [{ bytes: 1_500_000, rooms: 1 }] });
 }, 30_000);
