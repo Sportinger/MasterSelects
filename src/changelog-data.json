@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-08",
+    "type": "new",
+    "title": "MasterSelects 3.4.6",
+    "description": "Play your video with an instrument: Live Notes turns live drums, bass, melody and a part you teach by playing it once into MIDI values, every parameter maps to Live Notes or a controller knob from its right-click menu, and the MIDI Mapping tab shows your controller with labels, LEDs and pickup positions. New effects made for it: Transform as a stackable effect, 3D Morph for any 3D mesh, and a Projector that lights models with live video. Right-click the scene handles button in the preview for an overlay menu, set per preview mode, with safe areas, names, axes and light shapes. Color work gets a reference still with a draggable wipe and per-clip versions for shared grades, clips take their own label color, multicam cuts roll by dragging an edge, and the Slot Grid shows deck tabs and its live program. Exports larger than the browser's storage are written straight into a file you pick. Many fixes from real error reports: old projects with retired fields open again, the guided tour and open drags no longer block edits or opening another project, a moved project folder asks for its new place and can be continued there, Save As and backups no longer fail on a view that was never saved, exact first and last frames in HEVC, ProRes and HAP exports, long FFmpeg exports, iPhone screen recordings in software decoding, very wide sources, and 3D, splats and scopes that rebuild after the GPU was lost.",
+    "section": "Release"
+  },
+  {
     "date": "2026-11-16",
     "type": "new",
     "title": "MasterSelects 3.4.5",
