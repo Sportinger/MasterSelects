@@ -99,6 +99,7 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - Roles: `view`, `comment`, `edit`, `manage`. Guests without an account never get more than `comment`.
 - A link works for 30 days and 100 people. The room stores only the hash of its secret. Account ids and e-mail addresses are never shown to others.
 - Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged.
+- Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
 
 ### Testing

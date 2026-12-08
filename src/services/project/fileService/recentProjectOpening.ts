@@ -59,8 +59,13 @@ async function readRepositoryId(folder: FileSystemDirectoryHandle): Promise<stri
   try {
     const file = await (await folder.getFileHandle('project.msrepo.json')).getFile();
     if (file.size > DESCRIPTOR_MAX_BYTES) return null;
-    const descriptor = JSON.parse(await file.text()) as { repositoryId?: unknown };
-    return typeof descriptor.repositoryId === 'string' && descriptor.repositoryId ? descriptor.repositoryId : null;
+    let descriptor: { repositoryId?: unknown } | undefined;
+    try { descriptor = JSON.parse(await file.text()) as { repositoryId?: unknown }; }
+    catch {
+      const [{ directoryBackend }, { readDescriptor }] = await Promise.all([import('../repository/backends/directoryBackend'), import('../repository/persistence/descriptorFile')]);
+      descriptor = (await readDescriptor(directoryBackend(folder, 'recent-probe', false)))?.descriptor as { repositoryId?: unknown } | undefined;
+    }
+    return typeof descriptor?.repositoryId === 'string' && descriptor.repositoryId ? descriptor.repositoryId : null;
   } catch {
     return null;
   }

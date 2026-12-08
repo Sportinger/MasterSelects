@@ -2,6 +2,7 @@ import { RepositoryError, type CommitReference, type RepositoryBackend, type Rep
 import { segmentRecords, segmentPath } from '../segments/recordSegment';
 import { blobPath, storeBlob } from '../persistence/blobStorage';
 import { commitPath, readCommit } from '../persistence/publication';
+import { readDescriptor, requireCapability } from '../persistence/descriptorFile';
 import { recoverRepository } from '../persistence/recovery';
 import { pinnedCommits } from './selectiveArchive';
 import { copyImmutable, readJson, writeJson } from './streamIO';
@@ -13,9 +14,11 @@ export interface BackupOptions { views: WorkspaceSelection[]; media?: 'linked' |
 export async function backupRepository(source: RepositoryBackend, descriptor: RepositoryDescriptor, pin: CommitReference, target: RepositoryBackend, owner: RepositoryOwner, options: BackupOptions): Promise<CommitReference> {
   if (source.locationId === target.locationId) throw new RepositoryError('conflict', 'Backup requires an independent target');
   await owner.assertOwned();
-  const existingDescriptor = await target.stat('project.msrepo.json') ? await readJson<RepositoryDescriptor>(target, 'project.msrepo.json', 4096, options.signal) : null;
+  const existingDescriptor = (await readDescriptor(target, options.signal))?.descriptor ?? null;
   if (existingDescriptor && (existingDescriptor.repositoryId !== descriptor.repositoryId || existingDescriptor.lineageId !== descriptor.lineageId)) throw new RepositoryError('conflict', 'Backup target belongs to another repository');
-  await writeJson(target, 'project.msrepo.json', descriptor, options.signal);
+  // A project shared since the last backup keeps its backup folder.
+  if (existingDescriptor) for (const capability of descriptor.requiredReaderCapabilities) await requireCapability(target, capability, options.signal);
+  else await writeJson(target, 'project.msrepo.json', descriptor, options.signal);
   const prefix = `.masterselects/transport/backup-${crypto.randomUUID()}`;
   // Freeze chosen source slots now, preserving the last successful backup until completion.
   for (const view of options.views) {

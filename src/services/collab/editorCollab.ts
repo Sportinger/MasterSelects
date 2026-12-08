@@ -58,7 +58,8 @@ function start(session: RepositorySession, record: RoomRecord, position: SharedR
     return false;
   };
   const showConnection = (next: CollabConnection): void => { connection = next; setState({ connection: next }); };
-  setState({ ...COLLAB_IDLE, roomId: record.roomId, waiting: stored.outbox.length });
+  setState({ ...COLLAB_IDLE, roomId: record.roomId, waiting: stored.outbox.length,
+    messages: session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [] });
   const project = new SharedProject(coordinator, record.deviceId, position, stored, {
     project: changes => projectSharedChanges(changes, coordinator.getEntities()), ready,
     notice: notice => { const message = describeNotice(notice); setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), ...message }].slice(-20) })); },

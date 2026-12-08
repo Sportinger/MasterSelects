@@ -6,7 +6,7 @@ import { createOpfsRepositoryBackend } from '../backends/opfsBackend';
 import { getBrowserStorageRoot, getBrowserStorageRootOf, resolveBrowserStore, type BrowserStorageKind } from '../../core/browserStorageRoot';
 import { createNativeRepositoryBackend } from '../backends/nativeBackend';
 import { NativeHelperClient } from '../../../nativeHelper/NativeHelperClient';
-import { readJson } from '../archive/streamIO';
+import { DESCRIPTOR_PATH, hasDescriptor, readDescriptor } from '../persistence/descriptorFile';
 import { findCompletedBackup, completedBackupSource } from '../archive/backupCompletion';
 import { prepareArchive } from '../archive/selectiveArchive';
 import { newRepositoryDescriptor } from './RepositoryLifecycle';
@@ -98,8 +98,9 @@ export async function prepareNewRepository(location: RepositoryLocation, workspa
   forgetProbeBackend(location);
   const backend = await backendForLocation(location);
   // Three independent read-only probes: issued together, they cost one provider round trip instead of three.
-  const [descriptorFile, legacyFile, page] = await Promise.all([backend.stat('project.msrepo.json'), backend.stat('project.json'), backend.list('', undefined, 128)]);
-  if (descriptorFile || legacyFile) throw new RepositoryError('conflict', 'Project directory already contains a project');
+  const [descriptorFile, legacyFile, page] = await Promise.all([backend.stat(DESCRIPTOR_PATH), backend.stat('project.json'), backend.list('', undefined, 128)]);
+  const leftover = !descriptorFile && page.paths.some(path => path.startsWith('.masterselects/')) && await hasDescriptor(backend);
+  if (descriptorFile || legacyFile || leftover) throw new RepositoryError('conflict', 'Project directory already contains a project');
   if (page.paths.some(path => !path.includes('/') && path.toLowerCase().endsWith('.msproj'))) throw new RepositoryError('conflict', 'Directory already contains a project archive');
   const descriptor = newRepositoryDescriptor();
   // No main-thread prepareTarget: the storage worker writes the descriptor itself when the folder has none,
@@ -136,11 +137,14 @@ export async function prepareRepositoryOpen(location: RepositoryLocation, worksp
   // round trip chain instead of five on phones). The descriptor, import bindings and backup receipts are
   // read speculatively: each is only consulted on the branch that needed it before, in the same order,
   // and a speculative failure on a branch that does not use it is ignored.
-  const descriptorFile = backend.stat('project.msrepo.json');
+  const descriptorFile = hasDescriptor(backend);
   const bindings = importBindings(backend);
-  const descriptorRead = readJson<RepositoryDescriptor>(backend, 'project.msrepo.json', 65536);
+  const descriptorRead = readDescriptor(backend).then(stored => {
+    if (!stored) throw new RepositoryError('corrupt', 'The project description (project.msrepo.json) is missing.');
+    return stored.descriptor;
+  });
   const backupRead = descriptorRead.then(descriptor => findCompletedBackup(backend, descriptor));
-  for (const speculative of [bindings, descriptorRead, backupRead]) speculative.catch(() => {});
+  for (const speculative of [descriptorFile, bindings, descriptorRead, backupRead]) speculative.catch(() => {});
   // An in-place conversion that stopped midway resumes from the same folder instead of opening half-built.
   if (await descriptorFile && !await hasResumableInPlaceImport(backend, await bindings)) {
     const descriptor = await descriptorRead;

@@ -4,17 +4,18 @@ import { readCommit, commitPath } from '../services/project/repository/persisten
 import { CommittedMetadataReader } from '../services/project/repository/index/CommittedMetadataReader';
 import { hashSourceResumable } from '../services/project/repository/segments/sourceHashCheckpoints';
 import { RepositoryJournalReader, createJournalIndexCache } from '../services/project/repository/journal/RepositoryJournalReader';
-import { RepositoryError, toRepositoryError, type RepositoryBackend, type RepositoryDescriptor, type RepositoryOwner } from '../services/project/repository/contracts';
+import { RepositoryError, toRepositoryError, type RepositoryBackend, type RepositoryOwner } from '../services/project/repository/contracts';
 import { createFsaRepositoryBackend } from '../services/project/repository/backends/fsaBackend';
 import { createOpfsRepositoryBackend } from '../services/project/repository/backends/opfsBackend';
 import { adoptBrowserStorageKind } from '../services/project/core/browserStorageRoot';
 import { createNativeRepositoryBackend } from '../services/project/repository/backends/nativeBackend';
 import { RepositoryPersistence } from '../services/project/repository/persistence/RepositoryPersistence';
+import { DESCRIPTOR_PATH, hasDescriptor, readDescriptor, replaceDescriptor, requireCapability } from '../services/project/repository/persistence/descriptorFile';
 import { recoverRepository } from '../services/project/repository/persistence/recovery';
 import { materializeProjection, materializeEntityReferences } from '../services/project/repository/persistence/projection';
 import { draftPublication } from '../services/project/repository/persistence/draftPublication';
 import { readRecord } from '../services/project/repository/segments/recordSegment';
-import { canonicalBytes, canonicalJson, parseJson } from '../services/project/repository/segments/canonical';
+import { canonicalBytes, canonicalJson } from '../services/project/repository/segments/canonical';
 import { IndexedDBMetadataIndex } from '../services/project/repository/index/IndexedDBMetadataIndex';
 import { WorkspaceViewStore } from '../services/project/repository/workspace/WorkspaceViewStore';
 import { IncomingBlobTransfer } from '../services/project/repository/persistence/IncomingBlobTransfer';
@@ -109,10 +110,10 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
   void backend.prepareDirectories?.(sessionFolders, false);
   try {
 
-    const existing = await backend.stat('project.msrepo.json');
-    if (existing) {
-      if (existing.length > 64 * 1024) throw new RepositoryError('corrupt', 'Repository descriptor exceeds size limit');
-      const actual = parseJson<RepositoryDescriptor>(await backend.read('project.msrepo.json', 0, existing.length, signal));
+    // A missing file is written below: from the new descriptor, or from the checked copy this open was prepared with.
+    const existing = await backend.stat(DESCRIPTOR_PATH), stored = existing ? await readDescriptor(backend, signal) : null;
+    if (stored) {
+      const actual = stored.descriptor;
       if (actual.format !== descriptor.format || actual.formatVersion !== 1 || actual.repositoryId !== descriptor.repositoryId || actual.lineageId !== descriptor.lineageId)
         throw new RepositoryError('conflict', 'Repository descriptor identity changed before opening');
       const supported = new Set(['records-v1', 'views-v1', 'sha256', 'shared-v1']);
@@ -136,9 +137,16 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
       ownedViews = new WorkspaceViewStore(backend, owner, descriptor.repositoryId, request.workspaceId);
       ownedViews.prefetch();
     }
+    let descriptorRepaired = false;
     if (!existing) {
       if (!owner) throw new RepositoryError('ownership', 'Creating a repository requires an exclusive writer');
-      await backend.writeNew('project.msrepo.json', (async function* () { yield canonicalBytes(descriptor); })(), signal);
+      descriptorRepaired = descriptor.requiredReaderCapabilities.length > 0 && await hasDescriptor(backend);
+      await backend.writeNew(DESCRIPTOR_PATH, (async function* () { yield canonicalBytes(descriptor); })(), signal);
+    }
+    if (owner && stored?.damaged) {
+      // The checked copy is enough to work with, so a failed repair does not keep the project closed.
+      try { await replaceDescriptor(backend, stored.descriptor, signal); descriptorRepaired = true; console.warn('[ProjectStorage] Damaged project.msrepo.json was restored from its checked copy'); }
+      catch (error) { console.warn('[ProjectStorage] Damaged project.msrepo.json could not be restored; the checked copy is used', error); }
     }
     if (owner) {
 
@@ -181,7 +189,7 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
     if (ownershipReason === 'needs-copy-restore') recovery.warnings.push('Repository identity is registered at another location; use Copy/Restore to create an independent writer identity');
     else if (ownershipReason) recovery.warnings.push('Repository location identity registry is unavailable; opened read-only');
 
-    return { ownershipReason, writable: owner !== null, writerEpoch: owner?.writerEpoch ?? null, locationId: backend.locationId, recovery };
+    return { ...(descriptorRepaired ? { descriptorRepaired } : {}), ownershipReason, writable: owner !== null, writerEpoch: owner?.writerEpoch ?? null, locationId: backend.locationId, recovery };
   } catch (error) {
     await owner?.release().catch(() => {}); index?.close(); owner = null; index = null; backend = null; persistence = null;
     throw error;
@@ -336,11 +344,8 @@ async function execute(request: StorageRequest, signal: AbortSignal, onRead?: Bl
       readRecord: reference => readRecord(requireBackend(), reference, signal) }).latestEntry(request.id, signal);
     case 'require-capability': {
       requireWriter();
-      const target = requireBackend(), size = (await target.stat('project.msrepo.json'))!.length;
-      const descriptor = parseJson<RepositoryDescriptor>(await target.read('project.msrepo.json', 0, size, signal));
-      if (descriptor.requiredReaderCapabilities.includes(request.capability)) return null;
-      const next: RepositoryDescriptor = { ...descriptor, requiredReaderCapabilities: [...descriptor.requiredReaderCapabilities, request.capability] };
-      try { await target.replaceViewSlot('project.msrepo.json', (async function* () { yield canonicalBytes(next); })(), signal); }
+      const target = requireBackend();
+      try { await requireCapability(target, request.capability, signal); }
       catch (error) {
         if (target.locationId.startsWith('native:') && String(error).includes('Only inactive view slots')) throw new RepositoryError('unsupported', 'Update the Native Helper to share projects stored through it.');
         throw error;

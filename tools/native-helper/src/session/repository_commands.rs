@@ -20,12 +20,12 @@ fn sync_directory(path: &Path) -> std::io::Result<()> {
 fn publish_file(source: &Path, target: &Path, replace: bool) -> std::io::Result<()> {
     #[cfg(windows)] {
         use std::os::windows::ffi::OsStrExt;
-        use windows_sys::Win32::Storage::FileSystem::{MoveFileExW, MOVEFILE_WRITE_THROUGH};
-        // No REPLACE_EXISTING flag: immutable destinations can never be overwritten.
-        if replace && target.exists() { fs::remove_file(target)?; }
+        use windows_sys::Win32::Storage::FileSystem::{MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH};
+        // Only slots are replaced, and in one step: without the flag immutable destinations can never be overwritten.
+        let flags = if replace { MOVEFILE_WRITE_THROUGH | MOVEFILE_REPLACE_EXISTING } else { MOVEFILE_WRITE_THROUGH };
         let from: Vec<u16> = source.as_os_str().encode_wide().chain(Some(0)).collect();
         let to: Vec<u16> = target.as_os_str().encode_wide().chain(Some(0)).collect();
-        if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), MOVEFILE_WRITE_THROUGH) } == 0 { return Err(std::io::Error::last_os_error()); }
+        if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), flags) } == 0 { return Err(std::io::Error::last_os_error()); }
         Ok(())
     }
     #[cfg(not(windows))] {

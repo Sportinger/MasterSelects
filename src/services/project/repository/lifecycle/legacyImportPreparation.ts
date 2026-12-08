@@ -1,3 +1,4 @@
+import { hasDescriptor } from '../persistence/descriptorFile';
 import type { RepositoryBackend, RepositoryDescriptor, RepositoryOwner } from '../contracts';
 import { RepositoryError } from '../contracts';
 import type { RepositoryLocation, RepositoryOpenProgress } from '../storageWorkerProtocol';
@@ -30,7 +31,7 @@ export async function findLegacyPackage(source: Pick<RepositoryBackend, 'list'>)
 
 /** Old-format folders have a package or project JSON but no repository descriptor. */
 export async function isLegacyProjectBackend(backend: RepositoryBackend): Promise<boolean> {
-  if (await backend.stat('project.msrepo.json')) return false;
+  if (await hasDescriptor(backend)) return false;
   return Boolean(await backend.stat('project.json') || await findLegacyPackage(backend));
 }
 

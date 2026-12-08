@@ -69,5 +69,7 @@ export interface StorageOpenProgress { type: 'open-progress'; sessionEpoch: stri
 /** Bytes read so far by a running blob-hash or blob-store-file request (throttled; the response follows). */
 export interface StorageRequestProgress { type: 'request-progress'; requestId: string; sessionEpoch: string; bytes: number; }
 export interface StorageOpenResult {
+  /** An interrupted write had damaged project.msrepo.json; it was restored from its checked copy. */
+  descriptorRepaired?: boolean;
   ownershipReason?: 'needs-copy-restore' | 'location-registry-unavailable'; writable: boolean; locationId: string; writerEpoch: string | null; recovery: RecoveryResult; }
 export type StorageResult = StorageOpenResult | PublicationResult | RepositoryProjection | RepositoryRecord | RevisionMetadata | MetadataPage<RevisionMetadata> | JsonValue | CommitManifest | null | number | void;
