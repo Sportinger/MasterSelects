@@ -7,6 +7,7 @@
 // With `threads` above 1 the pthread build decodes with frame threads; it needs a
 // cross-origin isolated page and falls back to the single-thread build otherwise.
 
+import { createLibavPixelLayouts, type LibavPixelFormatName, type LibavPixelLayout } from '../services/mediaRuntime/codec/libavPixelLayouts';
 import { libavThreadsUnavailableReason } from '../services/mediaRuntime/codec/libavThreads';
 
 export type LibavWorkerCodec = 'dnxhd' | 'mpeg2video' | 'hevc';
@@ -75,23 +76,13 @@ interface LibavModule {
   _dec_free(ptr: number): void;
 }
 
-/** DOM typings lag behind Chromium's high-bit-depth formats (I422P10 etc.). */
-type PixelFormatName = 'I420' | 'I422' | 'I420P10' | 'I422P10';
-
-interface PixelLayout {
-  format: PixelFormatName;
-  bytesPerSample: 1 | 2;
-  chromaHeightDivisor: 1 | 2;
-  sourceBytesPerSample: 1 | 2;
-}
-
 let module: LibavModule | null = null;
 /** Threads the loaded build can run: 1 for the single-thread build. */
 let moduleThreads = 1;
 let threadNote: string | null = null;
 let decoder = 0;
 let options: Extract<LibavDecodeWorkerRequest, { type: 'open' }> | null = null;
-let layouts = new Map<number, PixelLayout>();
+let layouts = new Map<number, LibavPixelLayout>();
 
 type LibavFactory = (moduleArg?: { pthreadPoolSize?: number }) => Promise<LibavModule>;
 
@@ -128,12 +119,7 @@ async function loadModule(threads: number): Promise<LibavModule> {
     }
   }
   module ??= await instantiate('libavcodec');
-  layouts = new Map<number, PixelLayout>([
-    [module._dec_pix_fmt_yuv422p(), { format: 'I422', bytesPerSample: 1, chromaHeightDivisor: 1, sourceBytesPerSample: 1 }],
-    [module._dec_pix_fmt_yuv420p(), { format: 'I420', bytesPerSample: 1, chromaHeightDivisor: 2, sourceBytesPerSample: 1 }],
-    [module._dec_pix_fmt_yuv422p10(), { format: 'I422P10', bytesPerSample: 2, chromaHeightDivisor: 1, sourceBytesPerSample: 2 }],
-    [module._dec_pix_fmt_yuv420p10(), { format: 'I420P10', bytesPerSample: 2, chromaHeightDivisor: 2, sourceBytesPerSample: 2 }],
-  ]);
+  layouts = createLibavPixelLayouts(module);
   return module;
 }
 
@@ -179,7 +165,7 @@ function buildFrame(m: LibavModule, timestampUs: number, durationUs: number): Vi
   if (!source) throw new Error(`Unsupported libavcodec pixel format ${m._dec_pix_fmt(decoder)}`);
   const toEightBit = options!.eightBit && source.sourceBytesPerSample === 2;
   const bytesPerSample = toEightBit ? 1 : source.bytesPerSample;
-  const format: PixelFormatName = toEightBit
+  const format: LibavPixelFormatName = toEightBit
     ? (source.chromaHeightDivisor === 2 ? 'I420' : 'I422')
     : source.format;
   const chromaWidth = Math.ceil(width / 2);
@@ -235,11 +221,14 @@ function buildFrame(m: LibavModule, timestampUs: number, durationUs: number): Vi
     layout,
     timestamp: timestampUs,
     ...(durationUs > 0 ? { duration: durationUs } : {}),
-    colorSpace: options!.colorSpace ?? {
-      primaries: options!.colorMatrix === 'bt709' ? 'bt709' : 'smpte170m',
-      transfer: options!.colorMatrix === 'bt709' ? 'bt709' : 'smpte170m',
-      matrix: options!.colorMatrix,
-      fullRange: options!.fullRange === true,
+    colorSpace: {
+      ...(options!.colorSpace ?? {
+        primaries: options!.colorMatrix === 'bt709' ? 'bt709' : 'smpte170m',
+        transfer: options!.colorMatrix === 'bt709' ? 'bt709' : 'smpte170m',
+        matrix: options!.colorMatrix,
+        fullRange: options!.fullRange === true,
+      }),
+      ...(source.fullRange ? { fullRange: true } : {}),
     },
   });
 }
