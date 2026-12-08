@@ -47,6 +47,7 @@ async function person(browser, name, login) {
       constructor(config) { super(sessionStorage.getItem('only-relay') ? { ...config, iceTransportPolicy: 'relay' } : config); window.lines.push(this); }
     };
   });
+  if (testLogins) await context.route('**/api/billing/summary', route => route.fulfill({ json: { creditBalance: 0, creditMeterReference: 0, entitlements: {}, hostedAIEnabled: false, plan: { id: 'free', label: 'Free', monthlyCredits: 0 }, recentCredits: [], subscription: null, user: null } }));
   if (login.guest) {
     if (testLogins) await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: false, guest: true }, user: null, billing: null, credits: null, entitlements: {} } }));
   } else if (testLogins) {

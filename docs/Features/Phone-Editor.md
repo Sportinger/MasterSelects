@@ -371,7 +371,7 @@ Custom theme brighter than 50.
 
 ## Android start
 
-Home, the project list, the timeline and the sheets work while the graphics engine is still starting.
+Signed out, Home shows **Sign in** at the top right. Home, the project list, the timeline and the sheets work while the graphics engine is still starting.
 On an Android phone whose graphics took too long to start before, the next start opens your project
 first and starts the graphics afterwards, so you can begin sooner. A phone whose graphics adapter
 request timed out tries the compatibility path first next time.

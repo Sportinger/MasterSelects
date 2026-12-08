@@ -36,6 +36,7 @@
   border-radius: 10px;
   background: var(--phone-surface-2);
 }
+.mobile-skin .phone-home__sign-in { flex: 0 0 auto; min-height: 44px; margin-left: auto; padding: 0 16px; border-radius: 10px; background: var(--phone-surface-2); font-weight: 600; }
 
 .mobile-skin .phone-home__error,
 .mobile-skin .phone-home__note {

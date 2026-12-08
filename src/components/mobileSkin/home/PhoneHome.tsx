@@ -18,6 +18,7 @@ import { runPhoneProjectOperation, type PhoneProjectOperationKind } from '../run
 import { openPhoneFolderProject, readPhonePendingProjectName, resumePhonePendingProject } from '../project/phoneFolderProjects';
 import { phoneCanPickFolders } from '../project/phoneProjectStorage';
 import { PhoneHomeResumeCard } from './PhoneHomeResumeCard';
+import { useAccountStore } from '../../../stores/accountStore';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { PhoneIcon } from '../shell/phoneIcons';
 import { PHONE_HOME_TEST_IDS, TEMPLATES_NOTE } from './phoneHomeTestIds';
@@ -60,6 +61,8 @@ function FormatGlyph({ format }: { format: PhoneProjectFormatId }) {
 }
 
 export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
+  const signedOut = useAccountStore((state) => state.session?.authenticated === false);
+  const openAuthDialog = useAccountStore((state) => state.openAuthDialog);
   const commands = usePhoneProjectCommands();
   const { markProjectSelected } = usePhoneProjectSelection();
   // Re-read on every runtime poll: the last folder project may wait for folder access again.
@@ -148,6 +151,9 @@ export function PhoneHome({ onClose, showBack = false }: PhoneHomeProps = {}) {
             <h1 className="phone-home__title">MasterSelects</h1>
             <p className="phone-home__subtitle">Your projects, ready to continue</p>
           </div>
+          {signedOut ? (
+            <button type="button" className="phone-home__sign-in" data-testid={PHONE_HOME_TEST_IDS.signIn} onClick={openAuthDialog}>Sign in</button>
+          ) : null}
           {showBack && onClose ? (
             <button type="button" className="phone-home__back" aria-label="Back to editing" onClick={onClose}>
               <PhoneIcon name="close" size={22} />

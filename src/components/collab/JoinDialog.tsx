@@ -52,7 +52,7 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
         <label>Your name, as others see it<input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
         <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>{busy ? 'Joining…' : 'Join'}</button>
       </form>
-      {signedOut && guests && !invitation.lan && !busy && <p>You join as a guest. <button type="button" onClick={signIn}>Sign in instead</button></p>}
+      {signedOut && guests && !invitation.lan && !busy && <p className="collab-guest">You join as a guest. <button type="button" className="collab-link" onClick={signIn}>Sign in instead</button></p>}
       {error && <p className="collab-error" role="alert">{error}</p>}
     </CollabDialog>
   );

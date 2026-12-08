@@ -33,6 +33,8 @@
   .collab-dialog :is(button, input, select):focus, .collab-message button:focus { outline: none; }
   .collab-dialog :is(button, input, select):focus-visible, .collab-message button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .collab-dialog .collab-error { margin: 12px 0 0; color: #ff8d8d; }
+  .collab-dialog .collab-guest { margin: 12px 0 0; }
+  .collab-dialog .collab-link { padding: 6px 2px; border: 0; background: none; color: var(--text-primary); text-decoration: underline; }
   .collab-dialog .collab-error + .collab-primary, .collab-dialog .collab-error + form { margin-top: 12px; }
   .collab-people { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
   .collab-people li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
