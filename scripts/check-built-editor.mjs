@@ -5,7 +5,8 @@
 // bundle ("Cannot access 'x' before initialization"): only the order inside the built chunks breaks it.
 // `vite build` does not notice, and its circular-chunk warnings do not tell a broken build from a
 // working one, so the build itself has to run. It must
-//   1. reach the project selection, with the project storage worker running (browser recovery open),
+//   1. reach the project selection at /editor, with the project storage worker running (browser
+//      recovery open), and the project list of the phone editor at /m,
 //   2. raise no uncaught error and show no "could not be loaded" notice,
 //   3. load every file it asks for, and
 //   4. initialize every chunk the editor can load later (panels, dialogs, effects, the phone skin).
@@ -64,6 +65,56 @@ async function launch() {
   }
 }
 
+/** The pages the build must start. `isReady` runs in the page. */
+const PAGES = [
+  { path: '/editor', viewport: { width: 1600, height: 900 }, expected: 'the project selection with browser recovery',
+    isReady: () => [...document.querySelectorAll('[role="dialog"]')].some(element => /New project/.test(element.textContent))
+      && /Browser recovery/.test(document.querySelector('.toolbar-save-status')?.textContent ?? '') },
+  { path: '/m', viewport: { width: 390, height: 844 }, expected: 'the phone editor\'s project list',
+    isReady: () => /New project/.test(document.querySelector('main.phone-home')?.textContent ?? '') },
+];
+
+/** Initializes chunks in the started page, one after the other; runs in the page. */
+async function importChunks({ names, timeout }) {
+  const failures = [];
+  for (const name of names) {
+    const limit = new Promise((_, reject) => { setTimeout(() => reject(new Error('did not finish loading')), timeout); });
+    try { await Promise.race([import(`/assets/${name}`), limit]); } catch (error) { failures.push(`${name}: ${error}`); }
+  }
+  return failures;
+}
+
+async function checkPage(browser, origin, { path: pagePath, viewport, expected, isReady }, lazyChunks) {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+  const problems = new Set(), consoleErrors = new Set();
+  try {
+    const page = await context.newPage();
+    page.on('pageerror', error => problems.add(`uncaught error: ${(error.stack || error.message).split('\n').slice(0, 3).join(' ')}`));
+    page.on('console', message => {
+      if (message.type() !== 'error') return;
+      const text = message.text().replace(/\s+/g, ' ').slice(0, 300);
+      // An error boundary catches these, so they are no page errors; a part of the editor is missing all the same.
+      if (/Uncaught render error/.test(text)) problems.add(text); else consoleErrors.add(text);
+    });
+    page.on('response', response => { if (response.status() >= 400 && response.url().startsWith(origin)) problems.add(`HTTP ${response.status()} for ${new URL(response.url()).pathname}`); });
+    page.on('crash', () => problems.add('the page crashed'));
+    await page.route(url => (url.origin !== origin && /^https?:$/.test(url.protocol)) || url.pathname.startsWith('/api/'), route => route.abort());
+    await page.goto(origin + pagePath, { waitUntil: 'domcontentloaded' });
+
+    const started = await page.waitForFunction(`/could not be loaded/i.test(document.body.innerText) ? 'notice' : (${isReady})() ? 'ready' : false`,
+      null, { timeout: START_TIMEOUT_MS, polling: 250 }).then(handle => handle.jsonValue(), () => 'timeout');
+    if (started === 'ready') {
+      for (const failure of await page.evaluate(importChunks, { names: lazyChunks, timeout: CHUNK_TIMEOUT_MS })) problems.add(`lazily loaded chunk ${failure}`);
+    } else {
+      const text = (await page.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+      problems.add(started === 'notice' ? `part of the editor could not be loaded; the page shows "${text}"`
+        : `${expected} did not appear within ${START_TIMEOUT_MS / 1000} s; the page shows "${text}"`);
+      for (const error of consoleErrors) problems.add(`console: ${error}`);
+    }
+  } finally { await context.close().catch(() => {}); }
+  return [...problems].map(problem => `${pagePath}: ${problem}`);
+}
+
 /** Returns what is wrong with the build; an empty list means the editor starts. */
 export async function checkBuiltEditor(distFolder, log = console.log) {
   const dist = path.resolve(distFolder);
@@ -76,39 +127,11 @@ export async function checkBuiltEditor(distFolder, log = console.log) {
   try {
     browser = await launch();
     const origin = `http://127.0.0.1:${server.address().port}`;
-    const page = await (await browser.newContext({ viewport: { width: 1600, height: 900 }, serviceWorkers: 'block' })).newPage();
-    const problems = new Set(), consoleErrors = [];
-    page.on('pageerror', error => problems.add(`uncaught error: ${(error.stack || error.message).split('\n').slice(0, 3).join(' ')}`));
-    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 300)); });
-    page.on('response', response => { if (response.status() >= 400 && response.url().startsWith(origin)) problems.add(`HTTP ${response.status()} for ${new URL(response.url()).pathname}`); });
-    page.on('crash', () => problems.add('the page crashed'));
-    await page.route(url => (url.origin !== origin && /^https?:$/.test(url.protocol)) || url.pathname.startsWith('/api/'), route => route.abort());
-    await page.goto(`${origin}/editor`, { waitUntil: 'domcontentloaded' });
-
-    const started = await page.waitForFunction(() => {
-      if (/could not be loaded/i.test(document.body.innerText)) return 'notice';
-      const dialog = [...document.querySelectorAll('[role="dialog"]')].some(element => /New project/.test(element.textContent));
-      return dialog && /Browser recovery/.test(document.querySelector('.toolbar-save-status')?.textContent ?? '') ? 'ready' : false;
-    }, null, { timeout: START_TIMEOUT_MS, polling: 250 }).then(handle => handle.jsonValue(), () => 'timeout');
-    if (started !== 'ready') {
-      const text = (await page.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
-      problems.add(started === 'notice' ? `the editor shows that part of it could not be loaded: "${text}"`
-        : `the project selection with browser recovery did not appear within ${START_TIMEOUT_MS / 1000} s; the page shows "${text}"`);
-      for (const error of new Set(consoleErrors)) problems.add(`console: ${error}`);
-      return [...problems];
-    }
-
-    const failed = await page.evaluate(async ({ names, timeout }) => {
-      const failures = [];
-      for (const name of names) {
-        const limit = new Promise((_, reject) => { setTimeout(() => reject(new Error('did not finish loading')), timeout); });
-        try { await Promise.race([import(`/assets/${name}`), limit]); } catch (error) { failures.push(`${name}: ${error}`); }
-      }
-      return failures;
-    }, { names: lazyChunks, timeout: CHUNK_TIMEOUT_MS });
-    for (const failure of failed) problems.add(`lazily loaded chunk ${failure}`);
-    if (!problems.size) log(`[check-built-editor] the built editor starts and all ${lazyChunks.length} lazily loaded chunks initialize`);
-    return [...problems];
+    const problems = [];
+    // The editor page also initializes the chunks of every other page, so once is enough.
+    for (const page of PAGES) problems.push(...await checkPage(browser, origin, page, page === PAGES[0] ? lazyChunks : []));
+    if (!problems.length) log(`[check-built-editor] ${PAGES.map(page => page.path).join(' and ')} start and all ${lazyChunks.length} lazily loaded chunks initialize`);
+    return problems;
   } finally {
     await browser?.close().catch(() => {});
     server.closeAllConnections(); server.close();
