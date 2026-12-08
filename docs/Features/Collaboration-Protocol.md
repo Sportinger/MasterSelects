@@ -226,6 +226,9 @@ chat request and refuses edits to its original. A page reload during a request e
 
 ### Testing
 
+`node scripts/check-tab-handover.mjs --old <dist> --new <dist>` opens one to three tabs mixed from two builds and lets
+each take over. Run it against the live version whenever `TAB_PROTOCOL` or the writer handover changes.
+
 `node scripts/collab-room-dev.mjs 8795` runs the real room locally with test logins (cookie
 `collab-test-user`). Start Vite with `MASTERSELECTS_COLLAB_PROXY_TARGET=http://127.0.0.1:8795`.
 Tests: `tests/unit/collab*.test.ts`; `collabConvergence` and `collabSharedProject` run random edits with
