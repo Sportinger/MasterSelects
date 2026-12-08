@@ -17,6 +17,7 @@ import {
   type WaveformPyramidData,
   type WaveformPyramidManifest,
 } from './waveformPyramidManifest';
+import type { WaveformPcmSource } from './waveformPyramid/WaveformWorkerClient';
 import { normalizeBucketSizes } from './waveformPyramid/bucketMath';
 import {
   createPyramidDataFromLevelStats,
@@ -76,7 +77,7 @@ export interface WaveformPyramidGenerateRequest {
   kind?: Extract<AudioAnalysisArtifactKind, 'waveform-pyramid' | 'processed-waveform-pyramid'>;
   mediaFileId: string;
   sourceFingerprint: string;
-  buffer: AudioBuffer;
+  buffer: WaveformPcmSource;
   clipAudioStateHash?: string;
   channelLayout?: AudioChannelLayout;
   bucketSizes?: readonly number[];
@@ -201,7 +202,7 @@ function describeChannelLayout(channelCount: number): AudioChannelLayout {
 
 function validateChannelLayout(
   layout: AudioChannelLayout,
-  buffer: AudioBuffer,
+  buffer: WaveformPcmSource,
   jobId: string,
 ): AudioChannelLayout {
   if (!Number.isInteger(layout.channelCount) || layout.channelCount !== buffer.numberOfChannels) {
@@ -222,7 +223,7 @@ function validateChannelLayout(
   };
 }
 
-function validateAudioBuffer(buffer: AudioBuffer, jobId: string): void {
+function validateAudioBuffer(buffer: WaveformPcmSource, jobId: string): void {
   if (!buffer || typeof buffer !== 'object') {
     throw new WaveformPyramidGeneratorError('Waveform pyramid generation requires an AudioBuffer.', {
       code: 'invalid-audio-buffer',
@@ -240,7 +241,7 @@ function validateAudioBuffer(buffer: AudioBuffer, jobId: string): void {
     || buffer.sampleRate <= 0
     || !finiteNumber(buffer.duration)
     || buffer.duration < 0
-    || typeof buffer.getChannelData !== 'function'
+    || typeof buffer.copyFromChannel !== 'function'
   ) {
     throw new WaveformPyramidGeneratorError('AudioBuffer metadata is invalid for waveform pyramid generation.', {
       code: 'invalid-audio-buffer',

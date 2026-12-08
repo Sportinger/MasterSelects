@@ -5,6 +5,7 @@ import { Logger } from '../logger';
 import type { AudioArtifactStore } from './AudioArtifactStore';
 import { AudioDecodeService, BROWSER_AUDIO_DECODE_DECODER_ID } from './AudioDecodeService';
 import { decodeSourceAudioShared } from './decode/sharedSourceAudioDecode';
+import { withStreamedAudio } from './decode/withStreamedAudio';
 import { readLongPcmWavInfo, readLongWavFingerprintBytes } from './longPcmWav';
 import { buildPeakDecimatedAudioBuffer } from './longWavPeaksClient';
 
@@ -22,6 +23,7 @@ import {
   createWaveformPyramidAnalyzerVersion,
   type WaveformPyramidGenerationProgress,
 } from './WaveformPyramidGenerator';
+import type { WaveformPcmSource } from './waveformPyramid/WaveformWorkerClient';
 import type { WaveformPyramidManifest } from './waveformPyramidManifest';
 import { createCurrentAudioArtifactStore } from './currentAudioArtifactStore';
 import { readTimelineWaveformPyramid, primeTimelineWaveformPyramidCache } from './timelineWaveformPyramidLoading';
@@ -66,6 +68,8 @@ export interface GenerateTimelineWaveformAnalysisOptions {
 
 const DEFAULT_LEGACY_SAMPLES_PER_SECOND = 50;
 const DEFAULT_PYRAMID_TIMEOUT_MS = 120_000;
+/** A streamed recording is decoded once per channel during the analysis, so hours of audio get more time. */
+const PYRAMID_TIMEOUT_MS_PER_CHANNEL_SECOND = 20;
 export const SOURCE_WAVEFORM_PREVIEW_SAMPLES_PER_SECOND = 160;
 export const SOURCE_WAVEFORM_MAX_PREVIEW_SAMPLES = 32000;
 const SOURCE_WAVEFORM_PREVIEW_PROGRESS_MAX = 20;
@@ -438,6 +442,12 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
         )),
       });
     }
+    // Long recordings are decoded while the worker reads them instead of into one AudioBuffer.
+    const streamed = await withStreamedAudio(file, audio => generateTimelineWaveformAnalysisFromBuffer(
+      file, () => hashSourceContent(file, { signal: options.signal }), audio, options,
+    ), { context: audioContext, signal: options.signal });
+    if (streamed) return streamed;
+    assertCurrentAnalysis(options);
     // Browser decodeAudioData first, then the container/WebCodecs and FFmpeg paths;
     // the whole chain is shared with the audio proxy of the same source.
     const { buffer: audioBuffer } = await decodeSourceAudioShared(file, {
@@ -471,7 +481,7 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
 async function generateTimelineWaveformAnalysisFromBuffer(
   file: File,
   hashSource: () => Promise<string>,
-  audioBuffer: AudioBuffer,
+  audioBuffer: WaveformPcmSource,
   options: GenerateTimelineWaveformAnalysisOptions,
 ): Promise<TimelineWaveformAnalysisResult> {
   const preview = await generateSourceWaveformPreview(
@@ -524,7 +534,7 @@ async function generateTimelineWaveformAnalysisFromBuffer(
       const generator = new WaveformPyramidGenerator({ artifactStore });
       const pyramidSignal = createPyramidTimeoutSignal(
         options.signal,
-        options.pyramidTimeoutMs ?? DEFAULT_PYRAMID_TIMEOUT_MS,
+        options.pyramidTimeoutMs ?? Math.max(DEFAULT_PYRAMID_TIMEOUT_MS, audioBuffer.duration * audioBuffer.numberOfChannels * PYRAMID_TIMEOUT_MS_PER_CHANNEL_SECOND),
       );
       const generation = generator.generate({
         mediaFileId,

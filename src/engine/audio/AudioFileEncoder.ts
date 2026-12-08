@@ -208,15 +208,15 @@ export function encodeFloat32PcmChunksToWavBytes(
 /** Frames per Blob part: the browser keeps finished parts outside the JS heap, on disk when they are many. */
 const WAV_BLOB_PART_FRAMES = 2 ** 20;
 
-/** Same bytes as `encodeAudioBufferToWavBytes`, without holding the whole WAV in memory. */
-export function encodeAudioBufferToWavBlob(buffer: AudioBufferLike, options?: WavEncodeOptions): Blob {
-  estimateWavByteSize(buffer, options);
-  const channelCount = Math.floor(buffer.numberOfChannels);
-  const sampleCount = Math.floor(buffer.length);
+function wavHeaderPart(sampleRate: number, channelCount: number, sampleCount: number): Blob {
+  validateWavParams(sampleRate, channelCount, sampleCount);
+  getWavByteSize(sampleCount, channelCount, 16);
   const header = new ArrayBuffer(WAV_HEADER_BYTES);
-  writeWavHeader(new DataView(header), buffer.sampleRate, channelCount, sampleCount, options?.bitDepth ?? 16);
-  const channels = Array.from({ length: channelCount }, (_, channel) => buffer.getChannelData(channel));
-  const parts: Blob[] = [new Blob([header])];
+  writeWavHeader(new DataView(header), sampleRate, channelCount, sampleCount, 16);
+  return new Blob([header]);
+}
+
+function appendWavParts(parts: Blob[], channels: readonly Float32Array[], channelCount: number, sampleCount: number): void {
   for (let start = 0; start < sampleCount; start += WAV_BLOB_PART_FRAMES) {
     const frames = Math.min(WAV_BLOB_PART_FRAMES, sampleCount - start);
     const part = new DataView(new ArrayBuffer(frames * channelCount * 2));
@@ -227,6 +227,38 @@ export function encodeAudioBufferToWavBlob(buffer: AudioBufferLike, options?: Wa
     }
     parts.push(new Blob([part.buffer]));
   }
+}
+
+/** Same bytes as `encodeAudioBufferToWavBytes`, without holding the whole WAV in memory. */
+export function encodeAudioBufferToWavBlob(buffer: AudioBufferLike, options?: WavEncodeOptions): Blob {
+  estimateWavByteSize(buffer, options);
+  const channelCount = Math.floor(buffer.numberOfChannels);
+  const sampleCount = Math.floor(buffer.length);
+  const parts = [wavHeaderPart(buffer.sampleRate, channelCount, sampleCount)];
+  appendWavParts(parts, Array.from({ length: channelCount }, (_, channel) => buffer.getChannelData(channel)), channelCount, sampleCount);
+  return new Blob(parts, { type: 'audio/wav' });
+}
+
+export interface AudioSectionSource {
+  sampleRate: number;
+  numberOfChannels: number;
+  length: number;
+  sectionCount: number;
+  readSection(index: number): Promise<{ channels: readonly Float32Array[] }>;
+}
+
+/** The WAV of a recording that is decoded section by section; same bytes as for its whole AudioBuffer. */
+export async function encodeAudioSectionsToWavBlob(source: AudioSectionSource, onProgress?: (fraction: number) => void): Promise<Blob> {
+  const parts = [wavHeaderPart(source.sampleRate, source.numberOfChannels, source.length)];
+  let written = 0;
+  for (let index = 0; index < source.sectionCount; index += 1) {
+    const { channels } = await source.readSection(index);
+    const frames = channels[0]?.length ?? 0;
+    appendWavParts(parts, channels, source.numberOfChannels, frames);
+    written += frames;
+    onProgress?.(written / source.length);
+  }
+  if (written !== source.length) throw new Error(`Audio sections hold ${written} of ${source.length} samples`);
   return new Blob(parts, { type: 'audio/wav' });
 }
 
