@@ -137,6 +137,28 @@ Telegram replies unless it is deliberately exposed through a trusted HTTPS
 tunnel. Prefer exercising the deployed webhook with a separate test bot and
 test group. Do not point the production bot at a temporary local tunnel.
 
+### Where the dev server sends the chat
+
+The Vite config decides this (`tools/devApiProxy.ts`), so `npm run dev:full`,
+plain `npm run dev` and the Vite of a task worktree behave the same:
+
+| Situation | `/api/support/chat` goes to |
+|---|---|
+| `MASTERSELECTS_DEV_CHAT_PROXY_ORIGIN` is set (HTTPS only) | that origin |
+| Frozen E2E run (`MASTERSELECTS_E2E_FREEZE_SOURCE=1`) | the local API, so no journey can post to the hosted chat |
+| `.dev.vars` has `TELEGRAM_BOT_TOKEN` and `TELEGRAM_DEV_CHAT_ID` | the local API |
+| Otherwise, also without a `.dev.vars` file | the hosted editor (`MASTERSELECTS_PUBLIC_URL` if it is HTTPS, else `https://www.masterselects.com`) |
+
+The hop to the hosted editor is anonymous: the dev server strips
+`Authorization`, `Cookie` and `Referer`. A message sent there is a real message
+to the developer chat.
+
+Every other hosted route needs the local API on port 8788. While it is not
+running, the dev server answers those routes with `503` and
+`{"error":"local_api_unavailable"}`; the message names the fix
+(`npm run dev:full`) and the dialogs show it instead of a bare
+"Request failed with status 500".
+
 ---
 
 ## 4. Apply the D1 Migration
@@ -358,6 +380,14 @@ Do not use real customer data for smoke tests.
 ---
 
 ## Troubleshooting
+
+### A local editor says the local API is not running
+
+The dev server was started without the local API, for example with plain
+`npm run dev`. Chat with dev still works through the hosted editor; login,
+credits, notes and the in-app agent need `npm run dev:full`. Versions before
+this routing lived in the Vite config showed "Request failed with status 500"
+for the chat as well.
 
 ### Outbound message is not delivered
 
