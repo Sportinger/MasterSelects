@@ -9,6 +9,11 @@ import { RepositorySession, type RepositorySessionOptions } from '../RepositoryS
 export interface PreparedRepository {
   options: RepositorySessionOptions;
   prepareTarget?: () => Promise<void>;
+  /**
+   * Last content change of the opened target before the editor sees it (the name of a copy). Afterwards editor
+   * code may hold an open edit on the same entity, and the write would be refused with the project already switched.
+   */
+  beforeActivation?: (session: RepositorySession) => Promise<void>;
   initialize?: { entities: ReadonlyMap<string, EntityDTO>; workspace: Record<string, JsonValue>; journals: Array<{ id: string; value: JsonValue }> };
 }
 export type PrepareRepository = (onProgress: (progress: RepositoryOpenProgress) => void) => Promise<PreparedRepository>;
@@ -154,6 +159,7 @@ export class RepositoryLifecycle {
           timer.enter('workspace');
           workspace = await readProjectWorkspace(candidate);
         }
+        await prepared.beforeActivation?.(candidate);
         if (abortable?.aborted) throw cancelSuperseded();
         timer.enter('activation');
         this.hooks.progress?.({ phase: 'activation' }); await this.hooks.activate(candidate, workspace);

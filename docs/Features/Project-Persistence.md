@@ -217,6 +217,10 @@ open read-only (Copy/Restore). Renaming (also inside Save As and Keep in this
 browser) rewrites only the project root, so media carrying repository-internal
 source-identity proofs no longer abort these moves.
 
+Save As and Backup write every changed view to disk before they copy the project,
+and a copy gets its name before the editor opens it. A panel change or the guided
+tour running at that moment therefore cannot stop them.
+
 Duplicates (Save As, Save permanently, imports) contain only `project.msrepo.json`
 and `.masterselects/` at the project root; `archive-manifest.json` is written only
 into `.msproj` export staging. Repository directory lookups never hand a reader's

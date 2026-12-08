@@ -8,7 +8,7 @@ import { prepareNewRepository, prepareRepositoryOpen, backendForLocation, opfsLo
 import { openEditorRepository, getActiveRepositorySession, repositoryWorkspaceId, flushEditorRepository, readEditorRepositoryProject } from './editorRepositoryLifecycle';
 import { splitProjectWorkspace } from './workspaceProjection';
 import { captureEditorProjectDomains } from '../transaction/editorRepositorySession';
-import { getEditorRepositoryWorkspace } from '../transaction/editorMutationRuntime';
+import { flushEditorRepositoryViews, getEditorRepositoryWorkspace } from '../transaction/editorMutationRuntime';
 import type { JsonValue } from '../contracts';
 import { recoverRepository } from '../persistence/recovery';
 import { prepareArchive } from '../archive/selectiveArchive';
@@ -45,14 +45,14 @@ export async function isRepositoryLocationGone(session: RepositorySession): Prom
  * without the save that can only fail. Before, Save As tried to copy the vanished repository, failed, and
  * left the tab without any project while the work was still on screen.
  */
-async function rescueRepositoryAt(location: RepositoryLocation, name: string, previous: RepositorySession) {
+function rescueRepositoryAt(location: RepositoryLocation, name: string, previous: RepositorySession) {
   log.warn('The open project\'s files are gone; Save As keeps the current state without its history', { name });
-  const session = await openEditorRepository(async () => {
+  return openEditorRepository(async () => {
     const project = readEditorRepositoryProject();
     if (!project) throw new RepositoryError('corrupt', 'The open project has no state to save');
     const prepared = await prepareNewRepository(location, repositoryWorkspaceId);
     prepared.options.descriptor.lineageId = previous.descriptor.lineageId;
-    const domains = captureEditorProjectDomains({ ...project, name });
+    const domains = captureEditorProjectDomains({ ...project, name: name.trim() || project.name });
     // The editor's own views (open composition, playhead, panels) as they are now, not as last saved.
     const views = getEditorRepositoryWorkspace();
     const editorViews = views && typeof views === 'object' && !Array.isArray(views) ? views as Record<string, JsonValue> : {};
@@ -62,18 +62,30 @@ async function rescueRepositoryAt(location: RepositoryLocation, name: string, pr
     } };
     return prepared;
   }, 'create', undefined, { abandonPrevious: true });
-  await renameRepositoryProject(name);
-  return session;
+}
+
+/**
+ * The views a copy of the open project takes along, each with its slot written. A view changed while the copy
+ * is being prepared (a panel, a selection, the guided tour ending) is known to the session up to a second before
+ * it is on disk; a first-time view then has no slot at all and the whole copy failed with "No confirmed workspace
+ * slot". Anything that changes after this point stays out of the selection.
+ */
+async function confirmedWorkspaceViews(session: RepositorySession) {
+  await flushEditorRepositoryViews();
+  const receipt = session.coordinator.receipt();
+  await session.coordinator.flush(receipt);
+  return Object.keys(receipt.views).map(viewKey => ({ workspaceId: repositoryWorkspaceId, viewKey }));
 }
 
 export async function createRepositoryAt(location: RepositoryLocation, name: string, preserveCurrent = false, composition?: NewProjectComposition) {
   const previous = getActiveRepositorySession();
   if (preserveCurrent && previous && await isRepositoryLocationGone(previous)) return rescueRepositoryAt(location, name, previous);
-  const session = await openEditorRepository(async () => {
+  return openEditorRepository(async () => {
     const prepared = await prepareNewRepository(location, repositoryWorkspaceId);
     if (preserveCurrent && previous) {
       prepared.options.descriptor.lineageId = previous.descriptor.lineageId;
       prepared.prepareTarget = async () => {
+        const workspace = await confirmedWorkspaceViews(previous);
         const source = await backendForLocation(previous.location); const target = await backendForLocation(location);
         const recovered = await recoverRepository(source, previous.descriptor);
         if (!recovered.head) throw new RepositoryError('corrupt', 'Current project has no confirmed state to duplicate');
@@ -81,20 +93,22 @@ export async function createRepositoryAt(location: RepositoryLocation, name: str
         if (!owner) throw new RepositoryError('ownership', 'Duplicate target is unavailable');
         try { await prepareArchive(source, previous.descriptor, recovered.head, target, owner, {
           targetRepositoryId: prepared.options.descriptor.repositoryId, history: { kind: 'all' }, journals: 'all',
-          workspace: Object.keys(previous.coordinator.receipt().views).map(viewKey => ({ workspaceId: repositoryWorkspaceId, viewKey })), media: 'linked',
+          workspace, media: 'linked',
         }); } finally { await owner.release(); }
       };
+      prepared.beforeActivation = async session => { await writeProjectName(session, name); };
     } else {
       const project = createRepositoryProject(name, composition); const encoded = encodeProjectDomains(project);
       prepared.initialize = { entities: encoded.entities, workspace: Object.fromEntries(splitProjectWorkspace(encoded.workspace).map(part => [part.key, part.value])), journals: encoded.journals };
     }
     return prepared;
   }, preserveCurrent && previous ? 'duplicate' : 'create');
-  if (preserveCurrent && previous) await renameRepositoryProject(name);
-  return session;
 }
 export async function renameRepositoryProject(name: string): Promise<boolean> {
-  const session = getActiveRepositorySession(); const root = session?.coordinator.getProjection().entities.get(PROJECT_ENTITY_KEY);
+  return writeProjectName(getActiveRepositorySession(), name);
+}
+async function writeProjectName(session: RepositorySession | null, name: string): Promise<boolean> {
+  const root = session?.coordinator.getProjection().entities.get(PROJECT_ENTITY_KEY);
   const trimmed = name.trim(); const value = root?.value;
   if (!session || !root || !trimmed || !value || typeof value !== 'object' || Array.isArray(value)) return false;
   // Only the root entity changes. Re-encoding the whole decoded project would reject repository-internal
@@ -109,6 +123,7 @@ export async function createIndependentProjectBackup(): Promise<boolean> {
   // Picker is reached only from an explicit user Backup action.
   const handle = await acquireProjectRoot('fsa'); if (!handle) return false;
   await flushEditorRepository();
+  const views = await confirmedWorkspaceViews(session);
   const source = await backendForLocation(session.location); const target = await backendForLocation({ kind: 'fsa', handle });
   const recovered = await recoverRepository(source, session.descriptor);
   if (!recovered.head) throw new RepositoryError('corrupt', 'No confirmed project state for backup');
@@ -116,7 +131,7 @@ export async function createIndependentProjectBackup(): Promise<boolean> {
   if (!owner) throw new RepositoryError('ownership', 'Backup target unavailable');
   try { await backupRepository(source, session.descriptor, recovered.head, target, owner, {
     media: 'self-contained', resolveSources: captureRuntimeArchiveSources(session),
-    views: Object.keys(session.coordinator.receipt().views).map(viewKey => ({ workspaceId: repositoryWorkspaceId, viewKey })),
+    views,
   }); return true; } finally { await owner.release(); }
 }
 export function repositoryHasUnsavedChanges(): boolean {
