@@ -172,6 +172,7 @@ function buildContextJson(context: unknown, breadcrumbs: unknown): string | null
         ? safeContext.sourceRevision : null,
       sourceDirty: typeof safeContext.sourceDirty === 'boolean' ? safeContext.sourceDirty : null,
       releaseId: typeof safeContext.releaseId === 'string' ? safeContext.releaseId.slice(0, 100) : null,
+      automation: typeof safeContext.automation === 'string' ? safeContext.automation.slice(0, 20) : undefined,
     } : null, truncated: 'identity-only' },
   ];
   for (const attempt of attempts) {

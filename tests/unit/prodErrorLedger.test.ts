@@ -43,9 +43,9 @@ describe('production error ledger', () => {
   it('joins telemetry with the status of the owner, then of the repair loop', () => {
     const ledger = buildLedger({
       versions: [
-        { fp: 'aaaa', version: '3.4.3', sessions: 5, crawlers: 2, last: '2026-11-02T00:00:00Z' },
-        { fp: 'aaaa', version: '3.4.2', sessions: 1, crawlers: 0, last: '2026-10-30T00:00:00Z' },
-        { fp: 'bbbb', version: '3.4.3', sessions: 1, crawlers: 1, last: '2026-11-01T00:00:00Z' },
+        { fp: 'aaaa', version: '3.4.3', sessions: 5, automated: 2, last: '2026-11-02T00:00:00Z' },
+        { fp: 'aaaa', version: '3.4.2', sessions: 1, automated: 0, last: '2026-10-30T00:00:00Z' },
+        { fp: 'bbbb', version: '3.4.3', sessions: 1, automated: 1, last: '2026-11-01T00:00:00Z' },
       ],
       messages: new Map([['aaaa', 'Some  failure']]),
       statuses: { 'issue:aaaa': { status: 'ignored', note: 'browser script' } },
@@ -62,8 +62,8 @@ describe('production error ledger', () => {
   it('counts the people since the fix apart from all versions', () => {
     const [group] = buildLedger({
       versions: [
-        { fp: 'cccc', version: '0.0.1', sessions: 110, crawlers: 0, last: '2026-10-01T00:00:00Z' },
-        { fp: 'cccc', version: '99.0.0', sessions: 20, crawlers: 6, last: '2026-12-01T00:00:00Z' },
+        { fp: 'cccc', version: '0.0.1', sessions: 110, automated: 0, last: '2026-10-01T00:00:00Z' },
+        { fp: 'cccc', version: '99.0.0', sessions: 20, automated: 6, last: '2026-12-01T00:00:00Z' },
       ],
       messages: new Map(), statuses: { 'issue:cccc': { status: 'fixed', revision: 'HEAD' } }, loopStatuses: {},
       releases: [{ commit: 'HEAD', version: '98.0.0' }],
