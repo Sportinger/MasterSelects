@@ -55,14 +55,14 @@ fn segmentDistance(point: vec2f, start: vec2f, end: vec2f) -> f32 {
   return distance(point, start + segment * t);
 }
 
-fn maskCoverage(meta: MaskMeta, uv: vec2f) -> f32 {
-  if (meta.pointCount < 3u) { return 0.0; }
+fn maskCoverage(maskInfo: MaskMeta, uv: vec2f) -> f32 {
+  if (maskInfo.pointCount < 3u) { return 0.0; }
   let pixel = vec2f(uv.x * params.width, uv.y * params.height);
   var inside = false;
   var minimumDistance = 1e20;
-  var previousIndex = meta.pointOffset + meta.pointCount - 1u;
-  for (var localIndex = 0u; localIndex < meta.pointCount; localIndex += 1u) {
-    let currentIndex = meta.pointOffset + localIndex;
+  var previousIndex = maskInfo.pointOffset + maskInfo.pointCount - 1u;
+  for (var localIndex = 0u; localIndex < maskInfo.pointCount; localIndex += 1u) {
+    let currentIndex = maskInfo.pointOffset + localIndex;
     let current = points[currentIndex] * vec2f(params.width, params.height);
     let previous = points[previousIndex] * vec2f(params.width, params.height);
     minimumDistance = min(minimumDistance, segmentDistance(pixel, previous, current));
@@ -73,25 +73,25 @@ fn maskCoverage(meta: MaskMeta, uv: vec2f) -> f32 {
     previousIndex = currentIndex;
   }
   var coverage = select(0.0, 1.0, inside);
-  if (meta.feather > 0.0) {
+  if (maskInfo.feather > 0.0) {
     let signedDistance = select(-minimumDistance, minimumDistance, inside);
-    coverage = smoothstep(-meta.feather, meta.feather, signedDistance);
+    coverage = smoothstep(-maskInfo.feather, maskInfo.feather, signedDistance);
   }
-  if (meta.inverted != 0u) { coverage = 1.0 - coverage; }
-  return clamp(coverage * meta.opacity, 0.0, 1.0);
+  if (maskInfo.inverted != 0u) { coverage = 1.0 - coverage; }
+  return clamp(coverage * maskInfo.opacity, 0.0, 1.0);
 }
 
 @fragment
 fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
   var accumulated = 0.0;
   for (var index = 0u; index < params.maskCount; index += 1u) {
-    let meta = metas[index];
-    let coverage = maskCoverage(meta, input.uv);
+    let maskInfo = metas[index];
+    let coverage = maskCoverage(maskInfo, input.uv);
     if (index == 0u) {
-      accumulated = select(coverage, 1.0 - coverage, meta.mode == 1u);
-    } else if (meta.mode == 0u) {
+      accumulated = select(coverage, 1.0 - coverage, maskInfo.mode == 1u);
+    } else if (maskInfo.mode == 0u) {
       accumulated = coverage + accumulated * (1.0 - coverage);
-    } else if (meta.mode == 1u) {
+    } else if (maskInfo.mode == 1u) {
       accumulated = accumulated * (1.0 - coverage);
     } else {
       accumulated = accumulated * coverage;

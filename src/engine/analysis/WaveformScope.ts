@@ -142,24 +142,34 @@ struct RenderParams {
 @group(0) @binding(3) var<uniform> params: RenderParams;
 @group(0) @binding(4) var<storage, read> accumL: array<u32>;
 
+// Firefox (naga) rejects storage pointers as function parameters, so channels go by number.
+fn readBin(channel: u32, index: u32) -> u32 {
+  switch channel {
+    case 0u: { return accumR[index]; }
+    case 1u: { return accumG[index]; }
+    case 2u: { return accumB[index]; }
+    default: { return accumL[index]; }
+  }
+}
+
 // Bilinear sample helper: reads accumulator with interpolation
-fn sampleAccum(acc: ptr<storage, array<u32>, read>, fx: f32, fy: f32, w: u32, h: u32) -> f32 {
+fn sampleAccum(channel: u32, fx: f32, fy: f32, w: u32, h: u32) -> f32 {
   let x0 = u32(clamp(fx, 0.0, f32(w - 1u)));
   let y0 = u32(clamp(fy, 0.0, f32(h - 1u)));
   let x1 = min(x0 + 1u, w - 1u);
   let y1 = min(y0 + 1u, h - 1u);
   let dx = fract(fx);
   let dy = fract(fy);
-  let v00 = f32((*acc)[y0 * w + x0]);
-  let v10 = f32((*acc)[y0 * w + x1]);
-  let v01 = f32((*acc)[y1 * w + x0]);
-  let v11 = f32((*acc)[y1 * w + x1]);
+  let v00 = f32(readBin(channel, y0 * w + x0));
+  let v10 = f32(readBin(channel, y0 * w + x1));
+  let v01 = f32(readBin(channel, y1 * w + x0));
+  let v11 = f32(readBin(channel, y1 * w + x1));
   return mix(mix(v00, v10, dx), mix(v01, v11, dx), dy);
 }
 
 // Nearest-neighbor read for bloom sampling
-fn readAccum(acc: ptr<storage, array<u32>, read>, x: i32, y: i32, w: i32, h: i32) -> f32 {
-  return f32((*acc)[u32(clamp(y, 0, h - 1)) * u32(w) + u32(clamp(x, 0, w - 1))]);
+fn readAccum(channel: u32, x: i32, y: i32, w: i32, h: i32) -> f32 {
+  return f32(readBin(channel, u32(clamp(y, 0, h - 1)) * u32(w) + u32(clamp(x, 0, w - 1))));
 }
 
 @fragment
@@ -186,10 +196,10 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   let fy = waveformUv.y * params.outH - 0.5;
 
   // Center value (bilinear — sharp trace)
-  let rCenter = sampleAccum(&accumR, fx, fy, w, h);
-  let gCenter = sampleAccum(&accumG, fx, fy, w, h);
-  let bCenter = sampleAccum(&accumB, fx, fy, w, h);
-  let lCenter = sampleAccum(&accumL, fx, fy, w, h);
+  let rCenter = sampleAccum(0u, fx, fy, w, h);
+  let gCenter = sampleAccum(1u, fx, fy, w, h);
+  let bCenter = sampleAccum(2u, fx, fy, w, h);
+  let lCenter = sampleAccum(3u, fx, fy, w, h);
 
   // Phosphor bloom: 3x3 gaussian at 4px step for soft glow
   let ix = i32(fx + 0.5);
@@ -199,10 +209,10 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
   for (var by: i32 = -1; by <= 1; by += 1) {
     for (var bx: i32 = -1; bx <= 1; bx += 1) {
       let bw = bK[u32(bx + 1)] * bK[u32(by + 1)];
-      rBloom += readAccum(&accumR, ix + bx * 4, iy + by * 4, iw, ih) * bw;
-      gBloom += readAccum(&accumG, ix + bx * 4, iy + by * 4, iw, ih) * bw;
-      bBloom += readAccum(&accumB, ix + bx * 4, iy + by * 4, iw, ih) * bw;
-      lBloom += readAccum(&accumL, ix + bx * 4, iy + by * 4, iw, ih) * bw;
+      rBloom += readAccum(0u, ix + bx * 4, iy + by * 4, iw, ih) * bw;
+      gBloom += readAccum(1u, ix + bx * 4, iy + by * 4, iw, ih) * bw;
+      bBloom += readAccum(2u, ix + bx * 4, iy + by * 4, iw, ih) * bw;
+      lBloom += readAccum(3u, ix + bx * 4, iy + by * 4, iw, ih) * bw;
     }
   }
 

@@ -53,12 +53,22 @@ struct Params {
 @group(0) @binding(3) var<storage, read> histL: array<u32>;
 @group(0) @binding(4) var<uniform> params: Params;
 
+// Firefox (naga) rejects storage pointers as function parameters, so channels go by number.
+fn readBin(channel: u32, index: u32) -> u32 {
+  switch channel {
+    case 0u: { return histR[index]; }
+    case 1u: { return histG[index]; }
+    case 2u: { return histB[index]; }
+    default: { return histL[index]; }
+  }
+}
+
 // Linear interpolation between bins for smooth curves
-fn sampleHist(hist: ptr<storage, array<u32>, read>, fx: f32) -> f32 {
+fn sampleHist(channel: u32, fx: f32) -> f32 {
   let b0 = u32(clamp(fx, 0.0, 255.0));
   let b1 = min(b0 + 1u, 255u);
   let t = fract(fx);
-  return mix(f32((*hist)[b0]), f32((*hist)[b1]), t);
+  return mix(f32(readBin(channel, b0)), f32(readBin(channel, b1)), t);
 }
 
 @fragment
@@ -72,10 +82,10 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
 
   // Smooth bin position (linear interpolation between adjacent bins)
   let fx = uv.x * 255.0;
-  let rVal = sampleHist(&histR, fx);
-  let gVal = sampleHist(&histG, fx);
-  let bVal = sampleHist(&histB, fx);
-  let lVal = sampleHist(&histL, fx);
+  let rVal = sampleHist(0u, fx);
+  let gVal = sampleHist(1u, fx);
+  let bVal = sampleHist(2u, fx);
+  let lVal = sampleHist(3u, fx);
 
   // Sqrt scaling, normalized to total pixels (0.08 = expect peak bin ~8% of pixels)
   let scale = 1.0 / sqrt(params.totalPixels * 0.08);
