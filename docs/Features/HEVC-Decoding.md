@@ -48,6 +48,8 @@ x265 and FFmpeg write open GOPs by default: a few pictures are stored after a ke
 
 Pictures the decoder skips after a restart are no longer waited for (`skippedOutputs` in the provider diagnostics). Before, each one held a place in the decode window and cost a 300 ms stall per packet, which made seeks in open-GOP files two to four times slower.
 
+When neither the browser decoder nor the software decoder produces a picture (a damaged or incomplete GOP), the provider shows the nearest decodable one, logs a warning with the frame number and counts it in `substitutedFrames`; an export also lists it in its diagnostics. Any other decoder failure still stops the export. A seek before the first picture or after the last one holds that picture.
+
 ## Shared consumers
 
 - Source monitor (including audio, seeking and rotation) and muted Media hover playback.

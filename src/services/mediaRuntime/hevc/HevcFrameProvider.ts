@@ -1,15 +1,18 @@
 import { Logger } from '../../logger';
 import { CodecFrameProviderBase, closeVideoFrame, normalizeError, type CodecFrameProviderBaseOptions } from '../codec/CodecFrameProviderBase';
-import { GopDecodeEngine } from '../codec/GopDecodeEngine';
+import { GopDecodeEngine, GopFrameNotProducedError, type GopDecodeMode } from '../codec/GopDecodeEngine';
 import type { GopPacket } from '../codec/GopPacketSource';
 import { gopThumbnailSeekTime, gopThumbnailStrideSeconds } from '../codec/gopThumbnails';
 import { HevcPacketSource } from './HevcPacketSource';
 import { NativeHevcDecoder, WasmHevcDecoder, supportsNativeHevc } from './hevcDecoders';
 import { reportLinuxCodecSupport } from '../../codecNotices/linuxCodecNotices';
+import { exportDiagnostics } from '../../export/exportDiagnostics';
 
 const log = Logger.create('HEVC');
 // Laufzeitwissen gehört zur Dateiinstanz, nicht in gespeicherte Projekte.
 const nativeFailures = new WeakMap<File, string>();
+/** Display indices neither the browser's nor the software decoder can produce. */
+const undecodableFrames = new WeakMap<File, Set<number>>();
 
 export interface HevcFrameProviderOptions extends CodecFrameProviderBaseOptions {
   eightBit?: boolean;
@@ -24,6 +27,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
   private engine: GopDecodeEngine | null = null;
   private native = false;
   private fallbackReason: string | null = null;
+  private substitutedFrames = 0;
   private wasmDecoder: WasmHevcDecoder | null = null;
 
   protected async initializeResources(): Promise<HevcPacketSource> {
@@ -72,6 +76,7 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
       wasmThreadNote: this.native ? null : this.wasmDecoder?.threadNote ?? null,
       decodeQueueSize: this.engine?.stats.decodeQueueSize ?? 0,
       fallbackReason: this.fallbackReason,
+      substitutedFrames: this.substitutedFrames,
       gop: this.engine?.stats,
     };
   }
@@ -99,25 +104,64 @@ export class HevcFrameProvider extends CodecFrameProviderBase<GopPacket, HevcFra
   }
 
   private async decodeWithFallback(packet: GopPacket): Promise<VideoFrame> {
+    if (undecodableFrames.get(this.options.file)?.has(packet.displayIndex)) return this.decodeSubstitute(packet);
+    let nativeError: unknown = null;
     try {
       return await this.decodeBounded(packet);
     } catch (error) {
-      if (!this.native || this.destroyed) throw error;
-      this.fallbackReason = normalizeError(error).message;
-      nativeFailures.set(this.options.file, this.fallbackReason);
-      this.native = false;
-      log.warn('Browser-HEVC liefert kein nutzbares Bild; wechsle zu WASM.', { reason: this.fallbackReason });
-      await this.openEngine();
+      if (this.destroyed) throw error;
+      if (!this.native) return this.substituteOrThrow(packet, error);
+      nativeError = error;
+    }
+    this.fallbackReason = normalizeError(nativeError).message;
+    nativeFailures.set(this.options.file, this.fallbackReason);
+    this.native = false;
+    log.warn('Browser-HEVC liefert kein nutzbares Bild; wechsle zu WASM.', { reason: this.fallbackReason });
+    await this.openEngine();
+    try {
       const frame = await this.decodeBounded(packet);
       this.reportSoftwareDecode();
       return frame;
+    } catch (error) {
+      if (this.destroyed) throw error;
+      // Both decoders skip the frame, so the file is at fault: keep the faster browser decoder.
+      if (error instanceof GopFrameNotProducedError && nativeError instanceof GopFrameNotProducedError) {
+        nativeFailures.delete(this.options.file);
+        this.fallbackReason = null;
+        this.native = true;
+        await this.openEngine();
+      }
+      return this.substituteOrThrow(packet, error);
     }
   }
 
-  private async decodeBounded(packet: GopPacket): Promise<VideoFrame> {
+  /** A frame the file cannot deliver must not end an export; any other decoder failure still does. */
+  private substituteOrThrow(packet: GopPacket, error: unknown): Promise<VideoFrame> {
+    if (!(error instanceof GopFrameNotProducedError)) throw error;
+    const frames = undecodableFrames.get(this.options.file) ?? new Set<number>();
+    undecodableFrames.set(this.options.file, frames.add(packet.displayIndex));
+    log.warn(`"${this.options.file.name}": the frame at ${packet.timestamp.toFixed(3)}s cannot be decoded; the nearest picture is shown instead`, {
+      frame: packet.displayIndex, reason: error.message,
+    });
+    return this.decodeSubstitute(packet);
+  }
+
+  private async decodeSubstitute(packet: GopPacket): Promise<VideoFrame> {
+    const frame = await this.decodeBounded(packet, 'nearest');
+    this.substitutedFrames += 1;
+    if (this.options.policy === 'export') {
+      exportDiagnostics.recordNeighbourFrameFallback({
+        clipId: this.options.sourceId, clipName: this.options.file.name,
+        sourceTime: packet.timestamp, usedFrameTime: frame.timestamp / 1e6,
+      });
+    }
+    return frame;
+  }
+
+  private async decodeBounded(packet: GopPacket, forcedMode?: GopDecodeMode): Promise<VideoFrame> {
     if (!this.engine) throw new Error('HEVC-Decoder wurde geschlossen.');
     // Playback may jump ahead when software decoding cannot keep up; seeks and export stay exact.
-    const mode = this.currentRequestMode() === 'advance' ? 'playback' : 'exact';
+    const mode = forcedMode ?? (this.currentRequestMode() === 'advance' ? 'playback' : 'exact');
     return this.withLoadTimeout(this.engine.decodeFrame(packet.displayIndex, mode), 'Videobild', closeVideoFrame);
   }
 
