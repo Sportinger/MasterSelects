@@ -11,7 +11,7 @@ const log = Logger.create('RepositoryTabs');
  * open tab still runs the previous editor; tabs of different versions do not work together, the later one opens read-only.
  */
 export const TAB_PROTOCOL = 1;
-const WHO_MS = 200, ANSWER_MS = 1500, JOIN_MS = 60_000, RETRY_MS = 300;
+const WHO_MS = 200, ANSWER_MS = 1500, JOIN_MS = 60_000, RETRY_MS = 300, LOST_MS = 4000;
 export type TabMethod = 'storage' | 'journal' | 'metadata' | 'view' | 'flush' | 'workspace' | 'collab';
 type Wire =
   | { type: 'who' } | { type: 'here'; /** The editor of the writing tab started over. */ again?: boolean }
@@ -111,6 +111,10 @@ export interface FollowerEvents {
   takeOver(): Promise<boolean>;
   /** This tab writes now. */
   promoted(seat: WriterSeat): void;
+  /** The project has left the editor of this tab; only its session still has to close. */
+  left(): boolean;
+  /** Nobody this tab can work through writes, and something else holds the files (a tab with another editor version). */
+  lost(): void;
 }
 /** Works through the tab that writes the files, and takes its place when it is gone. */
 export class FollowerSeat {
@@ -123,6 +127,7 @@ export class FollowerSeat {
   private closed = false;
   private readonly calls = new Map<string, { method: TabMethod; args: unknown[]; resolve(value: unknown): void; reject(error: unknown): void }>();
   private readonly queue = new AbortController();
+  private orphanedSince: number | null = null;
   private free: (() => void) | null = null;
   private freeAlive: () => void = () => {};
   private readonly name: string;
@@ -174,7 +179,7 @@ export class FollowerSeat {
     if (this.seat) { this.seat.receive(message); return; }
     if (message.type === 'here') {
       const moved = this.writer !== null && this.writer !== message.from, changed = moved || message.again === true && this.events !== null;
-      this.writer = message.from; this.heard?.();
+      this.writer = message.from; this.orphanedSince = null; this.heard?.();
       if (!changed) return;
       this.line.send({ type: 'join', to: message.from, data: this.events?.rejoin() ?? null });
       if (moved) for (const [id, { method, args }] of this.calls) this.line.send({ type: 'call', to: message.from, id, method, args });
@@ -188,11 +193,24 @@ export class FollowerSeat {
   private async waitForTurn(): Promise<void> {
     while (!this.closed && !this.seat) {
       await navigator.locks.request(this.name, { signal: this.queue.signal }, async () => {
-        if (this.closed || !await this.tryTakeOver()) return;
+        if (this.closed) return;
+        if (!await this.tryTakeOver()) { this.endWaiting(); return; }
         await new Promise<void>(resolve => { this.free = resolve; this.promote(() => resolve()); });
       }).catch(error => { if (!this.closed) log.warn('Waiting for the writing tab failed', error); });
       if (!this.closed && !this.seat) await new Promise(resolve => setTimeout(resolve, RETRY_MS));
     }
+  }
+  /** This tab had its turn and may not write: what waits for a writer must not wait forever. */
+  private endWaiting(): void {
+    if (this.closed) return;
+    const told = this.orphanedSince === -Infinity, left = this.events!.left();
+    this.orphanedSince ??= Date.now();
+    const lost = Date.now() - this.orphanedSince >= LOST_MS;
+    if (!left && !lost) return;
+    const calls = [...this.calls.values()]; this.calls.clear();
+    // A project saves before it leaves the editor, so closing it has nothing more to save.
+    for (const call of calls) if (call.method === 'flush') call.resolve(null); else call.reject(new RepositoryError('ownership', 'The tab that wrote the project is gone'));
+    if (lost && !left && !told) { this.orphanedSince = -Infinity; log.warn('The writing tab is gone and another editor holds the project; this tab becomes read-only'); this.events!.lost(); }
   }
   private async tryTakeOver(): Promise<boolean> {
     try { return await this.events!.takeOver(); } catch (error) { log.error('This tab could not continue writing the project', error); return false; }
@@ -204,3 +222,6 @@ export class FollowerSeat {
     log.info('The writing tab is gone; this tab continues'); this.events!.promoted(this.seat);
   }
 }
+
+/** Set by the editor: a following tab cannot go on and has to reopen its project read-only. */
+export const tabRecovery: { lost: ((unsavedEdits: boolean) => void) | null } = { lost: null };

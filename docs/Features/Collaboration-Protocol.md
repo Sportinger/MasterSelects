@@ -55,6 +55,9 @@ Open the same project in two tabs or windows and edit in both. This needs no acc
 button. Layout, selection and playhead stay separate per tab. If one tab closes, the other goes on.
 **Save permanently** asks you to close the other tabs first.
 
+Tabs with different editor versions (right after an update) do not edit together: the later one is read-only
+until you press **Take over editing**. The other tabs then become read-only. Reload old tabs to edit together again.
+
 ## Media
 
 Files that only another person has play here as a preview (up to 1280 px). Their device makes the parts
@@ -105,6 +108,9 @@ The writing tab speaks for the device. The others mirror its confirmed state and
 `BroadcastChannel` (`src/collab/tabs/`). A Web Lock decides who writes next; that tab continues from the
 stored head and adds what the files lack. An unshared project is ordered in memory while a second tab is
 open; its files get no sharing marks. If the writing tab does not answer, the project opens read-only.
+When a tab of another version takes over, the following tabs leave first, then the writing tab releases the files.
+A following tab that loses its writer and cannot get the files for 4 s becomes read-only (`FollowerEvents.lost`).
+Only one tab computes the waveform of a source; the others read the saved one (`oneTabPerSource`).
 
 ### Media lines
 

@@ -12,7 +12,11 @@
  * `editorWriterHandover.ts` binds it to BroadcastChannel and the editor lifecycle.
  */
 
-export interface HandoverRepository { repositoryId: string; writable: boolean }
+export interface HandoverRepository {
+  repositoryId: string; writable: boolean;
+  /** This tab edits through the tab that writes the files. It leaves with it and never answers for it. */
+  following?: boolean;
+}
 export interface WriterInfo { tabId: string; since: number; visible: boolean }
 export type HandoverPhase = 'idle' | 'requesting' | 'reopening' | 'releasing' | 'reloading' | 'failed';
 export interface WriterHandoverState {
@@ -70,7 +74,8 @@ export const HANDOVER_RELEASE_MS = 60_000;
 
 export const HANDOVER_MOVED_NOTICE = 'Editing moved to another tab. This tab saved its changes and is now read-only.';
 export const HANDOVER_UNRESPONSIVE = 'The tab that is editing this project did not respond. Switch to it (or close it) and try again.';
-export const HANDOVER_STILL_READ_ONLY = 'Editing could not be taken over: another tab still writes this project, or folder access was not granted.';
+export const HANDOVER_STILL_READ_ONLY = 'Editing could not be taken over: another tab still writes this project, or folder access was not granted. Try again, or close the other tabs of this project.';
+export const HANDOVER_LOST_NOTICE = 'Another tab with a different editor version edits this project now. This tab is read-only; its last changes could not be saved.';
 export const HANDOVER_STALE_NOTICE = 'This project changed in another tab. Reload to see the latest saved state.';
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
@@ -84,6 +89,8 @@ export interface WriterHandover {
   requestTakeover(): Promise<boolean>;
   /** Shows a takeover failure detected before the protocol started (e.g. denied folder access). */
   reportFailure(notice: string): void;
+  /** A tab that edits through another one becomes read-only. */
+  leaveEditing(notice?: string): Promise<void>;
   /** Writer side: tell read-only tabs that this revision is saved. */
   announceCommit(revisionId: string): void;
   /** Read-only side: reopen the project at the writer's latest saved revision. */
@@ -132,7 +139,7 @@ export function createWriterHandover(host: HandoverHost): WriterHandover {
     if (repository.writable) {
       writerSince = host.now();
       set({ writer: null, writerLockHeld: true, notice: state.phase === 'reopening' ? null : state.notice, stale: false });
-      announce(repository.repositoryId);
+      if (!repository.following) announce(repository.repositoryId);
       return;
     }
     set({ writer: null, writerLockHeld: null, stale: isStale() });
@@ -163,11 +170,19 @@ export function createWriterHandover(host: HandoverHost): WriterHandover {
     refresh();
   };
 
+  const leaveEditing = async (notice = HANDOVER_MOVED_NOTICE) => {
+    if (state.phase === 'releasing') return;
+    set({ phase: 'releasing' });
+    try { await host.releaseWriter(); set({ phase: 'idle', notice }); }
+    catch (error) { const reason = message(error); host.warn?.('This tab could not become read-only', { reason }); set({ phase: 'idle', notice: `This tab could not switch to read-only: ${reason} Reload it.` }); }
+    refresh();
+  };
+
   const onMessage = (incoming: HandoverMessage) => {
     const repository = host.getRepository();
     if (!repository || incoming.repositoryId !== repository.repositoryId) return;
     switch (incoming.type) {
-      case 'who': if (repository.writable && incoming.from !== host.tabId) announce(repository.repositoryId); return;
+      case 'who': if (repository.writable && !repository.following && incoming.from !== host.tabId) announce(repository.repositoryId); return;
       case 'writer':
         if (repository.writable || incoming.tabId === host.tabId) return;
         set({ writer: { tabId: incoming.tabId, since: incoming.since, visible: incoming.visible }, writerLockHeld: true });
@@ -176,7 +191,8 @@ export function createWriterHandover(host: HandoverHost): WriterHandover {
         if (!repository.writable && incoming.tabId !== host.tabId) noteRevision(repository.repositoryId, incoming.revisionId); return;
       case 'release':
         if (incoming.from === host.tabId || !repository.writable || state.phase === 'releasing') return;
-        void release(repository.repositoryId, incoming.requestId); return;
+        if (repository.following) void leaveEditing(); else void release(repository.repositoryId, incoming.requestId);
+        return;
       case 'releasing': case 'released':
         if (pending?.requestId === incoming.requestId) pending.resolve(incoming.type); return;
       case 'refused':
@@ -230,9 +246,10 @@ export function createWriterHandover(host: HandoverHost): WriterHandover {
     refresh,
     requestTakeover,
     reportFailure: notice => { fail(notice); },
+    leaveEditing,
     announceCommit(revisionId) {
       const repository = host.getRepository();
-      if (repository?.writable) host.channel.post({ type: 'committed', repositoryId: repository.repositoryId, tabId: host.tabId, revisionId });
+      if (repository?.writable && !repository.following) host.channel.post({ type: 'committed', repositoryId: repository.repositoryId, tabId: host.tabId, revisionId });
     },
     reloadLatest,
     dispose() { unsubscribe(); listeners.clear(); if (pending) host.clearTimeout(pending.timer); pending = null; },
