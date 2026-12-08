@@ -3,6 +3,7 @@ import { useAccountStore } from '../../stores/accountStore';
 import { useCollabStore } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
+import { HowItWorks } from './HowItWorks';
 import './SharingAnnouncement.css';
 
 const SEEN_KEY = 'ms.announcement.sharing', QUIET_MS = 2500, READ_MS = 10_000;
@@ -41,7 +42,7 @@ export function SharingAnnouncement({ quiet }: { quiet: boolean }) {
       <button type="button" className="sharing-news-close" onClick={close} aria-label="Dismiss">×</button>
       <div className="sharing-news-text" role="status">
         <strong>Edit together, live</strong>
-        <p>{signedIn ? 'Share a project with a link' : 'Sign in, share a project with a link'} and work on the same timeline at the same time. Sharing is free.</p>
+        <p>{signedIn ? 'Share a project with a link' : 'Sign in, share a project with a link'} and work on the same timeline at the same time. Sharing is free. <HowItWorks /></p>
       </div>
       <button type="button" className="sharing-news-action" onClick={event => { close(event); if (signedIn) setDialog('share'); else openAuthDialog(); }}>{signedIn ? 'Share this project' : 'Sign in to share'}</button>
     </section>
