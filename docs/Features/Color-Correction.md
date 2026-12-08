@@ -257,8 +257,8 @@ switch as the Color card and a **Name** row, so a stack reads as "Highlight reco
 and so on. (`colorGradeOwnership.ts`, `ColorNodeScopeButton.tsx`, `ColorVersionPicker.tsx`; tests
 `colorNodeScope.test.ts`.)
 
-The renderer grades only nodes on the path from Input to Output. A node added from the inspector is
-spliced in front of the Output, a node switched to **This clip** is bridged out of the shared chain and
+The renderer grades only nodes on the path from Input to Output. A Primary or Wheels node added from
+the inspector, the Color panel or the Nodes workspace is spliced in front of the Output, a node switched to **This clip** is bridged out of the shared chain and
 spliced back in on its own clip, and a node that is still off the path shows **not connected** in its
 header instead of silently doing nothing. (`colorGraphChain.ts`; tests `colorGraphChain.test.ts`.)
 

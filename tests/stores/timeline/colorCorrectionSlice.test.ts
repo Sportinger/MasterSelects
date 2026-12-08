@@ -77,10 +77,9 @@ describe('colorCorrectionSlice', () => {
     expect(clip.colorCorrection?.activeVersionId).toBe('version_main');
   });
 
-  it('adds a corrector as a free unconnected node without moving the output', () => {
+  it('splices an added corrector in front of the output without moving the output', () => {
     const before = store.getState().clips.find(candidate => candidate.id === 'clip-1')!
       .colorCorrection!.versions[0];
-    const initialEdges = structuredClone(before.edges);
     const initialOutputPosition = { ...before.nodes.find(node => node.type === 'output')!.position };
 
     const nodeId = store.getState().addColorNode('clip-1', 'primary');
@@ -89,8 +88,12 @@ describe('colorCorrectionSlice', () => {
     const version = clip.colorCorrection!.versions[0];
     const node = version.nodes.find(candidate => candidate.id === nodeId);
     expect(node?.name).toBe('Primaries');
-    expect(version.edges).toEqual(initialEdges);
-    expect(version.edges.some(edge => edge.fromNodeId === nodeId || edge.toNodeId === nodeId)).toBe(false);
+    // Only nodes on the path from input to output render, so the new node joins that path as its last node.
+    expect(version.edges.map(edge => [edge.fromNodeId, edge.toNodeId])).toEqual([
+      ['node_input', 'node_primary'],
+      ['node_primary', nodeId],
+      [nodeId, 'node_output'],
+    ]);
     expect(version.nodes.find(candidate => candidate.type === 'output')?.position).toEqual(initialOutputPosition);
   });
 
