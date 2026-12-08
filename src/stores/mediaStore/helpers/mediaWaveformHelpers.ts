@@ -1,3 +1,4 @@
+import { isStandIn } from '../../../services/mediaRuntime/remoteFile';
 import type { MediaFile } from '../types';
 import {
   SOURCE_WAVEFORM_MAX_PREVIEW_SAMPLES,
@@ -60,7 +61,7 @@ export function shouldPrepareMediaWaveform(
   options: StartMediaFileWaveformGenerationOptions = {},
 ): boolean {
   if (!canHaveSourceWaveform(mediaFile)) return false;
-  if (!mediaFile.file) return false;
+  if (!mediaFile.file || isStandIn(mediaFile.file)) return false;
   if (mediaFile.waveformStatus === 'generating') return false;
   if (!options.force && hasReadyWaveform(mediaFile)) return false;
   return true;

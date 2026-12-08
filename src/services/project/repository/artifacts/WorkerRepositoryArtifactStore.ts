@@ -1,3 +1,4 @@
+import { findMissingArtifact, type FoundArtifact } from './missingArtifacts';
 import { ArtifactStore } from '../../../../artifacts/ArtifactStore';
 import type { ArtifactManifest, ArtifactStorageAdapter, ArtifactStorageLocation, ArtifactWriteOptions } from '../../../../artifacts/types';
 import { getManifestHashFromArtifactId } from '../../../../artifacts/ids';
@@ -14,6 +15,7 @@ const adapters = new WeakMap<ArtifactStore, WorkerRepositoryArtifactAdapter>();
 const stores = new WeakMap<RepositorySession, ArtifactStore>();
 function blobReference(manifest: ArtifactManifest) { return { hash: `sha256:${manifest.hash}`, length: manifest.size }; }
 interface ManifestEvent { type: 'artifact-manifest'; manifest: ArtifactManifest; manifestReference: RecordReference; }
+export const getRepositoryArtifact = (session: RepositorySession, id: string): Promise<FoundArtifact | null> => new WorkerRepositoryArtifactAdapter(session).readStored(id);
 export class WorkerRepositoryArtifactAdapter implements ArtifactStorageAdapter {
   readonly pins = new RepositoryArtifactPins();
   private readonly cache = new Map<string, ManifestEvent>();
@@ -107,10 +109,24 @@ export class WorkerRepositoryArtifactAdapter implements ArtifactStorageAdapter {
     if (this.cache.size > 256) this.cache.delete(this.cache.keys().next().value!);
     return event;
   }
-  async manifestRecordReference(id: string): Promise<RecordReference | null> { return (await this.event(id))?.manifestReference ?? null; }
+  async manifestRecordReference(id: string): Promise<RecordReference | null> { return (await this.find(id))?.manifestReference ?? null; }
+  /** Also takes over a result another device of a shared project has. Its hashes are checked like any other. */
+  private async find(id: string): Promise<ManifestEvent | null> {
+    const own = await this.event(id);
+    if (own || !this.session.opening.writable) return own;
+    const found = await findMissingArtifact(id);
+    if (!found || found.manifest.artifactId !== id) return null;
+    await this.writeArtifact(found.manifest, found.blob);
+    return this.event(id);
+  }
+  /** What this project itself has. */
+  async readStored(id: string): Promise<FoundArtifact | null> {
+    const manifest = getManifestHashFromArtifactId(id) ? (await this.event(id))?.manifest : null, blob = manifest && await this.session.client.readBlob(blobReference(manifest), manifest.mimeType);
+    return manifest && blob ? { manifest, blob } : null;
+  }
   async getArtifactManifest(id: string): Promise<ArtifactManifest | null> {
     if (!getManifestHashFromArtifactId(id)) return null;
-    return (await this.event(id))?.manifest ?? null;
+    return (await this.find(id))?.manifest ?? null;
   }
   async readArtifactBlob(manifest: ArtifactManifest): Promise<Blob | null> {
     const stored = await this.getArtifactManifest(manifest.artifactId); if (!stored) return null;

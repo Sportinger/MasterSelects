@@ -1,3 +1,4 @@
+import { isStandIn } from '../../../../services/mediaRuntime/remoteFile';
 import { Logger } from '../../../../services/logger';
 import { isCurrentSceneCutAnalysis } from '../../../../services/sceneCutDetection/sceneCutDetector';
 import type { SceneCutAnalysis } from '../../../../types/sceneCutAnalysis';
@@ -29,7 +30,7 @@ export function createSceneCutAnalysisAction(
     }
 
     const mediaFile = files.find((file) => file.id === mediaFileId);
-    if (!mediaFile || mediaFile.type !== 'video' || !mediaFile.file) {
+    if (!mediaFile || mediaFile.type !== 'video' || !mediaFile.file || isStandIn(mediaFile.file)) {
       log.warn('Scene-cut analysis requires an available video source:', mediaFileId);
       return;
     }

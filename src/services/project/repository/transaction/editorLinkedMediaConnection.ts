@@ -1,3 +1,4 @@
+import { useCollabStore } from '../../../../stores/collabStore';
 import { createRenderablePrimaryMediaObjectUrl, resolveCurrentPrimaryMediaObjectUrl } from '../../mediaObjectUrlManager';
 import type { ProjectFile } from '../../types/project.types';
 import type { MediaState } from '../../../../stores/mediaStore/types';
@@ -103,6 +104,7 @@ export async function prepareTimelineLinkedMedia(): Promise<void> {
   if (results.some(result => !result)) {
     throw new Error('A media source required by this composition is unavailable. Relink it before exporting.');
   }
+  if (useCollabStore.getState().together) await (await import('../../../collab/media/sharedMedia')).loadOriginalsForExport(ids);
 }
 export async function withTimelineLinkedMedia<Args, Result>(run: (args: Args) => Promise<Result>, args: Args): Promise<Result> {
   await prepareTimelineLinkedMedia();

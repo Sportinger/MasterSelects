@@ -1,3 +1,4 @@
+import { isStandIn } from '../../../../services/mediaRuntime/remoteFile';
 import type { MediaFile, MediaState } from '../../types';
 import { projectFileService } from '../../../../services/projectFileService';
 import { calculateFileHash } from '../../helpers/fileHashHelpers';
@@ -66,6 +67,7 @@ export function mediaFileCanHaveAudio(mediaFile: MediaFile): boolean {
 }
 
 export async function resolveMediaFileSourceFile(mediaFile: MediaFile): Promise<File | null> {
+  if (isStandIn(mediaFile.file)) return null;
   if (mediaFile.file && mediaFile.file.size > 0) {
     return mediaFile.file;
   }

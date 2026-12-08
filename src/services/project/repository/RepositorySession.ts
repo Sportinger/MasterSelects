@@ -1,6 +1,6 @@
 import { ReadonlyWorkspace } from './persistence/ReadonlyWorkspace';
 import { readNavigationPreferences } from './persistence/navigationPreferences';
-import { RepositoryError } from './contracts';
+import { RepositoryError, SHARED_CAPABILITY } from './contracts';
 import type { EntityDTO, EntityKey, JsonValue, NavigationPayload, RepositoryDescriptor, RepositoryProjection, RepositoryRecord } from './contracts';
 import type { RepositoryLocation, StorageOpenResult, RepositoryOpenProgress } from './storageWorkerProtocol';
 import { StorageWorkerClient } from './persistence/StorageWorkerClient';
@@ -117,6 +117,7 @@ export class RepositorySession {
    */
   async initialize(entities: ReadonlyMap<string, EntityDTO>, label = 'Project imported', options: { flush?: boolean } = {}): Promise<void> {
     if (this.coordinator.getProjection().revisionId !== null) throw new RepositoryError('conflict', 'Repository already contains project history');
+    this.storage.sharedProject = this.descriptor.requiredReaderCapabilities.includes(SHARED_CAPABILITY);
     const token = this.coordinator.begin(label, 'import');
     try {
       for (const [key, entity] of entities) this.coordinator.write(token, key, entity);

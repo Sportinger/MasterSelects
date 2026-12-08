@@ -1,3 +1,4 @@
+import { isStandIn } from './remoteFile';
 interface LinkedMediaRuntimeEntry {
   file: File;
   handle?: FileSystemFileHandle;
@@ -58,12 +59,14 @@ export const linkedMediaSourceRuntime = hotData?.linkedMediaSourceRuntime
   ?? new LinkedMediaSourceRuntime();
 
 interface LinkedSourceProxyCandidate {
+  file?: File;
   id: string;
   linkedSources?: Array<{ id: string; role: 'proxy' | 'alternate' }>;
   sourceSelection?: { mode: 'auto' | 'original' } | { mode: 'linked'; sourceId: string };
 }
 
 export function isExternalProxySourceActive(file: LinkedSourceProxyCandidate): boolean {
+  if (isStandIn(file.file)) return true;
   const activeSource = linkedMediaSourceRuntime.getActive(file.id);
   const selectedSourceId = activeSource?.kind === 'linked'
     ? activeSource.sourceId

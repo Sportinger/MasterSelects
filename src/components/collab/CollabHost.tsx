@@ -27,7 +27,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
   useEffect(() => {
     if (!connected) return;
     let stop: (() => void) | null = null, ended = false;
-    void import('../../services/collab/presence').then(({ startPresence }) => { if (!ended) stop = startPresence(); });
+    void Promise.all([import('../../services/collab/presence'), import('../../services/collab/media/sharedMedia')]).then(([{ startPresence }, { startSharedMedia }]) => { if (ended) return; const ends = [startPresence(), startSharedMedia()]; stop = () => ends.forEach(end => end()); });
     return () => { ended = true; stop?.(); };
   }, [connected]);
   const message = messages[0];

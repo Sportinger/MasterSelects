@@ -44,6 +44,8 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
   private numbering: { next: number; given: Map<number, number> } | null = null;
   private readonly readerWorkspace: ReadonlyWorkspace | null;
   readonly client: StorageWorkerClient;
+  /** Content may name bytes only other members have. */
+  sharedProject = false;
   constructor(client: StorageWorkerClient, opening: StorageOpenResult, writer: FollowerSeat | null = null) {
     this.client = client; this.writer = writer;
     this.readerWorkspace = opening.writable ? null : new ReadonlyWorkspace(`${opening.recovery.commit?.repositoryId}:${opening.locationId}:history-reader`);
@@ -173,7 +175,7 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
         references: [], blobs: record.blobs } as unknown as RepositoryRecord;
     };
     const { records, updates, changes, beforeReferences } = await prepareStructuralPublication(revision.changes, state.references, state.groups, read, prefix);
-    if (revision.shared) {
+    if (revision.shared || this.sharedProject) {
       // A member's result can arrive before its bytes. The content keeps naming them; only what is stored
       // here becomes a required dependency of the record.
       const needed = new Map(records.flatMap(record => record.blobs).map(blob => [blob.hash, blob]));

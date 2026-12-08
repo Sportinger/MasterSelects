@@ -38,6 +38,29 @@ Each row has a test in `tests/unit/collabConflictRules.test.ts`.
 **Undo is personal.** It takes back your own last step and keeps newer changes of others. If others
 built on your step, undo leaves it and says so.
 
+If someone replaces your value at the same moment, a note says so. **Use mine** puts your value back.
+
+## Seeing each other
+
+Circles in the toolbar show who is here and where they work, for example "Ben: Nodes, Interview 3".
+Click one to open the same panel at the same object. The arrow next to them offers **Follow**, which
+shows that person's view until you click or press a key, and **Hide marks and pointers**.
+
+Selections, pointers and playheads appear in every panel you both have open. Clips and values move on
+your screen while the other person still drags them.
+
+## Several tabs
+
+Open the same project in two tabs or windows and edit in both. This needs no account, network or Share
+button. Layout, selection and playhead stay separate per tab. If one tab closes, the other goes on.
+**Save permanently** asks you to close the other tabs first.
+
+## Media
+
+Files that only another person has play here as a preview (up to 1280 px). Their device makes the parts
+you watch when you watch them. An export first loads the originals. They travel only over a direct
+connection, never through the relay; the editor says which ones are missing.
+
 ## Technical details
 
 Code: `src/collab/` (pure protocol, no browser objects), `src/services/collab/` (editor and network),
@@ -71,8 +94,25 @@ Payloads may hold 8 MB of text. An author whose operation is turned down gets `r
 ### Presence
 
 `presence` carries a small JSON state per device (up to 16 KB of text). The sequencer passes it on
-and never stores it; `null` means the device left. What the state contains belongs to the editor, not to
-this protocol.
+and never stores it; `null` means the device left. A device sends
+`{ tabs: { [tab]: PresenceState } }` (`src/stores/presenceStore.ts`), including the playhead, the view and
+the unfinished edit as an operation. That preview is only shown: it never enters the project, and own
+edits leave out values they picked up from it.
+
+### Tabs of one browser
+
+The writing tab speaks for the device. The others mirror its confirmed state and waiting list over a
+`BroadcastChannel` (`src/collab/tabs/`). A Web Lock decides who writes next; that tab continues from the
+stored head and adds what the files lack. An unshared project is ordered in memory while a second tab is
+open; its files get no sharing marks. If the writing tab does not answer, the project opens read-only.
+
+### Media lines
+
+- Media use WebRTC lines of their own, so they never delay edits. Any device of the room can answer.
+- A preview is an MP4 whose layout is fixed in advance: one slot of 1.5 MB per 2 seconds (`src/collab/media/streamFile.ts`). Only the filled part of a slot travels. `public/collab-media-sw.js` lets media elements read it and touches no other request.
+- Received pieces stay in the cache `collab-media-pieces` and are passed on. Originals go to `collab-originals` in browser storage; an interrupted copy continues.
+- `isStandIn(file)` marks previews. Nothing may hash, copy, analyse or export them as the original.
+- Analyses and transcripts are fetched by artifact id and checked by hash. Files of the project's media folders are excluded.
 
 ### Rooms and handover
 
@@ -92,7 +132,7 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - The worker hands out credentials for 4 hours. The key exists only as the worker secrets `TURN_KEY_ID` and `TURN_KEY_TOKEN`; without them there is no relay.
 - `RELAY_ROOM_LIMIT_MB` (default 2000) limits a room per month. At the limit relay lines end and everyone in the room is told.
 - Devices report their relay traffic; `GET /api/admin/collab-relay` lists it per month and room. The numbers rely on these reports, Cloudflare's own analytics are exact.
-- Original media must never use a relay line (`PeerLinks.isRelayed`).
+- Original media must never use a relay line. The device that has the file checks this for every request (`PeerLinks.usesRelay`).
 
 ### Access and storage
 
@@ -100,6 +140,7 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - A link works for 30 days and 100 people. The room stores only the hash of its secret. Account ids and e-mail addresses are never shown to others.
 - Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged.
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
+- Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
 
 ### Testing

@@ -1,0 +1,85 @@
+import type { JsonValue } from '../../project/repository/contracts';
+import type { IceServer, RelayState } from '../../../collab/room/roomProtocol';
+import type { PeerChannel } from '../../../collab/room/RoomClient';
+import { PeerLinks, type RelayEvents } from '../peerLinks';
+
+/** `info`: what a device can offer. `piece`: a preview piece. `original`: bytes of the file itself, never through the relay. */
+export type MediaAsk =
+  | { kind: 'info'; media: string } | { kind: 'piece'; media: string; version: string; index: number }
+  | { kind: 'original'; media: string; start: number; end: number } | { kind: 'artifact'; id: string };
+export interface MediaReply { data?: JsonValue; bytes?: Uint8Array<ArrayBuffer> }
+/** `direct` is false when the line runs through the relay. */
+export type MediaAnswerer = (ask: MediaAsk, direct: boolean) => Promise<MediaReply | null>;
+type Message = { id: number; ask: MediaAsk } | { id: number; data: JsonValue | null; bytes: boolean };
+type Signal = { media: JsonValue } | { media: 'call' };
+interface Waiting { device: string; done(reply: MediaReply | null): void; data?: JsonValue | undefined }
+const ASK_MS = 60_000, OPEN_MS = 12_000;
+
+/** Media lines between the devices of a room. Separate from the edits, so a large file never delays a cut. */
+export class MediaExchange {
+  private readonly links: PeerLinks;
+  private readonly self: string;
+  private readonly answer: MediaAnswerer;
+  private readonly sendSignal: (to: string, signal: JsonValue) => void;
+  private readonly open = new Map<string, PeerChannel>();
+  private readonly opening = new Map<string, Set<(channel: PeerChannel | null) => void>>();
+  private readonly waiting = new Map<number, Waiting>();
+  private next = 1;
+  constructor(self: string, answer: MediaAnswerer, signal: (to: string, data: JsonValue) => void, relay: RelayEvents) {
+    this.self = self; this.answer = answer; this.sendSignal = (to, media) => signal(to, { media });
+    this.links = new PeerLinks({
+      opened: channel => { this.open.set(channel.deviceId, channel); this.settle(channel.deviceId, channel); },
+      closed: channel => {
+        if (this.open.get(channel.deviceId) === channel) this.open.delete(channel.deviceId); else if (this.open.has(channel.deviceId)) return;
+        if (!this.links.has(channel.deviceId)) this.settle(channel.deviceId, null);
+        for (const [id, waiting] of this.waiting) if (waiting.device === channel.deviceId) { this.waiting.delete(id); waiting.done(null); }
+      },
+      message: (channel, message) => this.message(channel, message as unknown as Message),
+      bytes: (_channel, bytes) => { const id = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0), waiting = this.waiting.get(id); this.waiting.delete(id); waiting?.done({ data: waiting.data, bytes: bytes.slice(4) }); },
+    }, this.sendSignal, relay);
+  }
+  static isSignal(data: JsonValue): data is Signal { return !!data && typeof data === 'object' && 'media' in data; }
+  signal(from: string, { media }: Signal): void { if (media === 'call') { if (!this.links.has(from)) this.links.connect(from); } else this.links.signal(from, media); }
+  configure(iceServers: IceServer[], relay: RelayState): void { this.links.configure(iceServers, relay); }
+  dispose(): void { this.links.dispose(); for (const { done } of this.waiting.values()) done(null); this.waiting.clear(); }
+
+  async ask(device: string, ask: MediaAsk): Promise<MediaReply | null> {
+    const channel = await this.line(device);
+    if (!channel) return null;
+    const id = this.next++;
+    return new Promise(resolve => {
+      const timer = setTimeout(() => { this.waiting.delete(id); resolve(null); }, ASK_MS);
+      this.waiting.set(id, { device, done: reply => { clearTimeout(timer); resolve(reply); } });
+      this.send(channel, { id, ask });
+    });
+  }
+  private send(channel: PeerChannel, message: Message): void { channel.send(message as never); }
+  private settle(device: string, channel: PeerChannel | null): void { const calls = this.opening.get(device); this.opening.delete(device); for (const call of calls ?? []) call(channel); }
+  private line(device: string): Promise<PeerChannel | null> {
+    const open = this.open.get(device);
+    if (open) return Promise.resolve(open);
+    return new Promise(resolve => {
+      const calls = this.opening.get(device);
+      if (calls) { calls.add(resolve); return; }
+      this.opening.set(device, new Set([resolve]));
+      setTimeout(() => { if (this.opening.get(device)?.has(resolve)) this.settle(device, null); }, OPEN_MS);
+      // Always the same side calls, so two devices that need each other do not call at cross purposes.
+      if (this.links.has(device)) return;
+      if (this.self < device) this.links.connect(device); else this.sendSignal(device, 'call');
+    });
+  }
+  private message(channel: PeerChannel, message: Message): void {
+    if (!('ask' in message)) {
+      const waiting = this.waiting.get(message.id);
+      if (!waiting) return;
+      if (message.bytes) { waiting.data = message.data ?? undefined; return; }
+      this.waiting.delete(message.id); waiting.done(message.data === null ? null : { data: message.data }); return;
+    }
+    const { id, ask } = message;
+    void (async () => {
+      const reply = await this.answer(ask, ask.kind !== 'original' && ask.kind !== 'info' || !await this.links.usesRelay(channel.deviceId)).catch(() => null);
+      this.send(channel, { id, data: reply?.data ?? null, bytes: !!reply?.bytes });
+      if (reply?.bytes) { const bytes = new Uint8Array(reply.bytes.length + 4); new DataView(bytes.buffer).setUint32(0, id); bytes.set(reply.bytes, 4); channel.sendBytes!(bytes); }
+    })();
+  }
+}

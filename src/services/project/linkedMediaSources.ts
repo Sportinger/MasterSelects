@@ -1,3 +1,4 @@
+import { isStandIn } from '../mediaRuntime/remoteFile';
 import type { MediaFile } from '../../stores/mediaStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
@@ -167,7 +168,7 @@ export async function restoreSelectedMediaSource(mediaId: string): Promise<boole
 
 function rememberOriginalRuntime(media: MediaFile): void {
   const active = linkedMediaSourceRuntime.getActive(media.id);
-  if (active?.kind === 'linked' || !media.file) return;
+  if (active?.kind === 'linked' || !media.file || isStandIn(media.file)) return;
   linkedMediaSourceRuntime.rememberOriginal(media.id, {
     file: media.file,
     handle: fileSystemService.getFileHandle(media.id),

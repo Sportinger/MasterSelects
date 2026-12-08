@@ -6,8 +6,8 @@ import type { JsonValue } from '../../services/project/repository/contracts';
 import { ROOM_HOST, type IceServer, type RelayState, type ManageMessage, type OrderPosition, type RoomClientMessage, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
 
 /** An open, ordered and reliable line to another device. */
-export interface PeerChannel { readonly deviceId: string; send(message: CollabClientMessage | CollabServerMessage): void; close(): void }
-export interface PeerEvents { opened(channel: PeerChannel): void; message(channel: PeerChannel, message: CollabClientMessage | CollabServerMessage): void; closed(channel: PeerChannel): void }
+export interface PeerChannel { readonly deviceId: string; send(message: CollabClientMessage | CollabServerMessage): void; sendBytes?(bytes: Uint8Array): void; close(): void }
+export interface PeerEvents { opened(channel: PeerChannel): void; message(channel: PeerChannel, message: CollabClientMessage | CollabServerMessage): void; closed(channel: PeerChannel): void; bytes?(channel: PeerChannel, bytes: Uint8Array<ArrayBuffer>): void }
 /** Direct connections between devices. `signal` carries what the room passed on from the other side. */
 export interface PeerNetwork { connect(deviceId: string): void; signal(deviceId: string, data: JsonValue): void; close(deviceId: string): void;
   /** `relay`: whether the servers include one. Lines through a relay that is no longer allowed end. */
@@ -51,6 +51,8 @@ export class RoomClient {
   }
   close(): void { this.sendToRoom = null; this.leave(); this.stopHosting(); }
   relayUsed(bytes: number): boolean { if (!this.sendToRoom) return false; this.sendToRoom({ type: 'relay-used', bytes }); return true; }
+  /** Before a new line after hours: the relay credentials end. */
+  renewIce(): void { if (this.iceExpiresAt !== null && Date.now() > this.iceExpiresAt) this.sendToRoom?.({ type: 'ice-renew' }); }
   manage(message: ManageMessage): void { this.sendToRoom?.({ type: 'manage', message }); }
   setMode(mode: RoomMode): void { this.sendToRoom?.({ type: 'mode', mode }); }
 
@@ -111,7 +113,7 @@ export class RoomClient {
   private redial(): void {
     (this.events.later ?? (action => { setTimeout(action, REDIAL_MS); }))(() => {
       if (this.source && this.source === this.view.host && this.view.online && !this.hosted && !this.line && this.source !== ROOM_HOST) {
-        if (this.iceExpiresAt !== null && Date.now() > this.iceExpiresAt) this.sendToRoom?.({ type: 'ice-renew' });
+        this.renewIce();
         this.peers.connect(this.source);
       }
     });

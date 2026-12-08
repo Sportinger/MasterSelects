@@ -4,6 +4,7 @@ import type { RepositorySession } from '../RepositorySession';
 import type { TransactionToken } from './ProjectTransactionCoordinator';
 import type { StoreMutationBoundary } from './storeMutationBoundary';
 import { installStoreMutationBoundary, getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
+import { isStandIn } from '../../../mediaRuntime/remoteFile';
 import { changesOf, prepareDomainMutation, finishDomainMutation, type PreparedDomainMutation } from './domainMutationAdapter';
 import { prepareTimelineMutation } from './domainAdapters/timelineAdapter';
 import { prepareMediaMutation } from './domainAdapters/mediaAdapter';
@@ -562,6 +563,7 @@ export function scheduleEditorSourceIdentities(): void {
   for (const file of state?.files ?? []) {
     const verified = pinned.coordinator.getEntities().get(`source-identity:${file.id}`)?.value as { identityStatus?: string; byteLength?: number } | undefined;
     const priorJob = runtime.sourceJobs.get(file.id);
+    if (isStandIn(file.file)) continue;
     if (verified?.identityStatus === 'verified' && priorJob?.complete && priorJob.file === file.file) continue;
     // A stored full hash stays valid for a source that restore matched by size and fingerprint (a relink
     // clears it). Hashing every original again after each reload reread whole libraries for hours.

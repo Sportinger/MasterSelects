@@ -1,0 +1,141 @@
+import { SLOT_BYTES, streamBytes, streamHeader, streamSlot, unpackSegment, type StreamInfo } from '../../../collab/media/streamFile';
+import { useCollabStore } from '../../../stores/collabStore';
+import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
+import { updateTimelineClips } from '../../../stores/mediaStore/slices/fileManageSlice';
+import { useTimelineStore } from '../../../stores/timeline';
+import type { ArtifactManifest } from '../../../artifacts/types';
+import { Logger } from '../../logger';
+import { RemoteFile, isStandIn, markStandIn, prepareRemoteFiles, type RemoteBytes } from '../../mediaRuntime/remoteFile';
+import { applyRelinkMatch, mediaNeedsRelink } from '../../project/relinkMedia';
+import { connectMissingArtifacts } from '../../project/repository/artifacts/missingArtifacts';
+import { getActiveProject } from '../editorCollab';
+import type { MediaAsk, MediaReply } from './mediaExchange';
+import { answerMedia, type MediaOffer } from './mediaOffer';
+import { keepPiece, readPiece } from './pieceCache';
+
+const log = Logger.create('SharedMedia');
+const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SMALL_FILE = 300 * 1024 * 1024, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
+const tried = new Map<string, number>(), makers = new Map<string, string>();
+let busy = 0, artifactsAsked = new Map<string, number>();
+
+/** Asks the devices of the room until one can answer, the last helpful one first. */
+async function askAll(ask: MediaAsk, usable: (reply: MediaReply) => boolean = () => true): Promise<MediaReply | null> {
+  const active = getActiveProject();
+  if (!active) return null;
+  // Another tab of this browser speaks for this device.
+  if (active.session.follower) return active.session.follower.call('collab', ['media', ask]) as Promise<MediaReply | null>;
+  if (!active.media) return null;
+  const key = 'media' in ask ? ask.media : '', { room } = useCollabStore.getState(), self = active.record!.deviceId;
+  const devices = (room?.peers ?? []).map(peer => peer.deviceId).filter(id => id !== self).toSorted((a, b) => Number(b === makers.get(key)) - Number(a === makers.get(key)));
+  for (const device of devices) { const reply = await active.media.ask(device, ask); if (reply && usable(reply)) { makers.set(key, device); return reply; } }
+  return null;
+}
+/** For another tab of this browser: what this tab has, then what other devices have. */
+export const askForTab = async (ask: MediaAsk): Promise<MediaReply | null> => await answerMedia(ask, true).catch(() => null) ?? askAll(ask);
+
+async function piece(media: string, version: string, index: number): Promise<Uint8Array<ArrayBuffer>> {
+  const kept = await readPiece(version, index);
+  if (kept) return kept;
+  // The other device may only be reloading: a player that gets an error gives up for good.
+  for (const until = Date.now() + WAIT_MS; ;) {
+    const bytes = (await askAll({ kind: 'piece', media, version, index }, reply => !!reply.bytes))?.bytes;
+    if (bytes) { void keepPiece(version, index, bytes); return bytes; }
+    if (Date.now() > until || !getActiveProject()) throw new Error('No device of the room can send this media');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+}
+function previewOf(media: MediaFile, version: string, info: StreamInfo): RemoteBytes {
+  const header = streamHeader(info), size = streamBytes(header, info), slots = new Map<number, Promise<Uint8Array<ArrayBuffer>>>(), last = (size - header.length) / SLOT_BYTES;
+  const slot = (index: number): Promise<Uint8Array<ArrayBuffer>> => {
+    const known = slots.get(index);
+    if (known) return known;
+    const made = piece(media.id, version, index).then(bytes => { const filled = streamSlot(info, index, unpackSegment(bytes)); if (!filled) throw new Error('A media piece is too large'); return filled; });
+    slots.set(index, made); made.catch(() => slots.delete(index));
+    if (slots.size > SLOTS) slots.delete(slots.keys().next().value!);
+    return made;
+  };
+  return { id: `${media.id}-preview`, name: media.name, type: info.video ? 'video/mp4' : 'audio/mp4', size, async read(start, end) {
+    if (start < header.length) return header.slice(start, Math.min(end, header.length));
+    const index = Math.floor((start - header.length) / SLOT_BYTES), from = header.length + index * SLOT_BYTES, bytes = await slot(index);
+    for (let next = index + 1; next <= index + LOOK_AHEAD && next < last; next++) void slot(next).catch(() => {});
+    return bytes.slice(start - from, Math.min(end - from, SLOT_BYTES));
+  } };
+}
+
+async function attach(media: MediaFile): Promise<boolean> {
+  const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = reply?.data as unknown as MediaOffer | undefined;
+  if (!offer) return false;
+  if (offer.stream) {
+    if (!await prepareRemoteFiles()) return false;
+    const { video } = offer.stream;
+    show(media.id, new RemoteFile(previewOf(media, offer.version, { ...offer.stream, video: video && { ...video, description: video.description && Uint8Array.from(video.description) } })));
+    return true;
+  }
+  if (media.type === 'image') { const bytes = await piece(media.id, offer.version, 0); show(media.id, markStandIn(new File([bytes], media.name, { type: 'image/webp' }))); return true; }
+  if (!offer.original || offer.original.size > SMALL_FILE || media.modelSequence || media.gaussianSplatSequence) return false;
+  return loadOriginal(media.id, () => {});
+}
+function show(id: string, file: File): void {
+  if (!mediaNeedsRelinkNow(id)) return;
+  const url = URL.createObjectURL(file);
+  useMediaStore.setState(state => ({ files: state.files.map(item => item.id === id ? { ...item, file, url } : item) }));
+  useTimelineStore.setState(state => ({ clips: state.clips.map(clip => clip.source?.mediaFileId === id && !clip.file?.size ? { ...clip, needsReload: true } : clip) }));
+  void updateTimelineClips(id, file, { generateThumbnails: false, invalidateCaches: false }).catch(error => log.warn('A clip could not use the shared media', error));
+}
+const mediaNeedsRelinkNow = (id: string): boolean => { const media = useMediaStore.getState().files.find(item => item.id === id); return !!media && mediaNeedsRelink(media); };
+
+/** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
+async function loadOriginal(id: string, progress: (share: number) => void): Promise<boolean> {
+  const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
+  if (!offer?.original) return false;
+  const { name, size } = offer.original, folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('collab-originals', { create: true })).getDirectoryHandle(offer.version.replace(/[^\w-]/gu, '_'), { create: true });
+  const handle = await folder.getFileHandle(name.replace(/[/\\:]/gu, '_'), { create: true }), worker = new Worker(new URL('../../../workers/originalDownload.worker.ts', import.meta.url), { type: 'module' });
+  const tell = (message: object): Promise<number> => new Promise((resolve, reject) => { worker.onmessage = ({ data }: MessageEvent<{ size?: number; error?: string }>) => { if (data.error) reject(new Error(data.error)); else resolve(data.size!); }; worker.onerror = event => reject(new Error(event.message)); worker.postMessage(message); });
+  try {
+    let at = await tell({ open: handle });
+    const ranges = new Map<number, Promise<MediaReply | null>>();
+    while (at < size) {
+      for (let ahead = 0; ahead < PARALLEL; ahead++) { const start = at + ahead * RANGE; if (start < size && !ranges.has(start)) ranges.set(start, askAll({ kind: 'original', media: id, start, end: Math.min(size, start + RANGE) }, reply => !!reply.bytes?.length)); }
+      const bytes = (await ranges.get(at)!)?.bytes; ranges.delete(at);
+      if (!bytes) return false;
+      at = await tell({ bytes }); progress(at / size);
+    }
+    await tell({ close: true });
+  } finally { worker.terminate(); }
+  const file = await handle.getFile();
+  if (file.size !== size) { await folder.removeEntry(handle.name); return false; }
+  return applyRelinkMatch(id, { kind: 'single', candidate: { name, file, handle } });
+}
+/** An export needs the real files. Says which ones cannot be had. */
+export async function loadOriginalsForExport(ids: Iterable<string>): Promise<void> {
+  const missing: string[] = [];
+  for (const id of ids) {
+    const media = useMediaStore.getState().files.find(item => item.id === id);
+    if (!media || !isStandIn(media.file)) continue;
+    const note = crypto.randomUUID(), say = (share: number) => useCollabStore.setState(state => ({ messages: [...state.messages.filter(message => message.id !== note), { id: note, text: `Loading the original of ${media.name}`, detail: `${Math.floor(share * 100)} %` }] }));
+    say(0);
+    try { if (!await loadOriginal(id, say)) missing.push(media.name); } finally { useCollabStore.getState().dismissMessage(note); }
+  }
+  if (missing.length) throw new Error(`The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.`);
+}
+
+function look(): void {
+  if (!getActiveProject()) return;
+  const now = Date.now(), clips = new Set(useTimelineStore.getState().clips.map(clip => clip.source?.mediaFileId));
+  const wanted = useMediaStore.getState().files.filter(media => mediaNeedsRelink(media) && !media.isImporting && now - (tried.get(media.id) ?? 0) > AGAIN_MS).toSorted((a, b) => Number(clips.has(b.id)) - Number(clips.has(a.id)));
+  for (const media of wanted.slice(0, Math.max(0, PARALLEL - busy))) {
+    tried.set(media.id, Infinity); busy++;
+    void attach(media).catch(error => { log.info(`No media for ${media.name} yet`, error); return false; }).then(() => { busy--; tried.set(media.id, Date.now()); });
+  }
+}
+/** Gives media that only other devices have a picture and sound here. Runs while a project is edited together. */
+export function startSharedMedia(): () => void {
+  const timer = setInterval(look, LOOK_MS);
+  connectMissingArtifacts(async id => {
+    if (Date.now() - (artifactsAsked.get(id) ?? 0) < AGAIN_MS * 3) return null;
+    artifactsAsked.set(id, Date.now());
+    const reply = await askAll({ kind: 'artifact', id }, ({ bytes }) => !!bytes), manifest = reply?.data as unknown as ArtifactManifest | undefined;
+    return manifest && reply?.bytes ? { manifest, blob: new Blob([reply.bytes], { type: manifest.mimeType }) } : null;
+  });
+  return () => { clearInterval(timer); connectMissingArtifacts(null); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
+}

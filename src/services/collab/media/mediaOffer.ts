@@ -1,0 +1,76 @@
+import type { StreamInfo } from '../../../collab/media/streamFile';
+import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
+import { Logger } from '../../logger';
+import { isStandIn } from '../../mediaRuntime/remoteFile';
+import { isLinkedMediaDeferred, requestLinkedMedia } from '../../project/linkedMediaDemand';
+import type { JsonValue } from '../../project/repository/contracts';
+import type { RepositorySession } from '../../project/repository/RepositorySession';
+import { getEditorRepositorySession } from '../../project/repository/transaction/editorMutationRuntime';
+import type { MediaAnswerer } from './mediaExchange';
+import { readPiece } from './pieceCache';
+import { StreamMaker } from './streamMaker';
+
+const log = Logger.create('MediaOffer');
+const MAX_RESULT = 64 * 1024 * 1024, MAX_MAKERS = 4, MAX_RANGE = 1024 * 1024, STILL_WIDTH = 1920;
+export interface MediaOffer {
+  /** Pieces with the same version fit together. */ version: string;
+  stream: (Omit<StreamInfo, 'video'> & { video: (Omit<NonNullable<StreamInfo['video']>, 'description'> & { description: number[] | null }) | null }) | null;
+  original: { name: string; type: string; size: number } | null;
+}
+const makers = new Map<string, { file: File; maker: Promise<StreamMaker> }>();
+export const mediaVersion = (media: MediaFile): string => media.fileHash ?? `${media.id}-${media.fileSize ?? 0}`;
+
+async function ownFile(media: MediaFile): Promise<File | null> {
+  if (!media.file && isLinkedMediaDeferred(media.id)) await requestLinkedMedia(media.id);
+  const file = useMediaStore.getState().files.find(item => item.id === media.id)?.file;
+  return file && !isStandIn(file) && file.size ? file : null;
+}
+function makerFor(media: MediaFile, file: File): Promise<StreamMaker> {
+  const known = makers.get(media.id);
+  if (known?.file === file) { makers.delete(media.id); makers.set(media.id, known); return known.maker; }
+  const entry = { file, maker: StreamMaker.open(media.id, file) };
+  const close = (old: typeof entry | undefined): void => { void old?.maker.then(maker => maker.close(), () => {}); };
+  close(known); makers.delete(media.id); makers.set(media.id, entry);
+  if (makers.size > MAX_MAKERS) { const [id, oldest] = makers.entries().next().value!; makers.delete(id); close(oldest); }
+  return entry.maker;
+}
+async function still(file: File): Promise<Uint8Array<ArrayBuffer>> {
+  const picture = await createImageBitmap(file), scale = Math.min(1, STILL_WIDTH / Math.max(picture.width, picture.height)), canvas = new OffscreenCanvas(Math.max(1, Math.round(picture.width * scale)), Math.max(1, Math.round(picture.height * scale)));
+  canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height); picture.close();
+  return new Uint8Array(await (await canvas.convertToBlob({ type: 'image/webp', quality: 0.85 })).arrayBuffer());
+}
+
+/** Files in the project's media folders are originals: they have their own way, which avoids the relay. */
+function isOriginal(session: RepositorySession, id: string): boolean {
+  for (const [key, entity] of session.coordinator.getEntities()) if (/^artifact-file[:/]RAW/u.test(key) && JSON.stringify(entity.value).includes(id)) return true;
+  return false;
+}
+/** Answers other devices of the room. Only files of the open project can be asked for. */
+export const answerMedia: MediaAnswerer = async (ask, direct) => {
+  if (ask.kind === 'artifact') {
+    const session = getEditorRepositorySession();
+    if (!session) return null;
+    if (isOriginal(session, ask.id)) return null;
+    const { getRepositoryArtifact } = await import('../../project/repository/artifacts/WorkerRepositoryArtifactStore'), found = await getRepositoryArtifact(session, ask.id);
+    return found && found.manifest.size <= MAX_RESULT && !/^(video|audio|image|model)\//u.test(found.manifest.mimeType ?? '') ? { data: found.manifest as unknown as JsonValue, bytes: new Uint8Array(await found.blob.arrayBuffer()) } : null;
+  }
+  const media = useMediaStore.getState().files.find(item => item.id === ask.media);
+  if (!media || media.liveInput) return null;
+  if (ask.kind === 'piece') {
+    const kept = await readPiece(ask.version, ask.index);
+    if (kept) return { bytes: kept };
+    const file = ask.version === mediaVersion(media) ? await ownFile(media) : null;
+    if (!file) return null;
+    return { bytes: media.type === 'image' ? await still(file) : await (await makerFor(media, file)).make(ask.index) };
+  }
+  const file = await ownFile(media);
+  if (!file) return null;
+  if (ask.kind === 'original') return direct && ask.start >= 0 && ask.start < file.size ? { bytes: new Uint8Array(await file.slice(ask.start, Math.min(ask.end, ask.start + MAX_RANGE)).arrayBuffer()) } : null;
+  let stream: MediaOffer['stream'] = null;
+  if (media.type === 'video' || media.type === 'audio') {
+    try { const { info } = await makerFor(media, file); stream = { ...info, video: info.video && { ...info.video, description: info.video.description && [...info.video.description] } }; }
+    catch (error) { makers.delete(media.id); log.info(`No preview pieces for ${media.name}; others can only load the original`, error); }
+  }
+  return { data: { version: mediaVersion(media), stream, original: direct ? { name: file.name, type: file.type, size: file.size } : null } satisfies MediaOffer as unknown as JsonValue };
+};
+export function closeMediaOffers(): void { for (const { maker } of makers.values()) void maker.then(value => value.close(), () => {}); makers.clear(); }
