@@ -17,6 +17,7 @@ import { HistoryActionToast } from './components/common/HistoryActionToast';
 import { CollabHost } from './components/collab/CollabHost';
 import { EditRejectedToast } from './components/common/EditRejectedToast';
 import { ProjectMediaCopyToast } from './components/common/ProjectMediaCopyToast';
+import { WholeDecodeNotice } from './components/common/WholeDecodeNotice';
 import { CameraSolveJobOverlay } from './components/common/CameraSolveJobOverlay';
 import { ShortcutDisplayOverlay } from './components/common/ShortcutDisplayOverlay';
 import { MuscriptorDialogHost } from './components/common/MuscriptorDialogHost';
@@ -569,6 +570,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
           <HistoryActionToast notice={historyNotice} onDone={clearHistoryNotice} />
           <EditRejectedToast />
           <ProjectMediaCopyToast />
+          <WholeDecodeNotice />
           {showIndexedDBError && (
             <IndexedDBErrorDialog onClose={handleIndexedDBErrorClose} />
           )}
