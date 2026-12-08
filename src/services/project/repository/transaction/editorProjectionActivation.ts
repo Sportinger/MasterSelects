@@ -1,8 +1,7 @@
 import { TIMELINE_VIEW_FIELDS, restoredTrackFocus } from './timelineViewFields';
 import { entityKey } from '../domains/jsonBoundary';
-import { createEmptySeedancePreproductionState } from '../../../seedancePreproduction/contracts';
 import type { CoordinatorActivation } from './ProjectTransactionCoordinator';
-import { RepositoryError, type EntityDTO, type JsonValue, type RepositoryProjection } from '../contracts';
+import { RepositoryError, type JsonValue, type RepositoryProjection } from '../contracts';
 import type { RepositorySession } from '../RepositorySession';
 import { decodeProjectDomains } from '../domains/projectDomains';
 import { decodeOwnedAggregate, object } from './domainAdapters/aggregatePlan';
@@ -24,29 +23,10 @@ import { renderHostPort } from '../../../render/renderHostPort';
 import { isExclusiveTimelineMutationLeaseActive } from '../../../../stores/timeline/exclusiveMutationLease';
 import { readDocumentsManifest } from '../../../documents/documentArtifacts';
 import { readEditorProjectionJournals, readInitialEditorFlashBoard, restoreEditorFlashBoardAuthoredFields } from './editorJournalHydration';
-import { sanitizeStoreData } from '../../../../stores/exportDefinitions';
 import { scheduleLinkedMediaConnection, startScheduledLinkedMediaConnection } from './editorLinkedMediaConnection';
 import { navigateEditorComposition } from './editorCompositionNavigation';
-import { sanitizeMIDIParameterBindings } from '../../../../types/midi';
+import { decodeEntities, installProjectDomains, workspaceForDecode } from './editorDomainProjection';
 
-function decodeEntities(entities: ReadonlyMap<string, EntityDTO>): Map<string, EntityDTO> {
-  const clean = new Map<string, EntityDTO>();
-  for (const [key, entity] of entities) {
-    if (!entity.value || typeof entity.value !== 'object' || Array.isArray(entity.value)) { clean.set(key, entity); continue; }
-    const { $sourceIdentity: _identity, $resultBindings: _results, ...value } = entity.value;
-    clean.set(key, { ...entity, value });
-  }
-  return clean;
-}
-function workspaceForDecode(value: JsonValue): JsonValue {
-  const incoming = object(value), workspace = { ...structuredClone(incoming), ...object(incoming['project-codec']) }, fields = object(workspace.fields), resolvers = object(workspace.resolvers), nested = object(workspace.nested), cache = object(workspace.cache);
-  for (const [key, item] of Object.entries(workspace)) {
-    const codec = /^codec\/(fields|resolvers|nested|cache)\/(.+)$/u.exec(key);
-    if (codec) ({ fields, resolvers, nested, cache }[codec[1] as 'fields'])[codec[2]] = item;
-  }
-  workspace.fields = fields; workspace.resolvers = resolvers; workspace.nested = nested; workspace.cache = cache;
-  return workspace as JsonValue;
-}
 export function createEditorRepositoryActivation(): CoordinatorActivation {
   return { canActivate() {
     const timeline = getRepositoryStore('timeline')?.getState() as TimelineStore | undefined;
@@ -146,22 +126,7 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
 
       }
       if (flashBoard) getRepositoryStore('flashboard')?.setState(flashBoard);
-      const tracking = getRepositoryStore('tracking');
-      if (tracking) { const current = object(tracking.getState()); const ids = new Set((project.trackingAssets ?? []).map(asset => asset.id)); tracking.setState({ assets: project.trackingAssets ?? [], selectedAssetId: ids.has(String(current.selectedAssetId)) ? current.selectedAssetId : null }); }
-      getRepositoryStore('documents')?.setState({ documents: documents?.documents ?? [],
-        activeDocumentId: (documents?.documents.some(doc => doc.id === object(getRepositoryStore('documents')?.getState()).activeDocumentId)) ? object(getRepositoryStore('documents')?.getState()).activeDocumentId : null });
-      getRepositoryStore('storyboard')?.setState(project.storyboard ?? emptyStoryboard());
-      const currentSeedance = object(getRepositoryStore('seedance')?.getState());
-      // External jobs remain current; semantic plans come from the selected revision.
-      if (!project.seedancePreproduction) getRepositoryStore('seedance')?.setState(createEmptySeedancePreproductionState());
-      else getRepositoryStore('seedance')?.setState({ ...project.seedancePreproduction,
-        runs: Object.fromEntries(Object.entries(project.seedancePreproduction.runs).map(([id, run]) => {
-          const prior = initialOpen ? {} : object(object(currentSeedance.runs)[id]);
-          return [id, { ...run, ...Object.fromEntries(['phase', 'error', 'orchestration', 'orchestrationCursor', 'orchestrationEvents', 'researchDiagnostics', 'updatedAt'].filter(field => field in prior).map(field => [field, prior[field]])) }];
-        })) });
-      const midi = project.uiState?.midi;
-      getRepositoryStore('midi')?.setState({ transportBindings: midi?.transportBindings ?? { playPause: null, stop: null }, slotBindings: midi?.slotBindings ?? {}, parameterBindings: sanitizeMIDIParameterBindings(midi?.parameterBindings) });
-      const value = sanitizeStoreData(project.uiState?.exportState); getRepositoryStore('export')?.setState({ settings: value.settings, presets: value.presets, batch: { ...value.batch, selectedJobId: object(object(getRepositoryStore('export')?.getState()).batch).selectedJobId ?? null } });
+      installProjectDomains(project, documents, initialOpen);
     });
     updateInternalPosition((timelineStore.getState() as TimelineStore).playheadPosition);
     staged.activate();
@@ -191,7 +156,6 @@ async function mapBounded<T, R>(items: readonly T[], limit: number, map: (item: 
   }));
   return results;
 }
-function emptyStoryboard() { return { schemaVersion: 1, plans: {}, scenes: {}, generationBriefs: {}, candidates: {}, evidenceRefs: {}, coverageBySceneId: {}, variantSets: {}, variantOptions: {}, decisions: {}, templates: {} }; }
 
 /** Runtime reuse during same-session checkout is not durable proof or artifact authorization. */
 export function sameEditorMediaSourceBinding(next: Record<string, unknown>, previous: Record<string, unknown>): boolean {

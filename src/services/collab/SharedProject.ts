@@ -26,6 +26,8 @@ export interface SharedProjectHooks {
   /** Shows changed entities in the editor. Never called for what the person's own edit already shows. */
   project(changes: readonly LogicalEntityChange[]): void;
   notice(notice: CollabNotice): void;
+  /** False while the editor cannot take changes of others; call `coordinator.releaseShared()` afterwards. */
+  ready?(): boolean;
 }
 
 const OUTBOX_BLOCK = 32;
@@ -98,6 +100,7 @@ export class SharedProject implements SharedProjectBinding {
     if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
     this.report(operationId, derived.body, outcome);
   }
+  ready(): boolean { return this.hooks.ready?.() ?? true; }
   settled(changes: readonly LogicalEntityChange[]): void { this.hooks.project(changes); }
 
   availability(): { canUndo: boolean; canRedo: boolean } { return { canUndo: this.undoStack.canUndo, canRedo: this.undoStack.canRedo }; }

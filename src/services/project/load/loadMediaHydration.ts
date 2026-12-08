@@ -17,7 +17,7 @@ import type {
 } from '../../../types/clipMetadata';
 import { yieldToBrowser } from './loadProgress';
 import { calcRangeCoverage, projectMediaCanHaveAudio } from './loadMediaCacheHydration';
-import { hydrateProjectMediaRuntimeSources } from './loadMediaRuntimeSources';
+import { hydrateProjectMediaRuntimeSources, type ProjectMediaRuntimeSources } from './loadMediaRuntimeSources';
 import { isCurrentSceneCutAnalysis } from '../../sceneCutDetection/sceneCutDetector';
 import { restoreCachedClipAnalysis } from '../../faceAnalysis/faceAnalysisPersistence';
 
@@ -36,6 +36,151 @@ type StoreItemWithParent = {
   parentId: string | null;
 };
 
+type MediaCacheState = Pick<MediaFile, 'transcriptStatus' | 'transcript' | 'transcriptArtifact' | 'transcriptCoverage' | 'transcribedRanges'
+  | 'analysisStatus' | 'analysis' | 'analysisCoverage' | 'faceAnalysisStatus' | 'sceneDescriptions' | 'proxyStatus' | 'proxyFrameCount'
+  | 'proxyFps' | 'proxyProgress' | 'proxyFormat' | 'hasProxyAudio' | 'audioProxyStatus' | 'audioProxyProgress' | 'audioProxyStorageKey'>;
+
+function createLiveInputRecord(pm: ProjectMediaFile, liveInput: NonNullable<ProjectMediaFile['liveInput']>): MediaFile {
+  return {
+    id: pm.id,
+    name: pm.name,
+    type: 'video',
+    parentId: pm.folderId,
+    createdAt: new Date(pm.importedAt).getTime(),
+    url: '',
+    duration: pm.duration,
+    width: pm.width,
+    height: pm.height,
+    fps: pm.frameRate,
+    hasAudio: false,
+    labelColor: pm.labelColor as LabelColor | undefined,
+    remoteColorGrade: pm.remoteColorGrade
+      ? structuredClone(pm.remoteColorGrade)
+      : undefined,
+    dataLevels: pm.dataLevels === 'full' ? 'full' : undefined,
+    liveInput: structuredClone(liveInput),
+    sourceAnnotations: pm.sourceAnnotations?.map((annotation) => ({ ...annotation })),
+  };
+}
+
+function createMediaRecord(
+  pm: ProjectMediaFile,
+  runtimeSources: ProjectMediaRuntimeSources,
+  cache: MediaCacheState,
+): MediaFile {
+  const {
+    transcriptStatus, transcript, transcriptArtifact, transcriptCoverage, transcribedRanges,
+    analysisStatus, analysis, analysisCoverage, faceAnalysisStatus, sceneDescriptions,
+    proxyStatus, proxyFrameCount, proxyFps, proxyProgress, proxyFormat,
+    hasProxyAudio, audioProxyStatus, audioProxyProgress, audioProxyStorageKey,
+  } = cache;
+  return {
+    id: pm.id,
+    name: pm.name,
+    type: pm.type,
+    parentId: pm.folderId,
+    createdAt: new Date(pm.importedAt).getTime(),
+    file: runtimeSources.representativeFile,
+    url: runtimeSources.representativeUrl,
+    thumbnailUrl: runtimeSources.thumbnailUrl,
+    duration: pm.duration,
+    width: pm.width,
+    height: pm.height,
+    fps: pm.frameRate,
+    codec: pm.codec ?? runtimeSources.gaussianSplatSequence?.codec,
+    videoCodecId: pm.videoCodecId,
+    codedWidth: pm.codedWidth,
+    codedHeight: pm.codedHeight,
+    rotation: pm.rotation,
+    pixelAspectRatio: pm.pixelAspectRatio ? { ...pm.pixelAspectRatio } : undefined,
+    videoColorSpace: pm.videoColorSpace ? { ...pm.videoColorSpace } : undefined,
+    hasHighDynamicRange: pm.hasHighDynamicRange,
+    canBeTransparent: pm.canBeTransparent,
+    audioCodec: pm.audioCodec,
+    container: pm.container ?? (runtimeSources.gaussianSplatSequence?.container ? runtimeSources.gaussianSplatSequence.container + ' Seq' : undefined),
+    bitrate: pm.bitrate,
+    fileSize: pm.fileSize ?? runtimeSources.gaussianSplatSequence?.totalFileSize,
+    hasAudio: pm.hasAudio,
+    splatCount: pm.splatCount ?? runtimeSources.gaussianSplatSequence?.frames[0]?.splatCount,
+    totalSplatCount: pm.totalSplatCount ?? runtimeSources.gaussianSplatSequence?.totalSplatCount,
+    splatFrameCount: pm.splatFrameCount ?? runtimeSources.gaussianSplatSequence?.frameCount,
+    modelSequence: runtimeSources.modelSequence,
+    gaussianSplatSequence: runtimeSources.gaussianSplatSequence,
+    proxyStatus,
+    proxyFrameCount,
+    proxyFps: proxyStatus === 'ready' ? proxyFps : undefined,
+    proxyProgress,
+    proxyFormat,
+    sceneCutStatus: isCurrentSceneCutAnalysis(
+      pm.sceneCutAnalysis,
+      runtimeSources.representativeFile,
+    ) ? 'ready' : 'none',
+    sceneCutProgress: isCurrentSceneCutAnalysis(
+      pm.sceneCutAnalysis,
+      runtimeSources.representativeFile,
+    ) ? 100 : 0,
+    sceneCutAnalysis: pm.sceneCutAnalysis
+      ? structuredClone(pm.sceneCutAnalysis)
+      : undefined,
+    hasProxyAudio,
+    audioProxyStatus,
+    audioProxyProgress,
+    audioProxyStorageKey,
+    hasFileHandle: runtimeSources.hasFileHandle,
+    filePath: pm.sourcePath,
+    absolutePath: runtimeSources.representativeAbsolutePath,
+    projectPath: runtimeSources.representativeProjectPath,
+    sourceRootId: pm.sourceRootId,
+    sourceRelativePath: pm.sourceRelativePath,
+    linkedSources: pm.linkedSources?.map((source) => ({ ...source })),
+    sourceSelection: pm.sourceSelection ? { ...pm.sourceSelection } : undefined,
+    externalOrigin: pm.externalOrigin ? structuredClone(pm.externalOrigin) : undefined,
+    fileHash: pm.fileHash,
+    depthMap: readDepthMapMetadata(pm.depthMap),
+    audioAnalysisRefs: pm.audioAnalysisRefs ? structuredClone(pm.audioAnalysisRefs) : undefined,
+    stemInfo: pm.stemInfo ? structuredClone(pm.stemInfo) : undefined,
+    waveform: pm.waveform ? [...pm.waveform] : undefined,
+    waveformChannels: pm.waveformChannels?.map(channel => [...channel]),
+    waveformStatus: pm.waveform?.length ? 'ready' : undefined,
+    waveformProgress: pm.waveform?.length ? 100 : undefined,
+    vectorAnimation: pm.vectorAnimation,
+    labelColor: pm.labelColor as LabelColor | undefined,
+    remoteColorGrade: pm.remoteColorGrade
+      ? structuredClone(pm.remoteColorGrade)
+      : undefined,
+    dataLevels: pm.dataLevels === 'full' ? 'full' : undefined,
+    transcriptStatus,
+    transcript,
+    transcriptArtifact,
+    transcriptCoverage,
+    transcribedRanges,
+    analysisStatus,
+    analysis,
+    analysisProgress: analysis ? 100 : undefined,
+    analysisCoverage,
+    faceAnalysisStatus,
+    faceAnalysisProgress: faceAnalysisStatus === 'ready' ? 100 : undefined,
+    sceneDescriptions,
+    sceneDescriptionStatus: sceneDescriptions?.length ? 'ready' : undefined,
+    sceneDescriptionProgress: sceneDescriptions?.length ? 100 : undefined,
+    sourceAnnotations: pm.sourceAnnotations?.map((annotation) => ({ ...annotation })),
+  };
+}
+
+/** The saved facts of a media item without touching its files: for items another member added or changed. */
+export function convertProjectMediaRecord(pm: ProjectMediaFile): MediaFile {
+  if (pm.liveInput) return createLiveInputRecord(pm, pm.liveInput);
+  return createMediaRecord(pm, {
+    representativeUrl: '', representativeProjectPath: pm.projectPath, representativeAbsolutePath: undefined, hasFileHandle: false,
+    modelSequence: pm.modelSequence as MediaFile['modelSequence'],
+    gaussianSplatSequence: pm.gaussianSplatSequence as MediaFile['gaussianSplatSequence'],
+  }, {
+    transcriptStatus: 'none', transcriptCoverage: 0, analysisStatus: 'none', analysisCoverage: 0,
+    proxyStatus: 'none', proxyProgress: 0, hasProxyAudio: false, audioProxyStatus: 'none', audioProxyProgress: 0,
+    audioProxyStorageKey: pm.audioProxyStorageKey || pm.fileHash || pm.id,
+  });
+}
+
 export async function convertProjectMediaToStore(
   projectMedia: ProjectMediaFile[],
   options: ConvertProjectMediaOptions = {},
@@ -47,26 +192,7 @@ export async function convertProjectMediaToStore(
 
   for (const pm of projectMedia) {
     if (pm.liveInput) {
-      files.push({
-        id: pm.id,
-        name: pm.name,
-        type: 'video',
-        parentId: pm.folderId,
-        createdAt: new Date(pm.importedAt).getTime(),
-        url: '',
-        duration: pm.duration,
-        width: pm.width,
-        height: pm.height,
-        fps: pm.frameRate,
-        hasAudio: false,
-        labelColor: pm.labelColor as LabelColor | undefined,
-        remoteColorGrade: pm.remoteColorGrade
-          ? structuredClone(pm.remoteColorGrade)
-          : undefined,
-        dataLevels: pm.dataLevels === 'full' ? 'full' : undefined,
-        liveInput: structuredClone(pm.liveInput),
-        sourceAnnotations: pm.sourceAnnotations?.map((annotation) => ({ ...annotation })),
-      });
+      files.push(createLiveInputRecord(pm, pm.liveInput));
       options.onProgress?.(files.length, total, pm.name);
       continue;
     }
@@ -174,97 +300,12 @@ export async function convertProjectMediaToStore(
       }
     }
 
-    files.push({
-      id: pm.id,
-      name: pm.name,
-      type: pm.type,
-      parentId: pm.folderId,
-      createdAt: new Date(pm.importedAt).getTime(),
-      file: runtimeSources.representativeFile,
-      url: runtimeSources.representativeUrl,
-      thumbnailUrl: runtimeSources.thumbnailUrl,
-      duration: pm.duration,
-      width: pm.width,
-      height: pm.height,
-      fps: pm.frameRate,
-      codec: pm.codec ?? runtimeSources.gaussianSplatSequence?.codec,
-      videoCodecId: pm.videoCodecId,
-      codedWidth: pm.codedWidth,
-      codedHeight: pm.codedHeight,
-      rotation: pm.rotation,
-      pixelAspectRatio: pm.pixelAspectRatio ? { ...pm.pixelAspectRatio } : undefined,
-      videoColorSpace: pm.videoColorSpace ? { ...pm.videoColorSpace } : undefined,
-      hasHighDynamicRange: pm.hasHighDynamicRange,
-      canBeTransparent: pm.canBeTransparent,
-      audioCodec: pm.audioCodec,
-      container: pm.container ?? (runtimeSources.gaussianSplatSequence?.container ? runtimeSources.gaussianSplatSequence.container + ' Seq' : undefined),
-      bitrate: pm.bitrate,
-      fileSize: pm.fileSize ?? runtimeSources.gaussianSplatSequence?.totalFileSize,
-      hasAudio: pm.hasAudio,
-      splatCount: pm.splatCount ?? runtimeSources.gaussianSplatSequence?.frames[0]?.splatCount,
-      totalSplatCount: pm.totalSplatCount ?? runtimeSources.gaussianSplatSequence?.totalSplatCount,
-      splatFrameCount: pm.splatFrameCount ?? runtimeSources.gaussianSplatSequence?.frameCount,
-      modelSequence: runtimeSources.modelSequence,
-      gaussianSplatSequence: runtimeSources.gaussianSplatSequence,
-      proxyStatus,
-      proxyFrameCount,
-      proxyFps: proxyStatus === 'ready' ? proxyFps : undefined,
-      proxyProgress,
-      proxyFormat,
-      sceneCutStatus: isCurrentSceneCutAnalysis(
-        pm.sceneCutAnalysis,
-        runtimeSources.representativeFile,
-      ) ? 'ready' : 'none',
-      sceneCutProgress: isCurrentSceneCutAnalysis(
-        pm.sceneCutAnalysis,
-        runtimeSources.representativeFile,
-      ) ? 100 : 0,
-      sceneCutAnalysis: pm.sceneCutAnalysis
-        ? structuredClone(pm.sceneCutAnalysis)
-        : undefined,
-      hasProxyAudio,
-      audioProxyStatus,
-      audioProxyProgress,
-      audioProxyStorageKey,
-      hasFileHandle: runtimeSources.hasFileHandle,
-      filePath: pm.sourcePath,
-      absolutePath: runtimeSources.representativeAbsolutePath,
-      projectPath: runtimeSources.representativeProjectPath,
-      sourceRootId: pm.sourceRootId,
-      sourceRelativePath: pm.sourceRelativePath,
-      linkedSources: pm.linkedSources?.map((source) => ({ ...source })),
-      sourceSelection: pm.sourceSelection ? { ...pm.sourceSelection } : undefined,
-      externalOrigin: pm.externalOrigin ? structuredClone(pm.externalOrigin) : undefined,
-      fileHash: pm.fileHash,
-      depthMap: readDepthMapMetadata(pm.depthMap),
-      audioAnalysisRefs: pm.audioAnalysisRefs ? structuredClone(pm.audioAnalysisRefs) : undefined,
-      stemInfo: pm.stemInfo ? structuredClone(pm.stemInfo) : undefined,
-      waveform: pm.waveform ? [...pm.waveform] : undefined,
-      waveformChannels: pm.waveformChannels?.map(channel => [...channel]),
-      waveformStatus: pm.waveform?.length ? 'ready' : undefined,
-      waveformProgress: pm.waveform?.length ? 100 : undefined,
-      vectorAnimation: pm.vectorAnimation,
-      labelColor: pm.labelColor as LabelColor | undefined,
-      remoteColorGrade: pm.remoteColorGrade
-        ? structuredClone(pm.remoteColorGrade)
-        : undefined,
-      dataLevels: pm.dataLevels === 'full' ? 'full' : undefined,
-      transcriptStatus,
-      transcript,
-      transcriptArtifact,
-      transcriptCoverage,
-      transcribedRanges,
-      analysisStatus,
-      analysis,
-      analysisProgress: analysis ? 100 : undefined,
-      analysisCoverage,
-      faceAnalysisStatus,
-      faceAnalysisProgress: faceAnalysisStatus === 'ready' ? 100 : undefined,
-      sceneDescriptions,
-      sceneDescriptionStatus: sceneDescriptions?.length ? 'ready' : undefined,
-      sceneDescriptionProgress: sceneDescriptions?.length ? 100 : undefined,
-      sourceAnnotations: pm.sourceAnnotations?.map((annotation) => ({ ...annotation })),
-    });
+    files.push(createMediaRecord(pm, runtimeSources, {
+      transcriptStatus, transcript, transcriptArtifact, transcriptCoverage, transcribedRanges,
+      analysisStatus, analysis, analysisCoverage, faceAnalysisStatus, sceneDescriptions,
+      proxyStatus, proxyFrameCount, proxyFps, proxyProgress, proxyFormat,
+      hasProxyAudio, audioProxyStatus, audioProxyProgress, audioProxyStorageKey,
+    }));
 
     options.onProgress?.(files.length, total, pm.name);
     if (files.length % 3 === 0) await yieldToBrowser();

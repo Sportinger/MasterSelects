@@ -28,6 +28,8 @@ export interface SharedProjectBinding {
   settled(changes: readonly LogicalEntityChange[]): void;
   navigate(direction: 'undo' | 'redo'): Promise<CheckoutResult | null>;
   availability(): { canUndo: boolean; canRedo: boolean };
+  /** False while the editor cannot take changes of others (export, project activation); they wait. */
+  ready(): boolean;
 }
 export interface TransactionToken { readonly transactionId: string; readonly owner: symbol; readonly sessionEpoch: string; }
 export interface RevisionPublication { revision: LogicalRevision; redo: Readonly<Record<string, string>>; sequence: number; }
@@ -64,6 +66,12 @@ export interface CoordinatorStatus {
 }
 function frozenEntity(value: EntityDTO): EntityDTO {
   return frozenJson(value);
+}
+const LISTS: Readonly<Record<string, string>> = { clip: 'clips', track: 'tracks', composition: 'compositions' };
+/** The membership list that names an object, if its kind has one. */
+function listOf(root: EntityKey): EntityKey | null {
+  const [domain, owner, id] = root.split('/');
+  return id === undefined || domain === 'membership' ? null : `membership/${owner}/${LISTS[domain!] ?? domain}`;
 }
 function equalEntity(a: EntityDTO | null, b: EntityDTO | null): boolean {
   if (a === b) return true;
@@ -254,9 +262,14 @@ export class ProjectTransactionCoordinator {
   applyShared(keys: readonly EntityKey[]): LogicalEntityChange[] {
     const changes: LogicalEntityChange[] = [];
     if (!this.shared) return changes;
-    const open = new Set([...this.entityOwners.keys()].map(rootKey));
+    if (!this.shared.ready()) { for (const key of keys) this.heldShared.add(key); return changes; }
+    const shared = this.shared, open = new Set([...this.entityOwners.keys()].map(rootKey));
+    const appears = (key: EntityKey) => this.entities.has(key) !== (shared.current(key) !== null);
+    // An object and the list naming it wait together, so the shown project never lists something absent.
+    for (const key of [...open]) { const list = listOf(key); if (list && appears(key)) open.add(list); }
     for (const entityKey of keys) {
-      if (open.has(rootKey(entityKey))) { this.heldShared.add(entityKey); continue; }
+      const root = rootKey(entityKey), list = listOf(root);
+      if (open.has(root) || list && open.has(list) && appears(root)) { this.heldShared.add(entityKey); continue; }
       this.heldShared.delete(entityKey);
       const before = this.entities.get(entityKey) ?? null, after = this.shared.current(entityKey);
       if (sameContent(before, after)) continue;
@@ -265,6 +278,12 @@ export class ProjectTransactionCoordinator {
     }
     if (changes.length) { this.generation++; this.notify(); }
     return changes;
+  }
+  /** Takes over what waited for the editor (see `ready`). */
+  releaseShared(): void {
+    if (!this.shared || !this.heldShared.size) return;
+    const changes = this.applyShared([...this.heldShared]);
+    if (changes.length) this.shared.settled(changes);
   }
   /** Records a confirmed operation as the next revision of the shared history. */
   publishSharedRevision(shared: SharedRevision): OperationReceipt {

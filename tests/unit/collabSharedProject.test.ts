@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CollabCluster, contentHash } from '../helpers/collab/collabCluster';
 import { SharedEditor } from '../helpers/collab/sharedEditor';
 import { SimulatedNetwork, seededRandom } from '../helpers/collab/simulatedNetwork';
-import { Draft, brokenRules, clipValue, clipsOf, fieldOf, idOf, layout, timelineProject } from '../helpers/collab/timelineFixture';
+import { readAggregate } from '../../src/collab/operations/aggregate';
+import { CLIPS, Draft, brokenRules, clipValue, clipsOf, fieldOf, idOf, layout, timelineProject } from '../helpers/collab/timelineFixture';
 
 const clips = [['a', 'v1', 0, 5], ['b', 'v1', 5, 5], ['c', 'v1', 10, 5]] as const;
 async function setup(seed = 1, options = { minDelay: 1, maxDelay: 2 }) {
@@ -106,7 +107,9 @@ it('converges with drags, undo, redo, disconnects and restarts, and shows exactl
       else if (choice < 0.75 && clip.duration > 1) editor.edit('Split', draft.split(idOf(clip), clip.startTime + clip.duration / 2, id).changes);
       else {
         const drag = editor.begin('Trim'); editor.write(drag, draft.patch(idOf(clip), { duration: clip.duration * 0.9, outPoint: (clip.outPoint ?? 0) - clip.duration * 0.1 }).changes);
-        network.advance(random() * 300); if (random() < 0.3) editor.coordinator.cancel(drag); else editor.coordinator.commit(drag);
+        network.advance(random() * 300);
+        for (const item of readAggregate(editor.entities, CLIPS)!.value as { $repositoryEntity: string }[]) expect(editor.entities.has(item.$repositoryEntity), `seed ${seed}: listed clip exists`).toBe(true);
+        if (random() < 0.3) editor.coordinator.cancel(drag); else editor.coordinator.commit(drag);
         // A cancelled gesture is restored in the stores by the editor itself.
         for (const key of new Set([...editor.shown.keys(), ...editor.entities.keys()])) { const value = editor.entities.get(key); if (value) editor.shown.set(key, value); else editor.shown.delete(key); }
       }

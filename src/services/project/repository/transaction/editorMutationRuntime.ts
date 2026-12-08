@@ -267,7 +267,16 @@ export async function captureEditorTransactionAcrossAwaits<T>(token: Transaction
   runtime.batch = token;
   try { return await action(); } finally { if (runtime.batch === token) runtime.batch = null; }
 }
+let cancelling = 0;
+/** True while a cancel restores the stores: changes of other members wait, or the rollback would overwrite them. */
+export function isEditorCancelling(): boolean { return cancelling > 0; }
 export function cancelEditorTransaction(token: TransactionToken): void {
+  const { coordinator } = session();
+  cancelling++;
+  try { rollBackEditorTransaction(token); } finally { cancelling--; }
+  if (!cancelling) coordinator.releaseShared();
+}
+function rollBackEditorTransaction(token: TransactionToken): void {
   session().coordinator.cancel(token);
   const all = runtime.rollbacks.get(token.owner) ?? [];
   const timelineBefore = getRepositoryStore('timeline')?.getState() as TimelineStore | undefined;
