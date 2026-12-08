@@ -6,6 +6,11 @@ import { RepositoryError, type RepositoryErrorCode } from '../contracts';
  * (`FollowerSeat`). A Web Lock decides who writes next when that tab closes, crashes or opens another project.
  */
 const log = Logger.create('RepositoryTabs');
+/**
+ * Raise it whenever the messages between tabs or the rules in `src/collab/operations` change. After a release an
+ * open tab still runs the previous editor; tabs of different versions do not work together, the later one opens read-only.
+ */
+export const TAB_PROTOCOL = 1;
 const WHO_MS = 200, ANSWER_MS = 1500, JOIN_MS = 60_000, RETRY_MS = 300;
 export type TabMethod = 'storage' | 'journal' | 'metadata' | 'view' | 'flush' | 'workspace' | 'collab';
 type Wire =
@@ -15,7 +20,7 @@ type Wire =
   | { type: 'call'; to: string; id: string; method: TabMethod; args: unknown[] }
   | { type: 'result'; to: string; id: string; data?: unknown; error?: { code: RepositoryErrorCode | null; message: string } }
   | { type: 'bye' };
-type Addressed = Wire & { from: string };
+type Addressed = Wire & { from: string; version: number };
 /** The tab this one worked through is gone and this tab writes now: do it here. */
 export class WriterMovedError extends Error {}
 
@@ -34,9 +39,9 @@ class TabChannel {
   private readonly channel: BroadcastChannel;
   constructor(name: string, receive: (message: Addressed) => void) {
     this.channel = new BroadcastChannel(name);
-    this.channel.onmessage = event => { const message = event.data as Addressed; if (!('to' in message) || message.to === this.tab) receive(message); };
+    this.channel.onmessage = event => { const message = event.data as Addressed; if (message.version === TAB_PROTOCOL && (!('to' in message) || message.to === this.tab)) receive(message); };
   }
-  send(message: Wire): void { this.channel.postMessage({ ...message, from: this.tab }); }
+  send(message: Wire): void { this.channel.postMessage({ ...message, from: this.tab, version: TAB_PROTOCOL }); }
   close(): void { this.channel.close(); }
 }
 
