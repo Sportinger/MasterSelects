@@ -1,6 +1,7 @@
 // Layer drag logic: move/scale layers in edit mode with document-level listeners + overlay drawing
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTimelineStore } from '../../stores/timeline';
+import type { PreviewOverlayFlags } from '../../services/previewOverlayCatalog';
 import type { AnimatableProperty, Layer, TimelineClip, TimelineTrack } from '../../types';
 import {
   getLayerOverlayHandles,
@@ -47,6 +48,7 @@ interface UseLayerDragParams {
   findHandleAtPosition: (containerX: number, containerY: number, layer: Layer) => string | null;
   /** Visible ruler guides in canvas-size units; moves always snap to them. */
   guideSnapPoints?: AxisSnapPoints;
+  overlays: PreviewOverlayFlags;
 }
 
 function drawOverlayPath(ctx: CanvasRenderingContext2D, corners: LayerOverlayBounds['corners']): void {
@@ -102,6 +104,7 @@ export function useLayerDrag({
   findLayersAtPosition,
   findHandleAtPosition,
   guideSnapPoints,
+  overlays,
 }: UseLayerDragParams) {
   const [isDragging, setIsDragging] = useState(false);
   const [dragLayerId, setDragLayerId] = useState<string | null>(null);
@@ -290,19 +293,23 @@ export function useLayerDrag({
           y: canvasInContainer.y,
         });
 
+        const { layerCenter, layerHandles, layerNames, otherFrames, selectedFrame } = overlays;
+        const showFrame = isSelected ? selectedFrame : otherFrames;
         ctx.save();
         ctx.strokeStyle = isSelected ? '#2997E5' : 'rgba(255, 255, 255, 0.5)';
         ctx.lineWidth = isSelected ? 2 : 1;
         ctx.setLineDash(isSelected ? [] : [5, 5]);
-        drawOverlayPath(ctx, containerBounds.corners);
+        if (showFrame) drawOverlayPath(ctx, containerBounds.corners);
 
-        if (isSelected) {
+        if (isSelected && layerHandles) {
           const handleSize = 8;
           ctx.fillStyle = '#2997E5';
           const handles = getLayerOverlayHandles(containerBounds);
 
           Object.values(handles).forEach((handle) => drawHandle(ctx, handle, handleSize));
+        }
 
+        if (isSelected && layerCenter) {
           ctx.strokeStyle = '#2997E5';
           ctx.lineWidth = 1;
           ctx.setLineDash([]);
@@ -316,14 +323,14 @@ export function useLayerDrag({
 
         ctx.fillStyle = isSelected ? '#2997E5' : 'rgba(255, 255, 255, 0.7)';
         ctx.font = '11px sans-serif';
-        ctx.fillText(layer.name, containerBounds.corners.tl.x + 4, containerBounds.corners.tl.y - 6);
+        if (layerNames) ctx.fillText(layer.name, containerBounds.corners.tl.x + 4, containerBounds.corners.tl.y - 6);
 
         ctx.restore();
       });
     };
 
     draw();
-  }, [editMode, layers, selectedLayerId, selectedClipId, clips, canvasSize, canvasInContainer, viewZoom, calculateLayerBounds, isDragging, dragMode, dragLayerId, dragPreviewRevision, overlayRef]);
+  }, [editMode, layers, selectedLayerId, selectedClipId, clips, canvasSize, canvasInContainer, viewZoom, calculateLayerBounds, isDragging, dragMode, dragLayerId, dragPreviewRevision, overlayRef, overlays]);
 
   // Arrow keys nudge the selected layer while in edit mode. Step is sized in
   // screen pixels then converted to canvas space (divided by viewZoom) so the

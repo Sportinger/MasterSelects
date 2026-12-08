@@ -1,0 +1,76 @@
+.preview-frame-guides {
+  position: absolute;
+  /* Above the edit overlay (18), below the floating toolbar (20). */
+  z-index: 19;
+  pointer-events: none;
+}
+
+.preview-frame-guides > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.preview-frame-guides > svg > * {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.95));
+}
+
+.preview-frame-guides > svg > .preview-frame-title-safe {
+  stroke-dasharray: 6 4;
+}
+
+.preview-frame-guides > svg > .preview-frame-thirds {
+  stroke: rgba(255, 255, 255, 0.4);
+}
+
+.preview-info-text {
+  position: absolute;
+  /* Clears the preview buttons at the bottom left. */
+  bottom: 48px;
+  left: 14px;
+  display: grid;
+  color: #ffffff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-shadow: 0 0 2px #000000, 0 1px 2px #000000;
+}
+
+/* Answers a ruler shortcut that has no visible result. */
+.preview-overlay-notice {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  z-index: 21;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Hidden tool overlays: what they draw disappears, their input surface keeps working. */
+.hide-mask-outlines .mask-outline,
+.hide-mask-outlines .mask-edge,
+.hide-mask-points .mask-vertex-group,
+.hide-mask-points .mask-handle-group,
+.hide-mask-points .mask-rotation-control,
+.hide-mask-points .mask-transform-bounds,
+.hide-roto .roto-main-mask,
+.hide-roto .roto-main-input circle,
+.hide-roto .roto-main-hint {
+  display: none;
+}
+
+.hide-sam2 .sam2-overlay-canvas {
+  opacity: 0;
+}
