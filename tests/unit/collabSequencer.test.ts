@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { COLLAB_RULES_VERSION, type CollabServerMessage, type OperationBody } from '../../src/collab/protocol';
+import { MemorySequencerStore } from '../../src/collab/sequencer/MemorySequencerStore';
+import { Sequencer } from '../../src/collab/sequencer/Sequencer';
 import { CollabCluster, contentHash } from '../helpers/collab/collabCluster';
 import { SimulatedNetwork, seededRandom } from '../helpers/collab/simulatedNetwork';
 import { Draft, clipKey, fieldOf, timelineProject } from '../helpers/collab/timelineFixture';
@@ -87,4 +89,34 @@ describe('joining from a snapshot', () => {
     expect(fieldOf(late.entities, 'b', 'color')).toBe('after'); expect(late.confirmed).toHaveLength(1);
     expect(await contentHash(late.entities)).toBe(await contentHash(ed.entities));
   });
+});
+
+describe('another device takes over the order', () => {
+  it('keeps every edit, also those only the vanished device had confirmed', async () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const random = seededRandom(seed), network = new SimulatedNetwork(random, { minDelay: 5, maxDelay: 300, reorder: true, duplicate: 0.05 }), cluster = new CollabCluster(network, timelineProject([['a', 'v1', 0, 5], ['b', 'v1', 5, 5]]));
+      const devices = ['ann', 'ben', 'cleo'].map(name => cluster.addDevice(name)); network.settle();
+      const made: string[] = [];
+      for (let round = 0; round < 60; round++) {
+        const device = devices[Math.floor(random() * 3)]!, id = `fx${round}`, clip = random() < 0.5 ? 'a' : 'b';
+        device.edit('effect', new Draft(device.entities).patch(clip, { effects: [...fieldOf(device.entities, clip, 'effects') as never[], { id }] }).changes); made.push(id);
+        network.advance(random() * 150);
+        const event = random();
+        if (event < 0.08) cluster.takeOver(devices[Math.floor(random() * 3)]!); else if (event < 0.14) device.crash();
+        for (const other of devices) if (random() < 0.5) other.connect();
+      }
+      cluster.settle();
+      expect(new Set(await cluster.hashes()).size, `seed ${seed}`).toBe(1);
+      const effects = ['a', 'b'].flatMap(clip => (fieldOf(devices[0]!.entities, clip, 'effects') as { id: string }[]).map(effect => effect.id));
+      expect(effects.toSorted(), `seed ${seed}`).toEqual(made.toSorted());
+    }
+  });
+});
+
+it('lets a guest without an account comment, but never edit', () => {
+  const store = new MemorySequencerStore(), sequencer = new Sequencer(store, () => 0);
+  sequencer.create({ memberId: 'owner', name: 'Owner', kind: 'person' }, 1);
+  store.saveInvite({ inviteId: 'e', secretHash: 'edit', role: 'edit', expiresAt: 1, usesLeft: 5 }); store.saveInvite({ inviteId: 'c', secretHash: 'comment', role: 'comment', expiresAt: 1, usesLeft: 5 });
+  const guest = { memberId: 'g', name: 'Guest', kind: 'person', guest: true } as const;
+  expect(sequencer.redeem(guest, 'edit')).toBeNull(); expect(sequencer.redeem(guest, 'comment')?.role).toBe('comment');
 });

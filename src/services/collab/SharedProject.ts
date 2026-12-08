@@ -1,4 +1,4 @@
-import { CollabClient, type CollabClientEvents, type OutboxEntry } from '../../collab/client/CollabClient';
+import { CollabClient, type CollabClientEvents, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
 import type { EntityReader } from '../../collab/operations/aggregate';
 import type { LostStep, OverwrittenValue, RejectionCode } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
@@ -34,18 +34,26 @@ const OUTBOX_BLOCK = 32;
 const outboxJournal = (block: number): string => `collab/outbox/${block}`;
 interface OutboxBlock { entries: Omit<OutboxEntry, 'body'>[] }
 interface OutboxIndex { first: number; next: number }
-const OUTBOX_INDEX = 'collab/outbox';
+const OUTBOX_INDEX = 'collab/outbox', TERM = 'collab/term', retainedJournal = (slot: number): string => `collab/retained/${slot}`;
+const RETAINED_BLOCK = 50, RETAINED_SLOTS = 48;
+export interface StoredOutbox { outbox: OutboxEntry[]; nextOrdinal: number; term?: number; retained?: RetainedOperation[] }
 
 /** Own unconfirmed operations as stored, without those the stored history already contains. */
-export async function readOutbox(readJournal: (id: string) => Promise<JsonValue | null>, confirmedOrdinal: number): Promise<{ outbox: OutboxEntry[]; nextOrdinal: number }> {
+export async function readOutbox(readJournal: (id: string) => Promise<JsonValue | null>, confirmedOrdinal: number): Promise<StoredOutbox> {
+  const term = await readJournal(TERM) as number | null ?? 0, retained: RetainedOperation[] = [];
+  for (let slot = 0; slot < RETAINED_SLOTS; slot++) {
+    const stored = await readJournal(retainedJournal(slot)) as unknown as { entries: Omit<RetainedOperation, 'body'>[] } | null;
+    for (const entry of stored?.entries ?? []) retained.push({ ...entry, body: JSON.parse(entry.payload) as OperationBody });
+  }
+  retained.sort((a, b) => a.sequence - b.sequence);
   const index = await readJournal(OUTBOX_INDEX) as unknown as OutboxIndex | null;
-  if (!index) return { outbox: [], nextOrdinal: confirmedOrdinal + 1 };
+  if (!index) return { outbox: [], nextOrdinal: confirmedOrdinal + 1, term, retained };
   const outbox: OutboxEntry[] = [];
   for (let block = Math.floor(index.first / OUTBOX_BLOCK); block <= Math.floor((index.next - 1) / OUTBOX_BLOCK); block++) {
     const stored = await readJournal(outboxJournal(block)) as unknown as OutboxBlock | null;
     for (const entry of stored?.entries ?? []) if (entry.ordinal > confirmedOrdinal && entry.ordinal >= index.first) outbox.push({ ...entry, body: JSON.parse(entry.payload) as OperationBody });
   }
-  return { outbox, nextOrdinal: Math.max(index.next, confirmedOrdinal + 1, (outbox.at(-1)?.ordinal ?? 0) + 1) };
+  return { outbox, nextOrdinal: Math.max(index.next, confirmedOrdinal + 1, (outbox.at(-1)?.ordinal ?? 0) + 1), term, retained };
 }
 
 /** One open project that other people edit too: connects the repository, the replica and the editor. */
@@ -62,7 +70,7 @@ export class SharedProject implements SharedProjectBinding {
   private readonly reported = new Map<string, string>();
   /** Record references of own results. They describe this disk, so operations do not carry them. */
   private readonly references = new Map<EntityKey, RecordReference[]>();
-  constructor(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: { outbox: OutboxEntry[]; nextOrdinal: number }, hooks: SharedProjectHooks, events: CollabClientEvents = {}) {
+  constructor(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: StoredOutbox, hooks: SharedProjectHooks, events: CollabClientEvents = {}) {
     this.coordinator = coordinator; this.hooks = hooks; this.ownOrdinal = position.ownOrdinal; this.nextOrdinal = stored.nextOrdinal;
     this.client = new CollabClient(deviceId, { sequence: position.sequence, entities: coordinator.getEntities(), ...stored }, {
       ...events,
@@ -75,6 +83,8 @@ export class SharedProject implements SharedProjectBinding {
         this.coordinator.publishSharedRevision({ revisionId: crypto.randomUUID(), label: 'Catch up with the shared project', source: 'background', createdAt: Date.now(), shared: { sequence, ownOrdinal: this.ownOrdinal }, changes: confirmed.map(write => this.withReferences(write)) });
         this.show(visible.map(write => write.entityKey)); events.reset?.(sequence, visible, confirmed);
       },
+      term: term => { this.coordinator.appendJournal(TERM, term); events.term?.(term); },
+      retained: entries => { this.storeRetained(entries); events.retained?.(entries); },
       absorbed: (entries, visible) => { this.ownOrdinal = entries.at(-1)!.ordinal; this.show(visible.map(write => write.entityKey)); events.absorbed?.(entries, visible); },
       outbox: (entries, nextOrdinal) => { this.storeOutbox(entries, nextOrdinal); events.outbox?.(entries, nextOrdinal); },
     });
@@ -171,6 +181,20 @@ export class SharedProject implements SharedProjectBinding {
     if (changes.length) this.hooks.project(changes);
   }
 
+  private readonly storedRetained = new Map<number, string>();
+  /** A ring of blocks by local count: one confirmation rewrites one block. */
+  private storeRetained(entries: readonly RetainedOperation[]): void {
+    const slots = new Map<number, Omit<RetainedOperation, 'body'>[]>();
+    for (const { body: _body, ...entry } of entries) {
+      const slot = Math.floor(entry.ordinal / RETAINED_BLOCK) % RETAINED_SLOTS, list = slots.get(slot);
+      if (list) list.push(entry); else slots.set(slot, [entry]);
+    }
+    for (const slot of new Set([...this.storedRetained.keys(), ...slots.keys()])) {
+      const list = slots.get(slot) ?? [], signature = `${list.length ? list.at(-1)!.operationId : ''}`;
+      if (this.storedRetained.get(slot) === signature) continue;
+      this.storedRetained.set(slot, signature); this.coordinator.appendJournal(retainedJournal(slot), { entries: list } as unknown as JsonValue);
+    }
+  }
   /** Writes only the block that changed, so hours of offline work do not rewrite the whole outbox per edit. */
   private storeOutbox(entries: readonly OutboxEntry[], nextOrdinal: number): void {
     this.nextOrdinal = nextOrdinal;

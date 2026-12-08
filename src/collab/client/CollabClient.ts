@@ -14,7 +14,10 @@ const SUBMIT_BATCH_CHARS = 512 * 1024;
  * this device's operations; numbers for the sequencer are given per connection, so a crash cannot reuse one.
  */
 export interface OutboxEntry { ordinal: number; operationId: string; scope: SubmittedOperation['scope']; payload: string; body: OperationBody }
-export interface CollabClientState { sequence: number; entities: ReadonlyMap<EntityKey, EntityDTO>; outbox: readonly OutboxEntry[]; nextOrdinal: number }
+/** An own operation with its place in the order, kept for the case that another device takes over an earlier state. */
+export interface RetainedOperation extends OutboxEntry { sequence: number }
+const RETAINED_OPERATIONS = 2000;
+export interface CollabClientState { term?: number; retained?: readonly RetainedOperation[]; sequence: number; entities: ReadonlyMap<EntityKey, EntityDTO>; outbox: readonly OutboxEntry[]; nextOrdinal: number }
 export interface CollabClientEvents {
   /** Confirmed operations in shared order, and the net change of what is shown (empty for own edits). */
   confirmed?(operations: readonly ConfirmedOperation[], visible: readonly EntityWrite[]): void;
@@ -23,6 +26,9 @@ export interface CollabClientEvents {
   /** The confirmed state was replaced by a snapshot; `confirmed` is its difference to the previous one. */
   reset?(sequence: number, visible: readonly EntityWrite[], confirmed: readonly EntityWrite[]): void;
   /** Own operations a snapshot already contained; `visible` is what changes once they no longer lie on top. */
+  /** The order continues elsewhere; stored before anything that follows. */
+  term?(term: number): void;
+  retained?(entries: readonly RetainedOperation[]): void;
   absorbed?(entries: readonly OutboxEntry[], visible: readonly EntityWrite[]): void;
   outbox?(entries: readonly OutboxEntry[], nextOrdinal: number): void;
   status?(status: CollabClientStatus): void;
@@ -40,6 +46,10 @@ export class CollabClient {
   private readonly events: CollabClientEvents;
   private outbox: OutboxEntry[];
   private nextOrdinal: number;
+  private currentTerm: number;
+  private retained: RetainedOperation[];
+  /** Where the new order left the history this device knows, until its snapshot arrived. */
+  private fork: number | null = null;
   /** Numbers given on this connection, by operation id. */
   private readonly numbers = new Map<string, number>();
   private nextNumber = 0;
@@ -48,21 +58,25 @@ export class CollabClient {
   private catchUp: number | null = null;
   private lastOperation: string | null = null;
   private jumped = false;
+  /** This connection changed the order; its outbox holds only operations the new order does not know. */
+  private forked = false;
   private send: ((message: CollabClientMessage) => void) | null = null;
   /** Operations that arrived ahead of one still missing. */
   private readonly early = new Map<number, SequencedOperation>();
+  private nextTerm = 0;
   private snapshot: { id: string; chunks: Map<number, SnapshotChunk> } | null = null;
   private status: CollabClientStatus = { state: 'offline' };
   constructor(deviceId: string, state: CollabClientState, events: CollabClientEvents = {}) {
-    this.deviceId = deviceId; this.events = events; this.outbox = [...state.outbox]; this.nextOrdinal = state.nextOrdinal;
+    this.deviceId = deviceId; this.events = events; this.outbox = [...state.outbox]; this.nextOrdinal = state.nextOrdinal; this.currentTerm = state.term ?? 0; this.retained = [...state.retained ?? []];
     this.replica = new Replica(state.entities, state.sequence, state.outbox);
   }
   get pending(): readonly OutboxEntry[] { return this.outbox; }
+  get term(): number { return this.currentTerm; }
   getStatus(): CollabClientStatus { return this.status; }
 
   connect(send: (message: CollabClientMessage) => void): void {
-    this.send = send; this.early.clear(); this.snapshot = null; this.numbers.clear(); this.welcomed = false; this.jumped = false; this.catchUp = null; this.setStatus({ state: 'joining' });
-    send({ type: 'hello', protocol: COLLAB_PROTOCOL_VERSION, rules: COLLAB_RULES_VERSION, deviceId: this.deviceId, since: this.replica.sequence });
+    this.send = send; this.early.clear(); this.snapshot = null; this.numbers.clear(); this.welcomed = false; this.jumped = false; this.forked = false; this.fork = null; this.catchUp = null; this.setStatus({ state: 'joining' });
+    send({ type: 'hello', protocol: COLLAB_PROTOCOL_VERSION, rules: COLLAB_RULES_VERSION, deviceId: this.deviceId, since: this.replica.sequence, term: this.currentTerm });
   }
   disconnect(): void { this.send = null; if (this.status.state !== 'denied') this.setStatus({ state: 'offline' }); }
 
@@ -88,7 +102,10 @@ export class CollabClient {
         this.welcomed = true;
         this.member = message.member; this.events.members?.(message.members);
         this.nextNumber = message.deviceSequence; this.catchUp = message.head; this.lastOperation = message.lastOperation;
-        if (this.replica.sequence < message.floor) this.send?.({ type: 'snapshot-get' });
+        this.fork = message.fork;
+        if (this.fork === null && message.term !== this.currentTerm) this.setTerm(message.term);
+        this.nextTerm = message.term;
+        if (this.fork !== null || this.replica.sequence < message.floor) this.send?.({ type: 'snapshot-get' });
         this.goLive(); break;
       case 'operations': this.takeOperations(message.operations, message.head); break;
       case 'resend': this.transmit(this.outbox.filter(entry => (this.numbers.get(entry.operationId) ?? Infinity) >= message.deviceSequence)); break;
@@ -110,14 +127,18 @@ export class CollabClient {
     }
   }
 
-  /** Sends the confirmed state, for members who join later. Only possible while nothing is unconfirmed. */
+  /** Sends the confirmed state, for members who join later. */
   offerSnapshot(): boolean {
-    if (!this.send || this.replica.pendingCount) return false;
-    const text = JSON.stringify([...this.replica.entities].map(([key, entity]) => [key, { ...entity, references: [] }]));
-    const snapshotId = crypto.randomUUID(), count = Math.max(1, Math.ceil(text.length / SNAPSHOT_CHUNK_CHARS));
-    for (let index = 0; index < count; index++) this.send({ type: 'snapshot-put', chunk: { snapshotId, sequence: this.replica.sequence, digest: this.replica.digest(), index, count,
-      data: text.slice(index * SNAPSHOT_CHUNK_CHARS, (index + 1) * SNAPSHOT_CHUNK_CHARS) } });
+    if (!this.send) return false;
+    for (const chunk of this.createSnapshot()) this.send({ type: 'snapshot-put', chunk });
     return true;
+  }
+  /** The confirmed state in parts. */
+  createSnapshot(): SnapshotChunk[] {
+    const text = JSON.stringify([...this.replica.confirmedEntities()].map(([key, entity]) => [key, { ...entity, references: [] }]));
+    const snapshotId = crypto.randomUUID(), count = Math.max(1, Math.ceil(text.length / SNAPSHOT_CHUNK_CHARS));
+    return Array.from({ length: count }, (_, index) => ({ snapshotId, sequence: this.replica.sequence, digest: this.replica.digest(), index, count,
+      data: text.slice(index * SNAPSHOT_CHUNK_CHARS, (index + 1) * SNAPSHOT_CHUNK_CHARS) }));
   }
   requestSnapshot(): void { this.send?.({ type: 'snapshot-get' }); }
 
@@ -127,14 +148,28 @@ export class CollabClient {
     if (this.snapshot.chunks.size < chunk.count) return;
     const text = [...this.snapshot.chunks.values()].toSorted((a, b) => a.index - b.index).map(part => part.data).join('');
     this.snapshot = null;
-    if (chunk.sequence < this.replica.sequence) return;
-    const { visible, confirmed } = this.replica.reset(new Map(JSON.parse(text) as [EntityKey, EntityDTO][]), chunk.sequence);
+    const { fork } = this;
+    if (fork === null && chunk.sequence < this.replica.sequence) return;
+    if (fork !== null) {
+      // The new order does not know these own operations: they wait for a place again, before newer ones.
+      const again = this.retained.filter(entry => entry.sequence > fork);
+      this.retained = this.retained.filter(entry => entry.sequence <= fork);
+      const ids = new Set(this.outbox.map(entry => entry.operationId));
+      this.outbox = [...again.filter(entry => !ids.has(entry.operationId)).map(({ sequence: _sequence, ...entry }) => entry), ...this.outbox]
+        .map((entry, index) => ({ ...entry, ordinal: this.nextOrdinal + index }));
+      this.nextOrdinal += this.outbox.length;
+      this.fork = null; this.forked = true; this.setTerm(this.nextTerm);
+    }
+    const { visible, confirmed } = this.replica.reset(new Map(JSON.parse(text) as [EntityKey, EntityDTO][]), chunk.sequence, this.outbox);
+    if (fork !== null) { this.saveOutbox(); this.events.retained?.(this.retained); }
     if (this.replica.digest() !== chunk.digest) throw new Error('The shared project snapshot is damaged');
     this.jumped = true; this.events.reset?.(chunk.sequence, visible, confirmed); this.goLive();
     this.send?.({ type: 'fetch', since: chunk.sequence });
   }
 
+  private setTerm(term: number): void { this.currentTerm = term; this.events.term?.(term); }
   private takeOperations(operations: readonly SequencedOperation[], head: number): void {
+    if (this.fork !== null) return; // numbers of another order
     for (const operation of operations) if (operation.sequence > this.replica.sequence) this.early.set(operation.sequence, operation);
     const ready: SequencedOperation[] = [];
     for (let next = this.replica.sequence + 1; this.early.has(next); next++) { ready.push(this.early.get(next)!); this.early.delete(next); }
@@ -143,20 +178,24 @@ export class CollabClient {
         acceptedAt: operation.acceptedAt, author: operation.author, body: readPayload(operation) })));
       // The outbox still lists them while the event runs: the host stores the history first, then the shorter outbox.
       this.events.confirmed?.(confirmed, visible);
-      const done = new Set(ready.map(operation => operation.operationId)), count = this.outbox.length;
+      const done = new Set(ready.map(operation => operation.operationId)), count = this.outbox.length, own = this.outbox.filter(entry => done.has(entry.operationId));
       this.outbox = this.outbox.filter(entry => !done.has(entry.operationId));
-      if (this.outbox.length !== count) this.saveOutbox();
+      if (this.outbox.length !== count) {
+        const places = new Map(ready.map(operation => [operation.operationId, operation.sequence]));
+        this.retained = [...this.retained, ...own.map(entry => ({ ...entry, sequence: places.get(entry.operationId)! }))].slice(-RETAINED_OPERATIONS);
+        this.saveOutbox(); this.events.retained?.(this.retained);
+      }
     }
     this.goLive();
     if (this.early.size && head > this.replica.sequence) this.send?.({ type: 'fetch', since: this.replica.sequence });
   }
   private goLive(): void {
-    if (this.catchUp === null || this.replica.sequence < this.catchUp) return;
+    if (this.catchUp === null || this.fork !== null || this.replica.sequence < this.catchUp) return;
     this.catchUp = null; this.dropAbsorbed(); this.setStatus({ state: 'live' }); this.transmit(this.outbox);
   }
   /** After a jump by snapshot the log no longer confirms what the snapshot contains; sending it again would repeat it. */
   private dropAbsorbed(): void {
-    const index = this.jumped && this.lastOperation ? this.outbox.findIndex(entry => entry.operationId === this.lastOperation) : -1;
+    const index = this.jumped && this.lastOperation && !this.forked ? this.outbox.findIndex(entry => entry.operationId === this.lastOperation) : -1;
     if (index < 0) return;
     const entries = this.outbox.slice(0, index + 1), visible = entries.flatMap(entry => this.replica.drop(entry.operationId));
     this.outbox = this.outbox.slice(index + 1); this.saveOutbox(); this.events.absorbed?.(entries, visible);

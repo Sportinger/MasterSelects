@@ -50,6 +50,12 @@ export class Replica {
     return outcome;
   }
 
+  /** The state all members agree on, without the own unconfirmed operations. */
+  confirmedEntities(): Map<EntityKey, EntityDTO> {
+    const state = new Map(this.entities);
+    for (const { outcome } of this.pending.toReversed()) for (const { entityKey, before } of writesOf(outcome)) if (before) state.set(entityKey, before); else state.delete(entityKey);
+    return state;
+  }
   /** What an own unconfirmed operation currently changes. */
   pendingWrites(operationId: string): readonly EntityWrite[] | null {
     const operation = this.pending.find(candidate => candidate.operationId === operationId);
@@ -87,7 +93,7 @@ export class Replica {
     return this.netChange(original);
   }
   /** Replaces the confirmed state by a snapshot and puts the own unconfirmed operations back on top. */
-  reset(confirmed: ReadonlyMap<EntityKey, EntityDTO>, sequence: number): { confirmed: EntityWrite[]; visible: EntityWrite[] } {
+  reset(confirmed: ReadonlyMap<EntityKey, EntityDTO>, sequence: number, pending: readonly PendingOperation[] = this.pending): { confirmed: EntityWrite[]; visible: EntityWrite[] } {
     const original = new Map<EntityKey, EntityDTO | null>();
     this.rewind(original);
     const writes: EntityWrite[] = [];
@@ -96,7 +102,7 @@ export class Replica {
       if (!sameContent(before, after)) writes.push({ entityKey: key, before, after });
     }
     this.confirmedDigest.change(writes); this.write(writes, original); this.confirmedSequence = sequence;
-    this.replay(this.pending, original);
+    this.replay(pending, original);
     return { confirmed: writes, visible: this.netChange(original) };
   }
 
@@ -110,7 +116,7 @@ export class Replica {
       this.write(writesOf(operation.outcome).map(write => ({ entityKey: write.entityKey, before: write.after, after: write.before })), original);
     }
   }
-  private replay(operations: readonly AppliedPending[], original: Map<EntityKey, EntityDTO | null>): void {
+  private replay(operations: readonly PendingOperation[], original: Map<EntityKey, EntityDTO | null>): void {
     this.pending = operations.map(operation => {
       const outcome = applyOperation(this.entities, operation.body);
       this.write(writesOf(outcome), original);

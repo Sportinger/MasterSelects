@@ -53,7 +53,7 @@ export interface OperationBody {
 }
 
 export type CollabRole = 'view' | 'comment' | 'edit' | 'manage';
-export interface CollabMember { memberId: string; name: string; kind: 'person' | 'agent'; role: CollabRole; color?: string }
+export interface CollabMember { memberId: string; name: string; kind: 'person' | 'agent'; role: CollabRole; color?: string; /** Joined by link without an account: may watch and comment, never edit. */ guest?: true }
 export interface OperationAuthor { memberId: string; deviceId: string; kind: 'person' | 'agent'; name: string }
 
 /** What a device sends. `deviceSequence` is gapless per device, which makes resending safe. */
@@ -73,7 +73,8 @@ export interface CollabInvite { inviteId: string; secretHash: string; role: Coll
 export interface SnapshotChunk { snapshotId: string; sequence: number; digest: string; index: number; count: number; data: string }
 
 export type CollabClientMessage =
-  | { type: 'hello'; protocol: number; rules: number; deviceId: string; since: number }
+  | { type: 'hello'; protocol: number; rules: number; deviceId: string; since: number;
+      /** Term of the order this device last followed, 0 before the first. */ term: number }
   | { type: 'submit'; operations: SubmittedOperation[] }
   | { type: 'fetch'; since: number }
   | { type: 'presence'; state: JsonValue }
@@ -84,7 +85,11 @@ export type CollabClientMessage =
   | { type: 'member-role'; memberId: string; /** null removes the member. */ role: CollabRole | null };
 export type CollabServerMessage =
   /** `floor`: operations up to it are only available inside the snapshot. `snapshot`: its sequence, null before the first. */
-  | { type: 'welcome'; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number;
+  /**
+   * `term` counts who puts the operations in order: it rises when another device or the cloud takes over.
+   * `fork`: the new order shares this device's history only up to here; null when it contains all of it.
+   */
+  | { type: 'welcome'; term: number; fork: number | null; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number;
       /** Last operation of this device that has a place in the shared order. */ lastOperation: string | null }
   | { type: 'operations'; operations: SequencedOperation[]; head: number }
   /** The sequencer is waiting for `deviceSequence`; the device resends from there. */
