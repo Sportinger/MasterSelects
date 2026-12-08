@@ -202,7 +202,8 @@ export class ProjectorLightPass {
     target.color.destroy(); target.resolved.destroy(); target.depth.destroy(); this.targets.delete(key);
   }
 
-  private releaseGpu(): void {
+  /** Drops the device's objects; the baked light data stays loaded. */
+  releaseGpu(): void {
     for (const key of [...this.targets.keys()]) this.releaseTarget(key);
     for (const scene of this.scenes.values()) scene.destroy();
     this.scenes.clear(); this.pipelines = undefined; this.device = undefined;

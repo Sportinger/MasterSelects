@@ -8,7 +8,8 @@ import { ExportCanvasManager } from './managers/ExportCanvasManager';
 import { VideoFrameManager } from './video/VideoFrameManager';
 import { useSettingsStore } from '../stores/settingsStore';
 import { Logger } from '../services/logger';
-import { releaseGlyphAtlasesForDevice } from '../effects/_shared/glyphAtlas';
+import { releaseGpuDeviceOwners } from './core/gpuDeviceOwners';
+import { subscribeGpuUploadNotices } from './texture/gpuUploadGuard';
 import { buildDebugInfrastructureState, type DebugInfrastructureState } from './engineCore/debugInfrastructureState';
 import { wireContextRecovery } from './engineCore/contextRecoveryWiring';
 import * as engineResources from './engineCore/engineResources';
@@ -68,6 +69,8 @@ export class WebGPUEngine {
     this.context = new WebGPUContext();
     this.videoFrameManager = new VideoFrameManager();
     this.performanceStats = new PerformanceStats();
+    // Frames drawn before a source moved to the copy path are black; draw them again.
+    subscribeGpuUploadNotices(() => this.requestRender());
 
     wireContextRecovery(this.context, {
       setRecovering: (recovering) => { this.isRecoveringFromDeviceLoss = recovering; },
@@ -136,8 +139,8 @@ export class WebGPUEngine {
   // === DEVICE RECOVERY ===
 
   private handleDeviceLost(): void {
-    releaseGlyphAtlasesForDevice(this.context.getDevice());
     this.renderLoop?.stop();
+    releaseGpuDeviceOwners(this.context.getDevice());
     this.renderDispatcher?.clearExportReadinessCache();
     this.pixelReadback.destroy();
 
