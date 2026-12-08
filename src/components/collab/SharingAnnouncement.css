@@ -1,0 +1,42 @@
+@layer overlays {
+  .sharing-news {
+    --one: var(--accent); --two: #ff8a5c;
+    position: fixed; top: calc(52px + env(safe-area-inset-top, 0px)); left: 50%; z-index: 10008; width: min(400px, calc(100vw - 24px)); overflow: hidden; translate: -50% 0;
+    border: 1px solid color-mix(in srgb, var(--one) 45%, var(--border-color)); border-radius: 14px; background: var(--bg-secondary); color: var(--text-primary); font-size: 13px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), 0 0 60px color-mix(in srgb, var(--one) 22%, transparent);
+    animation: sharing-news-in 0.7s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+  }
+  .sharing-news-scene {
+    display: block; width: 100%; height: 136px;
+    background: radial-gradient(circle at 22% 0%, color-mix(in srgb, var(--one) 38%, transparent), transparent 62%), radial-gradient(circle at 88% 100%, color-mix(in srgb, var(--two) 34%, transparent), transparent 60%), var(--bg-primary);
+  }
+  .sharing-news-ruler { fill: var(--text-secondary); opacity: 0.5; }
+  .sharing-news-track { fill: var(--text-primary); opacity: 0.05; }
+  .sharing-news-still { fill: var(--text-secondary); opacity: 0.3; }
+  .sharing-news-wave { stroke: var(--text-primary); stroke-width: 2; stroke-linecap: round; opacity: 0.35; }
+  .sharing-news-one { --person: var(--one); animation: sharing-news-one 7s ease-in-out infinite; }
+  .sharing-news-two { --person: var(--two); animation: sharing-news-two 7s ease-in-out infinite; }
+  .sharing-news-clip { fill: color-mix(in srgb, var(--person) 70%, var(--bg-primary)); stroke: var(--person); stroke-width: 2; }
+  .sharing-news-pointer path { fill: var(--person); stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; }
+  .sharing-news-pointer rect { fill: var(--person); }
+  .sharing-news-pointer text { fill: #10141a; font: 700 11px system-ui, sans-serif; }
+  .sharing-news-one text { fill: #fff; }
+  .sharing-news-playhead { fill: #ff4d4f; animation: sharing-news-play 7s linear infinite; }
+  .sharing-news-text { padding: 14px 16px 0; }
+  .sharing-news-text strong { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .sharing-news-text p { margin: 4px 0 0; color: var(--text-secondary); line-height: 1.5; }
+  .sharing-news button { border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sharing-news .sharing-news-action { display: block; width: calc(100% - 32px); height: 36px; margin: 14px 16px 16px; border-radius: 8px; background: var(--accent); color: var(--text-on-accent, #fff); font-weight: 600; }
+  .sharing-news .sharing-news-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--bg-secondary) 80%, transparent); color: var(--text-primary); font-size: 17px; line-height: 1; }
+  @media (hover: hover) { .sharing-news .sharing-news-action:hover { background: var(--accent-hover, var(--accent)); } .sharing-news .sharing-news-close:hover { background: var(--bg-secondary); } }
+  .sharing-news button:focus { outline: none; }
+  .sharing-news button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+  /* Playback and export get the whole machine. */
+  .sharing-news[data-paused] * { animation-play-state: paused; }
+  @media (pointer: coarse) { .sharing-news .sharing-news-action { height: 44px; } .sharing-news .sharing-news-close { width: 40px; height: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .sharing-news, .sharing-news * { animation: none; } .sharing-news-playhead { transform: translateX(150px); } }
+  @keyframes sharing-news-in { from { transform: translateY(calc(-100% - 80px)); } }
+  @keyframes sharing-news-one { 0%, 8%, 92%, 100% { transform: none; } 34%, 66% { transform: translateX(68px); } }
+  @keyframes sharing-news-two { 0%, 26%, 100% { transform: none; } 52%, 82% { transform: translateX(-104px); } }
+  @keyframes sharing-news-play { from { transform: translateX(-10px); } to { transform: translateX(450px); } }
+}

@@ -557,7 +557,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
           onProjectSelected={() => setIsProjectOpen(true)}
         />
       )}
-      {!isProjectBootPending && <CollabHost onProjectOpened={() => setIsProjectOpen(true)} />}
+      {!isProjectBootPending && <CollabHost onProjectOpened={() => setIsProjectOpen(true)} quiet={isProjectOpen && !isStartLayout && !showCampaignDialog && !showTutorialSetup && !activeCampaign && !showIndexedDBError} />}
       {!isStartLayout && (
         <>
           <GuidedActionOverlay />

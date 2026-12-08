@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { showComment } from '../../services/collab/comments';
-import { fetchSharingAvailable, isBrokenInvitation, readInvitation } from '../../services/collab/roomSocket';
+import { fetchSharingStatus, isBrokenInvitation, readInvitation } from '../../services/collab/roomSocket';
 import { useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useEditReviewStore } from '../../stores/editReviewStore';
@@ -8,12 +8,13 @@ import { JoinDialog } from './JoinDialog';
 import { PresenceOverlay } from './PresenceOverlay';
 import { ShowOutputCover } from './ShowControls';
 import { ShareDialog } from './ShareDialog';
+import { SharingAnnouncement } from './SharingAnnouncement';
 import './Collab.css';
 
 const MESSAGE_MS = 8000;
 
 /** Sharing dialogs, invitation links and messages about own edits. */
-export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void }) {
+export function CollabHost({ onProjectOpened, quiet }: { onProjectOpened: () => void; /** A project is open and nothing else asks for attention. */ quiet: boolean }) {
   const { dialog, invitation, messages, setDialog, dismissMessage } = useCollabStore();
   useEffect(() => {
     const read = () => {
@@ -27,7 +28,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
     read(); window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [setDialog]);
-  useEffect(() => { void fetchSharingAvailable().then(available => useCollabStore.setState({ available })); void import('../../services/collab/lan/offlineEditor').then(({ refreshOfflineEditor }) => refreshOfflineEditor()); }, []);
+  useEffect(() => { void fetchSharingStatus().then(status => useCollabStore.setState(status)); void import('../../services/collab/lan/offlineEditor').then(({ refreshOfflineEditor }) => refreshOfflineEditor()); }, []);
   const connected = useCollabStore(state => state.together);
   useEffect(() => {
     if (!connected) return;
@@ -45,6 +46,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
   }, [message, dismissMessage]);
   return (
     <>
+      <SharingAnnouncement quiet={quiet} />
       {connected && <PresenceOverlay />}
       {connected && <ShowOutputCover />}
       {dialog === 'share' && <ShareDialog onClose={() => setDialog(null)} />}

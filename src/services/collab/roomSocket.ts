@@ -20,9 +20,14 @@ const greet = (invite: string | null): RoomGreeting => ({ name: getCollabName(),
 const protocols = ({ name, secret, invite }: RoomGreeting): string[] => [COLLAB_SUBPROTOCOL, `guest.${secret}`, ...(name ? [`name.${base64url(name)}`] : []), ...(invite ? [`invite.${invite}`] : [])];
 const roomPath = (roomId: string): string => `/api/collab/rooms/${roomId}`;
 
-export async function fetchSharingAvailable(): Promise<boolean> {
-  try { const response = await fetch('/api/collab/status'); return response.ok && (await response.json() as { sealedRooms?: unknown }).sealedRooms === true; } catch { return false; }
+/** `announced` is null without an account: then only this browser knows whether the person has been told. */
+export async function fetchSharingStatus(): Promise<{ available: boolean; announced: boolean | null }> {
+  try {
+    const response = await fetch('/api/collab/status'), status = response.ok ? await response.json() as { sealedRooms?: unknown; announced?: unknown } : {};
+    return { available: status.sealedRooms === true, announced: typeof status.announced === 'boolean' ? status.announced : null };
+  } catch { return { available: false, announced: null }; }
 }
+export const fetchSharingAvailable = async (): Promise<boolean> => (await fetchSharingStatus()).available;
 export async function openRoom(roomId: string): Promise<void> {
   const response = await fetch(roomPath(roomId), { method: 'POST', headers: { 'X-Collab-Hello': protocols(greet(null)).join(', ') } });
   if (response.status === 401) throw new Error('Sign in to share a project.');

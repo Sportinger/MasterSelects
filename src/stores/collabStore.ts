@@ -11,6 +11,8 @@ interface CollabStore {
   roomId: string | null;
   /** This server offers sharing. */
   available: boolean;
+  /** This account has been told that sharing is there; null without an account. */
+  announced: boolean | null;
   /** The project is shared or open in several tabs. */
   together: boolean;
   connection: CollabConnection;
@@ -46,7 +48,7 @@ export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comme
 
 /** Live state of the shared project for the interface. Nothing here is saved. */
 export const useCollabStore = create<CollabStore>()(subscribeWithSelector(set => ({
-  ...COLLAB_IDLE, together: false, available: false, offlineEditor: 'no', dialog: null, invitation: null,
+  ...COLLAB_IDLE, together: false, available: false, announced: null, offlineEditor: 'no', dialog: null, invitation: null,
   setDialog: (dialog, invitation = null) => set({ dialog, invitation }),
   dismissMessage: id => set(state => ({ messages: state.messages.filter(message => message.id !== id) })),
 })));

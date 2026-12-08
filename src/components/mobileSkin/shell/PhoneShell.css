@@ -61,8 +61,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Pointer-focus hygiene: no ring after tap, a styled ring for keyboard navigation. */
-.mobile-skin button {
+/* Pointer-focus hygiene: no ring after tap, a styled ring for keyboard navigation.
+   The sharing surfaces are the same as on the desktop and keep their own buttons. */
+.mobile-skin button:not(:where(.collab-dialog *, .collab-message *, .sharing-news *)) {
   font: inherit;
   color: inherit;
   margin: 0;

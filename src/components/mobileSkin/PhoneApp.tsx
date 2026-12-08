@@ -22,6 +22,7 @@ function PhoneWorkspace() {
   const { status } = usePhoneRuntime();
   const { markProjectSelected } = usePhoneProjectSelection();
   const [homeRequested, setHomeRequested] = useState(false);
+  const sheetOpen = usePhoneUiStore((state) => state.activeSheet !== null);
 
   // The top bar and the project sheet ask for the home screen; any open sheet closes first.
   useEffect(
@@ -56,7 +57,7 @@ function PhoneWorkspace() {
       <PhoneSheetHost />
       <PhoneProjectLoadingView booting={false} coverOtherLoads={!showHome} />
       <PhoneBootStatus />
-      <CollabHost onProjectOpened={() => { markProjectSelected(); setHomeRequested(false); }} />
+      <CollabHost quiet={!showHome && !sheetOpen} onProjectOpened={() => { markProjectSelected(); setHomeRequested(false); }} />
     </>
   );
 }
