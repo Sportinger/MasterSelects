@@ -221,6 +221,7 @@ export function MaskOverlayChrome({
       {visibleMaskPaths.map(maskPath => (
         <path
           key={`mask-outline-${maskPath.id}`}
+          className="mask-outline"
           d={maskPath.d}
           fill="none"
           stroke={maskPath.color}
@@ -277,6 +278,7 @@ export function MaskOverlayChrome({
         return (
           <g
             key={`edge-${edgeKey}`}
+            className="mask-edge"
             data-guided-target={`mask-edge:${activeMask.id}:${seg.fromIndex}:${seg.toIndex}`}
             data-guided-mask-edge={`${activeMask.id}:${seg.fromIndex}:${seg.toIndex}`}
           >

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { TimelineClip, TimelineTrack } from '../../types/timeline';
 import type { ClipTransform } from '../../types/timelineCore';
@@ -8,6 +8,7 @@ import { useTimelineStore } from '../../stores/timeline';
 import { getSceneCameraNavDraftRevision, subscribeSceneCameraNavDraft } from '../../services/sceneCameraNavDraft';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import type { SceneCameraConfig, SceneViewport } from '../../engine/scene/types';
+import type { PreviewOverlayFlags } from '../../services/previewOverlayCatalog';
 import {
   buildCameraPreviewSceneObject,
   collectPreviewSceneObjects,
@@ -42,6 +43,8 @@ import {
 import { createAxisPlaneDrag } from './sceneOverlay/sceneOverlayDragGeometry';
 import { applyDragTransform } from './sceneOverlay/sceneOverlayDragTransformPlans';
 import { publishLayerTransformPreview } from './publishLayerTransformPreview';
+import { SceneOverlayMarks } from './sceneOverlay/SceneOverlayMarks';
+import { buildSceneOverlayMarks, isSceneObjectBadgeVisible } from './sceneOverlay/sceneOverlayMarkPlans';
 import { useSceneOverlayGizmoHandlers } from './sceneOverlay/useSceneOverlayGizmoHandlers';
 import { useSceneOverlayKeybindings } from './sceneOverlay/useSceneOverlayKeybindings';
 import { isTouchBridgedMouseEvent } from './useTouchMouseBridge';
@@ -73,7 +76,7 @@ interface SceneObjectOverlayProps {
   editCameraClip?: TimelineClip | null;
   editCameraTransform?: ClipTransform | null;
   showOnlyEditCamera?: boolean;
-  showWorldGrid?: boolean;
+  overlays: PreviewOverlayFlags;
   worldGridPlane?: WorldGridPlane;
   toolbarPortalTarget?: HTMLElement | null;
   enabled: boolean;
@@ -121,13 +124,15 @@ export function SceneObjectOverlay({
   editCameraClip,
   editCameraTransform,
   showOnlyEditCamera = false,
-  showWorldGrid = false,
+  overlays,
   worldGridPlane = 'xz',
   toolbarPortalTarget,
   enabled,
 }: SceneObjectOverlayProps) {
   const overlayOwnerId = useId();
   const layerTransformPreview = useTimelineStore((state) => state.layerTransformPreview);
+  // Grid and marks follow an animated camera frame by frame during playback.
+  const playbackPosition = useTimelineStore((state) => (state.isPlaying ? state.playheadPosition : null));
   const [mode, setMode] = useState<SceneGizmoMode>('move');
   const setSceneOverlayActive = useEngineStore((state) => state.setSceneOverlayActive);
   const setSceneGizmoMode = useEngineStore((state) => state.setSceneGizmoMode);
@@ -276,6 +281,7 @@ export function SceneObjectOverlay({
   const { camera, objects } = useMemo(
     () => {
       void timelineSnapshotTick;
+      void playbackPosition;
       void cameraNavDraftRevision;
       const { clipKeyframes, playheadPosition } = useTimelineStore.getState();
       const collected = collectPreviewSceneObjects({
@@ -314,6 +320,7 @@ export function SceneObjectOverlay({
       editCameraClip,
       editCameraTransform,
       layerTransformPreview,
+      playbackPosition,
       previewCameraOverride,
       sceneNavClipId,
       showOnlyEditCamera,
@@ -332,12 +339,22 @@ export function SceneObjectOverlay({
     [canvasSize, objects],
   );
   const cameraWireframePaths = useMemo<DisplayCameraWireframePath[]>(
-    () => buildCameraWireframePaths(objects, camera, canvasSize, selectedClipId),
-    [camera, canvasSize, objects, selectedClipId],
+    () => buildCameraWireframePaths(objects, camera, canvasSize, selectedClipId, {
+      body: overlays.cameras, frustum: overlays.cameraFrustum, direction: overlays.cameraDirection,
+    }),
+    [camera, canvasSize, objects, overlays, selectedClipId],
   );
   const worldGridPaths = useMemo<DisplayWorldGridPath[]>(
-    () => (showWorldGrid ? buildWorldGridPaths(camera, canvasSize, worldGridPlane) : []),
-    [camera, canvasSize, showWorldGrid, worldGridPlane],
+    () => buildWorldGridPaths(camera, canvasSize, worldGridPlane, {
+      grid: overlays.floorGrid,
+      axes: { x: overlays.axisX, y: overlays.axisY, z: overlays.axisZ },
+      uprightAxis: overlays.uprightAxis,
+    }),
+    [camera, canvasSize, overlays, worldGridPlane],
+  );
+  const marks = useMemo(
+    () => buildSceneOverlayMarks(objects, camera, canvasSize, overlays, clips),
+    [camera, canvasSize, clips, objects, overlays],
   );
 
   const axisHandles = useMemo<SceneAxisScreenHandle[]>(() => {
@@ -389,6 +406,12 @@ export function SceneObjectOverlay({
     resetSceneObjectTransform(clipId, modeToReset, transform);
   }, [editCameraClip?.id, sceneNavClipId, setSceneNavOrbitTarget]);
 
+  const handleBadgeSelect = useCallback((event: ReactPointerEvent<HTMLButtonElement>, object: PreviewSceneObject) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectClip(object.clipId);
+  }, [selectClip]);
   const closeOrbitContextMenu = useCallback(() => setOrbitContextMenu(null), []);
   const handleObjectContextMenu = useCallback((
     event: ReactMouseEvent<HTMLButtonElement>,
@@ -515,7 +538,7 @@ export function SceneObjectOverlay({
   }, [applyObjectTransform, dragState, endDrag, releasePointerLock]);
 
   useSceneOverlayKeybindings({
-    enabled,
+    enabled: enabled && overlays.gizmo,
     selectedObject,
     onModeChange: setMode,
   });
@@ -633,11 +656,12 @@ export function SceneObjectOverlay({
     return null;
   }
 
-  if (objects.length === 0 && worldGridPaths.length === 0) {
+  if (objects.length === 0 && worldGridPaths.length === 0 && marks.length === 0) {
     return null;
   }
 
-  const toolbar = selectedObject && selectedObject.screen.visible ? (
+  const gizmoObject = overlays.gizmo && selectedObject?.screen.visible ? selectedObject : null;
+  const toolbar = gizmoObject ? (
     <SceneGizmoToolbar mode={mode} onModeChange={setMode} />
   ) : null;
 
@@ -649,11 +673,12 @@ export function SceneObjectOverlay({
     >
       <SceneWorldGridSvg canvasSize={canvasSize} paths={worldGridPaths} />
       <SceneCameraWireframeSvg canvasSize={canvasSize} paths={cameraWireframePaths} />
-      {selectedObject && selectedObject.screen.visible && (
+      <SceneOverlayMarks canvasSize={canvasSize} marks={marks} />
+      {gizmoObject && (
         <>
           {mode === 'rotate' ? (
             <SceneRotateGizmo
-              selectedObject={selectedObject}
+              selectedObject={gizmoObject}
               rotateRings={rotateRings}
               hoveredAxis={hoveredAxis}
               onMouseMove={handleRotateRingMouseMove}
@@ -677,10 +702,12 @@ export function SceneObjectOverlay({
       <SceneObjectHandles
         objects={displayObjects}
         selectedClipId={selectedClipId}
-        orbitTargetClipId={sceneNavOrbitTarget?.clipId ?? null}
+        orbitTargetClipId={overlays.orbitTarget ? sceneNavOrbitTarget?.clipId ?? null : null}
+        gizmoVisible={overlays.gizmo}
+        isBadgeVisible={(object) => isSceneObjectBadgeVisible(object, overlays)}
         mode={mode}
-        onPointerDown={handleCenterPointerDown}
-        onDoubleClick={handleCenterDoubleClick}
+        onPointerDown={overlays.gizmo ? handleCenterPointerDown : handleBadgeSelect}
+        onDoubleClick={overlays.gizmo ? handleCenterDoubleClick : undefined}
         onContextMenu={handleObjectContextMenu}
       />
       {toolbarPortalTarget && toolbar ? createPortal(toolbar, toolbarPortalTarget) : null}

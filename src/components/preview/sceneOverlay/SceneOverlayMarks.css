@@ -1,0 +1,38 @@
+.preview-scene-marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.preview-scene-world-origin,
+.preview-scene-light-shape {
+  fill: none;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+.preview-scene-world-origin {
+  stroke: rgba(255, 255, 255, 0.92);
+}
+
+.preview-scene-light-shape {
+  opacity: 0.6;
+}
+
+.preview-scene-origin {
+  fill: #ff9f43;
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 1;
+}
+
+.preview-scene-name {
+  fill: #ffffff;
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 3;
+  paint-order: stroke;
+  font-family: var(--font-family);
+  font-size: 11px;
+  text-anchor: middle;
+}

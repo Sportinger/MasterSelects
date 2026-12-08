@@ -7,6 +7,7 @@ describe('PreviewControls', () => {
   const renderControls = (
     sceneObjectOverlayEnabled = true,
     setSceneObjectOverlayEnabled = vi.fn(),
+    setOverlayMenuAnchor = vi.fn(),
   ) => render(
     <PreviewControls
       sourceMonitorActive={false}
@@ -18,6 +19,8 @@ describe('PreviewControls', () => {
       showEditViewControls={false}
       sceneObjectOverlayEnabled={sceneObjectOverlayEnabled}
       setSceneObjectOverlayEnabled={setSceneObjectOverlayEnabled}
+      overlayMenuOpen={false}
+      setOverlayMenuAnchor={setOverlayMenuAnchor}
       viewZoom={1}
       resetView={vi.fn()}
       source={{ type: 'activeComp' }}
@@ -51,8 +54,20 @@ describe('PreviewControls', () => {
     const setSceneObjectOverlayEnabled = vi.fn();
     renderControls(true, setSceneObjectOverlayEnabled);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hide scene handles' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide overlays' }));
     expect(setSceneObjectOverlayEnabled).toHaveBeenCalledWith(false);
+  });
+
+  it('opens the overlay menu by right-click and Arrow Down without switching the overlays', () => {
+    const setEnabled = vi.fn();
+    const setAnchor = vi.fn();
+    renderControls(true, setEnabled, setAnchor);
+    const button = screen.getByRole('button', { name: 'Hide overlays' });
+
+    fireEvent.contextMenu(button, { button: 2 });
+    fireEvent.keyDown(button, { key: 'ArrowDown' });
+    expect(setAnchor.mock.calls.map(([anchor]) => anchor.keyboard)).toEqual([false, true]);
+    expect(setEnabled).not.toHaveBeenCalled();
   });
 
   it('leaves only the icon toggle visible when overlays are hidden', () => {

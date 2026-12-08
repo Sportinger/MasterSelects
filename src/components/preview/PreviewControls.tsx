@@ -6,6 +6,7 @@ import type { Composition } from '../../stores/mediaStore/types';
 import { isUserVisibleComposition } from '../../stores/mediaStore/compositionVisibility';
 import type { TimelineTrack } from '../../types/timeline';
 import type { PreviewPanelSource } from '../../types/dock';
+import type { PreviewOverlayMenuAnchor } from './overlayMenu/PreviewOverlayMenu';
 import { PreviewCompositionSourceGroup } from './PreviewCompositionSourceGroup';
 import { PreviewRenderEngineControls } from './PreviewRenderEngineControls';
 import {
@@ -26,6 +27,8 @@ interface PreviewControlsProps {
   showEditViewControls: boolean;
   sceneObjectOverlayEnabled: boolean;
   setSceneObjectOverlayEnabled: (v: boolean) => void;
+  overlayMenuOpen: boolean;
+  setOverlayMenuAnchor: (anchor: PreviewOverlayMenuAnchor | null) => void;
   viewZoom: number;
   resetView: () => void;
   // Source selector
@@ -52,6 +55,8 @@ export function PreviewControls({
   showEditViewControls,
   sceneObjectOverlayEnabled,
   setSceneObjectOverlayEnabled,
+  overlayMenuOpen,
+  setOverlayMenuAnchor,
   viewZoom,
   resetView,
   source,
@@ -66,6 +71,10 @@ export function PreviewControls({
   compositions,
   setPanelSource,
 }: PreviewControlsProps) {
+  const openOverlayMenu = (trigger: HTMLElement, keyboard: boolean) => {
+    const rect = trigger.getBoundingClientRect();
+    setOverlayMenuAnchor({ x: rect.left, y: rect.bottom + 4, keyboard, trigger });
+  };
   const visibleCompositions = compositions.filter(isUserVisibleComposition);
   const renderLayerOptions = (compositionId: string | null) => {
     const videoTracks = getCompositionVideoTracks(
@@ -157,23 +166,36 @@ export function PreviewControls({
         </>
       ) : (
         <>
-          {canEdit && (
-            <button
-              type="button"
-              className={`preview-scene-toggle-btn ${sceneObjectOverlayEnabled ? 'active' : ''}`}
-              onClick={() => setSceneObjectOverlayEnabled(!sceneObjectOverlayEnabled)}
-              title={sceneObjectOverlayEnabled ? 'Hide scene handles' : 'Show scene handles'}
-              aria-label={sceneObjectOverlayEnabled ? 'Hide scene handles' : 'Show scene handles'}
-              aria-pressed={sceneObjectOverlayEnabled}
-            >
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 8h5" />
-                <path d="M8 8V3" />
-                <path d="M8 8l-3.5 3.5" />
-                <circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none" />
-              </svg>
-            </button>
-          )}
+          <button
+            type="button"
+            className={`preview-scene-toggle-btn ${sceneObjectOverlayEnabled ? 'active' : ''}`}
+            onClick={() => setSceneObjectOverlayEnabled(!sceneObjectOverlayEnabled)}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              // The menu key and Shift+F10 report no pressed mouse button.
+              if (overlayMenuOpen) setOverlayMenuAnchor(null);
+              else openOverlayMenu(event.currentTarget, event.button !== 2 && event.currentTarget.matches(':focus-visible'));
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowDown') return;
+              event.preventDefault();
+              event.stopPropagation();
+              openOverlayMenu(event.currentTarget, true);
+            }}
+            title={`${sceneObjectOverlayEnabled ? 'Hide overlays' : 'Show overlays'} (right-click, hold or Arrow Down: choose which)`}
+            aria-label={sceneObjectOverlayEnabled ? 'Hide overlays' : 'Show overlays'}
+            aria-expanded={overlayMenuOpen}
+            aria-haspopup="dialog"
+            aria-pressed={sceneObjectOverlayEnabled}
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 8h5" />
+              <path d="M8 8V3" />
+              <path d="M8 8l-3.5 3.5" />
+              <circle cx="8" cy="8" r="1.7" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
           <PreviewRenderEngineControls compositionId={source.type === 'composition' ? source.compositionId : activeCompositionId} />
           {sceneObjectOverlayEnabled && (
             <>

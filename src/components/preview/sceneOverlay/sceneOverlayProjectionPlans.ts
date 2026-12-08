@@ -245,7 +245,8 @@ function clipToCanvasPath(from: ClipVector4, to: ClipVector4, canvasSize: { widt
   return `M ${fromX.toFixed(2)} ${fromY.toFixed(2)} L ${toX.toFixed(2)} ${toY.toFixed(2)}`;
 }
 
-function projectGridLine(
+/** SVG path of a world line, clipped to the view; null when none of it is visible. */
+export function projectWorldLine(
   from: SceneVector3,
   to: SceneVector3,
   camera: SceneCamera,
@@ -284,10 +285,21 @@ function getWorldGridLine(
   }
 }
 
+export interface WorldGridVisibility {
+  grid: boolean;
+  axes: Record<SceneGizmoAxis, boolean>;
+  /** The world axis that stands upright on the grid plane. */
+  uprightAxis: boolean;
+}
+
+const ALL_WORLD_GRID_LINES: WorldGridVisibility = { grid: true, axes: { x: true, y: true, z: true }, uprightAxis: false };
+const UPRIGHT_AXIS: Record<WorldGridPlane, SceneGizmoAxis> = { xy: 'z', yz: 'x', xz: 'y' };
+
 export function buildWorldGridPaths(
   camera: SceneCamera,
   canvasSize: { width: number; height: number },
   plane: WorldGridPlane,
+  visible: WorldGridVisibility = ALL_WORLD_GRID_LINES,
 ): DisplayWorldGridPath[] {
   const pathGroups: Record<DisplayWorldGridPath['kind'], string[]> = {
     minor: [],
@@ -306,15 +318,26 @@ export function buildWorldGridPaths(
   for (let index = -steps; index <= steps; index += 1) {
     const coord = index * WORLD_GRID_STEP;
     for (const axis of planeAxes[plane]) {
+      const isAxisLine = index === 0 && visible.axes[axis];
+      if (!isAxisLine && !visible.grid) continue;
       const line = getWorldGridLine(plane, axis, coord);
-      const path = projectGridLine(line.from, line.to, camera, canvasSize);
+      const path = projectWorldLine(line.from, line.to, camera, canvasSize);
       if (!path) continue;
 
-      const kind = index === 0
+      const kind = isAxisLine
         ? (`axis-${axis}` as const)
         : index % WORLD_GRID_MAJOR_STEP === 0 ? 'major' : 'minor';
       pathGroups[kind].push(path);
     }
+  }
+
+  if (visible.uprightAxis) {
+    const axis = UPRIGHT_AXIS[plane];
+    const origin = { x: 0, y: 0, z: 0 };
+    const path = projectWorldLine(
+      { ...origin, [axis]: -WORLD_GRID_EXTENT }, { ...origin, [axis]: WORLD_GRID_EXTENT }, camera, canvasSize,
+    );
+    if (path) pathGroups[`axis-${axis}`].push(path);
   }
 
   return (['minor', 'major', 'axis-x', 'axis-y', 'axis-z'] as const)

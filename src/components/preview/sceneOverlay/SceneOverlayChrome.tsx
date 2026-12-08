@@ -170,16 +170,21 @@ export function SceneAxisGizmoLayers({
 }
 
 interface SceneObjectHandlesProps {
+  /** Without the gizmo a badge only selects its object. */
+  gizmoVisible: boolean;
+  isBadgeVisible: (object: PreviewSceneObject) => boolean;
   objects: DisplaySceneObject[];
   selectedClipId: string | null;
   orbitTargetClipId: string | null;
   mode: SceneGizmoMode;
   onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>, object: PreviewSceneObject) => void;
-  onDoubleClick: (event: ReactMouseEvent<HTMLButtonElement>, object: PreviewSceneObject) => void;
+  onDoubleClick?: (event: ReactMouseEvent<HTMLButtonElement>, object: PreviewSceneObject) => void;
   onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>, object: PreviewSceneObject) => void;
 }
 
 export function SceneObjectHandles({
+  gizmoVisible,
+  isBadgeVisible,
   objects,
   selectedClipId,
   orbitTargetClipId,
@@ -195,24 +200,26 @@ export function SceneObjectHandles({
         const selected = object.clipId === selectedClipId;
         const orbitTarget = object.clipId === orbitTargetClipId;
         if (object.kind === 'camera' && !selected) return null;
-        const centerDraggable = selected && (mode === 'move' || mode === 'scale');
+        const gizmoCenter = selected && gizmoVisible;
+        if (!gizmoCenter && !isBadgeVisible(object)) return null;
+        const centerDraggable = gizmoCenter && (mode === 'move' || mode === 'scale');
         const label = centerDraggable ? getCenterHandleLabel(mode) : object.name;
         return (
           <button
             key={object.clipId}
             type="button"
-            className={`preview-scene-object-handle kind-${object.kind} ${selected ? `selected gizmo-center mode-${mode}` : ''} ${centerDraggable ? 'center-draggable' : ''} ${orbitTarget ? 'orbit-target' : ''}`}
+            className={`preview-scene-object-handle kind-${object.kind} category-${object.category} ${selected ? 'selected' : ''} ${gizmoCenter ? `gizmo-center mode-${mode}` : ''} ${centerDraggable ? 'center-draggable' : ''} ${orbitTarget ? 'orbit-target' : ''}`}
             style={{
-              left: selected ? object.screen.x : object.displayX,
-              top: selected ? object.screen.y : object.displayY,
+              left: gizmoCenter ? object.screen.x : object.displayX,
+              top: gizmoCenter ? object.screen.y : object.displayY,
             }}
             title={label}
             aria-label={label}
             onPointerDown={(event) => onPointerDown(event, object)}
-            onDoubleClick={(event) => onDoubleClick(event, object)}
+            onDoubleClick={(event) => onDoubleClick?.(event, object)}
             onContextMenu={(event) => onContextMenu(event, object)}
           >
-            <span>{getObjectBadge(object.kind)}</span>
+            <span>{getObjectBadge(object.category)}</span>
           </button>
         );
       })}
