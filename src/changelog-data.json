@@ -2,6 +2,13 @@
   {
     "date": "2026-12-08",
     "type": "new",
+    "title": "MasterSelects 3.5.0",
+    "description": "Projects can be shared. Sign in, choose Share in the toolbar and send the link: everyone who opens it and signs in edits the same timeline at the same time and sees where the others are working. Changes travel directly between the devices and are encrypted from end to end; where no direct line is possible, a relay passes them on. Media of other people plays at once as a preview, the originals stay on the computer that has them. Sharing is free. Still in the works and switched off for now: review links, variants, assistants, sharing in the local network, editing without the media, and the show mode. The sign-in dialog offers Google first and says that signing in is also needed for sharing.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-08",
+    "type": "new",
     "title": "MasterSelects 3.4.9",
     "description": "One project can be open in several tabs of the same browser. Every tab can edit, changes appear in the other tabs at once, and each tab shows where the others are working. If a tab is busy, for example with an export, changes from the other tabs wait and arrive afterwards. Importing long recordings needs much less memory: about 1.4 GB instead of 5.2 GB for 60 minutes of audio. The first part of the waveform appears after a few seconds, and a notice says so when a file still has to be decoded in one piece. Saving a project folder on Windows also works while another program reads its files.",
     "section": "Release"

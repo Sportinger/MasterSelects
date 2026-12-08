@@ -49,7 +49,7 @@ id = "5ff7a2132b3d4b4899702e0bd946fb6b"
 
 [env.preview.vars]
 ENVIRONMENT = "preview"
-# Sharing between devices. Production stays without it until the run between two networks has passed.
+# Sharing between devices.
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. The preview shows what production gets first: none of them.
 COLLAB_FEATURES = ""
@@ -87,6 +87,9 @@ id = "daadda485425465791a1c83afc48be67"
 
 [env.production.vars]
 ENVIRONMENT = "production"
+# Sharing between devices: on since 3.5.0, after the run between two real networks passed on the preview (2026-12-08).
+COLLAB_SHARING = "on"
+# Parts that are on, see src/collab/features.ts. Empty: sharing by link, editing together, presence and preview media only.
 COLLAB_FEATURES = ""
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
