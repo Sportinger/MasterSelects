@@ -1,5 +1,5 @@
 import type { JsonValue } from '../contracts';
-import type { FieldClass } from './fieldOwnership';
+import type { FieldClass, UnknownFieldHandler } from './fieldOwnership';
 import { domainSchemas, namedSchemas } from './nestedSchemas';
 
 export interface DomainSchema {
@@ -24,7 +24,7 @@ function resolveSchema(id: string | null | undefined, value: JsonValue): DomainS
 }
 
 /** Applies the same exhaustive field ownership to nested DTOs, not just ProjectFile. */
-export function splitNestedDomain(value: JsonValue, typeName: string): NestedDomainSplit {
+export function splitNestedDomain(value: JsonValue, typeName: string, onUnknownField?: UnknownFieldHandler): NestedDomainSplit {
   const patches: NestedDomainSplit['patches'] = {};
   const walk = (input: JsonValue, schemaId: string | null | undefined, path: string): JsonValue => {
     const schema = resolveSchema(schemaId, input);
@@ -36,6 +36,7 @@ export function splitNestedDomain(value: JsonValue, typeName: string): NestedDom
       const field = schema.fields?.[name];
       if (!field) {
         if (name.startsWith('$') || 'dictionary' in schema || !schema.fields) result[name] = walk(child, schema.dictionary, childPath);
+        else if (onUnknownField) onUnknownField(`${typeName}${childPath}`);
         else throw new TypeError(`Unclassified nested DTO field: ${typeName}${childPath}`);
       } else if (field.class === 'content' || field.class === 'mixed' || field.class === 'container') {
         result[name] = walk(child, field.node, childPath);

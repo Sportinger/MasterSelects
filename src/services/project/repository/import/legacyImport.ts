@@ -1,10 +1,10 @@
 import { normalizeLegacyAudioCaches } from './legacyAudioCaches';
 import { bindLegacyLinkedMedia, legacyMediaProjectPath } from './legacyLinkedMedia';
 import type { ProjectMediaSourceRoot } from '../../types/project.types';
-import { normalizeLegacyProjectForRepository } from './legacyProjectCompatibility';
+import { encodeLegacyProject } from './legacyProjectCompatibility';
 import type { BlobReference, EntityDTO, JsonValue, RecordReference, RepositoryBackend, RepositoryDescriptor, RepositoryOwner } from '../contracts';
 import { RepositoryError } from '../contracts';
-import { encodeProjectDomains, encodeProjectAggregate } from '../domains/projectDomains';
+import { encodeProjectAggregate } from '../domains/projectDomains';
 import { domainJson, entityKey } from '../domains/jsonBoundary';
 import { importLegacyArtifactDependencies } from './legacyArtifacts';
 import { importRawLegacyHistory } from './legacyHistory';
@@ -54,7 +54,7 @@ export async function importLegacyRepository(source: LegacySourceBundle, descrip
   const transport = new RecordTransplant(target, target, descriptor, owner, { signal: options.signal, transportId: options.importId });
   const audioCompatibility = await normalizeLegacyAudioCaches(source, transport, options.signal);
   const linkedMedia = await bindLegacyLinkedMedia(audioCompatibility.project, source, options.mediaSourceRoot, options.signal);
-  const encoded = encodeProjectDomains(normalizeLegacyProjectForRepository(linkedMedia.project));
+  const encoded = encodeLegacyProject(linkedMedia.project);
   const blocks: RecordReference[] = []; let entries: Array<{ entityKey: string; reference: RecordReference }> = []; let bytes = 0;
   const seal = async () => {
     if (!entries.length) return;

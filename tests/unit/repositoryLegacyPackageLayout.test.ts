@@ -9,7 +9,7 @@ import { importLegacyRepository } from '../../src/services/project/repository/im
 import { recoverRepository } from '../../src/services/project/repository/persistence/recovery';
 import { materializeProjection } from '../../src/services/project/repository/persistence/projection';
 import { createRepositoryProject } from '../../src/services/project/repository/lifecycle/defaultProject';
-import { decodeProjectDomains } from '../../src/services/project/repository/domains/projectDomains';
+import { decodeProjectDomains, encodeProjectDomains } from '../../src/services/project/repository/domains/projectDomains';
 import { blobPath } from '../../src/services/project/repository/persistence/blobStorage';
 import type { JsonValue } from '../../src/services/project/repository/contracts';
 import type { RepositoryLocation } from '../../src/services/project/repository/storageWorkerProtocol';
@@ -146,6 +146,31 @@ describe('legacy package physical layout', () => {
     expect(linkedReads).toBe(0);
     source.files.set('My Media/Video/a.mp4', new Uint8Array([1, 2, 3, 4]));
     await expect(bundle.assertUnchanged()).rejects.toMatchObject({ code: 'conflict' });
+  });
+});
+
+// Production: "Project resume failed: Unclassified persisted field: youtube". Every project saved from January
+// to June 2026 carries that field, so none of them opened.
+describe('retired fields of old projects', () => {
+  it('opens the project without them and keeps the original file byte for byte', async () => {
+    const source = memory('retired-source'), target = memory('retired-target');
+    const project = createRepositoryProject('Spring 2026');
+    project.media = [{ id: 'video', name: 'a.mp4', type: 'video', sourcePath: 'a.mp4', hasProxy: false, folderId: null, importedAt: project.createdAt, retiredMediaField: 1 } as typeof project.media[number]];
+    const bytes = canonicalBytes({ ...project, youtube: { videos: [{ id: 'v', title: 'Search result' }], lastQuery: 'drone' } });
+    source.files.set('project.json', bytes);
+    const bundle = await openLegacySource({ ...source.backend, sourceId: 'retired-source' }, { kind: 'directory' }, { staging: target.backend, importId: 'retired' });
+    await importLegacyRepository(bundle, descriptor, target.backend, owner, { importId: 'retired', workspaceId: 'workspace' });
+    const recovered = await recoverRepository(target.backend, descriptor);
+    const projection = await materializeProjection(target.backend, recovered.heads.content, recovered.checkpoints);
+    const restored = decodeProjectDomains(projection.entities, await readWorkspace(target.files));
+    expect(restored.name).toBe('Spring 2026');
+    expect(restored.media.map(item => item.id)).toEqual(['video']);
+    expect(restored).not.toHaveProperty('youtube');
+    expect([...target.files.get(blobPath(await hashBytes(bytes))) ?? []]).toEqual([...bytes]);
+  });
+
+  it('still refuses an unclassified field outside the import, so a new field cannot be forgotten', () => {
+    expect(() => encodeProjectDomains({ ...createRepositoryProject('New'), youtube: {} } as ReturnType<typeof createRepositoryProject>)).toThrow('Unclassified persisted field: youtube');
   });
 });
 

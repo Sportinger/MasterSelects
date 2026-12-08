@@ -27,6 +27,9 @@ Legacy `project.json` folders and `.msproj` packages are converted in place on
 first open: the repository is added to the same folder through a separate,
 read-only import path, and the old files stay unchanged. Opening old work does
 not overwrite its source format.
+Fields an old project carries but the editor no longer stores (such as the saved
+YouTube searches of projects from spring 2026) are left out and named in the log;
+they never stop the project from opening.
 An incomplete or unreadable source is reported instead of being replaced with
 a new blank project.
 
