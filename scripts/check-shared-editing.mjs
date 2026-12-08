@@ -2,9 +2,10 @@
 // Needs a dev server with the room behind it:
 //   node scripts/collab-room-dev.mjs 8795 &  MASTERSELECTS_COLLAB_PROXY_TARGET=http://127.0.0.1:8795 npx vite --port 5190 --strictPort &
 //   node scripts/check-shared-editing.mjs [--url http://localhost:5190] [--mode solo|tabs|shared] [--minutes 10] [--rate 700]
-//        [--agents] [--offline] [--lan <helper binary>] [--acts add,split] [--canvases] [--limit 14000]
+//        [--agents] [--offline] [--lan <helper binary>] [--acts add,split] [--canvases] [--snapshot <file>] [--limit 14000] [--gpu]
 // --offline: the third person loses the network for the middle third. --acts: only these edits. --canvases: where large canvases
 // that no clip uses any more came from. Each person has an own browser with its profile on disk.
+// --gpu: windows on the current display with its real graphics card; without it the picture is computed on the CPU.
 import { execSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -23,8 +24,8 @@ const until = async (text, test, ms = 60_000) => {
 
 async function browserOf(name) {
   const folder = mkdtempSync('/var/tmp/ms-shared-editing-'); folders.push(folder);
-  const context = await chromium.launchPersistentContext(folder, { channel: 'chrome', headless: true, viewport: { width: 1000, height: 640 },
-    args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns', '--js-flags=--expose-gc'] });
+  const context = await chromium.launchPersistentContext(folder, { channel: 'chrome', headless: !flag('gpu'), viewport: { width: 1000, height: 640 },
+    args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', ...(flag('gpu') ? ['--use-angle=vulkan', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] : ['--use-webgpu-adapter=swiftshader']), '--disable-features=WebRtcHideLocalIpsWithMdns', '--js-flags=--expose-gc'] });
   contexts.push(context);
   await context.addCookies([{ name: 'collab-test-user', value: name, url }]);
   const plan = { id: 'free', label: 'Free', monthlyCredits: 0 };

@@ -367,6 +367,11 @@ three tabs edit, switch, export, hang, reload and close at random, and all tabs,
 show the same clips. `--undo` adds undo and redo, then only equality is checked. `--dev <origin>` can also hold the lock
 of a verified kernel operation. `collabEditorRandom` does the same without a browser (`SEEDS=1000` for a long run).
 
+`node scripts/check-shared-editing.mjs --mode solo|tabs|shared --minutes 10` lets people edit wildly in real browsers
+(`--offline` takes one of them off the network in between, `--agents` adds assistants, `--lan <helper>` uses a LAN room). It
+compares the projects, looks for clips on top of each other, and prints memory per process every minute. It loads
+the computer heavily; run it on a test host, with `--gpu` where there is a display with a graphics card.
+
 `node scripts/check-two-networks.mjs --url <preview> --accounts <file> --other <debugging port>` checks a deployment
 between two real networks: direct line, relay, lost room, offline edits, media, incomplete links and a removed person.
 
