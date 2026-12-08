@@ -458,7 +458,8 @@ from that clean checkout with `npm run deploy:pages` only; never run
 Checks are green for HEAD (or HEAD only bumps the version of a green commit),
 builds with `npm run build:deploy` (`sourceDirty: false`, exact HEAD), retains
 the last eight deployments' assets (`deploy:retain-assets`), verifies that
-`dist/assets` holds the live deployment's entry chunks and
+the build starts in a headless browser (`npm run test:build-boot`, also part of
+Security Checks) and `dist/assets` holds the live deployment's entry chunks and
 `projectStorage.worker-*.js`, and only then runs `wrangler pages deploy dist
 --project-name masterselects --branch main`. `npm run deploy:pages -- --dry-run`
 runs every check without deploying. Afterwards check `/build-info.json` on

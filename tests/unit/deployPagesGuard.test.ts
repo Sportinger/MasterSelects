@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeployGuardError, deployPages, isDocsSyncOutput } from '../../scripts/deploy-pages.mjs';
+import { findLazyChunks } from '../../scripts/check-built-editor.mjs';
 import { checkGreenCi, checkOwnBuild, onlyVersionLinesChanged } from '../../scripts/deploy-pages-checks.mjs';
 
 const HEAD = 'a'.repeat(40);
@@ -26,7 +27,7 @@ function writeBuild(overrides: Record<string, unknown> = {}): void {
   writeFileSync(path.join(root, 'dist', 'assets', 'projectStorage.worker-new1.js'), 'self.onmessage=()=>{}');
 }
 
-function fakeRun(options: { greenRuns?: string[]; dirty?: boolean; statusAfterBuild?: string } = {}) {
+function fakeRun(options: { greenRuns?: string[]; dirty?: boolean; statusAfterBuild?: string; startFails?: boolean } = {}) {
   let built = false;
   return (command: string, args: string[]): string => {
     calls.push([command, ...args]);
@@ -41,6 +42,10 @@ function fakeRun(options: { greenRuns?: string[]; dirty?: boolean; statusAfterBu
       return `Fetching deployments...\n${JSON.stringify([{ Deployment: `${PREVIOUS}/`, Source: 'bbbbbbb' }])}`;
     }
     if (line.startsWith('npx wrangler pages deploy ')) return '';
+    if (line === 'node scripts/check-built-editor.mjs --dist dist') {
+      if (options.startFails) throw new Error('exit 1');
+      return '';
+    }
     if (line.startsWith('npm run build:deploy')) { built = true; return ''; }
     throw new Error(`unexpected command: ${line}`);
   };
@@ -92,6 +97,20 @@ describe('deploy:pages guard', () => {
     const order = calls.map(call => call.slice(0, 4).join(' '));
     expect(order.indexOf('npm run build:deploy')).toBeLessThan(order.indexOf('npx wrangler pages deployment'));
     expect(deployCalls()).toEqual([['npx', 'wrangler', 'pages', 'deploy', 'dist', '--project-name', 'masterselects', '--branch', 'main']]);
+  });
+
+  it('refuses to deploy a build that does not start, also with --skip-ci', async () => {
+    const error = await runDeploy(['--skip-build', '--skip-ci'], fakeRun({ startFails: true })).catch((caught: unknown) => caught);
+    expect((error as DeployGuardError).step).toBe('Start check');
+    expect(deployCalls()).toEqual([]);
+  });
+
+  it('finds the chunks the page loads later, also behind other chunks, but no worker scripts', () => {
+    const write = (name: string, code: string) => writeFileSync(path.join(root, 'dist', 'assets', name), code);
+    write('index-new.js', 'import{a}from"./shared-1.js";import"./side-1.js";const p=()=>import("./Panel-1.js");new URL("/assets/projectStorage.worker-new1.js",import.meta.url)');
+    write('shared-1.js', 'export const a=()=>import(`./Dialog-1.js`)');
+    write('Panel-1.js', 'import("./Deep-1.js")');
+    expect(findLazyChunks(path.join(root, 'dist'))).toEqual(['Deep-1.js', 'Dialog-1.js', 'Panel-1.js']);
   });
 
   it('refuses to deploy when the previous storage worker could not be retained', async () => {

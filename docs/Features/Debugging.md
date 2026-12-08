@@ -502,7 +502,10 @@ stops with `NOT DEPLOYED` and the failed check unless all of these hold: a green
 `Security Checks` run for HEAD (or HEAD only changes the version lines and release
 files of a green commit); a `dist` built by `npm run build:deploy` from exactly HEAD
 with `sourceDirty: false` and the `package.json` version; the new build's own entry
-chunks and `projectStorage.worker-*.js`; and, after retention, the live deployment's
+chunks and `projectStorage.worker-*.js`; that build starting in a headless browser
+(`npm run test:build-boot`: project selection reached, storage worker running, no
+uncaught error, every lazily loaded chunk initializes; Security Checks run it too,
+because a circular import can break only the bundle); and, after retention, the live deployment's
 entry chunks and its storage worker in `dist/assets`. `--dry-run` runs every check and
 the retention into `dist` and prints the deploy command instead of running it;
 `--skip-build` checks an existing `dist`. The checkout must be clean before the build.
