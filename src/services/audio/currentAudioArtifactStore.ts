@@ -1,4 +1,4 @@
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { artifactService } from '../project/domains/ArtifactService';
 import { AudioArtifactStore } from './AudioArtifactStore';
 

@@ -11,10 +11,8 @@ import {
 } from '../../../services/project/projectBackendAvailability';
 import { reportProjectSaveFailure } from '../../../services/project/projectSaveStatus';
 import { describeBrowserStorageFailure } from '../../../services/project/core/browserStorageFailure';
-import {
-  projectFileService,
-  type RecentProjectEntry,
-} from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
+import type { RecentProjectEntry } from '../../../services/project/recentProjects';
 import {
   createNewProject,
   loadProjectToStores,

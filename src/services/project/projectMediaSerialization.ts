@@ -1,7 +1,7 @@
 import type { MediaFile, MediaFolder } from '../../stores/mediaStore';
 import { readDepthMapMetadata } from '../depthEstimation/depthMapMetadata';
 import { isProxyFrameCountComplete } from '../../stores/mediaStore/helpers/proxyCompleteness';
-import type { ProjectClip, ProjectFolder, ProjectMediaFile } from '../projectFileService';
+import type { ProjectClip, ProjectFolder, ProjectMediaFile } from './types';
 
 function shouldPersistMediaWaveform(file: MediaFile): boolean {
   return !file.audioAnalysisRefs?.waveformPyramidId;

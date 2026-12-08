@@ -5,7 +5,7 @@
 // folder reports `prompt`. That is not a lost link. One click re-grants the stored handle; Chrome
 // then shows its restore prompt, which brings back every folder and file allowed on the last visit.
 import { Logger } from '../logger';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from './ProjectFileService';
 import { loadProjectToStores, setProjectLoadProgress } from './projectLoad';
 import { markAndroidProjectAutoRestoreReady, prepareAndroidProjectAutoRestore } from './androidProjectAutoRestore';
 

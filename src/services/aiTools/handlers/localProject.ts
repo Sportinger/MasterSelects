@@ -3,7 +3,7 @@ import { validateFilePath } from '../../security/fileAccessBroker';
 
 let opening = false;
 
-type ProjectFileServiceInstance = typeof import('../../projectFileService')['projectFileService'];
+type ProjectFileServiceInstance = typeof import('../../project/ProjectFileService')['projectFileService'];
 
 async function openWorkspaceProject(directory: string, projectFileService: ProjectFileServiceInstance): Promise<ToolResult> {
   const { resolveWorkspaceDirectory } = await import('../../workspaceRoots');
@@ -36,7 +36,7 @@ export async function handleOpenLocalProject(args: Record<string, unknown>): Pro
   opening = true;
   try {
     const [{ projectFileService }, { useTimelineStore }] = await Promise.all([
-      import('../../projectFileService'), import('../../../stores/timeline'),
+      import('../../project/ProjectFileService'), import('../../../stores/timeline'),
     ]);
     if (useTimelineStore.getState().isExporting) return { success: false, error: 'Wait for the current export to finish.' };
     if (projectFileService.hasUnsavedChanges() && args.discardUnsavedChanges !== true) {

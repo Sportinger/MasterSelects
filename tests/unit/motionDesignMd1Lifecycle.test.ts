@@ -52,7 +52,7 @@ import { renderHostPort } from '../../src/services/render/renderHostPort';
 import { getInterpolatedMotionLayer } from '../../src/utils/motionInterpolation';
 import { syncStoresToProject } from '../../src/services/project/projectSave';
 import { convertProjectCompositionToStore } from '../../src/services/project/load/loadTimelineHydration';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import type { ProjectFile } from '../../src/services/project/types/project.types';
 import {
   MD1_DIFFERENTIAL_CONTROL_IDS,

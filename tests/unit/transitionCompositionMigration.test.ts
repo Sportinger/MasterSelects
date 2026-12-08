@@ -5,7 +5,7 @@ import {
   convertProjectCompositionToStore,
   normalizeLoadedTransitionCompositions,
 } from '../../src/services/project/load/loadTimelineHydration';
-import type { ProjectComposition } from '../../src/services/project/projectFileService';
+import type { ProjectComposition } from '../../src/services/project/types';
 import type { SerializableClip } from '../../src/types/timeline';
 import { Logger } from '../../src/services/logger';
 import { installFakeMediaStore } from '../helpers/fakeMediaStore';

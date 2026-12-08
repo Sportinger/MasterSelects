@@ -5,7 +5,7 @@ import { Logger } from './logger';
 import { NativeHelperClient } from './nativeHelper';
 
 const log = Logger.create('YouTubeDownloader');
-import { projectFileService } from './projectFileService';
+import { projectFileService } from './project/ProjectFileService';
 
 const EXTENSION_MIME_TYPES: Record<string, string> = {
   aac: 'audio/aac',

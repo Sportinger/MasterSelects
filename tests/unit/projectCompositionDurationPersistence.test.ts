@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { convertProjectCompositionToStore } from '../../src/services/project/load/loadTimelineHydration';
-import type { ProjectComposition } from '../../src/services/project/projectFileService';
+import type { ProjectComposition } from '../../src/services/project/types';
 import type { ProjectClip } from '../../src/services/project/types';
 
 function projectClip(duration: number): ProjectClip {

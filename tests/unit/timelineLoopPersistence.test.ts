@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { convertProjectCompositionToStore } from '../../src/services/project/load/loadTimelineHydration';
 import { prepareTimelineMutation } from '../../src/services/project/repository/transaction/domainAdapters/timelineAdapter';
 import { encodeProjectDomains } from '../../src/services/project/repository/domains/projectDomains';
-import type { ProjectComposition } from '../../src/services/project/projectFileService';
+import type { ProjectComposition } from '../../src/services/project/types';
 import type { ProjectFile } from '../../src/services/project/types/project.types';
 import type { Composition } from '../../src/stores/mediaStore/types';
 import type { TimelineStore } from '../../src/stores/timeline/types';

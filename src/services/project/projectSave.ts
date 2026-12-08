@@ -41,9 +41,7 @@ import type {
   ProjectFlashBoardState,
 } from './types/flashboard.types';
 import { serializeFlashBoardChatMessage } from './flashBoardChatProjectCodec';
-import {
-  projectFileService,
-} from '../projectFileService';
+import { projectFileService } from './ProjectFileService';
 import { shouldBlockDestructiveStoreSync } from './destructiveStoreSyncGuard';
 import {
   convertFolders,

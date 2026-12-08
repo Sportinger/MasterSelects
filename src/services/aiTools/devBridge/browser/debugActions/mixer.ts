@@ -1,6 +1,6 @@
 import { useTimelineStore } from '../../../../../stores/timeline';
 import { runtimeAudioMeterBus } from '../../../../audio/runtimeAudioMeterBus';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import {
   summarizeLongAnimationFrameEntry,
   summarizeNumberList,

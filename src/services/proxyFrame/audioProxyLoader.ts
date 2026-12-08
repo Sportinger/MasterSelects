@@ -2,7 +2,7 @@
 // store / project folder and element readiness. Object URL lease acquisition
 // stays in proxyFrameCache.ts and is injected as a callback.
 
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { useMediaStore } from '../../stores/mediaStore';
 
 // Resolve the audio proxy src for a media file: an existing session proxy URL,

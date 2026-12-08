@@ -7,7 +7,7 @@ import {
   useMediaStore,
   type Composition,
 } from '../../stores/mediaStore';
-import { type ProjectFile } from '../projectFileService';
+import type { ProjectFile } from './types';
 import { withProjectStoreSyncGuard } from './projectSave';
 import {
   revokeAllMediaObjectUrls,

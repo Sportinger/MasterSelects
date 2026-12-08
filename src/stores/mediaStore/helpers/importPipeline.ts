@@ -9,7 +9,7 @@ import {
   getExpectedProxyFps,
   isProxyFrameIndexSetComplete,
 } from './proxyCompleteness';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { fileSystemService } from '../../../services/fileSystemService';
 import { projectDB } from '../../../services/projectDB';
 import { useSettingsStore } from '../../settingsStore';

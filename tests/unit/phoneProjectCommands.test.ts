@@ -26,7 +26,7 @@ vi.mock('../../src/services/projectSync', () => ({
   saveCurrentProject: mocks.saveCurrentProject,
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   RECENT_PROJECTS_CHANGED_EVENT: 'masterselects-recent-projects-changed',
   projectFileService: {
     listStoredProjects: mocks.listStoredProjects,

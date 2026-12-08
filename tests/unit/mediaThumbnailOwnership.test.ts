@@ -15,7 +15,7 @@ vi.mock('../../src/services/projectDB', () => ({
   },
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     getThumbnail: mocks.getProjectThumbnail,
     isProjectOpen: mocks.isProjectOpen,

@@ -2,7 +2,7 @@ import type { MediaFile, SignalAssetItem } from '../../types';
 import type { ModelSequenceImportEntry } from '../../../../utils/modelSequence';
 import { toSignalArtifact } from '../../../../artifacts';
 import { artifactService } from '../../../../services/project/domains/ArtifactService';
-import { projectFileService } from '../../../../services/projectFileService';
+import { projectFileService } from '../../../../services/project/ProjectFileService';
 import {
   createDefaultUniversalImportOrchestrator,
   type SignalUniversalImportResult,

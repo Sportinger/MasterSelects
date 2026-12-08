@@ -2,7 +2,7 @@ import { normalizeSolidClipSize } from '../timeline/solidClipSize';
 import { canonicalProjectKeyframe } from './projectKeyframeCodec';
 import type { Composition } from '../../stores/mediaStore';
 import type { ClipVideoState, Effect, Keyframe, SerializableClip, SerializableMarker, TimelineClip, VideoBakeRegion } from '../../types';
-import type { ProjectComposition, ProjectTrack, ProjectClip, ProjectMarker } from '../projectFileService';
+import type { ProjectComposition, ProjectTrack, ProjectClip, ProjectMarker } from './types';
 import type { ProjectTrackGroup } from './types';
 import type { TimelineTrackGroup } from '../../types/trackGroup';
 import { clonePlanarTracks } from '../planarTracking/clonePlanarTracks';

@@ -8,7 +8,7 @@ import { Logger } from '../../services/logger';
 
 const log = Logger.create('RelinkDialog');
 import { useMediaStore, type MediaFile } from '../../stores/mediaStore';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { runEditorBatch } from '../../services/project/repository/transaction/editorMutationRuntime';
 import {
   applyRelinkMatch,

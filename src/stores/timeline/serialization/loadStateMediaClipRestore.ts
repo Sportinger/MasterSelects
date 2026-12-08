@@ -1,6 +1,6 @@
 import type { SerializableClip, TimelineClip, TimelineStore } from '../types';
 import { Logger } from '../../../services/logger';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { mediaNeedsRelink } from '../../../services/project/relinkMedia';
 import { isLinkedMediaDeferred } from '../../../services/project/linkedMediaDemand';
 import {

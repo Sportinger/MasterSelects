@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import {
   connectCurrentProjectMediaSourceFiles,
   connectCurrentProjectMediaSourceRoot,

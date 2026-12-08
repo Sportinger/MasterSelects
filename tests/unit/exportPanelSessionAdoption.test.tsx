@@ -328,7 +328,7 @@ vi.mock('../../src/services/export/fcpxmlExport', () => ({
   downloadFCPXML: vi.fn(),
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: vi.fn(() => false),
   },

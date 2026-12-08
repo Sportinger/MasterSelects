@@ -68,7 +68,7 @@ async function containsProjectPackage(parent: FileSystemDirectoryHandle, name: s
 
 export async function handleSaveProject(): Promise<ToolResult> {
   const [{ projectFileService }, { saveCurrentProject }] = await Promise.all([
-    import('../../projectFileService'), import('../../project/projectSave'),
+    import('../../project/ProjectFileService'), import('../../project/projectSave'),
   ]);
   if (!projectFileService.isProjectOpen()) return { success: false, error: 'No project is open.' };
   try {
@@ -95,7 +95,7 @@ export async function handleSaveLocalProjectAs(args: Record<string, unknown>): P
   creating = true;
   try {
     const [{ projectFileService }, { useTimelineStore }] = await Promise.all([
-      import('../../projectFileService'), import('../../../stores/timeline'),
+      import('../../project/ProjectFileService'), import('../../../stores/timeline'),
     ]);
     if (useTimelineStore.getState().isExporting) return { success: false, error: 'Wait for the current export to finish.' };
     const parent = await resolveWorkspaceDirectory(segments.slice(0, -1).join('/') || '/', { create: true, mode: 'readwrite' });
@@ -127,7 +127,7 @@ export async function handleCreateLocalProject(args: Record<string, unknown>): P
   creating = true;
   try {
     const [{ projectFileService }, { useTimelineStore }] = await Promise.all([
-      import('../../projectFileService'), import('../../../stores/timeline'),
+      import('../../project/ProjectFileService'), import('../../../stores/timeline'),
     ]);
     if (useTimelineStore.getState().isExporting) return { success: false, error: 'Wait for the current export to finish.' };
     if (projectFileService.hasUnsavedChanges() && !discardUnsaved) {

@@ -290,7 +290,7 @@ export const classCHardTargets = [
 ] as const satisfies readonly GetStateClassCHardTarget[];
 
 export const getStateAccessPolicyBaselines = {
-  allowedAdapterPathCount: 40,
+  allowedAdapterPathCount: 39,
   // October integration adds 17 exact targets (43 reads) and 12 action-time
   // reads for export quality, driven transforms, text selection and composition sync.
   // 2026-10-20: +9 classified targets (52 reads, Image workspace, reconnect), +3 reads on two ceilings; 10-22: +2 (presets, Style); 10-29: +1 (app update); 11-16: +3 (7 reads, camera grades, track-select tool); 12-08: +23 (89 reads, track groups, live pitch, MIDI controller, color reference, overlay menu, tour, shared projects).

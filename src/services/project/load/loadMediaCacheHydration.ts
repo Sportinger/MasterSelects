@@ -5,7 +5,8 @@ import {
   getExpectedProxyFps,
   isProxyFrameIndexSetComplete,
 } from '../../../stores/mediaStore/helpers/proxyCompleteness';
-import { projectFileService, type ProjectMediaFile } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
+import type { ProjectMediaFile } from '../types';
 import { projectDB } from '../../projectDB';
 import { withProjectStoreSyncGuard } from '../projectSave';
 import { createThumbnailMediaObjectUrl } from '../mediaObjectUrlManager';

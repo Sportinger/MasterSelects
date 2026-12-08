@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '../../src/marketing/LandingPage';
 import { useAccountStore } from '../../src/stores/accountStore';
-import type { RecentProjectEntry } from '../../src/services/projectFileService';
+import type { RecentProjectEntry } from '../../src/services/project/recentProjects';
 
 const recentProjects: RecentProjectEntry[] = Array.from({ length: 5 }, (_, index) => ({
   backend: 'native',

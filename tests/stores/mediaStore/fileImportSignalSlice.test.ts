@@ -25,7 +25,7 @@ vi.mock('../../../src/services/audio/timelineWaveformPyramidCache', () => ({
   mapSourceWaveformPyramidProgress: (progress: { percent: number }) => Math.round(20 + Math.max(0, Math.min(100, progress.percent)) / 100 * 79),
 }));
 
-vi.mock('../../../src/services/projectFileService', () => ({
+vi.mock('../../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     getProjectHandle: vi.fn(() => null),
   },

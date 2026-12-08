@@ -1,6 +1,6 @@
 import { triggerTimelineSave } from '../../stores/mediaStore';
 import { Logger } from '../logger';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { hasCompatibleFaceAnalysis } from '../faceAnalysis/faceAnalysisPersistence';
 import type {
   AnalysisStatus,

@@ -4,7 +4,7 @@ import { Blob as BinaryBlob } from 'node:buffer';
 import type { ResidentMotionFrames } from '../../src/effects/time/residentMotionFrames';
 
 const storage = vi.hoisted(() => ({ project: { name:'project-a', createdAt:'2026-09-23' }, files: new Map<string,Blob>() }));
-vi.mock('../../src/services/projectFileService', () => ({ projectFileService: {
+vi.mock('../../src/services/project/ProjectFileService', () => ({ projectFileService: {
   getProjectData: () => storage.project, getProjectHandle: () => storage.project, getProjectPath: () => null,
   readFile: async (folder:string,name:string) => storage.files.get(`${folder}/${name}`) ?? null,
   writeFile: async (folder:string,name:string,data:Blob|string) => {

@@ -66,7 +66,7 @@ vi.mock('../../src/services/projectDB', () => ({
   },
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => true,
     markDirty: mocks.markDirty,

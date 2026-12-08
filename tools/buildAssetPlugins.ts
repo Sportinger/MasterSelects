@@ -3,7 +3,7 @@
 // `assetsDir` settings work, and neither writes anything when the dev server shuts down
 // (Vite also calls closeBundle on dev server close).
 import { gzipSync } from 'node:zlib';
-import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 
@@ -92,6 +92,8 @@ export function compressOversizedSam2OrtWasm(maxAssetBytes = CLOUDFLARE_PAGES_MA
     closeBundle() {
       if (!output) return;
       const { assetsDir, assetsUrl } = output;
+      // Also called after a failed build, which wrote nothing: an error here would hide the real one.
+      if (!existsSync(assetsDir)) return;
       const oversizedWasmFiles = readdirSync(assetsDir).filter(fileName =>
         OVERSIZED_ORT_WASM.test(fileName) && readFileSync(path.join(assetsDir, fileName)).byteLength > maxAssetBytes);
 

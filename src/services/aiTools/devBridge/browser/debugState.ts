@@ -5,7 +5,7 @@ import { useGuidedActionStore } from '../../../../stores/guidedActionStore';
 import { useRenderTargetStore } from '../../../../stores/renderTargetStore';
 import { layerPlaybackManager } from '../../../layerPlaybackManager';
 import { layerBuilder } from '../../../layerBuilder';
-import { projectFileService } from '../../../projectFileService';
+import { projectFileService } from '../../../project/ProjectFileService';
 import { tabId } from './presence';
 
 export function collectDebugState(scope: string = 'all') {

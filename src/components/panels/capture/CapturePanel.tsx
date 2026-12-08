@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { createNewProject } from '../../../services/projectSync';
 import { screenCaptureService } from '../../../services/capture/ScreenCaptureService';
 import { commitCaptureRecording } from '../../../services/capture/recording/commitRecording';

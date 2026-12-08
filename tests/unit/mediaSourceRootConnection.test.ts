@@ -33,7 +33,7 @@ vi.mock('../../src/services/projectDB', () => ({
   },
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     getProjectData: () => mocks.projectData,
     updateProjectData: (updates: typeof mocks.projectData) => Object.assign(mocks.projectData, updates),

@@ -6,7 +6,7 @@ import {
 } from '@tabler/icons-react';
 
 import { useAccountStore } from '../stores/accountStore';
-import type { RecentProjectEntry } from '../services/projectFileService';
+import type { RecentProjectEntry } from '../services/project/recentProjects';
 import {
   LandingProjectMediaStrip,
   type LandingProjectMediaItem,

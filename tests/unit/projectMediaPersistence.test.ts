@@ -160,12 +160,13 @@ vi.mock('../../src/services/project/repository/lifecycle/editorRepositoryLifecyc
   ensureEditorScratchRepository: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     updateMedia: mocks.updateMedia,
     updateCompositions: mocks.updateCompositions,
     updateFolders: mocks.updateFolders,
     getProjectData: mocks.getProjectData,
+    getProjectHandle: () => null,
     getFileFromRaw: mocks.getFileFromRaw,
     getTranscript: mocks.getTranscript,
     getAnalysisRanges: mocks.getAnalysisRanges,

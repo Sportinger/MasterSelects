@@ -6,7 +6,7 @@ vi.mock('../../src/services/projectDB', () => ({
   },
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     getFileFromRaw: vi.fn(),
     isProjectOpen: vi.fn(),
@@ -18,7 +18,7 @@ import {
   downloadMediaFileInBrowser,
 } from '../../src/components/panels/media/context/useMediaContextExplorerHandlers';
 import { projectDB } from '../../src/services/projectDB';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 
 const originalCreateObjectUrl = URL.createObjectURL;
 const originalRevokeObjectUrl = URL.revokeObjectURL;

@@ -45,7 +45,7 @@ import { createFolderSlice, type FolderActions } from '../../../src/stores/media
 import { createSelectionSlice, type SelectionActions } from '../../../src/stores/mediaStore/slices/selectionSlice';
 import { createCompositionSlice, type CompositionActions } from '../../../src/stores/mediaStore/slices/compositionSlice';
 import { useMediaStore } from '../../../src/stores/mediaStore';
-import { projectFileService } from '../../../src/services/projectFileService';
+import { projectFileService } from '../../../src/services/project/ProjectFileService';
 import { projectDB } from '../../../src/services/projectDB';
 import * as mediaInfoHelpers from '../../../src/stores/mediaStore/helpers/mediaInfoHelpers';
 import { thumbnailCacheService } from '../../../src/services/thumbnailCacheService';

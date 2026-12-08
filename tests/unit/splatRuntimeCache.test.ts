@@ -7,7 +7,7 @@ vi.mock('../../src/engine/gaussian/loaders', () => ({
   loadGaussianSplatAsset: loadGaussianSplatAssetMock,
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => false,
     getGaussianSplatRuntime: vi.fn(),

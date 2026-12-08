@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ProjectDocument } from '../../src/types/documents';
 
 const storage = vi.hoisted(() => new Map<string, Blob | string>());
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     writeFile: vi.fn(async (_folder: string, fileName: string, value: Blob | string) => {
       storage.set(fileName, value);
@@ -27,7 +27,7 @@ vi.mock('../../src/services/projectFileService', () => ({
   },
 }));
 
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { readDocumentsManifest, writeDocumentsManifest } from '../../src/services/documents/documentArtifacts';
 
 const makeDocument = (text: string): ProjectDocument => ({
