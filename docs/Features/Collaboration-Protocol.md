@@ -112,7 +112,8 @@ account or internet.
 2. Choose **Share**, then **In this network only**, and create a link.
 3. Open the link on the other devices, or scan its code with a phone or tablet.
 
-The project can be reached while it is open on the main computer. Everyone keeps editing their own copy when that
+The project can be reached while it is open on the main computer. **Close to network** in the Share dialog ends that
+for all devices until you open it again. Everyone keeps editing their own copy when that
 computer or the network fails, and the copies come together again afterwards. If the main computer gets another
 address, open a new link in the already open project.
 

@@ -11,8 +11,8 @@ import { readLanAccess, type LanAccess } from './lanLine';
 const log = Logger.create('LanRoom');
 const RETRY_MS = 3000, OPEN_MS = 5000, HIDDEN_ADDRESS = /[0-9a-f]{8}-[0-9a-f-]{27}\.local/gi;
 /** Members and invitations of a room this computer runs. Kept with the project. */
-export interface LanRoomState { directory: RoomRecord | null; members: CollabMember[]; invites: CollabInvite[] }
-export interface LanRoomHooks { load(): Promise<LanRoomState | null>; save(state: LanRoomState): void; /** Null: devices in the network cannot reach the room right now. */ access(access: LanAccess | null): void }
+export interface LanRoomState { directory: RoomRecord | null; members: CollabMember[]; invites: CollabInvite[]; /** Closed to the network by the person at this computer. */ paused?: true }
+export interface LanRoomHooks { load(): Promise<LanRoomState | null>; save(state: LanRoomState): void; /** Null: devices in the network cannot reach the room right now. */ access(access: LanAccess | null, paused: boolean): void }
 interface Device { connection: RoomConnection; address: string | null; deviceId: string | null }
 type HelperEvent = { type?: unknown; event?: unknown; peer?: number; address?: string; data?: string };
 
@@ -63,17 +63,25 @@ export class LanRoom {
   private helper: HelperConnection | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private closed = false;
+  private paused = false;
   constructor(roomId: string, hooks: LanRoomHooks) {
     this.roomId = roomId; this.hooks = hooks;
     this.room = new Room({ read: () => this.directory, save: record => { this.directory = record; } }, this.store, at => { setTimeout(() => { if (!this.closed) { this.room.elect(); this.keep(); } }, at - Date.now() + 1); });
     this.ready = hooks.load().then(state => {
       if (!state) return;
-      this.directory = state.directory;
+      this.directory = state.directory; this.paused = state.paused === true;
       for (const member of state.members) this.store.saveMember(member);
       for (const invite of state.invites) this.store.saveInvite(invite);
       this.saved = JSON.stringify(state);
     });
-    void this.ready.then(() => this.open());
+    void this.ready.then(() => { if (this.paused) hooks.access(null, true); else void this.open(); });
+  }
+  /** Ends or resumes the access of other devices. Their copies stay with them. */
+  setPaused(paused: boolean): void {
+    if (this.closed || this.paused === paused) return;
+    this.paused = paused; this.keep();
+    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (paused) { this.helper?.close(); this.hooks.access(null, true); } else { this.hooks.access(null, false); void this.open(); }
   }
   close(): void {
     this.closed = true; if (this.timer) clearTimeout(this.timer);
@@ -97,16 +105,16 @@ export class LanRoom {
     this.timer = null;
     try {
       const { helper, access } = await openLanLine(this.roomId);
-      if (this.closed) { helper.close(); return; }
-      this.helper = helper; this.access = access; this.hooks.access(access);
+      if (this.closed || this.paused || this.helper) { helper.close(); return; }
+      this.helper = helper; this.access = access; this.hooks.access(access, false);
       const devices = new Map<number, Device & { waiting: Promise<void> }>();
-      const lost = (): void => { if (this.helper !== helper) return; this.helper = null; this.access = null; this.hooks.access(null); for (const device of devices.values()) this.leave(device); this.later(); };
+      const lost = (): void => { if (this.helper !== helper) return; this.helper = null; this.access = null; this.hooks.access(null, this.paused); for (const device of devices.values()) this.leave(device); this.later(); };
       helper.onClose(lost);
       helper.onMessage(value => {
         const { type, event, peer, address, data } = value as HelperEvent;
         if (type !== 'lan') return;
         // Another tab took over the project and with it the room.
-        if (event === 'replaced') { this.closed = true; this.hooks.access(null); helper.close(); return; }
+        if (event === 'replaced') { this.closed = true; this.hooks.access(null, false); helper.close(); return; }
         if (peer === undefined) return;
         if (event === 'open') {
           const device = this.device(address ?? null, text => { if (this.helper === helper) helper.sendControl({ cmd: 'lan', id: 'send', action: 'send', peer, data: text }); }, () => { if (this.helper === helper) helper.sendControl({ cmd: 'lan', id: 'drop', action: 'drop', peer }); });
@@ -119,9 +127,9 @@ export class LanRoom {
         // In order: the greeting is checked asynchronously and the next message may already be here.
         if (event === 'message' && data) device.waiting = device.waiting.then(() => this.heard(device, data)).catch(error => { log.warn('A device in the network sent something unreadable', error); device.connection.close('format'); });
       });
-    } catch (error) { log.info('The network cannot reach this project yet', error); this.hooks.access(null); this.later(); }
+    } catch (error) { log.info('The network cannot reach this project yet', error); this.hooks.access(null, this.paused); this.later(); }
   }
-  private later(): void { if (!this.closed) this.timer ??= setTimeout(() => { void this.open(); }, RETRY_MS); }
+  private later(): void { if (!this.closed && !this.paused) this.timer ??= setTimeout(() => { void this.open(); }, RETRY_MS); }
   private async heard(device: Device, data: string): Promise<void> {
     const message = JSON.parse(data) as RoomClientMessage | RoomGreeting;
     if ('type' in message) { this.receive(device, message); return; }
@@ -154,7 +162,7 @@ export class LanRoom {
     return address ? text.replace(HIDDEN_ADDRESS, address) : text;
   }
   private keep(): void {
-    const state: LanRoomState = { directory: this.directory, members: this.store.members(), invites: this.store.invites() }, text = JSON.stringify(state);
+    const state: LanRoomState = { directory: this.directory, members: this.store.members(), invites: this.store.invites(), ...(this.paused ? { paused: true as const } : {}) }, text = JSON.stringify(state);
     if (this.closed || text === this.saved) return;
     this.saved = text; this.hooks.save(JSON.parse(text) as LanRoomState);
   }

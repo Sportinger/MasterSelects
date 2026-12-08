@@ -28,6 +28,7 @@
   .collab-role { color: var(--text-secondary); }
   .collab-invite { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-color); }
   .collab-invite input, .collab-invite small, .collab-code { grid-column: 1 / -1; }
+  .collab-network { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .collab-code { justify-self: center; width: 240px; max-width: 100%; border-radius: 4px; }
   .collab-message .collab-message-action { width: auto; padding: 0 8px; background: var(--accent); color: #fff; font-size: 12px; white-space: nowrap; }
   .collab-message {

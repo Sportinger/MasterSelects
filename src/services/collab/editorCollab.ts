@@ -52,6 +52,7 @@ interface ActiveProject {
   /** Null in a project that is not shared and only open in several tabs. */ record: RoomRecord | null; room: RoomClient | null;
   media?: MediaExchange;
   /** How others in the network reach the room on this computer. */ lanAccess?(): LanAccess | null;
+  /** Closes the room to the network or opens it again. */ pauseLan?(paused: boolean): void;
   /** The room has another address now. */ moveTo?(access: LanAccess): void;
   stop(): void;
 }
@@ -162,9 +163,9 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const lanRoom = record.lan === 'here' ? new LanRoom(record.roomId, {
     load: async () => { const saved = await session.client.request<JsonValue | null>({ type: 'journal-read', id: LAN_JOURNAL }) as unknown as (LanRoomState & { roomId: string }) | null; return saved?.roomId === record.roomId ? saved : null; },
     save: state => { session.coordinator.appendJournal(LAN_JOURNAL, { ...state, roomId: record.roomId } as unknown as JsonValue); },
-    access: next => { access = next; setState({ lanRoom: { open: next !== null } }); },
+    access: (next, paused) => { access = next; setState({ lanRoom: { open: next !== null, paused } }); },
   }) : null;
-  if (lanRoom) setState({ lanRoom: { open: false } });
+  if (lanRoom) setState({ lanRoom: { open: false, paused: false } });
   if (record.lan) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
   const socket = new RoomSocket(lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
   const moveTo = (next: LanAccess): void => {
@@ -176,7 +177,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     setActiveProject(null); editor.stop(); tabsChanged();
     links.dispose(); media.dispose(); pictures.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
-  setActiveProject({ session, record, room, project, media, stop, moveTo, ...(lanRoom ? { lanAccess: () => access } : {}) }); tabsChanged();
+  setActiveProject({ session, record, room, project, media, stop, moveTo, ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => lanRoom.setPaused(paused) } : {}) }); tabsChanged();
   return stop;
 }
 
@@ -215,6 +216,7 @@ export async function inviteToProject(role: CollabRole): Promise<string> {
 }
 export function manageRoom(message: ManageMessage): void { if (active?.session.follower) void active.session.follower.call('collab', ['manage', message]); else active?.room?.manage(message); }
 export function setRoomMode(mode: RoomMode): void { if (active?.session.follower) void active.session.follower.call('collab', ['mode', mode]); else active?.room?.setMode(mode); }
+export function pauseLan(paused: boolean): void { if (active?.session.follower) void active.session.follower.call('collab', ['pause', paused]); else active?.pauseLan?.(paused); }
 /** What another tab asks the one that speaks for this device. */
 export function runForTab([command, value]: unknown[]): Promise<unknown> {
   switch (command) {
@@ -222,6 +224,7 @@ export function runForTab([command, value]: unknown[]): Promise<unknown> {
     case 'media': return import('./media/sharedMedia').then(({ askForTab }) => askForTab(value as MediaAsk));
     case 'invite': return inviteToProject(value as CollabRole);
     case 'manage': manageRoom(value as ManageMessage); break;
+    case 'pause': pauseLan(value as boolean); break;
     case 'mode': setRoomMode(value as RoomMode); break;
   }
   return Promise.resolve();

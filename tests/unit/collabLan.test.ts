@@ -11,7 +11,7 @@ const ROOM = 'room-0123456789-0123456789', SECRET = 'f'.repeat(48), HIDDEN = '0f
 const helper = vi.hoisted(() => {
   const listeners = new Set<(message: unknown) => void>(), closed = new Set<() => void>();
   return {
-    listeners, closed, sent: [] as { action: string; peer?: number; data?: string }[],
+    listeners, closed, closes: 0, sent: [] as { action: string; peer?: number; data?: string }[],
     tell(message: unknown) { for (const listener of [...listeners]) listener(message); },
   };
 });
@@ -22,7 +22,7 @@ vi.mock('../../src/services/liveStream/helperStreamClient', () => ({
       else helper.sent.push(command);
     },
     onMessage: (listener: (message: unknown) => void) => { helper.listeners.add(listener); return () => helper.listeners.delete(listener); },
-    onClose: (listener: () => void) => { helper.closed.add(listener); }, close: () => {},
+    onClose: (listener: () => void) => { helper.closed.add(listener); }, close: () => { helper.closes += 1; for (const listener of [...helper.closed]) listener(); },
   }),
 }));
 const heard = (peer: number): RoomServerMessage[] => helper.sent.filter(command => command.peer === peer && command.data).map(command => JSON.parse(command.data!) as RoomServerMessage);
@@ -42,7 +42,7 @@ async function host(state: LanRoomState | null) {
 }
 
 describe('room in the local network', () => {
-  beforeEach(() => { helper.listeners.clear(); helper.sent.length = 0; });
+  beforeEach(() => { helper.listeners.clear(); helper.closed.clear(); helper.sent.length = 0; });
 
   it('carries the way to the main computer in the link', () => {
     expect(decodeLanAccess(encodeLanAccess(ACCESS))).toEqual(ACCESS);
@@ -71,6 +71,14 @@ describe('room in the local network', () => {
     await vi.waitFor(() => expect(second.messages.find(message => message.type === 'signal')).toMatchObject({ data: { offer: 'candidate 192.168.1.41 5000' } }));
     second.line.send(JSON.stringify({ type: 'signal', to: 'tablet', data: { answer: `candidate ${HIDDEN} 6000` } }));
     await vi.waitFor(() => expect(heard(3).find(message => message.type === 'signal')).toMatchObject({ data: { answer: 'candidate 192.168.1.20 6000' } }));
+  });
+
+  it('closes to the network when asked and stays closed after a restart', async () => {
+    const { room, saved } = await host(null), closes = helper.closes;
+    room.setPaused(true); expect(helper.closes).toBe(closes + 1); expect(saved()?.paused).toBe(true); room.close();
+    const states: [boolean, boolean][] = [], again = new LanRoom(ROOM, { load: async () => saved(), save: () => {}, access: (access, paused) => { states.push([access !== null, paused]); } });
+    await vi.waitFor(() => expect(states).toEqual([[false, true]]));
+    again.setPaused(false); await vi.waitFor(() => expect(states.at(-1)).toEqual([true, false])); again.close();
   });
 
   it('picks the own address in the network of the other device', () => { expect(nearest(ACCESS.addresses, '192.168.1.41')).toBe('192.168.1.20'); });

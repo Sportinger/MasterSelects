@@ -20,7 +20,7 @@ interface CollabStore {
   waiting: number;
   room: RoomView | null;
   /** The room runs on this computer for the local network; `open`: other devices can reach it. Null: the room is elsewhere. */
-  lanRoom: { open: boolean } | null;
+  lanRoom: { open: boolean; /** Closed to the network on purpose. */ paused: boolean } | null;
   /** Edits pass through the relay because the networks allow no direct line. */
   relayed: boolean;
   /** People who watch the programme picture of this device. */

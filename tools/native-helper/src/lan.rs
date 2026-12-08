@@ -20,7 +20,7 @@ use str0m::ice::{IceCreds, StunMessage};
 use str0m::net::{Protocol, Receive};
 use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc, RtcConfig};
 use tokio::net::UdpSocket;
-use tokio::sync::{mpsc, Mutex};
+use tokio::sync::{mpsc, oneshot, Mutex};
 use tracing::{info, warn};
 
 use crate::protocol::{Command, Response};
@@ -30,6 +30,8 @@ const MAX_MESSAGE: usize = 200 * 1024;
 const MAX_QUEUED: usize = 8 * 1024 * 1024;
 /// A device that connects but never names a room.
 const NAME_ROOM: Duration = Duration::from_secs(15);
+/// A page that reloads opens its room again within this time; after that the port closes.
+const KEEP_OPEN: Duration = Duration::from_secs(30);
 /// Time for the last packets of a channel that is being closed.
 const LINGER: Duration = Duration::from_millis(500);
 
@@ -96,6 +98,7 @@ enum Order {
     Send { owner: u64, peer: u64, data: String },
     Drop { owner: u64, peer: u64 },
     Leave { owner: u64 },
+    Unused { answer: oneshot::Sender<bool> },
 }
 
 #[derive(Clone)]
@@ -104,11 +107,11 @@ struct Running {
     access: serde_json::Value,
 }
 
-/// Starts with the first shared project; until then no port is open to the network.
+/// The port is open to the network only while a project is shared there.
 pub struct LanHub {
     port: u16,
     identity: PathBuf,
-    running: Mutex<Option<Running>>,
+    running: Arc<Mutex<Option<Running>>>,
 }
 
 impl LanHub {
@@ -118,7 +121,7 @@ impl LanHub {
     }
 
     fn with_identity(port: u16, identity: PathBuf) -> Self {
-        Self { port, identity, running: Mutex::new(None) }
+        Self { port, identity, running: Arc::new(Mutex::new(None)) }
     }
 
     /// `owner` is the WebSocket connection of the editor tab that runs the room.
@@ -148,6 +151,19 @@ impl LanHub {
         if let Some(running) = self.running.lock().await.as_ref() {
             let _ = running.orders.send(Order::Leave { owner });
         }
+        let running = self.running.clone();
+        tokio::spawn(async move {
+            tokio::time::sleep(KEEP_OPEN).await;
+            // Locked meanwhile, so no room can open on a line that is about to end.
+            let mut running = running.lock().await;
+            let Some(active) = running.as_ref() else { return };
+            let (answer, unused) = oneshot::channel();
+            let _ = active.orders.send(Order::Unused { answer });
+            if unused.await.unwrap_or(true) {
+                *running = None;
+                info!("Local network line closed");
+            }
+        });
     }
 
     async fn running(&self) -> Result<Running> {
@@ -332,6 +348,9 @@ impl Line {
                 if let Some(peer) = self.owned(owner, peer) {
                     peer.hang_up();
                 }
+            }
+            Order::Unused { answer } => {
+                let _ = answer.send(self.rooms.is_empty());
             }
             Order::Leave { owner } => {
                 let rooms: Vec<String> = self.rooms.iter().filter(|(_, host)| host.owner == owner).map(|(room, _)| room.clone()).collect();

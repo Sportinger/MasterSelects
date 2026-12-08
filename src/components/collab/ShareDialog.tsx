@@ -48,7 +48,13 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     <CollabDialog title="People in this project" onClose={onClose}>
       {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.</p>}
       {connection === 'offline' && <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>}
-      {lanRoom?.open === false && <p className="collab-error" role="alert">Other devices cannot reach this project. Start the Native Helper on this computer.</p>}
+      {lanRoom && !lanRoom.open && !lanRoom.paused && <p className="collab-error" role="alert">Other devices cannot reach this project. Start the Native Helper on this computer.</p>}
+      {lanRoom && (
+        <div className="collab-network">
+          <span>{lanRoom.paused ? 'Closed: no device in the network can connect.' : lanRoom.open ? 'Open to devices with a link.' : 'Waiting for the Native Helper.'}</span>
+          <button type="button" className="collab-primary" onClick={() => { void collab().then(({ pauseLan }) => pauseLan(!lanRoom.paused)); }}>{lanRoom.paused ? 'Open to network' : 'Close to network'}</button>
+        </div>
+      )}
       {lan && <p>{offlineEditor === 'saving' ? 'Keeping the editor on this device for use without internet…' : offlineEditor === 'failed' ? 'The editor could not be kept on this device. Without internet, do not reload it.' : 'Runs on this computer for your network.'}{offlineEditor === 'ready' && ' The editor also opens here without internet. Other devices need to open their link once while they have internet.'}</p>}
       {relayed && <p>Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.</p>}
       {watchers.length > 0 && <p>Watching your preview now: {watchers.join(', ')}</p>}
@@ -72,7 +78,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           <select aria-label="Access for the invitation" value={role} onChange={event => { setRole(event.target.value as CollabRole); setLink(null); }}>
             {ROLES.map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
           </select>
-          <button type="button" data-autofocus className="collab-primary" disabled={busy} onClick={() => { void invite(); }}>Create link</button>
+          <button type="button" data-autofocus className="collab-primary" disabled={busy || lanRoom?.open === false} onClick={() => { void invite(); }}>Create link</button>
           {link && <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />}
           {link && lan && <InviteCode link={link} />}
           <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : lan ? 'For devices in this network. Works without an account.' : 'Needs a MasterSelects account.'}</small>
