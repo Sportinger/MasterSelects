@@ -56,6 +56,28 @@ export function checkPreviousDeploymentRetained({ previous, hasAsset }) {
   return problems;
 }
 
+/** The tool catalog digest the editor sends with every kernel chat start, from fastV2StartContract.ts. */
+export function readEditorCatalogDigest(contractSource) {
+  return /HOSTED_AGENT_FAST_V2_EDITOR_TOOL_CATALOG_DIGEST\s*=\s*'(sha256:[a-f0-9]{64})'/.exec(contractSource)?.[1] ?? null;
+}
+
+/**
+ * The live kernel rejects every chat start whose tool catalog it does not know (400), so its
+ * health result must list the build's digest. `confirmed` is the digest given with --kernel-pin,
+ * which only counts while the live kernel does not report its catalogs yet.
+ */
+export function checkKernelCatalog({ digest, health, healthError, confirmed }) {
+  if (!digest) return ['the tool catalog digest was not found in fastV2StartContract.ts'];
+  if (healthError) return [`the live kernel could not be asked for its tool catalogs: ${healthError}`];
+  const accepted = health?.intelligence?.editorToolCatalogDigests;
+  if (Array.isArray(accepted)) {
+    return accepted.includes(digest) ? []
+      : [`the live kernel does not accept this build's tool catalog ${digest} (it accepts ${accepted.join(', ') || 'none'}); deploy a kernel that does first`];
+  }
+  if (confirmed === digest) return [];
+  return [`the live kernel does not report its tool catalogs; make sure it accepts ${digest}, then pass --kernel-pin ${digest}`];
+}
+
 /** True when a `git diff -U0` of the package manifests only changes their version lines. */
 export function onlyVersionLinesChanged(diffText) {
   return diffText.split('\n').every((line) => {

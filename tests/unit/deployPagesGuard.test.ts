@@ -1,14 +1,20 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeployGuardError, deployPages, isDocsSyncOutput } from '../../scripts/deploy-pages.mjs';
 import { findLazyChunks } from '../../scripts/check-built-editor.mjs';
-import { checkGreenCi, checkOwnBuild, onlyVersionLinesChanged } from '../../scripts/deploy-pages-checks.mjs';
+import { checkGreenCi, checkOwnBuild, onlyVersionLinesChanged, readEditorCatalogDigest } from '../../scripts/deploy-pages-checks.mjs';
+import { HOSTED_AGENT_FAST_V2_EDITOR_TOOL_CATALOG_DIGEST } from '../../src/services/kernelClient/hostedAgent/fastV2StartContract';
 
 const HEAD = 'a'.repeat(40);
+const HEALTH = 'https://fassandra.de/kernel/health';
+const CONTRACT = 'src/services/kernelClient/hostedAgent/fastV2StartContract.ts';
+const PIN = `sha256:${'1'.repeat(64)}`;
+const OTHER_PIN = `sha256:${'2'.repeat(64)}`;
+const healthWith = (intelligence: Record<string, unknown>) => JSON.stringify({ ok: true, intelligence });
 const PREVIOUS = 'https://prev123.masterselects.pages.dev';
 
 let root: string;
@@ -22,6 +28,8 @@ function writeBuild(overrides: Record<string, unknown> = {}): void {
     schema: 'masterselects-build/v1', version: '3.2.6', buildId: '2026-10-21T20:00:00.000Z',
     sourceRevision: HEAD, sourceDirty: false, releaseId: `masterselects-3.2.6-${HEAD}`, ...overrides,
   }));
+  mkdirSync(path.join(root, path.dirname(CONTRACT)), { recursive: true });
+  writeFileSync(path.join(root, CONTRACT), `export const HOSTED_AGENT_FAST_V2_EDITOR_TOOL_CATALOG_DIGEST =\n  '${PIN}' as const;`);
   writeFileSync(path.join(root, 'dist', 'index.html'), '<script type="module" crossorigin src="/assets/index-new.js"></script>');
   writeFileSync(path.join(root, 'dist', 'assets', 'index-new.js'), 'new URL("/assets/projectStorage.worker-new1.js",import.meta.url)');
   writeFileSync(path.join(root, 'dist', 'assets', 'projectStorage.worker-new1.js'), 'self.onmessage=()=>{}');
@@ -63,6 +71,7 @@ beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'deploy-pages-'));
   calls = [];
   served = {
+    [HEALTH]: healthWith({ editorToolCatalogDigests: [OTHER_PIN, PIN] }),
     [`${PREVIOUS}/editor`]: '<script type="module" crossorigin src="/assets/index-prev.js"></script><link rel="stylesheet" href="/assets/index-prev.css">',
     [`${PREVIOUS}/assets/index-prev.js`]: 'const w=new URL("/assets/projectStorage.worker-prev1.js",import.meta.url);import("./App-prev.js")',
     [`${PREVIOUS}/assets/index-prev.css`]: 'body{}',
@@ -105,6 +114,36 @@ describe('deploy:pages guard', () => {
     expect(deployCalls()).toEqual([]);
   });
 
+  it('refuses before the build when the live kernel does not accept the tool catalog, also with --kernel-pin', async () => {
+    served[HEALTH] = healthWith({ editorToolCatalogDigests: [OTHER_PIN] });
+    const error = await runDeploy(['--skip-ci', '--kernel-pin', PIN]).catch((caught: unknown) => caught);
+    expect((error as DeployGuardError).step).toBe('Kernel check');
+    expect((error as Error).message).toContain(`it accepts ${OTHER_PIN}`);
+    expect(calls.some(call => call[0] === 'npm')).toBe(false);
+    expect(deployCalls()).toEqual([]);
+  });
+
+  it('needs the build digest confirmed by hand while the live kernel does not report its catalogs', async () => {
+    served[HEALTH] = healthWith({});
+    for (const argv of [[], ['--kernel-pin', OTHER_PIN]]) {
+      const error = await runDeploy(['--skip-build', ...argv]).catch((caught: unknown) => caught);
+      expect((error as Error).message).toContain(`pass --kernel-pin ${PIN}`);
+    }
+    expect(deployCalls()).toEqual([]);
+    expect((await runDeploy(['--skip-build', '--kernel-pin', PIN])).deployed).toBe(true);
+  });
+
+  it('refuses when the live kernel cannot be reached', async () => {
+    delete served[HEALTH];
+    const error = await runDeploy(['--skip-build', '--kernel-pin', PIN]).catch((caught: unknown) => caught);
+    expect((error as Error).message).toContain(`${HEALTH} answered 404`);
+    expect(deployCalls()).toEqual([]);
+  });
+
+  it('reads the digest from the real start contract', () => {
+    expect(readEditorCatalogDigest(readFileSync(CONTRACT, 'utf8'))).toBe(HOSTED_AGENT_FAST_V2_EDITOR_TOOL_CATALOG_DIGEST);
+  });
+
   it('finds the chunks the page loads later, also behind other chunks, but no worker scripts', () => {
     const write = (name: string, code: string) => writeFileSync(path.join(root, 'dist', 'assets', name), code);
     write('index-new.js', 'import{a}from"./shared-1.js";import"./side-1.js";const p=()=>import("./Panel-1.js");new URL("/assets/projectStorage.worker-new1.js",import.meta.url)');
@@ -122,7 +161,7 @@ describe('deploy:pages guard', () => {
   });
 
   it('refuses to deploy when the previous deployment serves no entry page', async () => {
-    served = {};
+    served = { [HEALTH]: served[HEALTH] };
     const error = await runDeploy(['--skip-build']).catch((caught: unknown) => caught);
     expect((error as Error).message).toMatch(/served no entry page/);
     expect((error as Error).message).toMatch(/no projectStorage\.worker-\*\.js is reachable/);

@@ -500,7 +500,8 @@ Retention only helps when it runs before the upload, so production deploys go th
 `scripts/deploy-pages-checks.mjs`) instead of a manual `wrangler pages deploy`. It
 stops with `NOT DEPLOYED` and the failed check unless all of these hold: a green
 `Security Checks` run for HEAD (or HEAD only changes the version lines and release
-files of a green commit); a `dist` built by `npm run build:deploy` from exactly HEAD
+files of a green commit); the live kernel accepting the build's tool catalog (below);
+a `dist` built by `npm run build:deploy` from exactly HEAD
 with `sourceDirty: false` and the `package.json` version; the new build's own entry
 chunks and `projectStorage.worker-*.js`; that build starting in a headless browser
 (`npm run test:build-boot`: `/editor` and the phone editor `/m` reach their project list, storage worker running, no
@@ -515,6 +516,13 @@ the retention into `dist` and prints the deploy command instead of running it;
 deploy, but the script names them so the sync can be committed afterwards. Any other
 file the build changes stops it. The script also runs when started on Windows, where
 its path is a drive path rather than a `file://` string.
+
+The kernel rejects a chat start (`400 invalid_request`) whose tool catalog it does not
+know. Before the build the script therefore compares the pinned digest in
+`fastV2StartContract.ts` with `intelligence.editorToolCatalogDigests` from the live
+`/kernel/health`. If the digest is not listed, deploy a kernel that accepts it first. A
+kernel that does not report the list yet needs `--kernel-pin <digest>`: it confirms by
+hand that this digest is accepted, and counts only for the build's own digest.
 
 Both deploy scripts start their tools through `scripts/run-command.mjs` without a
 shell: `git` and `gh` run directly, `npx wrangler` runs the project's own

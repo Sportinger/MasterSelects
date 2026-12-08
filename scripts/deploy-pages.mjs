@@ -8,13 +8,16 @@
 //   2. dist was built by `vite build` from exactly this clean commit and package version,
 //   3. the new build has its entry chunks and its projectStorage.worker-*.js,
 //   4. that build starts in a headless browser (scripts/check-built-editor.mjs),
-//   5. after retention, dist/assets holds the live deployment's entry chunks and storage worker.
+//   5. the live kernel accepts the build's tool catalog (its /kernel/health lists the digest),
+//   6. after retention, dist/assets holds the live deployment's entry chunks and storage worker.
 // Only then it runs `wrangler pages deploy dist --project-name masterselects --branch main`.
 //
 // Usage: node scripts/deploy-pages.mjs [--dry-run] [--skip-build] [--skip-ci] [--keep 8]
-//          [--project masterselects] [--branch main] [--dist dist]
+//          [--kernel-pin sha256:...] [--project masterselects] [--branch main] [--dist dist]
 // --skip-ci leaves out check 1, only on the owner's explicit request for a hotfix that cannot wait
 // for the Security Checks run; the other checks still apply and the deploy log says so.
+// --kernel-pin confirms by hand that the live kernel accepts this digest; it only counts while that
+// kernel does not report its catalogs, and only when it is the build's digest.
 // --dry-run runs every check (including the build and the retention into dist) and prints the
 // deploy command instead of running it. --skip-build reuses an existing dist (still checked).
 // A --dist other than dist needs --skip-build: `npm run build:deploy` always writes dist (build
@@ -26,11 +29,14 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { extractAssetReferences, listProductionOrigins, retainFromOrigin } from './retain-deployed-assets.mjs';
-import { checkBuildInfo, checkGreenCi, checkOwnBuild, checkPreviousDeploymentRetained } from './deploy-pages-checks.mjs';
+import { checkBuildInfo, checkGreenCi, checkKernelCatalog, checkOwnBuild, checkPreviousDeploymentRetained, readEditorCatalogDigest } from './deploy-pages-checks.mjs';
 import { runCommand } from './run-command.mjs';
 
+const KERNEL_HEALTH_URL = 'https://fassandra.de/kernel/health';
+const CATALOG_CONTRACT = 'src/services/kernelClient/hostedAgent/fastV2StartContract.ts';
+
 export function parseDeployArgs(argv) {
-  const options = { dryRun: false, skipBuild: false, skipCi: false, keep: 8, project: 'masterselects', branch: 'main', dist: 'dist' };
+  const options = { dryRun: false, skipBuild: false, skipCi: false, keep: 8, kernelPin: null, project: 'masterselects', branch: 'main', dist: 'dist' };
   for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
     const value = argv[index + 1];
@@ -38,6 +44,7 @@ export function parseDeployArgs(argv) {
     else if (name === '--skip-build') options.skipBuild = true;
     else if (name === '--skip-ci') options.skipCi = true;
     else if (name === '--keep') { options.keep = Number(value); index += 1; }
+    else if (name === '--kernel-pin') { options.kernelPin = value; index += 1; }
     else if (name === '--project') { options.project = value; index += 1; }
     else if (name === '--branch') { options.branch = value; index += 1; }
     else if (name === '--dist') { options.dist = value; index += 1; }
@@ -58,6 +65,16 @@ export class DeployGuardError extends Error {
 
 function readJson(file) {
   try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
+}
+
+async function readKernelHealth() {
+  try {
+    const response = await fetch(KERNEL_HEALTH_URL, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) return { healthError: `${KERNEL_HEALTH_URL} answered ${response.status}` };
+    return { health: await response.json() };
+  } catch (error) {
+    return { healthError: `${KERNEL_HEALTH_URL}: ${error instanceof Error ? error.message : String(error)}` };
+  }
 }
 
 function requireNone(step, problems) {
@@ -135,6 +152,15 @@ export async function deployPages({ argv = [], cwd = process.cwd(), run = runCom
     requireNone('CI check', ci.problems);
     log(`[deploy-pages] Security Checks green for ${ci.coveredBy}${ci.coveredBy === head ? '' : ` (HEAD ${head} only bumps the version)`}`);
   }
+
+  // Before the build, so a catalog the live kernel rejects stops the deploy within seconds. The
+  // source counts because the build check proves dist was built from exactly this clean commit.
+  const contractFile = path.join(cwd, CATALOG_CONTRACT);
+  const digest = existsSync(contractFile) ? readEditorCatalogDigest(readFileSync(contractFile, 'utf8')) : null;
+  const kernel = await readKernelHealth();
+  requireNone('Kernel check', checkKernelCatalog({ digest, ...kernel, confirmed: options.kernelPin }));
+  const reported = Array.isArray(kernel.health?.intelligence?.editorToolCatalogDigests);
+  log(`[deploy-pages] ${reported ? 'the live kernel accepts' : 'WARNING: --kernel-pin confirmed by hand that the live kernel accepts'} the tool catalog ${digest}`);
 
   // The checkout must be clean before the build; the build itself may rewrite derived docs-site files.
   const changedBefore = changedPaths(run, cwd);
