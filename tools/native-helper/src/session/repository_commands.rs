@@ -17,15 +17,30 @@ fn sync_directory(path: &Path) -> std::io::Result<()> {
     #[cfg(windows)] { let _ = path; Ok(()) } // Windows publication uses write-through MoveFileEx below.
     #[cfg(not(windows))] { File::open(path)?.sync_all() }
 }
+/// Replaces a slot in one step, also while someone reads it: MoveFileExW refuses that, `rename` uses POSIX semantics.
+/// The caller has synced the content. Virus scanners can still hold the file for a moment, hence the retries.
+#[cfg(windows)]
+fn replace_slot(source: &Path, target: &Path) -> std::io::Result<()> {
+    const ACCESS_DENIED: i32 = 5; const SHARING_VIOLATION: i32 = 32;
+    let mut tries = 0;
+    while let Err(error) = fs::rename(source,target) {
+        tries += 1;
+        if tries == 20 || !matches!(error.raw_os_error(), Some(ACCESS_DENIED | SHARING_VIOLATION)) { return Err(error); }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
+    // Writes the new name through. After a power cut without it the complete old slot is back, so a refusal is no error.
+    let _ = fs::OpenOptions::new().write(true).open(target).and_then(|file| file.sync_all());
+    Ok(())
+}
 fn publish_file(source: &Path, target: &Path, replace: bool) -> std::io::Result<()> {
     #[cfg(windows)] {
+        if replace { return replace_slot(source,target); }
         use std::os::windows::ffi::OsStrExt;
-        use windows_sys::Win32::Storage::FileSystem::{MoveFileExW, MOVEFILE_REPLACE_EXISTING, MOVEFILE_WRITE_THROUGH};
-        // Only slots are replaced, and in one step: without the flag immutable destinations can never be overwritten.
-        let flags = if replace { MOVEFILE_WRITE_THROUGH | MOVEFILE_REPLACE_EXISTING } else { MOVEFILE_WRITE_THROUGH };
+        use windows_sys::Win32::Storage::FileSystem::{MoveFileExW, MOVEFILE_WRITE_THROUGH};
+        // Without the replace flag immutable destinations can never be overwritten.
         let from: Vec<u16> = source.as_os_str().encode_wide().chain(Some(0)).collect();
         let to: Vec<u16> = target.as_os_str().encode_wide().chain(Some(0)).collect();
-        if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), flags) } == 0 { return Err(std::io::Error::last_os_error()); }
+        if unsafe { MoveFileExW(from.as_ptr(), to.as_ptr(), MOVEFILE_WRITE_THROUGH) } == 0 { return Err(std::io::Error::last_os_error()); }
         Ok(())
     }
     #[cfg(not(windows))] {
@@ -140,6 +155,22 @@ mod tests {
     use super::*;
     use crate::session::AppState;
     use std::sync::Arc;
+    #[test]
+    fn slots_are_replaced_while_someone_reads_them_and_other_files_never() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let root=std::env::temp_dir().join(format!("ms-publish-{}",uuid::Uuid::new_v4())); fs::create_dir(&root).unwrap();
+        let (next,slot)=(root.join("next"),root.join("slot"));
+        fs::write(&next,[0;4096]).unwrap(); publish_file(&next,&slot,true).unwrap();
+        fs::write(&next,[1;4096]).unwrap(); assert!(publish_file(&next,&slot,false).is_err()); assert_eq!(fs::read(&slot).unwrap(),[0;4096]);
+        let reader=File::open(&slot).unwrap(); publish_file(&next,&slot,true).unwrap(); assert_eq!(fs::read(&slot).unwrap(),[1;4096]); drop(reader);
+        let stop=Arc::new(AtomicBool::new(false)); let (flag,path)=(stop.clone(),slot.clone());
+        let watch=std::thread::spawn(move || while !flag.load(Ordering::Relaxed) { match fs::read(&path) {
+            Ok(bytes) => assert!(bytes.len()==4096 && bytes.iter().all(|byte| *byte==bytes[0]),"torn slot"),
+            Err(error) => assert_ne!(error.kind(),std::io::ErrorKind::NotFound,"missing slot"),
+        } });
+        for round in 0..200u8 { fs::write(&next,[round;4096]).unwrap(); publish_file(&next,&slot,true).unwrap(); }
+        stop.store(true,Ordering::Relaxed); watch.join().unwrap(); fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn canonical_aliases_share_the_operating_system_lease() {
         let root=std::env::temp_dir().join(format!("ms-repository-{}",uuid::Uuid::new_v4()));
