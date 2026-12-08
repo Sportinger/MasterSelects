@@ -32,6 +32,7 @@ The browser is the execution authority. The HTTP server does not reproduce edito
 
 - Run the MasterSelects Vite development server at `http://localhost:5173`.
 - Keep at least one editor tab open. The browser client announces bridge presence at registration and then every three seconds.
+- The tab does not have to be visible. A tab that loads or reloads in the background starts its editor services at once and registers with the bridge; a visible tab waits for its first painted frame. Timers of a hidden tab are throttled by the browser, so give calls to it a generous `timeoutMs`.
 - Keep `.ai-bridge-token` private. The MCP adapter reads it directly and does not expose it as a tool result.
 - Restart Codex after adding or changing the MCP registration so it reloads the server configuration.
 
