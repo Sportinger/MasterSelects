@@ -54,7 +54,7 @@ function serve(session: RepositorySession, seat: WriterSeat): () => void {
     aloneTimer = setTimeout(() => {
       const active = getActiveProject();
       if (stopped || tabs.size || !active || active.session !== session || active.record) return;
-      if (session.coordinator.hasOpenEdits() || active.project.client.pending.length) { endAlone(); return; }
+      if (session.coordinator.hasOpenEdits() || session.coordinator.hasWaitingChanges() || active.project.client.pending.length) { endAlone(); return; }
       active.stop();
     }, ALONE_MS);
   };

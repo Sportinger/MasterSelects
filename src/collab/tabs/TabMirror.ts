@@ -1,5 +1,6 @@
 import type { JsonValue } from '../../services/project/repository/contracts';
 import { containOperation, readPayload, type CollabClientEvents, type CollabClientState, type OutboxEntry, type ProjectClient, type RetainedOperation } from '../client/CollabClient';
+import type { EntityWrite } from '../operations/aggregate';
 import type { OperationOutcome } from '../operations/applyOperation';
 import type { CollabMember, OperationBody, OrderLineage, SubmittedOperation } from '../protocol';
 import { Replica } from '../replica/Replica';
@@ -23,6 +24,8 @@ export class TabMirror implements ProjectClient {
   /** Own edits the writing tab has not named yet. */
   private sent: OutboxEntry[] = [];
   private nextOrdinal: number;
+  /** The whole state is on its way. */
+  private asking = false;
   private readonly mine = new Set<string>();
   private retained: RetainedOperation[] = [];
   private readonly people = new Map<string, string>();
@@ -39,10 +42,11 @@ export class TabMirror implements ProjectClient {
   disconnect(): void { this.send = null; }
   /** Unconfirmed edits of this tab, for a tab that took over writing. */
   ownEntries(): TabEntry[] { return this.pending.filter(entry => this.mine.has(entry.operationId)).map(plain); }
-  submit(operationId: string, operation: OperationBody, scope: SubmittedOperation['scope'] = 'edit'): OperationOutcome {
+  submit(operationId: string, operation: OperationBody, scope: SubmittedOperation['scope'] = 'edit', applied?: (writes: readonly EntityWrite[]) => void): OperationOutcome {
     const payload = JSON.stringify(operation), entry = withBody({ ordinal: 0, operationId, scope, payload });
     const outcome = this.replica.submit(entry);
     if (outcome.status === 'rejected') { this.replica.drop(operationId); return outcome; }
+    if (outcome.status === 'applied') applied?.(outcome.writes);
     this.mine.add(operationId); this.sent.push(entry); this.send?.({ type: 'submit', entry: plain(entry) });
     return outcome;
   }
@@ -61,6 +65,11 @@ export class TabMirror implements ProjectClient {
       }
       case 'operations': {
         const operations = message.operations.filter(operation => operation.sequence > this.replica.sequence);
+        // Something was lost on the way. Going on would leave this tab wrong for good, so it asks for the whole state.
+        if (operations.length && operations[0]!.sequence !== this.replica.sequence + 1) {
+          if (!this.asking) { this.asking = true; this.send?.({ type: 'join', entries: this.ownEntries() }); }
+          break;
+        }
         this.lineage = message.lineage;
         if (!operations.length) break;
         const places = new Map(operations.map(operation => [operation.operationId, operation.sequence]));
@@ -96,6 +105,7 @@ export class TabMirror implements ProjectClient {
       outbox: [...this.accepted, ...sent], nextOrdinal: this.nextOrdinal + sent.length };
   }
   private takeState(state: TabState): void {
+    this.asking = false;
     const known = new Set([...state.known, ...state.pending.map(entry => entry.operationId)]);
     this.deviceId = state.deviceId; this.member = state.member; this.lineage = state.lineage; this.devices = new Map(state.devices); this.nextOrdinal = state.nextOrdinal;
     const own = [...this.accepted.filter(entry => this.mine.has(entry.operationId)), ...this.sent];

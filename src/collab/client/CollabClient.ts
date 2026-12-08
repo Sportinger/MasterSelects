@@ -71,7 +71,8 @@ export interface ProjectClient {
   readonly order: { lineage: OrderLineage; devices: ContainedOperations };
   /** Made in this tab. An edit of another tab is reported there. */
   isMine(operationId: string): boolean;
-  submit(operationId: string, operation: OperationBody, scope?: SubmittedOperation['scope']): OperationOutcome;
+  /** `applied` hears the writes before the operation leaves: a room in this tab confirms it at once. */
+  submit(operationId: string, operation: OperationBody, scope?: SubmittedOperation['scope'], applied?: (writes: readonly EntityWrite[]) => void): OperationOutcome;
   sendPresence(state: JsonValue): void;
   /** Tells the other tabs of this device where results are stored. */
   sendReferences(references: StoredReferences): void;
@@ -132,20 +133,21 @@ export class CollabClient implements ProjectClient {
   disconnect(): void { this.send = null; if (this.status.state !== 'denied') this.setStatus({ state: 'offline' }); }
 
   /** Applies an own edit at once and hands it to the sequencer, now or after the next connection. */
-  submit(operationId: string, operation: OperationBody, scope: SubmittedOperation['scope'] = 'edit'): OperationOutcome {
+  submit(operationId: string, operation: OperationBody, scope: SubmittedOperation['scope'] = 'edit', applied?: (writes: readonly EntityWrite[]) => void): OperationOutcome {
     // Apply exactly what the others will read, not a value JSON would change on the way.
     const payload = JSON.stringify(operation), body = JSON.parse(payload) as OperationBody;
     const outcome = this.replica.submit({ operationId, body });
     // Impossible already in the state this device knows: the author hears it now, the others never see it.
     if (outcome.status === 'rejected') { this.replica.drop(operationId); return outcome; }
+    if (outcome.status === 'applied') applied?.(outcome.writes);
     this.enqueue({ ordinal: this.nextOrdinal++, operationId, scope, payload, body });
     return outcome;
   }
-  /** Hands on an edit of another tab, whatever it does here. Returns what it changed. */
-  pass(operationId: string, body: OperationBody, scope: SubmittedOperation['scope']): readonly EntityWrite[] {
+  /** Hands on an edit of another tab, whatever it does here. */
+  pass(operationId: string, body: OperationBody, scope: SubmittedOperation['scope'], applied: (writes: readonly EntityWrite[]) => void): void {
     const outcome = this.replica.submit({ operationId, body });
+    if (outcome.status === 'applied') applied(outcome.writes);
     this.enqueue({ ordinal: this.nextOrdinal++, operationId, scope, payload: JSON.stringify(body), body });
-    return outcome.status === 'applied' ? outcome.writes : [];
   }
   private enqueue(entry: OutboxEntry): void {
     this.outbox.push(entry); this.saveOutbox();

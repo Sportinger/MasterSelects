@@ -61,6 +61,17 @@ describe('several tabs of one browser', () => {
     for (const tab of all(browser)) { expect(tab.pending).toHaveLength(0); expect(brokenRules(tab.replica.entities)).toEqual([]); }
     expect(new Set(await Promise.all(all(browser).map(tab => contentHash(tab.replica.entities)))).size).toBe(1);
   });
+  it.each([1, 2, 3])('a tab that missed messages gets the whole state again (seed %i)', async seed => {
+    const random = seededRandom(seed), browser = new Browser(); browser.order();
+    const one = browser.join('one'); browser.join('two');
+    wild(browser, random, 15); browser.run(random);
+    for (const name of ['lost', 'also lost']) browser.client.submit(name, body(browser.client.replica.entities, new Draft(browser.client.replica.entities).patch('a', { name }).changes));
+    browser.lines.set('>one', []);
+    one.submit('own', body(one.replica.entities, new Draft(one.replica.entities).patch('b', { name: 'own' }).changes));
+    wild(browser, random, 10); browser.run(random);
+    expect(new Set(await Promise.all(all(browser).map(tab => contentHash(tab.replica.entities)))).size).toBe(1);
+    expect(one.pending).toHaveLength(0);
+  });
   it.each([1, 2, 3, 4])('lose nothing when the writing tab disappears in the middle (seed %i)', async seed => {
     const random = seededRandom(seed), browser = new Browser();
     if (seed % 2) browser.order();

@@ -256,6 +256,19 @@ export class ProjectTransactionCoordinator {
   }
   /** An edit is in progress, for example a drag. */
   hasOpenEdits(): boolean { return this.transactions.size > 0; }
+  /** Changes of others that this editor does not show yet. Disconnecting now would let the next own edit take them back. */
+  hasWaitingChanges(): boolean { return this.heldShared.size > 0; }
+  /**
+   * The editor could not show these changes. They wait again: an own edit must be compared with what is on screen,
+   * or it would delete what is missing there for everyone.
+   */
+  holdUnshown(changes: readonly LogicalEntityChange[]): void {
+    for (const { entityKey, before } of changes) {
+      if (before) this.entities.set(entityKey, before); else this.entities.delete(entityKey);
+      this.heldShared.add(entityKey);
+    }
+    this.generation++; this.notify();
+  }
   /** What unfinished edits changed so far. */
   openChanges(include: (source: string) => boolean): LogicalEntityChange[] {
     return [...this.transactions.values()].filter(tx => include(tx.source)).flatMap(tx => [...tx.after].map(([entityKey, after]) => ({ entityKey, before: tx.before.get(entityKey) ?? null, after })));

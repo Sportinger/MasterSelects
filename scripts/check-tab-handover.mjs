@@ -2,8 +2,10 @@
 // Opens one browser project in one to three tabs, mixed from two builds of the editor, the way it happens right after
 // an update. Every read-only tab presses "Take over editing" in turn, then the writing tab closes.
 // After each step every tab must edit or be read-only with a button, and storage must hold every accepted edit.
+// `busy` is a case of its own: two tabs of the new build, one exports or hangs while the other edits or
+// closes. Afterwards every tab must show and store the same clips.
 //
-//   node scripts/check-tab-handover.mjs --old <dist of the live version> --new <dist of this version> [--only nno,on] [--channel chrome]
+//   node scripts/check-tab-handover.mjs --old <dist of the live version> --new <dist of this version> [--only nno,on,busy] [--cause exports,hangs] [--channel chrome]
 //
 // In a sequence `n` is a tab with the new build and `o` one with the old build, in opening order. Run it when
 // TAB_PROTOCOL or the writer handover changes. A dist folder comes from `npx vite build --outDir <folder>`.
@@ -14,12 +16,12 @@ import { chromium } from '@playwright/test';
 
 const value = (name) => { const at = process.argv.indexOf(`--${name}`); return at < 0 ? undefined : process.argv[at + 1]; };
 const dists = { o: value('old'), n: value('new') };
-if (!dists.o || !dists.n) { console.error('Usage: node scripts/check-tab-handover.mjs --old <dist> --new <dist> [--only nno,on]'); process.exit(2); }
+if (!dists.o || !dists.n) { console.error('Usage: node scripts/check-tab-handover.mjs --old <dist> --new <dist> [--only nno,on,busy]'); process.exit(2); }
 for (const version of ['o', 'n']) {
   dists[version] = path.resolve(dists[version]);
   if (!existsSync(path.join(dists[version], 'index.html'))) { console.error(`No build in ${dists[version]}`); process.exit(2); }
 }
-const sequences = value('only')?.split(',') ?? ['n', 'nn', 'no', 'on', 'nno', 'non', 'onn', 'noo', 'ono', 'oon'];
+const sequences = value('only')?.split(',') ?? ['n', 'nn', 'no', 'on', 'nno', 'non', 'onn', 'noo', 'ono', 'oon', 'busy'];
 const BUTTON = /^(Take over editing|Enable editing)$/;
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -133,7 +135,61 @@ async function runSequence(sequence, presser) {
   await context.close();
 }
 
-for (const sequence of sequences) for (let presser = sequence.length > 1 ? 1 : 0; presser < sequence.length; presser += 1) await runSequence(sequence, presser);
+const BUSY = {
+  /** The tab exports. */
+  exports: (page, ms) => page.evaluate(async (time) => {
+    const timeline = window.__timelineStoreModule.useTimelineStore.getState();
+    timeline.startExport(0, 1);
+    await new Promise(resolve => setTimeout(resolve, time));
+    timeline.endExport();
+  }, ms),
+  /** The page stands still with its timers and messages: a large import, a rebuilt GPU pipeline, a sleeping computer. */
+  hangs: (page, ms) => page.evaluate((time) => { const end = performance.now() + time; while (performance.now() < end); }, ms),
+};
+/** One tab cannot take edits for a while. The other one edits before, during and right after it, or closes meanwhile. */
+async function runBusy(index, cause, closes) {
+  console.log(`busy, tab ${index + 1} ${cause}${closes ? ', the other tab edits and closes meanwhile' : ' while the other tab edits'}`);
+  const context = await browser.newContext({ viewport: { width: 1500, height: 850 } });
+  try {
+    const first = await openTab(context, 'n');
+    await createProject(first);
+    let tabs = [first, await openTab(context, 'n')];
+    const busy = tabs[index], editing = tabs[1 - index], expected = [], errors = [];
+    for (const page of tabs) page.on('pageerror', error => errors.push(String(error).slice(0, 160)));
+    const add = async (page, start) => { const result = await addClip(page, start); if (result === 'edits') expected.push(start); else check(false, `edit at ${start}: ${result}`); };
+    const same = async (step) => {
+      await sleep(1500);
+      const want = expected.toSorted((a, b) => a - b).join(), seen = await Promise.all(tabs.map(clipStarts));
+      check(seen.every(starts => starts.join() === want), `${step}: ${expected.length} clips expected, tabs show ${seen.map(starts => starts.length).join(' and ')}`);
+    };
+    await add(busy, 0); await add(editing, 5); await same('both edit');
+    let done = false, start = 10;
+    const ended = BUSY[cause](busy, closes ? 8000 : cause === 'hangs' ? 10_000 : 2500).then(() => { done = true; });
+    await sleep(200);
+    // The first edit after the busy time must arrive before that tab looks again by itself.
+    for (let more = 5; more > 0; start += 5) {
+      if (done || closes) more -= 1;
+      await add(editing, start);
+      if (cause === 'hangs' && !done) await sleep(200);
+    }
+    if (closes) { await sleep(500); await editing.close(); tabs = [busy]; }
+    await ended;
+    if (closes) await sleep(4000);
+    await same('afterwards');
+    for (const page of tabs) { await add(page, start); start += 5; }
+    await same('edited again');
+    check(!errors.length, `no page errors${errors.length ? `: ${[...new Set(errors)].join(' | ')}` : ''}`);
+    for (const page of tabs) { await page.close(); await sleep(800); }
+    const stored = await clipStarts(await openTab(context, 'n'));
+    check(stored.join() === expected.toSorted((a, b) => a - b).join(), `stored ${stored.length} of ${expected.length} edits`);
+  } catch (error) { check(false, String(error).slice(0, 300)); }
+  await context.close();
+}
+async function runBusyCases() {
+  for (const cause of value('cause')?.split(',') ?? Object.keys(BUSY)) for (const index of [0, 1]) { await runBusy(index, cause, false); await runBusy(index, cause, true); }
+}
+
+for (const sequence of sequences) if (sequence === 'busy') await runBusyCases(); else for (let presser = sequence.length > 1 ? 1 : 0; presser < sequence.length; presser += 1) await runSequence(sequence, presser);
 await browser.close();
 server.close();
 console.log(failures ? `${failures} checks failed` : 'Every tab stayed usable and nothing was lost');
