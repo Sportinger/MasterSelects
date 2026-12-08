@@ -62,6 +62,15 @@ export async function readRegisteredRepositoryLocation(repositoryId: string): Pr
   finally { db.close(); }
 }
 
+/** Whether a project is registered at another place, for a tab that cannot write. Never registers anything. */
+export async function isRegisteredElsewhere(repositoryId: string, locationId: string): Promise<boolean> {
+  if (!globalThis.indexedDB) return false;
+  try {
+    const registered = await readRegisteredRepositoryLocation(repositoryId);
+    return !!registered && registered !== locationId && !isBrowserStorageMove(registered, locationId);
+  } catch { return false; }
+}
+
 /**
  * Hands the writer identity to the verified copy of a project the app itself moved
  * (e.g. from the IndexedDB fallback into OPFS under a free folder name), or to the folder
