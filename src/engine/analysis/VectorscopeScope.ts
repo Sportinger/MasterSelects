@@ -57,24 +57,33 @@ struct Params { outSize: f32, refValue: f32, _p0: f32, _p1: f32 }
 @group(0) @binding(2) var<storage, read> accumB: array<u32>;
 @group(0) @binding(3) var<uniform> params: Params;
 
+// Firefox (naga) rejects storage pointers as function parameters, so channels go by number.
+fn readBin(channel: u32, index: u32) -> u32 {
+  switch channel {
+    case 0u: { return accumR[index]; }
+    case 1u: { return accumG[index]; }
+    default: { return accumB[index]; }
+  }
+}
+
 // Bilinear sample from accumulator
-fn sampleVS(acc: ptr<storage, array<u32>, read>, fx: f32, fy: f32, sz: u32) -> f32 {
+fn sampleVS(channel: u32, fx: f32, fy: f32, sz: u32) -> f32 {
   let x0 = u32(clamp(fx, 0.0, f32(sz - 1u)));
   let y0 = u32(clamp(fy, 0.0, f32(sz - 1u)));
   let x1 = min(x0 + 1u, sz - 1u);
   let y1 = min(y0 + 1u, sz - 1u);
   let dx = fract(fx);
   let dy = fract(fy);
-  let v00 = f32((*acc)[y0 * sz + x0]);
-  let v10 = f32((*acc)[y0 * sz + x1]);
-  let v01 = f32((*acc)[y1 * sz + x0]);
-  let v11 = f32((*acc)[y1 * sz + x1]);
+  let v00 = f32(readBin(channel, y0 * sz + x0));
+  let v10 = f32(readBin(channel, y0 * sz + x1));
+  let v01 = f32(readBin(channel, y1 * sz + x0));
+  let v11 = f32(readBin(channel, y1 * sz + x1));
   return mix(mix(v00, v10, dx), mix(v01, v11, dx), dy);
 }
 
 // Nearest read for bloom
-fn readVS(acc: ptr<storage, array<u32>, read>, x: i32, y: i32, sz: i32) -> f32 {
-  return f32((*acc)[u32(clamp(y, 0, sz - 1)) * u32(sz) + u32(clamp(x, 0, sz - 1))]);
+fn readVS(channel: u32, x: i32, y: i32, sz: i32) -> f32 {
+  return f32(readBin(channel, u32(clamp(y, 0, sz - 1)) * u32(sz) + u32(clamp(x, 0, sz - 1))));
 }
 
 @fragment
@@ -148,9 +157,9 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
     let fy = uv.y * size - 0.5;
 
     // Sharp center (bilinear)
-    let rCenter = sampleVS(&accumR, fx, fy, sz);
-    let gCenter = sampleVS(&accumG, fx, fy, sz);
-    let bCenter = sampleVS(&accumB, fx, fy, sz);
+    let rCenter = sampleVS(0u, fx, fy, sz);
+    let gCenter = sampleVS(1u, fx, fy, sz);
+    let bCenter = sampleVS(2u, fx, fy, sz);
 
     // Bloom: 3x3 gaussian at 3px step
     let ix = i32(fx + 0.5);
@@ -160,9 +169,9 @@ fn fs(in: VertexOutput) -> @location(0) vec4f {
     for (var by: i32 = -1; by <= 1; by += 1) {
       for (var bx: i32 = -1; bx <= 1; bx += 1) {
         let bw = bK[u32(bx + 1)] * bK[u32(by + 1)];
-        rBloom += readVS(&accumR, ix + bx * 3, iy + by * 3, isz) * bw;
-        gBloom += readVS(&accumG, ix + bx * 3, iy + by * 3, isz) * bw;
-        bBloom += readVS(&accumB, ix + bx * 3, iy + by * 3, isz) * bw;
+        rBloom += readVS(0u, ix + bx * 3, iy + by * 3, isz) * bw;
+        gBloom += readVS(1u, ix + bx * 3, iy + by * 3, isz) * bw;
+        bBloom += readVS(2u, ix + bx * 3, iy + by * 3, isz) * bw;
       }
     }
 

@@ -1,3 +1,4 @@
+import { videoFrameLayerSource } from '../texture/videoFrameLayerSource';
 import type { Layer, LayerRenderData } from '../core/types';
 import type { TextureManager } from '../texture/TextureManager';
 import { renderHostPort } from '../../services/render/renderHostPort';
@@ -97,10 +98,10 @@ export function collectSurfaceVideoFrame(layer: Layer, video: HTMLVideoElement, 
   }
   const frame = watch(video)?.frame;
   if (!frame) return null;
-  const externalTexture = textures.importVideoTexture(frame);
-  if (!externalTexture) return null;
+  const source = videoFrameLayerSource(textures, frame, `surface:${layer.id}`);
+  if (!source) return null;
   return {
-    layer, isVideo: true, externalTexture, textureView: null,
+    layer, ...source,
     sourceWidth: frame.displayWidth, sourceHeight: frame.displayHeight,
     displayedMediaTime: frame.timestamp / 1_000_000,
     targetMediaTime: layer.source?.mediaTime,

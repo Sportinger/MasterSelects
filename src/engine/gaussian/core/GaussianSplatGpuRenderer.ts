@@ -4,6 +4,7 @@ import type { LodPackage } from '../lod/lodPackage';
 import { SplatGraphPass } from '../graph/SplatGraphPass';
 import { SplatMeshPass } from '../graph/SplatMeshPass';
 import { Logger } from '../../../services/logger';
+import { registerGpuDeviceOwner } from '../../core/gpuDeviceOwners';
 import { SplatRenderTargetPool } from './SplatRenderTargetPool';
 import { SplatVisibilityPass } from './SplatVisibilityPass';
 import { SplatSortPass } from './SplatSortPass';
@@ -222,8 +223,14 @@ export class GaussianSplatGpuRenderer {
   /** Upload a streamed LOD package: resolves once its coarsest level is drawable; finer levels stream per frame. */
   async uploadLodScene(clipId: string, pkg: LodPackage, onChunk: () => void): Promise<boolean> {
     if (!this._initialized || !this.device || !this.splatDataBindGroupLayout) return false;
-    const lod = new SplatLodScene(this.device, this.splatDataBindGroupLayout, clipId, pkg, DEFAULT_LOD_BUDGET, onChunk);
+    const device = this.device;
+    const lod = new SplatLodScene(device, this.splatDataBindGroupLayout, clipId, pkg, DEFAULT_LOD_BUDGET, onChunk);
     await lod.loadBase();
+    if (this.device !== device) {
+      log.warn('GPU device changed while a splat LOD scene was loading; it loads again on the new device', { clipId });
+      lod.dispose();
+      return false;
+    }
     this.releaseScene(clipId);
     this.lodScenes.set(clipId, lod); this.sceneCache.set(clipId, lod.scene);
     this.sortPass.initialize(this.device, lod.scene.splatCount);
@@ -669,6 +676,8 @@ export class GaussianSplatGpuRenderer {
 // ── HMR Singleton ─────────────────────────────────────────────────────────────
 
 let instance: GaussianSplatGpuRenderer | null = import.meta.hot?.data?.gaussianSplatGpuRenderer ?? null;
+// Uploaded scenes go with the device; the scene loader uploads them again when the next frame asks.
+registerGpuDeviceOwner('gaussian-splats', () => instance?.dispose());
 if (import.meta.hot) {
   import.meta.hot.accept();
   if (instance) {

@@ -1,3 +1,4 @@
+import { recordGpuStartupFailure, resetGpuStartupProbeForTests } from '../../src/services/diagnostics/gpuStartupProbe';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Layer } from '../../src/types';
 import type { ExportRenderHostPort } from '../../src/engine/export/exportRenderHostPort';
@@ -224,6 +225,16 @@ describe('ExportRenderSessionImpl', () => {
     await expect(session.renderFrame({ time: 2, layers, timestampMicros: 2000000, durationMicros: 33333 })).rejects.toThrow('source decode failed');
     expect(host.readPixels).not.toHaveBeenCalled();
     session.dispose();
+  });
+
+  it('names the missing GPU when the export renderer cannot start', async () => {
+    const host = createInjectedHost();
+    vi.mocked(host.ensureReady).mockResolvedValue(false);
+    const session = new ExportRenderSessionImpl({ runId: 'run', compositionId: 'comp', width: 2, height: 2, stackedAlpha: false, preferZeroCopy: false, host });
+    await expect(session.begin()).rejects.toThrow('The export renderer could not start');
+    recordGpuStartupFailure('adapter_unavailable');
+    await expect(session.begin()).rejects.toThrow(/needs WebGPU.*adapter_unavailable.*hardware acceleration/);
+    resetGpuStartupProbeForTests();
   });
 
   it('begins with the original export setup order', async () => {

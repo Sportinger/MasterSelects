@@ -1,3 +1,4 @@
+import { getGpuStartupProbe } from '../../services/diagnostics/gpuStartupProbe';
 import { stackExportAlpha } from './stackExportAlpha';
 import { opaqueExportPixels } from './opaqueExportPixels';
 import type {
@@ -243,7 +244,9 @@ export class ExportRenderSessionImpl implements ExportRenderSession {
   async begin(): Promise<void> {
     const ready = await this.host.ensureReady();
     if (!ready) {
-      throw new Error('Export render host failed to initialize');
+      const reason = getGpuStartupProbe()?.failure;
+      if (!reason) throw new Error('The export renderer could not start. Reload the editor and export again.');
+      throw new Error(`The export needs WebGPU, but this browser gave the editor no working GPU (${reason}). Turn on hardware acceleration in the browser settings, update the graphics driver, or use another browser or device.`);
     }
 
     this.originalDimensions = this.host.getOutputDimensions();

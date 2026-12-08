@@ -1,16 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ nativeSupported: true, nativeFails: false, nativeSilent: false,
-  nativeOpenFails: false, nativeStalls: false, wasmFails: false, nativeOpened: vi.fn(), wasmOpened: vi.fn(), closed: vi.fn(), disposed: vi.fn(),
+  nativeOpenFails: false, nativeStalls: false, wasmFails: false, skipFirst: false, nativeOpened: vi.fn(), wasmOpened: vi.fn(), closed: vi.fn(), disposed: vi.fn(),
 }));
 vi.mock('../../src/services/mediaRuntime/hevc/HevcPacketSource', () => ({
   HevcPacketSource: { create: async () => {
     const packet = { data: new Uint8Array([1]), timestamp: 0, duration: 1, microsecondTimestamp: 0,
       microsecondDuration: 1000000, storedIndex: 0, displayIndex: 0, isKeyframe: true };
     return { metadata: { duration: 1, width: 4, height: 2, codedWidth: 4, codedHeight: 2, rotation: 90, fps: 1 },
-      config: { codec: 'hvc1.1.6.L120.B0' }, frameCount: 1,
+      config: { codec: 'hvc1.1.6.L120.B0' }, frameCount: mocks.skipFirst ? 2 : 1,
       getPacketAt: async () => packet, getNextPacket: async () => null,
-      getPacketByStoredIndex: async () => packet, displayToStoredIndex: () => 0,
-      storedToDisplayIndex: () => 0, keyframeStoredIndexFor: () => 0, timestampToDisplayIndex: () => 0,
+      getPacketByStoredIndex: async (index: number) => (index === 0 ? packet
+        : { ...packet, microsecondTimestamp: 500000, storedIndex: 1, displayIndex: 1, isKeyframe: false }), displayToStoredIndex: () => 0,
+      storedToDisplayIndex: () => 0, keyframeStoredIndexFor: () => 0, timestampToDisplayIndex: (timestamp: number) => (timestamp > 0 ? 1 : 0),
       dispose: mocks.disposed,
     };
   } },
@@ -19,6 +20,7 @@ vi.mock('../../src/services/mediaRuntime/hevc/hevcDecoders', () => {
   function decoder(callbacks: any, native: boolean) {
     return { queueSize: 0,
       decode: (packet: any) => queueMicrotask(() => {
+        if (mocks.skipFirst && packet.displayIndex === 0) return;
         if (native && (mocks.nativeSilent || mocks.nativeStalls)) return;
         if (native && mocks.nativeFails) callbacks.error(new Error('Native HEVC failed'));
         else callbacks.output({ timestamp: packet.microsecondTimestamp, codedWidth: 4, codedHeight: 2, close: vi.fn() });
@@ -39,7 +41,7 @@ import { createHevcFrameProvider } from '../../src/services/mediaRuntime/hevc/He
 import { selectRuntimeFrameProviderPlan } from '../../src/services/mediaRuntime/providerSelection';
 afterEach(() => {
   vi.clearAllMocks(); vi.useRealTimers(); mocks.nativeSupported = true; mocks.nativeFails = false;
-  mocks.nativeOpenFails = false; mocks.nativeSilent = false; mocks.nativeStalls = false; mocks.wasmFails = false;
+  mocks.nativeOpenFails = false; mocks.nativeSilent = false; mocks.nativeStalls = false; mocks.wasmFails = false; mocks.skipFirst = false;
 });
 async function open() { return createHevcFrameProvider({ sourceId: 'test', file: new File(['hevc'], 'camera.mp4') }); }
 describe('adaptive HEVC provider', () => {
@@ -89,6 +91,15 @@ describe('adaptive HEVC provider', () => {
     expect(mocks.wasmOpened).toHaveBeenCalledOnce();
     await provider!.seekExact(0.4);
     expect(provider!.getCurrentFrame()).not.toBeNull();
+    await provider!.destroyAsync();
+  });
+  it('shows the nearest picture for a frame both decoders skip and keeps the browser decoder', async () => {
+    mocks.skipFirst = true;
+    const provider = await open();
+    await provider!.seekExact(0);
+    expect(provider!.getCurrentFrame()?.timestamp).toBe(500000);
+    expect(mocks.wasmOpened).toHaveBeenCalledOnce();
+    expect(provider!.getDebugInfo()).toMatchObject({ hwAccel: 'webcodecs', fallbackReason: null, substitutedFrames: 2 });
     await provider!.destroyAsync();
   });
 });

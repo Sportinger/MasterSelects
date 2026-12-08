@@ -233,9 +233,7 @@ export function legacyProcessGaussianSplatLayers(
 
   // Get or lazy-init the native WebGPU renderer
   const renderer = getGaussianSplatGpuRenderer();
-  if (!renderer.isInitialized) {
-    renderer.initialize(device);
-  }
+  renderer.initialize(device);
   renderer.beginFrame();
   const isRealtimePlayback = (host.deps.renderLoop?.getIsPlaying() ?? false)
     && !host.deps.exportCanvasManager.getIsExporting();

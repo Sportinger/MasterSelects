@@ -66,7 +66,7 @@ describe('TextureManager dynamic canvas sizing', () => {
     expect(firstTexture.destroy).toHaveBeenCalledOnce();
     expect(device.createTexture).toHaveBeenCalledTimes(2);
     expect(device.createTexture).toHaveBeenLastCalledWith(expect.objectContaining({
-      size: [1080, 1920],
+      size: { width: 1080, height: 1920 },
     }));
   });
 });

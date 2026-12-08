@@ -1,3 +1,4 @@
+import { fitTextureSize } from '../../texture/gpuUploadGuard';
 import type { TextureFillAppearance } from '../../../types/motionDesign';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { resolveMediaFileSourceFile } from '../../../stores/mediaStore/slices/fileManage/sourceResolution';
@@ -192,7 +193,7 @@ export class MotionTextureAcquisition {
       }
       const texture = this.device.createTexture({
         label: `motion-texture-fill-${reuseKey}`,
-        size: sourceSize,
+        size: fitTextureSize(this.device, sourceSize.width, sourceSize.height),
         format: 'rgba8unorm',
         // copyExternalImageToTexture requires COPY_DST AND RENDER_ATTACHMENT
         // on the destination; Dawn rejects the copy otherwise.
@@ -204,7 +205,7 @@ export class MotionTextureAcquisition {
         this.device.queue.copyExternalImageToTexture(
           { source: bitmap },
           { texture },
-          sourceSize,
+          fitTextureSize(this.device, sourceSize.width, sourceSize.height),
         );
       } catch (error) {
         texture.destroy();

@@ -198,3 +198,24 @@ describe('device-wide GPU pipeline guard', () => {
     }
   });
 });
+
+it('names an unlabeled shader and its first compiler error when a pipeline fails validation', async () => {
+  const errors: LogEntry[] = [];
+  setLoggerDiagnosticErrorSink(entry => { errors.push(entry); });
+  const { device } = fakeDevice(/never/);
+  const createModule = vi.fn((descriptor: { label?: string }) => ({
+    label: descriptor.label,
+    getCompilationInfo: async () => ({ messages: [{ type: 'error', lineNum: 2, linePos: 4, message: "Function 'sampleHist' is invalid" }] }),
+  }));
+  Object.assign(device, { createShaderModule: createModule });
+  vi.mocked(device.popErrorScope).mockResolvedValue({ message: "ShaderModule with '' label is invalid" } as GPUError);
+  guardGpuDevice(device, 'shader-test');
+  const module = device.createShaderModule({ code: '@vertex fn vs() {}\nfn sampleHist() {}' });
+  device.createRenderPipeline({ layout: 'auto', vertex: { module } });
+  await flush();
+  const record = getGpuPipelineFailures().find(item => item.source === 'shader-test');
+  expect(record?.label).toMatch(/^wgsl:vs:/);
+  expect(record?.message).toMatch(/2:4 Function 'sampleHist' is invalid \| fn sampleHist\(\) \{\}/);
+  expect(errors).toHaveLength(1);
+  clearGpuPipelineFailures('shader-test');
+});

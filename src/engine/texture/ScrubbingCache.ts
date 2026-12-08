@@ -238,6 +238,11 @@ export class ScrubbingCache {
     if (!options?.preserveFrames) this.scrubTextureCache.clear(videoSrc);
   }
 
+  /** This device cannot import the video zero-copy (oversized source or broken driver import). */
+  mustCopyVideo(video: HTMLVideoElement): boolean {
+    return this.lastFrameCache.mustCopyVideo(video);
+  }
+
   captureVideoFrame(video: HTMLVideoElement, ownerId?: string): boolean {
     return this.lastFrameCache.captureVideoFrame(video, ownerId);
   }

@@ -71,6 +71,8 @@ const log = Logger.create('NativeSceneRenderer');
 export class NativeSceneRuntime {
   private host: NativeSceneHost;
   private initialized = false;
+  /** Device all GPU objects below belong to. */
+  private device: GPUDevice | null = null;
   private sceneTexture: GPUTexture | null = null;
   private sceneView: GPUTextureView | null = null;
   private sceneDisplayView: GPUTextureView | null = null;
@@ -223,6 +225,11 @@ export class NativeSceneRuntime {
     if (!this.initialized) {
       return null;
     }
+    if (this.device !== device) {
+      if (this.device) log.info('GPU device changed; rebuilding the 3D scene resources');
+      this.releaseGpuResources();
+      this.device = device;
+    }
 
     // A projector lights its models in its own pass; neither draws as a plane or mesh here.
     const projectorDraws = this.projectorPass.collect(layers);
@@ -288,7 +295,12 @@ export class NativeSceneRuntime {
     return nativeSceneView;
   }
 
-  dispose(): void {
+  /**
+   * Drops every object of the current GPU device (loss, device change) and keeps what does not
+   * belong to it: parsed models, host and listeners. The next frame rebuilds on its own device.
+   */
+  releaseGpuResources(): void {
+    this.device = null;
     for (const targets of this.sceneTargets.values()) {
       targets.texture.destroy();
       targets.displayTexture.destroy();
@@ -307,14 +319,13 @@ export class NativeSceneRuntime {
     this.depthOfField?.dispose();
     this.pathTrace.dispose();
     this.rasterSubSamples.dispose();
-    this.stopIrradianceListener();
-    this.initialized = false;
     this.planePass.dispose();
     this.faceCablePass.dispose();
-    this.projectorPass.dispose();
+    this.projectorPass.releaseGpu();
     this.meshPass.dispose();
     this.voxelPass.dispose();
-    this.strandPass.dispose();this.strandIds?.clear();
+    this.strandPass.dispose();
+    this.strandIds?.clear();
     this.flockPass.dispose();
     this.gizmoPass.dispose();
     this.layerSpaceEffectRenderer.destroy();
@@ -322,6 +333,13 @@ export class NativeSceneRuntime {
     this.strandImageEffects?.destroy(); this.strandImageEffects = undefined;
     this.curveLabels?.dispose(); this.curveLabels = undefined;
     this.curveWake?.dispose(); this.curveWake = undefined;
+  }
+
+  dispose(): void {
+    this.releaseGpuResources();
+    this.stopIrradianceListener();
+    this.initialized = false;
+    this.projectorPass.dispose();
     this.modelRuntimeCache.clear();
   }
 
@@ -365,9 +383,8 @@ export class NativeSceneRuntime {
     options?: NativeSceneRenderOptions,
   ): GPUTextureView | null {
     const renderer = getGaussianSplatGpuRenderer();
-    if (layers.length > 0 && !renderer.isInitialized) {
-      renderer.initialize(device);
-    }
+    // No-op on the same device; a new device drops the splat scenes of the old one.
+    if (layers.length > 0) renderer.initialize(device);
 
     if (layers.length > 0 && !layers.every((layer) => renderer.hasScene(this.getSplatSceneKey(layer)))) {
       return null;

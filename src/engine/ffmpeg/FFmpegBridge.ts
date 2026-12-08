@@ -9,12 +9,13 @@ import type {
 } from './types';
 import { Logger } from '../../services/logger';
 import { parseEncodeProgressLine } from './bridge/ffmpegLogParsing';
+import { FFmpegCoreCrashError, runFFmpegCommand, type FFmpegRunnableCore } from './bridge/ffmpegCoreRun';
 import { FFmpegFrameStream, type FFmpegFrameStreamHost } from './bridge/ffmpegFrameStream';
 
 const log = Logger.create('FFmpegBridge');
 
 // FFmpeg WASM core interface (direct core, not @ffmpeg/ffmpeg wrapper)
-interface FFmpegCore {
+interface FFmpegCore extends FFmpegRunnableCore {
   FS: {
     writeFile: (path: string, data: Uint8Array | string, opts?: { canOwn?: boolean }) => void;
     readFile: (path: string) => Uint8Array<ArrayBuffer>;
@@ -24,8 +25,6 @@ interface FFmpegCore {
     rmdir?: (path: string) => void;
     stat?: (path: string) => { size: number };
   };
-  exec?: (...args: string[]) => number;
-  callMain?: (args: string[]) => number;
   setLogger: (logger: (log: { type: string; message: string }) => void) => void;
   setProgress: (handler: (progress: { progress: number; time: number }) => void) => void;
   reset: () => void;
@@ -97,6 +96,8 @@ export class FFmpegBridge {
       this.loadState = 'ready';
     } catch (error) {
       this.loadState = 'error';
+      // A failed download must not fail every later attempt in this tab.
+      this.loadPromise = null;
       throw error;
     }
   }
@@ -243,9 +244,13 @@ export class FFmpegBridge {
   private execute(args: string[]): number {
     if (!this.ffmpeg) throw new Error('FFmpeg not loaded');
     try {
-      if (typeof this.ffmpeg.exec === 'function') return this.ffmpeg.exec(...args);
-      if (typeof this.ffmpeg.callMain === 'function') return this.ffmpeg.callMain(args);
-      throw new Error('Loaded FFmpeg core has no executable entry point.');
+      return runFFmpegCommand(this.ffmpeg, args);
+    } catch (error) {
+      // An exception thrown out of the wasm call leaves the core mid-run;
+      // drop it so the next command starts on a freshly loaded core.
+      log.warn('FFmpeg stopped mid-command; the core will be reloaded', error);
+      this.terminate();
+      throw error;
     } finally {
       this.bumpHeapEpoch();
     }
@@ -295,7 +300,7 @@ export class FFmpegBridge {
     if (frames.length === 0) throw new Error('No frames to encode');
     const stream = await this.openFrameStream(settings, frames.length);
     try {
-      for (const frame of frames) stream.writeFrame(frame);
+      for (const frame of frames) await stream.writeFrame(frame);
       return await stream.finish(audioBuffer, onProgress);
     } finally {
       stream.abort();
@@ -313,7 +318,7 @@ export class FFmpegBridge {
     options: { segmentBudgetBytes?: number } = {},
   ): Promise<FFmpegFrameStream> {
     if (!this.ffmpeg) await this.load();
-    const core = this.ffmpeg;
+    let core = this.ffmpeg;
     if (!core) throw new Error('FFmpeg not loaded');
     if (this.activeStream) {
       log.warn('Aborting a previous FFmpeg frame stream that was never finished');
@@ -321,8 +326,18 @@ export class FFmpegBridge {
     }
     this.streamCounter += 1;
     const host: FFmpegFrameStreamHost = {
-      fs: core.FS,
-      run: (args, label, progress) => this.runEncodeCommand(args, label, progress),
+      get fs() { return core!.FS; },
+      run: (args, label, progress) => {
+        // Another command crashed the shared core: this stream's files are still in the old one.
+        if (this.ffmpeg !== core) throw new FFmpegCoreCrashError('The FFmpeg core was replaced');
+        this.runEncodeCommand(args, label, progress);
+      },
+      renewCore: async () => {
+        if (this.ffmpeg === core) this.terminate();
+        await this.load();
+        if (!this.ffmpeg) throw new Error('FFmpeg not loaded');
+        core = this.ffmpeg;
+      },
       onClosed: (closed) => {
         if (this.activeStream === closed) this.activeStream = null;
       },
@@ -353,12 +368,6 @@ export class FFmpegBridge {
     let exitCode: number;
     try {
       exitCode = this.execute(args);
-    } catch (error) {
-      // An exception thrown out of the wasm call leaves the core mid-run;
-      // drop it so the next command starts on a freshly loaded core.
-      log.warn(`FFmpeg aborted while ${label}; the core will be reloaded`, error);
-      this.terminate();
-      throw error;
     } finally {
       this.onProgress = undefined;
       core.reset?.();

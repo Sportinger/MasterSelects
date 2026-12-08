@@ -1,9 +1,9 @@
 import type { TimelineClip } from '../../../types';
 import type { GuidedTargetRef } from '../../../services/guidedActions';
 import { requestMediaSourceReveal } from '../../../services/mediaSourceReveal';
-import { startBatch, useHistoryStore } from '../../../stores/historyStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { openTutorialEditScope } from './tutorialEditScope';
 
 export const TUTORIAL_MEDIA_TARGET_ID = '$tutorial-media';
 export const TUTORIAL_CLIP_TARGET_ID = '$tutorial-clip';
@@ -42,12 +42,13 @@ export interface TimelineTutorialSandbox {
   trimClipToDuration: (duration: number) => void;
 }
 
-export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
+/** Null when the project takes no edits now; the tutorial then explains without its demo clip. */
+export function createTimelineTutorialSandbox(): TimelineTutorialSandbox | null {
   // Keep every tutorial-only mutation out of the user's undo tree. Cleanup
   // restores the small amount of view state history does not capture, then
-  // cancels this batch to restore the complete editable project snapshot.
-  const historyBatch = startBatch('Timeline tutorial sandbox');
-  const ownedHistoryBatchId = historyBatch.opened ? historyBatch.batchId : null;
+  // discards this scope to restore the complete editable project content.
+  const editScope = openTutorialEditScope('Timeline tutorial');
+  if (!editScope) return null;
   const initialMediaState = useMediaStore.getState();
   const initialTimelineState = useTimelineStore.getState();
   const mediaSnapshot = {
@@ -85,15 +86,18 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
       && clip.startTime + clip.duration > TUTORIAL_CLIP_START
     ))
   ));
-  const trackId = availableTrack?.id ?? useTimelineStore.getState().addTrack('video');
+  const trackId = availableTrack?.id
+    ?? editScope.run(() => useTimelineStore.getState().addTrack('video'));
 
-  const mediaId = useMediaStore.getState().createSolidItem(
+  const mediaId = editScope.run(() => useMediaStore.getState().createSolidItem(
     'Tutorial Clip',
     TUTORIAL_COLOR,
     null,
-  );
+  ));
   let clipId: string | null = null;
   let disposed = false;
+  // A project switch discards the demo edits before the tutorial itself is closed.
+  const isDisposed = () => disposed || !editScope.isOpen();
 
   useTimelineStore.setState({
     isDraggingPlayhead: false,
@@ -108,26 +112,27 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
   const removeCurrentTutorialClip = () => {
     if (!clipId) return;
     if (useTimelineStore.getState().clips.some((clip) => clip.id === clipId)) {
-      useTimelineStore.getState().removeClip(clipId);
+      const removedId = clipId;
+      editScope.run(() => useTimelineStore.getState().removeClip(removedId));
     }
     clipId = null;
   };
 
   const ensureClip = (): string | null => {
-    if (disposed) return null;
+    if (isDisposed()) return null;
     if (clipId && useTimelineStore.getState().clips.some((clip) => clip.id === clipId)) {
       return clipId;
     }
-    const nextClipId = useTimelineStore.getState().addSolidClip(
+    const nextClipId = editScope.run(() => useTimelineStore.getState().addSolidClip(
       trackId,
       TUTORIAL_CLIP_START,
       TUTORIAL_COLOR,
       TUTORIAL_CLIP_DURATION,
       true,
-    );
+    ));
     if (!nextClipId) return null;
     clipId = nextClipId;
-    useTimelineStore.getState().updateClip(nextClipId, {
+    editScope.run(() => useTimelineStore.getState().updateClip(nextClipId, {
       mediaFileId: mediaId,
       name: 'Tutorial Clip',
       source: {
@@ -136,12 +141,12 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
         naturalDuration: TUTORIAL_CLIP_DURATION,
         type: 'solid',
       },
-    });
+    }));
     return nextClipId;
   };
 
   const restoreTransientSnapshot = (snapshot: TimelineTransientSnapshot) => {
-    if (disposed) return;
+    if (isDisposed()) return;
     useTimelineStore.getState().pause();
     const snapshotTutorialClipId = snapshot.clips.find((clip) => (
       clip.mediaFileId === mediaId
@@ -150,7 +155,7 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
       removeCurrentTutorialClip();
     }
     clipId = snapshotTutorialClipId;
-    useTimelineStore.setState({
+    editScope.run(() => useTimelineStore.setState({
       clips: snapshot.clips,
       duration: snapshot.duration,
       isDraggingPlayhead: snapshot.isDraggingPlayhead,
@@ -158,7 +163,7 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
       primarySelectedClipId: snapshot.primarySelectedClipId,
       propertiesSelection: snapshot.propertiesSelection,
       selectedClipIds: new Set(snapshot.selectedClipIds),
-    });
+    }));
     useTimelineStore.getState().setPlayheadPosition(snapshot.playheadPosition);
   };
 
@@ -186,18 +191,17 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
       useTimelineStore.getState().pause();
       disposed = true;
 
-      // Cancel history first: cancelling restores the state captured when the
-      // sandbox batch opened. Applying the authoritative snapshots afterwards
-      // guarantees that history cannot re-introduce the temporary media/clip.
-      if (
-        ownedHistoryBatchId !== null
-        && useHistoryStore.getState().batchId === ownedHistoryBatchId
-      ) {
-        useHistoryStore.getState().cancelBatch();
-      }
       clipId = null;
+      // Another project is open: the snapshots below belong to the previous one.
+      if (!editScope.discard()) return;
+      // With project storage the discarded transaction restored the content, and edits that
+      // arrived meanwhile (a finished import) stay. Without it, the snapshots are authoritative
+      // and history cannot re-introduce the temporary media/clip.
       useTimelineStore.setState({
-        clips: timelineSnapshot.clips.filter((clip) => clip.mediaFileId !== mediaId),
+        ...(editScope.restoresContent ? {} : {
+          clips: timelineSnapshot.clips.filter((clip) => clip.mediaFileId !== mediaId),
+          tracks: timelineSnapshot.tracks,
+        }),
         duration: timelineSnapshot.duration,
         expandedTracks: new Set(timelineSnapshot.expandedTracks),
         isDraggingPlayhead: timelineSnapshot.isDraggingPlayhead,
@@ -207,14 +211,15 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
         scrollX: timelineSnapshot.scrollX,
         selectedClipIds: new Set(timelineSnapshot.selectedClipIds),
         targetTrackIdByType: { ...timelineSnapshot.targetTrackIdByType },
-        tracks: timelineSnapshot.tracks,
         zoom: timelineSnapshot.zoom,
       });
       useTimelineStore.getState().setPlayheadPosition(timelineSnapshot.playheadPosition);
       useMediaStore.setState({
         expandedFolderIds: [...mediaSnapshot.expandedFolderIds],
         selectedIds: mediaSnapshot.selectedIds.filter((id) => id !== mediaId),
-        solidItems: mediaSnapshot.solidItems.filter((item) => item.id !== mediaId),
+        ...(editScope.restoresContent ? {} : {
+          solidItems: mediaSnapshot.solidItems.filter((item) => item.id !== mediaId),
+        }),
       });
     },
     ensureClip,
@@ -228,30 +233,30 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
     getClipId: () => clipId,
     getMediaId: () => mediaId,
     getTrackId: () => trackId,
-    isDisposed: () => disposed,
+    isDisposed,
     moveClipTo: (startTime) => {
-      if (!clipId) return;
-      useTimelineStore.setState((state) => ({
+      if (!clipId || isDisposed()) return;
+      editScope.run(() => useTimelineStore.setState((state) => ({
         clips: state.clips.map((clip) => (
           clip.id === clipId ? { ...clip, startTime: Math.max(0, startTime) } : clip
         )),
-      }));
+      })));
     },
     pause: () => useTimelineStore.getState().pause(),
     play: () => useTimelineStore.getState().play(),
     prepareStep: (stepId) => {
-      if (disposed) return;
+      if (isDisposed()) return;
       useTimelineStore.getState().pause();
       useTimelineStore.setState({ scrollX: 0, zoom: 72 });
       window.requestAnimationFrame(() => {
-        if (!disposed) revealTutorialVideoTrack(trackId);
+        if (!isDisposed()) revealTutorialVideoTrack(trackId);
       });
       if (stepId === 'timeline-add-media') {
         removeCurrentTutorialClip();
         useTimelineStore.getState().selectClip(null);
         useTimelineStore.getState().setPlayheadPosition(0);
         window.setTimeout(() => {
-          if (!disposed) requestMediaSourceReveal(mediaId);
+          if (!isDisposed()) requestMediaSourceReveal(mediaId);
         }, 0);
         return;
       }
@@ -285,15 +290,15 @@ export function createTimelineTutorialSandbox(): TimelineTutorialSandbox {
     },
     setPlayhead: (time) => useTimelineStore.getState().setPlayheadPosition(time),
     trimClipToDuration: (duration) => {
-      if (!clipId) return;
+      if (!clipId || isDisposed()) return;
       const nextDuration = Math.max(0.25, duration);
-      useTimelineStore.setState((state) => ({
+      editScope.run(() => useTimelineStore.setState((state) => ({
         clips: state.clips.map((clip) => (
           clip.id === clipId
             ? { ...clip, duration: nextDuration, outPoint: clip.inPoint + nextDuration }
             : clip
         )),
-      }));
+      })));
     },
   };
 }

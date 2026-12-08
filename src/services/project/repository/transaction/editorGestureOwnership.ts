@@ -1,6 +1,7 @@
 import type { TransactionToken } from './ProjectTransactionCoordinator';
 import { beginEditorTransaction, commitEditorTransaction, cancelEditorTransaction, getEditorRepositorySession,
   ownsEditorTransaction, runEditorTransaction, getEditorTransactionToken } from './editorMutationRuntime';
+import { registerOpenEditSettler } from './openEditSettlement';
 interface Gesture { id: number; token: TransactionToken; label: string; owner: string; automatic: boolean; }
 const completions = new Map<number, ReturnType<typeof setTimeout>>();
 const frames = new Map<number, number>();
@@ -128,6 +129,12 @@ export function finishEditorGesture(id: number, cancel = false): void {
   finally { gestures.delete(gesture.owner); }
 }
 export function hasOpenEditorGestures(): boolean { return gestures.size !== 0; }
+/** Opening another project ends a drag or sheet that is still open; what the person changed so far is saved. */
+const unregisterSettler = registerOpenEditSettler(() => {
+  const open = [...gestures.values()].filter(gesture => ownsEditorTransaction(gesture.token));
+  for (const gesture of open) finishEditorGesture(gesture.id);
+  return open.length ? `saved ${open.length} open edit(s): ${open.map(gesture => gesture.label).join(', ')}` : null;
+});
 
 function scheduleAutomaticCompletion(id: number): void {
   const queuedFrame = frames.get(id); if (queuedFrame !== undefined) { cancelAnimationFrame(queuedFrame); frames.delete(id); }
@@ -145,6 +152,7 @@ function completeAfterFrame(id: number): void {
 }
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    unregisterSettler();
     for (const gesture of [...gestures.values()]) finishEditorGesture(gesture.id, true);
     if (typeof window !== 'undefined') for (const [type, listener] of eventListeners) window.removeEventListener(type, listener, { capture: true });
     if (typeof window !== 'undefined') for (const [type, listener] of bubbleListeners) window.removeEventListener(type, listener);

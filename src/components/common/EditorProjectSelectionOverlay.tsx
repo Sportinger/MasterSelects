@@ -495,7 +495,7 @@ export function EditorProjectSelectionOverlay({
 
           {recoveringProject && (
             <p className="editor-project-recovery" role="status">
-              Confirm the folder of “{recoveringProject}” in the folder dialog: the browser lost its saved access.
+              Confirm the folder of “{recoveringProject}” in the folder dialog: it was moved, or the browser lost its saved access.
             </p>
           )}
           {error && <p className="editor-project-error" role="alert">{error}</p>}

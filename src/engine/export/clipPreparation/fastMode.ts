@@ -6,8 +6,8 @@ import type { WebCodecsPlayer } from '../../WebCodecsPlayer';
 import type { RuntimeFrameProvider } from '../../../services/mediaRuntime/types';
 import { flags } from '../../featureFlags';
 import { describeUnsupportedProviderPlan, isCodecProviderBackend, isCodecProviderPlan, selectRuntimeFrameProviderPlan } from '../../../services/mediaRuntime/providerSelection';
-import { ensureRuntimeFrameProvider } from '../../../services/mediaRuntime/runtimePlayback';
 import { releaseExportClipRuntime } from './cleanup';
+import { startExportCodecProvider } from './codecProviderStart';
 import type { ClipPreparationModeResult, ExportClipState } from '../ClipPreparation';
 import {
   createExportPreparationAdmissionError,
@@ -98,12 +98,12 @@ export async function initializeFastMode(
             if (state.lazyFrameProvider) state.lazyFrameProvider.releaseAdmission = release;
           });
           state.runtimeSource = runtimeSource;
-          const frameProvider = await ensureRuntimeFrameProvider(runtimeSource, 'export', clipTime);
-          if (!frameProvider?.seekExact) {
+          try {
+            state.frameProvider = await startExportCodecProvider(clip, mediaFile, runtimeSource, clipTime);
+          } catch (error) {
             releaseExportClipRuntime(state);
-            throw new Error(`Codec-provider export failed to initialize for clip "${clip.name}".`);
+            throw error;
           }
-          state.frameProvider = frameProvider;
         },
         release: () => releaseExportClipRuntime(state),
       };
@@ -128,14 +128,7 @@ export async function initializeFastMode(
         runtimeOwnerId,
         runtimeSource,
       });
-      const frameProvider = await ensureRuntimeFrameProvider(
-        runtimeSource,
-        'export',
-        clipTime,
-      );
-      if (!frameProvider?.seekExact) {
-        throw new Error(`Codec-provider export failed to initialize for clip "${clip.name}".`);
-      }
+      const frameProvider = await startExportCodecProvider(clip, mediaFile, runtimeSource, clipTime);
       await frameProvider.seekExact(clipTime);
       clipStates.set(clip.id, {
         clipId: clip.id,

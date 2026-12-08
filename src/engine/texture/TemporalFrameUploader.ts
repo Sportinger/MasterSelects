@@ -1,3 +1,4 @@
+import { fitTextureSize, mustCopyVideo } from './gpuUploadGuard';
 import type { SourceFrameResource } from '../../services/mediaRuntime/sourceFrames/SourceFrameService';
 import { supportsExternalTextures } from './externalTextureSupport';
 
@@ -60,7 +61,7 @@ export class TemporalFrameUploader {
     this.device.queue.writeBuffer(this.transformBuffer, 0, new Float32Array([m[0], m[1], m[2], 0, m[3], m[4], m[5], 0]));
     const isImage = 'image' in surface;
     if (!isImage && !surface.frame.codedWidth) throw new Error('Temporal source frame was closed before upload.');
-    const copied = isImage || !this.module;
+    const copied = isImage || !this.module || mustCopyVideo(this.device, surface.frame);
     const rotation = ((surface.rotation % 360) + 360) % 360;
     if (![0, 90, 180, 270].includes(rotation)) throw new Error('Unsupported source rotation.');
     const key = `${copied ? 'image' : 'video'}:${rotation}`;
@@ -76,8 +77,8 @@ export class TemporalFrameUploader {
     let resource: GPUTextureView | GPUExternalTexture;
     if (copied) {
       const source = isImage ? surface.image : surface.frame;
-      const width = isImage ? surface.width : surface.frame.displayWidth;
-      const height = isImage ? surface.height : surface.frame.displayHeight;
+      const { width, height } = isImage ? fitTextureSize(this.device, surface.width, surface.height)
+        : fitTextureSize(this.device, surface.frame.displayWidth, surface.frame.displayHeight);
       if (this.imageTexture?.width !== width || this.imageTexture.height !== height) {
         this.imageTexture?.destroy();
         this.imageTexture = this.device.createTexture({ label: 'temporal-proxy-transfer',

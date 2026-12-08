@@ -1,3 +1,4 @@
+import { fitTextureSize } from '../../texture/gpuUploadGuard';
 import { Logger } from '../../../services/logger';
 import type { SceneCamera, SceneLayer3DData, ScenePlaneLayer, SceneVoxelLayer } from '../../scene/types';
 import type { MaskTextureManager } from '../../texture/MaskTextureManager';
@@ -135,7 +136,7 @@ export class PlanePass {
     ) {
       cached?.texture.destroy();
       const texture = device.createTexture({
-        size: { width: sourceState.width, height: sourceState.height },
+        size: fitTextureSize(device, sourceState.width, sourceState.height),
         format: 'rgba8unorm',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -165,7 +166,7 @@ export class PlanePass {
       device.queue.copyExternalImageToTexture(
         { source: sourceState.source },
         { texture: cached.texture },
-        { width: sourceState.width, height: sourceState.height },
+        fitTextureSize(device, sourceState.width, sourceState.height),
       );
       cached.uploadedRevision = revision ?? undefined;
     } catch (error) {

@@ -6,6 +6,7 @@ import {
   QTFF,
   type InputVideoTrack,
 } from 'mediabunny';
+import { PACKET_TIME_EPSILON } from '../codec/CodecFrameProviderBase';
 import { TURBORES_BLOB_CACHE_BYTES } from './turboResResourceEstimate';
 import {
   getTurboResProResFourCC,
@@ -128,7 +129,8 @@ export class TurboResPacketSource implements TurboResPacketReader {
       ? Math.max(0, this.metadata.duration - Number.EPSILON)
       : Number.POSITIVE_INFINITY;
     const targetTime = Math.min(maxTime, Math.max(0, timeSeconds));
-    const packet = await this.sink.getPacket(targetTime)
+    // Mediabunny snaps to a frame boundary only within float rounding of the value itself.
+    const packet = await this.sink.getPacket(targetTime + PACKET_TIME_EPSILON)
       ?? await this.sink.getFirstPacket();
     return packet as TurboResPacket | null;
   }

@@ -127,6 +127,19 @@ describe('restoring the last opened project across backends', () => {
     expect(lastOpened()).toEqual({ kind: 'fsa', handle: folder });
   });
 
+  // Production: "Project resume failed: A requested file or directory could not be found", on every click.
+  it('names a missing folder on Resume once and forgets it', async () => {
+    const gone = Object.assign(new MemoryDirectory('gone'), {
+      queryPermission: async () => 'prompt' as PermissionState, requestPermission: async () => 'granted' as PermissionState,
+      keys: () => ({ next: async () => { throw new DOMException('gone', 'NotFoundError'); } }) });
+    handles.set(getTabLastProjectHandleKey(), dir(gone as unknown as MemoryDirectory));
+    const core = new ProjectCoreService(fileStorageService);
+    await expect(core.restoreLastProject()).resolves.toBe(false);
+    expect(core.needsPermission()).toBe(true);
+    await expect(core.requestPendingPermission()).rejects.toThrow('"gone" was not found');
+    expect(core.needsPermission()).toBe(false);
+    expect(handles.has(getTabLastProjectHandleKey())).toBe(false);
+  });
   it('does not reopen an earlier Android mirror instead of the browser project created since', async () => {
     const core = new ProjectCoreService(fileStorageService);
     const mirror = await opfsRoot.getDirectoryHandle('Folder Cut (Android 1)', { create: true });

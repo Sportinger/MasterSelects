@@ -1,5 +1,6 @@
 import { Logger } from '../../../services/logger';
 import { vfPipelineMonitor } from '../../../services/vfPipelineMonitor';
+import { fitTextureSize, mustCopyVideo } from '../gpuUploadGuard';
 import { shouldStageHtmlVideoFrame } from '../videoFrameCopyPolicy';
 
 const log = Logger.create('ScrubbingCache');
@@ -22,6 +23,10 @@ export class LastFrameCache {
 
   constructor(device: GPUDevice) {
     this.device = device;
+  }
+
+  mustCopyVideo(video: HTMLVideoElement): boolean {
+    return mustCopyVideo(this.device, video);
   }
 
   captureVideoFrame(video: HTMLVideoElement, ownerId?: string): boolean {
@@ -48,7 +53,7 @@ export class LastFrameCache {
 
     if (!canReuseExisting) {
       texture = this.device.createTexture({
-        size: [width, height],
+        size: fitTextureSize(this.device, width, height),
         format: 'rgba8unorm',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -60,7 +65,7 @@ export class LastFrameCache {
       this.device.queue.copyExternalImageToTexture(
         { source: video },
         { texture: texture! },
-        [width, height]
+        fitTextureSize(this.device, width, height)
       );
       if (createdFreshTexture) {
         this.textures.set(video, texture!);
@@ -98,7 +103,7 @@ export class LastFrameCache {
 
       if (!texture || !existingSize || existingSize.width !== width || existingSize.height !== height) {
         texture = this.device.createTexture({
-          size: [width, height],
+          size: fitTextureSize(this.device, width, height),
           format: 'rgba8unorm',
           usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
         });
@@ -113,7 +118,7 @@ export class LastFrameCache {
       this.device.queue.copyExternalImageToTexture(
         { source: bitmap },
         { texture },
-        [width, height]
+        fitTextureSize(this.device, width, height)
       );
       bitmap.close();
       this.mediaTimes.set(video, video.currentTime);

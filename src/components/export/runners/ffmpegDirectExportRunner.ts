@@ -201,7 +201,7 @@ export async function runFfmpegDirectExport(
         }
 
         if (i === 0) log.debug(`Frame 0: Got pixels: ${pixels ? pixels.length : 'null'}`);
-        const frameSlot = stream.writeFrame(pixels);
+        const frameSlot = await stream.writeFrame(pixels);
         if (!input.includeAlpha) forceOpaqueAlpha(frameSlot);
 
         if (i < 3 || i % 30 === 0) {

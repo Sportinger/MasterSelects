@@ -27,11 +27,16 @@ Legacy `project.json` folders and `.msproj` packages are converted in place on
 first open: the repository is added to the same folder through a separate,
 read-only import path, and the old files stay unchanged. Opening old work does
 not overwrite its source format.
+Fields an old project carries but the editor no longer stores (such as the saved
+YouTube searches of projects from spring 2026) are left out and named in the log;
+they never stop the project from opening.
 An incomplete or unreadable source is reported instead of being replaced with
 a new blank project.
 
 Project opening prepares the new session before activation. Switching flushes
-the previous session first; failure leaves its state available. Project
+the previous session first; failure leaves its state available. An edit that
+is still open when another project is opened ends first: a drag or a phone sheet
+is saved, the demo clip of the guided tour is removed. Both are named in the log. Project
 switches are outside content undo. Recent, startup, Android and Native Helper
 entrypoints use the same session handoff.
 
@@ -355,10 +360,12 @@ stored in Safari's browser storage do not appear there; take them along as
 When the disk runs full, Chrome may evict a site's storage. The project folders
 stay on disk, but the folder and file handles stored in IndexedDB are gone; the
 recent list (localStorage) usually survives. Clicking such a recent project then
-asks for its folder instead of failing:
+asks for its folder instead of failing. A project folder that was moved, renamed
+or deleted on disk is handled the same way; **Resume** names the missing folder
+and is no longer offered for it:
 
-- The chooser says *Confirm the folder of “frida” in the folder dialog: the
-  browser lost its saved access.* and opens the folder dialog at once (the
+- The chooser says *Confirm the folder of “frida” in the folder dialog: it was
+  moved, or the browser lost its saved access.* and opens the folder dialog at once (the
   click is the needed user gesture). **File > Open Recent** shows *Confirm
   the folder of “frida”* in its progress overlay.
 - If Chrome remembers the project's folder (below), the dialog opens there:

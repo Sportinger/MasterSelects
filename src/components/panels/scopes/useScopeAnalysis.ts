@@ -69,6 +69,7 @@ export function useGpuScope(
 ) {
   const isEngineReady = useEngineStore((s) => s.isEngineReady);
   const rendererRef = useRef<ScopeRenderer | null>(null);
+  const rendererDeviceRef = useRef<GPUDevice | null>(null);
   const ctxRef = useRef<GPUCanvasContext | null>(null);
   const rafRef = useRef(0);
   const lastTimeRef = useRef(0);
@@ -102,8 +103,15 @@ export function useGpuScope(
       }
       ctxRef.current = ctx;
 
+      // After a GPU device loss the renderer of the old device cannot draw any more.
+      if (rendererDeviceRef.current !== device) {
+        rendererRef.current?.destroy();
+        rendererRef.current = null;
+        lastAnalyzedRenderTimeRef.current = null;
+      }
       if (!rendererRef.current) {
         rendererRef.current = new ScopeRenderer(device, format);
+        rendererDeviceRef.current = device;
       }
       initedRef.current = true;
     };

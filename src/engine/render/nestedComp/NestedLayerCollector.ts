@@ -1,3 +1,4 @@
+import { videoFrameLayerSource } from '../../texture/videoFrameLayerSource';
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { Layer, LayerRenderData } from '../../core/types';
 import type { TextureManager } from '../../texture/TextureManager';
@@ -261,10 +262,10 @@ export class NestedLayerCollector {
       // VideoFrame
       if (layer.source.videoFrame) {
         const frame = layer.source.videoFrame;
-        const extTex = this.textureManager.importVideoTexture(frame);
-        if (extTex) {
+        const frameSource = videoFrameLayerSource(this.textureManager, frame, `nested:${layer.id}`, layer.source.videoRotation);
+        if (frameSource) {
           result.push({
-            layer, isVideo: true, externalTexture: extTex, textureView: null,
+            layer, ...frameSource,
             sourceWidth: frame.displayWidth, sourceHeight: frame.displayHeight,
           });
           continue;
@@ -364,8 +365,8 @@ export class NestedLayerCollector {
           runtimeFrameRead?.frameHandle?.timestamp,
           targetMediaTime
         );
-        const extTex = this.textureManager.importVideoTexture(runtimeFrame);
-        if (extTex) {
+        const frameSource = videoFrameLayerSource(this.textureManager, runtimeFrame, `nested:${layer.id}`, layer.source.videoRotation);
+        if (frameSource) {
           if (runtimeProviderKey) {
             this.lastSuccessfulVideoProviderKey.set(layerReuseKey, runtimeProviderKey);
           }
@@ -373,7 +374,7 @@ export class NestedLayerCollector {
             reason: holdingFrame ? 'same_provider_pending' : 'runtime_frame',
           });
           result.push({
-            layer, isVideo: true, externalTexture: extTex, textureView: null,
+            layer, ...frameSource,
             sourceWidth: runtimeFrame.displayWidth, sourceHeight: runtimeFrame.displayHeight,
             displayedMediaTime, targetMediaTime, previewPath: 'webcodecs',
           });
@@ -399,8 +400,8 @@ export class NestedLayerCollector {
             frame.timestamp,
             targetMediaTime
           );
-          const extTex = this.textureManager.importVideoTexture(frame);
-          if (extTex) {
+          const frameSource = videoFrameLayerSource(this.textureManager, frame, `nested:${layer.id}`, layer.source.videoRotation);
+          if (frameSource) {
             if (providerKey) {
               this.lastSuccessfulVideoProviderKey.set(layerReuseKey, providerKey);
             }
@@ -408,7 +409,7 @@ export class NestedLayerCollector {
               reason: holdingFrame ? 'same_provider_pending' : 'provider_frame',
             });
             result.push({
-              layer, isVideo: true, externalTexture: extTex, textureView: null,
+              layer, ...frameSource,
               sourceWidth: frame.displayWidth, sourceHeight: frame.displayHeight,
               displayedMediaTime, targetMediaTime, previewPath: 'webcodecs',
             });

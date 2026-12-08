@@ -1,7 +1,7 @@
 import type { ProjectFile, ProjectUIState } from '../../types/project.types';
 import type { ProjectClip, ProjectComposition, ProjectTrack } from '../../types/composition.types';
 import type { BlobReference, EntityDTO, JsonValue, RecordReference } from '../contracts';
-import { classifyFields } from './fieldOwnership';
+import { classifyFields, type UnknownFieldHandler } from './fieldOwnership';
 import { ProjectFileFields, ProjectCompositionFields, ProjectClipFields, ProjectTrackFields, ProjectMediaFileFields } from './fieldClassifications';
 import { splitNestedDomain, restoreNestedDomain, type NestedDomainSplit } from './nestedOwnership';
 import { decodeAggregate, domainJson, encodeAggregate, entityKey } from './jsonBoundary';
@@ -46,12 +46,13 @@ export function encodeCompositionTrack(compositionId: string, track: ProjectTrac
 }
 
 /** Canonical and noncanonical fields are split before any content hash is requested. */
-export function encodeProjectDomains(project: ProjectFile): EncodedProjectDomains {
+export function encodeProjectDomains(project: ProjectFile, options: { onUnknownField?: UnknownFieldHandler } = {}): EncodedProjectDomains {
+  const { onUnknownField } = options;
   // Validate the complete boundary, including workspace/journals, before splitting it.
   rejectRepositoryMarkers(domainJson(project));
   const entities = new Map<string, EntityDTO>();
   const journals: DomainJournal[] = [];
-  const top = classifyFields(project, ProjectFileFields);
+  const top = classifyFields(project, ProjectFileFields, onUnknownField);
   const workspace: ObjectValue = { top: top.workspace ?? {}, fields: {}, resolvers: {}, cache: {}, updatedAt: project.updatedAt };
   workspace.nested = {};
   const nested = workspace.nested as ObjectValue;
@@ -61,7 +62,7 @@ export function encodeProjectDomains(project: ProjectFile): EncodedProjectDomain
   const root: ObjectValue = {};
   const add = (key: string, type: string, value: unknown): JsonValue => {
     const schemaTypes: Record<string,string> = { 'clip-aggregate': 'ProjectClip', 'track-aggregate': 'ProjectTrack', 'composition-aggregate': 'ProjectComposition', 'media-aggregate': 'ProjectMediaFile', 'signals-aggregate': 'ProjectSignalState', 'audio-artifacts': 'ProjectAudioState', 'document-aggregate': 'ProjectDocument', 'documents-inline': 'DocumentsProjectState', 'documents-manifest': 'DocumentsProjectManifest', 'midi-bindings': 'ProjectMIDIState', 'export-definitions': 'ProjectExportStoreData', 'seedance-run': 'SeedancePreproductionRun', 'seedance-state': 'SeedancePreproductionProjectState', 'flashboard-board': 'ProjectFlashBoardState', 'storyboard-aggregate': 'StoryboardProjectState' };
-    const splitValue: NestedDomainSplit = schemaTypes[type] ? splitNestedDomain(domainJson(value), schemaTypes[type]) : { content: domainJson(value), patches: {} };
+    const splitValue: NestedDomainSplit = schemaTypes[type] ? splitNestedDomain(domainJson(value), schemaTypes[type], onUnknownField) : { content: domainJson(value), patches: {} };
     const journalPatches = splitValue.patches.journal;
     if (journalPatches) journals.push({ id: 'fields/' + key, kind: 'domain-field-journal', value: domainJson(journalPatches), blobs: [], references: [] });
     const localPatches = Object.fromEntries(Object.entries(splitValue.patches).filter(([classification]) => classification !== 'journal'));
@@ -96,7 +97,7 @@ export function encodeProjectDomains(project: ProjectFile): EncodedProjectDomain
   }
   root.media = add(entityKey('membership', 'project', 'media'), 'domain-membership', project.media.map((media) => {
     const key = entityKey('media', 'project', media.id);
-    const content = split(key, classifyFields(media, ProjectMediaFileFields));
+    const content = split(key, classifyFields(media, ProjectMediaFileFields, onUnknownField));
     if (Array.isArray(content.linkedSources)) {
       const linkedLocators: ObjectValue = {};
       content.linkedSources = content.linkedSources.map((source) => {
@@ -111,13 +112,13 @@ export function encodeProjectDomains(project: ProjectFile): EncodedProjectDomain
   }));
   root.compositions = add(entityKey('membership', 'project', 'compositions'), 'domain-membership', project.compositions.map((composition) => {
     const key = entityKey('composition', 'project', composition.id);
-    const content = split(key, classifyFields(composition, ProjectCompositionFields));
+    const content = split(key, classifyFields(composition, ProjectCompositionFields, onUnknownField));
     const view = project.uiState?.compositionViewState?.[composition.id];
     if (view && 'inPoint' in view) content.$inPoint = view.inPoint;
     if (view && 'outPoint' in view) content.$outPoint = view.outPoint;
     content.tracks = add(entityKey('membership', composition.id, 'tracks'), 'domain-membership', composition.tracks.map((track) => {
       const trackKey = entityKey('track', composition.id, track.id);
-      const trackContent = split(trackKey, classifyFields(track, ProjectTrackFields));
+      const trackContent = split(trackKey, classifyFields(track, ProjectTrackFields, onUnknownField));
       if (trackContent.audioState) {
         const audio = object(trackContent.audioState);
         fields[`${trackKey}/audio`] = Object.fromEntries(TRACK_AUDIO_WORKSPACE_FIELDS.filter((name) => name in audio).map((name) => [name, audio[name]]));
@@ -127,7 +128,7 @@ export function encodeProjectDomains(project: ProjectFile): EncodedProjectDomain
     }));
     content.clips = add(entityKey('membership', composition.id, 'clips'), 'domain-membership', composition.clips.map((clip) => {
       const clipKey = entityKey('clip', composition.id, clip.id);
-      return add(clipKey, 'clip-aggregate', split(clipKey, classifyFields(clip, ProjectClipFields)));
+      return add(clipKey, 'clip-aggregate', split(clipKey, classifyFields(clip, ProjectClipFields, onUnknownField)));
     }));
     if (content.masterAudioState) {
       const master = object(content.masterAudioState);

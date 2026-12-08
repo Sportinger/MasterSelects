@@ -49,9 +49,7 @@ export class GaussianSplatSceneLoader {
     if (!device) return false;
 
     const renderer = getGaussianSplatGpuRenderer();
-    if (!renderer.isInitialized) {
-      renderer.initialize(device);
-    }
+    renderer.initialize(device);
 
     if (renderer.hasScene(options.sceneKey)) {
       this.clearGaussianSplatLoadProgress(options.sceneKey);

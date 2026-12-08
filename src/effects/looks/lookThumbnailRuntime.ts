@@ -10,6 +10,7 @@ import {
   type LookRaster, type LookThumbnailInfo, type LookThumbnailView,
 } from './lookThumbnailViews';
 import { guardGpuDevice } from '../../engine/core/gpuPipelineGuard';
+import { registerGpuDeviceOwner } from '../../engine/core/gpuDeviceOwners';
 
 const log = Logger.create('LookThumbnailRuntime');
 
@@ -185,14 +186,7 @@ class LookThumbnailRuntime {
       .then((device) => device && guardGpuDevice(device, 'look-thumbnails'))
       .then((device) => {
         if (device) {
-          void device.lost.then(() => {
-            if (this.device !== device) return;
-            this.pipeline?.destroy();
-            this.pipeline = null;
-            this.pipelineReady = null;
-            this.releaseSource();
-            this.device = null;
-          });
+          void device.lost.then(() => this.releaseDevice(device));
         }
         return device;
       })
@@ -200,6 +194,16 @@ class LookThumbnailRuntime {
         this.deviceRequest = null;
       });
     return this.deviceRequest;
+  }
+
+  /** The own or shared editor device is gone: the next capture rebuilds on the live one. */
+  releaseDevice(device: GPUDevice | null): void {
+    if (!device || this.device !== device) return;
+    this.pipeline?.destroy();
+    this.pipeline = null;
+    this.pipelineReady = null;
+    this.releaseSource();
+    this.device = null;
   }
 
   getCached(cacheKey: string): ImageBitmap | null {
@@ -375,6 +379,7 @@ const hotData = import.meta.hot?.data as LookThumbnailHotData | undefined;
 const parkedRuntime = hotData?.runtime;
 export const lookThumbnailRuntime = parkedRuntime && typeof parkedRuntime.getPreviewInfo === 'function'
   ? parkedRuntime : new LookThumbnailRuntime();
+registerGpuDeviceOwner('look-thumbnails', device => lookThumbnailRuntime.releaseDevice?.(device));
 
 if (import.meta.hot) {
   import.meta.hot.dispose((data: LookThumbnailHotData) => {

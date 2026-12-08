@@ -125,6 +125,18 @@ describe('chunk load recovery', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  // Production 3.4.4: most failures of real visitors were iPhone pages sent to the background while loading.
+  it('waits until a background page is visible again, without spending the reload', async () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    await expect(failedViteImport(new Error('Importing a module script failed.'))).rejects.toThrow();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(reload).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(marker)).toBeNull();
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
   it('waits for the connection instead of reloading offline', async () => {
     vi.stubGlobal('navigator', { onLine: false });
     const error = new TypeError('Failed to fetch dynamically imported module: /assets/renderHostPort.js');

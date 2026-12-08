@@ -101,4 +101,12 @@ describe('GOP engine with a frame-threaded decoder', () => {
     expect(engine.stats.stalls).toBeGreaterThan(0);
     engine.close();
   });
+  it.each([[33, 32], [0, 1]])('answers a frame the decoder never produces (%i) with its neighbour %i only in nearest mode', async (missing, neighbour) => {
+    const engine = new GopDecodeEngine(source(90), 'TEST');
+    await engine.attachDecoder(async callbacks => threadedDecoder(callbacks, 0, true, [missing]));
+    await expect(engine.decodeFrame(missing)).rejects.toThrow(`TEST frame ${missing} was not produced`);
+    expect((await engine.decodeFrame(missing, 'nearest')).timestamp).toBe(Math.round(neighbour * FRAME_US));
+    expect((await engine.decodeFrame(missing + 1)).timestamp).toBe(Math.round((missing + 1) * FRAME_US));
+    engine.close();
+  });
 });
