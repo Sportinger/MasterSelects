@@ -14,6 +14,7 @@ import { stageEditorTimeline } from '../project/repository/transaction/editorTim
 import { getRepositoryStore, withRepositoryHydration } from '../project/repository/transaction/storeMutationBoundary';
 import type { LogicalEntityChange } from '../project/repository/transaction/ProjectTransactionCoordinator';
 import { releaseClipTreeRuntimeBindings } from '../mediaRuntime/clipBindings';
+import { isExclusiveTimelineMutationLeaseActive, untilExclusiveTimelineMutationLeaseEnds } from '../../stores/timeline/exclusiveMutationLease';
 import { renderHostPort } from '../render/renderHostPort';
 import { authoredClipFields, changedFields, createClipShell, patchLiveClip } from './clipPatch';
 import { decodeFocus, focusChanges, idOfKey, members } from './focusedProject';
@@ -149,8 +150,9 @@ async function reloadClip(saved: SerializableClip): Promise<void> {
   const isCurrent = () => loads.get(saved.id) === load && timelineState().timelineSessionId === session;
   try {
     const staged = await stageEditorTimeline(start, mediaState(), { ...composition, timelineData: { ...composition.timelineData, clips: [saved] } }, new AbortController().signal,
-      patch => { if (isCurrent()) withRepositoryHydration(() => getRepositoryStore('timeline')!.setState({ ...(patch.clips ? { clips: patch.clips } : {}), ...(patch.clipKeyframes ? { clipKeyframes: patch.clipKeyframes } : {}) })); },
+      patch => { if (isCurrent()) if (isExclusiveTimelineMutationLeaseActive()) void untilExclusiveTimelineMutationLeaseEnds().then(() => { if (isCurrent()) void reloadClip(saved); }); else withRepositoryHydration(() => getRepositoryStore('timeline')!.setState({ ...(patch.clips ? { clips: patch.clips } : {}), ...(patch.clipKeyframes ? { clipKeyframes: patch.clipKeyframes } : {}) })); },
       () => ({ ...timelineState(), timelineSessionId: isCurrent() ? session + 1 : -1 }));
+    await untilExclusiveTimelineMutationLeaseEnds();
     const loaded = staged.state.clips?.[0], current = timelineState().clips.find(clip => clip.id === saved.id);
     // Deleted, switched away or given another source meanwhile.
     if (!isCurrent() || !loaded || !current || current.source !== placed.source) { staged.abandon(); return; }

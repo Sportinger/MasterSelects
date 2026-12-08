@@ -14,13 +14,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+// The dashboard's own condition; Node 24 (package.json engines) runs the TypeScript file directly.
+import { automatedDiagnosticTrafficSql } from '../functions/lib/diagnosticTraffic.ts';
 
 const STATUS_PATH = '/var/lib/masterselects-aws-control/status.json';
 const OVERVIEW_PATH = '/var/lib/masterselects-aws-public/overview.json';
-// Same matching as functions/lib/diagnosticTraffic.ts, which the dashboard uses.
-const CRAWLER_SQL = `(lower(COALESCE(user_agent, '')) LIKE '%bot%' OR lower(COALESCE(user_agent, '')) LIKE '%spider%'
-  OR lower(COALESCE(user_agent, '')) LIKE '%crawler%' OR lower(COALESCE(user_agent, '')) LIKE '%headlesschrome%'
-  OR lower(COALESCE(user_agent, '')) LIKE '%meta-external%' OR lower(COALESCE(user_agent, '')) LIKE '%meta-webindexer%')`;
 
 /** Note of a group closed only because it stopped happening: unlike browser noise, its return means work. */
 export const WATCHED_NOTE_PREFIX = 'Not seen since';
@@ -42,7 +40,7 @@ export function versionNumber(version) {
 }
 
 /**
- * The state of one group. `versions` holds its sessions per app version, without crawlers; `fix` is
+ * The state of one group. `versions` holds its sessions per app version, without automated ones; `fix` is
  * where the status commit landed: null without a status commit, { version: null } when it is in no release.
  */
 export function classifyGroup(status, versions, fix) {
@@ -108,7 +106,7 @@ async function queryTelemetry() {
   };
   const [versions, messages] = await Promise.all([
     query(`SELECT fingerprint fp, app_version version, count(distinct session_id) sessions,
-      count(distinct CASE WHEN ${CRAWLER_SQL} THEN session_id END) crawlers, max(occurred_at) last
+      count(distinct CASE WHEN ${automatedDiagnosticTrafficSql} THEN session_id END) automated, max(occurred_at) last
       FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL GROUP BY 1,2`),
     query(`SELECT fingerprint fp, substr(max(message),1,160) message FROM app_diagnostic_events
       WHERE kind='client_runtime' AND fingerprint IS NOT NULL GROUP BY 1`),
@@ -121,7 +119,7 @@ export function buildLedger({ versions, messages, statuses, loopStatuses, releas
   const groups = new Map();
   for (const row of versions) {
     const group = groups.get(row.fp) ?? { fingerprint: row.fp, versions: [] };
-    group.versions.push({ version: row.version, people: row.sessions - row.crawlers, last: row.last });
+    group.versions.push({ version: row.version, people: row.sessions - row.automated, automated: row.automated, last: row.last });
     groups.set(row.fp, group);
   }
   return [...groups.values()].map((group) => {
@@ -132,6 +130,7 @@ export function buildLedger({ versions, messages, statuses, loopStatuses, releas
       fingerprint: group.fingerprint,
       state: classifyGroup(status, group.versions, fix),
       people: group.versions.reduce((sum, entry) => sum + entry.people, 0),
+      automated: group.versions.reduce((sum, entry) => sum + entry.automated, 0),
       // The total adds up every version; whether a fix held shows only here.
       peopleSinceFix: fix?.version ? group.versions.filter(entry => versionNumber(entry.version) >= versionNumber(fix.version))
         .reduce((sum, entry) => sum + entry.people, 0) : null,
@@ -163,7 +162,7 @@ async function main() {
     console.log(`\n== ${state} (${rows.length})`);
     for (const row of rows) {
       const fix = row.revision ? ` ${row.revision.slice(0, 9)}${row.fixedIn ? ` in ${row.fixedIn}` : ''}` : '';
-      console.log(`${row.fingerprint.slice(0, 12)} | ${row.people} people${row.peopleSinceFix === null ? '' : ` (${row.peopleSinceFix} since the fix)`} | ${row.lastSeen.slice(0, 10)} on ${row.lastVersion}${fix} | ${row.message.slice(0, 110)}`);
+      console.log(`${row.fingerprint.slice(0, 12)} | ${row.people} people${row.peopleSinceFix === null ? '' : ` (${row.peopleSinceFix} since the fix)`}${row.automated ? ` + ${row.automated} automated` : ''} | ${row.lastSeen.slice(0, 10)} on ${row.lastVersion}${fix} | ${row.message.slice(0, 110)}`);
     }
   }
   console.log('\nMark a group: ssh fassandra.de node /home/admin/masterselects-social/current/repair/status-cli.mjs set <fingerprint> fixed|ignored --by <agent> [--revision <commit>] --note "<tests and platforms>"');

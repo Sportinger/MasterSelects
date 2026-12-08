@@ -7,7 +7,7 @@ import { decodeProjectDomains } from '../domains/projectDomains';
 import { decodeOwnedAggregate, object } from './domainAdapters/aggregatePlan';
 import { getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
 import { getEditorRepositorySession, getEditorRepositoryWorkspace } from './editorMutationRuntime';
-import { blockEditorContentPublication, publishEditorContentProjection, readEditorContentPublication } from './editorPublication';
+import { holdEditorContentPublication, readEditorContentPublication } from './editorPublication';
 import { stageEditorTimeline } from './editorTimelineRestore';
 import type { MediaState } from '../../../../stores/mediaStore/types';
 import type { TimelineStore } from '../../../../stores/timeline/types';
@@ -20,7 +20,7 @@ import { syncHistoryRehydratedTimelineRuntimeResources } from '../../../timeline
 import { scheduleMediaSourceArtifactProjectionForClips } from '../../../mediaArtifacts/mediaSourceArtifacts';
 import { layerBuilder } from '../../../layerBuilder';
 import { renderHostPort } from '../../../render/renderHostPort';
-import { isExclusiveTimelineMutationLeaseActive } from '../../../../stores/timeline/exclusiveMutationLease';
+import { isExclusiveTimelineMutationLeaseActive, untilExclusiveTimelineMutationLeaseEnds } from '../../../../stores/timeline/exclusiveMutationLease';
 import { readDocumentsManifest } from '../../../documents/documentArtifacts';
 import { readEditorProjectionJournals, readInitialEditorFlashBoard, restoreEditorFlashBoardAuthoredFields } from './editorJournalHydration';
 import { scheduleLinkedMediaConnection, startScheduledLinkedMediaConnection } from './editorLinkedMediaConnection';
@@ -46,7 +46,7 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
   if (!timelineStore || !mediaStore) throw new RepositoryError('ownership', 'Editor stores are not initialized');
   const timelineBefore = timelineStore.getState() as TimelineStore, mediaBefore = mediaStore.getState() as MediaState;
   if (timelineBefore.isExporting || isExclusiveTimelineMutationLeaseActive()) throw new RepositoryError('ownership', 'Cannot activate during export or a verified kernel operation');
-  blockEditorContentPublication(); stopInternalPosition(); withRepositoryHydration(stopTimelineAudioPlayback);
+  const release = holdEditorContentPublication(); stopInternalPosition(); withRepositoryHydration(stopTimelineAudioPlayback);
   const priorStores = new Map(['timeline', 'media', 'documents', 'tracking', 'storyboard', 'seedance', 'midi', 'export', 'dock', 'flashboard'].map(domain => [domain, getRepositoryStore(domain)?.getState()]));
   let staged: Awaited<ReturnType<typeof stageEditorTimeline>> | null = null, swapped = false;
   try {
@@ -110,6 +110,7 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
       if (!isRuntimeInstalled() || (timelineStore.getState() as TimelineStore).timelineSessionId !== staged?.state.timelineSessionId) return;
       withRepositoryHydration(() => timelineStore.setState(patch));
     }, () => timelineStore.getState() as TimelineStore);
+    await untilExclusiveTimelineMutationLeaseEnds();
     if (signal.aborted || !isStillInstalled()) throw new RepositoryError('cancelled', 'Project session changed during runtime staging');
     swapped = true;
     withRepositoryHydration(() => {
@@ -136,16 +137,16 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
     if (!initialOpen) scheduleMediaSourceArtifactProjectionForClips((timelineStore.getState() as TimelineStore).clips);
     layerBuilder.invalidateCache(); renderHostPort.clearCaches();
     if (signal.aborted) throw new RepositoryError('cancelled', 'Project activation cancelled after runtime rebind');
-    publishEditorContentProjection(projection); renderHostPort.requestNewFrameRender();
+    release(projection); renderHostPort.requestNewFrameRender();
     if (!initialOpen) startScheduledLinkedMediaConnection();
   } catch (error) {
     staged?.abandon();
     if (swapped) withRepositoryHydration(() => { for (const [domain, value] of priorStores) if (value) getRepositoryStore(domain)?.setState(value); });
     updateInternalPosition(timelineBefore.playheadPosition);
     syncHistoryRehydratedTimelineRuntimeResources(timelineBefore.clips);
-    layerBuilder.invalidateCache(); renderHostPort.clearCaches(); publishEditorContentProjection(previous);
+    layerBuilder.invalidateCache(); renderHostPort.clearCaches(); release(previous);
     renderHostPort.requestNewFrameRender(); throw error;
-  }
+  } finally { release(); }
 }
 /** Binding reads handles, fingerprints and probes durations; hundreds at once stall the media players. */
 const MEDIA_BINDING_CONCURRENCY = 6;

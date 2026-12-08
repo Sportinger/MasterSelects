@@ -9,13 +9,14 @@ const REASONS: Partial<Record<string, string>> = {
 const readable = (label: string): string => /^[a-z]+([A-Z0-9][a-z0-9]*)+$/.test(label) ? (words => words[0]!.toUpperCase() + words.slice(1))(label.replace(/([A-Z])/g, ' $1').toLowerCase()) : label;
 /** What the author reads when an edit did not end up exactly as made. */
 export function describeNotice(notice: CollabNotice): { text: string; detail?: string; restore?: OverwrittenValue[] } {
-  const label = readable(notice.kind === 'restore-failed' ? '' : notice.label);
+  const label = readable(notice.kind === 'restore-failed' || notice.kind === 'not-shown' ? '' : notice.label);
   switch (notice.kind) {
     case 'rejected': return { text: `“${label}” was not applied`, detail: REASONS[notice.code] ?? 'Someone changed the same place first.' };
     case 'lost': return { text: `Part of “${label}” was not applied`, detail: 'Someone removed or replaced what it changed.' };
     case 'overwritten': return { text: `${notice.by.name}${notice.agent ? '’s assistant' : ''} changed a value you had just set`, detail: label, ...(notice.values.some(canRestore) ? { restore: notice.values } : {}) };
     case 'restore-failed': return { text: 'Your value could not be put back', detail: 'What it belonged to is gone.' };
     case 'undo-kept': return { text: `${label} kept newer changes of others` };
+    case 'not-shown': return { text: 'New edits cannot be shown here', detail: 'Nothing is lost. Reload this page to see them.' };
     case 'undo-blocked': return { text: `${label} is not possible`, detail: 'Others have built on this edit.' };
   }
 }

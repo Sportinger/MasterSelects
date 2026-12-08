@@ -23,11 +23,13 @@ vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime
 }));
 vi.mock('../../src/services/project/repository/transaction/editorPublication', () => ({
   readEditorContentPublication: () => fixture.publication,
-  blockEditorContentPublication: () => { fixture.publication = { ...fixture.publication, blocked: true }; },
-  publishEditorContentProjection: (value: typeof fixture.publication) => { fixture.publication = { ...value, blocked: false }; },
+  holdEditorContentPublication: () => {
+    fixture.publication = { ...fixture.publication, blocked: true };
+    return (value = fixture.publication) => { fixture.publication = { ...value, blocked: false }; };
+  },
 }));
 vi.mock('../../src/services/project/repository/transaction/editorTimelineRestore', () => ({ stageEditorTimeline: fixture.stage }));
-vi.mock('../../src/stores/timeline/exclusiveMutationLease', () => ({ isExclusiveTimelineMutationLeaseActive: () => false }));
+vi.mock('../../src/stores/timeline/exclusiveMutationLease', () => ({ isExclusiveTimelineMutationLeaseActive: () => false, untilExclusiveTimelineMutationLeaseEnds: async () => {} }));
 vi.mock('../../src/services/layerBuilder/PlayheadState', () => ({
   playheadState: fixture.clock, stopInternalPosition: fixture.stop, updateInternalPosition: vi.fn(),
 }));

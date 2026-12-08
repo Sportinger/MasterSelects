@@ -568,10 +568,10 @@ export class ProjectTransactionCoordinator {
     }
     this.notify(); return changes;
   }
-  /** Steps that were undoable so far, oldest first, as far as this session remembers them. */
+  /** Steps that were undoable so far, oldest first, as far as this session remembers them. The first state of a project is none. */
   recentSteps(): LogicalRevision[] {
     const steps: LogicalRevision[] = [];
-    for (let revision = this.revisionId ? this.localRevisions.get(this.revisionId) : undefined; revision; revision = revision.parentRevisionId ? this.localRevisions.get(revision.parentRevisionId) : undefined) steps.push(revision);
+    for (let revision = this.revisionId ? this.localRevisions.get(this.revisionId) : undefined; revision; revision = revision.parentRevisionId ? this.localRevisions.get(revision.parentRevisionId) : undefined) if (revision.parentRevisionId) steps.push(revision);
     return steps.toReversed();
   }
   async handoff(action: () => Promise<void>): Promise<void> {

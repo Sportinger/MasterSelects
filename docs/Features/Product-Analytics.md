@@ -106,7 +106,11 @@ Recognizable automated user agents (bots, crawlers, headless Chrome and Meta
 crawlers) are excluded from runtime error totals, trends, top errors, recent
 errors and diagnostic build-error comparison. Their reports remain in D1;
 `excludedAutomatedEvents7d` and `excludedAutomatedSessions7d` report the excluded
-volume separately. Matching uses the server-observed user agent. Unrecognized
+volume separately. Matching uses the server-observed user agent (including any that
+names a contact URL or calls itself "compatible;", except old Internet Explorer), plus
+what a driven browser says about itself behind a normal user agent: the diagnostic
+context carries `automation` (`webdriver` or `headless`), and older reports are
+recognized by their HeadlessChrome brand. Unrecognized
 or missing agents are retained, so the remainder is not a verified human count.
 Historical product-analytics events do not retain user agents and are not
 retroactively filtered; recognised crawlers are no longer stored there at all

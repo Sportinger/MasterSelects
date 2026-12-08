@@ -19,7 +19,7 @@ import type { EntityDTO, EntityKey, JsonValue, RepositoryRecord, RevisionMetadat
 import { RepositoryError, SHARED_CAPABILITY } from '../project/repository/contracts';
 import { PROJECT_ENTITY_KEY } from '../project/repository/domains/projectDomains';
 import type { RepositorySession } from '../project/repository/RepositorySession';
-import { getEditorRepositorySession, isEditorCancelling } from '../project/repository/transaction/editorMutationRuntime';
+import { getEditorRepositorySession, getEditorRepositoryWorkspace, isEditorCancelling } from '../project/repository/transaction/editorMutationRuntime';
 import { readEditorContentPublication } from '../project/repository/transaction/editorPublication';
 import { getRepositoryStore } from '../project/repository/transaction/storeMutationBoundary';
 import { projectSharedChanges } from './editorProjection';
@@ -33,7 +33,7 @@ import type { LanAccess } from './lan/lanLine';
 import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
 import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
-import { readOutbox, SharedProject, type SharedProjectHooks } from './SharedProject';
+import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 
 const log = Logger.create('EditorCollab');
 let tabsChanged = (): void => {}, hearPresence: NonNullable<CollabClientEvents['presence']> = () => {};
@@ -49,7 +49,7 @@ export function connectPreview(next: typeof ownPart): void { ownPart = next; }
 export const showPreview = projectSharedChanges;
 export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
-const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
+const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, SHOW_AGAIN_MS = 250, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
 export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
@@ -103,28 +103,45 @@ export function noteShared(session: RepositorySession): void {
 /** What the editor does for a project that is edited in more than one place. */
 export function editorHooks(session: RepositorySession, shown: () => boolean = () => true): { hooks: SharedProjectHooks; stop(): void } {
   const { coordinator } = session;
-  let waitTimer: ReturnType<typeof setInterval> | null = null;
+  let waitTimer: ReturnType<typeof setInterval> | null = null, showTimer: ReturnType<typeof setTimeout> | null = null, failures = 0;
+  const notice = (value: CollabNotice): void => {
+    const message = { id: crypto.randomUUID(), ...describeNotice(value) }, review = reviewOf(value);
+    if (review) useEditReviewStore.getState().add({ ...message, ...review, at: Date.now() });
+    useCollabStore.setState(state => {
+      const messages = [...state.messages.filter(item => !item.review), message];
+      // Many at once (back from working offline) are one message; the list has the details.
+      return { messages: messages.length > MESSAGES_SHOWN && value.kind !== 'not-shown' ? [{ id: message.id, text: 'Several of your edits did not end up as you made them', review: true }] : messages };
+    });
+  };
+  const showAgain = (): void => { showTimer ??= setTimeout(() => { showTimer = null; void reshow(); }, SHOW_AGAIN_MS); };
+  /** First the same way again, then the whole project as when it opens. */
+  const reshow = async (): Promise<void> => {
+    if (!shown() || !coordinator.hasWaitingChanges()) return;
+    if (!canTakeChanges() || coordinator.hasOpenEdits()) { showAgain(); return; }
+    if (failures < 2) { coordinator.releaseShared(); return; }
+    const changes = coordinator.applyShared([]);
+    try {
+      const { activateRepositoryProjection } = await import('../project/repository/transaction/editorProjectionActivation');
+      await activateRepositoryProjection(session, getEditorRepositoryWorkspace()); failures = 0;
+    } catch (error) {
+      coordinator.holdUnshown(changes); log.error('The project could not be shown again', error);
+      if (failures++ === 2) notice({ kind: 'not-shown' });
+    }
+  };
   return {
     hooks: {
       ownPart: body => ownPart(body),
-      project: changes => projectSharedChanges(changes, coordinator.getEntities()),
+      project: changes => { projectSharedChanges(changes, coordinator.getEntities()); failures = 0; },
+      unshown: () => { failures++; showAgain(); },
       ready: () => {
         if (!shown()) return false;
         if (canTakeChanges()) return true;
         waitTimer ??= setInterval(() => { if (shown() && canTakeChanges()) { clearInterval(waitTimer!); waitTimer = null; coordinator.releaseShared(); } }, READY_POLL_MS);
         return false;
       },
-      notice: notice => {
-        const message = { id: crypto.randomUUID(), ...describeNotice(notice) }, review = reviewOf(notice);
-        if (review) useEditReviewStore.getState().add({ ...message, ...review, at: Date.now() });
-        useCollabStore.setState(state => {
-          const messages = [...state.messages.filter(item => !item.review), message];
-          // Many at once (back from working offline) are one message; the list has the details.
-          return { messages: messages.length > MESSAGES_SHOWN ? [{ id: message.id, text: 'Several of your edits did not end up as you made them', review: true }] : messages };
-        });
-      },
+      notice,
     },
-    stop: () => { if (waitTimer) clearInterval(waitTimer); },
+    stop: () => { if (waitTimer) clearInterval(waitTimer); if (showTimer) clearTimeout(showTimer); },
   };
 }
 /** A room from before encryption is never called: nothing readable leaves this device. */

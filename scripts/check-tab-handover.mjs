@@ -2,76 +2,25 @@
 // Opens one browser project in one to three tabs, mixed from two builds of the editor, the way it happens right after
 // an update. Every read-only tab presses "Take over editing" in turn, then the writing tab closes.
 // After each step every tab must edit or be read-only with a button, and storage must hold every accepted edit.
-// `busy` is a case of its own: two tabs of the new build, one exports or hangs while the other edits or
+// `busy` is a case of its own: two tabs of the new build, one is busy (see BUSY) while the other edits or
 // closes. Afterwards every tab must show and store the same clips.
 //
-//   node scripts/check-tab-handover.mjs --old <dist of the live version> --new <dist of this version> [--only nno,on,busy] [--cause exports,hangs] [--channel chrome]
+//   node scripts/check-tab-handover.mjs --old <dist of the live version> --new <dist of this version> [--only nno,on,busy] [--cause exports,throttled,switches,leaves,hangs] [--channel chrome]
 //
 // In a sequence `n` is a tab with the new build and `o` one with the old build, in opening order. Run it when
 // TAB_PROTOCOL or the writer handover changes. A dist folder comes from `npx vite build --outDir <folder>`.
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import path from 'node:path';
-import { chromium } from '@playwright/test';
+import { argument as value, sleep, startEditorTabs } from './tab-checks/editorTabs.mjs';
 
-const value = (name) => { const at = process.argv.indexOf(`--${name}`); return at < 0 ? undefined : process.argv[at + 1]; };
 const dists = { o: value('old'), n: value('new') };
 if (!dists.o || !dists.n) { console.error('Usage: node scripts/check-tab-handover.mjs --old <dist> --new <dist> [--only nno,on,busy]'); process.exit(2); }
-for (const version of ['o', 'n']) {
-  dists[version] = path.resolve(dists[version]);
-  if (!existsSync(path.join(dists[version], 'index.html'))) { console.error(`No build in ${dists[version]}`); process.exit(2); }
-}
 const sequences = value('only')?.split(',') ?? ['n', 'nn', 'no', 'on', 'nno', 'non', 'onn', 'noo', 'ono', 'oon', 'busy'];
 const BUTTON = /^(Take over editing|Enable editing)$/;
-const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-// Like production after a deploy: one current version, the assets of both.
-let current = 'n';
-const server = createServer((request, response) => {
-  const url = decodeURIComponent(request.url.split('?')[0]);
-  if (url.startsWith('/api/')) {
-    const session = url === '/api/me';
-    response.writeHead(session ? 200 : 404, { 'content-type': 'application/json' });
-    response.end(session ? JSON.stringify({ session: { authenticated: false }, user: null, billing: null, credits: null, entitlements: {} }) : '{}');
-    return;
-  }
-  const candidates = [current, 'n', 'o'].map(version => path.join(dists[version], path.normalize(url)));
-  const file = candidates.find(candidate => existsSync(candidate) && statSync(candidate).isFile()) ?? path.join(dists[current], 'index.html');
-  response.writeHead(200, {
-    'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache',
-    'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless',
-  });
-  createReadStream(file).pipe(response);
-});
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const origin = `http://localhost:${server.address().port}`;
-const browser = await chromium.launch({ channel: value('channel') ?? 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader'] });
+const { browser, openTab, createProject, close } = await startEditorTabs({ dists, channel: value('channel') });
 
 let failures = 0;
 const check = (ok, text) => { if (!ok) failures += 1; console.log(`  ${ok ? 'ok ' : 'BAD'} ${text}`); };
-const endWalkthrough = (page) => page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 1000 }).catch(() => {});
 const button = (page) => page.getByRole('button', { name: BUTTON }).first();
 
-async function openTab(context, version) {
-  current = version;
-  const page = await context.newPage();
-  // Without folder access a new project goes into browser storage.
-  await page.addInitScript(() => { delete window.showDirectoryPicker; });
-  await page.goto(`${origin}/editor`);
-  await page.waitForSelector('.toolbar-save-status', { state: 'attached', timeout: 30_000 });
-  await sleep(3500);
-  await endWalkthrough(page);
-  return page;
-}
-async function createProject(page) {
-  await page.getByRole('button', { name: /New project/ }).first().click();
-  await page.locator('form input').first().fill('Handover');
-  await page.getByRole('button', { name: /^Continue/ }).click();
-  await page.waitForSelector('.editor-project-backdrop', { state: 'detached', timeout: 20_000 });
-  await sleep(2000);
-  await endWalkthrough(page);
-}
 const clipStarts = (page) => page.evaluate(() => window.__timelineStoreModule.useTimelineStore.getState().clips.map(clip => clip.startTime).toSorted((a, b) => a - b));
 /** 'edits', 'hangs' or the refusal. */
 function addClip(page, start) {
@@ -136,13 +85,43 @@ async function runSequence(sequence, presser) {
 }
 
 const BUSY = {
-  /** The tab exports. */
-  exports: (page, ms) => page.evaluate(async (time) => {
-    const timeline = window.__timelineStoreModule.useTimelineStore.getState();
-    timeline.startExport(0, 1);
-    await new Promise(resolve => setTimeout(resolve, time));
-    timeline.endExport();
+  /** A real render of one second through the export panel, however long it takes here. */
+  async exports(page) {
+    await page.evaluate(() => { const timeline = window.__timelineStoreModule.useTimelineStore.getState(); timeline.setInPoint(0); timeline.setOutPoint(1); });
+    await page.getByRole('tab', { name: 'Export', exact: true }).click();
+    const download = page.waitForEvent('download', { timeout: 240_000 });
+    await page.getByRole('region', { name: 'Export' }).getByRole('button', { name: 'Export', exact: true }).click();
+    await (await download).delete();
+    await page.waitForFunction(() => !window.__timelineStoreModule.useTimelineStore.getState().isExporting);
+  },
+  /** A background tab: the browser runs its timers rarely, so it looks late whether it can take edits again. */
+  throttled: (page, ms) => page.evaluate(async (time) => {
+    const { setTimeout: later, setInterval: every } = window, { startExport, endExport } = window.__timelineStoreModule.useTimelineStore.getState();
+    window.setTimeout = (run, wait = 0, ...rest) => later(run, Math.max(wait, 3000), ...rest);
+    window.setInterval = (run, wait = 0, ...rest) => every(run, Math.max(wait, 3000), ...rest);
+    startExport(0, 1);
+    await new Promise(resolve => { later(resolve, time); });
+    endExport();
+    later(() => { window.setTimeout = later; window.setInterval = every; }, 500);
   }, ms),
+  /** The tab goes back and forth between two compositions. */
+  switches: (page, ms) => page.evaluate(async (time) => {
+    const media = () => window.__mediaStoreModule.useMediaStore.getState(), main = media().activeCompositionId;
+    const other = media().compositions.find(comp => comp.id !== main)?.id ?? media().createComposition('Second').id;
+    for (const end = performance.now() + time; performance.now() < end;) { await media().openCompositionTab(other); await media().openCompositionTab(main); }
+  }, ms),
+  /** The tab opens another project and comes back. */
+  async leaves(page) {
+    const pick = async (name) => { await page.getByText(name, { exact: true }).first().click(); };
+    await pick('File'); await pick('New Project...');
+    await page.locator('form input').first().fill('Elsewhere');
+    await page.locator('form button[type=submit]').first().click();
+    await page.waitForFunction(() => window.__timelineStoreModule.useTimelineStore.getState().clips.length === 0, null, { timeout: 30_000 });
+    await sleep(1500);
+    await pick('File'); await page.getByText('Open Recent', { exact: true }).first().hover(); await page.getByText('Handover', { exact: true }).last().click();
+    await page.waitForFunction(() => window.__timelineStoreModule.useTimelineStore.getState().clips.length > 0, null, { timeout: 30_000 });
+    await sleep(1000);
+  },
   /** The page stands still with its timers and messages: a large import, a rebuilt GPU pipeline, a sleeping computer. */
   hangs: (page, ms) => page.evaluate((time) => { const end = performance.now() + time; while (performance.now() < end); }, ms),
 };
@@ -170,7 +149,7 @@ async function runBusy(index, cause, closes) {
     for (let more = 5; more > 0; start += 5) {
       if (done || closes) more -= 1;
       await add(editing, start);
-      if (cause === 'hangs' && !done) await sleep(200);
+      if (cause !== 'throttled' && !done) await sleep(cause === 'exports' ? 1000 : 200);
     }
     if (closes) { await sleep(500); await editing.close(); tabs = [busy]; }
     await ended;
@@ -190,7 +169,6 @@ async function runBusyCases() {
 }
 
 for (const sequence of sequences) if (sequence === 'busy') await runBusyCases(); else for (let presser = sequence.length > 1 ? 1 : 0; presser < sequence.length; presser += 1) await runSequence(sequence, presser);
-await browser.close();
-server.close();
+await close();
 console.log(failures ? `${failures} checks failed` : 'Every tab stayed usable and nothing was lost');
 process.exit(failures ? 1 : 0);

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-08",
     "type": "fix",
+    "title": "MasterSelects 3.4.8",
+    "description": "Exports from HEVC footage no longer contain a wrong or mixed frame on Windows with hardware decoding. A decoded picture was handed back to the decoder before the graphics card had read it, so about half of the test exports showed a later frame in one or two places near the start. The preview was not affected. This was an old defect, present at least since 3.4.4.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-08",
+    "type": "fix",
     "title": "MasterSelects 3.4.7",
     "description": "Auto on the start page, the Story handover and Logic mode start again: 3.4.6 announced an AI tool the agent service did not know yet, so those requests failed safely without editing anything. Fast, Medium and Slow chat were not affected. Until the service is updated, the agent sets the pixel size of a solid in a second step.",
     "section": "Release"
