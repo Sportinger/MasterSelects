@@ -41,6 +41,7 @@ export class MediaExchange {
   static isSignal(data: JsonValue): data is Signal { return !!data && typeof data === 'object' && 'media' in data; }
   signal(from: string, { media }: Signal): void { if (media === 'call') { if (!this.links.has(from)) this.links.connect(from); } else this.links.signal(from, media); }
   configure(iceServers: IceServer[], relay: RelayState): void { this.links.configure(iceServers, relay); }
+  hangUp(): void { this.links.closeAll(); }
   dispose(): void { this.links.dispose(); for (const { done } of this.waiting.values()) done(null); this.waiting.clear(); }
 
   async ask(device: string, ask: MediaAsk): Promise<MediaReply | null> {

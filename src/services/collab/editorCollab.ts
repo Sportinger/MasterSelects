@@ -177,7 +177,11 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     setActiveProject(null); editor.stop(); tabsChanged();
     links.dispose(); media.dispose(); pictures.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
-  setActiveProject({ session, record, room, project, media, stop, moveTo, ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => lanRoom.setPaused(paused) } : {}) }); tabsChanged();
+  setActiveProject({ session, record, room, project, media, stop, moveTo, ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
+    lanRoom.setPaused(paused);
+    // Direct lines would outlive the room.
+    if (paused) { links.closeAll(); media.hangUp(); for (const device of pictures.connected()) pictures.gone(device); }
+  } } : {}) }); tabsChanged();
   return stop;
 }
 

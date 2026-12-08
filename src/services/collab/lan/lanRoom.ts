@@ -117,7 +117,8 @@ export class LanRoom {
         if (event === 'replaced') { this.closed = true; this.hooks.access(null, false); helper.close(); return; }
         if (peer === undefined) return;
         if (event === 'open') {
-          const device = this.device(address ?? null, text => { if (this.helper === helper) helper.sendControl({ cmd: 'lan', id: 'send', action: 'send', peer, data: text }); }, () => { if (this.helper === helper) helper.sendControl({ cmd: 'lan', id: 'drop', action: 'drop', peer }); });
+          const tell = (command: object): void => { try { helper.sendControl({ cmd: 'lan', id: 'tell', peer, ...command }); } catch { /* closing; its close event follows */ } };
+          const device = this.device(address ?? null, text => tell({ action: 'send', data: text }), () => tell({ action: 'drop' }));
           devices.set(peer, Object.assign(device, { waiting: Promise.resolve() }));
           return;
         }
