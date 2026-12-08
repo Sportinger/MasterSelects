@@ -5,10 +5,11 @@
 //   node scripts/check-two-networks.mjs --url https://<alias>.masterselects.pages.dev --accounts <file> --other http://127.0.0.1:9333
 //        [--video <file>] [--expect direct|relay]
 //
-// --accounts: JSON, two review accounts of that deployment: [{ "account": "…", "credential": "…" }, …]. Keep it outside the repository.
+// --accounts: JSON for two ordinary accounts of that deployment, outside the repository: [{ "link": "<sign-in link from the e-mail>" }, …].
+// A link works once; the script then keeps the session there instead ({ "cookies": […] }). Review accounts cannot share.
 // --expect relay: UDP is really blocked on one side, so even the first line must be a relay line.
 // Without --other both browsers run here, and --test-logins uses the logins of collab-room-dev.mjs: that only checks this script.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const argument = (name) => { const at = process.argv.indexOf(`--${name}`); return at < 0 ? undefined : process.argv[at + 1]; };
@@ -25,7 +26,7 @@ const until = async (text, test, ms = 30_000) => {
 };
 const must = async (...args) => { if (!await until(...args)) throw new Error('The following steps need this one'); };
 
-async function person(browser, name, { account, credential }) {
+async function person(browser, name, login) {
   const context = await browser.newContext({ viewport: { width: 1400, height: 850 } }), page = await context.newPage(), sockets = new Set();
   const way = { blocked: false, page, name,
     /** Cuts the line to the room server; lines between the devices stay. */
@@ -45,12 +46,17 @@ async function person(browser, name, { account, credential }) {
     };
   });
   if (testLogins) {
-    await context.addCookies([{ name: 'collab-test-user', value: account, url }]);
-    await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: true, provider: 'dev' }, user: { id: account, email: `${account}@test.invalid` }, billing: null, credits: null, entitlements: {} } }));
+    await context.addCookies([{ name: 'collab-test-user', value: login.account, url }]);
+    await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: true, provider: 'dev' }, user: { id: login.account, email: `${login.account}@test.invalid` }, billing: null, credits: null, entitlements: {} } }));
   } else {
-    await page.goto(`${url}/api/auth/reviewer`);
-    await page.locator('input[name=account]').fill(account); await page.locator('input[name=credential]').fill(credential);
-    await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForURL('**/editor**');
+    if (login.cookies) await context.addCookies(login.cookies);
+    else {
+      if (new URL(login.link).origin !== new URL(url).origin) throw new Error('The sign-in link belongs to another address than --url');
+      await page.goto(login.link); login.cookies = await context.cookies(url); delete login.link;
+      writeFileSync(argument('accounts'), JSON.stringify(accounts), { mode: 0o600 });
+    }
+    const me = await (await context.request.get(`${url}/api/me`)).json();
+    if (!me.session?.authenticated) throw new Error(`${name} is not signed in; put a new sign-in link into the accounts file`);
   }
   return way;
 }
