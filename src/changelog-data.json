@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-08",
+    "type": "fix",
+    "title": "MasterSelects 3.5.1",
+    "description": "Opening a shared project link without being signed in no longer waits for a minute and then reports that nobody could be reached. The dialog offers the sign-in at once and continues with the link afterwards; if joining still fails, the message says whether the server, the other person or the connection is missing. On a device without WebGPU the dialog says beforehand that the preview stays empty and recommends Chrome or Edge on a computer. In the phone editor the sign-in, account and pricing dialogs open centered over a dimmed background. Opening a color panel no longer shows an error while Undo, Redo or a project switch is running. After a sign-in email is sent, the dialog also points to the spam folder.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-08",
     "type": "new",
     "title": "MasterSelects 3.5.0",
     "description": "Projects can be shared. Sign in, choose Share in the toolbar and send the link: everyone who opens it and signs in edits the same timeline at the same time and sees where the others are working. Changes travel directly between the devices and are encrypted from end to end; where no direct line is possible, a relay passes them on. Media of other people plays at once as a preview, the originals stay on the computer that has them. Sharing is free. Still in the works and switched off for now: review links, variants, assistants, sharing in the local network, editing without the media, and the show mode. The sign-in dialog offers Google first and says that signing in is also needed for sharing. The sign-in email names the account and the site and shows its address. Long editing sessions need less memory: deleted text, solid and image clips release their graphics memory at once, and saving no longer reads the whole list of earlier saves again.",
