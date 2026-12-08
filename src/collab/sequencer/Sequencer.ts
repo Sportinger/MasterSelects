@@ -1,23 +1,9 @@
-import { COLLAB_PROTOCOL_VERSION, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabRole, type CollabServerMessage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
+import { COLLAB_PROTOCOL_VERSION, commonPosition, type OrderLineage, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabRole, type CollabServerMessage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
 
 export const SEQUENCER_LIMITS = { payloadChars: 8 * 1024 * 1024, batchChars: 512 * 1024, snapshotEvery: 2000, keepBehindSnapshot: 10_000, presenceChars: 16 * 1024 } as const;
 
-/** One term of the order: it continues `parent` after operation `at`. */
-export interface TermStart { term: number; parent: number; at: number }
-/** Last operation that the history of `term` has in common with the history of `current`. */
-export function commonPosition(starts: readonly TermStart[], term: number, current: number): number {
-  const byTerm = new Map(starts.map(start => [start.term, start]));
-  let a = term, b = current, position = Infinity;
-  while (a !== b) {
-    const later = byTerm.get(Math.max(a, b));
-    if (!later) return 0; // unknown history
-    position = Math.min(position, later.at);
-    if (a > b) a = later.parent; else b = later.parent;
-  }
-  return position;
-}
-export interface RoomState { rules: number; term: number; /** Every later term, also abandoned ones. */ starts: TermStart[]; head: number; floor: number; snapshot: { snapshotId: string; sequence: number } | null }
-export interface DeviceState { memberId: string; lastSequence: number; lastOperation: string | null }
+export interface RoomState { rules: number; lineage: OrderLineage; head: number; floor: number; snapshot: { snapshotId: string; sequence: number } | null }
+export interface DeviceState { memberId: string; lastSequence: number }
 /** Durable room data. Writes of one `transact` call are stored together or not at all. */
 export interface SequencerStore {
   transact<T>(action: () => T): T;
@@ -53,24 +39,24 @@ export class Sequencer {
   create(owner: Omit<CollabMember, 'role'>, rules: number): boolean {
     return this.store.transact(() => {
       if (this.store.room()) return false;
-      this.store.saveRoom({ rules, term: 1, starts: [], head: 0, floor: 0, snapshot: null });
+      this.store.saveRoom({ rules, lineage: [{ term: crypto.randomUUID(), at: 0 }], head: 0, floor: 0, snapshot: null });
       this.store.saveMember({ ...owner, role: 'manage' });
       return true;
     });
   }
   /**
    * Continues an order that ran elsewhere (the sharing device left, or the room moves to or from the cloud) from
-   * the state of one device, which followed the term `parent`. Whoever had confirmed more than that puts the own part on top again.
+   * the state of one device, which is all it needs. Whoever had confirmed more than that puts the own part on top again.
    */
-  takeOver(previous: Pick<RoomState, 'rules' | 'term' | 'starts'>, parent: number, members: readonly CollabMember[], snapshot: readonly SnapshotChunk[]): void {
+  takeOver(rules: number, lineage: OrderLineage, members: readonly CollabMember[], snapshot: readonly SnapshotChunk[]): void {
     const first = snapshot[0];
     if (!first || snapshot.length !== first.count) throw new Error('Taking over a shared project needs its complete state');
     this.store.transact(() => {
-      const term = previous.term + 1, { sequence, snapshotId } = first;
+      const { sequence, snapshotId } = first;
       for (const member of members) this.store.saveMember(member);
       for (const chunk of snapshot) this.store.saveSnapshotChunk(chunk);
       this.store.dropSnapshotsExcept([snapshotId]); this.store.dropThrough(Number.MAX_SAFE_INTEGER);
-      this.store.saveRoom({ rules: previous.rules, term, starts: [...previous.starts, { term, parent, at: sequence }], head: sequence, floor: sequence, snapshot: { snapshotId, sequence } });
+      this.store.saveRoom({ rules, lineage: [...lineage, { term: crypto.randomUUID(), at: sequence }], head: sequence, floor: sequence, snapshot: { snapshotId, sequence } });
     });
   }
   members(): CollabMember[] { return this.store.members(); }
@@ -136,13 +122,15 @@ export class Sequencer {
     if (message.rules !== room.rules) { this.deny(session, 'rules'); return; }
     const device = this.store.device(message.deviceId);
     if (device && device.memberId !== member.memberId) { this.deny(session, 'device'); return; }
-    if (!device) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: 0, lastOperation: null });
+    if (!device) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: 0 });
     // One live connection per device: a late message of a dead one must not take a number of the new one.
     for (const other of [...this.sessions.values()]) if (other !== session && other.deviceId === message.deviceId) { this.sessions.delete(other.connection); other.connection.close('replaced'); }
+    const history = message.lineage.length ? commonPosition(message.lineage, room.lineage) : Infinity;
+    if (history === null) { this.deny(session, 'room'); return; }
     session.deviceId = message.deviceId;
-    const common = Math.min(message.term > 0 ? commonPosition(room.starts, message.term, room.term) : Infinity, room.head), fork = message.since > common ? common : null;
-    session.connection.send({ type: 'welcome', term: room.term, fork, member, members: this.store.members(), head: room.head, floor: room.floor,
-      snapshot: room.snapshot?.sequence ?? null, deviceSequence: (device?.lastSequence ?? 0) + 1, lastOperation: device?.lastOperation ?? null });
+    const common = Math.min(history, room.head), fork = message.since > common ? common : null;
+    session.connection.send({ type: 'welcome', lineage: room.lineage, fork, member, members: this.store.members(), head: room.head, floor: room.floor,
+      snapshot: room.snapshot?.sequence ?? null, deviceSequence: (device?.lastSequence ?? 0) + 1 });
     if (fork === null && message.since >= room.floor) this.sendOperations(session, message.since);
     if (member.role === 'manage') this.sendInvites(session);
   }
@@ -158,7 +146,7 @@ export class Sequencer {
         device.lastSequence++;
         const code = this.refusal(member, operation);
         if (code) { refused.push({ operation, code }); continue; }
-        room.head++; device.lastOperation = operation.operationId;
+        room.head++;
         const sequenced: SequencedOperation = { operationId: operation.operationId, deviceSequence: operation.deviceSequence, scope: operation.scope, payload: operation.payload,
           sequence: room.head, acceptedAt: this.now(), author: { memberId: member.memberId, deviceId, kind: member.kind, name: member.name } };
         this.store.append(sequenced); accepted.push(sequenced);

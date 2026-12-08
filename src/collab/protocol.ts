@@ -72,9 +72,20 @@ export interface CollabInvite { inviteId: string; secretHash: string; role: Coll
 /** Part of the project state at `sequence`, so joining does not replay the whole history. */
 export interface SnapshotChunk { snapshotId: string; sequence: number; digest: string; index: number; count: number; data: string }
 
+/** One stretch of the shared order under one sequencer. It continues the previous stretch after operation `at`. */
+export interface OrderTerm { term: string; at: number }
+/** All stretches since the project was shared, oldest first. */
+export type OrderLineage = readonly OrderTerm[];
+/** Last operation two histories have in common; null when they never belonged to the same shared project. */
+export function commonPosition(a: OrderLineage, b: OrderLineage): number | null {
+  let shared = 0;
+  while (shared < a.length && shared < b.length && a[shared]!.term === b[shared]!.term) shared++;
+  return shared ? Math.min(a[shared]?.at ?? Infinity, b[shared]?.at ?? Infinity) : null;
+}
+
 export type CollabClientMessage =
   | { type: 'hello'; protocol: number; rules: number; deviceId: string; since: number;
-      /** Term of the order this device last followed, 0 before the first. */ term: number }
+      /** The order this device followed so far, empty before the first connection. */ lineage: OrderLineage }
   | { type: 'submit'; operations: SubmittedOperation[] }
   | { type: 'fetch'; since: number }
   | { type: 'presence'; state: JsonValue }
@@ -84,13 +95,12 @@ export type CollabClientMessage =
   | { type: 'invite-revoke'; inviteId: string }
   | { type: 'member-role'; memberId: string; /** null removes the member. */ role: CollabRole | null };
 export type CollabServerMessage =
-  /** `floor`: operations up to it are only available inside the snapshot. `snapshot`: its sequence, null before the first. */
   /**
-   * `term` counts who puts the operations in order: it rises when another device or the cloud takes over.
+   * `floor`: operations up to it are only available inside the snapshot. `snapshot`: its sequence, null before the first.
+   * `lineage` gets another term when a device or the cloud takes over the order.
    * `fork`: the new order shares this device's history only up to here; null when it contains all of it.
    */
-  | { type: 'welcome'; term: number; fork: number | null; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number;
-      /** Last operation of this device that has a place in the shared order. */ lastOperation: string | null }
+  | { type: 'welcome'; lineage: OrderLineage; fork: number | null; member: CollabMember; members: CollabMember[]; head: number; floor: number; snapshot: number | null; deviceSequence: number }
   | { type: 'operations'; operations: SequencedOperation[]; head: number }
   /** The sequencer is waiting for `deviceSequence`; the device resends from there. */
   | { type: 'resend'; deviceSequence: number }
@@ -100,4 +110,4 @@ export type CollabServerMessage =
   | { type: 'snapshot-wanted' }
   | { type: 'members'; members: CollabMember[] }
   | { type: 'invites'; invites: Omit<CollabInvite, 'secretHash'>[] }
-  | { type: 'denied'; code: 'membership' | 'protocol' | 'rules' | 'device' };
+  | { type: 'denied'; code: 'membership' | 'protocol' | 'rules' | 'device' | 'room' };

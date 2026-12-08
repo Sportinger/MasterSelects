@@ -1,4 +1,4 @@
-import { CollabClient, type CollabClientEvents, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
+import { CollabClient, containOperation, type CollabClientEvents, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
 import type { EntityReader } from '../../collab/operations/aggregate';
 import type { LostStep, OverwrittenValue, RejectionCode } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
@@ -34,26 +34,27 @@ const OUTBOX_BLOCK = 32;
 const outboxJournal = (block: number): string => `collab/outbox/${block}`;
 interface OutboxBlock { entries: Omit<OutboxEntry, 'body'>[] }
 interface OutboxIndex { first: number; next: number }
-const OUTBOX_INDEX = 'collab/outbox', TERM = 'collab/term', retainedJournal = (slot: number): string => `collab/retained/${slot}`;
+const OUTBOX_INDEX = 'collab/outbox', retainedJournal = (slot: number): string => `collab/retained/${slot}`;
 const RETAINED_BLOCK = 50, RETAINED_SLOTS = 48;
-export interface StoredOutbox { outbox: OutboxEntry[]; nextOrdinal: number; term?: number; retained?: RetainedOperation[] }
+const retainedSlot = (entry: { ordinal: number }): number => Math.floor(entry.ordinal / RETAINED_BLOCK) % RETAINED_SLOTS;
+export interface StoredOutbox { outbox: OutboxEntry[]; nextOrdinal: number; retained?: RetainedOperation[] }
 
 /** Own unconfirmed operations as stored, without those the stored history already contains. */
 export async function readOutbox(readJournal: (id: string) => Promise<JsonValue | null>, confirmedOrdinal: number): Promise<StoredOutbox> {
-  const term = await readJournal(TERM) as number | null ?? 0, retained: RetainedOperation[] = [];
+  const retained: RetainedOperation[] = [];
   for (let slot = 0; slot < RETAINED_SLOTS; slot++) {
     const stored = await readJournal(retainedJournal(slot)) as unknown as { entries: Omit<RetainedOperation, 'body'>[] } | null;
     for (const entry of stored?.entries ?? []) retained.push({ ...entry, body: JSON.parse(entry.payload) as OperationBody });
   }
   retained.sort((a, b) => a.sequence - b.sequence);
   const index = await readJournal(OUTBOX_INDEX) as unknown as OutboxIndex | null;
-  if (!index) return { outbox: [], nextOrdinal: confirmedOrdinal + 1, term, retained };
+  if (!index) return { outbox: [], nextOrdinal: confirmedOrdinal + 1, retained };
   const outbox: OutboxEntry[] = [];
   for (let block = Math.floor(index.first / OUTBOX_BLOCK); block <= Math.floor((index.next - 1) / OUTBOX_BLOCK); block++) {
     const stored = await readJournal(outboxJournal(block)) as unknown as OutboxBlock | null;
     for (const entry of stored?.entries ?? []) if (entry.ordinal > confirmedOrdinal && entry.ordinal >= index.first) outbox.push({ ...entry, body: JSON.parse(entry.payload) as OperationBody });
   }
-  return { outbox, nextOrdinal: Math.max(index.next, confirmedOrdinal + 1, (outbox.at(-1)?.ordinal ?? 0) + 1), term, retained };
+  return { outbox, nextOrdinal: Math.max(index.next, confirmedOrdinal + 1, (outbox.at(-1)?.ordinal ?? 0) + 1), retained };
 }
 
 /** One open project that other people edit too: connects the repository, the replica and the editor. */
@@ -63,6 +64,8 @@ export class SharedProject implements SharedProjectBinding {
   private readonly hooks: SharedProjectHooks;
   private readonly undoStack = new UndoStack();
   private ownOrdinal: number;
+  /** Contained operations at the last published revision. */
+  private devices: Map<string, string>;
   private nextOrdinal: number;
   /** Operations per stored outbox block. */
   private readonly storedBlocks = new Map<number, string[]>();
@@ -71,8 +74,9 @@ export class SharedProject implements SharedProjectBinding {
   /** Record references of own results. They describe this disk, so operations do not carry them. */
   private readonly references = new Map<EntityKey, RecordReference[]>();
   constructor(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: StoredOutbox, hooks: SharedProjectHooks, events: CollabClientEvents = {}) {
-    this.coordinator = coordinator; this.hooks = hooks; this.ownOrdinal = position.ownOrdinal; this.nextOrdinal = stored.nextOrdinal;
-    this.client = new CollabClient(deviceId, { sequence: position.sequence, entities: coordinator.getEntities(), ...stored }, {
+    this.coordinator = coordinator; this.hooks = hooks; this.ownOrdinal = position.ownOrdinal; this.nextOrdinal = stored.nextOrdinal; this.devices = new Map(position.devices);
+    for (const entry of stored.retained ?? []) this.storedRetained.set(retainedSlot(entry), entry.operationId);
+    this.client = new CollabClient(deviceId, { sequence: position.sequence, lineage: position.lineage, devices: position.devices, entities: coordinator.getEntities(), ...stored }, {
       ...events,
       confirmed: (operations, visible) => { this.confirmed(operations); this.show(visible.map(write => write.entityKey)); events.confirmed?.(operations, visible); },
       refused: (entry, code, visible) => {
@@ -80,12 +84,12 @@ export class SharedProject implements SharedProjectBinding {
         this.hooks.notice({ kind: 'rejected', label: entry.body.label, code, entities: [], body: entry.body }); events.refused?.(entry, code, visible);
       },
       reset: (sequence, visible, confirmed) => {
-        this.coordinator.publishSharedRevision({ revisionId: crypto.randomUUID(), label: 'Catch up with the shared project', source: 'background', createdAt: Date.now(), shared: { sequence, ownOrdinal: this.ownOrdinal }, changes: confirmed.map(write => this.withReferences(write)) });
+        this.devices = new Map(this.client.order.devices);
+        this.coordinator.publishSharedRevision({ revisionId: crypto.randomUUID(), label: 'Catch up with the shared project', source: 'background', createdAt: Date.now(), shared: this.position(sequence), changes: confirmed.map(write => this.withReferences(write)) });
         this.show(visible.map(write => write.entityKey)); events.reset?.(sequence, visible, confirmed);
       },
-      term: term => { this.coordinator.appendJournal(TERM, term); events.term?.(term); },
       retained: entries => { this.storeRetained(entries); events.retained?.(entries); },
-      absorbed: (entries, visible) => { this.ownOrdinal = entries.at(-1)!.ordinal; this.show(visible.map(write => write.entityKey)); events.absorbed?.(entries, visible); },
+      absorbed: entries => { this.ownOrdinal = entries.at(-1)!.ordinal; events.absorbed?.(entries); },
       outbox: (entries, nextOrdinal) => { this.storeOutbox(entries, nextOrdinal); events.outbox?.(entries, nextOrdinal); },
     });
     coordinator.bindShared(this);
@@ -136,12 +140,13 @@ export class SharedProject implements SharedProjectBinding {
   private confirmed(operations: readonly ConfirmedOperation[]): void {
     for (const operation of operations) {
       const { outcome, body } = operation;
+      containOperation(this.devices, operation.author.deviceId, operation.operationId);
       const entry = this.client.pending.find(candidate => candidate.operationId === operation.operationId);
       if (entry) this.ownOrdinal = Math.max(this.ownOrdinal, entry.ordinal);
       if (outcome.status === 'applied') {
         if (operation.own) this.undoStack.confirmed(operation.operationId, outcome.writes);
         this.coordinator.publishSharedRevision({ revisionId: operation.operationId, label: body!.label, source: body!.source, createdAt: operation.acceptedAt, author: operation.author,
-          shared: { sequence: operation.sequence, ownOrdinal: this.ownOrdinal, ...(body!.undoes ? { undoes: body!.undoes } : {}) },
+          shared: { ...this.position(operation.sequence), ...(body!.undoes ? { undoes: body!.undoes } : {}) },
           changes: outcome.writes.map(write => this.withReferences(write)) });
       } else if (operation.own) this.undoStack.removed(operation.operationId);
       if (operation.own && body) { this.report(operation.operationId, body, outcome); this.reported.delete(operation.operationId); }
@@ -151,6 +156,9 @@ export class SharedProject implements SharedProjectBinding {
       }
     }
     for (const operation of operations) if (operation.own) this.rememberOwn(operation);
+  }
+  private position(sequence: number): SharedRevisionPosition {
+    return { sequence, ownOrdinal: this.ownOrdinal, lineage: [...this.client.order.lineage], devices: [...this.devices] };
   }
   private readonly recentOwn: { body: OperationBody; at: number }[] = [];
   private rememberOwn(operation: ConfirmedOperation): void {
@@ -186,7 +194,7 @@ export class SharedProject implements SharedProjectBinding {
   private storeRetained(entries: readonly RetainedOperation[]): void {
     const slots = new Map<number, Omit<RetainedOperation, 'body'>[]>();
     for (const { body: _body, ...entry } of entries) {
-      const slot = Math.floor(entry.ordinal / RETAINED_BLOCK) % RETAINED_SLOTS, list = slots.get(slot);
+      const slot = retainedSlot(entry), list = slots.get(slot);
       if (list) list.push(entry); else slots.set(slot, [entry]);
     }
     for (const slot of new Set([...this.storedRetained.keys(), ...slots.keys()])) {

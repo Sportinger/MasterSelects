@@ -32,7 +32,7 @@ export class SharedEditor {
       loadProjection: async () => new Map(this.disk), getRevision: async () => null, getRedoChild: async () => null, flushViews: async () => {}, assertOwned: () => {},
     };
     this.coordinator = new ProjectTransactionCoordinator('repo', this.deviceId, storage, { canActivate: () => true, activate: async () => {} });
-    const last = this.revisions.at(-1), position = last?.shared ?? { sequence: 0, ownOrdinal: 0 };
+    const last = this.revisions.at(-1), position = last?.shared ?? { sequence: 0, ownOrdinal: 0, lineage: [], devices: [] };
     this.coordinator.restore({ revisionId: last?.revisionId ?? null, generation: 0, entities: new Map(this.disk) }, 0);
     this.shown.clear(); for (const [key, entity] of this.disk) this.shown.set(key, entity);
     const stored = await readOutbox(async id => this.journals.get(id) ?? null, position.ownOrdinal);

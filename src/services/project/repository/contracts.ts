@@ -35,6 +35,10 @@ export interface SharedRevisionPosition {
   sequence: number;
   /** Highest own operation (by its local count) confirmed up to this revision: those entries of the outbox are done. */
   ownOrdinal: number;
+  /** Who put the operations in order up to here, oldest first (see `OrderLineage` in src/collab/protocol.ts). */
+  lineage: { term: string; at: number }[];
+  /** Last operation of each device that this state contains. */
+  devices: [deviceId: string, operationId: string][];
   /** Operation this one took back (undo) or restored (redo). */
   undoes?: string;
 }

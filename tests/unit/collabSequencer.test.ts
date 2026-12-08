@@ -93,7 +93,7 @@ describe('joining from a snapshot', () => {
 
 describe('another device takes over the order', () => {
   it('keeps every edit, also those only the vanished device had confirmed', async () => {
-    for (let seed = 1; seed <= 30; seed++) {
+    for (let seed = 1; seed <= 60; seed++) {
       const random = seededRandom(seed), network = new SimulatedNetwork(random, { minDelay: 5, maxDelay: 300, reorder: true, duplicate: 0.05 }), cluster = new CollabCluster(network, timelineProject([['a', 'v1', 0, 5], ['b', 'v1', 5, 5]]));
       const devices = ['ann', 'ben', 'cleo'].map(name => cluster.addDevice(name)); network.settle();
       const made: string[] = [];
@@ -111,6 +111,24 @@ describe('another device takes over the order', () => {
       expect(effects.toSorted(), `seed ${seed}`).toEqual(made.toSorted());
     }
   });
+});
+
+it('does not repeat an edit whose confirmation was lost together with the ordering device', () => {
+  const { network, cluster } = setup(), ann = cluster.addDevice('ann'), ben = cluster.addDevice('ben'); network.settle();
+  ann.edit('Red', paint(ann.entities, 'red')); network.advance(1); // ordered, but Ann never hears it
+  const operation = cluster.store.operations(0, 1e6)[0]!; ann.disconnect();
+  ben.client.receive({ type: 'operations', operations: [operation], head: 1 });
+  cluster.takeOver(ben); ben.connect(); network.settle();
+  ben.edit('Blue', paint(ben.entities, 'blue')); cluster.settle();
+  expect(ann.client.pending).toEqual([]); expect(fieldOf(ann.entities, 'b', 'color')).toBe('blue'); expect(fieldOf(ben.entities, 'b', 'color')).toBe('blue');
+  expect(cluster.store.operations(0, 1e6)).toHaveLength(1);
+});
+it('refuses a device that belongs to another shared project', () => {
+  const { network, cluster } = setup(), ann = cluster.addDevice('ann'); network.settle(); ann.disconnect();
+  cluster.store = new MemorySequencerStore(); cluster.sequencer = new Sequencer(cluster.store); cluster.sequencer.create(identity('ann'), COLLAB_RULES_VERSION);
+  const sent: CollabServerMessage[] = [], connection = { send: (message: CollabServerMessage) => { sent.push(message); }, close: () => {} };
+  cluster.sequencer.connect(connection, 'ann'); ann.client.connect(message => cluster.sequencer.receive(connection, message));
+  expect(sent).toEqual([{ type: 'denied', code: 'room' }]);
 });
 
 it('lets a guest without an account comment, but never edit', () => {
