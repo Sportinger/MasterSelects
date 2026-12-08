@@ -1,5 +1,5 @@
 import '../runtime/arrayCopySorting';
-import { attestWritableRepositoryLocation } from '../services/project/repository/backends/repositoryLocationIdentity';
+import { attestWritableRepositoryLocation, isRegisteredElsewhere } from '../services/project/repository/backends/repositoryLocationIdentity';
 import { readCommit, commitPath } from '../services/project/repository/persistence/publication';
 import { CommittedMetadataReader } from '../services/project/repository/index/CommittedMetadataReader';
 import { hashSourceResumable } from '../services/project/repository/segments/sourceHashCheckpoints';
@@ -173,7 +173,8 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
       const attestation = await attestWritableRepositoryLocation(descriptor.repositoryId, backend.locationId);
 
       if (attestation !== 'same-location') { ownershipReason = attestation; await owner.release(); owner = null; }
-    }
+      // A tab writes the project in another folder: it can neither hand over to this copy nor share its work with it.
+    } else if (await isRegisteredElsewhere(descriptor.repositoryId, backend.locationId)) ownershipReason = 'needs-copy-restore';
     let ownedViews: WorkspaceViewStore | null = null;
     if (owner) {
       // The writer creates the folders its first save writes into anyway (a no-op lookup when they exist),

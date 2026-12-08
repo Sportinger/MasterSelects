@@ -23,8 +23,10 @@ export const isOpenedElsewhere = (session: Pick<RepositorySession, 'opening'> | 
 export async function claimMovedProject(session: RepositorySession): Promise<string | null> {
   const { repositoryId } = session.descriptor;
   const backend = await backendForLocation(session.location);
+  // Another tab already continued here: reopening is enough, the tabs then work together.
+  if (await readRegisteredRepositoryLocation(repositoryId) === backend.locationId) return null;
   const owner = await backend.acquireOwner(repositoryId);
-  if (!owner) return 'Another tab is editing this project. Close it there, then try again.';
+  if (!owner) return 'Another tab is editing this project in the folder it was last edited in. Continue there, or use Save As to turn this folder into its own project.';
   try {
     const registered = await readRegisteredRepositoryLocation(repositoryId);
     if (!registered || registered === backend.locationId) return null;

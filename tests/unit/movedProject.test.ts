@@ -69,6 +69,11 @@ describe('continuing a project in the folder it was moved to', () => {
     expect(state.registered).toBe('fsa:old');
   });
 
+  it('joins a tab that already continued in this folder', async () => {
+    state.registered = 'fsa:new'; state.lockFree = false;
+    expect(await claim()).toBeNull();
+  });
+
   it('keeps the old folder read-only when its drive comes back', async () => {
     state.handles.set('old', folder(null));
     expect(await claim()).toBeNull();
