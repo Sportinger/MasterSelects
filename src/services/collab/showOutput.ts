@@ -1,4 +1,4 @@
-import { useCollabStore } from '../../stores/collabStore';
+import { hasCollabFeature, useCollabStore } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { usePresenceStore, type PresenceState, type ShowCue } from '../../stores/presenceStore';
 import { useTimelineStore } from '../../stores/timeline';
@@ -21,6 +21,7 @@ function read(): Saved | null { try { return JSON.parse(sessionStorage.getItem(K
 
 /** This computer plays what the others start; its own window takes no part until it is switched off. */
 export function setShowOutput(on: boolean): void {
+  if (on && !hasCollabFeature('show')) return;
   if (on) applied = latest(); else { sessionStorage.removeItem(KEY); checked = repository() ?? ''; }
   usePresenceStore.setState({ output: on }); savedAt = 0;
 }
@@ -32,6 +33,7 @@ function mayOperate(memberId: string): boolean {
 const latest = (): number => Math.max(applied, ownCue?.number ?? 0, ...usePresenceStore.getState().people.map(({ state }) => Math.max(state.cue?.number ?? 0, state.output?.cue ?? 0)));
 /** Tells every output computer what to do. The newest cue counts, whoever gave it. */
 export function giveCue(action: 'go' | 'show' | 'pause'): void {
+  if (!hasCollabFeature('show')) return;
   ownCue = { number: latest() + 1, action, compositionId: useMediaStore.getState().activeCompositionId, time: now() };
 }
 
@@ -47,6 +49,7 @@ function play(cue: Omit<ShowCue, 'number'>): void {
 }
 /** Called with every presence tick. The state for the others. */
 export function tickShowOutput(): Pick<PresenceState, 'cue' | 'output'> {
+  if (!hasCollabFeature('show')) return {};
   const id = repository(), { people } = usePresenceStore.getState(), cue = ownCue ? { cue: ownCue } : {};
   if (id && checked !== id) {
     // A reloaded output computer goes on where the show is by now.

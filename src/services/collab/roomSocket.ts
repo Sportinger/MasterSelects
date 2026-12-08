@@ -1,3 +1,5 @@
+import { readCollabFeatures } from '../../collab/features';
+import { setCollabFeatures } from '../../stores/collabStore';
 import type { RoomClient } from '../../collab/room/RoomClient';
 import type { RoomServerMessage } from '../../collab/room/roomProtocol';
 import { COLLAB_SUBPROTOCOL } from '../../collab/room/roomProtocol';
@@ -23,7 +25,8 @@ const roomPath = (roomId: string): string => `/api/collab/rooms/${roomId}`;
 /** `announced` is null without an account: then only this browser knows whether the person has been told. */
 export async function fetchSharingStatus(): Promise<{ available: boolean; announced: boolean | null }> {
   try {
-    const response = await fetch('/api/collab/status'), status = response.ok ? await response.json() as { sealedRooms?: unknown; announced?: unknown } : {};
+    const response = await fetch('/api/collab/status'), status = response.ok ? await response.json() as { sealedRooms?: unknown; announced?: unknown; features?: unknown } : {};
+    if (response.ok) setCollabFeatures(readCollabFeatures(status.features));
     return { available: status.sealedRooms === true, announced: typeof status.announced === 'boolean' ? status.announced : null };
   } catch { return { available: false, announced: null }; }
 }

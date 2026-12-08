@@ -14,6 +14,7 @@ id = "daadda485425465791a1c83afc48be67"
 
 [vars]
 ENVIRONMENT = "development"
+COLLAB_FEATURES = "review,variants,assistants,picture,network,show"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
@@ -50,6 +51,8 @@ id = "5ff7a2132b3d4b4899702e0bd946fb6b"
 ENVIRONMENT = "preview"
 # Sharing between devices. Production stays without it until the run between two networks has passed.
 COLLAB_SHARING = "on"
+# Parts that are on, see src/collab/features.ts. The preview shows what production gets first: none of them.
+COLLAB_FEATURES = ""
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
@@ -84,6 +87,7 @@ id = "daadda485425465791a1c83afc48be67"
 
 [env.production.vars]
 ENVIRONMENT = "production"
+COLLAB_FEATURES = ""
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"

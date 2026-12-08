@@ -59,14 +59,14 @@ export function FlashBoardChatControls({
         >
           <span className="fb-pill-label">{flashBoardChatAgentModeLabel(chatAgentMode)}</span>
         </button>
-        <button
+        {suggestion && <button
           className={`fb-pill ${suggestion.props['aria-pressed'] ? 'active' : ''}`}
           type="button"
           disabled={isChatting}
           {...suggestion.props}
         >
           <span className="fb-pill-label">{suggestion.label}</span>
-        </button>
+        </button>}
         <button
           className="fb-pill fb-prompt-book-pill"
           type="button"

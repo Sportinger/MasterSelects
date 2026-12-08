@@ -9,6 +9,8 @@ import { useCollabStore } from '../../src/stores/collabStore';
 import { usePresenceStore, type PresencePerson } from '../../src/stores/presenceStore';
 import { useTimelineStore } from '../../src/stores/timeline';
 
+useCollabStore.setState({ features: ['picture', 'show'] });
+
 vi.mock('../../src/services/collab/editorCollab', () => ({ getActiveProject: () => ({ session: { coordinator: { repositoryId: 'r' } } }) }));
 
 const dto = (value: JsonValue): EntityDTO => ({ type: 't', schemaVersion: 1, value, references: [], blobs: [] });

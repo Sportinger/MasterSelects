@@ -11,7 +11,7 @@ import { StageHost } from './stage/stageHost';
 import { createRoomKey, RoomSeal } from '../../collab/room/seal';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { useEditReviewStore } from '../../stores/editReviewStore';
-import { COLLAB_IDLE, useCollabStore, type CollabConnection } from '../../stores/collabStore';
+import { COLLAB_IDLE, hasCollabFeature, useCollabStore, type CollabConnection } from '../../stores/collabStore';
 import { isExclusiveTimelineMutationLeaseActive } from '../../stores/timeline/exclusiveMutationLease';
 import type { TimelineStore } from '../../stores/timeline/types';
 import { Logger } from '../logger';
@@ -157,7 +157,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const showConnection = (next: CollabConnection): void => { connection = next; setState({ connection: next }); };
   setState({ ...COLLAB_IDLE, roomId: record.roomId, deviceId: record.deviceId,
     messages: session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [] });
-  const unsealed = !record.key && !record.lan;
+  const unsealed = !record.key && !record.lan, closed = unsealed || record.lan !== undefined && !hasCollabFeature('network');
   if (unsealed) setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'This project is no longer connected to others', detail: 'It was shared before sharing was encrypted. To work together again, share a duplicate of it.' }] }));
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
@@ -180,7 +180,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
       return (role === 'edit' || role === 'manage') && !isPhoneSizedTouchDevice(readPhoneEntryEnvironment()) && missing.some(id => { const media = files.find(item => item.id === id); return !!media && !mediaNeedsRelink(media) && !isStandIn(media.file); });
     }, showWatchers);
     stageView = new PictureLinks(signal, null, { sends: 'stage-host', hears: 'stage-view' });
-    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) pictures.signal(from, data); else if (PictureLinks.isSignal(data, 'stage-host')) stages.signal(from, data); else if (PictureLinks.isSignal(data, 'stage-view')) stageView.signal(from, data); else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
+    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) { if (hasCollabFeature('review')) pictures.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-host')) { if (hasCollabFeature('picture')) stages.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-view')) { if (hasCollabFeature('picture')) stageView.signal(from, data); } else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
       configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); stages.configure(servers); stageView.configure(servers); } };
   }, {
     ...sealFor(record.key, record.deviceId),
@@ -196,14 +196,14 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     },
   });
   let access: LanAccess | null = null;
-  const lanRoom = record.lan === 'here' ? new LanRoom(record.roomId, {
+  const lanRoom = record.lan === 'here' && !closed ? new LanRoom(record.roomId, {
     load: async () => { const saved = await session.client.request<JsonValue | null>({ type: 'journal-read', id: LAN_JOURNAL }) as unknown as (LanRoomState & { roomId: string }) | null; return saved?.roomId === record.roomId ? saved : null; },
     save: state => { session.coordinator.appendJournal(LAN_JOURNAL, { ...state, roomId: record.roomId } as unknown as JsonValue); },
     access: (next, paused) => { access = next; setState({ lanRoom: { open: next !== null, paused } }); },
   }) : null;
   if (lanRoom) setState({ lanRoom: { open: false, paused: false } });
-  if (record.lan) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
-  const socket = new RoomSocket(unsealed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
+  if (record.lan && !closed) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
+  const socket = new RoomSocket(closed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
   const moveTo = (next: LanAccess): void => {
     record.lan = next; const { id, value } = roomJournal(record); session.coordinator.appendJournal(id, value);
     socket.redial(dialRoom(record.roomId, next));
@@ -226,6 +226,7 @@ export function restoreOwnValues(values: readonly OverwrittenValue[]): void { ac
 /** Makes an edit that was not applied once more, on the state as it is now. */
 export function repeatEdit(body: OperationBody): boolean { return active?.project.repeat(body) ?? false; }
 
+function requireNetwork(): void { if (!hasCollabFeature('network')) throw new Error('Sharing in the own network is not available yet.'); }
 /** Opens a room for the current project; from then on it can be edited together. `network`: on this computer, for the local network and without internet. */
 export async function shareProject(where: 'internet' | 'network' = 'internet'): Promise<void> {
   const session = getEditorRepositorySession();
@@ -233,6 +234,7 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
   if (!session?.opening.writable) throw new RepositoryError('ownership', 'Open a project you can edit before sharing it.');
   if (session.location.kind === 'opfs' && session.location.path.startsWith('repository-scratch/')) throw new RepositoryError('ownership', 'Save the project before sharing it.');
   if (active?.session === session && active.record) return;
+  if (where === 'network') requireNetwork();
   const record: RoomRecord = { repositoryId: session.descriptor.repositoryId, roomId: crypto.randomUUID(), deviceId: crypto.randomUUID(),
     start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] }, ...(where === 'network' ? { lan: 'here' as const } : { key: createRoomKey() }) };
   // Says what is missing before the project changes.
@@ -249,6 +251,7 @@ export async function inviteToProject(role: CollabRole): Promise<string> {
   const writer = active?.session.follower;
   if (writer) return writer.call('collab', ['invite', role]);
   if (!active?.record || !active.room) throw new Error('Share the project first.');
+  if ((role === 'view' || role === 'comment') && !hasCollabFeature('review')) throw new Error('Review links are not available yet.');
   const access = active.record.lan === 'here' ? active.lanAccess?.() : active.record.lan;
   if (active.record.lan && !access) throw new Error('Start the Native Helper on this computer, so others in the network can reach the project.');
   const { link, secretHash } = await createInvitation(active.record.roomId, role === 'view' || role === 'comment' ? '/review' : '/editor', access ? { lan: access } : { key: active.record.key! });
@@ -278,6 +281,7 @@ export async function untilNoOpenEdits(session: RepositorySession): Promise<void
 
 /** Fetches the shared state and opens it as an own copy on this device. */
 export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal): Promise<void> {
+  if (lan) { await fetchSharingAvailable(); requireNetwork(); }
   if (active?.record?.roomId === roomId) { if (lan && active.record.lan !== 'here') active.moveTo?.(lan); return; }
   if (!lan && !await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
   const way = lan ? { lan } : { key: key! }, deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...way }, deviceId, signal);

@@ -3,15 +3,20 @@ import type { Stroke } from '../collab/comments/reviewComments';
 import { CommentComposer } from '../components/review/CommentComposer';
 import { CommentThreads } from '../components/review/CommentThreads';
 import { SketchLayer } from '../components/review/SketchLayer';
-import { getCollabName, readInvitation, setCollabName, type Invitation } from '../services/collab/roomSocket';
+import { useCollabStore } from '../stores/collabStore';
+import { fetchSharingStatus, getCollabName, readInvitation, setCollabName, type Invitation } from '../services/collab/roomSocket';
 import { ReviewSession } from './reviewSession';
 import '../components/collab/Collab.css';
 
 /** Opened by a view or comment link: the live preview of a shared project, drawing and comments. No account, no editor. */
 export function ReviewPage() {
   const [invitation] = useState(() => readInvitation(window.location.href)), [name, setName] = useState(getCollabName), [session, setSession] = useState<ReviewSession | null>(null);
+  // Without internet the last answer of the server counts.
+  const [asked, setAsked] = useState(false), offered = useCollabStore(state => state.features.includes('review') && (!invitation?.lan || state.features.includes('network')));
+  useEffect(() => { void fetchSharingStatus().then(() => setAsked(true)); }, []);
   useEffect(() => () => session?.close(), [session]);
   if (!invitation) return <main className="review-page"><div className="review-note">This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.</div></main>;
+  if (asked && !offered) return <main className="review-page"><div className="review-note">Review links are not available yet.</div></main>;
   if (session) return <Review session={session} />;
   const enter = (event: FormEvent, to: Invitation) => { event.preventDefault(); setCollabName(name); setSession(new ReviewSession(to)); };
   return (
@@ -21,7 +26,7 @@ export function ReviewPage() {
         <p>You see the live preview of the person editing. Your comments go into the project.</p>
         <form onSubmit={event => enter(event, invitation)}>
           <label>Your name, as others see it<input value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
-          <button type="submit" className="collab-primary" disabled={!name.trim()}>Enter</button>
+          <button type="submit" className="collab-primary" disabled={!asked || !name.trim()}>Enter</button>
         </form>
       </section>
     </main>

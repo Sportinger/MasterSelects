@@ -1,3 +1,4 @@
+import { readCollabFeatures } from '../../../../src/collab/features';
 import { COLLAB_SUBPROTOCOL } from '../../../../src/collab/room/roomProtocol';
 import { accountIdentity, guestIdentity, isRoomId, sha256Hex } from '../../../lib/collabIdentity';
 import { getCurrentUser, json, methodNotAllowed } from '../../../lib/db';
@@ -17,6 +18,8 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   const given = readProtocols(request.headers.get(request.method === 'GET' ? 'Sec-WebSocket-Protocol' : 'X-Collab-Hello')), user = getCurrentUser(context);
   if (!given.current) return json({ error: 'editor_outdated' }, { status: 426 });
   if (!user && request.method === 'POST') return json({ error: 'auth_required' }, { status: 401 });
+  // People without an account only ever come through review links.
+  if (!user && !readCollabFeatures(env.COLLAB_FEATURES).includes('review')) return json({ error: 'review_unavailable' }, { status: 403 });
   const identity = user ? await accountIdentity(env, roomId, user, given.name) : await guestIdentity(roomId, given.guest, given.name);
   if (!identity) return json({ error: 'identity_required' }, { status: 401 });
   const headers = new Headers({ 'X-Collab-Identity': encodeURIComponent(JSON.stringify(identity)) });

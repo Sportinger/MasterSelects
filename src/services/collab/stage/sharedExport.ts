@@ -1,6 +1,6 @@
 import type { WebCodecsExportRunnerInput, WebCodecsExportRunnerResult } from '../../../components/export/runners/webCodecsExportRunner';
 import type { ExportProgress, FrameExporter } from '../../../engine/export';
-import { useCollabStore } from '../../../stores/collabStore';
+import { hasCollabFeature, useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { Logger } from '../../logger';
 import type { JsonValue } from '../../project/repository/contracts';
@@ -26,6 +26,7 @@ const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(r
 export function stopSharedExport(): void { current?.stop(); }
 
 export async function answerExport(ask: ExportAsk, direct: boolean, device: string): Promise<MediaReply | null> {
+  if (!hasCollabFeature('picture')) return null;
   if (ask.kind === 'export') return { data: { refused: await startJob(ask, direct, device) } };
   if (current?.id !== ask.job || current.device !== device) return null;
   if (ask.kind === 'export-stop') { current.stop(); return { data: true }; }

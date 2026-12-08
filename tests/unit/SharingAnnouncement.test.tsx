@@ -52,8 +52,8 @@ it('remembers per account on the server, only for requests from the editor itsel
   const kept = new Map<string, string>(), env = { COLLAB_ROOM: {}, COLLAB_SHARING: 'on', KV: { get: async (key: string) => kept.get(key) ?? null, put: async (key: string, value: string) => { kept.set(key, value); } } };
   const call = async (route: typeof status, method: string, user: string | null, origin = 'https://editor.test') =>
     (await route({ request: new Request('https://editor.test/api', { method, headers: { Origin: origin } }), env, data: { user: user ? { id: user } : null } } as unknown as AppContext)).json();
-  expect(await call(status, 'GET', 'ann')).toEqual({ sealedRooms: true, announced: false });
+  expect(await call(status, 'GET', 'ann')).toEqual({ sealedRooms: true, features: [], announced: false });
   await call(announcement, 'POST', 'ann', 'https://elsewhere.test'); expect(kept.size).toBe(0);
   await call(announcement, 'POST', 'ann');
-  expect([await call(status, 'GET', 'ann'), await call(status, 'GET', 'ben'), await call(status, 'GET', null)]).toEqual([{ sealedRooms: true, announced: true }, { sealedRooms: true, announced: false }, { sealedRooms: true }]);
+  expect([await call(status, 'GET', 'ann'), await call(status, 'GET', 'ben'), await call(status, 'GET', null)]).toEqual([{ sealedRooms: true, features: [], announced: true }, { sealedRooms: true, features: [], announced: false }, { sealedRooms: true, features: [] }]);
 });

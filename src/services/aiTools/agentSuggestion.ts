@@ -1,4 +1,5 @@
 import { useAgentSuggestionStore } from '../../stores/agentSuggestionStore';
+import { hasCollabFeature } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { getEditorRepositorySession } from '../project/repository/transaction/editorMutationRuntime';
 import { resolveAgentRequestId } from './agentTransaction';
@@ -10,7 +11,7 @@ const running = new Map<string, { variantId: string; originalId: string; created
 
 /** Opens a variant for the request when the person asked for suggestions. One that is already open is used further. */
 export async function beginAgentSuggestion(requestId: string): Promise<void> {
-  if (!useAgentSuggestionStore.getState().suggest) return;
+  if (!useAgentSuggestionStore.getState().suggest || !hasCollabFeature('assistants') || !hasCollabFeature('variants')) return;
   if (!getEditorRepositorySession()) throw new Error('Suggestions need an open project. Switch edits to Live or open a project.');
   const { compositions, activeCompositionId } = useMediaStore.getState(), active = compositions.find(comp => comp.id === activeCompositionId);
   if (!active) throw new Error('Open a composition first, or switch edits to Live.');

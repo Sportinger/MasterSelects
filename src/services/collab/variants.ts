@@ -1,4 +1,5 @@
 import { adoptFromVariant, compareVariant, variantOf, type VariantAdoption, type VariantChange } from '../../collab/variants/compositionVariant';
+import { hasCollabFeature } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { beginEditorTransaction, cancelEditorTransaction, commitEditorTransaction, getEditorRepositorySession, ownsEditorTransaction, runEditorTransaction } from '../project/repository/transaction/editorMutationRuntime';
@@ -7,7 +8,7 @@ import { editProjectContent } from './contentEdit';
 /** Makes a variant of a composition and opens it. */
 export async function createVariant(compositionId: string): Promise<string | null> {
   const session = getEditorRepositorySession(), media = useMediaStore.getState(), original = media.compositions.find(comp => comp.id === compositionId);
-  if (!session || !original) return null;
+  if (!session || !original || !hasCollabFeature('variants')) return null;
   const names = new Set(media.compositions.map(comp => comp.name));
   let number = 1;
   while (names.has(`${original.name} – Variant ${number}`)) number++;
@@ -28,7 +29,7 @@ export function readVariantChanges(variantId: string): VariantChange[] {
 /** Takes clips of a variant into the original. One undo step. */
 export function adoptVariantClips(variantId: string, clips: readonly string[]): VariantAdoption {
   const session = getEditorRepositorySession();
-  if (!session) return { writes: [], clips: [], blocked: [] };
+  if (!session || !hasCollabFeature('variants')) return { writes: [], clips: [], blocked: [] };
   const adoption = adoptFromVariant(session.coordinator.getEntities(), variantId, clips);
   if (!adoption.blocked.length) editProjectContent(adoption.clips.length === 1 ? 'Take clip from variant' : `Take ${adoption.clips.length} clips from variant`, adoption.writes);
   return adoption;

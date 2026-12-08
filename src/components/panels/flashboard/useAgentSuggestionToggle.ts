@@ -1,9 +1,12 @@
 import type { MouseEvent } from 'react';
+import { useCollabStore } from '../../../stores/collabStore';
 import { useAgentSuggestionStore } from '../../../stores/agentSuggestionStore';
 
 /** The chat button that chooses between editing live and suggesting in a variant. */
 export function useAgentSuggestionToggle() {
   const suggest = useAgentSuggestionStore((state) => state.suggest);
+  const offered = useCollabStore((state) => state.features.includes('assistants') && state.features.includes('variants'));
+  if (!offered) return null;
   return {
     label: suggest ? 'Suggest' : 'Live',
     props: {

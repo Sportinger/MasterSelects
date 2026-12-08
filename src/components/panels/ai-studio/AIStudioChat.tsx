@@ -188,9 +188,9 @@ export function AIStudioChat() {
               >
                 {agentModeLabel(chatAgentMode)}
               </AIStudioPill>
-              <AIStudioPill className={suggestion.props['aria-pressed'] ? 'active' : ''} disabled={isChatting} {...suggestion.props}>
+              {suggestion && <AIStudioPill className={suggestion.props['aria-pressed'] ? 'active' : ''} disabled={isChatting} {...suggestion.props}>
                 {suggestion.label}
-              </AIStudioPill>
+              </AIStudioPill>}
               <AIStudioPill onClick={() => setPromptBookOpen(true)} title="Open chat Prompt Book">
                 Prompt Book
               </AIStudioPill>

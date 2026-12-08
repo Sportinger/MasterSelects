@@ -1,6 +1,6 @@
 import { commentKey, isCommentKey } from '../../collab/comments/commentKeys';
 import { anchorAt, commentWrites, readComments, storedComment, type PlacedComment, type ReviewComment, type Stroke } from '../../collab/comments/reviewComments';
-import { useCollabStore } from '../../stores/collabStore';
+import { hasCollabFeature, useCollabStore } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useReviewStore } from '../../stores/reviewStore';
 import { useTimelineStore } from '../../stores/timeline';
@@ -22,7 +22,7 @@ function watch(): () => void {
   let session = getEditorRepositorySession(), known: Set<string> | null = null, last = '', timer: ReturnType<typeof setTimeout> | null = null, unsubscribe: (() => void) | undefined;
   const read = (): void => {
     timer = null;
-    const comments = session ? readComments(session.coordinator.getEntities()) : [], text = JSON.stringify(comments);
+    const comments = session && hasCollabFeature('review') ? readComments(session.coordinator.getEntities()) : [], text = JSON.stringify(comments);
     if (text !== last) { last = text; useReviewStore.setState({ comments }); }
     const fresh = known && comments.filter(comment => !known!.has(comment.key) && comment.member !== myId() && comment.member !== 'local');
     known = new Set(comments.map(comment => comment.key));
@@ -43,7 +43,7 @@ function watch(): () => void {
 /** At the playhead of the open composition, or as an answer. */
 export async function addComment(text: string, strokes: readonly Stroke[], replyTo?: PlacedComment): Promise<void> {
   const session = getEditorRepositorySession(), composition = replyTo?.composition ?? useMediaStore.getState().activeCompositionId;
-  if (!session || !composition) return;
+  if (!session || !composition || !hasCollabFeature('review')) return;
   const entities = session.coordinator.getEntities(), time = replyTo?.at ?? useTimelineStore.getState().playheadPosition, id = crypto.randomUUID(), key = commentKey(myId(), id);
   const anchor = replyTo ? replyTo.anchor : anchorAt(entities, composition, time);
   const comment: ReviewComment = { id, name: getCollabName(), text: text.trim(), createdAt: Date.now(), composition, time, ...(anchor ? { anchor } : {}), ...(strokes.length ? { strokes: [...strokes] } : {}), ...(replyTo ? { replyTo: replyTo.replyTo ?? replyTo.key } : {}) };

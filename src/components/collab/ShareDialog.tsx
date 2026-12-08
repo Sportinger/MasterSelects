@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { COLLAB_FEATURES, type CollabFeature } from '../../collab/features';
 import type { CollabRole } from '../../collab/protocol';
 import { getActiveProject } from '../../services/collab/editorCollab';
 import { otherDevices } from '../../services/collab/stage/renderDevice';
@@ -9,11 +10,12 @@ import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
 import { CollabDialog } from './CollabDialog';
 import { InviteCode } from './InviteCode';
 
+const ALL_FEATURES = Object.keys(COLLAB_FEATURES) as CollabFeature[];
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
-  const { roomId, room, member, connection, relayed, watchers, available, lanRoom, offlineEditor, deviceId, pictureFrom } = useCollabStore();
+  const { roomId, room, member, connection, relayed, watchers, available, features, lanRoom, offlineEditor, deviceId, pictureFrom } = useCollabStore();
   const signedIn = useAccountStore(state => state.session?.authenticated === true), openAuthDialog = useAccountStore(state => state.openAuthDialog);
   const [name, setName] = useState(getCollabName), [where, setWhere] = useState<'internet' | 'network'>(available ? 'internet' : 'network'), [role, setRole] = useState<CollabRole>('edit');
   const [link, setLink] = useState<string | null>(null), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
@@ -21,7 +23,10 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     setBusy(true); setError(null);
     try { await action(); } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); } finally { setBusy(false); }
   };
-  const lan = lanRoom !== null, helper = NativeHelperClient.supportsLan();
+  const lan = lanRoom !== null, helper = features.includes('network') && NativeHelperClient.supportsLan();
+  const later = ALL_FEATURES.filter(feature => !features.includes(feature)).map(feature => COLLAB_FEATURES[feature]);
+  const inWork = later.length > 0 && <p className="collab-later"><small>In the works: {later.join(', ')}.</small></p>;
+  const invited = ROLES.filter(option => features.includes('review') || option === 'edit' || option === 'manage');
   if (!roomId) return (
     <CollabDialog title="Edit together" onClose={onClose}>
       {available && helper && (
@@ -37,6 +42,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>{busy ? 'Sharing…' : 'Share project'}</button>
         </form>
       ) : <button type="button" data-autofocus className="collab-primary" onClick={() => { onClose(); openAuthDialog(); }}>Sign in to share</button>}
+      {inWork}
       {error && <p className="collab-error" role="alert">{error}</p>}
     </CollabDialog>
   );
@@ -88,7 +94,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
       {manages && (
         <div className="collab-invite">
           <select aria-label="Access for the invitation" value={role} onChange={event => { setRole(event.target.value as CollabRole); setLink(null); }}>
-            {ROLES.map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
+            {invited.map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
           </select>
           <button type="button" data-autofocus className="collab-primary" disabled={busy || lanRoom?.open === false} onClick={() => { void invite(); }}>Create link</button>
           {link && <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />}
@@ -96,6 +102,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : lan ? 'For devices in this network. Works without an account.' : 'Needs a MasterSelects account.'}</small>
         </div>
       )}
+      {inWork}
       {error && <p className="collab-error" role="alert">{error}</p>}
     </CollabDialog>
   );

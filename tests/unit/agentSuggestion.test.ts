@@ -9,9 +9,10 @@ vi.mock('../../src/services/collab/variants', () => ({ createVariant: async (of:
 vi.mock('../../src/stores/dockStore', () => ({ useDockStore: { getState: () => ({ activatePanelType: vi.fn() }) } }));
 import { beginAgentSuggestion, endAgentSuggestion, suggestionRefusal } from '../../src/services/aiTools/agentSuggestion';
 import { useAgentSuggestionStore } from '../../src/stores/agentSuggestionStore';
+import { useCollabStore } from '../../src/stores/collabStore';
 
 describe('assistant suggestions', () => {
-  beforeEach(() => { media.activeCompositionId = 'main'; media.compositions = [{ id: 'main' }]; useAgentSuggestionStore.setState({ suggest: true }); });
+  beforeEach(() => { media.activeCompositionId = 'main'; media.compositions = [{ id: 'main' }]; useAgentSuggestionStore.setState({ suggest: true }); useCollabStore.setState({ features: ['assistants', 'variants'] }); });
   it('never edit the original, even when the person goes back to it meanwhile', async () => {
     await beginAgentSuggestion('r'); expect(media.activeCompositionId).toBe('var'); expect(suggestionRefusal('moveClip', 'chat', 'r')).toBeNull();
     media.activeCompositionId = 'main';

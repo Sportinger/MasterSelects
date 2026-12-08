@@ -1,5 +1,5 @@
 import { readStrip, STRIP_BLOCKS, STRIP_HEIGHT } from '../../../collab/media/frameStrip';
-import { useCollabStore } from '../../../stores/collabStore';
+import { hasCollabFeature, useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useUiSettingsStore } from '../../../stores/uiSettingsStore';
@@ -74,7 +74,7 @@ export class RemotePicture {
     // Previews of the media usually arrive within this time.
     if (this.device || !pictureFrom && now - this.since < PATIENCE_MS) return;
     const self = getActiveProject()?.record?.deviceId;
-    const next = (room?.peers ?? []).find(peer => peer.deviceId !== self && (!pictureFrom || peer.deviceId === pictureFrom) && now - (this.tried.get(peer.deviceId) ?? 0) > AGAIN_MS);
+    const next = (hasCollabFeature('picture') ? room?.peers ?? [] : []).find(peer => peer.deviceId !== self && (!pictureFrom || peer.deviceId === pictureFrom) && now - (this.tried.get(peer.deviceId) ?? 0) > AGAIN_MS);
     if (!next) return;
     this.tried.set(next.deviceId, now); this.device = next.deviceId;
     this.links.watch(next.deviceId, state => this.changed(next.deviceId, state), { missing, channel: channel => this.connect(channel) });

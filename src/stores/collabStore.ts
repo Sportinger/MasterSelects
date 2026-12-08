@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 import type { OverwrittenValue } from '../collab/operations/applyOperation';
+import { readCollabFeatures, type CollabFeature } from '../collab/features';
 import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
@@ -11,6 +12,8 @@ interface CollabStore {
   roomId: string | null;
   /** This server offers sharing. */
   available: boolean;
+  /** Parts of working together that this server has switched on. */
+  features: CollabFeature[];
   /** This account has been told that sharing is there; null without an account. */
   announced: boolean | null;
   /** The project is shared or open in several tabs. */
@@ -46,9 +49,18 @@ interface CollabStore {
 export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
+const FEATURES_KEY = 'ms.collab.features';
+/** What the server said last; a network without internet cannot ask it. */
+function rememberedFeatures(): CollabFeature[] { try { return readCollabFeatures(localStorage.getItem(FEATURES_KEY)); } catch { return []; } }
+export function setCollabFeatures(features: CollabFeature[]): void {
+  try { localStorage.setItem(FEATURES_KEY, features.join(',')); } catch { /* asked again next time */ }
+  useCollabStore.setState({ features });
+}
+export const hasCollabFeature = (feature: CollabFeature): boolean => useCollabStore.getState().features.includes(feature);
+
 /** Live state of the shared project for the interface. Nothing here is saved. */
 export const useCollabStore = create<CollabStore>()(subscribeWithSelector(set => ({
-  ...COLLAB_IDLE, together: false, available: false, announced: null, offlineEditor: 'no', dialog: null, invitation: null,
+  ...COLLAB_IDLE, together: false, available: false, features: rememberedFeatures(), announced: null, offlineEditor: 'no', dialog: null, invitation: null,
   setDialog: (dialog, invitation = null) => set({ dialog, invitation }),
   dismissMessage: id => set(state => ({ messages: state.messages.filter(message => message.id !== id) })),
 })));

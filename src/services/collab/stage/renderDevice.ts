@@ -1,4 +1,4 @@
-import { useCollabStore } from '../../../stores/collabStore';
+import { hasCollabFeature, useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { usedMedia } from './usedMedia';
@@ -9,6 +9,7 @@ export interface RenderDevice { id: string; name: string }
 type Room = ReturnType<typeof useCollabStore.getState>;
 /** Computers that are here now and may work for this one: those of other people, and further ones of the same person. */
 export function otherDevices({ room, member, deviceId }: Pick<Room, 'room' | 'member' | 'deviceId'>): RenderDevice[] {
+  if (!hasCollabFeature('picture')) return [];
   return (room?.peers ?? []).flatMap(peer => {
     const person = room!.members.find(item => item.memberId === peer.memberId);
     return person && peer.deviceId !== deviceId && (person.role === 'edit' || person.role === 'manage') ? [{ id: peer.deviceId, name: person.memberId === member?.memberId ? 'Your other device' : `${person.name}’s computer` }] : [];

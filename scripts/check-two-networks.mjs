@@ -81,8 +81,9 @@ async function delay(from, to, text) {
     while (!await has(to, id)) { if (performance.now() - start > 10_000) { check(false, `${text}: an edit did not arrive`); return; } }
     times.push(performance.now() - start);
   }
-  // Includes the control line to the other browser, so it is an upper bound.
-  check(true, `${text}: 10 edits arrived, median at most ${Math.round(times.toSorted((a, b) => a - b)[5])} ms`);
+  // From here it includes the control line to the other browser: an upper bound. From there the clock starts only when
+  // the answer about the edit has come back here, so the value is too small.
+  check(true, `${text}: 10 edits arrived, measured median ${Math.round(times.toSorted((a, b) => a - b)[5])} ms`);
 }
 
 const here = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader'] });

@@ -2,6 +2,7 @@ import { EditorComments } from '../../review/EditorComments';
 import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAnnotationStore } from '../../../stores/annotationStore';
+import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useDocumentsStore } from '../../../stores/documentsStore';
@@ -34,7 +35,7 @@ function createAnnotationId(): string {
 }
 
 export function AnnotationsPanel() {
-  const documents = useDocumentsStore(state => state.documents);
+  const documents = useDocumentsStore(state => state.documents), reviews = useCollabStore(state => state.features.includes('review'));
   const {
     activeCompositionId,
     compositions,
@@ -204,7 +205,7 @@ export function AnnotationsPanel() {
 
       {target ? (
         <>
-          {composition && <>
+          {composition && reviews && <>
             <div className="annotations-panel-list-heading"><span>Comments</span></div>
             <EditorComments compositionId={composition.id} place={formatTime(currentTime)} />
           </>}
