@@ -10,6 +10,7 @@ import { buildPeakDecimatedAudioBuffer } from './longWavPeaksClient';
 
 /** Share of the 0–70 preview progress range spent streaming a long WAV. */
 const LONG_WAV_READ_PROGRESS = 60;
+import { hashSourceContent } from './sourceContentHash';
 import { generateSourceWaveformPreview } from './sourceWaveformPreview';
 import { sourceWaveformAnalysisCacheForFile, rememberSourceWaveformAnalysis, getSourceWaveformProjectScope } from './sourceWaveformAnalysisCache';
 import { findSavedSourceWaveform, oneTabPerSource, sampleSourceContent, previewSavedSourceWaveform } from './sourceWaveformPersistence';
@@ -429,7 +430,7 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
         onProgress: (fraction, preview) => options.onProgress?.(Math.round(fraction * LONG_WAV_READ_PROGRESS), preview),
       });
       // Reading dominated; the analysis of the small peak source fills the rest of the preview range.
-      return await generateTimelineWaveformAnalysisFromBuffer(file, await readLongWavFingerprintBytes(file), peaks, {
+      return await generateTimelineWaveformAnalysisFromBuffer(file, async () => sha256ArrayBuffer(await readLongWavFingerprintBytes(file)), peaks, {
         ...options,
         onProgress: options.onProgress && ((progress, partial) => options.onProgress!(
           progress >= 100 ? 100 : LONG_WAV_READ_PROGRESS + Math.round((Math.min(70, progress) / 70) * (70 - LONG_WAV_READ_PROGRESS)),
@@ -437,21 +438,13 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
         )),
       });
     }
-    const arrayBuffer = await file.arrayBuffer();
-    assertCurrentAnalysis(options);
-
     // Browser decodeAudioData first, then the container/WebCodecs and FFmpeg paths;
     // the whole chain is shared with the audio proxy of the same source.
     const { buffer: audioBuffer } = await decodeSourceAudioShared(file, {
       browserAttempt: {
         id: BROWSER_AUDIO_DECODE_DECODER_ID,
         decode: () => decodeService.decodeAudioBuffer(
-          {
-            kind: 'array-buffer',
-            arrayBuffer,
-            name: file.name,
-            mimeType: file.type || undefined,
-          },
+          { kind: 'file', file },
           {
             mediaFileId: options.mediaFileId ?? `file:${file.name}:${file.size}:${file.lastModified}`,
             sourceFingerprint: `file:${file.name}:${file.size}:${file.lastModified}`,
@@ -469,7 +462,7 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
       signal: options.signal,
     });
     assertCurrentAnalysis(options);
-    return await generateTimelineWaveformAnalysisFromBuffer(file, arrayBuffer, audioBuffer, options);
+    return await generateTimelineWaveformAnalysisFromBuffer(file, () => hashSourceContent(file, { signal: options.signal }), audioBuffer, options);
   } finally {
     decodeService.dispose();
   }
@@ -477,7 +470,7 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
 
 async function generateTimelineWaveformAnalysisFromBuffer(
   file: File,
-  arrayBuffer: ArrayBuffer,
+  hashSource: () => Promise<string>,
   audioBuffer: AudioBuffer,
   options: GenerateTimelineWaveformAnalysisOptions,
 ): Promise<TimelineWaveformAnalysisResult> {
@@ -496,7 +489,7 @@ async function generateTimelineWaveformAnalysisFromBuffer(
   }
 
   try {
-    const hash = await sha256ArrayBuffer(arrayBuffer);
+    const hash = await hashSource();
     assertCurrentAnalysis(options);
     const mediaFileId = options.mediaFileId ?? `file:${file.name}:${file.size}:${file.lastModified}`;
     const sourceFingerprint = `sha256:${hash}`;

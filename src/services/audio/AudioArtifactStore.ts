@@ -85,6 +85,10 @@ export class AudioArtifactStore {
     this.artifactStore = artifactStore;
   }
 
+  hashInStorageWorker(blob: Blob, signal?: AbortSignal): Promise<string | null> {
+    return this.artifactStore.hashInStorageWorker(blob, signal);
+  }
+
   async putPayload(
     input: ArtifactInput,
     options: AudioArtifactPayloadOptions,
