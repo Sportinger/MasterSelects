@@ -6,17 +6,20 @@ import { useTimelineStore } from '../../../stores/timeline';
 import type { ArtifactManifest } from '../../../artifacts/types';
 import { Logger } from '../../logger';
 import { RemoteFile, isStandIn, markStandIn, prepareRemoteFiles, type RemoteBytes } from '../../mediaRuntime/remoteFile';
+import { createRenderablePrimaryMediaObjectUrl } from '../../project/mediaObjectUrlManager';
 import { applyRelinkMatch, mediaNeedsRelink } from '../../project/relinkMedia';
 import { connectMissingArtifacts } from '../../project/repository/artifacts/missingArtifacts';
+import type { RepositorySession } from '../../project/repository/RepositorySession';
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from './mediaExchange';
-import { answerMedia, type MediaOffer } from './mediaOffer';
+import { answerMedia, ownFile, type MediaOffer } from './mediaOffer';
 import { keepPiece, readPiece } from './pieceCache';
+import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SMALL_FILE = 300 * 1024 * 1024, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
 const tried = new Map<string, number>(), makers = new Map<string, string>();
-let busy = 0, artifactsAsked = new Map<string, number>();
+let tabFiles: { session: RepositorySession; files: TabFiles } | null = null, busy = 0, artifactsAsked = new Map<string, number>();
 
 /** Asks the devices of the room until one can answer, the last helpful one first. */
 async function askAll(ask: MediaAsk, usable: (reply: MediaReply) => boolean = () => true): Promise<MediaReply | null> {
@@ -63,6 +66,10 @@ function previewOf(media: MediaFile, version: string, info: StreamInfo): RemoteB
 }
 
 async function attach(media: MediaFile): Promise<boolean> {
+  const here = media.modelSequence || media.gaussianSplatSequence ? null : await tabFiles?.files.ask(media.id);
+  if (here) { show(media.id, here, await createRenderablePrimaryMediaObjectUrl(media.id, here, { revokeExisting: false })); return true; }
+  // Only tabs of this browser work on the project: nobody else can have the file.
+  if (!useCollabStore.getState().roomId) return false;
   const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = reply?.data as unknown as MediaOffer | undefined;
   if (!offer) return false;
   if (offer.stream) {
@@ -75,9 +82,9 @@ async function attach(media: MediaFile): Promise<boolean> {
   if (!offer.original || offer.original.size > SMALL_FILE || media.modelSequence || media.gaussianSplatSequence) return false;
   return loadOriginal(media.id, () => {});
 }
-function show(id: string, file: File): void {
+function show(id: string, file: File, url?: string): void {
   if (!mediaNeedsRelinkNow(id)) return;
-  const url = URL.createObjectURL(file);
+  url ??= URL.createObjectURL(file);
   useMediaStore.setState(state => ({ files: state.files.map(item => item.id === id ? { ...item, file, url } : item) }));
   useTimelineStore.setState(state => ({ clips: state.clips.map(clip => clip.source?.mediaFileId === id && !clip.file?.size ? { ...clip, needsReload: true } : clip) }));
   void updateTimelineClips(id, file, { generateThumbnails: false, invalidateCaches: false }).catch(error => log.warn('A clip could not use the shared media', error));
@@ -119,8 +126,19 @@ export async function loadOriginalsForExport(ids: Iterable<string>): Promise<voi
   if (missing.length) throw new Error(`The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.`);
 }
 
+/** The open project can change while this runs. */
+function connectTabFiles(): void {
+  const session = getActiveProject()?.session;
+  if (!session || tabFiles?.session === session) return;
+  tabFiles?.files.close();
+  tabFiles = { session, files: new TabFiles(session.coordinator.repositoryId, async id => {
+    const media = getActiveProject()?.session === session ? useMediaStore.getState().files.find(item => item.id === id) : undefined;
+    return media && !media.liveInput ? ownFile(media) : null;
+  }) };
+}
 function look(): void {
   if (!getActiveProject()) return;
+  connectTabFiles();
   const now = Date.now(), clips = new Set(useTimelineStore.getState().clips.map(clip => clip.source?.mediaFileId));
   const wanted = useMediaStore.getState().files.filter(media => mediaNeedsRelink(media) && !media.isImporting && now - (tried.get(media.id) ?? 0) > AGAIN_MS).toSorted((a, b) => Number(clips.has(b.id)) - Number(clips.has(a.id)));
   for (const media of wanted.slice(0, Math.max(0, PARALLEL - busy))) {
@@ -131,11 +149,12 @@ function look(): void {
 /** Gives media that only other devices have a picture and sound here. Runs while a project is edited together. */
 export function startSharedMedia(): () => void {
   const timer = setInterval(look, LOOK_MS);
+  connectTabFiles();
   connectMissingArtifacts(async id => {
     if (Date.now() - (artifactsAsked.get(id) ?? 0) < AGAIN_MS * 3) return null;
     artifactsAsked.set(id, Date.now());
     const reply = await askAll({ kind: 'artifact', id }, ({ bytes }) => !!bytes), manifest = reply?.data as unknown as ArtifactManifest | undefined;
     return manifest && reply?.bytes ? { manifest, blob: new Blob([reply.bytes], { type: manifest.mimeType }) } : null;
   });
-  return () => { clearInterval(timer); connectMissingArtifacts(null); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
+  return () => { clearInterval(timer); tabFiles?.files.close(); tabFiles = null; connectMissingArtifacts(null); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
 }

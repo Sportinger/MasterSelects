@@ -295,5 +295,5 @@ export const getStateAccessPolicyBaselines = {
   // reads for export quality, driven transforms, text selection and composition sync.
   // 2026-10-20: +9 classified targets (52 reads, Image workspace, reconnect), +3 reads on two ceilings; 10-22: +2 (presets, Style); 10-29: +1 (app update); 11-16: +3 (7 reads, camera grades, track-select tool); 12-08: +23 (89 reads, track groups, live pitch, MIDI controller, color reference, overlay menu, tour, shared projects).
   classCHardTargetFileCount: 601,
-  classCHardTargetMaxHits: 2087,
+  classCHardTargetMaxHits: 2089,
 } as const;

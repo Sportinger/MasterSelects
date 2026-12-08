@@ -20,7 +20,7 @@ export interface MediaOffer {
 const makers = new Map<string, { file: File; maker: Promise<StreamMaker> }>();
 export const mediaVersion = (media: MediaFile): string => media.fileHash ?? `${media.id}-${media.fileSize ?? 0}`;
 
-async function ownFile(media: MediaFile): Promise<File | null> {
+export async function ownFile(media: MediaFile): Promise<File | null> {
   if (!media.file && isLinkedMediaDeferred(media.id)) await requestLinkedMedia(media.id);
   const file = useMediaStore.getState().files.find(item => item.id === media.id)?.file;
   return file && !isStandIn(file) && file.size ? file : null;

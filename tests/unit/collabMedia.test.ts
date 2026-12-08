@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SEGMENT_SECONDS, SLOT_BYTES, packSegment, segmentCount, streamBytes, streamHeader, streamSlot, unpackSegment, type StreamInfo } from '../../src/collab/media/streamFile';
+import { TabFiles } from '../../src/services/collab/media/tabFiles';
 import { RemoteFile, isStandIn, markStandIn } from '../../src/services/mediaRuntime/remoteFile';
 
 const info: StreamInfo = { duration: 7201.3, video: { codec: 'vp09.00.31.08', description: null, width: 1280, height: 720, fps: 25 }, audio: { channels: 2 } };
@@ -28,5 +29,17 @@ describe('preview file of media on another device', () => {
     expect(file.size).toBe(1000);
     expect([...new Uint8Array(await file.slice(100, 400).slice(50, -50).arrayBuffer())]).toEqual([...content.slice(150, 350)]);
     expect(isStandIn(file)).toBe(true); expect(isStandIn(markStandIn(new File(['x'], 'x')))).toBe(true); expect(isStandIn(new File(['x'], 'x'))).toBe(false);
+  });
+});
+
+describe('media between tabs of one browser', () => {
+  it('asks the tabs that have the file and only answers for the same project', async () => {
+    // Node cannot send a File through its BroadcastChannel; browsers can.
+    const lines = new Set<Line>();
+    class Line { onmessage: ((event: { data: unknown }) => void) | null = null; readonly name: string; constructor(name: string) { this.name = name; lines.add(this); } postMessage(data: unknown): void { for (const line of lines) if (line !== this && line.name === this.name) queueMicrotask(() => line.onmessage?.({ data })); } close(): void { lines.delete(this); } }
+    vi.stubGlobal('BroadcastChannel', Line);
+    const file = new File(['abc'], 'a.mp4'), asked: string[] = [], tab = (project: string, own: File | null) => new TabFiles(project, async media => { asked.push(`${project} ${media}`); return own; });
+    const tabs = [tab('p', null), tab('p', null), tab('p', file), tab('other', new File(['x'], 'x'))];
+    try { expect(await (await tabs[0]!.ask('m'))?.text()).toBe('abc'); expect(asked.toSorted()).toEqual(['p m', 'p m']); const last = tabs[3]!.ask('m'); tabs[3]!.close(); expect(await last).toBeNull(); } finally { tabs.slice(0, 3).forEach(each => each.close()); vi.unstubAllGlobals(); }
   });
 });
