@@ -390,7 +390,7 @@ export const clipToolDefinitions: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'createSolidClip',
-      description: 'Create a solid color clip on a video track. blank: true (or color "#00000000") makes a transparent Blank clip to host generator effects (Stick Figure, particles). width+height give it an own pixel size (e.g. 768x576); its effects then run at that size and it is placed like an image of that size (scale 1 = native pixels, centred).',
+      description: 'Create a solid color clip on a video track. blank: true (or color "#00000000") makes a transparent Blank clip to host generator effects (Stick Figure, particles).',
       parameters: {
         type: 'object',
         properties: {
@@ -400,8 +400,6 @@ export const clipToolDefinitions: ToolDefinition[] = [
           color: { type: 'string', description: 'Fill as #rrggbb or #rrggbbaa (default #ffffff).' },
           blank: { type: 'boolean', description: 'Transparent Blank clip; overrides color.' },
           name: { type: 'string', description: 'Clip name.' },
-          width: { type: 'integer', description: 'Own pixel width 1..16384 (with height; default: composition size).' },
-          height: { type: 'integer', description: 'Own pixel height 1..16384 (with width; default: composition size).' },
         },
         required: [],
       },

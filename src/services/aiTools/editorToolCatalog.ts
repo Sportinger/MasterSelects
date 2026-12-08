@@ -71,6 +71,8 @@ export const KERNEL_PIN_PENDING_EDITOR_TOOL_NAMES: ReadonlySet<string> = new Set
   'setTrackGroupState',
   'duplicateComposition',
   'setClipSourceRect',
+  // Solid color and size. createSolidClip leaves width/height out of its definition for the same reason.
+  'updateSolidClip',
 ]);
 
 const CANDIDATE_EDITOR_TOOL_DEFINITIONS: readonly ToolDefinition[] = [
