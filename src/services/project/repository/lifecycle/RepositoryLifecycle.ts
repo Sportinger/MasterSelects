@@ -1,6 +1,7 @@
 import type { EntityDTO, JsonValue, OperationReceipt, RepositoryDescriptor } from '../contracts';
 import { RepositoryError } from '../contracts';
 import { assembleProjectWorkspace, readProjectWorkspace } from './workspaceProjection';
+import { settleOpenEdits } from '../transaction/openEditSettlement';
 import { RepositoryLoadTimer, type RepositoryLoadKind, type RepositoryLoadOutcome, type RepositoryLoadReport } from './repositoryLoadTimings';
 import type { RepositoryOpenProgress } from '../storageWorkerProtocol';
 import { RepositorySession, type RepositorySessionOptions } from '../RepositorySession';
@@ -8,6 +9,11 @@ import { RepositorySession, type RepositorySessionOptions } from '../RepositoryS
 export interface PreparedRepository {
   options: RepositorySessionOptions;
   prepareTarget?: () => Promise<void>;
+  /**
+   * Last content change of the opened target before the editor sees it (the name of a copy). Afterwards editor
+   * code may hold an open edit on the same entity, and the write would be refused with the project already switched.
+   */
+  beforeActivation?: (session: RepositorySession) => Promise<void>;
   initialize?: { entities: ReadonlyMap<string, EntityDTO>; workspace: Record<string, JsonValue>; journals: Array<{ id: string; value: JsonValue }> };
 }
 export type PrepareRepository = (onProgress: (progress: RepositoryOpenProgress) => void) => Promise<PreparedRepository>;
@@ -110,6 +116,7 @@ export class RepositoryLifecycle {
 
       timer.enter('handoff');
       const previous = this.active;
+      settleOpenEdits();
       if (previous && abandonPrevious) {
         // Its last edits are already in the prepared content; writing them to the vanished files fails.
         await this.hooks.beforeReceipt?.(previous).catch(() => {});
@@ -119,7 +126,10 @@ export class RepositoryLifecycle {
       let candidate: RepositorySession | null = null;
       // Reading an existing repository can stop at any request; creating one cannot.
       const abortable = supersede && !prepared.initialize ? supersede : undefined;
+      // False while the previous project is untouched, e.g. when its handoff is refused.
+      let switchStarted = false;
       const switchTarget = async () => {
+        switchStarted = true;
         timer.enter('target');
         await prepared.prepareTarget?.();
         timer.enter('storage_open');
@@ -149,6 +159,7 @@ export class RepositoryLifecycle {
           timer.enter('workspace');
           workspace = await readProjectWorkspace(candidate);
         }
+        await prepared.beforeActivation?.(candidate);
         if (abortable?.aborted) throw cancelSuperseded();
         timer.enter('activation');
         this.hooks.progress?.({ phase: 'activation' }); await this.hooks.activate(candidate, workspace);
@@ -156,6 +167,8 @@ export class RepositoryLifecycle {
       };
       try {
         if (previous && !abandonPrevious) {
+          // An edit may have started while the previous project was written.
+          settleOpenEdits();
           await previous.coordinator.handoff(switchTarget);
         } else await switchTarget();
         // Activation succeeded. Close the old owner only after the complete replacement exists.
@@ -174,6 +187,8 @@ export class RepositoryLifecycle {
         const error = abortable?.aborted && isCancellation(caught) ? cancelSuperseded() : caught;
         await (candidate as RepositorySession | null)?.close().catch(() => {});
         if (!isSupersededScratchOpen(error)) this.error = error instanceof Error ? error.message : String(error);
+        // Nothing was replaced: reinstalling would only hide the reason behind a second failure.
+        if (previous && !switchStarted) throw error;
         if (previous && abandonPrevious) {
           // Reading the vanished project back cannot work. Keep it mapped with the editor state untouched,
           // so the content stays in this tab and Save As can be tried again with another location.
@@ -232,9 +247,11 @@ export class RepositoryLifecycle {
   close(): Promise<void> {
     return this.enqueue(async () => {
       const previous = this.active; if (!previous) return;
+      settleOpenEdits();
       await this.hooks.beforeReceipt?.(previous);
       const barrier = await this.hooks.barrier(); this.switching = true; this.notify();
       try {
+        settleOpenEdits();
         await previous.close(); this.hooks.install(null); this.active = null; this.error = null;
       } catch (error) { this.error = error instanceof Error ? error.message : String(error); throw error; }
       finally { this.switching = false; barrier.release(); this.notify(); }

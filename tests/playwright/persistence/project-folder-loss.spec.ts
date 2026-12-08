@@ -331,7 +331,7 @@ plainTest(
 
       await plainTest.step('a wrong folder is refused with a short message and the entry stays', async () => {
         await tile.click()
-        await expect(chooser.getByRole('status')).toHaveText(`Confirm the folder of “${name}” in the folder dialog: the browser lost its saved access.`)
+        await expect(chooser.getByRole('status')).toHaveText(`Confirm the folder of “${name}” in the folder dialog: it was moved, or the browser lost its saved access.`)
         expect((await pickerCalls(page)).slice(callsBefore)).toEqual([{ id: created.folderPickerId, mode: 'readwrite', startIn: 'documents' }])
         await answerPicker(page, 'Elsewhere')
         await expect(chooser.getByRole('alert')).toHaveText(`"Elsewhere" is not the folder of "${name}". Click "${name}" again and choose its project folder.`)

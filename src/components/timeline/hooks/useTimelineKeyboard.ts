@@ -52,6 +52,12 @@ function getFreshPlayheadPosition(fallbackPosition: number): number {
   return Number.isFinite(storePosition) ? storePosition : fallbackPosition;
 }
 
+/** The arrow keys move selected mask vertices instead of the playhead. */
+function maskVerticesUseArrowKeys(): boolean {
+  const { maskEditMode, selectedVertexIds } = useTimelineStore.getState();
+  return maskEditMode === 'editing' && selectedVertexIds.size > 0;
+}
+
 interface UseTimelineKeyboardProps {
   // Playback
   isPlaying: boolean;
@@ -445,8 +451,7 @@ export function useTimelineKeyboard({
 
       // Frame backward
       if (registry.matches('nav.frameBackward', e)) {
-        const timelineState = useTimelineStore.getState();
-        if (timelineState.maskEditMode === 'editing' && timelineState.selectedVertexIds.size > 0) return;
+        if (maskVerticesUseArrowKeys()) return;
         if (!claimShortcut(e, 'nav.frameBackward')) return;
         if (activeComposition) {
           setPlayheadPosition(stepTimeByFrames(getFreshPlayheadPosition(playheadPosition), -1, activeComposition.frameRate, duration));
@@ -456,8 +461,7 @@ export function useTimelineKeyboard({
 
       // Frame forward
       if (registry.matches('nav.frameForward', e)) {
-        const timelineState = useTimelineStore.getState();
-        if (timelineState.maskEditMode === 'editing' && timelineState.selectedVertexIds.size > 0) return;
+        if (maskVerticesUseArrowKeys()) return;
         if (!claimShortcut(e, 'nav.frameForward')) return;
         if (activeComposition) {
           setPlayheadPosition(stepTimeByFrames(getFreshPlayheadPosition(playheadPosition), 1, activeComposition.frameRate, duration));

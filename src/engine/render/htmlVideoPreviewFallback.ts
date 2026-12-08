@@ -20,7 +20,8 @@ export function getCopiedHtmlVideoPreviewFrame(
   if ((!isFirefoxBrowser()
     && !forceCopy
     && !shouldStageHtmlVideoFrame(video)
-    && !shouldCopyHtmlVideoPreviewFrame()) || !scrubbingCache) {
+    && !shouldCopyHtmlVideoPreviewFrame()
+    && !scrubbingCache?.mustCopyVideo?.(video)) || !scrubbingCache) {
     return null;
   }
 

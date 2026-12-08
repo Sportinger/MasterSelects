@@ -3,6 +3,7 @@
 
 import opticalFlowShader from '../../shaders/opticalflow.wgsl?raw';
 import { Logger } from '../../services/logger';
+import { registerGpuDeviceOwner } from '../core/gpuDeviceOwners';
 import {
   ANALYSIS_WIDTH,
   ANALYSIS_HEIGHT,
@@ -591,10 +592,14 @@ export class OpticalFlowAnalyzer {
 
 // Singleton instance (lazy initialized)
 let analyzerInstance: OpticalFlowAnalyzer | null = null;
+let analyzerDevice: GPUDevice | null = null;
+registerGpuDeviceOwner('optical-flow', () => destroyOpticalFlowAnalyzer());
 
 export async function getOpticalFlowAnalyzer(device: GPUDevice): Promise<OpticalFlowAnalyzer> {
+  if (analyzerDevice !== device) destroyOpticalFlowAnalyzer();
   if (!analyzerInstance) {
     analyzerInstance = new OpticalFlowAnalyzer(device);
+    analyzerDevice = device;
     await analyzerInstance.initialize();
   }
   return analyzerInstance;
@@ -607,4 +612,5 @@ export function resetOpticalFlowAnalyzer(): void {
 export function destroyOpticalFlowAnalyzer(): void {
   analyzerInstance?.destroy();
   analyzerInstance = null;
+  analyzerDevice = null;
 }

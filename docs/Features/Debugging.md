@@ -443,7 +443,8 @@ Development `POST /api/debug/action` supports `measure-keyframe-disclosure` with
 error group: it joins the telemetry in D1, the shared status on the operations host and git. A
 `fixed` status counts as released only when its commit is part of a release, and a group shows as
 **came back** when people hit it again on a version containing the fix, or after it was closed with a
-note starting "Not seen since". Without a flag it
+note starting "Not seen since"; such a group then lists the people since the fix next to the total over
+all versions. Without a flag it
 lists only what needs attention; `--all` and `--json` show everything. See AGENTS.md section 11.
 
 ### Chunk-load recovery diagnostics
@@ -464,6 +465,8 @@ Three more paths lead into the same recovery (`src/runtime/chunkLoadRecovery.ts`
 - **Offline.** When `navigator.onLine` is false the reload waits for the `online`
   event (`reload_waiting_online`) instead of failing again and spending the cooldown.
   Mobile tabs resumed from the background hit this most.
+- **Background page.** The reload waits until the page is visible (`reload_waiting_visible`):
+  phones cut the requests of a page that goes to the background.
 - **Failed CSS preloads** ("Unable to preload CSS for …") count as chunk failures.
   A failed `<link rel="modulepreload">` does not: it is only a hint, and the import
   that needs the module reports its own result through `vite:preloadError`. Firefox

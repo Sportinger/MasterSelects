@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { getGpuPipelineFailures, subscribeGpuPipelineFailures } from '../../engine/core/gpuPipelineGuard';
+import { getGpuUploadNotices, subscribeGpuUploadNotices } from '../../engine/texture/gpuUploadGuard';
 
 /**
  * Names the features this device's GPU driver could not build. They are skipped
@@ -8,7 +9,16 @@ import { getGpuPipelineFailures, subscribeGpuPipelineFailures } from '../../engi
 export function PreviewGpuFailureNotice() {
   const failures = useSyncExternalStore(subscribeGpuPipelineFailures, getGpuPipelineFailures);
   const features = [...new Set(failures.filter(failure => failure.source === 'editor').map(failure => failure.feature))];
-  if (features.length === 0) return null;
+  const uploadNotices = useSyncExternalStore(subscribeGpuUploadNotices, getGpuUploadNotices);
+  if (features.length === 0) {
+    if (uploadNotices.length === 0) return null;
+    return (
+      <div className="preview-splat-progress-overlay preview-gpu-failure" role="status" aria-live="polite" title={uploadNotices.join('\n')}>
+        <div className="preview-splat-progress-header"><span>Graphics card limit</span></div>
+        <div className="preview-splat-progress-name">{uploadNotices.at(-1)}</div>
+      </div>
+    );
+  }
   return (
     <div className="preview-splat-progress-overlay preview-gpu-failure error" role="status" aria-live="polite"
       title={failures.map(failure => `${failure.label}: ${failure.message}`).join('\n')}>

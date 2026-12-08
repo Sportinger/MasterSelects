@@ -267,7 +267,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
         if (newClip.source?.type === 'solid') {
           const originalClipData = clipboardData.find(cd => idMapping.get(cd.id) === newClip.id);
           const color = originalClipData?.solidColor || '#ffffff';
-          const pasteComp = useMediaStore.getState().getActiveComposition();
+          const pasteComp = mediaStore.getActiveComposition();
           const canvas = createTimelineSolidCanvasRuntime({
             color,
             dimensions: pasteComp ? { width: pasteComp.width, height: pasteComp.height } : undefined,

@@ -161,6 +161,8 @@ export function usePreviewMouseRouting({
   handToolActive,
   handleCanvasToolClick,
 }: UsePreviewMouseRoutingOptions): PreviewMouseRoutingHandlers {
+  const selectClip = useTimelineStore((state) => state.selectClip);
+  const setSceneNavClipId = useEngineStore((state) => state.setSceneNavClipId);
   const panFrameRef = useRef<number | null>(null);
   const pendingPanRef = useRef<PreviewPoint | null>(null);
 
@@ -262,8 +264,8 @@ export function usePreviewMouseRouting({
     ) {
       // A click into the 3D picture selects the scene camera as the navigation target; the same
       // press already orbits, pans or looks. Object badges and gizmos returned above.
-      useTimelineStore.getState().selectClip(canvasClickSceneNavCamera.id);
-      useEngineStore.getState().setSceneNavClipId(canvasClickSceneNavCamera.id);
+      selectClip(canvasClickSceneNavCamera.id);
+      setSceneNavClipId(canvasClickSceneNavCamera.id);
       sceneNavClip = canvasClickSceneNavCamera;
     }
 
@@ -401,11 +403,13 @@ export function usePreviewMouseRouting({
     navigationSceneNavClip,
     panStartRef,
     sceneNavEnabled,
+    selectClip,
     setIsEditCameraOrthoPanning,
     setIsGaussianFpsLooking,
     setIsGaussianOrbiting,
     setIsGaussianPanning,
     setIsPanning,
+    setSceneNavClipId,
     startSceneNavHistoryBatch,
     stopGaussianFpsLook,
     stopGaussianKeyboardMovement,

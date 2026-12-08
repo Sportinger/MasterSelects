@@ -112,7 +112,7 @@ describe('FFmpeg frame stream', () => {
     const stream = await bridge.openFrameStream(settings, 5, { segmentBudgetBytes: 2 * FRAME_BYTES });
     expect(stream.segmentFrames).toBe(2);
 
-    for (let i = 0; i < 5; i++) stream.writeFrame(new Uint8Array(FRAME_BYTES).fill(i));
+    for (let i = 0; i < 5; i++) await stream.writeFrame(new Uint8Array(FRAME_BYTES).fill(i));
     // Two full segments were encoded before the fifth frame was accepted.
     expect(core.exec).toHaveBeenCalledTimes(2);
 
@@ -131,14 +131,14 @@ describe('FFmpeg frame stream', () => {
     const { core, files } = createCore();
     const bridge = bridgeWith(core);
     const stream = await bridge.openFrameStream(settings, 10, { segmentBudgetBytes: 2 * FRAME_BYTES });
-    stream.writeFrame(new Uint8Array(FRAME_BYTES));
-    stream.writeFrame(new Uint8Array(FRAME_BYTES));
-    stream.writeFrame(new Uint8Array(FRAME_BYTES));
+    await stream.writeFrame(new Uint8Array(FRAME_BYTES));
+    await stream.writeFrame(new Uint8Array(FRAME_BYTES));
+    await stream.writeFrame(new Uint8Array(FRAME_BYTES));
     expect(core.exec).toHaveBeenCalledTimes(1);
 
     bridge.cancel();
-    stream.writeFrame(new Uint8Array(FRAME_BYTES));
-    expect(() => stream.writeFrame(new Uint8Array(FRAME_BYTES))).toThrow(FFmpegExportCancelledError);
+    await stream.writeFrame(new Uint8Array(FRAME_BYTES));
+    await expect(stream.writeFrame(new Uint8Array(FRAME_BYTES))).rejects.toThrow(FFmpegExportCancelledError);
     await expect(stream.finish()).rejects.toThrow(/already closed|cancelled/);
     stream.abort();
     expect(core.exec).toHaveBeenCalledTimes(1);
@@ -146,7 +146,7 @@ describe('FFmpeg frame stream', () => {
 
     // A new stream starts uncancelled.
     const next = await bridge.openFrameStream(settings, 1);
-    next.writeFrame(new Uint8Array(FRAME_BYTES));
+    await next.writeFrame(new Uint8Array(FRAME_BYTES));
     await expect(next.finish()).resolves.toBeInstanceOf(Blob);
   });
 
@@ -155,7 +155,7 @@ describe('FFmpeg frame stream', () => {
     core.FS.readFile.mockImplementation(() => { throw new RangeError('Array buffer allocation failed'); });
     const bridge = bridgeWith(core);
     const stream = await bridge.openFrameStream(settings, 1);
-    stream.writeFrame(new Uint8Array(FRAME_BYTES));
+    await stream.writeFrame(new Uint8Array(FRAME_BYTES));
 
     const error = await stream.finish().catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(FFmpegExportMemoryError);

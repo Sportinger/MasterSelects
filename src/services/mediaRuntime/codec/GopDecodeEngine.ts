@@ -127,11 +127,23 @@ const MAX_PLAYBACK_JUMP = 600;
  * a decoder that is slower than real time jump forward to the next key frame instead
  * of restarting behind every target: each such restart decoded a whole GOP, by which
  * time the playhead had moved on again (1080p50 HEVC in WASM: ~4 frames in 10 s).
+ * `nearest` is for a frame no decoder can produce (a leading picture whose reference GOP was
+ * cut away, damaged data): it answers with the picture before it, or the next one at the start.
  */
-export type GopDecodeMode = 'exact' | 'playback';
+export type GopDecodeMode = 'exact' | 'playback' | 'nearest';
+
+/** The decoder consumed the frame's packets without an error but never put the frame out. */
+export class GopFrameNotProducedError extends Error {
+  constructor(label: string, displayIndex: number) {
+    super(`${label} frame ${displayIndex} was not produced`);
+    this.name = 'GopFrameNotProducedError';
+  }
+}
 
 interface PendingTarget {
   displayIndex: number;
+  /** `nearest` mode: the latest picture before the target. */
+  earlier?: VideoFrame | null;
   resolve: (frame: VideoFrame) => void;
   reject: (error: Error) => void;
 }
@@ -306,7 +318,7 @@ export class GopDecodeEngine {
     }
 
     const framePromise = new Promise<VideoFrame>((resolve, reject) => {
-      this.pending = { displayIndex: target, resolve, reject };
+      this.pending = { displayIndex: target, resolve, reject, ...(mode === 'nearest' ? { earlier: null } : {}) };
     });
     void framePromise.catch(() => undefined);
     this.ensurePump();
@@ -379,6 +391,7 @@ export class GopDecodeEngine {
     }
     if (pending && display === pending.displayIndex) {
       this.pending = null;
+      closeVideoFrame(pending.earlier ?? null);
       if (restart) {
         restart.record.targetMs = Math.round(performance.now() - restart.startedAt);
         restart.record.fed = this.packetsFed - restart.fedAtStart;
@@ -392,6 +405,11 @@ export class GopDecodeEngine {
       return;
     }
     if (pending && display < pending.displayIndex) {
+      if (pending.earlier !== undefined) {
+        closeVideoFrame(pending.earlier);
+        pending.earlier = frame;
+        return;
+      }
       closeVideoFrame(frame);
       return;
     }
@@ -425,6 +443,7 @@ export class GopDecodeEngine {
   private failPending(error: Error): void {
     const pending = this.pending;
     this.pending = null;
+    closeVideoFrame(pending?.earlier ?? null);
     pending?.reject(error);
   }
 
@@ -439,7 +458,13 @@ export class GopDecodeEngine {
     this.inDecoder = 0;
     this.inFlight.clear();
     this.nextStored = -1;
-    if (this.pending) throw new Error(`${this.label} frame ${this.pending.displayIndex} was not produced`);
+    const pending = this.pending;
+    if (!pending) return;
+    const substitute = pending.earlier === undefined ? null
+      : pending.earlier ?? (this.readyFrames.size > 0 ? this.takeReadyFrame(Math.min(...this.readyFrames.keys())) : null);
+    if (!substitute) throw new GopFrameNotProducedError(this.label, pending.displayIndex);
+    this.pending = null;
+    pending.resolve(substitute);
   }
 
   /**

@@ -15,7 +15,7 @@ import { convertProjectCompositionToStore } from '../../src/services/project/loa
 import { decodeProjectDomains, encodeProjectDomains } from '../../src/services/project/repository/domains/projectDomains';
 import { createRestoredNestedMediaClip } from '../../src/stores/timeline/nestedRestore';
 import type { Composition } from '../../src/stores/mediaStore/types';
-import type { SerializableClip } from '../../src/types';
+import type { SerializableClip } from '../../src/types/timeline';
 import { createMockClip, createMockTrack } from '../helpers/mockData';
 
 const initialTimeline = useTimelineStore.getState();

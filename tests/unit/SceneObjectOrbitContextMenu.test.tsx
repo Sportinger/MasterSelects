@@ -23,6 +23,7 @@ describe('scene object orbit context menu', () => {
         selectedClipId={null}
         orbitTargetClipId={null}
         mode="move"
+        isBadgeVisible={() => true}
         onPointerDown={vi.fn()}
         onDoubleClick={vi.fn()}
         onContextMenu={onContextMenu}

@@ -44,6 +44,12 @@ class ThumbnailRendererService {
       }
 
       this.resources = resources;
+      // This service owns its device: after a loss the next request starts on a new one.
+      void resources.device.lost?.then((info) => {
+        if (this.resources !== resources) return;
+        log.warn('Thumbnail GPU device lost; it is recreated for the next thumbnails', { message: info?.message });
+        this.dispose();
+      });
       this.isInitialized = true;
       log.info('ThumbnailRenderer initialized');
       return true;

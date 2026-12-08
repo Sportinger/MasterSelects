@@ -1,5 +1,6 @@
 import { automaticCutFadeSignature } from '../audio/automaticCutFadePlayback';
 import type { ClipAudioStemLayer, TimelineClip } from '../../types';
+import { resumeSuspendedContext } from './audioContextResume';
 import type { AudioTrackStemLayerBufferCache } from './audioTrackStemLayerBuffers';
 import {
   createStemBufferMixerSession,
@@ -122,7 +123,7 @@ export class AudioTrackStemBufferMixerManager {
       layers: layers.map(layer => [layer.id, layer.stemLayer ? createStemBufferCacheKey(layer.stemLayer) : layer.mediaFileId]),
     });
     const context = this.getStemBufferMixerContext();
-    if (context.state === 'suspended') void context.resume();
+    resumeSuspendedContext(context, () => this.stemBufferMixerContext === context);
 
     const restartDriftSeconds = this.getRestartDriftSeconds(current, key, context, timeInfo.clipTime);
     const reused = this.tryReuseCurrentMixer(current, key, context, layers, clip, timeInfo, routeSettings.master.volume, canBeMaster, restartDriftSeconds);
@@ -176,7 +177,7 @@ export class AudioTrackStemBufferMixerManager {
     const buffers = new Map<string, AudioBuffer>([[STEM_SOURCE_LAYER_ID, buffer]]);
     const key = JSON.stringify({ clipId: clip.id, source: mediaFileId, cutFades: automaticCutFadeSignature(clip) });
     const context = this.getStemBufferMixerContext();
-    if (context.state === 'suspended') void context.resume();
+    resumeSuspendedContext(context, () => this.stemBufferMixerContext === context);
 
     const current = this.stemBufferMixers.get(clip.id);
     const restartDriftSeconds = this.getRestartDriftSeconds(current, key, context, timeInfo.clipTime);

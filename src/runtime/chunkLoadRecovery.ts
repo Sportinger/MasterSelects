@@ -11,6 +11,7 @@ const CHUNK_ERROR_PATTERN =
 
 let reloadRequested = false;
 let waitingForConnection = false;
+let waitingForVisibility = false;
 
 function isOffline(): boolean {
   return globalThis.navigator?.onLine === false;
@@ -28,6 +29,21 @@ function reloadWhenOnline(reason: string): void {
     hideChunkRecoveryNotice();
     reloadOnce(reason);
   }, { once: true });
+}
+
+// Phones cut the requests of a page that goes to the background, a reload there included. It would fail
+// again, spend the cooldown and greet the returning person with "could not be loaded".
+function reloadWhenVisible(reason: string): void {
+  if (waitingForVisibility) return;
+  waitingForVisibility = true;
+  reportChunkLoadRecovery('reload_waiting_visible', reason);
+  const onChange = () => {
+    if (document.visibilityState === 'hidden') return;
+    document.removeEventListener('visibilitychange', onChange);
+    waitingForVisibility = false;
+    reloadOnce(reason);
+  };
+  document.addEventListener('visibilitychange', onChange);
 }
 
 function getErrorMessage(value: unknown): string {
@@ -67,6 +83,11 @@ function reloadOnce(reason: string): boolean {
 
   if (isOffline()) {
     reloadWhenOnline(reason);
+    return false;
+  }
+
+  if (document.visibilityState === 'hidden') {
+    reloadWhenVisible(reason);
     return false;
   }
 

@@ -96,6 +96,8 @@ async function requestSharedWorkerGpuDevice(): Promise<GPUDevice | null> {
       ? await gpu.requestAdapter()
       : null;
     const device = await adapter?.requestDevice();
+    // A lost device must not be handed to the next surface.
+    void device?.lost?.then(() => { sharedDevicePromise = null; });
     return device ? guardGpuDevice(device, 'render-worker') : null;
   })().catch(() => null);
   return sharedDevicePromise;

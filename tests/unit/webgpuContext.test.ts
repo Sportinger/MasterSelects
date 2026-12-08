@@ -298,7 +298,7 @@ describe('WebGPUContext', () => {
     expect(requestDevice).toHaveBeenCalledWith(expect.objectContaining({
       requiredFeatures: [],
       requiredLimits: expect.objectContaining({
-        maxTextureDimension2D: 4096,
+        maxTextureDimension2D: 8192,
         maxStorageBufferBindingSize: 2147483644,
         maxBufferSize: 2147483644,
       }),

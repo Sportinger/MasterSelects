@@ -5,7 +5,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
-import type { SolidClipSize } from '../../../types';
+import type { SolidClipSize } from '../../../types/timeline';
 import { InspectorSelect, type InspectorSelectOption } from '../../inspector/InspectorSelect';
 import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } from './resolveInspector/ResolveInspectorPrimitives';
 import { normalizeSolidClipSize, SOLID_CLIP_SIZE_PRESETS } from '../../../services/timeline/solidClipSize';
@@ -25,6 +25,8 @@ function sizeMode(size: SolidClipSize | undefined): string {
 }
 
 export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
+  const updateSolidSize = useTimelineStore(state => state.updateSolidSize);
+  const updateSolidColor = useTimelineStore(state => state.updateSolidColor);
   const composition = useMediaStore(state => state.getActiveComposition());
   const compWidth = composition?.width ?? 1920;
   const compHeight = composition?.height ?? 1080;
@@ -34,7 +36,7 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
   const draft = typed ?? { width: String(shown.width), height: String(shown.height) };
   const setDraft = (update: (current: { width: string; height: string }) => { width: string; height: string }) => setTyped(update(draft));
 
-  const setSize = (size: SolidClipSize | null) => useTimelineStore.getState().updateSolidSize(clipId, size);
+  const setSize = (size: SolidClipSize | null) => updateSolidSize(clipId, size);
   const mode = sizeMode(solidSize);
   const options: InspectorSelectOption[] = [
     { value: COMPOSITION, label: `Composition (${compWidth}×${compHeight})` },
@@ -74,7 +76,7 @@ export function SolidClipBar({ clipId, color, solidSize }: SolidClipBarProps) {
           type="color"
           aria-label="Solid color"
           value={color.slice(0, 7)}
-          onChange={event => useTimelineStore.getState().updateSolidColor(clipId, event.target.value)}
+          onChange={event => updateSolidColor(clipId, event.target.value)}
           style={{ width: '28px', height: '22px', padding: '0', border: '1px solid #3a3a3a', borderRadius: '3px', cursor: 'pointer', background: 'transparent' }}
         />
         <span style={{ fontSize: '11px', color: '#aaa', fontFamily: 'monospace' }}>{color}</span>

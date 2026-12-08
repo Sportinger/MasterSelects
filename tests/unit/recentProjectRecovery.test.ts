@@ -36,7 +36,7 @@ function folder(name: string, content: { repositoryId?: string; files?: string[]
 beforeEach(() => {
   vi.clearAllMocks(); localStorage.clear();
   mock.recent.mockReturnValue(recentEntry); mock.requestRoots.mockResolvedValue(undefined); mock.requestFiles.mockResolvedValue(undefined); mock.permission.mockResolvedValue('granted'); mock.request.mockResolvedValue('granted'); mock.load.mockResolvedValue(true); mock.restore.mockResolvedValue(true);
-  mock.getStoredHandle.mockResolvedValue({ kind: 'directory', queryPermission: mock.permission, requestPermission: mock.request });
+  mock.getStoredHandle.mockResolvedValue({ kind: 'directory', async *keys() {}, queryPermission: mock.permission, requestPermission: mock.request });
 });
 afterEach(() => { delete (window as { showDirectoryPicker?: unknown }).showDirectoryPicker; });
 
@@ -101,6 +101,19 @@ describe('recovery when the stored folder handle is gone', () => {
     expect(mock.remove).not.toHaveBeenCalled();
   });
 
+  // Production: "Project recent open failed: A requested file or directory could not be found".
+  it('asks for the new place of a project folder that was moved or deleted', async () => {
+    mock.getStoredHandle.mockResolvedValue({ kind: 'directory', name: 'old', queryPermission: mock.permission, requestPermission: mock.request,
+      keys: () => ({ next: async () => { throw new DOMException('gone', 'NotFoundError'); } }) });
+    const moved = folder('moved', { repositoryId: 'repo-1' });
+    mock.recent.mockReturnValue({ ...recentEntry, repositoryId: 'repo-1' });
+    mock.picker.mockResolvedValue(moved);
+    await expect(openRecentProject(context, 'recent')).resolves.toBe(true);
+    expect(mock.load).toHaveBeenCalledWith(moved);
+    mock.picker.mockRejectedValue(new DOMException('Must be handling a user gesture', 'SecurityError'));
+    await expect(openRecentProject(context, 'recent')).rejects.toThrow('was moved, renamed or deleted');
+    expect(mock.remove).not.toHaveBeenCalled();
+  });
   it('finds the project inside the picked parent folder, where a new project id reopens', async () => {
     mock.recent.mockReturnValue(frida);
     const projectFolder = folder('frida', { repositoryId: 'repo-frida' });

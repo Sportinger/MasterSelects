@@ -232,4 +232,68 @@ describe('VideoEncoderWrapper export backpressure', () => {
     expect(encoder.encode).toHaveBeenCalledOnce();
     wrapper.cancel();
   });
+
+  async function startedWrapper() {
+    vi.useFakeTimers();
+    vi.stubGlobal('VideoEncoder', MockVideoEncoder);
+    MockVideoEncoder.instances = [];
+    const wrapper = new VideoEncoderWrapper(createSettings());
+    await wrapper.init({ deferVideoEncoder: true });
+    await wrapper.encodeVideoFrame({} as VideoFrame, 0);
+    const encoder = MockVideoEncoder.instances[0];
+    const reclaim = () => {
+      encoder.state = 'closed';
+      encoder.init.error(new DOMException('Codec reclaimed due to inactivity.', 'QuotaExceededError'));
+    };
+    return { wrapper, encoder, reclaim };
+  }
+
+  it('keeps an encoder that waits for a slow frame active well inside the 90 s reclaim limit', async () => {
+    const { wrapper, encoder } = await startedWrapper();
+    await vi.advanceTimersByTimeAsync(80_000);
+    expect(encoder.flush.mock.calls.length).toBeGreaterThanOrEqual(4);
+    wrapper.cancel();
+    const flushes = encoder.flush.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(80_000);
+    expect(encoder.flush).toHaveBeenCalledTimes(flushes);
+    vi.useRealTimers();
+  });
+
+  it('continues at a key frame with the same configuration after an idle encoder was reclaimed', async () => {
+    const { wrapper, encoder, reclaim } = await startedWrapper();
+    await vi.advanceTimersByTimeAsync(20_000);
+    reclaim();
+    await wrapper.encodeVideoFrame({} as VideoFrame, 1);
+    await wrapper.encodeVideoFrame({} as VideoFrame, 2);
+    const replacement = MockVideoEncoder.instances[1];
+    expect(replacement.configure.mock.calls).toEqual([encoder.configure.mock.calls.at(-1)]);
+    expect(replacement.encode.mock.calls.map(call => (call as unknown[])[1])).toEqual([{ keyFrame: true }, { keyFrame: false }]);
+    wrapper.cancel();
+    vi.useRealTimers();
+  });
+
+  it('does not continue when the reclaimed encoder still held frames, and names the cause', async () => {
+    const { wrapper, reclaim } = await startedWrapper();
+    reclaim();
+    await expect(wrapper.encodeVideoFrame({} as VideoFrame, 1)).rejects.toThrow(/took the video encoder away.*1 frames were still inside.*Keep this tab visible/);
+    expect(MockVideoEncoder.instances).toHaveLength(1);
+    wrapper.cancel();
+    vi.useRealTimers();
+  });
+
+  it('refuses a replacement encoder whose stream header does not match the file', async () => {
+    const { wrapper, encoder, reclaim } = await startedWrapper();
+    class MockEncodedVideoChunk { type = 'key'; timestamp = 0; duration = 33_333; byteLength = 1; copyTo() {} }
+    vi.stubGlobal('EncodedVideoChunk', MockEncodedVideoChunk);
+    const chunk = new MockEncodedVideoChunk() as unknown as EncodedVideoChunk;
+    const header = (value: number) => ({ decoderConfig: { codec: 'avc1.640028', description: new Uint8Array([value]) } });
+    encoder.init.output(chunk, header(1));
+    await vi.advanceTimersByTimeAsync(20_000);
+    reclaim();
+    await wrapper.encodeVideoFrame({} as VideoFrame, 1);
+    MockVideoEncoder.instances[1].init.output(chunk, header(2));
+    await expect(wrapper.encodeVideoFrame({} as VideoFrame, 2)).rejects.toThrow('a different stream');
+    wrapper.cancel();
+    vi.useRealTimers();
+  });
 });

@@ -416,7 +416,8 @@ The FFmpeg path is a separate CPU-based export pipeline.
 - Streams frames in bounded segments (`src/engine/ffmpeg/bridge/ffmpegFrameStream.ts`): rendered frames fill one reused RGBA buffer of about 256 MB (32 frames at 1080p, 8 at 4K); each full buffer is encoded into a compressed segment file in the FFmpeg memory filesystem, and the end of the export joins all segments with the concat demuxer (stream copy) and encodes the audio once. All FFmpeg export codecs are intra-only, so the copy join is exact. GIF segments are a lossless UT Video intermediate and the join runs the palette pass for the whole clip.
 - Peak raw memory is therefore one segment, independent of the export length. What still grows with the length is the compressed file: the segments, then the joined file and its copy for the download (roughly 2-3x the final file size at the end). Example: 20 s of 1080p30 ProRes 422 HQ is about 550 MB of output instead of 4.6 GB of raw frames; 600 frames of 720p MJPEG peaked at about 480 MB of buffers in a Node run of the real FFmpeg core instead of 2.1 GB raw. The practical limit is the encoded size, so heavy profiles (ProRes 4444 XQ, FFV1, UT Video) reach it first.
 - Out of memory is reported by stage: the segment buffer (halved automatically down to one frame before giving up), the encoded segments, or the finished file. Each message names the size and suggests a more compact codec or profile, a shorter range, or WebCodecs.
-- Cancel takes effect at the next segment boundary, including during encoding; temporary files are removed. A JavaScript exception thrown out of an FFmpeg run makes the bridge reload the core before the next command.
+- Cancel takes effect at the next segment boundary, including during encoding; temporary files are removed.
+- One core runs every segment. FFmpeg leaves each command through `exit()`, which costs 224 bytes of the core's 64 KB wasm stack; `bridge/ffmpegCoreRun.ts` puts the stack pointer back after every command. Without that, 1080p MJPEG crashed at segment 37 and ProRes at segment 147 ("memory access out of bounds"). When a core still crashes, the encoded segments move to a freshly loaded core and the same segment (or the final join) runs once more; a second crash at the same point ends the export with a message.
 - Known pre-existing quirk: MXF with PCM audio drops the last video frame in this FFmpeg 5.1 core, with or without segments.
 
 ### Supported Video Codecs
@@ -645,7 +646,9 @@ Tests:
 
 ### Encoder allocation during preparation
 
-Video export checks codec support and selects the audio format before preparation, but allocates the video encoder only when the first RGBA or zero-copy frame is ready. Slow source loading, audio rendering, and asset preparation therefore do not hold an idle video codec that the browser can reclaim. Cancellation during preparation discards the pending encoder and muxer. This does not restore inaccessible source files or prevent resource loss after encoding has begun.
+Video export checks codec support and selects the audio format before preparation, but allocates the video encoder only when the first RGBA or zero-copy frame is ready. Slow source loading, audio rendering, and asset preparation therefore do not hold an idle video codec that the browser can reclaim. Cancellation during preparation discards the pending encoder and muxer. This does not restore inaccessible source files.
+
+Chrome takes a hardware encoder away from a background tab that gave it no work for 90 seconds ("Codec reclaimed due to inactivity"). While an export waits for a slow frame, the encoder is therefore flushed every 15 seconds (`encoderReclaimGuard.ts`), which counts as work and hands out the frames it holds. If the browser takes it anyway, the export continues with a new encoder at a key frame. It stops with a message only when frames were lost inside the old encoder or the new one writes a different stream header.
 
 On desktop Linux, WebCodecs export captures compositor pixels by GPU readback.
 This avoids silently black frames from GPU-canvas capture on Mesa, and supports

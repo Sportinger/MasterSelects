@@ -1,3 +1,4 @@
+import { registerGpuDeviceOwner } from '../core/gpuDeviceOwners';
 import { NativeSceneRuntime } from './NativeSceneRuntime';
 import { nativeSceneMainHost } from './sceneRenderer/nativeSceneMainHost';
 import type { FlockSimulationRuntime } from '../flock/runtime/FlockSimulationRuntime';
@@ -10,6 +11,8 @@ export class NativeSceneRenderer extends NativeSceneRuntime {
 }
 
 let instance: NativeSceneRenderer | null = import.meta.hot?.data?.nativeSceneRenderer ?? null;
+
+registerGpuDeviceOwner('native-scene', () => instance?.releaseGpuResources());
 
 if (import.meta.hot) {
   import.meta.hot.accept();

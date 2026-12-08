@@ -165,8 +165,8 @@ describe('SolidClipBar', () => {
 
   it('offers composition size and presets, and edits a custom size in pixels', () => {
     const updateSolidSize = vi.fn();
-    const getState = useTimelineStore.getState;
-    const spy = vi.spyOn(useTimelineStore, 'getState').mockImplementation(() => ({ ...getState(), updateSolidSize }));
+    const originalUpdateSolidSize = useTimelineStore.getState().updateSolidSize;
+    useTimelineStore.setState({ updateSolidSize });
     try {
       const { rerender } = render(<SolidClipBar clipId="s" color="#202020" solidSize={undefined} />);
       expect(screen.getByRole('combobox', { name: 'Solid size' }).textContent).toContain('Composition (1920×1080)');
@@ -184,7 +184,7 @@ describe('SolidClipBar', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Reset Size' }));
       expect(updateSolidSize).toHaveBeenLastCalledWith('s', null);
     } finally {
-      spy.mockRestore();
+      useTimelineStore.setState({ updateSolidSize: originalUpdateSolidSize });
     }
   });
 });

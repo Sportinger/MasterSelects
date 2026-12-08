@@ -38,6 +38,7 @@ export function MIDIAssignBanner() {
   const assignTarget = useMIDIControllerStore((state) => state.assignTarget);
   const assignNotice = useMIDIControllerStore((state) => state.assignNotice);
   const learnTarget = useMIDIStore((state) => state.learnTarget);
+  const cancelLearning = useMIDIStore((state) => state.cancelLearning);
   const setAssignTarget = useMIDIControllerStore((state) => state.setAssignTarget);
   if (assignTarget) {
     return (
@@ -62,7 +63,7 @@ export function MIDIAssignBanner() {
     return (
       <div className="midi-controller-banner is-accent">
         <span>{describeMIDILearnTarget(learnTarget)}: touch a control, or click one here and choose Assign.</span>
-        <button type="button" className="midi-controller-button" onClick={() => useMIDIStore.getState().cancelLearning()}>Cancel</button>
+        <button type="button" className="midi-controller-button" onClick={() => cancelLearning()}>Cancel</button>
       </div>
     );
   }

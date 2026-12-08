@@ -1,7 +1,7 @@
 // Texture creation and caching for images and video frames
 
 import { Logger } from '../../services/logger';
-import { supportsExternalTextures } from './externalTextureSupport';
+import { copyVideoFrameUpright, fitTextureSize, mustCopyVideo } from './gpuUploadGuard';
 import { getCanvasVersion } from '../../services/canvasVersion';
 import {
   getCanvasSourceSize,
@@ -45,6 +45,8 @@ export class TextureManager {
   // Video frame textures (rendered from external textures)
   private videoFrameTextures: Map<string, GPUTexture> = new Map();
   private videoFrameViews: Map<string, GPUTextureView> = new Map();
+  // Upright copies of decoded frames this device cannot import, by layer key
+  private copiedVideoFrames: Map<string, { texture: GPUTexture; view: GPUTextureView; frame: VideoFrame | null; usedAt: number }> = new Map();
   private externalTextureImportFailureAt = new WeakMap<object, number>();
 
   constructor(device: GPUDevice) {
@@ -74,8 +76,9 @@ export class TextureManager {
     if (cached) return cached;
 
     try {
+      const size = fitTextureSize(this.device, width, height);
       const texture = this.device.createTexture({
-        size: [width, height],
+        size,
         format: 'rgba8unorm',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -83,7 +86,7 @@ export class TextureManager {
       this.device.queue.copyExternalImageToTexture(
         { source: image },
         { texture },
-        [width, height]
+        size
       );
 
       this.imageTextures.set(image, texture);
@@ -126,8 +129,9 @@ export class TextureManager {
     }
 
     try {
+      const size = fitTextureSize(this.device, width, height);
       const texture = this.device.createTexture({
-        size: [width, height],
+        size,
         format: 'rgba8unorm',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -135,7 +139,7 @@ export class TextureManager {
       this.device.queue.copyExternalImageToTexture(
         { source: canvas },
         { texture },
-        [width, height]
+        size
       );
 
       this.canvasTextures.set(canvas, texture);
@@ -151,9 +155,8 @@ export class TextureManager {
   // Re-upload canvas content to an existing cached GPU texture
   // Used when canvas pixels changed (e.g. text re-rendered) but reference is the same
   updateCanvasTexture(canvas: HTMLCanvasElement): boolean {
-    const width = canvas.width;
-    const height = canvas.height;
-    if (width === 0 || height === 0) return false;
+    const size = fitTextureSize(this.device, canvas.width, canvas.height);
+    if (size.width === 0 || size.height === 0) return false;
 
     const texture = this.canvasTextures.get(canvas);
     if (!texture) return false;
@@ -162,7 +165,7 @@ export class TextureManager {
       this.device.queue.copyExternalImageToTexture(
         { source: canvas },
         { texture },
-        [width, height]
+        size
       );
       this.canvasTextureVersions.set(canvas, getCanvasVersion(canvas));
       return true;
@@ -254,7 +257,7 @@ export class TextureManager {
           this.device.queue.copyExternalImageToTexture(
             { source: bitmap },
             { texture: existing.texture },
-            [width, height]
+            fitTextureSize(this.device, width, height)
           );
           return existing.texture;
         } catch {
@@ -269,8 +272,9 @@ export class TextureManager {
     }
 
     try {
+      const size = fitTextureSize(this.device, width, height);
       const texture = this.device.createTexture({
-        size: [width, height],
+        size,
         format: 'rgba8unorm',
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
@@ -278,7 +282,7 @@ export class TextureManager {
       this.device.queue.copyExternalImageToTexture(
         { source: bitmap },
         { texture },
-        [width, height]
+        size
       );
 
       // Cache for reuse if key provided
@@ -352,8 +356,8 @@ export class TextureManager {
     } else {
       return null;
     }
-    // Firefox: no zero-copy import; collectors fall back to copied textures.
-    if (!supportsExternalTextures(this.device)) return null;
+    // No zero-copy import (Firefox, oversized, broken driver import): collectors copy instead.
+    if (mustCopyVideo(this.device, source)) return null;
 
     try {
       const texture = this.device.importExternalTexture({ source });
@@ -374,12 +378,52 @@ export class TextureManager {
     }
   }
 
+  /**
+   * Upright copy of a decoded frame when this device cannot import it. Null when the
+   * frame is importable (a failed import then is transient) or already closed.
+   * `key` names the layer; the view is valid until the key receives another frame.
+   */
+  copyVideoFrameTexture(frame: VideoFrame, key: string, rotation = 0): GPUTextureView | null {
+    if (!frame.codedWidth || !mustCopyVideo(this.device, frame)) return null;
+    const now = performance.now();
+    const sideways = Math.abs(Math.round(rotation / 90)) % 2 === 1;
+    const { width, height } = fitTextureSize(this.device,
+      sideways ? frame.displayHeight : frame.displayWidth, sideways ? frame.displayWidth : frame.displayHeight);
+    let entry = this.copiedVideoFrames.get(key);
+    if (entry && (entry.texture.width !== width || entry.texture.height !== height)) {
+      entry.texture.destroy();
+      this.copiedVideoFrames.delete(key);
+      entry = undefined;
+    }
+    try {
+      if (!entry) {
+        const texture = this.createRenderTexture(width, height, GPUTextureUsage.COPY_DST);
+        entry = { texture, view: texture.createView(), frame: null, usedAt: now };
+        this.copiedVideoFrames.set(key, entry);
+      }
+      entry.usedAt = now;
+      if (entry.frame !== frame) {
+        copyVideoFrameUpright(this.device, frame, entry.texture, rotation);
+        entry.frame = frame;
+      }
+    } catch (error) {
+      if (this.shouldLogExternalTextureImportFailure(frame)) log.error('Failed to copy a video frame for the GPU', error);
+      return null;
+    }
+    for (const [otherKey, other] of this.copiedVideoFrames) {
+      if (now - other.usedAt < 5000) continue;
+      other.texture.destroy();
+      this.copiedVideoFrames.delete(otherKey);
+    }
+    return entry.view;
+  }
+
   // Create a render target texture
-  createRenderTexture(width: number, height: number): GPUTexture {
+  createRenderTexture(width: number, height: number, extraUsage: GPUTextureUsageFlags = 0): GPUTexture {
     return this.device.createTexture({
       size: [width, height],
       format: 'rgba8unorm',
-      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC,
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | extraUsage,
     });
   }
 
@@ -430,6 +474,8 @@ export class TextureManager {
       entry.texture.destroy();
     }
     this.dynamicTextures.clear();
+    for (const entry of this.copiedVideoFrames.values()) entry.texture.destroy();
+    this.copiedVideoFrames.clear();
   }
 
   // Remove a specific image from cache

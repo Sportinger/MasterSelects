@@ -8,7 +8,7 @@ MP4/MOV sources tagged `hvc1` or `hev1` use the shared `hevc` frame provider. Th
 2. Ask WebCodecs whether that configuration is supported, then require an actual decoded first frame.
 3. If unsupported, configuration fails, decoding errors, or no frame arrives within the bounded wait, use FFmpeg's HEVC decoder in the existing libavcodec WASM worker. Subsequent native decoding failures use the same fallback.
 
-The WASM binary is fetched only for software decoding. No upload, external service, browser flags, or pre-conversion is required. Decode stays off the main thread. Main and Main10 4:2:0 output are supported; unsupported pixel formats report an error. This feature does not automatically create proxies. On Linux, a banner names the clip that is decoded in software and on how many CPU threads, once per browser, and fades out after 15 seconds; later project opens only log it ([Export: Linux H.265 and AAC](./Export.md#linux-h265-and-aac)).
+The WASM binary is fetched only for software decoding. No upload, external service, browser flags, or pre-conversion is required. Decode stays off the main thread. Main and Main10 4:2:0 output are supported, including 8-bit full-range video such as iPhone screen recordings, which keeps its full range; unsupported pixel formats report an error. This feature does not automatically create proxies. On Linux, a banner names the clip that is decoded in software and on how many CPU threads, once per browser, and fades out after 15 seconds; later project opens only log it ([Export: Linux H.265 and AAC](./Export.md#linux-h265-and-aac)).
 
 ## Software decoding on several CPU cores
 
@@ -47,6 +47,8 @@ updates per second without purges during playback.
 x265 and FFmpeg write open GOPs by default: a few pictures are stored after a key frame but shown before it, and they need the GOP before. A decoder started at that key frame skips them. The packet index therefore decodes such a leading picture from the key frame before its own; previously a seek to one of these frames (4 of every 30 in a typical x265 file) failed with "frame was not produced".
 
 Pictures the decoder skips after a restart are no longer waited for (`skippedOutputs` in the provider diagnostics). Before, each one held a place in the decode window and cost a 300 ms stall per packet, which made seeks in open-GOP files two to four times slower.
+
+When neither the browser decoder nor the software decoder produces a picture (a damaged or incomplete GOP), the provider shows the nearest decodable one, logs a warning with the frame number and counts it in `substitutedFrames`; an export also lists it in its diagnostics. Any other decoder failure still stops the export. A seek before the first picture or after the last one holds that picture.
 
 ## Shared consumers
 

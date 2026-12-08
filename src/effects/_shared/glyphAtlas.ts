@@ -1,6 +1,7 @@
 import { glyphAtlasCacheKey, type GlyphAtlasOptions, type GlyphAtlasPlan } from './glyphAtlasPlan';
 import { rasterizeGlyphAtlas } from './glyphAtlasRaster';
 import { Logger } from '../../services/logger';
+import { registerGpuDeviceOwner } from '../../engine/core/gpuDeviceOwners';
 export { glyphAtlasCacheKey, planGlyphAtlas } from './glyphAtlasPlan';
 export type { GlyphAtlasOptions, GlyphAtlasPlan } from './glyphAtlasPlan';
 
@@ -134,6 +135,8 @@ export function cachedGlyphAtlasCount(device: GPUDevice): number {
 export function releaseGlyphAtlasesForDevice(device: GPUDevice | null): void {
   if (device) runtime.releaseDevice(device);
 }
+
+registerGpuDeviceOwner('glyph-atlas', releaseGlyphAtlasesForDevice);
 
 if (import.meta.hot) {
   import.meta.hot.dispose((data: GlyphAtlasHotData) => { data.runtime = runtime; });

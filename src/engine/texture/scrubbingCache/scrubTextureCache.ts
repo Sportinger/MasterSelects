@@ -1,3 +1,4 @@
+import { fitTextureSize, noteGpuImportFailure } from '../gpuUploadGuard';
 import {
   frameIndexForTime,
   getScrubbingKey,
@@ -452,7 +453,8 @@ export class ScrubTextureCache {
   /** Publish textures only after WebGPU's asynchronous error scopes confirm success. */
   /** notify=false publishes silently: background neighbours do not change the displayed frame. */
   private upload(key: string, source: HTMLVideoElement | ImageBitmap | ImageData,
-    width: number, height: number, notify = true): boolean {
+    sourceWidth: number, sourceHeight: number, notify = true): boolean {
+    const { width, height } = fitTextureSize(this.device, sourceWidth, sourceHeight);
     const bytes = width * height * 4;
     if (this.lost || this.pendingUploads.has(key) || this.pendingUploads.size >= 4 ||
       bytes > Math.min(this.maxBytes, this.gpuFailureLimit)) return false;
@@ -480,6 +482,7 @@ export class ScrubTextureCache {
     const candidate = entry;
     const scopes = [this.device.popErrorScope(), this.device.popErrorScope()];
     void Promise.all(scopes).then(([validation, memory]) => {
+      noteGpuImportFailure(validation?.message);
       if (!candidate || this.pendingUploads.get(key) !== candidate) return;
       this.pendingUploads.delete(key);
       if (validation || memory || this.lost || this.bytes + bytes > this.gpuFailureLimit) {

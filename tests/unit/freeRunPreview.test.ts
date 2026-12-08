@@ -15,7 +15,9 @@ import {
 } from '../../src/services/freeRun/freeRunTargets';
 import { useTimelineStore } from '../../src/stores/timeline';
 import { useMediaStore } from '../../src/stores/mediaStore';
-import type { Keyframe, Layer, TimelineClip, TimelineTrack } from '../../src/types';
+import type { Keyframe } from '../../src/types/keyframes';
+import type { Layer } from '../../src/types/layers';
+import type { TimelineClip, TimelineTrack } from '../../src/types/timeline';
 import type { TimelineTrackGroup } from '../../src/types/trackGroup';
 import { createMockClip, createMockKeyframe, createMockTrack } from '../helpers/mockData';
 

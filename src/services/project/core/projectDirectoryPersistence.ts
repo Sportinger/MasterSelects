@@ -60,6 +60,16 @@ export async function rememberLastStoredProject(path: string): Promise<void> {
   } catch (error) { log.warn('Could not forget the previous last project folder', error); }
 }
 
+/** The folder is gone from disk: no tab may offer to resume it. Records of other projects stay. */
+export async function forgetLastProjectFolder(handle: FileSystemDirectoryHandle): Promise<void> {
+  for (const key of new Set([getTabLastProjectHandleKey(), LEGACY_LAST_PROJECT_HANDLE_KEY])) {
+    try {
+      const stored = await projectDB.getStoredHandle(key);
+      if (stored && await stored.isSameEntry(handle)) await projectDB.deleteHandle(key);
+    } catch (error) { log.warn('Could not forget the missing last project folder', error); }
+  }
+}
+
 /** A picked folder that was deleted or moved since its handle was stored rejects its first listing with NotFoundError. */
 export async function directoryHandleExists(handle: FileSystemDirectoryHandle): Promise<boolean> {
   try {

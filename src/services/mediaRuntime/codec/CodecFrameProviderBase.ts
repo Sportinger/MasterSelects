@@ -57,6 +57,12 @@ export interface CodecFrameProviderBaseOptions {
 
 export const DEFAULT_CODEC_LOAD_TIMEOUT_MS = 8_000;
 
+/**
+ * Seconds by which a requested time may miss a frame boundary and still mean the frame starting
+ * there. Timeline arithmetic lands a hair before it (12.5 - 12.466666666666667 < 1 / 30).
+ */
+export const PACKET_TIME_EPSILON = 1e-9;
+
 export function closeVideoFrame(frame: VideoFrame | null): void {
   try { frame?.close(); } catch { /* already closed */ }
 }
@@ -260,9 +266,7 @@ export abstract class CodecFrameProviderBase<
     if (this.destroyed) {
       throw new Error(`${this.label} provider was destroyed during exact seek`);
     }
-    const frameMatches = !!this.currentPacket
-      && this.packetContainsTime(this.currentPacket, this.clampToMediaRange(timeSeconds))
-      && this.currentFrameIsUsable();
+    const frameMatches = await this.currentFrameAnswers(this.clampToMediaRange(timeSeconds));
     // A later seek to the same frame supersedes this one but leaves the right frame decoded: that is
     // a success, not a failure (two clips of one file meeting at a cut, 2026-11-18).
     if (!frameMatches) {
@@ -377,9 +381,22 @@ export abstract class CodecFrameProviderBase<
     // A duration-scaled epsilon breaks valid mixed-rate export requests: at 24 fps,
     // 1 / 24 lands 41.7us before a 23.976 fps packet boundary and still belongs
     // to the preceding source packet.
-    const epsilon = 1e-9;
-    return timeSeconds + epsilon >= packet.timestamp
-      && timeSeconds < packet.timestamp + duration - epsilon;
+    return timeSeconds + PACKET_TIME_EPSILON >= packet.timestamp
+      && timeSeconds < packet.timestamp + duration - PACKET_TIME_EPSILON;
+  }
+
+  /**
+   * Whether the decoded frame is the one the packet source shows at this time. The packet interval
+   * alone cannot tell: a video whose first frame starts after 0 (no edit list, delayed track) shows
+   * that frame at 0, and one shorter than its file's audio holds its last frame. Both are outside
+   * every interval, and every export of such a file failed as "produced no matching frame".
+   */
+  private async currentFrameAnswers(timeSeconds: number): Promise<boolean> {
+    if (!this.currentPacket || !this.currentFrameIsUsable()) return false;
+    if (this.packetContainsTime(this.currentPacket, timeSeconds)) return true;
+    const shown = await this.packetSource?.getPacketAt(timeSeconds);
+    return !!shown && this.currentFrame !== null && this.currentFrameIsUsable()
+      && this.currentPacket?.timestamp === shown.timestamp;
   }
 
   private canKeepPrefetchForPendingAdvance(
@@ -476,6 +493,15 @@ export abstract class CodecFrameProviderBase<
     if (this.bufferedFuturePacket) this.clearBufferedFutureFrame();
     const requestedPacket = await packetSource.getPacketAt(request.timeSeconds);
     if (!requestedPacket) throw new Error(`No ${this.packetLabel} at ${request.timeSeconds.toFixed(3)}s`);
+    if (this.currentFrame && this.currentPacket?.timestamp === requestedPacket.timestamp) {
+      // Already decoded: a time before the first or after the last frame (see currentFrameAnswers).
+      this.lastSatisfiedRequestSequence = request.sequence;
+      if (!this.pendingRequest) {
+        this.currentTime = request.timeSeconds;
+        this.pendingTime = null;
+      }
+      return;
+    }
 
     const outputFrame = await this.decodePacket(requestedPacket);
     if (request.mode === 'advance' && this.lastDecodeLatencyMs > requestedPacket.duration * 1000) {

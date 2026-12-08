@@ -40,6 +40,11 @@ interface UsePreviewSceneCameraActionsOptions {
   updateClipTransform: (clipId: string, transform: Partial<ClipTransform>) => void;
 }
 
+function readTransformAtPlayhead(clip: TimelineClip): ClipTransform {
+  const { playheadPosition, getInterpolatedTransform } = useTimelineStore.getState();
+  return getInterpolatedTransform(clip.id, playheadPosition - clip.startTime);
+}
+
 export function usePreviewSceneCameraActions({
   addKeyframe,
   editCameraClipIdRef,
@@ -54,8 +59,7 @@ export function usePreviewSceneCameraActions({
   updateClipTransform,
 }: UsePreviewSceneCameraActionsOptions) {
   const resolveCameraClipTransformAtPlayhead = useCallback((clip: TimelineClip): ClipTransform => {
-    const { playheadPosition: ph, getInterpolatedTransform } = useTimelineStore.getState();
-    return cloneClipTransform(getInterpolatedTransform(clip.id, ph - clip.startTime));
+    return cloneClipTransform(readTransformAtPlayhead(clip));
   }, []);
 
   const getFreshSceneNavTransform = useCallback((clip: TimelineClip | null) => {
@@ -63,8 +67,7 @@ export function usePreviewSceneCameraActions({
     if (editCameraModeActive && editCameraTransformRef.current && clip.id === editCameraClipIdRef.current) {
       return cloneClipTransform(editCameraTransformRef.current);
     }
-    const { playheadPosition: ph, getInterpolatedTransform } = useTimelineStore.getState();
-    const transform = getInterpolatedTransform(clip.id, ph - clip.startTime);
+    const transform = readTransformAtPlayhead(clip);
     return sceneNavNoKeyframes
       ? applySceneCameraLiveOverrideToTransform(transform, useEngineStore.getState().sceneCameraLiveOverrides[clip.id])
       : transform;

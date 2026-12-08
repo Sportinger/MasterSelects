@@ -104,4 +104,36 @@ export const classifiedFeatureGetStateHardTargets = [
   { path: 'src/services/effects/effectStyles.ts', maxCurrentHits: 1 },
   // 2026-10-29 app update: one action-time read of isExporting before the update reload.
   { path: 'src/services/appUpdate/reloadForAppUpdate.ts', maxCurrentHits: 1 },
+  // 2026-12-08, classified at measured counts after the November and December feature work.
+  // Event handlers and MIDI callbacks that must see the state of the moment, not of the last render:
+  { path: 'src/components/panels/midiController/useMIDIControllerCalibration.ts', maxCurrentHits: 6 },
+  { path: 'src/components/timeline/ClipColorReferenceContextMenuItem.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/timeline/trackGroups/TrackGroupContextMenuItems.tsx', maxCurrentHits: 4 },
+  { path: 'src/components/timeline/trackGroups/TrackGroupHeader.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/timeline/trackGroups/trackRowDrop.ts', maxCurrentHits: 1 },
+  // Initial scroll position and the settled write-back, without a render per scroll step.
+  { path: 'src/components/timeline/hooks/useTimelineSectionScroll.ts', maxCurrentHits: 3 },
+  // Services outside React: export audio cache key, color reference still, live pitch, pinned 3D scenes.
+  { path: 'src/engine/audio/exportAudioCache.ts', maxCurrentHits: 2 },
+  { path: 'src/services/colorGrades/colorReference.ts', maxCurrentHits: 3 },
+  { path: 'src/services/livePitch/liveNotesParameterMapping.ts', maxCurrentHits: 1 },
+  { path: 'src/services/livePitch/livePitchManager.ts', maxCurrentHits: 7 },
+  { path: 'src/services/pinnedScene/pinnedSceneRig.ts', maxCurrentHits: 3 },
+  // Baseline of the store subscription that publishes track groups for lock checks.
+  { path: 'src/stores/timeline/trackGroupSlice.ts', maxCurrentHits: 3 },
+  // Preview overlay menu and guided tour: menu clicks, gizmo registration, light values at the playhead
+  // and the tour's open history batch when its project goes away.
+  { path: 'src/components/common/tutorial/tutorialEditScope.ts', maxCurrentHits: 2 },
+  { path: 'src/components/preview/overlayMenu/usePreviewOverlayVisibility.ts', maxCurrentHits: 1 },
+  { path: 'src/components/preview/overlayMenu/useSharedSceneGizmo.ts', maxCurrentHits: 2 },
+  { path: 'src/components/preview/sceneOverlay/sceneOverlayMarkPlans.ts', maxCurrentHits: 1 },
+  // Shared projects: presence samples the stores on its tick and moves the view on a click, incoming edits are
+  // laid over the live editor state, and media requests of other devices arrive outside React.
+  { path: 'src/components/collab/PresenceOverlay.tsx', maxCurrentHits: 4 },
+  { path: 'src/services/collab/editorCollab.ts', maxCurrentHits: 2 },
+  { path: 'src/services/collab/editorProjection.ts', maxCurrentHits: 4 },
+  { path: 'src/services/collab/media/mediaOffer.ts', maxCurrentHits: 2 },
+  { path: 'src/services/collab/media/sharedMedia.ts', maxCurrentHits: 6 },
+  { path: 'src/services/collab/presence.ts', maxCurrentHits: 29 },
+  { path: 'src/services/collab/tabCollab.ts', maxCurrentHits: 1 },
 ] as const;

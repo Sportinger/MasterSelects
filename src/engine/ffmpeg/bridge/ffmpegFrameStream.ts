@@ -14,6 +14,7 @@ import {
   buildSegmentEncodeArgs,
   segmentContainer,
 } from './ffmpegEncodeArgs';
+import { FFmpegCoreCrashError } from './ffmpegCoreRun';
 import { containerMimeType } from './ffmpegLogParsing';
 import { FFmpegExportMemoryError, RawFrameBuffer, isAllocationFailure } from './rawFrameBuffer';
 
@@ -41,8 +42,11 @@ export interface FFmpegFrameStreamFS {
 
 /** The pieces of the FFmpeg bridge a stream needs; keeps the core private. */
 export interface FFmpegFrameStreamHost {
+  /** Filesystem of the stream's current core; a different one after renewCore(). */
   readonly fs: FFmpegFrameStreamFS;
-  /** Run one FFmpeg command; throws with the log tail on a non-zero exit. */
+  /** Load a fresh core for this stream. The old filesystem stays readable (it lives outside the wasm memory). */
+  renewCore(): Promise<void>;
+  /** Run one FFmpeg command; throws with the log tail on a non-zero exit, FFmpegCoreCrashError when the core died. */
   run(args: string[], label: string, progress?: { totalFrames: number; onProgress?: (p: FFmpegProgress) => void }): void;
   /** Called once the stream finished or was aborted. */
   onClosed(stream: FFmpegFrameStream): void;
@@ -116,9 +120,12 @@ export class FFmpegFrameStream {
    * caller may still adjust (e.g. force opaque alpha). A full segment is
    * encoded at the start of the following write, never before that.
    */
-  writeFrame(pixels: ArrayLike<number> & { length: number }): Uint8Array<ArrayBuffer> {
+  async writeFrame(pixels: ArrayLike<number> & { length: number }): Promise<Uint8Array<ArrayBuffer>> {
     const buffer = this.requireOpen();
-    if (buffer.isFull) this.encodePendingSegment();
+    if (buffer.isFull) {
+      await this.encodePendingSegment();
+      this.requireOpen();
+    }
     const slot = buffer.writeFrame(pixels);
     this.framesWritten += 1;
     return slot;
@@ -132,7 +139,7 @@ export class FFmpegFrameStream {
     this.requireOpen();
     try {
       if (this.framesWritten === 0) throw new Error('No frames to encode');
-      this.encodePendingSegment();
+      await this.encodePendingSegment();
       this.buffer?.release();
       this.buffer = null;
       this.throwIfCancelled();
@@ -152,7 +159,8 @@ export class FFmpegFrameStream {
       const outputPath = `${this.directory}/output.${this.settings.container}`;
       const args = buildSegmentAssemblyArgs(this.settings, listPath, this.framesWritten, audio, outputPath);
       try {
-        this.host.run(args, `joining ${this.segments.length} segments`, { totalFrames: this.framesWritten, onProgress });
+        await this.runOnWorkingCore(() =>
+          this.host.run(args, `joining ${this.segments.length} segments`, { totalFrames: this.framesWritten, onProgress }));
       } catch (error) {
         throw isAllocationFailure(error) ? FFmpegExportMemoryError.forOutput(this.encodedBytes) : error;
       }
@@ -181,7 +189,52 @@ export class FFmpegFrameStream {
     if (!this.closed) this.close();
   }
 
-  private encodePendingSegment(): void {
+  /**
+   * Runs one command; if the core dies, repeats it once on a fresh core that received every file
+   * encoded so far. A second crash on the same command is an error: it would crash forever.
+   */
+  private async runOnWorkingCore(command: () => void): Promise<void> {
+    try {
+      command();
+      return;
+    } catch (error) {
+      if (!(error instanceof FFmpegCoreCrashError)) throw error;
+      log.warn('FFmpeg core died during an export; repeating the command on a fresh core', { reason: error.message, segments: this.segments.length });
+    }
+    const oldFs = this.host.fs;
+    await this.host.renewCore();
+    this.throwIfCancelled();
+    this.requireNotClosed();
+    this.moveFilesToCurrentCore(oldFs);
+    try {
+      command();
+    } catch (error) {
+      if (!(error instanceof FFmpegCoreCrashError)) throw error;
+      throw Object.assign(new Error(
+        `FFmpeg crashed twice at the same point, the second time on a freshly loaded core: ${error.message}. `
+          + 'Try another codec, a lower resolution, or the WebCodecs encoder.',
+      ), { cause: error });
+    }
+  }
+
+  /** One file at a time, so the encoded video is never held twice. */
+  private moveFilesToCurrentCore(oldFs: FFmpegFrameStreamFS): void {
+    const fs = this.host.fs;
+    if (fs === oldFs) return;
+    try { fs.mkdir(this.directory); } catch { /* exists */ }
+    for (const entry of oldFs.readdir(this.directory)) {
+      if (entry === '.' || entry === '..') continue;
+      const path = `${this.directory}/${entry}`;
+      fs.writeFile(path, oldFs.readFile(path), { canOwn: true });
+      oldFs.unlink(path);
+    }
+  }
+
+  private requireNotClosed(): void {
+    if (this.closed) throw new Error('FFmpeg frame stream is already closed');
+  }
+
+  private async encodePendingSegment(): Promise<void> {
     const buffer = this.buffer;
     if (!buffer || buffer.frameCount === 0) return;
     this.throwIfCancelled();
@@ -189,19 +242,23 @@ export class FFmpegFrameStream {
     const rawPath = `${this.directory}/segment.raw`;
     const segmentPath = `${this.directory}/segment-${String(index).padStart(5, '0')}.${this.extension}`;
     const firstFrame = this.framesWritten - buffer.frameCount;
-    // MEMFS keeps a view of our buffer (canOwn); it is unlinked before reuse.
-    this.host.fs.writeFile(rawPath, buffer.written(), { canOwn: true });
     try {
-      this.host.run(
-        buildSegmentEncodeArgs(this.settings, rawPath, buffer.frameCount, segmentPath),
-        `segment ${index + 1} (frames ${firstFrame + 1}-${this.framesWritten})`,
-      );
+      await this.runOnWorkingCore(() => {
+        // MEMFS keeps a view of our buffer (canOwn); it is unlinked before reuse.
+        this.host.fs.writeFile(rawPath, buffer.written(), { canOwn: true });
+        try {
+          this.host.run(
+            buildSegmentEncodeArgs(this.settings, rawPath, buffer.frameCount, segmentPath),
+            `segment ${index + 1} (frames ${firstFrame + 1}-${this.framesWritten})`,
+          );
+        } finally {
+          this.unlinkQuietly(rawPath);
+        }
+      });
     } catch (error) {
       throw isAllocationFailure(error)
         ? FFmpegExportMemoryError.forEncoded(this.encodedBytes, this.framesWritten)
         : error;
-    } finally {
-      this.unlinkQuietly(rawPath);
     }
     const size = this.fileSize(segmentPath);
     if (size !== null) this.encodedBytes += size;

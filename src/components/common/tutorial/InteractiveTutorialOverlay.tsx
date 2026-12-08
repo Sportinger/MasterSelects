@@ -18,7 +18,6 @@ import {
   findTabGroupById,
 } from '../../../stores/dockStore/layoutTree';
 import { useGuidedActionStore } from '../../../stores/guidedActionStore';
-import { startBatch, useHistoryStore } from '../../../stores/historyStore';
 import type { DockLayout, DropTarget } from '../../../types/dock';
 import { findNodeById } from '../../../utils/dockLayout';
 import {
@@ -26,6 +25,8 @@ import {
   type InteractiveCampaign,
   type InteractiveCursorDemo,
 } from './interactiveCampaigns';
+import { openTutorialEditScope } from './tutorialEditScope';
+import { useTutorialProjectEpoch } from './useTutorialProjectEpoch';
 import { registerTutorialNavigationController } from './tutorialNavigationController';
 import {
   createTimelineTutorialSandbox,
@@ -53,6 +54,8 @@ export function InteractiveTutorialOverlay({
   onSkip,
 }: InteractiveTutorialOverlayProps) {
   const [stepIndex, setStepIndex] = useState(0);
+  // Another project (or the first storage session at startup) needs its own demo clip.
+  const projectEpoch = useTutorialProjectEpoch();
   const tutorialInstanceId = useId();
   const sessionIdRef = useRef(`guided-tutorial-${campaign.id}-${tutorialInstanceId}`);
   const chapterFinishingRef = useRef(false);
@@ -91,12 +94,12 @@ export function InteractiveTutorialOverlay({
     const sandbox = createTimelineTutorialSandbox();
     timelineSandboxRef.current = sandbox;
     return () => {
-      sandbox.cleanup();
+      sandbox?.cleanup();
       if (timelineSandboxRef.current === sandbox) {
         timelineSandboxRef.current = null;
       }
     };
-  }, [campaign.id]);
+  }, [campaign.id, projectEpoch]);
 
   const finishChapter = useCallback(() => {
     if (chapterFinishingRef.current) return;
@@ -205,10 +208,7 @@ export function InteractiveTutorialOverlay({
     const sessionId = sessionIdRef.current;
     const store = useGuidedActionStore.getState();
     const timelineSandbox = timelineSandboxRef.current;
-    const stepHistoryBatch = startBatch(`Tutorial: ${campaign.id}/${step.id}`);
-    const ownedStepHistoryBatchId = stepHistoryBatch.opened
-      ? stepHistoryBatch.batchId
-      : null;
+    const stepEdits = openTutorialEditScope(`Tutorial: ${campaign.id}/${step.id}`);
     const restoreStepDockLayout = createDockLayoutRestore(
       cloneDockLayout(useDockStore.getState().layout),
     );
@@ -324,12 +324,7 @@ export function InteractiveTutorialOverlay({
       restoreSlot.current?.();
       restoreSlot.current = null;
       restoreStepDockLayout();
-      if (
-        ownedStepHistoryBatchId !== null
-        && useHistoryStore.getState().batchId === ownedStepHistoryBatchId
-      ) {
-        useHistoryStore.getState().cancelBatch();
-      }
+      stepEdits?.discard();
       const currentStore = useGuidedActionStore.getState();
       currentStore.setCursor({
         clicking: false,
@@ -340,7 +335,7 @@ export function InteractiveTutorialOverlay({
       currentStore.setDragGhost(null);
       currentStore.clearHighlights();
     };
-  }, [campaign, stepCount, stepIndex]);
+  }, [campaign, projectEpoch, stepCount, stepIndex]);
 
   return null;
 }

@@ -5,7 +5,7 @@ import { projectDB } from '../../projectDB';
 import type { FileStorageService } from './FileStorageService';
 import type { ProjectFile, ProjectMediaFile, ProjectComposition, ProjectFolder } from '../types';
 import { acquireProjectRoot, getProjectWriteSupportError, resolveProjectRootMode, listProjectFolderNames } from './projectRootAccess';
-import { directoryHandleExists, readProjectParent, rememberLastProject, rememberLastStoredProject, rememberProjectParent } from './projectDirectoryPersistence';
+import { directoryHandleExists, forgetLastProjectFolder, readProjectParent, rememberLastProject, rememberLastStoredProject, rememberProjectParent } from './projectDirectoryPersistence';
 import { newProjectFolderPickerId, PROJECT_OPEN_PICKER_ID } from '../pickerMemory';
 import { addRecentFsaProject, addRecentOpfsProject, getRecentFsaProjectMediaFileIds, getRecentFsaProjectMediaSourceRootIds } from '../recentProjects';
 import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSourceRootAccess';
@@ -56,6 +56,11 @@ export class ProjectCoreService {
   async requestPendingPermission(): Promise<boolean> {
     const handle = this.pendingHandle; if (!handle) return false;
     if (await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') return false;
+    if (!await directoryHandleExists(handle)) {
+      // Resuming can never work again; the recent entry stays and asks for the folder's new place.
+      this.pendingHandle = null; await forgetLastProjectFolder(handle);
+      throw new RepositoryError('io', `The project folder "${handle.name}" was not found. It was moved, renamed or deleted. Open it from the recent projects to choose its new place.`);
+    }
     // Same click as the folder prompt: media folders and linked files lost access with the browser session too.
     await requestMediaSourceRootAccess(await getRecentFsaProjectMediaSourceRootIds(handle));
     await requestMediaFileAccess(await getRecentFsaProjectMediaFileIds(handle));

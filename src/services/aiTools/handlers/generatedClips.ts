@@ -4,7 +4,7 @@
 import { useTimelineStore } from '../../../stores/timeline';
 import { BLANK_CLIP_COLOR } from '../../timeline/blankClip';
 import type { ToolResult } from '../types';
-import type { SolidClipSize } from '../../../types';
+import type { SolidClipSize } from '../../../types/timeline';
 import { SOLID_CLIP_SIZE_MAX, SOLID_CLIP_SIZE_MIN } from '../../timeline/solidClipSize';
 
 const fail = (error: string): ToolResult => ({ success: false, error });

@@ -1,3 +1,4 @@
+import { fitTextureSize } from '../../texture/gpuUploadGuard';
 import type {
   SceneCamera,
   SceneLayer3DData,
@@ -549,8 +550,9 @@ export class MeshPass {
       return null;
     }
 
+    const size = fitTextureSize(device, texture.width, texture.height);
     const gpuTexture = device.createTexture({
-      size: { width: texture.width, height: texture.height },
+      size,
       format: 'rgba8unorm',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       label: `${label}-base-color-texture`,
@@ -558,7 +560,7 @@ export class MeshPass {
     device.queue.copyExternalImageToTexture(
       { source: texture.image },
       { texture: gpuTexture },
-      { width: texture.width, height: texture.height },
+      size,
     );
     return gpuTexture;
   }

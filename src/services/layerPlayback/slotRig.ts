@@ -10,7 +10,7 @@
 
 import type { Composition } from '../../stores/mediaStore/types';
 import type { CompositionTimelineData, TimelineClip } from '../../types/timeline';
-import type { Keyframe } from '../../types';
+import type { Keyframe } from '../../types/keyframes';
 import { DEFAULT_TRANSFORM } from '../../stores/timeline/constants';
 import { loadNestedClips } from '../../stores/timeline/nestedCompositionLoader';
 import type { NestedCompositionStoreState } from '../../stores/timeline/nestedCompositionLoader';

@@ -3,6 +3,7 @@ import { projectDB } from '../../projectDB';
 import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSourceRootAccess';
 import type { NativeProjectCoreService } from '../core/NativeProjectCoreService';
 import type { ProjectCoreService } from '../core/ProjectCoreService';
+import { directoryHandleExists } from '../core/projectDirectoryPersistence';
 import { isProjectFolder } from '../core/projectRootAccess';
 import { rememberPickerIdUsed } from '../pickerMemory';
 import {
@@ -24,8 +25,8 @@ export interface RecentProjectOpeningContext {
 
 export interface RecentProjectOpeningOptions {
   /**
-   * The browser lost the stored folder access (evicted site storage) and a folder picker opens for
-   * the project now. Lets the caller say in one sentence what to confirm there.
+   * The browser lost the stored folder access (evicted site storage), or the folder was moved, renamed
+   * or deleted, and a folder picker opens for the project now. Lets the caller say in one sentence what to confirm there.
    */
   onFolderRecovery?: (projectName: string) => void;
 }
@@ -110,6 +111,7 @@ export async function findRecentProjectFolder(
 /**
  * Chrome evicted the site's storage (for example when the disk filled up): the stored folder handle is
  * gone, the recent entry (localStorage) and Chrome's per-id picker memory (profile settings) are not.
+ * A folder that was moved, renamed or deleted since then leaves a handle that points nowhere; same way back.
  * The tile click opens the picker with the project's own id, which starts at its folder when that id
  * was used before; the person confirms it, the folder is checked and stored again under the entry.
  */
@@ -123,7 +125,7 @@ async function recoverRecentProjectFolder(
     throw new Error(`The saved folder access for "${entry.name}" is unavailable. Use Open existing to reconnect its project folder.`);
   }
   const pickerId = recentProjectFolderPickerId(entry);
-  log.info('Saved folder access of a recent project is missing; asking for its folder', { name: entry.name, pickerId });
+  log.info('The folder of a recent project is missing or its saved access was lost; asking for its folder', { name: entry.name, pickerId });
   options.onFolderRecovery?.(entry.name);
 
   let picked: FileSystemDirectoryHandle;
@@ -132,6 +134,10 @@ async function recoverRecentProjectFolder(
     picked = await picker({ id: pickerId, mode: 'readwrite', startIn: 'documents' });
   } catch (error) {
     if (isAbortError(error)) throw new RecentProjectRecoveryCancelled(entry.name);
+    // A permission prompt before this can use up the click the picker needs.
+    if (error instanceof DOMException && error.name === 'SecurityError') {
+      throw new Error(`The folder of "${entry.name}" was not found. It was moved, renamed or deleted. Click "${entry.name}" again to choose its folder.`);
+    }
     throw error;
   }
   rememberPickerIdUsed(pickerId);
@@ -151,6 +157,7 @@ async function openRecentFsaFolder(
   context: RecentProjectOpeningContext,
   recentProject: RecentProjectEntry,
   projectHandle: FileSystemDirectoryHandle,
+  onMissingFolder?: () => Promise<boolean>,
 ): Promise<boolean> {
   let permission = await projectHandle.queryPermission({ mode: 'readwrite' });
   if (permission !== 'granted') {
@@ -160,6 +167,7 @@ async function openRecentFsaFolder(
   if (permission !== 'granted') {
     throw new Error(`Folder access was not granted for "${recentProject.name}". Retry or use Open existing to reconnect it.`);
   }
+  if (onMissingFolder && !await directoryHandleExists(projectHandle)) return onMissingFolder();
   // Media folders and linked files whose handles are gone are skipped; the reconnect dialog offers them.
   await requestMediaSourceRootAccess(recentProject.mediaSourceRootIds ?? []);
   await requestMediaFileAccess(recentProject.mediaFileIds ?? []);
@@ -215,9 +223,9 @@ export async function openRecentProject(
     return false;
   }
 
-  if (!storedHandle || storedHandle.kind !== 'directory') {
-    return recoverRecentProjectFolder(context, { ...recentProject, handleKey: recentProject.handleKey }, options);
-  }
+  const entry = { ...recentProject, handleKey: recentProject.handleKey };
+  const recover = () => recoverRecentProjectFolder(context, entry, options);
+  if (!storedHandle || storedHandle.kind !== 'directory') return recover();
 
-  return openRecentFsaFolder(context, recentProject, storedHandle as FileSystemDirectoryHandle);
+  return openRecentFsaFolder(context, recentProject, storedHandle as FileSystemDirectoryHandle, recover);
 }
