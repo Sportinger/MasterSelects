@@ -344,7 +344,8 @@ composition makes the active camera clip at the playhead the navigation target:
 it selects the clip and sets Scene Nav on it, and the same press already orbits
 (left), pans (Shift + left, middle) or looks (right). WASD/QE work right after the
 click. Object badges, gizmos and controls keep their own selection; the camera
-track must be visible (`resolveCanvasClickSceneNavCamera` in
+track must be visible and unlocked: lock the camera track to keep clicks, drags, the
+wheel and WASD in the preview from moving the camera (`resolveCanvasClickSceneNavCamera` in
 `usePreviewModeState.ts`, routing in `usePreviewMouseRouting.ts`). In such a
 composition a middle drag therefore pans the camera instead of the view; the Hand
 tool still pans the view.

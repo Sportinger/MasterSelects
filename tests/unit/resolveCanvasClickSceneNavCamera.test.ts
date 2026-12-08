@@ -30,6 +30,7 @@ describe('scene camera a canvas click makes the navigation target', () => {
     ['Edit mode with its own camera', { editMode: true }],
     ['the source monitor', { sourceMonitorActive: true }],
     ['a hidden camera track', { tracks: [{ ...visibleTrack, visible: false }] }],
+    ['a locked camera track', { tracks: [{ ...visibleTrack, locked: true }] }],
   ] as const)('is none for %s', (_label, overrides) => {
     expect(resolve(overrides as Partial<Parameters<typeof resolveCanvasClickSceneNavCamera>[0]>)).toBeNull();
   });
