@@ -5,6 +5,7 @@ import type { AppD1Database, AppD1Statement } from '../../functions/lib/env';
 import { loadExportRunAnalytics } from '../../functions/lib/exportRunAnalytics';
 import { getDiagnosticsAdminSnapshot } from '../../functions/lib/diagnosticsAdmin';
 import { loadDiagnosticBuildComparison } from '../../functions/lib/diagnosticBuildComparison';
+import { automatedDiagnosticTrafficSql } from '../../functions/lib/diagnosticTraffic';
 
 let sqlite: DatabaseSync;
 let db: AppD1Database;
@@ -121,6 +122,27 @@ describe('diagnostic build comparison', () => {
     expect(result.builds[0].errorSessions).toBe(1);
     expect(result.errors[0]).toMatchObject({ currentSessions: 1, currentOccurrences: 1 });
     expect(sqlite.prepare('SELECT COUNT(*) AS n FROM app_diagnostic_events').get()?.n).toBe(3);
+  });
+  it('recognizes automation behind a normal user agent by what the browser says about itself', () => {
+    const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/157.0.0.0 Safari/537.36';
+    const brands = (...names: string[]) => ({ userAgentData: { brands: names } });
+    const rows: Array<[string, string | null, string | null]> = [
+      ['person', chrome, JSON.stringify({ context: brands('Google Chrome 157', 'Chromium 157') })],
+      ['person-breadcrumb', chrome, JSON.stringify({ breadcrumbs: [{ message: 'HeadlessChrome' }], context: {} })],
+      ['person-old-ie', 'Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2)', null],
+      ['person-broken-context', chrome, '{broken'],
+      ['person-unknown-agent', null, null],
+      ['auto-webdriver', chrome, JSON.stringify({ context: { automation: 'webdriver' } })],
+      ['auto-brand', chrome, JSON.stringify({ context: brands('HeadlessChrome 138', 'Chromium 138') })],
+      ['auto-service', 'Mozilla/5.0 (compatible; thetaste-design-service/1.0; +https://thetaste.ai)', null],
+      ['auto-tester', `${chrome} NewToolsTester/1.0 (+https://example.com)`, null],
+    ];
+    for (const [session, agent, context] of rows) {
+      failure(currentBuild, 'gpu', session);
+      sqlite.prepare('UPDATE app_diagnostic_events SET user_agent = ?, context_json = ? WHERE session_id = ?').run(agent, context, session);
+    }
+    const automated = sqlite.prepare(`SELECT session_id FROM app_diagnostic_events WHERE ${automatedDiagnosticTrafficSql}`).all();
+    expect(automated.map(row => row.session_id)).toEqual(rows.map(([session]) => session).filter(session => session.startsWith('auto-')));
   });
   it('does not fabricate a comparison from version-only or development data', async () => {
     failure(null, 'legacy', 'a'); failure('development', 'dev', 'b');

@@ -240,10 +240,10 @@ describe('app diagnostics route', () => {
     expect(row[COLUMN.sessionId]).toBeNull();
   });
 
-  it('retains release identity even when the rest of the device context exceeds storage limits', async () => {
+  it('retains release identity and the automation mark even when the rest of the device context exceeds storage limits', async () => {
     const inserted: unknown[][] = [], sourceRevision = 'a'.repeat(40);
     const identity = { buildId: '2026-10-02T00:00:00.000Z', sourceRevision, sourceDirty: false,
-      releaseId: `masterselects-3.1.9-${sourceRevision}` };
+      releaseId: `masterselects-3.1.9-${sourceRevision}`, automation: 'webdriver' };
     const response = await onRequest(makeContext({ body: { events: [validRuntimeEvent({
       context: { ...identity, userAgent: 'x'.repeat(30_000) },
     })] } }, inserted));

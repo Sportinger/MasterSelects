@@ -444,7 +444,8 @@ error group: it joins the telemetry in D1, the shared status on the operations h
 `fixed` status counts as released only when its commit is part of a release, and a group shows as
 **came back** when people hit it again on a version containing the fix, or after it was closed with a
 note starting "Not seen since"; such a group then lists the people since the fix next to the total over
-all versions. Without a flag it
+all versions. Automated sessions (tests, crawlers; `functions/lib/diagnosticTraffic.ts`) are listed
+separately and never count as people. Without a flag it
 lists only what needs attention; `--all` and `--json` show everything. See AGENTS.md section 11.
 
 ### Chunk-load recovery diagnostics
