@@ -1,3 +1,4 @@
+import { ProjectorTrackCollector } from '../projectorTrack/projectorTrackLayers';
 import type { Layer } from '../../types/layers';
 import type { TimelineClip } from '../../types/timeline';
 import { MAX_NESTING_DEPTH } from '../../stores/timeline/constants';
@@ -152,9 +153,11 @@ export function buildLayerBuilderNestedLayers(params: BuildNestedLayersParams): 
 
   const nestedVideoTracks = clip.nestedTracks.filter(t => t.type === 'video' && t.visible !== false);
   const layers: Layer[] = [];
+  const projectors = new ProjectorTrackCollector();
 
   for (let i = 0; i < nestedVideoTracks.length; i++) {
     const nestedTrack = nestedVideoTracks[i];
+    projectors.begin(nestedTrack, layers);
     const transitionLayers = buildLayerBuilderNestedTransitionLayers({
       parentClip: clip,
       nestedTrack,
@@ -208,7 +211,8 @@ export function buildLayerBuilderNestedLayers(params: BuildNestedLayersParams): 
     }
   }
 
-  return layers;
+  return projectors.finish(layers, { compositionId: clip.compositionId || clip.id, time: clipTime,
+    frameRate: ctx.compositionById.get(clip.compositionId || '')?.frameRate, clips: clip.nestedClips });
 }
 
 export function buildLayerBuilderNestedCompLayer(

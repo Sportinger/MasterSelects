@@ -1,3 +1,4 @@
+import { ProjectorTrackCollector } from '../projectorTrack/projectorTrackLayers';
 import { MAX_NESTING_DEPTH } from '../../stores/timeline/constants';
 import { createClipSpeedSource, resolveClipSourceTime, videoFrameSourceTime } from '../timeline/retime/clipRetime';
 import type { Layer, LayerSource, NestedCompositionData } from '../../types/layers';
@@ -389,11 +390,13 @@ export function evaluateNestedComposition(params: {
 
   const nestedVideoTracks = clip.nestedTracks.filter((t: TimelineTrack) => t.type === 'video' && t.visible);
   const nestedLayers: Layer[] = [];
+  const projectors = new ProjectorTrackCollector();
 
   // Nested renderers consume the same top-to-bottom layer contract as the main
   // renderer and reverse it once while collecting GPU layer data.
   for (let i = 0; i < nestedVideoTracks.length; i++) {
     const nestedTrack = nestedVideoTracks[i];
+    projectors.begin(nestedTrack, nestedLayers);
     const transitionLayers = buildCompositionTransitionLayersForTrack({
       compositionId: clip.compositionId || clip.id,
       time: nestedTime,
@@ -603,6 +606,8 @@ export function evaluateNestedComposition(params: {
     }
   }
 
+  projectors.finish(nestedLayers, { compositionId: clip.compositionId || clip.id, time: nestedTime,
+    frameRate: nestedComp?.frameRate, clips: clip.nestedClips });
   if (nestedLayers.length === 0) {
     return null;
   }

@@ -1,4 +1,5 @@
 import { fetchModelBytes } from '../assets/modelRuntimeCache/io';
+import { rememberProjectionPictureSize } from './projectionPicture';
 import { Logger } from '../../../services/logger';
 
 const log = Logger.create('ProjectionAsset');
@@ -59,7 +60,7 @@ export class ProjectionAssetCache {
       void fetchModelBytes(url)
         .then(file => file ? parseProjectionAsset(file.bytes) : null)
         .catch(error => { log.warn('Projection data could not be read', error); return null; })
-        .then(asset => { if (this.entries.has(url)) { this.entries.set(url, asset); this.onReady(); } });
+        .then(asset => { if (this.entries.has(url)) { this.entries.set(url, asset); if (asset) rememberProjectionPictureSize(asset.meta.image); this.onReady(); } });
     }
     return this.entries.get(url);
   }

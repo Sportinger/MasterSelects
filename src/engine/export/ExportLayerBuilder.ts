@@ -29,6 +29,7 @@ import { buildFlockLayerSource, flockSourceTimeFromClipTime } from '../../servic
 import { buildStrandsOverlayLayers } from '../../services/layerBuilder/layerBuilderStrandsLayers';
 import { buildStrandsLayerSources, strandPostProjectionEffects } from '../../services/operators/geometry/strandsLayerSource';
 import { useTimelineStore } from '../../stores/timeline';
+import { ProjectorTrackCollector } from '../../services/projectorTrack/projectorTrackLayers';
 
 const log = Logger.create('ExportLayerBuilder');
 const IDENTITY_EPSILON = 0.000001;
@@ -342,10 +343,12 @@ export function buildLayersAtTime(
     return true;
   };
 
+  const projectors = new ProjectorTrackCollector();
   // Build layers in track order (bottom to top)
   for (let trackIndex = 0; trackIndex < cachedVideoTracks.length; trackIndex++) {
     const track = cachedVideoTracks[trackIndex];
     if (!isTrackVisible(track)) continue;
+    projectors.begin(track, layers);
 
     const activeTransition = transitionParticipantsByTrack?.get(track.id);
     if (activeTransition) {
@@ -392,5 +395,6 @@ export function buildLayersAtTime(
     ));
   }
 
-  return layers;
+  return projectors.finish(layers, { compositionId: 'export', time: ctx.time, frameRate: ctx.fps,
+    clips: ctx.compositionClips ?? useTimelineStore.getState().clips });
 }

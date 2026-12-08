@@ -1,6 +1,6 @@
 # Projector
 
-<!-- effect-docs: basic page sha=a151d8f49498, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=fe73aef6f757, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Turns the clip into a projector: its picture lights every 3D model that carries baked light paths, with coloured glass, reflections and bounced light.
 
@@ -16,6 +16,7 @@ Group: [3D & Particles](../Effects-3D-Particles.md) · [How to add an effect](..
 | **Projector** | | |
 | Brightness | 0 to 60000 lm | 12000 lm |
 | Gauze | 0 to 100% | 15% |
+| Room light | 0 to 200% | 0% |
 | **Picture** | | |
 | Fit | Fill, Fit inside, Stretch | Fill |
 | Size | 10 to 400% | 100% |

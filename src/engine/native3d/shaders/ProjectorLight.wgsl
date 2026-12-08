@@ -11,7 +11,7 @@ struct Uniforms {
   tone: vec4f,            // exposure scale, contrast, opacity, tile count
   fit: vec4f,             // picture uv scale xy, offset zw
   atlas: vec4f,           // size xy, probe count, cell count
-  cells: vec4f,           // grid xy
+  cells: vec4f,           // grid xy, room light
   tiles: array<vec4f, 8>, // x, y, size, sigma
 }
 @group(0) @binding(0) var<uniform> u: Uniforms;
@@ -70,12 +70,14 @@ struct Screen { @builtin(position) position: vec4f, @location(0) uv: vec2f }
 @compute @workgroup_size(64) fn probeCompute(@builtin(global_invocation_id) id: vec3u) {
   let probe = id.x + id.y * 4194240u;
   if (probe >= u32(u.atlas.z)) { return; }
-  let cells = u32(u.atlas.w); let open = 1.0 - u.light.y; var sum = vec3f(0.0);
+  let cells = u32(u.atlas.w); let open = 1.0 - u.light.y; var sum = vec3f(0.0); var room = vec3f(0.0);
   for (var c = 0u; c < cells; c++) {
     let at = probe * cells * 3u + c;
     sum += cellColors[c].rgb * (rgb9e5(bounce[at]) * open + rgb9e5(bounce[at + cells]) * open * open + rgb9e5(bounce[at + cells * 2u]) * u.light.y);
+    room += rgb9e5(bounce[at]) + rgb9e5(bounce[at + cells]) + rgb9e5(bounce[at + cells * 2u]);
   }
-  probes[probe] = vec4f(sum, 1.0);
+  // Room light: the bounced light of a white picture, without the colour of the glass. Soft, with real occlusion.
+  probes[probe] = vec4f(sum * u.light.x + dot(room, vec3f(0.2126, 0.7152, 0.0722)) * u.cells.z, 1.0);
 }
 
 // --- photon splat into the light map ---
@@ -122,7 +124,7 @@ struct Surface { @builtin(position) position: vec4f, @location(0) uv: vec2f, @lo
   let open = 1.0 - u.light.y;
   let through = mix(open * open, open, textureSampleLevel(transmitted, linearSampler, input.uv, 0.0).r);
   let direct = textureSampleLevel(irradiance, linearSampler, input.uv, 0.0).rgb * clamp(ratio, vec3f(0.0), vec3f(1.5)) * through;
-  return vec4f(input.albedo * (direct + input.bounced) * u.light.x / 3.14159265, 1.0);
+  return vec4f(input.albedo * (direct * u.light.x + input.bounced) / 3.14159265, 1.0);
 }
 
 // --- coloured glass: first dims what is behind it, then adds the picture the gauze holds ---

@@ -87,6 +87,7 @@ export function convertProjectTrack(t: ProjectSaveTrack): ProjectTrack {
       // survive a hard refresh / project reload, not just the in-memory loadState path.
       midiInstrument: t.midiInstrument ? structuredClone(t.midiInstrument) : undefined,
       ...(t.trackGroupId ? { trackGroupId: t.trackGroupId } : {}),
+      ...(t.projector ? { projector: { ...t.projector } } : {}),
     };
 }
 

@@ -277,6 +277,8 @@ export interface TimelineTrack {
   audioState?: TrackAudioState;
   // MIDI track support: instrument that renders this track's MIDI clips (issue #182)
   midiInstrument?: import('./midiClip').MidiInstrument;
+  /** Set on a projector track: its clips form the picture of a projector in the 3D scene. */
+  projector?: import('./trackProjector').TrackProjectorSettings;
 }
 
 export interface TimelineState {

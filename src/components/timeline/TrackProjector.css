@@ -1,0 +1,39 @@
+.context-submenu.track-projector-settings {
+  width: 230px;
+  cursor: default;
+}
+
+.track-projector-settings label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 5px 12px;
+  color: var(--text-primary);
+}
+
+.track-projector-settings output,
+.track-projector-note {
+  color: var(--text-secondary);
+}
+
+.track-projector-settings input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+}
+
+.track-projector-note {
+  padding: 5px 12px;
+  font-size: 10px;
+  white-space: normal;
+}
+
+.track-projector-badge {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  line-height: 14px;
+}

@@ -68,6 +68,7 @@ export interface HistoryTimelineTrackEditState {
   trackGroupId?: string;
   audioState?: TimelineTrack['audioState'];
   midiInstrument?: TimelineTrack['midiInstrument'];
+  projector?: TimelineTrack['projector'];
 }
 
 export interface HistoryTimelineClipEditState {
@@ -560,6 +561,7 @@ export function toHistoryTimelineTrackEditState(track: TimelineTrack): HistoryTi
     trackGroupId: track.trackGroupId,
     audioState: cloneAudioPlainData<TrackAudioState>(track.audioState),
     midiInstrument: track.midiInstrument,
+    projector: track.projector,
   });
 }
 

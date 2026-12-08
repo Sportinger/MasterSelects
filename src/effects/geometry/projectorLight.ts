@@ -14,6 +14,7 @@ export const PROJECTOR_FITS = ['cover', 'contain', 'stretch'] as const;
 export const PROJECTOR_LIGHT_PARAMS = {
   lumens: number('Brightness', 12000, 0, 60000, 100, 'Projector', { unit: ' lm' }),
   gauze: number('Gauze', 0.15, 0, 1, 0.01, 'Projector', PERCENT),
+  roomLight: number('Room light', 0, 0, 2, 0.01, 'Projector', PERCENT),
   fit: { type: 'select', label: 'Fit', default: 'cover', group: 'Picture', options: [
     { value: 'cover', label: 'Fill' }, { value: 'contain', label: 'Fit inside' }, { value: 'stretch', label: 'Stretch' }] },
   size: number('Size', 1, 0.1, 4, 0.01, 'Picture', PERCENT),
@@ -24,7 +25,7 @@ export const PROJECTOR_LIGHT_PARAMS = {
 } satisfies Record<string, EffectParam>;
 
 export interface ProjectorLightPlan {
-  lumens: number; gauze: number; fit: number; size: number; offsetX: number; offsetY: number; exposure: number; contrast: number;
+  lumens: number; gauze: number; roomLight: number; fit: number; size: number; offsetX: number; offsetY: number; exposure: number; contrast: number;
 }
 
 /** The projector settings of an effect instance, every value finite and inside its range. */
@@ -35,7 +36,7 @@ export function resolveProjectorLight(params: Record<string, unknown>): Projecto
     return Math.min(definition.renderMax ?? Infinity, Math.max(definition.renderMin ?? -Infinity, value));
   };
   return {
-    lumens: read('lumens'), gauze: read('gauze'), fit: Math.max(0, PROJECTOR_FITS.indexOf(params.fit as typeof PROJECTOR_FITS[number])),
+    lumens: read('lumens'), gauze: read('gauze'), roomLight: read('roomLight'), fit: Math.max(0, PROJECTOR_FITS.indexOf(params.fit as typeof PROJECTOR_FITS[number])),
     size: read('size'), offsetX: read('offsetX'), offsetY: read('offsetY'), exposure: read('exposure'), contrast: read('contrast'),
   };
 }

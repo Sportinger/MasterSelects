@@ -367,6 +367,7 @@ export const ProjectTrackFields = {
   "audioState": { class: 'content', owner: 'timeline' },
   "midiInstrument": { class: 'content', owner: 'timeline' },
   "trackGroupId": { class: 'content', owner: 'timeline' },
+  "projector": { class: 'content', owner: 'timeline' },
 } as const satisfies FieldOwnershipMap<ProjectTrack>;
 
 export const ProjectTrackGroupFields = {

@@ -246,8 +246,15 @@ drawn as a plane. Without such a model, or outside the projector clip, models ke
   white and multiplied by a clean white-light bake. Bounced light comes from a coarse grid of picture regions per vertex.
 - Brightness, Gauze (the share of the picture a veil at the glass holds), Fit, Size and Move change live. The projector
   position, the glass and the room are part of the bake.
+- **Projector track:** right-click a video track and choose **Use as Projector**. Everything on the track (video, image,
+  text, 3D text, meshes, compositions) is composed into one picture in the projector's format and projected; the clips need
+  neither the effect nor 3D. 3D clips on the track are seen by a default camera, not by the timeline's cameras. The same
+  menu holds Brightness, Gauze, Room light, Room light in gaps and Exposure. Where the track has no clip, the projector is
+  dark and the room light fades up within half a second. A clip with its own Projector effect keeps that effect's settings.
+- **Room light** is the baked bounced light of a white picture without the colour of the glass: soft and occluded, but not
+  the light of the room's real windows and lamps.
 - Specular highlights in the glass and on polished floors are not drawn. The first projector in the scene lights the models.
-- Code: `ProjectorLightPass.ts`, `ProjectorLight.wgsl`, `projector/projectionAsset.ts`; GPU check page
+- Code: `projectorTrack/projectorTrackLayers.ts`, `ProjectorLightPass.ts`, `ProjectorLight.wgsl`, `projector/projectionAsset.ts`; GPU check page
   `tests/browser/projector-light-check.html` (about 5 ms per 720p frame with 2.2 million paths on an RTX 5080 laptop GPU).
 
 ### 3D Model Import
