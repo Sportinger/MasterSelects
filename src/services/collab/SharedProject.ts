@@ -1,3 +1,4 @@
+import { isCommentKey } from '../../collab/comments/commentKeys';
 import { CollabClient, containOperation, type CollabClientEvents, type CollabClientState, type ContainedOperations, type ProjectClient, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
 import { aggregateWrites, readAggregate, type EntityReader } from '../../collab/operations/aggregate';
 import { writePath, type LostStep, type OverwrittenValue, type RejectionCode } from '../../collab/operations/applyOperation';
@@ -10,7 +11,7 @@ import type { StoredReferences, TabState } from '../../collab/tabs/tabProtocol';
 import { Logger } from '../logger';
 import type { CheckoutResult, EntityDTO, EntityKey, JsonValue, RecordReference, SharedRevisionPosition } from '../project/repository/contracts';
 import type { LogicalEntityChange, ProjectTransactionCoordinator, SharedProjectBinding, SharedRevision } from '../project/repository/transaction/ProjectTransactionCoordinator';
-import { isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
+import { isAgentRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 import { UndoStack } from './UndoStack';
 
 const log = Logger.create('SharedProject');
@@ -20,7 +21,7 @@ export type CollabNotice =
   | { kind: 'rejected'; label: string; code: RejectionCode | SubmitRefusal; entities: EntityKey[]; body: OperationBody }
   | { kind: 'lost'; label: string; steps: LostStep[]; body: OperationBody }
   /** Someone replaced a value this person had just set; `value` is the own one, to bring back. */
-  | { kind: 'overwritten'; label: string; by: OperationAuthor; values: OverwrittenValue[] }
+  | { kind: 'overwritten'; label: string; by: OperationAuthor; /** Their assistant did it. */ agent?: boolean; values: OverwrittenValue[] }
   /** What the own value belonged to was deleted meanwhile. */
   | { kind: 'restore-failed'; label: string }
   | { kind: 'undo-kept'; label: string; steps: LostStep[] }
@@ -167,7 +168,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     const references: StoredReferences = edit.changes.flatMap(({ entityKey, after }) => after?.references.length ? [[entityKey, [...after.references]]] : []);
     for (const [key, value] of references) this.references.set(key, value);
     if (references.length) this.client.sendReferences(references);
-    if (!this.mayEdit()) {
+    if (!this.mayEdit(edit.changes.map(change => change.entityKey))) {
       this.hooks.notice({ kind: 'rejected', label: edit.label, code: 'role', entities: [], body: { rules: COLLAB_RULES_VERSION, label: edit.label, source: edit.source, createdAt: Date.now(), steps: [] } }); return;
     }
     const derived = deriveOperation(edit.changes, reader, { label: edit.label, source: edit.source, createdAt: Date.now() });
@@ -175,7 +176,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     const body = this.hooks.ownPart?.(derived.body) ?? derived.body;
     if (!body.steps.length) return;
     if (!derived.intentful) log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
-    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, body);
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, body, this.scope());
     if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
     this.report(operationId, body, outcome);
   }
@@ -193,14 +194,18 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     this.show(changes.map(change => change.entityKey));
   }
   repeat(body: OperationBody): boolean {
-    if (!this.mayEdit()) return false;
-    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, { ...body, createdAt: Date.now() });
+    if (!this.mayEdit(body.steps.map(step => step.entity))) return false;
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, { ...body, createdAt: Date.now() }, this.scope());
     if (outcome.status !== 'applied') return outcome.status === 'redundant';
     this.undoStack.edited(operationId, body.source, outcome.writes); this.show(outcome.writes.map(write => write.entityKey)); this.report(operationId, body, outcome);
     return true;
   }
   /** Known once the room answered; until then edits wait in the outbox. */
-  private mayEdit(): boolean { const role = this.client.member?.role; return role === undefined || role === 'edit' || role === 'manage'; }
+  private mayEdit(entities: readonly EntityKey[]): boolean {
+    const { member } = this.client;
+    return !member || member.role === 'edit' || member.role === 'manage' || (member.role === 'comment' && entities.every(key => isCommentKey(key, member.memberId)));
+  }
+  private scope(): 'edit' | 'comment' { return this.client.member?.role === 'comment' ? 'comment' : 'edit'; }
   ready(): boolean { return this.hooks.ready?.() ?? true; }
   settled(changes: readonly LogicalEntityChange[]): void { this.hooks.project(changes); }
 
@@ -216,7 +221,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     }
     if (plan.kept.length) this.hooks.notice({ kind: 'undo-kept', label, steps: plan.kept });
     if (plan.status === 'nothing') return { status: 'cancelled', revisionId: last.operationId };
-    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, plan.body);
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, plan.body, this.scope());
     this.reported.set(operationId, JSON.stringify(plan.kept));
     if (outcome.status !== 'applied') return { status: 'failed', revisionId: last.operationId, error: outcome.status };
     this.undoStack.reversed(direction, step.source, operationId, outcome.writes);
@@ -237,7 +242,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       if (mine && body) { this.report(operation.operationId, body, outcome); this.reported.delete(operation.operationId); }
       if (!mine && operation.author.deviceId !== this.client.deviceId && outcome.status === 'applied' && outcome.overwritten.length && !isSystemRevisionSource(body!.source)) {
         const mine = outcome.overwritten.filter(value => this.setByMe(value));
-        if (mine.length) this.hooks.notice({ kind: 'overwritten', label: body!.label, by: operation.author, values: mine });
+        if (mine.length) this.hooks.notice({ kind: 'overwritten', label: body!.label, by: operation.author, ...(isAgentRevisionSource(body!.source) ? { agent: true } : {}), values: mine });
       }
     }
     for (const operation of operations) if (operation.own && this.client.isMine(operation.operationId)) this.rememberOwn(operation);

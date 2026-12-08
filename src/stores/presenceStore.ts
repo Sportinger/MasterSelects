@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
+import type { Stroke } from '../collab/comments/reviewComments';
 import type { OperationBody } from '../collab/protocol';
 import type { DockLayout, PanelType } from '../types/dock';
 
 export interface PresenceObject { kind: 'clip' | 'media' | 'node' | 'composition'; id: string; name?: string }
+export interface PresenceAgent { id: string; compositionId: string | null; /** Touched last. */ clips: string[] }
 /** Where one person is in one tab. Sent to the others, never stored. */
 export interface PresenceState {
   /** This tab, for `following`. */ id: string;
@@ -19,8 +21,10 @@ export interface PresenceState {
   view: { zoom: number; scrollX: number };
   /** The person this one follows, who then also sends the layout. */ following: string | null;
   layout: DockLayout | null;
+  /** Assistants that work in this tab. */ agents?: PresenceAgent[];
+  /** Being drawn on the picture of `sketchOn` right now. */ sketch?: Stroke[]; sketchOn?: string | null;
 }
-export interface PresencePerson { id: string; memberId: string; name: string; color: string; state: PresenceState }
+export interface PresencePerson { id: string; memberId: string; name: string; color: string; /** An assistant of that person. */ agent?: boolean; state: PresenceState }
 interface PresenceStore {
   people: PresencePerson[];
   following: string | null;

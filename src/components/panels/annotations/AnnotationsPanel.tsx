@@ -1,3 +1,4 @@
+import { EditorComments } from '../../review/EditorComments';
 import { useMemo, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAnnotationStore } from '../../../stores/annotationStore';
@@ -203,6 +204,10 @@ export function AnnotationsPanel() {
 
       {target ? (
         <>
+          {composition && <>
+            <div className="annotations-panel-list-heading"><span>Comments</span></div>
+            <EditorComments compositionId={composition.id} place={formatTime(currentTime)} />
+          </>}
           <section className="annotations-panel-composer" aria-label="Add annotation">
             {composition && (
               <div className="annotations-panel-scope" role="group" aria-label="Annotation target">

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { showComment } from '../../services/collab/comments';
 import { fetchSharingAvailable, readInvitation } from '../../services/collab/roomSocket';
 import { useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
@@ -50,6 +51,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
           <span><strong>{message.text}</strong>{message.detail && <small>{message.detail}</small>}</span>
           {messages.length > 1 && <span className="collab-message-count">{messages.length - 1} more</span>}
           {message.restore && <button type="button" className="collab-message-action" onClick={() => { const { restore } = message; dismissMessage(message.id); void import('../../services/collab/editorCollab').then(({ restoreOwnValues }) => restoreOwnValues(restore!)); }}>Use mine</button>}
+          {message.comment && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); void showComment(message.comment!); }}>Show</button>}
           {message.review && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); useEditReviewStore.setState({ view: 'review' }); useDockStore.getState().activatePanelType('history'); }}>Show list</button>}
           <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>
         </div>

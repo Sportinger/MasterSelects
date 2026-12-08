@@ -53,9 +53,10 @@ it('runs a shared project in the real worker: door, invitation, cloud order, gue
   expect(await contentHash(guestClient.replica.entities)).toBe(await contentHash(annClient.replica.entities));
   expect(guest.room.getView().members.map(member => [member.name, member.role])).toEqual([['Ann', 'manage'], ['Gast', 'comment']]);
   expect(guest.text()).not.toContain('private.test'); expect(guest.text()).not.toContain('"ann"');
-  const body = { rules: 1, label: 'Try', source: 'user', createdAt: 0, steps: [{ kind: 'create' as const, entity: 'comments/x', type: 'comment', value: { text: 'Hi' } }] };
-  guestClient.submit('edit', body, 'edit'); await until(() => guestClient.pending.length === 0); expect(annClient.replica.entities.has('comments/x')).toBe(false);
-  guestClient.submit('comment', body, 'comment'); await until(() => annClient.replica.entities.has('comments/x'));
+  const entity = `comments/${encodeURIComponent(guestClient.member!.memberId)}/x`;
+  const body = { rules: 1, label: 'Try', source: 'user', createdAt: 0, steps: [{ kind: 'create' as const, entity, type: 'comment', value: { text: 'Hi' } }] };
+  guestClient.submit('edit', body, 'edit'); await until(() => guestClient.pending.length === 0); expect(annClient.replica.entities.has(entity)).toBe(false);
+  guestClient.submit('comment', body, 'comment'); await until(() => annClient.replica.entities.has(entity));
   // Relay: only short-lived credentials reach a device, strangers get none, and everyone hears when the limit is reached.
   expect(ann.seen[0]).toMatchObject({ type: 'ice', relay: 'available' }); expect(ann.text()).toContain('short-lived'); expect(ann.text()).not.toContain('turn-secret');
   expect(asked[0]!.authorization).toBe('Bearer turn-secret'); expect(stranger.text()).not.toContain('"ice"');

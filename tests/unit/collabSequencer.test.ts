@@ -25,7 +25,7 @@ describe('sequencer rights', () => {
   });
   it('lets the comment role write comments and nothing else, even when a client lies about the scope', () => {
     const { network, cluster } = setup(), reviewer = cluster.addDevice('rita', 'comment'), editor = cluster.addDevice('ed'); network.settle();
-    reviewer.submit(comment('comments/project/1'), 'comment');
+    reviewer.submit(comment('comments/rita/1'), 'comment');
     reviewer.submit({ ...comment('x'), steps: [{ kind: 'set', entity: clipKey('b'), path: ['color'], seen: { value: 'none' }, value: 'red' }] }, 'comment');
     network.settle();
     expect(editor.confirmed.map(operation => operation.outcome.status)).toEqual(['applied', 'rejected']);

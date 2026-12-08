@@ -9,7 +9,7 @@ const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
-  const { roomId, room, member, connection, relayed } = useCollabStore();
+  const { roomId, room, member, connection, relayed, watchers } = useCollabStore();
   const signedIn = useAccountStore(state => state.session?.authenticated === true), openAuthDialog = useAccountStore(state => state.openAuthDialog);
   const [name, setName] = useState(getCollabName), [role, setRole] = useState<CollabRole>('edit');
   const [link, setLink] = useState<string | null>(null), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
@@ -40,6 +40,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
       {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.</p>}
       {connection === 'offline' && <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>}
       {relayed && <p>Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.</p>}
+      {watchers.length > 0 && <p>Watching your preview now: {watchers.join(', ')}</p>}
       {room?.relay === 'limit' && <p className="collab-error">This project has used up its relay traffic for this month. People in other networks may not reach you until next month.</p>}
       <ul className="collab-people">
         {room?.members.map(person => (
@@ -62,7 +63,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </select>
           <button type="button" data-autofocus className="collab-primary" disabled={busy} onClick={() => { void invite(); }}>Create link</button>
           {link && <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />}
-          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Works without an account.' : 'Needs a MasterSelects account.'}</small>
+          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : 'Needs a MasterSelects account.'}</small>
         </div>
       )}
       {error && <p className="collab-error" role="alert">{error}</p>}

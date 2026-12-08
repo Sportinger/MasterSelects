@@ -71,6 +71,29 @@ shows that person's view until you click or press a key, and **Hide marks and po
 Selections, pointers and playheads appear in every panel you both have open. Clips and values move on
 your screen while the other person still drags them.
 
+## Watching and commenting
+
+A link with **Can view** or **Can comment** opens a page with the live preview of the person editing. It needs no
+account, only a name, and works on phones. Guests can draw on the picture and write; the picture stands still while
+they draw. The Share dialog shows who is watching.
+
+In the editor, comments stand in the Annotations panel, with drawings on the preview and marks on the timeline ruler.
+They also work in a project that is not shared.
+
+- A comment belongs to the moment of the clip it was made on. It moves along when you move, trim, split or slow down
+  that clip. If the moment is no longer in the cut, the comment stays in the list as "Clip removed".
+- Guests change only their own comments. People who edit can also resolve and delete those of others.
+- The live picture needs a direct line between the two devices. It never goes through the relay. Comments do.
+
+## Assistants
+
+Others see the assistant of a person like a person: with an own circle and colour, and marks on the clips it edits.
+Several can work at once. Assistants in one window share its open composition.
+
+The chat has a switch for what the assistant edits. **Live** changes the open composition, as one undo step per
+request. **Suggest** makes a variant, and the History panel then offers its clips to take over one by one. If you go
+back to the original while the assistant works, its edits are refused, so the original stays as it is.
+
 ## Several tabs
 
 Open the same project in two tabs or windows and edit in both. This needs no account, network or Share
@@ -175,6 +198,24 @@ transaction coordinator (`contentEdit.ts`), so it is a normal operation for ever
 
 The list of open edits is personal and not project content: `editReviewStore` keeps up to 300 entries per room in
 the browser's local storage. More than three messages at once collapse into one that opens the list.
+
+### Comments and the live picture
+
+Each comment is one object `comments/<member>/<id>`, outside the references of the project root, so older editors
+ignore it. Operations with the scope `comment` may only touch objects under the author's own id; every replica checks
+this (`readPayload`). The anchor is clip, media and source time (`src/collab/comments/reviewComments.ts`); the place
+in the cut is computed on reading. Unfinished drawings travel in the presence state.
+
+`/review` (`src/review/`) takes part with an in-memory `CollabClient` and never becomes the ordering device. The
+picture is WebRTC from `programTap` (`pictureLinks.ts`), opened on request, up to 1920 pixels on the long side and
+30 fps, without TURN servers. Measured on one computer with software rendering: 93 to 444 ms from the edit to the
+changed picture. Two real networks, Safari and Firefox are not measured.
+
+### Assistants in a shared project
+
+Tool calls use the same transactions and operations as people. The operation source (`agent`, `agent-request:<id>`)
+tells them apart; the presence state carries `agents` per tab. `aiTools/agentSuggestion.ts` opens the variant before a
+chat request and refuses edits to its original. A page reload during a request ends this protection.
 
 ### Testing
 

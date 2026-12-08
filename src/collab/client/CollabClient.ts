@@ -1,3 +1,4 @@
+import { isCommentKey } from '../comments/commentKeys';
 import type { EntityDTO, EntityKey, JsonValue } from '../../services/project/repository/contracts';
 import { COLLAB_PROTOCOL_VERSION, COLLAB_RULES_VERSION, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabServerMessage, type OperationBody, type OrderLineage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
 import type { EntityWrite } from '../operations/aggregate';
@@ -6,7 +7,6 @@ import type { StoredReferences } from '../tabs/tabProtocol';
 import { Replica, type ConfirmedOperation } from '../replica/Replica';
 
 /** Comment operations may only touch objects under this prefix; every replica checks it. */
-export const COMMENT_ENTITY_PREFIX = 'comments/';
 const SNAPSHOT_CHUNK_CHARS = 256 * 1024;
 const SUBMIT_BATCH_CHARS = 512 * 1024;
 
@@ -294,12 +294,12 @@ export class CollabClient implements ProjectClient {
   private setStatus(status: CollabClientStatus): void { this.status = status; this.events.status?.(status); }
 }
 
-/** Null for a payload no replica may apply: unreadable, or a comment that reaches into the project. */
+/** Null for a payload no replica may apply: unreadable, or a comment that reaches into the project or into what someone else wrote. */
 export function readPayload(operation: SequencedOperation): OperationBody | null {
   try {
     const body = JSON.parse(operation.payload) as OperationBody;
     if (!body || !Array.isArray(body.steps)) return null;
-    if (operation.scope === 'comment' && !body.steps.every(step => typeof step?.entity === 'string' && step.entity.startsWith(COMMENT_ENTITY_PREFIX))) return null;
+    if (operation.scope === 'comment' && !body.steps.every(step => typeof step?.entity === 'string' && isCommentKey(step.entity, operation.author.memberId))) return null;
     return body;
   } catch { return null; }
 }

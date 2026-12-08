@@ -83,6 +83,7 @@ export async function runAgentRequestScope<T>(requestId: string, action: () => P
     if (activeAgentRequests.size <= 1) warnedOverlap = false;
   }
 }
+export const isAgentRequestRunning = (requestId: string): boolean => activeAgentRequests.has(requestId);
 /** The one running request, or null when none or several overlap. */
 export function getActiveAgentRequestId(): string | null {
   return activeAgentRequests.size === 1 ? activeAgentRequests.keys().next().value ?? null : null;

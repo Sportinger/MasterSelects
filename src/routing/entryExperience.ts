@@ -4,6 +4,7 @@ export type EntryExperience =
   | 'editor'
   | 'medium'
   | 'phone'
+  | 'review'
   | 'imprint'
   | 'landing'
   | 'privacy'
@@ -32,6 +33,8 @@ const EDITOR_PATHS = ['/editor'];
 const MEDIUM_PATHS = ['/medium'];
 // Opt-in phone skin; /m/... sub-paths stay phone like /editor/... stays editor.
 const PHONE_PATHS = ['/m'];
+// Live preview and comments of a shared project, without the editor.
+const REVIEW_PATH = '/review';
 const IMPRINT_PATHS = ['/impressum', '/imprint'];
 const PRIVACY_PATHS = ['/datenschutz', '/privacy'];
 // Keep in sync with LEGAL_PAGE_PATHS in src/legal/consumerContractTexts.ts.
@@ -192,6 +195,7 @@ export function isSupportedPagePath(pathname: string): boolean {
     || isMediumPath(normalizedPath)
     || isPhonePath(normalizedPath)
     || isCreditClaimPath(normalizedPath)
+    || normalizedPath === REVIEW_PATH
     || resolveLegalEntryExperience(normalizedPath) !== null;
 }
 
@@ -202,6 +206,10 @@ export function resolveEntryExperience(locationLike: EntryLocationLike): EntryEx
 
   if (isCreditClaimPath(locationLike.pathname)) {
     return 'creditClaim';
+  }
+
+  if (normalizePathname(locationLike.pathname) === REVIEW_PATH) {
+    return 'review';
   }
 
   const legalExperience = resolveLegalEntryExperience(locationLike.pathname);

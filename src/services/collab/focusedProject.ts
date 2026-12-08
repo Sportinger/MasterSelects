@@ -1,3 +1,4 @@
+import { isCommentKey } from '../../collab/comments/commentKeys';
 import { rootKey, type EntityReader } from '../../collab/operations/aggregate';
 import type { EntityDTO, EntityKey, JsonValue } from '../project/repository/contracts';
 import { decodeProjectDomains, PROJECT_ENTITY_KEY } from '../project/repository/domains/projectDomains';
@@ -40,7 +41,7 @@ export function focusChanges(changes: readonly LogicalEntityChange[], after: Ent
     else if (domain === 'membership' && (id === 'clips' || id === 'tracks')) {
       const clips = clipsOf(owner);
       if (id === 'clips') { const was = members(before, root), is = members(after, root); for (const key of [...difference(is, was), ...difference(was, is)]) clips.add(key); }
-    } else if (root !== MEDIA && root !== COMPOSITIONS && !root.startsWith('source-identity:') && !root.startsWith('result:')) other = true;
+    } else if (!isCommentKey(root) && root !== MEDIA && root !== COMPOSITIONS && !root.startsWith('source-identity:') && !root.startsWith('result:')) other = true;
   }
   for (const [list, add] of [[MEDIA, (key: EntityKey) => media.add(key)], [COMPOSITIONS, (key: EntityKey) => clipsOf(idOfKey(key))]] as const) {
     if (roots.has(list)) { const was = members(before, list), is = members(after, list); for (const key of [...difference(is, was), ...difference(was, is)]) add(key); }

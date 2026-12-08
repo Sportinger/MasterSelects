@@ -20,6 +20,8 @@ export function agentRequestRevisionSource(requestId: string): string { return `
 export function isAgentRequestRevisionSource(source: string | null | undefined): boolean {
   return typeof source === 'string' && source.startsWith(AGENT_REQUEST_SOURCE_PREFIX);
 }
+/** Made by an assistant or another agent, for the person whose editor it runs in. */
+export const isAgentRevisionSource = (source: string): boolean => source === 'agent' || isAgentRequestRevisionSource(source);
 function requestGroupOf(source: string): string | null {
   return isAgentRequestRevisionSource(source) ? source : null;
 }

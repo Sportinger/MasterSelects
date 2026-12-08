@@ -1,26 +1,29 @@
+import { liveSketch } from '../../collab/comments/reviewComments';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
 import type { OperationBody } from '../../collab/protocol';
 import { useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useMediaStore } from '../../stores/mediaStore';
-import { usePresenceStore, type PresenceObject, type PresencePerson, type PresenceState } from '../../stores/presenceStore';
+import { usePresenceStore, type PresenceAgent, type PresenceObject, type PresencePerson, type PresenceState } from '../../stores/presenceStore';
+import { useReviewStore } from '../../stores/reviewStore';
 import { useTimelineStore } from '../../stores/timeline';
 import type { DockLayout, PanelType } from '../../types/dock';
+import { isAgentRequestRunning } from '../aiTools/agentTransaction';
 import { playheadState } from '../layerBuilder/PlayheadState';
 import { Logger } from '../logger';
 import type { JsonValue } from '../project/repository/contracts';
 import { getEditorRepositorySession, readEditorGestureChanges } from '../project/repository/transaction/editorMutationRuntime';
-import { isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
+import { isAgentRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 import { connectPresence, connectPreview, getActiveProject, isTakingChanges, relayToTabs, showPreview } from './editorCollab';
 import { GesturePreview } from './gesturePreview';
 
 const log = Logger.create('Presence');
-const TICK_MS = 50, ALONE_MS = 5000, MAX_CHARS = 14_000, MAX_GESTURE_CHARS = 8000, FOLLOW_DRIFT_S = 0.25, MARKED = 200;
+const TICK_MS = 50, ALONE_MS = 5000, AGENT_MS = 10_000, MAX_CHARS = 14_000, MAX_GESTURE_CHARS = 8000, FOLLOW_DRIFT_S = 0.25, MARKED = 200;
 const COLORS = ['#f2994a', '#56ccf2', '#bb6bd9', '#6fcf97', '#f2c94c', '#eb5757', '#2d9cdb', '#f78fb3'];
 /** One tab of a person. Another device receives all tabs of a device at once. */
 type Wire = { tab: PresenceState | null } | { tabs: Record<string, PresenceState> };
 const OWN = crypto.randomUUID();
-const tabs = new Map<string, PresenceState>();
+const tabs = new Map<string, PresenceState>(), agents = new Map<string, PresenceAgent & { at: number }>();
 let last = '', lastAt = 0, announce = true, preview: { session: unknown; gestures: GesturePreview } | null = null;
 let place: Pick<PresenceState, 'panel' | 'object' | 'field'> = { panel: null, object: null, field: null }, pointer: PresenceState['pointer'] = null;
 
@@ -61,14 +64,31 @@ function ownGesture(): OperationBody | null {
     return body && previews()!.withoutPreviewed(body).steps.length && JSON.stringify(body).length <= MAX_GESTURE_CHARS ? body : null;
   } catch (error) { log.debug('An unfinished edit could not be previewed', error); return null; }
 }
+/** An assistant is where it edited last, for as long as its request runs or a little longer. */
+function noteAgent({ source, steps }: OperationBody): void {
+  if (!isAgentRevisionSource(source)) return;
+  const clips = steps.flatMap(({ entity }) => { const [domain, composition, id] = entity.split('/').map(decodeURIComponent); return domain === 'clip' ? [{ composition: composition!, id: id! }] : []; }), place = clips[0]?.composition ?? agents.get(source)?.compositionId ?? null;
+  agents.set(source, { id: source, compositionId: place, clips: [...new Set(clips.filter(clip => clip.composition === place).map(clip => clip.id))].slice(0, 20), at: Date.now() });
+}
+function ownAgents(): PresenceAgent[] {
+  for (const [source, agent] of agents) if (Date.now() - agent.at > AGENT_MS && !isAgentRequestRunning(source.slice(source.indexOf(':') + 1))) agents.delete(source);
+  return [...agents.values()].map(({ at: _at, ...agent }) => agent);
+}
+function agentPeople(key: string, memberId: string, state: PresenceState): PresencePerson[] {
+  const owner = nameOf(memberId), name = memberId === (useCollabStore.getState().member?.memberId ?? 'local') ? 'Your assistant, other tab' : `${owner}’s assistant`;
+  return (state.agents ?? []).map(agent => ({ id: `${key}/${agent.id}`, memberId, name, color: colorOf(`${key}/${agent.id}`), agent: true, state: { ...state, id: agent.id, agents: [], panel: agent.clips.length ? 'timeline' : null, object: agent.clips[0] ? named({ kind: 'clip', id: agent.clips[0] }) : null, field: null,
+    // Only what it edits is marked: it has no playhead.
+    compositionId: agent.clips.length ? agent.compositionId : null, playhead: -1, playing: false, clips: agent.clips, media: [], pointer: null, drag: [], gesture: null, following: null, layout: null, sketch: undefined } }));
+}
 function ownState(): PresenceState {
   const timeline = useTimelineStore.getState(), media = useMediaStore.getState(), { following, people } = usePresenceStore.getState();
   const followed = people.some(person => person.state.following === OWN);
+  const { strokes } = useReviewStore.getState();
   const layout = followed ? useDockStore.getState().layout : null;
   return {
-    ...place, id: OWN, object: named(place.object), compositionId: media.activeCompositionId,
+    ...place, ...(strokes.length ? { sketch: liveSketch(strokes), sketchOn: media.activeCompositionId } : {}), id: OWN, object: named(place.object), compositionId: media.activeCompositionId,
     playhead: playheadState.isUsingInternalPosition ? playheadState.position : timeline.playheadPosition, playing: timeline.isPlaying,
-    clips: [...timeline.selectedClipIds].slice(0, MARKED), media: media.selectedIds.slice(0, MARKED), pointer, gesture: ownGesture(),
+    clips: [...timeline.selectedClipIds].slice(0, MARKED), media: media.selectedIds.slice(0, MARKED), pointer, gesture: ownGesture(), agents: ownAgents(),
     drag: Object.entries(timeline.clipDragPreview?.patches ?? {}).slice(0, MARKED).flatMap(([id, patch]) => { const clip = timeline.clips.find(candidate => candidate.id === id); return clip ? [{ clip: id, track: patch.trackId ?? clip.trackId, start: patch.startTime ?? clip.startTime, duration: clip.duration }] : []; }),
     view: { zoom: timeline.zoom, scrollX: timeline.scrollX }, following: people.find(person => person.id === following)?.state.id ?? null, layout: layout && JSON.stringify(layout).length < MAX_CHARS / 2 ? layout : null,
   };
@@ -97,7 +117,7 @@ function heard(memberId: string, id: string, message: JsonValue | null): void {
   else if (wire?.tab) next.set(id, wire.tab);
   if (wire === null || 'tab' in wire) { if (wire?.tab && !getActiveProject()?.session.follower) tabs.set(id, wire.tab); else tabs.delete(id); }
   const kept = store.people.filter(person => person.id !== id && !person.id.startsWith(`${id}/`)), known = new Set(store.people.map(person => person.id));
-  const people: PresencePerson[] = [...kept, ...[...next].map(([key, state]) => ({ id: key, memberId, name: nameOf(memberId), color: colorOf(memberId === (useCollabStore.getState().member?.memberId ?? 'local') ? key : memberId), state }))].toSorted((a, b) => a.id < b.id ? -1 : 1);
+  const people: PresencePerson[] = [...kept, ...[...next].flatMap(([key, state]) => [{ id: key, memberId, name: nameOf(memberId), color: colorOf(memberId === (useCollabStore.getState().member?.memberId ?? 'local') ? key : memberId), state }, ...agentPeople(key, memberId, state)])].toSorted((a, b) => a.id < b.id ? -1 : 1);
   if (!wire || [...next.keys()].some(key => !known.has(key))) announce = true;
   usePresenceStore.setState({ people });
   const gestures = previews();
@@ -112,7 +132,7 @@ function previews(): GesturePreview | null {
   if (preview?.session !== session) preview = { session, gestures: new GesturePreview(session.coordinator, showPreview) };
   return preview.gestures;
 }
-const withoutPreviewed = (body: OperationBody): OperationBody => preview?.gestures.withoutPreviewed(body) ?? body;
+const withoutPreviewed = (body: OperationBody): OperationBody => { noteAgent(body); return preview?.gestures.withoutPreviewed(body) ?? body; };
 function forget(): void { if (preview && preview.session === getEditorRepositorySession()) preview.gestures.clear(); preview = null; tabs.clear(); stopFollowing(); usePresenceStore.setState({ people: [] }); }
 
 /** Opens the panel and the object another person is at. The own layout only gains what is missing. */

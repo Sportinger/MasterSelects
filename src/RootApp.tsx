@@ -35,6 +35,7 @@ const PhoneApp = lazy(preloadPhoneRuntime);
 const CreditClaimPage = lazy(() =>
   import('./creditClaims/CreditClaimPage').then((module) => ({ default: module.CreditClaimPage }))
 );
+const ReviewPage = lazy(() => import('./review/ReviewPage').then(module => ({ default: module.ReviewPage })));
 const CreationModeLandingPage = lazy(() =>
   import('./marketing/CreationModeLandingPage').then((module) => ({
     default: module.CreationModeLandingPage,
@@ -305,6 +306,10 @@ export function RootApp({ initialExperience }: RootAppProps) {
         <CreditClaimPage />
       </Suspense>
     );
+  }
+
+  if (activeExperience === 'review') {
+    return <Suspense fallback={<AppLoadingScreen />}><ReviewPage /></Suspense>;
   }
 
   if (activeExperience === 'phone') {

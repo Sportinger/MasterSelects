@@ -14,7 +14,7 @@ export interface PeerNetwork { connect(deviceId: string): void; signal(deviceId:
   configure?(iceServers: IceServer[], relay: RelayState): void;
 }
 export interface RoomView { online: boolean; mode: RoomMode; host: string | null; members: CollabMember[]; peers: RoomPeer[]; invites: Omit<CollabInvite, 'secretHash'>[]; relay: RelayState }
-export interface RoomClientEvents { changed?(view: RoomView): void; refused?(code: Extract<RoomServerMessage, { type: 'refused' }>['code']): void; /** Delays a new attempt to reach the ordering device. */ later?(action: () => void): void }
+export interface RoomClientEvents { changed?(view: RoomView): void; refused?(code: Extract<RoomServerMessage, { type: 'refused' }>['code']): void; /** Only takes part while its page is open and keeps nothing, so it must never put the edits in order. */ visitor?: boolean; /** Delays a new attempt to reach the ordering device. */ later?(action: () => void): void }
 const REDIAL_MS = 1000;
 
 /**
@@ -83,7 +83,7 @@ export class RoomClient {
   }
 
   private show(change: Partial<RoomView>): void { this.view = { ...this.view, ...change }; this.events.changed?.(this.view); }
-  private position(): OrderPosition { return { term: this.client.order.lineage.at(-1)?.term ?? null, sequence: this.client.replica.sequence }; }
+  private position(): OrderPosition { return this.events.visitor ? { term: null, sequence: 0 } : { term: this.client.order.lineage.at(-1)?.term ?? null, sequence: this.client.replica.sequence }; }
   private leave(): void {
     const { line } = this;
     this.source = null; this.line = null; line?.close(); this.client.disconnect();

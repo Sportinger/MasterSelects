@@ -24,10 +24,10 @@ export async function openRoom(roomId: string): Promise<void> {
   if (!response.ok) throw new Error('The project could not be shared. Check the connection and try again.');
 }
 export interface Invitation { roomId: string; secret: string }
-export async function createInvitation(roomId: string): Promise<{ link: string; secretHash: string }> {
+export async function createInvitation(roomId: string, page: '/editor' | '/review'): Promise<{ link: string; secretHash: string }> {
   const secret = randomSecret(), hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
   // Behind `#`: browsers never send this part to a server.
-  return { link: `${location.origin}/editor#join=${roomId}.${secret}`, secretHash: [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') };
+  return { link: `${location.origin}${page}#join=${roomId}.${secret}`, secretHash: [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') };
 }
 export function readInvitation(link: string): Invitation | null {
   const match = /#join=([a-z0-9-]{20,64})\.([a-f0-9]{48})$/i.exec(link.trim());

@@ -19,6 +19,8 @@ import { describeNotice, reviewOf } from './noticeText';
 import { MediaExchange, type MediaAsk } from './media/mediaExchange';
 import { answerMedia, closeMediaOffers } from './media/mediaOffer';
 import { PeerLinks } from './peerLinks';
+import { PictureLinks } from './pictureLinks';
+import { programPicture } from './programPicture';
 import { createInvitation, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type SharedProjectHooks } from './SharedProject';
@@ -124,15 +126,23 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     presence: heardPresence,
   });
   setState({ waiting: project.client.pending.length });
-  let links!: PeerLinks, media!: MediaExchange;
+  let links!: PeerLinks, media!: MediaExchange, pictures!: PictureLinks;
   const room: RoomClient = new RoomClient(project.client, (events, signal) => {
     const used = (bytes: number): boolean => room.relayUsed(bytes);
     links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used });
     media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used });
-    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
-      configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); } };
+    pictures = new PictureLinks(signal, { ...programPicture, watchers: devices => {
+      const { peers, members } = room.getView();
+      setState({ watchers: devices.map(device => members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.name ?? 'Guest') });
+    } });
+    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) pictures.signal(from, data); else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
+      configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); } };
   }, {
-    changed: (view: RoomView) => setState({ room: view, member: view.members.find(member => member.memberId === view.peers.find(peer => peer.deviceId === record.deviceId)?.memberId) ?? useCollabStore.getState().member }),
+    changed: (view: RoomView) => {
+      // Without the room the direct lines stay.
+      if (view.online) for (const device of pictures.connected()) if (!view.peers.some(peer => peer.deviceId === device)) pictures.gone(device);
+      setState({ room: view, member: view.members.find(member => member.memberId === view.peers.find(peer => peer.deviceId === record.deviceId)?.memberId) ?? useCollabStore.getState().member });
+    },
     refused: code => {
       if (code !== 'cloud') { showConnection('refused'); log.warn(`The room turned this device away (${code})`); return; }
       setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'The always-on cloud room is not available for this account.' }] }));
@@ -142,7 +152,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const stop = (): void => {
     if (active?.session !== session) return;
     setActiveProject(null); editor.stop(); tabsChanged();
-    links.dispose(); media.dispose(); closeMediaOffers(); socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
+    links.dispose(); media.dispose(); pictures.dispose(); closeMediaOffers(); socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
   setActiveProject({ session, record, room, project, media, stop }); tabsChanged();
   return stop;
@@ -174,7 +184,7 @@ export async function inviteToProject(role: CollabRole): Promise<string> {
   const writer = active?.session.follower;
   if (writer) return writer.call('collab', ['invite', role]);
   if (!active?.record || !active.room) throw new Error('Share the project first.');
-  const { link, secretHash } = await createInvitation(active.record.roomId);
+  const { link, secretHash } = await createInvitation(active.record.roomId, role === 'view' || role === 'comment' ? '/review' : '/editor');
   active.room.manage({ type: 'invite-create', invite: { inviteId: crypto.randomUUID(), secretHash, role, expiresAt: Date.now() + INVITE_DAYS * 86_400_000, usesLeft: INVITE_USES } });
   return link;
 }

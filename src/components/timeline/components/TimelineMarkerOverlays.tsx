@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { CommentMarkers } from '../../review/CommentMarkers';
 import type { TimelineMarker } from '../../../stores/timeline/types';
 
 type MarkerAnimationState = 'add' | 'remove';
@@ -83,6 +84,7 @@ export function TimelineMarkerOverlays({
         );
       })}
 
+      <CommentMarkers toLeft={time => timeToPixel(time) - scrollX + trackHeaderWidth} from={trackHeaderWidth} />
       {markerCreateDrag && markerCreateDrag.isOverTimeline && (
         <div
           className={`timeline-marker ghost ${markerCreateDrag.dropAnimating ? 'drop-animation' : ''}`}

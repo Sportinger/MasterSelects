@@ -35,7 +35,7 @@ export function PresencePeople() {
           {people.map(person => (
             <div key={person.id} className="presence-row" style={{ '--person': person.color } as React.CSSProperties}>
               <button type="button" className="presence-place" onClick={() => go(person)}><strong>{person.name}</strong><small>{describePlace(person)}</small></button>
-              <button type="button" onClick={() => { setOpen(false); void presence().then(({ follow, stopFollowing }) => person.id === following ? stopFollowing() : follow(person.id)); }}>{person.id === following ? 'Stop' : 'Follow'}</button>
+              {!person.agent && <button type="button" onClick={() => { setOpen(false); void presence().then(({ follow, stopFollowing }) => person.id === following ? stopFollowing() : follow(person.id)); }}>{person.id === following ? 'Stop' : 'Follow'}</button>}
             </div>
           ))}
           <label className="presence-quiet"><input type="checkbox" checked={quiet} onChange={event => setQuiet(event.target.checked)} /> Hide marks and pointers</label>

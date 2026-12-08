@@ -22,6 +22,7 @@ import { ColorReferenceOverlay } from './colorReference/ColorReferenceOverlay';
 import { FaceAnalysisOverlay } from './FaceAnalysisOverlay';
 import { PreciseFaceOverlay } from './PreciseFaceOverlay';
 import { PreviewBottomControls } from './PreviewBottomControls';
+import { PreviewSketches } from '../review/PreviewSketches';
 import { SAM2Overlay } from './SAM2Overlay';
 import { SceneObjectOverlay } from './SceneObjectOverlay';
 import { SourceMonitor } from './SourceMonitor';
@@ -387,6 +388,7 @@ export function PreviewCanvasMount({
                 <ColorWindowOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height} canvasRef={canvasRef} />
               )}
               {overlays.colorReference && !isExporting && !sourceMonitorActive && <ColorReferenceOverlay canvasRef={canvasRef} />}
+              {!isExporting && <PreviewSketches compositionId={displayedCompId} width={canvasSize.width} height={canvasSize.height} />}
               {isEditableSource && sam2Active && (
                 <SAM2Overlay
                   canvasWidth={effectiveResolution.width}

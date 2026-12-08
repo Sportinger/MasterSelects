@@ -13,7 +13,7 @@ export function describeNotice(notice: CollabNotice): { text: string; detail?: s
   switch (notice.kind) {
     case 'rejected': return { text: `“${label}” was not applied`, detail: REASONS[notice.code] ?? 'Someone changed the same place first.' };
     case 'lost': return { text: `Part of “${label}” was not applied`, detail: 'Someone removed or replaced what it changed.' };
-    case 'overwritten': return { text: `${notice.by.name} changed a value you had just set`, detail: label, ...(notice.values.some(canRestore) ? { restore: notice.values } : {}) };
+    case 'overwritten': return { text: `${notice.by.name}${notice.agent ? '’s assistant' : ''} changed a value you had just set`, detail: label, ...(notice.values.some(canRestore) ? { restore: notice.values } : {}) };
     case 'restore-failed': return { text: 'Your value could not be put back', detail: 'What it belonged to is gone.' };
     case 'undo-kept': return { text: `${label} kept newer changes of others` };
     case 'undo-blocked': return { text: `${label} is not possible`, detail: 'Others have built on this edit.' };

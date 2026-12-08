@@ -1,0 +1,41 @@
+.sketch-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sketch-layer[data-drawing="true"] { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.sketch-layer path { fill: none; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.7)); }
+.preview-sketches { position: absolute; top: 50%; left: 50%; z-index: 20; transform: translate(-50%, -50%); pointer-events: none; }
+.comment-marker { position: absolute; top: 2px; z-index: 30; width: 12px; height: 12px; padding: 0; border: 2px solid #10141a; border-radius: 50% 50% 50% 0; background: #ff5a4f; transform: translateX(-1px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.comment-composer, .comment-threads { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; font-size: 12px; }
+.comment-composer textarea, .comment-actions input { box-sizing: border-box; width: 100%; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); color: var(--text-primary); font: inherit; resize: vertical; }
+.comment-composer > div, .comment-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.comment-actions form { flex: 1; min-width: 100px; }
+:is(.comment-composer, .comment-threads) button { min-height: 26px; padding: 0 8px; border: 1px solid var(--border-color); border-radius: 4px; background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.comment-composer button[aria-pressed="true"] { border-color: #ff5a4f; color: #ff8d84; }
+.comment-composer .comment-send { margin-left: auto; border-color: transparent; background: var(--accent); color: #fff; }
+.comment-composer button:disabled { opacity: 0.5; cursor: default; }
+:is(.comment-composer, .comment-threads) :is(button, textarea, input):focus, .comment-marker:focus { outline: none; }
+:is(.comment-composer, .comment-threads) :is(button, textarea, input):focus-visible, .comment-marker:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.comment-threads article { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-left: 3px solid #ff5a4f; border-radius: 3px; background: var(--bg-tertiary); }
+.comment-threads article[data-resolved="true"] { border-color: var(--border-color); opacity: 0.7; }
+.comment-threads article[data-selected="true"] { box-shadow: 0 0 0 1px var(--accent); }
+.comment-threads .comment-main { display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-main > span:first-child { display: flex; justify-content: space-between; gap: 8px; }
+.comment-main time { color: var(--text-secondary); }
+.comment-threads p { margin: 0 0 0 10px; overflow-wrap: anywhere; }
+.comment-threads p button { min-height: 0; border: 0; }
+.review-page { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 320px; background: var(--bg-primary); color: var(--text-primary); font-size: 13px; }
+.review-page header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-bottom: 1px solid var(--border-color); }
+.review-page header h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.review-page :is(header, .review-note) :is(button, select) { min-height: 28px; padding: 0 8px; border: 1px solid var(--border-color); border-radius: 4px; background: transparent; color: var(--text-primary); font: inherit; line-height: 28px; cursor: pointer; }
+.review-page header select { background: var(--bg-secondary); }
+.review-page :is(header, .review-note) :is(button, select):focus { outline: none; }
+.review-page :is(header, .review-note) :is(button, select):focus-visible { outline: 2px solid var(--accent); }
+.review-stage { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; container-type: size; background: #000; }
+.review-picture { position: relative; width: min(100cqw, 100cqh * var(--aspect)); aspect-ratio: var(--aspect); }
+.review-picture video { display: block; width: 100%; height: 100%; }
+.review-note { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; color: var(--text-secondary); text-align: center; }
+.review-side { min-height: 0; overflow: auto; border-left: 1px solid var(--border-color); }
+@media (max-width: 760px) {
+  .review-page { grid-template: auto minmax(0, 45fr) minmax(0, 55fr) / minmax(0, 1fr); }
+  .review-side { border-top: 1px solid var(--border-color); border-left: 0; }
+  .review-page :is(textarea, input) { font-size: 16px; }
+}
+.review-problem { margin: 8px 10px 0; color: #ff8d8d; }
