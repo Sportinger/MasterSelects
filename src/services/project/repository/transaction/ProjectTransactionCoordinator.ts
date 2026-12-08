@@ -273,7 +273,8 @@ export class ProjectTransactionCoordinator {
     const appears = (key: EntityKey) => this.entities.has(key) !== (shared.current(key) !== null);
     // An object and the list naming it wait together, so the shown project never lists something absent.
     for (const key of [...open]) { const list = listOf(key); if (list && appears(key)) open.add(list); }
-    for (const entityKey of keys) {
+    // What waited until now comes along: a list must not arrive before the objects it names.
+    for (const entityKey of new Set([...this.heldShared, ...keys])) {
       const root = rootKey(entityKey), list = listOf(root);
       if (open.has(root) || list && open.has(list) && appears(root)) { this.heldShared.add(entityKey); continue; }
       this.heldShared.delete(entityKey);
