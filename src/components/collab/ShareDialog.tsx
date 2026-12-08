@@ -28,7 +28,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           <option value="network">In this network only, works without internet</option>
         </select>
       )}
-      <p>Others open your project through a link and edit it with you at the same time. {where === 'network' ? 'It runs on this computer while the project is open here; nobody needs an account.' : 'It runs between your devices while one of you has it open.'} Older MasterSelects versions can no longer open a shared project.</p>
+      <p>Others open your project through a link and edit it with you at the same time. {where === 'network' ? 'It runs on this computer while the project is open here; nobody needs an account.' : 'It runs between your devices while one of you has it open, and is encrypted so that only people with a link can read it.'} Older MasterSelects versions can no longer open a shared project.</p>
       {signedIn || where === 'network' ? (
         <form onSubmit={event => { event.preventDefault(); void run(async () => { setCollabName(name); await (await collab()).shareProject(where); }); }}>
           <label>Your name, as others see it<input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>

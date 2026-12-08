@@ -2,6 +2,7 @@ import { CollabClient } from '../collab/client/CollabClient';
 import { commentKey } from '../collab/comments/commentKeys';
 import { anchorAt, commentOperation, liveSketch, readComments, storedComment, type PlacedComment, type ReviewComment, type Stroke } from '../collab/comments/reviewComments';
 import type { CollabMember } from '../collab/protocol';
+import { RoomSeal } from '../collab/room/seal';
 import { RoomClient, type RoomView } from '../collab/room/RoomClient';
 import { PeerLinks } from '../services/collab/peerLinks';
 import { PictureLinks, type PictureState } from '../services/collab/pictureLinks';
@@ -33,7 +34,7 @@ export class ReviewSession {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private sketchTimer: ReturnType<typeof setTimeout> | null = null;
   private sketch: Stroke[] = [];
-  constructor({ roomId, secret, lan }: Invitation) {
+  constructor({ roomId, secret, lan, key }: Invitation) {
     const changed = (): void => { this.timer ??= setTimeout(() => this.read(), READ_MS); };
     this.client = new CollabClient(crypto.randomUUID(), { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, {
       status: status => { if (this.view.state !== 'refused') this.show({ state: status.state === 'denied' ? 'refused' : status.state === 'joining' ? 'connecting' : status.state }); if (status.state === 'live') { this.announce(); changed(); } },
@@ -47,7 +48,7 @@ export class ReviewSession {
       this.links = new PeerLinks(events, signal, { used: bytes => this.room.relayUsed(bytes) }); this.pictures = new PictureLinks(signal);
       return { connect: id => this.links.connect(id), close: id => this.links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) this.pictures.signal(from, data); else this.links.signal(from, data); },
         configure: (servers, relay) => { this.links.configure(servers, relay); this.pictures.configure(servers); } };
-    }, { visitor: true, changed: view => this.roomChanged(view), refused: code => { if (code !== 'cloud') this.show({ state: 'refused' }); } });
+    }, { visitor: true, ...(key ? { seal: new RoomSeal(key, this.client.deviceId) } : {}), changed: view => this.roomChanged(view), refused: code => { if (code !== 'cloud') this.show({ state: 'refused' }); } });
     this.socket = new RoomSocket(dialRoom(roomId, lan), this.room, secret);
   }
   subscribe = (listener: () => void): () => void => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };

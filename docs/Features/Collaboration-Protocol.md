@@ -218,6 +218,18 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - A device asks the line itself (`ping`, answered by the helper): ICE also answers for lines that no longer exist.
 - `collab-media-sw.js` opens the kept editor (`lan/offlineEditor.ts`) only when the server cannot be reached.
 
+### Encryption
+
+- `RoomSeal` (XChaCha20-Poly1305) encrypts everything that passes through a room on the server: edits, project state,
+  presence and WebRTC connection data. The last one keeps the server from placing itself between two devices.
+- The key of a shared project is created on the sharing device. It travels only in the invitation link behind `#`,
+  which browsers do not send, and is stored with each member's copy of the project.
+- The server still sees who takes part, their names and roles, when they edit, and how large edits are. Every text is
+  bound to its sender and place, so it cannot be moved, but the server can withhold something.
+- Removing someone ends their access to the room. The key stays the same; to lock out a removed person who could also
+  read the server's data, share a duplicate of the project.
+- Media goes directly between devices or through the relay, encrypted by WebRTC.
+
 ### Access and storage
 
 - Roles: `view`, `comment`, `edit`, `manage`. Guests without an account never get more than `comment`.

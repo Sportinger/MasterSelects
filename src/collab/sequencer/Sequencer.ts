@@ -1,7 +1,7 @@
 import { COLLAB_PROTOCOL_VERSION, commonPosition, type OrderLineage, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabRole, type CollabServerMessage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
 import { ROLE_RANK } from '../room/roomProtocol';
 
-export const SEQUENCER_LIMITS = { payloadChars: 8 * 1024 * 1024, batchChars: 512 * 1024, snapshotEvery: 2000, keepBehindSnapshot: 10_000, presenceChars: 16 * 1024 } as const;
+export const SEQUENCER_LIMITS = { payloadChars: 8 * 1024 * 1024, batchChars: 512 * 1024, snapshotEvery: 2000, keepBehindSnapshot: 10_000, presenceChars: 32 * 1024 } as const;
 
 export interface RoomState { rules: number; lineage: OrderLineage; head: number; floor: number; snapshot: { snapshotId: string; sequence: number } | null }
 export interface DeviceState { memberId: string; lastSequence: number }

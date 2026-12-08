@@ -47,7 +47,8 @@ describe('room in the local network', () => {
   it('carries the way to the main computer in the link', () => {
     expect(decodeLanAccess(encodeLanAccess(ACCESS))).toEqual(ACCESS);
     expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}.${encodeLanAccess(ACCESS)}`)).toEqual({ roomId: ROOM, secret: SECRET, lan: ACCESS });
-    expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}`)).toEqual({ roomId: ROOM, secret: SECRET });
+    expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}.${'k'.repeat(43)}`)).toEqual({ roomId: ROOM, secret: SECRET, key: 'k'.repeat(43) });
+    expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}`)).toBeNull();
     expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}.broken`)).toBeNull();
   });
 

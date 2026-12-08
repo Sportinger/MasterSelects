@@ -1,5 +1,6 @@
 import type { RoomClient } from '../../collab/room/RoomClient';
 import type { RoomServerMessage } from '../../collab/room/roomProtocol';
+import { isRoomKey } from '../../collab/room/seal';
 import { Logger } from '../logger';
 import { decodeLanAccess, dialLanRoom, encodeLanAccess, type LanAccess } from './lan/lanLine';
 import { CLOSE_REFUSED, type DialRoom, type RoomGreeting, type RoomLine } from './roomLine';
@@ -27,15 +28,17 @@ export async function openRoom(roomId: string): Promise<void> {
   if (response.status === 503) throw new Error('Sharing is not available on this server yet.');
   if (!response.ok) throw new Error('The project could not be shared. Check the connection and try again.');
 }
-export interface Invitation { roomId: string; secret: string; /** The room is on a computer in the local network. */ lan?: LanAccess }
-export async function createInvitation(roomId: string, page: '/editor' | '/review', lan?: LanAccess): Promise<{ link: string; secretHash: string }> {
+export interface Invitation { roomId: string; secret: string; /** Encrypts what passes through the room; the server never gets it. */ key?: string; /** The room is on a computer in the local network. */ lan?: LanAccess }
+export async function createInvitation(roomId: string, page: '/editor' | '/review', access: { key?: string; lan?: LanAccess }): Promise<{ link: string; secretHash: string }> {
   const secret = randomSecret(), hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
   // Behind `#`: browsers never send this part to a server.
-  return { link: `${location.origin}${page}#join=${roomId}.${secret}${lan ? `.${encodeLanAccess(lan)}` : ''}`, secretHash: [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') };
+  return { link: `${location.origin}${page}#join=${roomId}.${secret}.${access.lan ? encodeLanAccess(access.lan) : access.key}`, secretHash: [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') };
 }
 export function readInvitation(link: string): Invitation | null {
-  const match = /#join=([a-z0-9-]{20,64})\.([a-f0-9]{48})(?:\.([\w~-]+))?$/i.exec(link.trim()), lan = match?.[3] ? decodeLanAccess(match[3]) : undefined;
-  return match && lan !== null ? { roomId: match[1]!, secret: match[2]!, ...(lan ? { lan } : {}) } : null;
+  const match = /#join=([a-z0-9-]{20,64})\.([a-f0-9]{48})\.([\w~-]+)$/i.exec(link.trim());
+  if (!match) return null;
+  const invitation = { roomId: match[1]!, secret: match[2]! }, way = match[3]!, lan = decodeLanAccess(way);
+  return lan ? { ...invitation, lan } : isRoomKey(way) ? { ...invitation, key: way } : null;
 }
 const dialCloudRoom = (roomId: string): DialRoom => greeting => new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${roomPath(roomId)}`, protocols(greeting)) as RoomLine;
 export const dialRoom = (roomId: string, lan?: LanAccess): DialRoom => lan ? greeting => dialLanRoom(roomId, lan, greeting) : dialCloudRoom(roomId);

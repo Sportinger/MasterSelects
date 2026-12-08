@@ -5,7 +5,8 @@ import { aggregateWrites } from '../../src/collab/operations/aggregate';
 import { deriveOperation } from '../../src/collab/operations/deriveOperation';
 import { HOST_GRACE_MS, Room, type RoomConnection, type RoomRecord } from '../../src/collab/room/Room';
 import { RoomClient, type PeerChannel, type PeerEvents } from '../../src/collab/room/RoomClient';
-import { ROOM_HOST, type RoomIdentity } from '../../src/collab/room/roomProtocol';
+import { createRoomKey, RoomSeal } from '../../src/collab/room/seal';
+import { ROOM_HOST, type RoomIdentity, type RoomServerMessage } from '../../src/collab/room/roomProtocol';
 import { MemorySequencerStore } from '../../src/collab/sequencer/MemorySequencerStore';
 import type { EntityDTO } from '../../src/services/project/repository/contracts';
 import { contentHash } from '../helpers/collab/collabCluster';
@@ -13,6 +14,7 @@ import { Draft, fieldOf, timelineProject } from '../helpers/collab/timelineFixtu
 
 /** Devices around one room; messages are copied and delivered in order, outside the sender's call. */
 class World {
+  readonly key = createRoomKey();
   now = 0; readonly queue: (() => void)[] = []; wakeAt = Infinity; readonly timers: (() => void)[] = [];
   private record: RoomRecord | null = null;
   readonly store = new MemorySequencerStore();
@@ -31,7 +33,7 @@ class Device {
   constructor(world: World, id: string, identity: RoomIdentity, base: ReadonlyMap<string, EntityDTO>, stored: Partial<CollabClientState> = {}) {
     this.world = world; this.identity = identity;
     this.client = new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1, lineage: base.size ? [{ term: 'origin', at: 0 }] : [], ...stored });
-    this.room = new RoomClient(this.client, events => { world.lines.set(id, events); return { signal: () => {}, close: () => {}, connect: other => world.post(() => this.dial(id, other)) }; }, { refused: code => { this.refused.push(code); }, later: action => { world.timers.push(action); } });
+    this.room = new RoomClient(this.client, events => { world.lines.set(id, events); return { signal: () => {}, close: () => {}, connect: other => world.post(() => this.dial(id, other)) }; }, { seal: new RoomSeal(world.key, id), refused: code => { this.refused.push(code); }, later: action => { world.timers.push(action); } });
     world.devices.push(this);
   }
   private dial(id: string, other: string): void {
@@ -113,4 +115,25 @@ it('does not make the others wait when the ordering device reloads while they st
   const again = new Device(world, 'A', ann.identity, ann.client.replica.entities, stored); again.join();
   expect([again, ben].filter(device => device.room.hosting)).toHaveLength(1);
   world.wait(1000); expect(again.color).toBe('blue'); await same(again, ben);
+});
+
+it('lets the room order edits it cannot read', async () => {
+  const { world, ann, add } = share(), bob = add('bob'); bob.join('edit');
+  ann.room.setMode('room'); world.settle(); bob.paint('secret-colour'); ann.client.sendPresence({ place: 'secret-place' }); world.settle();
+  expect(ann.color).toBe('secret-colour'); await same(ann, bob);
+  const operations = world.store.operations(0, Infinity), snapshot = world.store.snapshotChunk(world.store.room()!.snapshot!.snapshotId, 0)!;
+  expect(operations).toHaveLength(1);
+  expect(JSON.stringify([operations, snapshot])).not.toMatch(/secret|color|clips?\//);
+  // Someone who joins later reads the sealed state; a device with another key reads nothing.
+  const cleo = add('cleo'); cleo.join('edit'); expect(cleo.color).toBe('secret-colour');
+});
+
+it('notices when the room changes or redirects something', () => {
+  const key = createRoomKey(), ann = new RoomSeal(key, 'A'), bob = new RoomSeal(key, 'B');
+  const sent = ann.outgoing({ type: 'signal', to: 'B', data: { offer: 'fingerprint' } }) as { data: string };
+  const arrives = (from: string, data: string): RoomServerMessage => ({ type: 'signal', from, memberId: 'ann', data });
+  expect(bob.incoming(arrives('A', sent.data))).toMatchObject({ data: { offer: 'fingerprint' } });
+  expect(bob.incoming(arrives('C', sent.data))).toBeNull();
+  expect(bob.incoming(arrives('A', `${sent.data.slice(0, 50)}${sent.data[50] === 'x' ? 'y' : 'x'}${sent.data.slice(51)}`))).toBeNull();
+  expect(new RoomSeal(createRoomKey(), 'B').incoming(arrives('A', sent.data))).toBeNull();
 });

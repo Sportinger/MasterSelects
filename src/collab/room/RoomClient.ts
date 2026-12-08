@@ -3,6 +3,7 @@ import { COLLAB_RULES_VERSION, type CollabClientMessage, type CollabInvite, type
 import { orderHere } from '../sequencer/orderHere';
 import type { Sequencer, SequencerConnection } from '../sequencer/Sequencer';
 import type { JsonValue } from '../../services/project/repository/contracts';
+import type { RoomSeal } from './seal';
 import { ROOM_HOST, type IceServer, type RelayState, type ManageMessage, type OrderPosition, type RoomClientMessage, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
 
 /** An open, ordered and reliable line to another device. */
@@ -14,7 +15,7 @@ export interface PeerNetwork { connect(deviceId: string): void; signal(deviceId:
   configure?(iceServers: IceServer[], relay: RelayState): void;
 }
 export interface RoomView { online: boolean; mode: RoomMode; host: string | null; members: CollabMember[]; peers: RoomPeer[]; invites: Omit<CollabInvite, 'secretHash'>[]; relay: RelayState }
-export interface RoomClientEvents { changed?(view: RoomView): void; refused?(code: Extract<RoomServerMessage, { type: 'refused' }>['code']): void; /** Only takes part while its page is open and keeps nothing, so it must never put the edits in order. */ visitor?: boolean; /** Delays a new attempt to reach the ordering device. */ later?(action: () => void): void }
+export interface RoomClientEvents { changed?(view: RoomView): void; refused?(code: Extract<RoomServerMessage, { type: 'refused' }>['code']): void; /** Only takes part while its page is open and keeps nothing, so it must never put the edits in order. */ visitor?: boolean; /** Delays a new attempt to reach the ordering device. */ later?(action: () => void): void; /** For a room on someone else's computer. */ seal?: RoomSeal; /** Something from the room was not readable with the key of this project. */ unreadable?(type: string): void }
 const REDIAL_MS = 1000;
 
 /**
@@ -42,7 +43,8 @@ export class RoomClient {
 
   /** The line to the room is open. */
   connected(send: (message: RoomClientMessage) => void): void {
-    this.sendToRoom = send;
+    const { seal } = this.events;
+    this.sendToRoom = seal ? message => send(seal.outgoing(message)) : send;
     send({ type: 'join', deviceId: this.client.deviceId, position: this.position(), hosting: this.hosted?.term ?? null });
   }
   disconnected(): void {
@@ -56,7 +58,9 @@ export class RoomClient {
   manage(message: ManageMessage): void { this.sendToRoom?.({ type: 'manage', message }); }
   setMode(mode: RoomMode): void { this.sendToRoom?.({ type: 'mode', mode }); }
 
-  receive(message: RoomServerMessage): void {
+  receive(received: RoomServerMessage): void {
+    const { seal } = this.events, message = seal ? seal.incoming(received) : received;
+    if (!message) { this.events.unreadable?.(received.type); return; }
     switch (message.type) {
       case 'room': {
         const { mode, host, members, peers } = message;

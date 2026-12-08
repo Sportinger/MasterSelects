@@ -1,6 +1,7 @@
 import { CollabClient, type CollabClientEvents, type ProjectClient, type RetainedOperation } from '../../collab/client/CollabClient';
 import type { CollabRole, OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
+import { createRoomKey, RoomSeal } from '../../collab/room/seal';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { useEditReviewStore } from '../../stores/editReviewStore';
 import { COLLAB_IDLE, useCollabStore, type CollabConnection } from '../../stores/collabStore';
@@ -43,7 +44,7 @@ export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
 const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
-export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess }
+export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
 
 interface ActiveProject {
@@ -117,6 +118,10 @@ export function editorHooks(session: RepositorySession, shown: () => boolean = (
     stop: () => { if (waitTimer) clearInterval(waitTimer); },
   };
 }
+/** Rooms in the local network run on the computer of a member and need no key. */
+function sealFor(key: string | undefined, deviceId: string): { seal?: RoomSeal; unreadable?(type: string): void } {
+  return key ? { seal: new RoomSeal(key, deviceId), unreadable: type => log.warn(`Ignored a ${type} message that does not fit the key of this project`) } : {};
+}
 export function start(session: RepositorySession, record: RoomRecord, open: (hooks: SharedProjectHooks, events: CollabClientEvents) => SharedProject): () => void {
   active?.stop();
   const { setState } = useCollabStore, editor = editorHooks(session);
@@ -142,6 +147,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) pictures.signal(from, data); else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
       configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); } };
   }, {
+    ...sealFor(record.key, record.deviceId),
     changed: (view: RoomView) => {
       // Without the room the direct lines stay.
       if (view.online) for (const device of pictures.connected()) if (!view.peers.some(peer => peer.deviceId === device)) pictures.gone(device);
@@ -186,7 +192,7 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
   if (session.location.kind === 'opfs' && session.location.path.startsWith('repository-scratch/')) throw new RepositoryError('ownership', 'Save the project before sharing it.');
   if (active?.session === session && active.record) return;
   const record: RoomRecord = { repositoryId: session.descriptor.repositoryId, roomId: crypto.randomUUID(), deviceId: crypto.randomUUID(),
-    start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] }, ...(where === 'network' ? { lan: 'here' as const } : {}) };
+    start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] }, ...(where === 'network' ? { lan: 'here' as const } : { key: createRoomKey() }) };
   // Says what is missing before the project changes.
   if (where === 'network') (await openLanLine(record.roomId)).helper.close(); else await openRoom(record.roomId);
   // From here older editors refuse the project: they would change it without telling the others.
@@ -203,7 +209,7 @@ export async function inviteToProject(role: CollabRole): Promise<string> {
   if (!active?.record || !active.room) throw new Error('Share the project first.');
   const access = active.record.lan === 'here' ? active.lanAccess?.() : active.record.lan;
   if (active.record.lan && !access) throw new Error('Start the Native Helper on this computer, so others in the network can reach the project.');
-  const { link, secretHash } = await createInvitation(active.record.roomId, role === 'view' || role === 'comment' ? '/review' : '/editor', access ?? undefined);
+  const { link, secretHash } = await createInvitation(active.record.roomId, role === 'view' || role === 'comment' ? '/review' : '/editor', access ? { lan: access } : { key: active.record.key! });
   active.room.manage({ type: 'invite-create', invite: { inviteId: crypto.randomUUID(), secretHash, role, expiresAt: Date.now() + INVITE_DAYS * 86_400_000, usesLeft: INVITE_USES } });
   return link;
 }
@@ -226,17 +232,17 @@ export async function untilNoOpenEdits(session: RepositorySession): Promise<void
 }
 
 /** Fetches the shared state and opens it as an own copy on this device. */
-export async function joinProject({ roomId, secret, lan }: Invitation, signal?: AbortSignal): Promise<void> {
+export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal): Promise<void> {
   if (active?.record?.roomId === roomId) { if (lan && active.record.lan !== 'here') active.moveTo?.(lan); return; }
   if (!lan && !await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
-  const deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...(lan ? { lan } : {}) }, deviceId, signal);
+  const way = lan ? { lan } : { key: key! }, deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...way }, deviceId, signal);
   // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
   const { projectFileService } = await import('../project/ProjectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
-  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...(lan ? { lan } : {}) }));
+  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way }));
 }
-function fetchState({ roomId, secret, lan }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
+function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
   return new Promise((resolve, reject) => {
     const finish = (error: Error | null): void => {
       clearTimeout(timer); signal?.removeEventListener('abort', cancel);
@@ -247,7 +253,7 @@ function fetchState({ roomId, secret, lan }: Invitation, deviceId: string, signa
     const cancel = (): void => finish(new DOMException('Joining was cancelled', 'AbortError'));
     const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') finish(null); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
     let links!: PeerLinks;
-    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
+    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { ...sealFor(key, deviceId), refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
     const socket = new RoomSocket(dialRoom(roomId, lan), room, secret);
     const timer = setTimeout(() => finish(new Error(lan ? 'The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.' : 'Nobody who has this project open could be reached. Ask them to open it and try again.')), JOIN_WAIT_MS);
     signal?.addEventListener('abort', cancel);
