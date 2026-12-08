@@ -54,6 +54,9 @@ function findClosestFreeStartTime(
   return closestStartTime;
 }
 
+/** Times this close are the same place. */
+const ROUNDING_S = 0.0001;
+
 export const createPositioningUtils: SliceCreator<PositioningUtils> = (set, get) => ({
   getSnappedPosition: (clipId: string, desiredStartTime: number, _trackId: string) => {
     const { clips, playheadPosition } = get();
@@ -305,27 +308,29 @@ export const createPositioningUtils: SliceCreator<PositioningUtils> = (set, get)
 
     for (const clip of otherClips) {
       const clipEnd = clip.startTime + clip.duration;
+      // Rounding in the times must not leave a clip without length behind.
+      const coversStart = startTime <= clip.startTime + ROUNDING_S, coversEnd = endTime >= clipEnd - ROUNDING_S;
 
       // Check if this clip overlaps with the placed clip
-      if (!(endTime <= clip.startTime || startTime >= clipEnd)) {
+      if (!(endTime <= clip.startTime + ROUNDING_S || startTime >= clipEnd - ROUNDING_S)) {
         // There's overlap - determine how to handle it
 
         // Case 1: Placed clip completely covers this clip -> delete it
-        if (startTime <= clip.startTime && endTime >= clipEnd) {
+        if (coversStart && coversEnd) {
           clipsToModify.push({ id: clip.id, action: 'delete' });
         }
         // Case 2: Placed clip covers the start of this clip -> trim start
-        else if (startTime <= clip.startTime && endTime < clipEnd) {
+        else if (coversStart) {
           const trimAmount = endTime - clip.startTime;
           clipsToModify.push({ id: clip.id, action: 'trim-start', trimAmount });
         }
         // Case 3: Placed clip covers the end of this clip -> trim end
-        else if (startTime > clip.startTime && endTime >= clipEnd) {
+        else if (coversEnd) {
           const trimAmount = clipEnd - startTime;
           clipsToModify.push({ id: clip.id, action: 'trim-end', trimAmount });
         }
         // Case 4: Placed clip is in the middle of this clip -> split and trim
-        else if (startTime > clip.startTime && endTime < clipEnd) {
+        else {
           // For now, just trim the end at the placed clip's start
           // (the "hole" in the middle - user can manually handle this)
           clipsToModify.push({ id: clip.id, action: 'trim-end', trimAmount: clipEnd - startTime });
