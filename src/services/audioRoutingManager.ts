@@ -34,9 +34,9 @@ import {
   processorSignature,
 } from './audio/routing/routeEffectState';
 import { createAudioRouteGraph, createMasterRouteGraph } from './audio/routing/routeGraphFactory';
-import { setMasterTapActivator } from './audio/routing/masterTap';
+import { isMasterTapActive, setMasterTapActivator } from './audio/routing/masterTap';
 import { bindRouteToTrack, setTrackTapRouteSource } from './audio/routing/trackTap';
-import { applyAudioContextOutputDevice, applyMediaElementOutputDevice } from './audio/routing/outputDeviceRouting';
+import { applyAudioContextOutputDevice, applyMediaElementOutputDevice, SILENT_OUTPUT } from './audio/routing/outputDeviceRouting';
 import type {
   AudioRoute,
   AudioRoutingDebugCounters,
@@ -245,7 +245,7 @@ class AudioRoutingManager {
     const route = await this.getOrCreateRoute(element);
     if (!route) {
       // Fallback: just set element volume directly (no EQ)
-      element.volume = Math.max(0, Math.min(1, volume * (masterRoute?.volume ?? 1)));
+      element.volume = this.outputDeviceId === SILENT_OUTPUT ? 0 : Math.max(0, Math.min(1, volume * (masterRoute?.volume ?? 1)));
       return false;
     }
 
@@ -310,6 +310,10 @@ class AudioRoutingManager {
   async setOutputDevice(deviceId: string): Promise<boolean> {
     this.outputDeviceId = deviceId;
     return this.applyOutputDevice();
+  }
+  /** Sound that skips the mixer would be missing in a stream, and audible although nothing should play here. */
+  mustMix(): boolean {
+    return this.outputDeviceId === SILENT_OUTPUT || isMasterTapActive();
   }
   getOutputDeviceId(): string {
     return this.outputDeviceId;

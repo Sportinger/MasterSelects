@@ -1,4 +1,6 @@
-type AudioContextWithSinkId = AudioContext & { setSinkId?: (sinkId: string) => Promise<void> };
+/** Instead of a device: the sound is mixed, for a recording or a stream, and not played here. */
+export const SILENT_OUTPUT = 'silent';
+type AudioContextWithSinkId = AudioContext & { setSinkId?: (sinkId: string | { type: 'none' }) => Promise<void> };
 type MediaElementWithSinkId = HTMLMediaElement & {
   setSinkId?: (sinkId: string) => Promise<void>;
   sinkId?: string;
@@ -14,7 +16,7 @@ export async function applyAudioContextOutputDevice(
   const routedContext = context as AudioContextWithSinkId;
   if (typeof routedContext.setSinkId !== 'function') return false;
   try {
-    await routedContext.setSinkId(deviceId);
+    await routedContext.setSinkId(deviceId === SILENT_OUTPUT ? { type: 'none' } : deviceId);
     return true;
   } catch (error) {
     onError('Failed to apply AudioContext output device:', error);
@@ -33,7 +35,7 @@ export async function applyMediaElementOutputDevice(
   onError: OutputDeviceErrorHandler,
 ): Promise<boolean> {
   const routedElement = element as MediaElementWithSinkId;
-  if (typeof routedElement.setSinkId !== 'function') return false;
+  if (typeof routedElement.setSinkId !== 'function' || deviceId === SILENT_OUTPUT) return false;
   // Already routed to the requested device — a redundant setSinkId call would
   // only risk aborting a concurrent switch on the same element.
   if (typeof routedElement.sinkId === 'string' && routedElement.sinkId === deviceId) return true;

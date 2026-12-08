@@ -235,7 +235,7 @@ export class AudioSyncHandler {
     const hasPan = Math.abs(pan) > 0.001;
     const hasProcessors = (processors?.length ?? 0) > 0;
     const hasMasterRoute = hasActiveRouteEffects(masterRoute);
-    const needsMeter = Boolean(meterTrackId);
+    const needsMeter = Boolean(meterTrackId) || audioRoutingManager.mustMix();
     const hasExistingRoute = audioRoutingManager.hasRoute(element);
 
     if (hasEQ || hasPan || hasProcessors || hasMasterRoute || volume > 1 || needsMeter || hasExistingRoute) {
@@ -305,7 +305,7 @@ export class AudioSyncHandler {
     const hasPan = Math.abs(pan) > 0.001;
     const hasProcessors = (processors?.length ?? 0) > 0;
     const hasMasterRoute = hasActiveRouteEffects(masterRoute);
-    const needsMeter = Boolean(meterTrackId);
+    const needsMeter = Boolean(meterTrackId) || audioRoutingManager.mustMix();
     const hasExistingRoute = audioRoutingManager.hasRoute(element);
 
     const hasCutFades = hasScheduledEdgeGains(clip);

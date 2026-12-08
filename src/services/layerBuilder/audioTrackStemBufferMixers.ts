@@ -1,3 +1,6 @@
+import { Logger } from '../logger';
+import { audioRoutingManager } from '../audioRoutingManager';
+import { applyAudioContextOutputDevice } from '../audio/routing/outputDeviceRouting';
 import { automaticCutFadeSignature } from '../audio/automaticCutFadePlayback';
 import type { ClipAudioStemLayer, TimelineClip } from '../../types';
 import { resumeSuspendedContext } from './audioContextResume';
@@ -32,6 +35,8 @@ import {
 } from './audioTrackStemSyncModel';
 import { hasRemainingForwardAudioSource } from './audioSourcePlaybackRange';
 
+const log = Logger.create('StemBufferMixers');
+
 export { getStemBufferMixerPumpDebugSnapshot };
 
 export class AudioTrackStemBufferMixerManager {
@@ -59,7 +64,8 @@ export class AudioTrackStemBufferMixerManager {
 
   canUseRoute(options: StemBufferMixerSyncOptions): boolean { return canUseStemBufferMixer(options.routeSettings, options.timeInfo.absSpeed) && options.timeInfo.speed > 0; }
 
-  canUseRouteSettings(options: StemBufferMixerSyncOptions['routeSettings'], absSpeed: number, speed: number): boolean { return canUseStemBufferMixer(options, absSpeed) && speed > 0; }
+  /** These sources play beside the mixer; a stream or a silent editor needs everything in it. */
+  canUseRouteSettings(options: StemBufferMixerSyncOptions['routeSettings'], absSpeed: number, speed: number): boolean { return !audioRoutingManager.mustMix() && canUseStemBufferMixer(options, absSpeed) && speed > 0; }
 
   hasRuntime(): boolean { return this.stemBufferMixers.size > 0 || this.stemBufferMixerContext !== null; }
 
@@ -291,9 +297,18 @@ export class AudioTrackStemBufferMixerManager {
     return (current.getSourceTime() ?? clipTime) - clipTime;
   }
 
+  private stemOutputDeviceId = '';
+
   private getStemBufferMixerContext(): AudioContext {
     if (!this.stemBufferMixerContext || this.stemBufferMixerContext.state === 'closed') {
       this.stemBufferMixerContext = new AudioContext();
+      this.stemOutputDeviceId = '';
+    }
+    // Stems play beside the mixer, on the same output device.
+    const deviceId = audioRoutingManager.getOutputDeviceId();
+    if (deviceId !== this.stemOutputDeviceId) {
+      this.stemOutputDeviceId = deviceId;
+      void applyAudioContextOutputDevice(this.stemBufferMixerContext, deviceId, (message, error) => log.warn(message, error));
     }
     return this.stemBufferMixerContext;
   }

@@ -27,6 +27,8 @@ function disconnectPublishedTerminal(tap: ActiveMasterTap): void {
   }
 }
 
+export const isMasterTapActive = (): boolean => activeMasterTap !== null;
+
 export function setMasterTapActivator(activator: () => AudioContext): void {
   masterTapActivator = activator;
 }
