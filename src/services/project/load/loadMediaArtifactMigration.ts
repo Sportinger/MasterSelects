@@ -6,7 +6,7 @@ import type {
 } from '../../../types/clipMetadata';
 import type { TimelineClip } from '../../../types/timeline';
 import { Logger } from '../../logger';
-import { projectFileService } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
 import type { ProjectClip } from '../types';
 
 const log = Logger.create('MediaArtifactMigration');

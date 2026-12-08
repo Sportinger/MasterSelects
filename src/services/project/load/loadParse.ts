@@ -1,5 +1,6 @@
 import { Logger } from '../../logger';
-import { projectFileService, type ProjectFile } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
+import type { ProjectFile } from '../types';
 
 const log = Logger.create('ProjectSync');
 

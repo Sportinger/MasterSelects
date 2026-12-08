@@ -7,7 +7,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { useSettingsStore, type TranscriptionProvider } from '../../stores/settingsStore';
 import { useAccountStore } from '../../stores/accountStore';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { thumbnailCacheService } from '../../services/thumbnailCacheService';
 import { Logger } from '../../services/logger';
 import { downloadBlob } from '../../engine/export';

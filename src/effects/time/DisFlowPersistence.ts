@@ -1,4 +1,4 @@
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { readMediaSourceFingerprint } from '../../services/project/mediaSourceValidation';
 import type { ResidentMotionFrames } from './residentMotionFrames';
 import { Logger } from '../../services/logger';

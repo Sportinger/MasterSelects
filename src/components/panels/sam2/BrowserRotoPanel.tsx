@@ -6,7 +6,7 @@ import { rotoPreview } from '../../../services/roto/rotoPreview';
 import { rotoSessions } from '../../../services/roto/rotoSessions';
 import { DEFAULT_ROTO_EDGES, type RotoEdges } from '../../../services/roto/rotoEdges';
 import { RotoPreview } from './RotoPreview';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { rotoRuntime } from '../../../services/roto/rotoRuntime';
 import { encodeRotoMaskVideo } from '../../../services/roto/rotoMaskVideo';
 import { createRotoClipMask } from '../../../services/roto/rotoClipMask';

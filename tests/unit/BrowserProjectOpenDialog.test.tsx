@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BrowserProjectOpenDialog } from '../../src/components/common/toolbar/BrowserProjectOpenDialog';
 
-vi.mock('../../src/services/projectFileService', () => ({ projectFileService: { listStoredProjects: async () => ['Stored'] } }));
+vi.mock('../../src/services/project/ProjectFileService', () => ({ projectFileService: { listStoredProjects: async () => ['Stored'] } }));
 vi.mock('../../src/services/logger', () => ({ Logger: { create: () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }) } }));
 afterEach(cleanup);
 

@@ -9,7 +9,7 @@ import { materializeLegacyAgentTimelineReadSource } from '../legacyReadSource/ma
 import { loadAudioIntelligencePayloads } from '../../artifacts/audioIntelligencePayloadLoader';
 import { sourceIdentityRuntimeCache } from '../sourceIdentityCache';
 import type { AgentTimelineArtifactStorage } from '../../storage/AgentTimelineArtifactStorage';
-import { projectFileService } from '../../../projectFileService';
+import { projectFileService } from '../../../project/ProjectFileService';
 import {
   collectSourceAnalysisSnapshots,
   sourceAnalysisSnapshotsMatch,

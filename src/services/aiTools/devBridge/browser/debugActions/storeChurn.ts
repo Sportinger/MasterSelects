@@ -3,7 +3,7 @@ import { useMediaStore } from '../../../../../stores/mediaStore';
 import { useSettingsStore } from '../../../../../stores/settingsStore';
 import type { AudioMeterSnapshot } from '../../../../../types';
 import { runtimeAudioMeterBus } from '../../../../audio/runtimeAudioMeterBus';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import { getRuntimeDiagnostics } from '../../../../runtimeDiagnostics';
 import {
   summarizeMediaWaveformPayloads,

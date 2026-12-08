@@ -6,7 +6,7 @@ import {
   createFileAudioSourceFingerprint,
   createProcessedClipAudioStateHash,
 } from './ProcessedWaveformPyramidService';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { getStoredProjectFileHandle } from '../project/mediaSourceResolver';
 import { Logger } from '../logger';
 

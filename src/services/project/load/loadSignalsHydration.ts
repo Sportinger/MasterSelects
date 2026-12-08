@@ -2,7 +2,7 @@ import {
   createSignalAssetItem,
   mergeSignalArtifacts,
 } from '../../../stores/mediaStore/helpers/signalItems';
-import type { ProjectFile } from '../../projectFileService';
+import type { ProjectFile } from '../types';
 import { normalizeItemFolderParents } from './loadMediaHydration';
 
 export function createGeneratedMediaItemsForLoad(

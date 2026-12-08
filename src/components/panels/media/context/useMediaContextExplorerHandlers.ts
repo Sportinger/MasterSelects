@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Logger } from '../../../../services/logger';
 import type { MediaFile } from '../../../../stores/mediaStore';
 import { projectDB } from '../../../../services/projectDB';
-import { projectFileService } from '../../../../services/projectFileService';
+import { projectFileService } from '../../../../services/project/ProjectFileService';
 
 const log = Logger.create('MediaDownload');
 

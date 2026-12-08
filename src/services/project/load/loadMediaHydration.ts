@@ -6,7 +6,8 @@ import {
   getExpectedProxyFps,
   isProxyFrameIndexSetComplete,
 } from '../../../stores/mediaStore/helpers/proxyCompleteness';
-import { projectFileService, type ProjectFolder, type ProjectMediaFile } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
+import type { ProjectFolder, ProjectMediaFile } from '../types';
 import type { LabelColor } from '../../../stores/mediaStore/types';
 import type {
   AnalysisStatus,

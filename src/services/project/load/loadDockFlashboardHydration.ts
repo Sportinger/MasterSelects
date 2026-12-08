@@ -44,7 +44,7 @@ import type {
   ProjectFlashBoardPromptHistoryEntry,
   ProjectFlashBoardState,
 } from '../types/flashboard.types';
-import type { ProjectFile } from '../../projectFileService';
+import type { ProjectFile } from '../types';
 import { sanitizeMIDIParameterBindings } from '../../../types/midi';
 
 const log = Logger.create('ProjectSync');

@@ -19,11 +19,8 @@ import { useFlashBoardStore } from '../stores/flashboardStore';
 import { useSeedancePreproductionStore } from '../stores/seedancePreproductionStore';
 import { useDocumentsStore } from '../stores/documentsStore';
 import { importProjectDocument } from '../services/documents/importDocument';
-import {
-  RECENT_PROJECTS_CHANGED_EVENT,
-  projectFileService,
-  type RecentProjectEntry,
-} from '../services/projectFileService';
+import { RECENT_PROJECTS_CHANGED_EVENT, type RecentProjectEntry } from '../services/project/recentProjects';
+import { projectFileService } from '../services/project/ProjectFileService';
 import {
   createBlankProject,
   closeCurrentProject,

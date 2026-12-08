@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { Logger } from '../../../services/logger';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { canMoveTemporaryProjects } from '../../../services/project/permanentSave/permanentSaveOptions';
 import { usePermanentSaveStatus } from '../../common/toolbar/usePermanentSaveStatus';
 import { PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';

@@ -1,6 +1,6 @@
 import { useMediaStore, type MediaFile } from '../../../../../stores/mediaStore';
 import { useTimelineStore } from '../../../../../stores/timeline';
-import type { ProjectFile } from '../../../../projectFileService';
+import type { ProjectFile } from '../../../../project/types';
 import {
   clearProjectTimelineForLoad,
   convertProjectCompositionToStore,

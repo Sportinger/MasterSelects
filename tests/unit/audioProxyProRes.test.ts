@@ -20,7 +20,7 @@ vi.mock('../../src/engine/audio/exportPipeline/MediaAudioRangeReader', () => ({
     dispose = mocks.rangeDispose;
   },
 }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => false,
   },

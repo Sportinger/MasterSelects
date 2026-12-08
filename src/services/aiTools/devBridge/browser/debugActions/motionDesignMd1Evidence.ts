@@ -6,7 +6,7 @@ import {
   setHistoryDisabledForDebug,
   useHistoryStore,
 } from '../../../../../stores/historyStore';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import { renderHostPort } from '../../../../render/renderHostPort';
 import {
   MD1_GOLDEN_CROPS,

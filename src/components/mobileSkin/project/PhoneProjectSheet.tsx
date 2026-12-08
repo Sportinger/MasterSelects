@@ -13,7 +13,7 @@ import { PhoneProjectTools } from './PhoneProjectTools';
 import { PhoneProjectStorageTools } from './PhoneProjectStorageTools';
 import { validateProjectName } from '../../common/projectNameValidation';
 import { Logger } from '../../../services/logger';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { closeCurrentProject, saveCurrentProject } from '../../../services/projectSync';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';

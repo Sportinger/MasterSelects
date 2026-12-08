@@ -3,7 +3,7 @@ const state = vi.hoisted(() => ({
   dirty: false, exporting: false, connected: true,
   connect: vi.fn(), load: vi.fn(), hydrate: vi.fn(), restoreBackend: vi.fn(),
 }));
-vi.mock('../../src/services/projectFileService', () => ({ projectFileService: {
+vi.mock('../../src/services/project/ProjectFileService', () => ({ projectFileService: {
   hasUnsavedChanges: () => state.dirty, loadProject: state.load, activeBackend: 'fsa', activateFsaBackend: state.restoreBackend,
 } }));
 vi.mock('../../src/stores/timeline', () => ({ useTimelineStore: { getState: () => ({ isExporting: state.exporting }) } }));

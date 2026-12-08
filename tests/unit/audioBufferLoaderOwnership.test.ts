@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAudioBufferLoadState, loadAudioBufferForScrub } from '../../src/services/proxyFrame/audioBufferLoader';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { useMediaStore } from '../../src/stores/mediaStore';
 
 describe('audio decoder byte ownership', () => {

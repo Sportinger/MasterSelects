@@ -5,7 +5,7 @@ import { PhoneSheet } from '../sheets/PhoneSheet';
 import { usePhoneRuntime } from '../runtime/PhoneRuntimeContext';
 import { Logger } from '../../../services/logger';
 import { submitSupportNote } from '../../../services/supportNoteService';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { saveCurrentProject } from '../../../services/projectSync';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { clearAllCacheAndReloadConfirmed } from '../../common/toolbar/cacheActions';

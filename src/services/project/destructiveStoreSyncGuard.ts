@@ -2,7 +2,7 @@
 // wipe a populated project file during syncStoresToProject.
 
 import type { MediaFile, useMediaStore } from '../../stores/mediaStore';
-import type { ProjectFile, ProjectMediaFile } from '../projectFileService';
+import type { ProjectFile, ProjectMediaFile } from './types';
 
 export type MediaStoreSnapshot = ReturnType<typeof useMediaStore.getState>;
 

@@ -2,7 +2,7 @@ import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import type { FileImportResult } from '../../../stores/mediaStore/types';
 import { requireMediaFileImportResult } from '../../../stores/mediaStore/helpers/importResult';
 import { captureSnapshot } from '../../../stores/historyStore';
-import { projectFileService } from '../../projectFileService';
+import { projectFileService } from '../../project/ProjectFileService';
 import { runTimelinePlacementCommand } from '../../timelinePlacementCommands';
 import { Logger } from '../../logger';
 import type { CaptureRecordingResult } from './sessionTypes';

@@ -13,7 +13,7 @@ import type { Keyframe } from '../../../../../types/keyframes';
 import type { DockLayout, DockNode, DockSplit } from '../../../../../types/dock';
 import type { TimelineClip, TimelineTrack } from '../../../../../types/timeline';
 import { findTimelineVerticalSplit } from '../../../../../components/timeline/hooks/useTimelineGraphPanelResize';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import { layerBuilder } from '../../../../layerBuilder';
 import { renderHostPort } from '../../../../render/renderHostPort';
 import { rasterizeMd2SvgElement } from '../../../../motionDesign/evidence/md2DomCapture';

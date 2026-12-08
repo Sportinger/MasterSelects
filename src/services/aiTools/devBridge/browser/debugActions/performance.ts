@@ -1,7 +1,7 @@
 import { useTimelineStore } from '../../../../../stores/timeline';
 import { useMediaStore } from '../../../../../stores/mediaStore';
 import { useSettingsStore } from '../../../../../stores/settingsStore';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import { getRuntimeDiagnostics } from '../../../../runtimeDiagnostics';
 import { proxyFrameCache } from '../../../../proxyFrameCache';
 import { layerBuilder } from '../../../../layerBuilder';

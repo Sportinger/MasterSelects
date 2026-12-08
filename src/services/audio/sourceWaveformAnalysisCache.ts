@@ -1,4 +1,4 @@
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import type { TimelineWaveformAnalysisResult } from './timelineWaveformPyramidCache';
 
 type SourceResults = Map<string, Map<string, TimelineWaveformAnalysisResult>>;

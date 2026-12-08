@@ -2,7 +2,7 @@ import { bindEditorAsyncStore, captureEditorAsyncMutation } from '../../../../se
 import type { MediaSliceCreator, MediaState } from '../../types';
 import { fileSystemService } from '../../../../services/fileSystemService';
 import { projectDB } from '../../../../services/projectDB';
-import { projectFileService } from '../../../../services/projectFileService';
+import { projectFileService } from '../../../../services/project/ProjectFileService';
 import {
   createManagedThumbnailUrl,
   createThumbnail,

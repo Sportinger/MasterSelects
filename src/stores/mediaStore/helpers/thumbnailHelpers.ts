@@ -3,7 +3,7 @@ import { getRenderableImageBlob } from '../../../services/rawImage/rawImageDecod
 // Thumbnail creation and deduplication
 
 import { THUMBNAIL_TIMEOUT } from '../constants';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { projectDB } from '../../../services/projectDB';
 import { Logger } from '../../../services/logger';
 import { createThumbnailMediaObjectUrl } from '../../../services/project/mediaObjectUrlManager';

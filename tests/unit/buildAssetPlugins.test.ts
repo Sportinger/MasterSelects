@@ -78,6 +78,10 @@ describe('build asset plugins', () => {
     expect(readFileSync(path.join(assetsDir, 'sam2Worker-x.js'), 'utf8')).toBe(`fetch("/static/${wasmName}.gz")`);
   });
 
+  it('does not hide the error of a build that failed before writing anything', () => {
+    expect(() => finishBuild(compressOversizedSam2OrtWasm(1024), config())).not.toThrow();
+  });
+
   it('leaves a runtime below the asset limit and its placeholder alone', () => {
     const assetsDir = path.join(root, 'dist', 'assets');
     mkdirSync(assetsDir, { recursive: true });

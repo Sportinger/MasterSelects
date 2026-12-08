@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { NativeHelperClient, type VideoInfo } from '../services/nativeHelper';
-import { projectFileService } from '../services/projectFileService';
+import { projectFileService } from '../services/project/ProjectFileService';
 import { downloadVideo, isDownloadAvailable, type DownloadProgress } from '../services/youtubeDownloader';
 import { useMediaStore, type MediaFile } from './mediaStore';
 import { requireMediaFileImportResult } from './mediaStore/helpers/importResult';

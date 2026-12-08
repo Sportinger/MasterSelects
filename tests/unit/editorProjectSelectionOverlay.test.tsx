@@ -24,7 +24,7 @@ vi.mock('../../src/services/project/core/projectRootAccess', () => ({
   getProjectWriteSupportError: mocks.getProjectWriteSupportError,
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   RECENT_PROJECTS_CHANGED_EVENT: 'masterselects-recent-projects-changed',
   projectFileService: {
     getRecentProjects: mocks.getRecentProjects,

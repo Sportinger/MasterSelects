@@ -12,7 +12,7 @@ import {
   useHistoryStore,
 } from '../../../../../stores/historyStore';
 import { layerPlaybackManager } from '../../../../layerPlaybackManager';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import { loadProjectToStores } from '../../../../project/projectLoad';
 import { proxyFrameCache } from '../../../../proxyFrameCache';
 import { collectStemDebugState, runAudioElementBenchmark } from './audio';

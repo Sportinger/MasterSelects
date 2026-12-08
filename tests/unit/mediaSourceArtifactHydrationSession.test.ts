@@ -11,7 +11,7 @@ vi.mock('../../src/stores/mediaStore', () => ({ useMediaStore: {
     Object.assign(state.media, update(state.media));
   },
 } }));
-vi.mock('../../src/services/projectFileService', () => ({ projectFileService: {
+vi.mock('../../src/services/project/ProjectFileService', () => ({ projectFileService: {
   isProjectOpen: () => state.open,
   getTranscript: state.getTranscript,
   getAllAnalysisMerged: async () => null,

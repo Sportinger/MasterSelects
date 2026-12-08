@@ -12,7 +12,8 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { validateProjectName } from '../../common/projectNameValidation';
 import { Logger } from '../../../services/logger';
 import { useMediaStore } from '../../../stores/mediaStore';
-import { RECENT_PROJECTS_CHANGED_EVENT, projectFileService } from '../../../services/projectFileService';
+import { RECENT_PROJECTS_CHANGED_EVENT } from '../../../services/project/recentProjects';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import {
   createBlankProject,
   createNewProject,

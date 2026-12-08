@@ -1,7 +1,7 @@
 import { loadGaussianSplatAsset } from '../../gaussian/loaders';
 import type { GaussianSplatAsset, GaussianSplatFormat } from '../../gaussian/loaders';
 import { Logger } from '../../../services/logger';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { NativeHelperClient } from '../../../services/nativeHelper/NativeHelperClient';
 import type { GaussianSplatBounds, GaussianSplatSequenceData } from '../../../types';
 import {

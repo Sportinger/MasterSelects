@@ -8,7 +8,7 @@ import {
   isProxyFrameCountComplete,
   isProxyFrameIndexSetComplete,
 } from '../helpers/proxyCompleteness';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { useTimelineStore } from '../../timeline';
 import { Logger } from '../../../services/logger';
 import { isCurrentSceneCutAnalysis } from '../../../services/sceneCutDetection/sceneCutDetector';

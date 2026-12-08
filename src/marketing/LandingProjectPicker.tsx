@@ -5,7 +5,7 @@ import {
   IconFolderOpen,
   IconPlus,
 } from '@tabler/icons-react';
-import type { RecentProjectEntry } from '../services/projectFileService';
+import type { RecentProjectEntry } from '../services/project/recentProjects';
 
 interface LandingProjectPickerProps {
   entering: boolean;

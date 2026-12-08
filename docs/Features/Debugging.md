@@ -495,6 +495,12 @@ missing hashed files into `dist/assets`. Pages deduplicates uploads by hash, so 
 retained files add no upload cost; about 200 files per deployment are added. Old tabs
 then keep working until they reload; the recovery above covers anything older.
 
+The build itself fails when chunks depend on each other in a circle, for example through
+a module that only passes on another module's export (`tools/chunkCycleGuard.ts`). Import
+from the module that defines the export, such as `services/project/ProjectFileService`;
+the error names the import to change. A circle inside one chunk is only found by starting
+the build (`npm run test:build-boot`).
+
 Retention only helps when it runs before the upload, so production deploys go through
 `npm run deploy:pages` (`scripts/deploy-pages.mjs`, checks in
 `scripts/deploy-pages-checks.mjs`) instead of a manual `wrangler pages deploy`. It

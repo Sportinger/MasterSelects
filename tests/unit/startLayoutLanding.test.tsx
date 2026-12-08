@@ -16,10 +16,8 @@ import {
   DOCK_LAYOUT_TRANSITION_EVENT,
   START_CHROME_TRANSITION_EVENT,
 } from '../../src/stores/dockStore/layoutTransition';
-import {
-  RECENT_PROJECTS_CHANGED_EVENT,
-  projectFileService,
-} from '../../src/services/projectFileService';
+import { RECENT_PROJECTS_CHANGED_EVENT } from '../../src/services/project/recentProjects';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { useSeedancePreproductionStore } from '../../src/stores/seedancePreproductionStore';
 import { useTimelineStore } from '../../src/stores/timeline';
 

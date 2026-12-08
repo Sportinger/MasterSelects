@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
   durability: 'durable' as 'durable' | 'not-durable' | 'unknown',
   copying: true,
 }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => state.projectOpen,
     requiresProjectLocalMediaCopies: () => state.requiresCopies,

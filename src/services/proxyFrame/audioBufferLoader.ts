@@ -2,7 +2,7 @@
 // ArrayBuffer resolution, decode bookkeeping, and LRU cache limits.
 
 import { Logger } from '../logger';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { fileSystemService } from '../fileSystemService';
 import {
   getProjectRawPathCandidates,

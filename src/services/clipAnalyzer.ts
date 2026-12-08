@@ -1,7 +1,7 @@
 import { Logger } from './logger';
 import { useTimelineStore } from '../stores/timeline';
 import { triggerTimelineSave } from '../stores/mediaStore';
-import { projectFileService } from './projectFileService';
+import { projectFileService } from './project/ProjectFileService';
 import { renderHostPort } from './render/renderHostPort';
 import {
   OpticalFlowAnalyzer,

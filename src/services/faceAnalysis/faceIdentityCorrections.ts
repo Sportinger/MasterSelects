@@ -1,6 +1,6 @@
 import type { ClipAnalysis, FacePersonSummary } from '../../types/clipMetadata';
 import { triggerTimelineSave } from '../../stores/mediaStore';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { applySharedClipAnalysisState } from '../clipAnalysis/sourceAnalysisSharing';
 import { summarizeCachedFaces } from './faceIdentityTracker';
 import {

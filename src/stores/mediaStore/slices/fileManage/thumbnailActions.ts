@@ -1,6 +1,6 @@
 import type { MediaSliceCreator } from '../../types';
 import { projectDB } from '../../../../services/projectDB';
-import { projectFileService } from '../../../../services/projectFileService';
+import { projectFileService } from '../../../../services/project/ProjectFileService';
 import {
   createManagedThumbnailUrl,
   createThumbnail,

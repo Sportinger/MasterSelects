@@ -10,7 +10,7 @@ import {
 } from '../../../services/project/core/browserStorageFailure';
 import { teardownAutoSync } from '../../../services/project/projectLifecycle';
 import { projectDB } from '../../../services/projectDB';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import {
   loadProjectToStores,
   setProjectLoadProgress,

@@ -11,7 +11,7 @@ import { renderHostPort } from '../../services/render/renderHostPort';
 import { layerBuilder } from '../../services/layerBuilder';
 import { videoBakeProxyCache } from '../../services/videoBakeProxyCache';
 import { sanitizePlayheadPosition } from '../../services/layerBuilder/PlayheadState';
-import { clearAINodeRuntimeCache } from '../../services/nodeGraph';
+import { clearAINodeRuntimeCache } from '../../services/nodeGraph/aiNodeRuntime';
 import { runtimeAudioMeterBus } from '../../services/audio/runtimeAudioMeterBus';
 import { withProjectStoreSyncGuard } from '../../services/project/projectStoreSyncGuard';
 import { resetVolatileVideoBakeRegionStatuses } from './videoBakeSlice';

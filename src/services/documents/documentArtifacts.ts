@@ -1,4 +1,4 @@
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import type { DocumentsProjectManifest, DocumentsProjectState, ProjectDocument } from '../../types/documents';
 
 function isManifest(value: DocumentsProjectState | DocumentsProjectManifest | undefined): value is DocumentsProjectManifest {

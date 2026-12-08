@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: { getProjectData: () => mocks.project },
 }));
 vi.mock('../../src/stores/mediaStore', () => ({

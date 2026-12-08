@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
   syncStoresToProject: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: mocks.projectFileService,
 }));
 

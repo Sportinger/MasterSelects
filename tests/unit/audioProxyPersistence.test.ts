@@ -16,7 +16,7 @@ vi.mock('../../src/services/audio/AudioDecodeService', () => ({
 vi.mock('../../src/engine/audio/exportPipeline/MediaAudioRangeReader', () => ({
   MediaAudioRangeReader: class MediaAudioRangeReader {},
 }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: mocks.isProjectOpen,
     hasProxyAudio: mocks.hasProxyAudio,

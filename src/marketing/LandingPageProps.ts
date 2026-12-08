@@ -1,4 +1,4 @@
-import type { RecentProjectEntry } from '../services/projectFileService';
+import type { RecentProjectEntry } from '../services/project/recentProjects';
 import type {
   LandingBackgroundStatus,
   LandingBackgroundStatusReporter,

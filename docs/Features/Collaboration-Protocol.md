@@ -153,6 +153,7 @@ open; its files get no sharing marks. If the writing tab does not answer, the pr
 
 ### Media lines
 
+- Tabs of one browser hand each other the file itself (`media/tabFiles.ts`). Without sharing nothing else is used, also no service worker.
 - Media use WebRTC lines of their own, so they never delay edits. Any device of the room can answer.
 - A preview is an MP4 whose layout is fixed in advance: one slot of 1.5 MB per 2 seconds (`src/collab/media/streamFile.ts`). Only the filled part of a slot travels. `public/collab-media-sw.js` lets media elements read it and touches no other request.
 - Received pieces stay in the cache `collab-media-pieces` and are passed on. Originals go to `collab-originals` in browser storage; an interrupted copy continues.
