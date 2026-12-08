@@ -74,7 +74,9 @@ async function confirmedWorkspaceViews(session: RepositorySession) {
   await flushEditorRepositoryViews();
   const receipt = session.coordinator.receipt();
   await session.coordinator.flush(receipt);
-  return Object.keys(receipt.views).map(viewKey => ({ workspaceId: repositoryWorkspaceId, viewKey }));
+  // A read-only session keeps its view changes in this tab only: copy the views that exist on disk.
+  const stored = session.opening.writable ? null : new Set(await session.client.request<string[]>({ type: 'view-keys' }));
+  return Object.keys(receipt.views).filter(viewKey => !stored || stored.has(viewKey)).map(viewKey => ({ workspaceId: repositoryWorkspaceId, viewKey }));
 }
 
 export async function createRepositoryAt(location: RepositoryLocation, name: string, preserveCurrent = false, composition?: NewProjectComposition) {
