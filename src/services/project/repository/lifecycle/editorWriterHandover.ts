@@ -28,11 +28,14 @@ function broadcastChannel(): HandoverChannel {
 }
 
 /** Reopens the active project in place; the storage worker acquires the writer lock if it is free. */
-async function reopenActiveProject(): Promise<boolean> {
+async function reopenActiveProject(handingOver = false): Promise<boolean> {
   const session = getActiveRepositorySession();
   if (!session) throw new Error('No project is open in this tab.');
   const { prepareRepositoryOpen } = await import('./repositoryLocations');
-  await openEditorRepository(onProgress => prepareRepositoryOpen(session.location, repositoryWorkspaceId, onProgress));
+  await openEditorRepository(async onProgress => {
+    const prepared = await prepareRepositoryOpen(session.location, repositoryWorkspaceId, onProgress);
+    return handingOver ? { ...prepared, options: { ...prepared.options, handingOver } } : prepared;
+  });
   return getActiveRepositorySession()?.opening.writable === true;
 }
 
@@ -78,9 +81,9 @@ export function getEditorWriterHandover(): WriterHandover {
     async releaseWriter() {
       log.info('Another tab requested write access; saving and switching this tab to read-only');
       await flushEditorRepository();
-      await reopenActiveProject();
+      await reopenActiveProject(true);
     },
-    reopenForWriting: reopenActiveProject,
+    reopenForWriting: () => reopenActiveProject(),
     getRevision: () => getActiveRepositorySession()?.coordinator.getStatus().revisionId ?? null,
     async reloadReadOnly() {
       log.info('Reloading this read-only tab to show the latest revision saved by the editing tab');

@@ -31,7 +31,11 @@ export interface TabHost {
   message(tab: string, data: unknown): void;
   call(method: TabMethod, args: unknown[]): Promise<unknown>;
 }
-const supported = (): boolean => typeof BroadcastChannel !== 'undefined' && typeof navigator !== 'undefined' && !!navigator.locks;
+function supported(): boolean {
+  const missing = [typeof BroadcastChannel === 'undefined' && 'BroadcastChannel', (typeof navigator === 'undefined' || !navigator.locks) && 'Web Locks'].filter(Boolean);
+  if (missing.length) log.warn(`Tabs cannot work together here (missing: ${missing.join(', ')}); a second tab opens the project read-only`);
+  return !missing.length;
+}
 const aliveLock = (tab: string): string => `ms.repository.tab-open:${tab}`;
 
 class TabChannel {

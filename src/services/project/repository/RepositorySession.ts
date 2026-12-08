@@ -16,6 +16,8 @@ export interface RepositorySessionOptions {
   descriptor: RepositoryDescriptor; location: RepositoryLocation; workspaceId: string;
   activation: CoordinatorActivation; nativeClient?: NativeRepositoryClient; signal?: AbortSignal;
   onOpenProgress?: (progress: RepositoryOpenProgress) => void;
+  /** This tab gives up writing: it opens read-only and does not work through the tab that writes, which may still be itself. */
+  handingOver?: boolean;
 }
 const openSessions: Set<RepositorySession> = import.meta.hot?.data?.openRepositorySessions ?? new Set();
 if (import.meta.hot) import.meta.hot.dispose(data => { data.openRepositorySessions = openSessions; });
@@ -71,7 +73,7 @@ export class RepositorySession {
       const tabs = `ms.repository.tabs:${options.descriptor.repositoryId}:${opening.locationId}`;
       // Already while the history is read: a second tab must find this one.
       if (opening.writable) writerSeat = WriterSeat.open(tabs);
-      const follower = opening.writable || opening.ownershipReason ? null : await FollowerSeat.join(tabs, options.signal);
+      const follower = opening.writable || opening.ownershipReason || options.handingOver ? null : await FollowerSeat.join(tabs, options.signal);
       if (follower) {
         try {
           const start = await follower.call<TabWorkspace>('workspace');
