@@ -1,0 +1,36 @@
+import type { JsonValue } from '../../services/project/repository/contracts';
+import type { CollabClientMessage, CollabInvite, CollabMember, CollabRole, CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
+
+/** Instead of a device id: the room itself puts the operations in order. */
+export const ROOM_HOST = 'room';
+/** `device`: a participant's device orders the edits. `room`: the always reachable room does. */
+export type RoomMode = 'device' | 'room';
+/** How far a device is in the shared order, to choose who continues it. */
+export interface OrderPosition { term: string | null; sequence: number }
+export interface RoomPeer { deviceId: string; memberId: string }
+export type ManageMessage = Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>;
+
+export type RoomClientMessage =
+  | { type: 'join'; deviceId: string; position: OrderPosition; /** This device is still ordering under this term. */ hosting: string | null }
+  | { type: 'position'; position: OrderPosition }
+  /** This device took over the order and opened this term. */
+  | { type: 'hosting'; term: string }
+  /** WebRTC connection data for another device. */
+  | { type: 'signal'; to: string; data: JsonValue }
+  | { type: 'manage'; message: ManageMessage }
+  | { type: 'mode'; mode: RoomMode }
+  /** The ordering device hands its state to the room. */
+  | { type: 'state'; rules: number; lineage: OrderLineage; chunk: SnapshotChunk }
+  | { type: 'order'; message: CollabClientMessage };
+export type RoomServerMessage =
+  | { type: 'room'; mode: RoomMode; host: string | null; member: CollabMember; members: CollabMember[]; peers: RoomPeer[] }
+  /** Nobody orders right now: answer with the own position. */
+  | { type: 'position-wanted' }
+  | { type: 'state-wanted' }
+  | { type: 'signal'; from: string; memberId: string; data: JsonValue }
+  | { type: 'invites'; invites: Omit<CollabInvite, 'secretHash'>[] }
+  | { type: 'order'; message: CollabServerMessage }
+  | { type: 'refused'; code: 'membership' | 'device' | 'cloud' };
+/** Checked by whoever runs the room, before a connection reaches it. */
+export interface RoomIdentity { memberId: string; name: string; kind: CollabMember['kind']; guest?: true; /** May move the order into the always reachable room. */ cloud?: true }
+export const ROLE_RANK: Record<CollabRole, number> = { view: 0, comment: 1, edit: 2, manage: 3 };

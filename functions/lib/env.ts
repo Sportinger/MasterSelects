@@ -55,6 +55,9 @@ export interface Env {
   CLOUDFLARE_D1_DATABASE_ID?: string;
   CLOUDFLARE_PAGES_PROJECT?: string;
   CLOUDFLARE_ZONE_ID?: string;
+  /** `on`: members may move a shared project into the always reachable cloud room. */
+  COLLAB_CLOUD_ROOMS?: string;
+  COLLAB_ROOM?: AppDurableObjectNamespace;
   CREDIT_CLAIM_NOTIFY_EMAIL?: string;
   DB: AppD1Database;
   DEEPGRAM_API_KEY?: string;

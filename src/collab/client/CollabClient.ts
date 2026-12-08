@@ -60,6 +60,8 @@ export class CollabClient {
   private retained: RetainedOperation[];
   /** Where the new order left the history this device knows, until its snapshot arrived. */
   private fork: number | null = null;
+  /** The log alone does not lead from the own state to the shared one: new here, too far behind, or on another branch. */
+  private needsSnapshot = false;
   /** Numbers given on this connection, by operation id. */
   private readonly numbers = new Map<string, number>();
   private nextNumber = 0;
@@ -84,7 +86,7 @@ export class CollabClient {
   getStatus(): CollabClientStatus { return this.status; }
 
   connect(send: (message: CollabClientMessage) => void): void {
-    this.send = send; this.early.clear(); this.snapshot = null; this.numbers.clear(); this.welcomed = false; this.unread = []; this.fork = null; this.catchUp = null; this.setStatus({ state: 'joining' });
+    this.send = send; this.early.clear(); this.snapshot = null; this.numbers.clear(); this.welcomed = false; this.unread = []; this.fork = null; this.needsSnapshot = false; this.catchUp = null; this.setStatus({ state: 'joining' });
     send({ type: 'hello', protocol: COLLAB_PROTOCOL_VERSION, rules: COLLAB_RULES_VERSION, deviceId: this.deviceId, since: this.replica.sequence, lineage: this.lineage });
   }
   disconnect(): void { this.send = null; if (this.status.state !== 'denied') this.setStatus({ state: 'offline' }); }
@@ -114,9 +116,8 @@ export class CollabClient {
         this.nextNumber = message.deviceSequence; this.catchUp = message.head;
         this.fork = message.fork;
         this.nextLineage = message.lineage;
-        // A device behind the start of a newer term still follows it once the snapshot arrived.
-        if (this.fork === null && this.replica.sequence >= message.floor) this.lineage = message.lineage;
-        if (this.fork !== null || this.replica.sequence < message.floor) this.send?.({ type: 'snapshot-get' });
+        this.needsSnapshot = this.fork !== null || this.replica.sequence < message.floor || (!this.lineage.length && message.snapshot !== null);
+        if (this.needsSnapshot) this.send?.({ type: 'snapshot-get' }); else this.lineage = message.lineage;
         this.goLive();
         const { unread } = this; this.unread = [];
         for (const earlier of unread) this.receive(earlier);
@@ -180,7 +181,7 @@ export class CollabClient {
     this.outbox = outbox.slice(contained.length);
     this.retain(contained.map(entry => ({ ...entry, sequence: chunk.sequence })), fork !== null);
     if (fork !== null || contained.length) this.saveOutbox();
-    this.fork = null; this.lineage = this.nextLineage; this.devices = new Map(state.devices);
+    this.fork = null; this.needsSnapshot = false; this.lineage = this.nextLineage; this.devices = new Map(state.devices);
     const { visible, confirmed } = this.replica.reset(new Map(state.entities), chunk.sequence, this.outbox);
     if (this.replica.digest() !== chunk.digest) throw new Error('The shared project snapshot is damaged');
     if (contained.length) this.events.absorbed?.(contained);
@@ -189,7 +190,7 @@ export class CollabClient {
   }
 
   private takeOperations(operations: readonly SequencedOperation[], head: number): void {
-    if (this.fork !== null) return; // numbers of another order
+    if (this.needsSnapshot) return; // fetched again after it
     for (const operation of operations) if (operation.sequence > this.replica.sequence) this.early.set(operation.sequence, operation);
     const ready: SequencedOperation[] = [];
     for (let next = this.replica.sequence + 1; this.early.has(next); next++) { ready.push(this.early.get(next)!); this.early.delete(next); }
@@ -209,7 +210,7 @@ export class CollabClient {
     if (this.early.size && head > this.replica.sequence) this.send?.({ type: 'fetch', since: this.replica.sequence });
   }
   private goLive(): void {
-    if (this.catchUp === null || this.fork !== null || this.replica.sequence < this.catchUp) return;
+    if (this.catchUp === null || this.needsSnapshot || this.replica.sequence < this.catchUp) return;
     this.catchUp = null; this.setStatus({ state: 'live' }); this.transmit(this.outbox);
   }
   /** Stored before the history that confirms them, so a crash in between cannot lose one. */

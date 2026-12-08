@@ -1,0 +1,102 @@
+// @vitest-environment node
+import { expect, it } from 'vitest';
+import { CollabClient } from '../../src/collab/client/CollabClient';
+import { aggregateWrites } from '../../src/collab/operations/aggregate';
+import { deriveOperation } from '../../src/collab/operations/deriveOperation';
+import { HOST_GRACE_MS, Room, type RoomConnection, type RoomRecord } from '../../src/collab/room/Room';
+import { RoomClient, type PeerChannel, type PeerEvents } from '../../src/collab/room/RoomClient';
+import { ROOM_HOST, type RoomIdentity } from '../../src/collab/room/roomProtocol';
+import { MemorySequencerStore } from '../../src/collab/sequencer/MemorySequencerStore';
+import type { EntityDTO } from '../../src/services/project/repository/contracts';
+import { contentHash } from '../helpers/collab/collabCluster';
+import { Draft, fieldOf, timelineProject } from '../helpers/collab/timelineFixture';
+
+/** Devices around one room; messages are copied and delivered in order, outside the sender's call. */
+class World {
+  now = 0; readonly queue: (() => void)[] = []; wakeAt = Infinity; readonly timers: (() => void)[] = [];
+  private record: RoomRecord | null = null;
+  readonly store = new MemorySequencerStore();
+  readonly room = new Room({ read: () => this.record, save: record => { this.record = record; } }, this.store, at => { this.wakeAt = at; }, () => this.now);
+  readonly lines = new Map<string, PeerEvents>();
+  readonly devices: Device[] = [];
+  post(action: () => void): void { this.queue.push(action); }
+  settle(): void { for (let next = this.queue.shift(); next; next = this.queue.shift()) next(); }
+  wait(ms: number): void { this.settle(); this.now += ms; if (this.now >= this.wakeAt) { this.wakeAt = Infinity; this.room.elect(); } this.settle(); for (const timer of this.timers.splice(0)) timer(); this.settle(); }
+}
+class Device {
+  readonly client: CollabClient; readonly room: RoomClient; readonly refused: string[] = [];
+  private link: (RoomConnection & { open: boolean }) | null = null;
+  readonly channels = new Set<{ open: boolean; ends: [PeerEvents, PeerChannel][] }>();
+  private readonly world: World; readonly identity: RoomIdentity;
+  constructor(world: World, id: string, identity: RoomIdentity, base: ReadonlyMap<string, EntityDTO>) {
+    this.world = world; this.identity = identity;
+    this.client = new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1 });
+    this.room = new RoomClient(this.client, events => { world.lines.set(id, events); return { signal: () => {}, close: () => {}, connect: other => world.post(() => this.dial(id, other)) }; }, { refused: code => { this.refused.push(code); }, later: action => { world.timers.push(action); } });
+    world.devices.push(this);
+  }
+  private dial(id: string, other: string): void {
+    const mine = this.world.lines.get(id), theirs = this.world.lines.get(other);
+    if (!mine || !theirs) return;
+    const wire = { open: true, ends: [] as [PeerEvents, PeerChannel][] };
+    const end = (index: 0 | 1, deviceId: string): PeerChannel => ({ deviceId,
+      send: message => { const copy = structuredClone(message); this.world.post(() => { if (wire.open) { const [events, channel] = wire.ends[1 - index]!; events.message(channel, copy); } }); },
+      close: () => { if (wire.open) { wire.open = false; for (const [events, channel] of wire.ends) this.world.post(() => events.closed(channel)); } } });
+    wire.ends = [[mine, end(0, other)], [theirs, end(1, id)]];
+    this.channels.add(wire); this.world.devices.find(device => device.client.deviceId === other)!.channels.add(wire);
+    theirs.opened(wire.ends[1]![1]); mine.opened(wire.ends[0]![1]);
+  }
+  join(secretHash: string | null = null): boolean {
+    const link: RoomConnection & { open: boolean } = { open: true, close: () => { link.open = false; }, send: message => { const copy = structuredClone(message); this.world.post(() => this.room.receive(copy)); } };
+    if (!this.world.room.connect(link, this.identity, secretHash)) return false;
+    this.link = link; this.room.connected(message => { const copy = structuredClone(message); this.world.post(() => { if (link.open) this.world.room.receive(link, copy); }); });
+    this.world.settle(); return true;
+  }
+  loseRoom(): void { const { link } = this; this.link = null; if (link) { link.open = false; this.world.room.disconnect(link); } this.room.disconnected(); this.world.settle(); }
+  /** The computer is switched off. */
+  vanish(): void { const id = this.client.deviceId; this.world.lines.delete(id); this.loseRoom(); for (const wire of this.channels) wire.ends.forEach(([, channel]) => channel.close()); this.world.settle(); }
+  paint(color: string): void {
+    const { entities } = this.client.replica, after = new Map(entities), writes = [...new Draft(entities).patch('a', { color }).changes].flatMap(([key, value]) => aggregateWrites(entities, key, value));
+    for (const write of writes) if (write.after) after.set(write.entityKey, write.after); else after.delete(write.entityKey);
+    this.client.submit(crypto.randomUUID(), deriveOperation(writes, after, { label: 'Colour', source: 'user', createdAt: 0 })!.body); this.world.settle();
+  }
+  get color(): unknown { return fieldOf(this.client.replica.entities, 'a', 'color'); }
+}
+const person = (memberId: string, more: Partial<RoomIdentity> = {}): RoomIdentity => ({ memberId, name: memberId, kind: 'person', ...more });
+function share() {
+  const world = new World(), ann = new Device(world, 'A', person('ann', { cloud: true }), timelineProject([['a', 'v1', 0, 5]]));
+  world.room.create(ann.identity); ann.join();
+  for (const [role, secretHash] of [['edit', 'edit'], ['comment', 'comment']] as const) ann.room.manage({ type: 'invite-create', invite: { inviteId: role, secretHash, role, expiresAt: 1e9, usesLeft: 9 } });
+  world.settle();
+  const add = (name: string, more?: Partial<RoomIdentity>) => new Device(world, name[0]!.toUpperCase(), person(name, more), new Map());
+  return { world, ann, add };
+}
+const same = async (...devices: Device[]) => expect(new Set(await Promise.all(devices.map(device => contentHash(device.client.replica.entities)))).size).toBe(1);
+
+it('shares a project from the own device: joining brings the state, edits go both ways', async () => {
+  const { ann, add } = share(), ben = add('ben');
+  expect(ben.join()).toBe(false); expect(ben.join('wrong')).toBe(false); ann.paint('red'); expect(ben.join('edit')).toBe(true);
+  expect(ann.room.hosting).toBe(true); expect(ben.color).toBe('red'); ben.paint('blue'); expect(ann.color).toBe('blue'); await same(ann, ben);
+});
+it('lets another editor continue when the sharing device leaves, never a guest', async () => {
+  const { world, ann, add } = share(), guest = add('gast', { guest: true }), ben = add('ben');
+  expect(guest.join('edit')).toBe(false); guest.join('comment'); ben.join('edit'); ann.vanish(); ben.paint('green'); expect(ben.client.pending).toHaveLength(1);
+  world.wait(HOST_GRACE_MS); expect(ben.room.hosting).toBe(true); expect(ben.client.pending).toHaveLength(0); expect(guest.color).toBe('green'); await same(ben, guest);
+});
+it('keeps people connected directly when only the room is gone, and one order when it returns', async () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit'); ann.loseRoom(); ben.loseRoom();
+  ben.paint('red'); expect(ann.color).toBe('red'); world.wait(HOST_GRACE_MS);
+  ben.join(); ann.paint('offline'); ann.join(); world.wait(HOST_GRACE_MS);
+  expect([ann.room.hosting, ben.room.hosting].filter(Boolean)).toHaveLength(1); await same(ann, ben); ben.paint('last'); expect(ann.color).toBe('last');
+});
+it('moves into the always reachable room and back without losing state or edits', async () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit'); ben.room.setMode('room'); world.settle(); expect(ann.room.hosting).toBe(true); // Ben does not manage the room
+  ann.paint('red'); ann.room.setMode('room'); world.settle(); expect(ann.room.getView().host).toBe(ROOM_HOST); expect(ann.room.hosting).toBe(false);
+  ann.vanish(); ben.paint('blue'); expect(ben.client.pending).toHaveLength(0);
+  const cleo = add('cleo'); cleo.join('edit'); expect(cleo.color).toBe('blue');
+  world.room.create(cleo.identity); const manager = new Device(world, 'A2', ann.identity, new Map()); manager.join(); manager.room.setMode('device'); world.wait(HOST_GRACE_MS);
+  cleo.paint('green'); expect(ben.color).toBe('green'); await same(ben, cleo, manager);
+});
+it('removes a person from every line at once', () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit'); ann.room.manage({ type: 'member-role', memberId: 'ben', role: null }); world.settle();
+  ann.paint('secret'); expect(ben.color).not.toBe('secret'); expect(ben.refused).toContain('membership'); expect(ben.join()).toBe(false);
+});

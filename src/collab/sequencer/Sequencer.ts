@@ -1,4 +1,5 @@
 import { COLLAB_PROTOCOL_VERSION, commonPosition, type OrderLineage, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabRole, type CollabServerMessage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
+import { ROLE_RANK } from '../room/roomProtocol';
 
 export const SEQUENCER_LIMITS = { payloadChars: 8 * 1024 * 1024, batchChars: 512 * 1024, snapshotEvery: 2000, keepBehindSnapshot: 10_000, presenceChars: 16 * 1024 } as const;
 
@@ -21,8 +22,7 @@ export interface SequencerStore {
 export interface SequencerConnection { send(message: CollabServerMessage): void; close(reason: string): void }
 interface Session { connection: SequencerConnection; memberId: string; deviceId: string | null }
 
-const RANK: Record<CollabRole, number> = { view: 0, comment: 1, edit: 2, manage: 3 };
-const isRole = (value: unknown): value is CollabRole => typeof value === 'string' && Object.hasOwn(RANK, value);
+const isRole = (value: unknown): value is CollabRole => typeof value === 'string' && Object.hasOwn(ROLE_RANK, value);
 
 /**
  * Puts the operations of one room into one order and enforces membership and roles. It never reads an
@@ -77,9 +77,9 @@ export class Sequencer {
     const member = this.store.transact(() => {
       const invite = this.store.invites().find(candidate => candidate.secretHash === secretHash);
       if (!invite || invite.expiresAt <= this.now() || invite.usesLeft < 1) return null;
-      if (identity.guest && RANK[invite.role] > RANK.comment) return null; // editing needs an account
+      if (identity.guest && ROLE_RANK[invite.role] > ROLE_RANK.comment) return null; // editing needs an account
       const existing = this.member(identity.memberId);
-      if (existing && RANK[existing.role] >= RANK[invite.role]) return existing;
+      if (existing && ROLE_RANK[existing.role] >= ROLE_RANK[invite.role]) return existing;
       const joined: CollabMember = { ...identity, role: invite.role };
       this.store.saveMember(joined);
       if (invite.usesLeft === 1) this.store.removeInvite(invite.inviteId); else this.store.saveInvite({ ...invite, usesLeft: invite.usesLeft - 1 });
@@ -111,9 +111,9 @@ export class Sequencer {
       case 'presence':
         if (JSON.stringify(message.state).length <= SEQUENCER_LIMITS.presenceChars) this.broadcast({ type: 'presence', memberId: member.memberId, deviceId: session.deviceId, state: message.state }, session);
         break;
-      case 'snapshot-put': if (RANK[member.role] >= RANK.edit) this.putSnapshot(room, message.chunk); break;
+      case 'snapshot-put': if (ROLE_RANK[member.role] >= ROLE_RANK.edit) this.putSnapshot(room, message.chunk); break;
       case 'snapshot-get': this.sendSnapshot(session, room); break;
-      default: if (member.role === 'manage') this.manage(session, message);
+      default: if (member.role === 'manage') { this.manage(message); this.sendInvites(session); }
     }
   }
 
@@ -160,11 +160,11 @@ export class Sequencer {
     this.broadcast({ type: 'operations', operations: accepted, head: room.head });
     const since = room.snapshot?.sequence ?? 0;
     if (Math.floor((room.head - since) / SEQUENCER_LIMITS.snapshotEvery) > Math.floor((room.head - accepted.length - since) / SEQUENCER_LIMITS.snapshotEvery)
-      && RANK[member.role] >= RANK.edit) session.connection.send({ type: 'snapshot-wanted' });
+      && ROLE_RANK[member.role] >= ROLE_RANK.edit) session.connection.send({ type: 'snapshot-wanted' });
   }
   private refusal(member: CollabMember, operation: SubmittedOperation): SubmitRefusal | null {
     if (operation.scope !== 'edit' && operation.scope !== 'comment') return 'protocol';
-    if (RANK[member.role] < RANK[operation.scope]) return 'role';
+    if (ROLE_RANK[member.role] < ROLE_RANK[operation.scope]) return 'role';
     return operation.payload.length > SEQUENCER_LIMITS.payloadChars ? 'size' : null;
   }
   private sendOperations(session: Session, since: number): void {
@@ -198,11 +198,12 @@ export class Sequencer {
     }
   }
 
-  private manage(session: Session, message: Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>): void {
+  /** The caller has checked that a manager asks. */
+  manage(message: Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>): void {
     if (message.type === 'member-role') {
       const target = this.member(message.memberId);
       if (!target || (message.role !== null && !isRole(message.role))) return;
-      if (target.guest && message.role && RANK[message.role] > RANK.comment) return;
+      if (target.guest && message.role && ROLE_RANK[message.role] > ROLE_RANK.comment) return;
       const managers = this.store.members().filter(member => member.role === 'manage');
       // A room always keeps someone who can manage it.
       if (target.role === 'manage' && message.role !== 'manage' && managers.length === 1) return;
@@ -213,11 +214,9 @@ export class Sequencer {
     }
     if (message.type === 'invite-revoke') this.store.removeInvite(message.inviteId);
     else if (message.type === 'invite-create' && isRole(message.invite.role) && message.invite.usesLeft >= 1) this.store.saveInvite(message.invite);
-    this.sendInvites(session);
   }
-  private sendInvites(session: Session): void {
-    session.connection.send({ type: 'invites', invites: this.store.invites().filter(invite => invite.expiresAt > this.now()).map(({ secretHash: _hash, ...invite }) => invite) });
-  }
+  openInvites(): Omit<CollabInvite, 'secretHash'>[] { return this.store.invites().filter(invite => invite.expiresAt > this.now()).map(({ secretHash: _hash, ...invite }) => invite); }
+  private sendInvites(session: Session): void { session.connection.send({ type: 'invites', invites: this.openInvites() }); }
   private announceMembers(): void { this.broadcast({ type: 'members', members: this.store.members() }); }
   private broadcast(message: CollabServerMessage, except?: Session): void {
     for (const session of this.sessions.values()) if (session !== except && session.deviceId) session.connection.send(message);
