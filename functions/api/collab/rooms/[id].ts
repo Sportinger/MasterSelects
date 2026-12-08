@@ -12,7 +12,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   if (!isRoomId(roomId)) return json({ error: 'invalid_room' }, { status: 400 });
   // A foreign page must not use the visitor's session: WebSockets are not covered by CORS.
   if (request.headers.get('Origin') !== new URL(request.url).origin) return json({ error: 'forbidden_origin' }, { status: 403 });
-  if (!env.COLLAB_ROOM) return json({ error: 'collaboration_unavailable' }, { status: 503 });
+  if (!env.COLLAB_ROOM || env.COLLAB_SHARING !== 'on') return json({ error: 'collaboration_unavailable' }, { status: 503 });
   const given = readProtocols(request.headers.get(request.method === 'GET' ? 'Sec-WebSocket-Protocol' : 'X-Collab-Hello')), user = getCurrentUser(context);
   if (!user && request.method === 'POST') return json({ error: 'auth_required' }, { status: 401 });
   const identity = user ? await accountIdentity(env, roomId, user, given.name) : await guestIdentity(roomId, given.guest, given.name);

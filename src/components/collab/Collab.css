@@ -35,4 +35,28 @@
   }
   .collab-message strong { display: block; font-weight: 600; }
   .collab-message small, .collab-message-count { color: var(--text-secondary); }
+  .presence-overlay { position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; }
+  .presence-mark { position: absolute; left: 0; top: 0; box-sizing: border-box; color: #10141a; font: 600 10px/14px system-ui, sans-serif; }
+  .presence-frame, .presence-drag { border: 2px solid var(--person); border-radius: 3px; }
+  .presence-drag { border-style: dashed; background: color-mix(in srgb, var(--person) 25%, transparent); }
+  .presence-frame[data-label]:not([data-label=""])::after, .presence-pointer::after { content: attr(data-label); position: absolute; right: 0; bottom: 0; max-width: 100%; overflow: hidden; padding: 0 4px; background: var(--person); white-space: nowrap; text-overflow: ellipsis; }
+  .presence-playhead { width: 1px; background: var(--person); opacity: 0.8; }
+  .presence-pointer { width: 12px; height: 14px; }
+  .presence-pointer::before { content: ''; position: absolute; inset: 0; background: var(--person); clip-path: polygon(0 0, 100% 62%, 55% 66%, 30% 100%); }
+  .presence-pointer::after { right: auto; bottom: auto; left: 10px; top: 14px; max-width: none; border-radius: 3px; }
+  .presence-edge { height: 18px; padding: 0 6px; border: 0; border-radius: 9px; background: var(--person); pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .presence-people { position: relative; display: flex; align-items: center; gap: 4px; }
+  .presence-people button { border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 11px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .presence-people .presence-avatar { width: 20px; height: 20px; padding: 0; border-radius: 50%; background: var(--person); color: #10141a; font-size: 9px; font-weight: 700; }
+  .presence-people .presence-following { height: 20px; padding: 0 8px; border-radius: 10px; background: var(--person); color: #10141a; white-space: nowrap; }
+  .presence-people .presence-more { min-width: 16px; height: 20px; padding: 0 2px; }
+  .presence-people button:focus { outline: none; }
+  .presence-people button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .presence-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 10005; width: 260px; padding: 6px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-secondary); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+  .presence-row { display: flex; align-items: center; gap: 6px; padding-left: 8px; border-left: 3px solid var(--person); }
+  .presence-row + .presence-row { margin-top: 4px; }
+  .presence-row .presence-place { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; padding: 4px 0; text-align: left; }
+  .presence-place :is(strong, small) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .presence-place small, .presence-quiet { color: var(--text-secondary); }
+  .presence-quiet { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-color); font-size: 11px; }
 }

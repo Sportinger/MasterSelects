@@ -4,7 +4,7 @@ import type { RepositorySession } from '../RepositorySession';
 import type { TransactionToken } from './ProjectTransactionCoordinator';
 import type { StoreMutationBoundary } from './storeMutationBoundary';
 import { installStoreMutationBoundary, getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
-import { prepareDomainMutation, finishDomainMutation, type PreparedDomainMutation } from './domainMutationAdapter';
+import { changesOf, prepareDomainMutation, finishDomainMutation, type PreparedDomainMutation } from './domainMutationAdapter';
 import { prepareTimelineMutation } from './domainAdapters/timelineAdapter';
 import { prepareMediaMutation } from './domainAdapters/mediaAdapter';
 import { prepareOtherDomainMutation } from './domainAdapters/otherDomainsAdapter';
@@ -41,6 +41,7 @@ interface ActionScope {
   /** Background result: when the project cannot take writes, it updates the editor without saving instead of throwing. */
   tolerant?: boolean;
 }
+type LogicalEntityChange = import('./ProjectTransactionCoordinator').LogicalEntityChange;
 interface PreparedMutation { prepared: PreparedDomainMutation | null; scope: ActionScope; direct: boolean; plan: import('./domainMutationAdapter').DomainMutationPlan; }
 interface EditorRuntime {
   session: RepositorySession | null; explicit: TransactionToken | null; scopes: ActionScope[];
@@ -218,6 +219,18 @@ function flushGesturePreview(token: TransactionToken, ending: 'save' | 'write' =
       { clips: timeline.clips, clipKeyframes: timeline.clipKeyframes });
     runtime.gesturePreviews!.delete(token);
   }
+}
+/** What open drags changed so far, encoded for people who watch. Writes nothing and reserves nothing. */
+export function readEditorGestureChanges(): LogicalEntityChange[] {
+  const active = activeCompositionId(), timeline = getRepositoryStore('timeline')?.getState() as TimelineStore | undefined;
+  if (!runtime.session || !active || !timeline) return [];
+  const entities = runtime.session.coordinator.getEntities(), media = getRepositoryStore('media')?.getState() as MediaState | undefined;
+  return runtime.gesturePreviews!.tokensFor(active).flatMap(token => {
+    const baseline = runtime.gesturePreviews!.baseline(token, timeline, active);
+    if (!baseline) return [];
+    const { aggregates } = prepareTimelineMutation(baseline, { clips: timeline.clips, clipKeyframes: timeline.clipKeyframes }, { entities, activeComposition: media?.compositions.find(comp => comp.id === active) });
+    return aggregates.flatMap(aggregate => changesOf(aggregate, entities));
+  });
 }
 /**
  * Called before the timeline store is replaced by another composition (tab navigation): every open gesture's
@@ -479,6 +492,11 @@ function storedCodecView(key: string): unknown {
   const category = (imported as Record<string, unknown>)[codec[1]];
   return category && typeof category === 'object' ? (category as Record<string, unknown>)[codec[2]] : undefined;
 }
+let watchStoredFields: ((key: string, value: JsonValue) => void) | null = null;
+/** Hears how stored fields are read (`codec/…`) the moment it changes, to keep other tabs of this browser equal. */
+export function watchEditorStoredFields(listener: ((key: string, value: JsonValue) => void) | null): void { watchStoredFields = listener; }
+/** Takes such a field over from the tab that writes the files. */
+export function adoptEditorStoredField(key: string, value: JsonValue): void { runtime.workspace[key] = value; }
 export function queueEditorRepositoryView(key: string, value: JsonValue): void {
   if (!runtime.session) return;
   if (key in runtime.workspace && canonicalJson(runtime.workspace[key] as JsonValue) === canonicalJson(value)) return;
@@ -487,6 +505,7 @@ export function queueEditorRepositoryView(key: string, value: JsonValue): void {
   if (!runtime.session.opening.writable) { runtime.workspace[key] = structuredClone(value); return; }
   if (!runtime.pendingViews.has(key) && runtime.pendingViews.size >= 256) throw new RepositoryError('budget', 'Too many pending editor view areas');
   runtime.workspace[key] = structuredClone(value); runtime.pendingViews.set(key, value);
+  if (key.startsWith('codec/')) watchStoredFields?.(key, value);
   if (runtime.viewScheduled) return;
   runtime.viewScheduled = true; queueMicrotask(drainViews);
 }

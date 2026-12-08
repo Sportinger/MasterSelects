@@ -6,9 +6,10 @@ const STATES = { offline: 'Not connected', joining: 'Connecting', live: 'Connect
 
 /** Opens sharing; in a shared project it shows who is here and whether own edits still wait. */
 export function ToolbarShare() {
-  const { roomId, connection, waiting, room, setDialog } = useCollabStore();
+  const { roomId, connection, waiting, room, available, setDialog } = useCollabStore();
   const people = new Set(room?.peers.map(peer => peer.memberId)).size;
   const state = connection === 'live' && !waiting ? `${people} here` : waiting ? `${waiting} to send` : STATES[connection];
+  if (!available && !roomId) return null;
   return (
     <button type="button" className="toolbar-save-status" data-phase={roomId && connection !== 'live' ? 'unsaved' : undefined} aria-haspopup="dialog" aria-label={roomId ? `People in this project: ${state}` : 'Share'}
       title={roomId ? `${STATES[connection]}. ${waiting ? `${waiting} of your edits are saved here and will be sent.` : 'People in this project'}` : 'Edit this project together with others'}

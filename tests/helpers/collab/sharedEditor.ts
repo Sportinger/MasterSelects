@@ -36,7 +36,7 @@ export class SharedEditor {
     this.coordinator.restore({ revisionId: last?.revisionId ?? null, generation: 0, entities: new Map(this.disk) }, 0);
     this.shown.clear(); for (const [key, entity] of this.disk) this.shown.set(key, entity);
     const stored = await readOutbox(async id => this.journals.get(id) ?? null, position.ownOrdinal);
-    this.shared = new SharedProject(this.coordinator, this.deviceId, position, stored, { project: changes => this.show(changes), notice: notice => { this.notices.push(notice); } });
+    this.shared = SharedProject.open(this.coordinator, this.deviceId, position, stored, { project: changes => this.show(changes), notice: notice => { this.notices.push(notice); } });
   }
   private show(changes: readonly LogicalEntityChange[]): void { for (const { entityKey, after } of changes) if (after) this.shown.set(entityKey, after); else this.shown.delete(entityKey); }
   get entities(): ReadonlyMap<EntityKey, EntityDTO> { return this.coordinator.getEntities(); }

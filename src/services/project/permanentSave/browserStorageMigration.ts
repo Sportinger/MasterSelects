@@ -127,6 +127,8 @@ export async function moveActiveProjectToPersistentBrowserStorage(openCopy: Open
   if (!session || !isTemporaryProjectLocation(session.location) || session.location.kind !== 'opfs') {
     throw new RepositoryError('conflict', 'The open project is not in temporary storage.');
   }
+  // The old copy goes away afterwards, also under the other tabs.
+  if (session.follower || session.writerSeat?.followers) throw new RepositoryError('conflict', 'This project is open in another tab. Close the other tabs, then save it permanently.');
   if (!session.opening.writable) throw new RepositoryError('ownership', 'This tab can only read the project. Take over editing first.');
   if (!await canUsePersistentBrowserStorage()) {
     throw new RepositoryError('unsupported', 'This browser still refuses its permanent project storage. Save to a folder or download a .msproj archive instead.');

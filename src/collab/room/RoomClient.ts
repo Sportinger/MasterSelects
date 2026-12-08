@@ -1,7 +1,7 @@
 import type { CollabClient } from '../client/CollabClient';
 import { COLLAB_RULES_VERSION, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabServerMessage } from '../protocol';
-import { MemorySequencerStore } from '../sequencer/MemorySequencerStore';
-import { Sequencer, type SequencerConnection } from '../sequencer/Sequencer';
+import { orderHere } from '../sequencer/orderHere';
+import type { Sequencer, SequencerConnection } from '../sequencer/Sequencer';
 import type { JsonValue } from '../../services/project/repository/contracts';
 import { ROOM_HOST, type IceServer, type RelayState, type ManageMessage, type OrderPosition, type RoomClientMessage, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
 
@@ -97,13 +97,8 @@ export class RoomClient {
     else this.peers.connect(host);
   }
   private startHosting(): void {
-    const store = new MemorySequencerStore(), sequencer = new Sequencer(store);
-    sequencer.takeOver(COLLAB_RULES_VERSION, this.client.order.lineage, this.view.members, this.client.createSnapshot());
-    const { term } = store.room()!.lineage.at(-1)!, own = this.view.peers.find(peer => peer.deviceId === this.client.deviceId)!;
-    this.hosted = { sequencer, term, connections: new Map() };
-    const connection: SequencerConnection = { send: message => this.client.receive(message), close: () => {} };
-    sequencer.connect(connection, own.memberId);
-    this.client.connect(message => sequencer.receive(connection, message));
+    const own = this.view.peers.find(peer => peer.deviceId === this.client.deviceId)!, { sequencer, term, connect } = orderHere(this.client, this.view.members, own.memberId);
+    this.hosted = { sequencer, term, connections: new Map() }; connect();
     this.sendToRoom?.({ type: 'hosting', term });
   }
   private stopHosting(): void {

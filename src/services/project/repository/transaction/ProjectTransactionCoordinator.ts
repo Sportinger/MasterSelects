@@ -15,7 +15,7 @@ export interface LogicalRevision {
   author?: RevisionAuthor; shared?: SharedRevisionPosition;
 }
 /** A confirmed operation of a shared project, as every member stores it. */
-export interface SharedRevision extends Required<Pick<LogicalRevision, 'revisionId' | 'label' | 'source' | 'createdAt' | 'shared' | 'changes'>> { author?: RevisionAuthor }
+export type SharedRevision = Pick<LogicalRevision, 'revisionId' | 'label' | 'source' | 'createdAt' | 'shared' | 'changes' | 'author'>;
 /**
  * Connects the coordinator to a shared project. A finished transaction becomes an operation instead of a
  * revision; revisions follow in the shared order (`publishSharedRevision`).
@@ -253,6 +253,12 @@ export class ProjectTransactionCoordinator {
   bindShared(binding: SharedProjectBinding | null): void {
     if (this.transactions.size) throw new RepositoryError('ownership', 'Finish open edits before changing project sharing');
     this.cancelNavigation(); this.heldShared.clear(); this.shared = binding; this.notify();
+  }
+  /** An edit is in progress, for example a drag. */
+  hasOpenEdits(): boolean { return this.transactions.size > 0; }
+  /** What unfinished edits changed so far. */
+  openChanges(include: (source: string) => boolean): LogicalEntityChange[] {
+    return [...this.transactions.values()].filter(tx => include(tx.source)).flatMap(tx => [...tx.after].map(([entityKey, after]) => ({ entityKey, before: tx.before.get(entityKey) ?? null, after })));
   }
   isShared(): boolean { return this.shared !== null; }
   /**
@@ -533,6 +539,26 @@ export class ProjectTransactionCoordinator {
     if (this.transactions.size || this.pending.size) throw new RepositoryError('ownership', 'Cannot restore over pending project operations');
     this.cancelNavigation(); this.entities = new Map(projection.entities); this.revisionId = projection.revisionId;
     this.generation = projection.generation; this.sequence = this.confirmed = sequence; this.redo = { ...redo }; this.notify();
+  }
+  /**
+   * This tab goes on writing after another one stored the history so far. Returns what the files lack of
+   * `confirmed`; the caller records it as the next revision.
+   */
+  continueFrom(stored: RepositoryProjection, redo: Record<string, string>, confirmed: ReadonlyMap<EntityKey, EntityDTO>): LogicalEntityChange[] {
+    for (const item of this.pending.values()) if (item.revision) { item.revision = undefined; item.group = undefined; item.run = async () => {}; }
+    this.revisionId = stored.revisionId; this.redo = { ...redo }; this.generation++;
+    const changes: LogicalEntityChange[] = [];
+    for (const entityKey of new Set([...stored.entities.keys(), ...confirmed.keys()])) {
+      const before = stored.entities.get(entityKey) ?? null, after = confirmed.get(entityKey) ?? null;
+      if (!sameContent(before, after)) changes.push({ entityKey, before, after });
+    }
+    this.notify(); return changes;
+  }
+  /** Steps that were undoable so far, oldest first, as far as this session remembers them. */
+  recentSteps(): LogicalRevision[] {
+    const steps: LogicalRevision[] = [];
+    for (let revision = this.revisionId ? this.localRevisions.get(this.revisionId) : undefined; revision; revision = revision.parentRevisionId ? this.localRevisions.get(revision.parentRevisionId) : undefined) steps.push(revision);
+    return steps.toReversed();
   }
   async handoff(action: () => Promise<void>): Promise<void> {
     if (this.transactions.size) throw new RepositoryError('ownership', 'Finish or cancel open gestures before switching projects');

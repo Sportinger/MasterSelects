@@ -4,7 +4,7 @@ import { readCommit, commitPath } from '../services/project/repository/persisten
 import { CommittedMetadataReader } from '../services/project/repository/index/CommittedMetadataReader';
 import { hashSourceResumable } from '../services/project/repository/segments/sourceHashCheckpoints';
 import { RepositoryJournalReader, createJournalIndexCache } from '../services/project/repository/journal/RepositoryJournalReader';
-import { RepositoryError, toRepositoryError, type RepositoryBackend, type RepositoryOwner } from '../services/project/repository/contracts';
+import { RepositoryError, toRepositoryError, type RepositoryBackend, type RepositoryDescriptor, type RepositoryOwner } from '../services/project/repository/contracts';
 import { createFsaRepositoryBackend } from '../services/project/repository/backends/fsaBackend';
 import { createOpfsRepositoryBackend } from '../services/project/repository/backends/opfsBackend';
 import { adoptBrowserStorageKind } from '../services/project/core/browserStorageRoot';
@@ -34,6 +34,7 @@ let index: IndexedDBMetadataIndex | null = null;
 let views: WorkspaceViewStore | null = null;
 let recovery: StorageOpenResult['recovery'] | null = null;
 /** Background startup cache refresh (see view-flush); close() waits for it before releasing the writer. */
+let opened: { descriptor: RepositoryDescriptor; workspaceId: string } | null = null;
 let startupCacheJob: Promise<void> = Promise.resolve();
 // Opening a project looks up one journal per entity; the index turns each lookup into a map read.
 const journalIndex = createJournalIndexCache();
@@ -91,7 +92,51 @@ async function close(): Promise<void> {
   await startupCacheJob; startupCacheJob = Promise.resolve();
   if (owner) await owner.release();
   index?.close(); index = null; owner = null; views = null; persistence = null; backend = null; recovery = null;
-  journalIndex.head = null; journalIndex.entries = null;
+  journalIndex.head = null; journalIndex.entries = null; opened = null;
+}
+/** Opens the history for writing: validates it, then appends to it. */
+async function recoverForWriting(descriptor: RepositoryDescriptor, signal: AbortSignal, report: typeof openProgress): Promise<StorageOpenResult['recovery']> {
+  try { index = await IndexedDBMetadataIndex.open(descriptor.repositoryId, requireBackend().locationId); }
+  catch { index = null; }
+  let progressAt = 0, openingRecovery = true;
+  indexedReady = index !== null; indexPhase = index ? 'rebuilding' : 'fallback';
+  // Retain the disposable index. Recovery still validates authoritative bytes;
+  // completed commit markers avoid rebuilding unchanged entries on every open.
+  persistence = new RepositoryPersistence(requireBackend(), descriptor, owner!, { sessionEpoch: epoch!, index: indexedReady ? index ?? undefined : undefined,
+    onIndexError: () => { indexedReady = false; indexPhase = 'fallback'; }, onIndexProgress: () => {
+      indexedRecords++;
+      if (openingRecovery && (performance.now() - progressAt >= 100 || indexedRecords === 1)) {
+        progressAt = performance.now(); report({ phase: 'recovery', processedRecords: indexedRecords });
+      }
+    } });
+  report({ phase: 'recovery', processedRecords: 0 });
+  const recovered = await persistence.recover(signal);
+  report({ phase: 'recovery', processedRecords: indexedRecords });
+  openingRecovery = false;
+  indexPhase = indexedReady ? 'ready' : 'fallback';
+  // Pay a full history validation once: snapshot the confirmed state now instead of at the next
+  // explicit save, so an unsaved close does not make every later open slow. No-op when current.
+  startupCacheJob = persistence.saveStartupCache().catch(() => {});
+  return recovered;
+}
+/** The tab that wrote this project is gone; this reading session goes on in its place. */
+async function acquireWriter(signal: AbortSignal): Promise<StorageOpenResult | null> {
+  const target = requireBackend();
+  if (!opened) throw new RepositoryError('ownership', 'Storage worker has no open repository');
+  const { descriptor, workspaceId } = opened;
+  // A first attempt got this far and failed afterwards.
+  if (owner && recovery) return { writable: true, writerEpoch: owner.writerEpoch, locationId: target.locationId, recovery };
+  const acquired = await target.acquireOwner(descriptor.repositoryId, signal);
+  if (!acquired) return null;
+  const readingViews = views;
+  try {
+    if (await attestWritableRepositoryLocation(descriptor.repositoryId, target.locationId) !== 'same-location') { await acquired.release(); return null; }
+    owner = acquired; journalIndex.head = null; journalIndex.entries = null; indexedRecords = 0;
+    views = new WorkspaceViewStore(target, owner, descriptor.repositoryId, workspaceId);
+    // The project stays open meanwhile, so there is no loading to report.
+    recovery = await recoverForWriting(descriptor, signal, () => {});
+    return { writable: true, writerEpoch: acquired.writerEpoch, locationId: target.locationId, recovery };
+  } catch (error) { owner = null; persistence = null; views = readingViews; index?.close(); index = null; indexedReady = false; indexPhase = 'fallback'; await acquired.release().catch(() => {}); throw error; }
 }
 async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: AbortSignal): Promise<StorageOpenResult> {
   if (backend) throw new RepositoryError('ownership', 'Close the previous worker repository before opening another');
@@ -149,33 +194,7 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
       catch (error) { console.warn('[ProjectStorage] Damaged project.msrepo.json could not be restored; the checked copy is used', error); }
     }
     if (owner) {
-
-      try { index = await IndexedDBMetadataIndex.open(descriptor.repositoryId, backend.locationId); }
-      catch { index = null; }
-    } else index = null;
-    let progressAt = 0; let openingRecovery = false;
-    if (owner) {
-      indexedReady = index !== null; indexPhase = index ? 'rebuilding' : 'fallback';
-      // Retain the disposable index. Recovery still validates authoritative bytes;
-      // completed commit markers avoid rebuilding unchanged entries on every open.
-      persistence = new RepositoryPersistence(backend, descriptor, owner, { sessionEpoch: epoch!, index: indexedReady ? index ?? undefined : undefined,
-        onIndexError: () => { indexedReady = false; indexPhase = 'fallback'; }, onIndexProgress: () => {
-          indexedRecords++;
-          if (openingRecovery && (performance.now() - progressAt >= 100 || indexedRecords === 1)) {
-            progressAt = performance.now(); openProgress({ phase: 'recovery', processedRecords: indexedRecords });
-          }
-        } });
-
-      openingRecovery = true;
-      openProgress({ phase: 'recovery', processedRecords: 0 });
-      recovery = await persistence.recover(signal);
-      openProgress({ phase: 'recovery', processedRecords: indexedRecords });
-      openingRecovery = false;
-
-      indexPhase = indexedReady ? 'ready' : 'fallback';
-      // Pay a full history validation once: snapshot the confirmed state now instead of at the next
-      // explicit save, so an unsaved close does not make every later open slow. No-op when current.
-      startupCacheJob = persistence.saveStartupCache().catch(() => {});
+      recovery = await recoverForWriting(descriptor, signal, openProgress);
       views = ownedViews ?? new WorkspaceViewStore(backend, owner, descriptor.repositoryId, request.workspaceId);
     } else {
       indexedReady = false; indexPhase = 'fallback';
@@ -189,6 +208,7 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
     if (ownershipReason === 'needs-copy-restore') recovery.warnings.push('Repository identity is registered at another location; use Copy/Restore to create an independent writer identity');
     else if (ownershipReason) recovery.warnings.push('Repository location identity registry is unavailable; opened read-only');
 
+    opened = { descriptor, workspaceId: request.workspaceId };
     return { ...(descriptorRepaired ? { descriptorRepaired } : {}), ownershipReason, writable: owner !== null, writerEpoch: owner?.writerEpoch ?? null, locationId: backend.locationId, recovery };
   } catch (error) {
     await owner?.release().catch(() => {}); index?.close(); owner = null; index = null; backend = null; persistence = null;
@@ -210,6 +230,7 @@ async function execute(request: StorageRequest, signal: AbortSignal, onRead?: Bl
   switch (request.type) {
     case 'open': return open(request, signal);
     case 'close': return close();
+    case 'acquire-writer': return acquireWriter(signal);
     case 'publish': {
       const result = await requireWriter().publish(draftPublication(request.batch), signal);
       if (recovery) {
@@ -404,7 +425,7 @@ scope.onmessage = event => {
   void (async () => {
     try {
       if (envelope.sessionEpoch !== epoch) throw new RepositoryError('ownership', 'Stale storage worker request epoch');
-      const serial = ['open', 'publish', 'close'].includes(envelope.request.type);
+      const serial = ['open', 'acquire-writer', 'publish', 'close'].includes(envelope.request.type);
       if (envelope.request.type === 'close') {
         for (const transfer of transfers.values()) transfer.stream.abort(new RepositoryError('cancelled', 'Storage session closing'));
         for (const [id, request] of requests) if (id !== envelope.requestId) request.abort();

@@ -2,8 +2,13 @@ import { RepositoryError, type BlobReference, type RepositoryErrorCode } from '.
 import type { NativeCommandRequest, NativeBlobRequest, StorageFailure, StorageRequest, StorageSuccess, StorageOpenProgress, StorageRequestProgress, RepositoryOpenProgress } from '../storageWorkerProtocol';
 import type { NativeRepositoryClient } from '../backends/nativeBackend';
 import { reportWorkerLoadFailure } from '../../../../runtime/workerLoadFailure';
+import { WriterMovedError } from '../tabs/tabSeats';
 import { noteFolderAccessFailure } from '../../folderAccess/folderAccessPause';
 
+/** Answered by the own worker even while another tab writes the project. */
+const OWN_REQUESTS = new Set<StorageRequest['type']>(['open', 'close', 'acquire-writer', 'hash-source', 'blob-hash', 'view-read', 'view-keys', 'view-update', 'view-flush']);
+/** Content never changes under its hash, so the own worker can read it; what it misses, the writing tab has. */
+const CONTENT_REQUESTS = new Set<StorageRequest['type']>(['blob-read', 'blob-range', 'verify-blob']);
 interface PendingRequest { type: StorageRequest['type']; resolve: (value: unknown) => void; reject: (error: unknown) => void; removeAbort: () => void; onProgress?: (bytes: number) => void; }
 export class StorageWorkerClient {
   readonly sessionEpoch = crypto.randomUUID();
@@ -97,8 +102,24 @@ export class StorageWorkerClient {
       if (!this.closed) this.worker.postMessage({ type: 'native-response', requestId: message.requestId, sessionEpoch: this.sessionEpoch, error: String(error) });
     }
   }
+  private writer: ((request: StorageRequest) => Promise<unknown>) | null = null;
+  /** Another tab writes the project: requests that need the current files go there. Null: this tab writes. */
+  follow(writer: ((request: StorageRequest) => Promise<unknown>) | null): void { this.writer = writer; }
   /** `onProgress` receives the bytes read so far by a whole-file request (blob-hash, blob-store-file). */
   request<T>(request: StorageRequest, signal?: AbortSignal, transfer: Transferable[] = [], onProgress?: (bytes: number) => void): Promise<T> {
+    if (!this.writer || OWN_REQUESTS.has(request.type)) return this.requestOwn(request, signal, transfer, onProgress);
+    return this.requestWriter<T>(this.writer, request, signal);
+  }
+  private async requestWriter<T>(writer: (request: StorageRequest) => Promise<unknown>, request: StorageRequest, signal?: AbortSignal): Promise<T> {
+    if (CONTENT_REQUESTS.has(request.type)) {
+      const own = await this.requestOwn<T>(request, signal).then(value => ({ value }), () => null);
+      if (own && own.value !== null) return own.value;
+    }
+    signal?.throwIfAborted();
+    try { const result = await writer(request) as T; signal?.throwIfAborted(); return result; }
+    catch (error) { if (error instanceof WriterMovedError) return this.requestOwn(request, signal); throw error; }
+  }
+  private requestOwn<T>(request: StorageRequest, signal?: AbortSignal, transfer: Transferable[] = [], onProgress?: (bytes: number) => void): Promise<T> {
     if (this.closed || this.fault || this.closing && request.type !== 'close') return Promise.reject(this.fault ?? new RepositoryError('ownership', 'Project storage worker session closed'));
     if (signal?.aborted) return Promise.reject(new RepositoryError('cancelled', 'Project storage request cancelled'));
     const requestId = crypto.randomUUID();

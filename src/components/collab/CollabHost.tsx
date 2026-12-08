@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { readInvitation } from '../../services/collab/roomSocket';
+import { fetchSharingAvailable, readInvitation } from '../../services/collab/roomSocket';
 import { useCollabStore } from '../../stores/collabStore';
 import { JoinDialog } from './JoinDialog';
+import { PresenceOverlay } from './PresenceOverlay';
 import { ShareDialog } from './ShareDialog';
 import './Collab.css';
 
@@ -21,6 +22,14 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
     read(); window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [setDialog]);
+  useEffect(() => { void fetchSharingAvailable().then(available => useCollabStore.setState({ available })); }, []);
+  const connected = useCollabStore(state => state.together);
+  useEffect(() => {
+    if (!connected) return;
+    let stop: (() => void) | null = null, ended = false;
+    void import('../../services/collab/presence').then(({ startPresence }) => { if (!ended) stop = startPresence(); });
+    return () => { ended = true; stop?.(); };
+  }, [connected]);
   const message = messages[0];
   useEffect(() => {
     if (!message) return;
@@ -29,6 +38,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
   }, [message, dismissMessage]);
   return (
     <>
+      {connected && <PresenceOverlay />}
       {dialog === 'share' && <ShareDialog onClose={() => setDialog(null)} />}
       {dialog === 'join' && invitation && <JoinDialog key={invitation} link={invitation} onClose={() => setDialog(null)} onJoined={() => { setDialog(null); onProjectOpened(); }} />}
       {message && (

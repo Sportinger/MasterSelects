@@ -14,6 +14,9 @@ function guestSecret(): string { let secret = localStorage.getItem(GUEST_KEY); i
 const greeting = (invite: string | null): string[] => ['masterselects-collab', `guest.${guestSecret()}`, ...(getCollabName() ? [`name.${base64url(getCollabName())}`] : []), ...(invite ? [`invite.${invite}`] : [])];
 const roomPath = (roomId: string): string => `/api/collab/rooms/${roomId}`;
 
+export async function fetchSharingAvailable(): Promise<boolean> {
+  try { const response = await fetch('/api/collab/status'); return response.ok && (await response.json() as { available?: unknown }).available === true; } catch { return false; }
+}
 export async function openRoom(roomId: string): Promise<void> {
   const response = await fetch(roomPath(roomId), { method: 'POST', headers: { 'X-Collab-Hello': greeting(null).join(', ') } });
   if (response.status === 401) throw new Error('Sign in to share a project.');

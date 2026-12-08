@@ -1,13 +1,15 @@
-import { CollabClient, containOperation, type CollabClientEvents, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
+import { CollabClient, containOperation, type CollabClientEvents, type CollabClientState, type ContainedOperations, type ProjectClient, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
 import { aggregateWrites, readAggregate, type EntityReader } from '../../collab/operations/aggregate';
 import { writePath, type LostStep, type OverwrittenValue, type RejectionCode } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
 import { planUndo } from '../../collab/operations/undoOperation';
 import { COLLAB_RULES_VERSION, type OperationAuthor, type OperationBody, type SubmitRefusal } from '../../collab/protocol';
 import type { ConfirmedOperation } from '../../collab/replica/Replica';
+import { TabMirror } from '../../collab/tabs/TabMirror';
+import type { StoredReferences, TabState } from '../../collab/tabs/tabProtocol';
 import { Logger } from '../logger';
 import type { CheckoutResult, EntityDTO, EntityKey, JsonValue, RecordReference, SharedRevisionPosition } from '../project/repository/contracts';
-import type { LogicalEntityChange, ProjectTransactionCoordinator, SharedProjectBinding } from '../project/repository/transaction/ProjectTransactionCoordinator';
+import type { LogicalEntityChange, ProjectTransactionCoordinator, SharedProjectBinding, SharedRevision } from '../project/repository/transaction/ProjectTransactionCoordinator';
 import { isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 import { UndoStack } from './UndoStack';
 
@@ -31,6 +33,8 @@ export interface SharedProjectHooks {
   /** Shows changed entities in the editor. Never called for what the person's own edit already shows. */
   project(changes: readonly LogicalEntityChange[]): void;
   notice(notice: CollabNotice): void;
+  /** Leaves out what an edit only picked up from the live preview of someone else's unfinished edit. */
+  ownPart?(body: OperationBody): OperationBody;
   /** False while the editor cannot take changes of others; call `coordinator.releaseShared()` afterwards. */
   ready?(): boolean;
 }
@@ -42,6 +46,11 @@ interface OutboxIndex { first: number; next: number }
 const OUTBOX_INDEX = 'collab/outbox', retainedJournal = (slot: number): string => `collab/retained/${slot}`;
 const RETAINED_BLOCK = 50, RETAINED_SLOTS = 48;
 const retainedSlot = (entry: { ordinal: number }): number => Math.floor(entry.ordinal / RETAINED_BLOCK) % RETAINED_SLOTS;
+/**
+ * `device`: the project is shared; this tab speaks for the device. `local`: not shared, only several tabs; nothing
+ * about it reaches the files. `mirror`: another tab writes the files and speaks for this one.
+ */
+export type SharingMode = 'device' | 'local' | 'mirror';
 export interface StoredOutbox { outbox: OutboxEntry[]; nextOrdinal: number; retained?: RetainedOperation[] }
 
 /** Own unconfirmed operations as stored, without those the stored history already contains. */
@@ -64,45 +73,89 @@ export async function readOutbox(readJournal: (id: string) => Promise<JsonValue 
 }
 
 /** One open project that other people edit too: connects the repository, the replica and the editor. */
-export class SharedProject implements SharedProjectBinding {
-  readonly client: CollabClient;
+export class SharedProject<Client extends ProjectClient = CollabClient> implements SharedProjectBinding {
+  client!: Client;
+  private mode: SharingMode;
+  private events: CollabClientEvents;
   private readonly coordinator: ProjectTransactionCoordinator;
-  private readonly hooks: SharedProjectHooks;
+  private hooks: SharedProjectHooks;
   private readonly undoStack = new UndoStack();
   private ownOrdinal: number;
   /** Contained operations at the last published revision. */
   private devices: Map<string, string>;
-  private nextOrdinal: number;
+  private nextOrdinal = 1;
   /** Operations per stored outbox block. */
   private readonly storedBlocks = new Map<number, string[]>();
   /** What the author was already told about an own operation. */
   private readonly reported = new Map<string, string>();
   /** Record references of own results. They describe this disk, so operations do not carry them. */
   private readonly references = new Map<EntityKey, RecordReference[]>();
-  constructor(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: StoredOutbox, hooks: SharedProjectHooks, events: CollabClientEvents = {}) {
-    this.coordinator = coordinator; this.hooks = hooks; this.ownOrdinal = position.ownOrdinal; this.nextOrdinal = stored.nextOrdinal; this.devices = new Map(position.devices);
-    for (const entry of stored.retained ?? []) this.storedRetained.set(retainedSlot(entry), entry.operationId);
-    this.client = new CollabClient(deviceId, { sequence: position.sequence, lineage: position.lineage, devices: position.devices, entities: coordinator.getEntities(), ...stored }, {
+  private constructor(coordinator: ProjectTransactionCoordinator, mode: SharingMode, position: { ownOrdinal: number; devices: ContainedOperations }, hooks: SharedProjectHooks, events: CollabClientEvents) {
+    this.coordinator = coordinator; this.mode = mode; this.hooks = hooks; this.events = events; this.ownOrdinal = position.ownOrdinal; this.devices = new Map(position.devices);
+    for (const step of coordinator.recentSteps()) this.undoStack.edited(step.revisionId, step.source, step.changes);
+  }
+  /** This tab writes the files and speaks for the device. */
+  static open(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: StoredOutbox, hooks: SharedProjectHooks, events: CollabClientEvents = {}, mode: 'device' | 'local' = 'device'): SharedProject {
+    const project = new SharedProject(coordinator, mode, position, hooks, events);
+    project.connectDevice(deviceId, { sequence: position.sequence, lineage: position.lineage, devices: position.devices, entities: coordinator.getEntities(), ...stored }); project.bind();
+    return project;
+  }
+  /** Works through the tab that writes the files. */
+  static mirror(coordinator: ProjectTransactionCoordinator, state: TabState, hooks: SharedProjectHooks, events: CollabClientEvents = {}): SharedProject<TabMirror> {
+    const project = new SharedProject<TabMirror>(coordinator, 'mirror', { ownOrdinal: 0, devices: state.devices }, hooks, events);
+    project.client = new TabMirror(state, project.clientEvents()); project.bind();
+    return project;
+  }
+  /** The writing tab is gone and this one takes its place. `missing`: what the files lack of the confirmed state. */
+  static takeOver(project: SharedProject<TabMirror>, mode: 'device' | 'local', deviceId: string, retained: readonly RetainedOperation[], missing: readonly LogicalEntityChange[], hooks: SharedProjectHooks, events: CollabClientEvents = {}): SharedProject {
+    const next = project as unknown as SharedProject, state = project.client.handover(), known = new Set(state.retained.map(entry => entry.operationId));
+    project.client.disconnect();
+    next.mode = mode; next.hooks = hooks; next.events = events; next.connectDevice(deviceId, { ...state, retained: [...retained.filter(entry => !known.has(entry.operationId) && entry.sequence <= state.sequence), ...state.retained] });
+    if (missing.length) next.publish({ revisionId: crypto.randomUUID(), label: 'Edits of a closed tab', source: 'background', createdAt: Date.now(), changes: missing.map(change => next.withReferences(change)) }, state.sequence);
+    next.storedBlocks.clear(); next.storeOutbox(state.outbox, state.nextOrdinal);
+    return next;
+  }
+  private connectDevice(deviceId: string, state: CollabClientState): void {
+    this.nextOrdinal = state.nextOrdinal;
+    for (const entry of state.retained ?? []) this.storedRetained.set(retainedSlot(entry), entry.operationId);
+    this.client = new CollabClient(deviceId, state, this.clientEvents()) as ProjectClient as Client;
+  }
+  private bind(): void {
+    const { pending: outbox, replica } = this.client;
+    this.coordinator.bindShared(this);
+    if (this.mode !== 'mirror') for (const entry of outbox) this.undoStack.edited(entry.operationId, entry.body.source, replica.pendingWrites(entry.operationId) ?? []);
+    // Edits made before the last close, or in another tab, that are not confirmed yet.
+    this.show([...new Set(outbox.flatMap(entry => (replica.pendingWrites(entry.operationId) ?? []).map(write => write.entityKey)))]);
+  }
+  private clientEvents(): CollabClientEvents {
+    const { events } = this;
+    return {
       ...events,
       confirmed: (operations, visible) => { this.confirmed(operations); this.show(visible.map(write => write.entityKey)); events.confirmed?.(operations, visible); },
+      changed: visible => { this.show(visible.map(write => write.entityKey)); events.changed?.(visible); },
+      references: references => { for (const [key, value] of references) this.references.set(key, value); },
       refused: (entry, code, visible) => {
         this.undoStack.removed(entry.operationId); this.storedBlocks.clear(); this.storeOutbox(this.client.pending, this.nextOrdinal); this.show(visible.map(write => write.entityKey));
-        this.hooks.notice({ kind: 'rejected', label: entry.body.label, code, entities: [], body: entry.body }); events.refused?.(entry, code, visible);
+        if (this.client.isMine(entry.operationId)) this.hooks.notice({ kind: 'rejected', label: entry.body.label, code, entities: [], body: entry.body });
+        events.refused?.(entry, code, visible);
       },
       reset: (sequence, visible, confirmed) => {
         this.devices = new Map(this.client.order.devices);
-        this.coordinator.publishSharedRevision({ revisionId: crypto.randomUUID(), label: 'Catch up with the shared project', source: 'background', createdAt: Date.now(), shared: this.position(sequence), changes: confirmed.map(write => this.withReferences(write)) });
+        this.publish({ revisionId: crypto.randomUUID(), label: 'Catch up with the shared project', source: 'background', createdAt: Date.now(), changes: confirmed.map(write => this.withReferences(write)) }, sequence);
         this.show(visible.map(write => write.entityKey)); events.reset?.(sequence, visible, confirmed);
       },
       retained: entries => { this.storeRetained(entries); events.retained?.(entries); },
       absorbed: entries => { this.ownOrdinal = entries.at(-1)!.ordinal; events.absorbed?.(entries); },
       outbox: (entries, nextOrdinal) => { this.storeOutbox(entries, nextOrdinal); events.outbox?.(entries, nextOrdinal); },
-    });
-    coordinator.bindShared(this);
-    for (const entry of stored.outbox) this.undoStack.edited(entry.operationId, entry.body.source, this.client.replica.pendingWrites(entry.operationId) ?? []);
-    // Edits made before the last close that the others do not have yet.
-    this.show([...new Set(stored.outbox.flatMap(entry => (this.client.replica.pendingWrites(entry.operationId) ?? []).map(write => write.entityKey)))]);
+    };
   }
+  /** Records the next step of the shared history. The files of a project that is not shared say nothing about tabs. */
+  private publish(revision: Omit<SharedRevision, 'shared'>, sequence: number, undoes?: string): void {
+    const { author: _author, ...plain } = revision;
+    this.coordinator.publishSharedRevision(this.mode === 'device' ? { ...revision, shared: { ...this.position(sequence), ...(undoes ? { undoes } : {}) } } : plain);
+  }
+  /** Another tab edited through this one. */
+  showEdited(writes: readonly LogicalEntityChange[]): void { this.show(writes.map(write => write.entityKey)); }
   close(): void { this.client.disconnect(); this.coordinator.bindShared(null); }
 
   current(key: EntityKey): EntityDTO | null {
@@ -111,16 +164,20 @@ export class SharedProject implements SharedProjectBinding {
   }
   /** `reader`: the state the person saw, which can lack changes others made to the objects held during this edit. */
   commit(edit: { label: string; source: string; changes: readonly LogicalEntityChange[] }, reader: EntityReader = this.coordinator.getEntities()): void {
-    for (const change of edit.changes) if (change.after?.references.length) this.references.set(change.entityKey, [...change.after.references]);
+    const references: StoredReferences = edit.changes.flatMap(({ entityKey, after }) => after?.references.length ? [[entityKey, [...after.references]]] : []);
+    for (const [key, value] of references) this.references.set(key, value);
+    if (references.length) this.client.sendReferences(references);
     if (!this.mayEdit()) {
       this.hooks.notice({ kind: 'rejected', label: edit.label, code: 'role', entities: [], body: { rules: COLLAB_RULES_VERSION, label: edit.label, source: edit.source, createdAt: Date.now(), steps: [] } }); return;
     }
     const derived = deriveOperation(edit.changes, reader, { label: edit.label, source: edit.source, createdAt: Date.now() });
     if (!derived) return;
+    const body = this.hooks.ownPart?.(derived.body) ?? derived.body;
+    if (!body.steps.length) return;
     if (!derived.intentful) log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
-    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, derived.body);
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, body);
     if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
-    this.report(operationId, derived.body, outcome);
+    this.report(operationId, body, outcome);
   }
   /** Puts back own values someone replaced. An ordinary edit: the timeline rules apply and it can be undone. */
   restoreValues(values: readonly OverwrittenValue[], label: string): void {
@@ -162,23 +219,21 @@ export class SharedProject implements SharedProjectBinding {
 
   private confirmed(operations: readonly ConfirmedOperation[]): void {
     for (const operation of operations) {
-      const { outcome, body } = operation;
+      const { outcome, body } = operation, mine = operation.own && this.client.isMine(operation.operationId);
       containOperation(this.devices, operation.author.deviceId, operation.operationId);
       const entry = this.client.pending.find(candidate => candidate.operationId === operation.operationId);
       if (entry) this.ownOrdinal = Math.max(this.ownOrdinal, entry.ordinal);
       if (outcome.status === 'applied') {
-        if (operation.own) this.undoStack.confirmed(operation.operationId, outcome.writes);
-        this.coordinator.publishSharedRevision({ revisionId: operation.operationId, label: body!.label, source: body!.source, createdAt: operation.acceptedAt, author: operation.author,
-          shared: { ...this.position(operation.sequence), ...(body!.undoes ? { undoes: body!.undoes } : {}) },
-          changes: outcome.writes.map(write => this.withReferences(write)) });
-      } else if (operation.own) this.undoStack.removed(operation.operationId);
-      if (operation.own && body) { this.report(operation.operationId, body, outcome); this.reported.delete(operation.operationId); }
-      if (!operation.own && outcome.status === 'applied' && outcome.overwritten.length && !isSystemRevisionSource(body!.source)) {
+        if (mine) this.undoStack.confirmed(operation.operationId, outcome.writes);
+        this.publish({ revisionId: operation.operationId, label: body!.label, source: body!.source, createdAt: operation.acceptedAt, author: operation.author, changes: outcome.writes.map(write => this.withReferences(write)) }, operation.sequence, body!.undoes);
+      } else if (mine) this.undoStack.removed(operation.operationId);
+      if (mine && body) { this.report(operation.operationId, body, outcome); this.reported.delete(operation.operationId); }
+      if (!mine && operation.author.deviceId !== this.client.deviceId && outcome.status === 'applied' && outcome.overwritten.length && !isSystemRevisionSource(body!.source)) {
         const mine = outcome.overwritten.filter(value => this.setByMe(value));
         if (mine.length) this.hooks.notice({ kind: 'overwritten', label: body!.label, by: operation.author, values: mine });
       }
     }
-    for (const operation of operations) if (operation.own) this.rememberOwn(operation);
+    for (const operation of operations) if (operation.own && this.client.isMine(operation.operationId)) this.rememberOwn(operation);
   }
   private position(sequence: number): SharedRevisionPosition {
     return { sequence, ownOrdinal: this.ownOrdinal, lineage: [...this.client.order.lineage], devices: [...this.devices] };
@@ -215,6 +270,7 @@ export class SharedProject implements SharedProjectBinding {
   private readonly storedRetained = new Map<number, string>();
   /** A ring of blocks by local count: one confirmation rewrites one block. */
   private storeRetained(entries: readonly RetainedOperation[]): void {
+    if (this.mode !== 'device') return;
     const slots = new Map<number, Omit<RetainedOperation, 'body'>[]>();
     for (const { body: _body, ...entry } of entries) {
       const slot = retainedSlot(entry), list = slots.get(slot);
@@ -229,6 +285,7 @@ export class SharedProject implements SharedProjectBinding {
   /** Writes only the block that changed, so hours of offline work do not rewrite the whole outbox per edit. */
   private storeOutbox(entries: readonly OutboxEntry[], nextOrdinal: number): void {
     this.nextOrdinal = nextOrdinal;
+    if (this.mode !== 'device') return;
     const blocks = new Map<number, Omit<OutboxEntry, 'body'>[]>();
     for (const { body: _body, ...entry } of entries) {
       const block = Math.floor(entry.ordinal / OUTBOX_BLOCK), list = blocks.get(block);

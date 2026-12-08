@@ -1,11 +1,14 @@
 import { ReadonlyWorkspace } from './persistence/ReadonlyWorkspace';
 import { readNavigationPreferences } from './persistence/navigationPreferences';
 import { RepositoryError } from './contracts';
-import type { EntityDTO, JsonValue, NavigationPayload, RepositoryDescriptor, RepositoryProjection, RepositoryRecord } from './contracts';
+import type { EntityDTO, EntityKey, JsonValue, NavigationPayload, RepositoryDescriptor, RepositoryProjection, RepositoryRecord } from './contracts';
 import type { RepositoryLocation, StorageOpenResult, RepositoryOpenProgress } from './storageWorkerProtocol';
 import { StorageWorkerClient } from './persistence/StorageWorkerClient';
 import { WorkerCoordinatorStorage } from './transaction/WorkerCoordinatorStorage';
 import { ProjectTransactionCoordinator, type CoordinatorActivation } from './transaction/ProjectTransactionCoordinator';
+import type { TabState } from '../../../collab/tabs/tabProtocol';
+import { FollowerSeat, WriterSeat } from './tabs/tabSeats';
+import type { LogicalEntityChange } from './transaction/ProjectTransactionCoordinator';
 import type { NativeRepositoryClient } from './backends/nativeBackend';
 import { getBrowserStorageKind } from '../core/browserStorageRoot';
 
@@ -18,6 +21,26 @@ const openSessions: Set<RepositorySession> = import.meta.hot?.data?.openReposito
 if (import.meta.hot) import.meta.hot.dispose(data => { data.openRepositorySessions = openSessions; });
 export function getOpenRepositorySessions(): readonly RepositorySession[] { return [...openSessions]; }
 
+interface StoredHead { cursor: NavigationPayload; projection: RepositoryProjection; redo: Record<string, string> }
+async function readCursor(client: StorageWorkerClient, opening: StorageOpenResult, workspaceId: string, signal?: AbortSignal): Promise<NavigationPayload | null> {
+  const preferred = opening.recovery.heads[`navigation:${workspaceId}`];
+  let cursor: NavigationPayload | null = null;
+  for (const [key, reference] of Object.entries(opening.recovery.heads)) {
+    if (!key.startsWith('navigation:') || (preferred && key !== `navigation:${workspaceId}`)) continue;
+    const record = await client.request<RepositoryRecord>({ type: 'record', reference }, signal);
+    if (record.kind !== 'navigation') throw new RepositoryError('corrupt', 'Workspace navigation head has the wrong record type');
+    const candidate = record.payload as unknown as NavigationPayload;
+    if (!cursor || candidate.sequence > cursor.sequence) cursor = candidate;
+  }
+  return cursor;
+}
+async function readHead(client: StorageWorkerClient, cursor: NavigationPayload, signal?: AbortSignal): Promise<StoredHead> {
+  const projection = await client.request<RepositoryProjection>({ type: 'projection', reference: cursor.revision, generation: 1 }, signal);
+  return { cursor, projection, redo: await readNavigationPreferences(cursor, reference => client.request<RepositoryRecord>({ type: 'record', reference }, signal)) };
+}
+/** What a tab that works through another one starts from; `first` of its seat carries the project itself. */
+export interface TabWorkspace { workspace: JsonValue; revisionId: string | null }
+
 /** A single location/owner/session, prepared completely before editor activation. */
 export class RepositorySession {
   private closed = false;
@@ -28,30 +51,44 @@ export class RepositorySession {
   readonly client: StorageWorkerClient;
   readonly storage: WorkerCoordinatorStorage;
   readonly coordinator: ProjectTransactionCoordinator;
+  /** Set while another tab of this browser writes the project and this one works through it. */
+  follower: FollowerSeat | null = null;
+  /** Serves other tabs with the same project; null where the browser offers no way between tabs. */
+  writerSeat: WriterSeat | null = null;
+  private startWorkspace: JsonValue = null;
   private constructor(descriptor: RepositoryDescriptor, location: RepositoryLocation, opening: StorageOpenResult, client: StorageWorkerClient, storage: WorkerCoordinatorStorage, coordinator: ProjectTransactionCoordinator) {
     this.descriptor = descriptor; this.location = location; this.opening = opening; this.client = client; this.storage = storage; this.coordinator = coordinator;
       if (!opening.writable) this.readerWorkspace = new ReadonlyWorkspace(`${descriptor.repositoryId}:${opening.locationId}:${coordinator.workspaceId}`);
     }
   static async open(options: RepositorySessionOptions): Promise<RepositorySession> {
     const client = new StorageWorkerClient(options.nativeClient, options.onOpenProgress);
+    let writerSeat: WriterSeat | null = null;
     try {
 
-      const opening = await client.request<StorageOpenResult>({ type: 'open', location: options.location,
+      let opening = await client.request<StorageOpenResult>({ type: 'open', location: options.location,
         descriptor: options.descriptor, workspaceId: options.workspaceId, browserStorage: (options.location.kind === 'opfs' ? options.location.store : undefined) ?? getBrowserStorageKind() ?? undefined }, options.signal);
 
+      const tabs = `ms.repository.tabs:${options.descriptor.repositoryId}:${opening.locationId}`;
+      // Already while the history is read: a second tab must find this one.
+      if (opening.writable) writerSeat = WriterSeat.open(tabs);
+      const follower = opening.writable || opening.ownershipReason ? null : await FollowerSeat.join(tabs, options.signal);
+      if (follower) {
+        try {
+          const start = await follower.call<TabWorkspace>('workspace');
+          opening = { ...opening, writable: true };
+          const storage = new WorkerCoordinatorStorage(client, opening, follower);
+          const coordinator = new ProjectTransactionCoordinator(options.descriptor.repositoryId, options.workspaceId, storage, options.activation);
+          coordinator.restore({ revisionId: start.revisionId, generation: 1, entities: new Map((follower.first as { state: TabState }).state.entities) }, opening.recovery.operationSequence);
+          client.follow(request => follower.call('storage', [request]));
+          const session = new RepositorySession(options.descriptor, options.location, opening, client, storage, coordinator);
+          session.follower = follower; session.startWorkspace = start.workspace;
+          openSessions.add(session); return session;
+        } catch (error) { follower.close(); throw error; }
+      }
       const storage = new WorkerCoordinatorStorage(client, opening);
       const coordinator = new ProjectTransactionCoordinator(options.descriptor.repositoryId, options.workspaceId, storage, options.activation);
       options.onOpenProgress?.({ phase: 'projection' });
-      const preferred = opening.recovery.heads[`navigation:${options.workspaceId}`];
-      let cursor: NavigationPayload | null = null;
-      for (const [key, reference] of Object.entries(opening.recovery.heads)) {
-        if (!key.startsWith('navigation:') || (preferred && key !== `navigation:${options.workspaceId}`)) continue;
-
-        const record = await client.request<RepositoryRecord>({ type: 'record', reference }, options.signal);
-        if (record.kind !== 'navigation') throw new RepositoryError('corrupt', 'Workspace navigation head has the wrong record type');
-        const candidate = record.payload as unknown as NavigationPayload;
-        if (!cursor || candidate.sequence > cursor.sequence) cursor = candidate;
-      }
+      let cursor = await readCursor(client, opening, options.workspaceId, options.signal);
       if (!opening.writable) {
         const local = storage.readReaderNavigation(options.workspaceId) as { revisionId?: string; redoPreferences?: Record<string, string>; sequence?: number } | null;
         if (local?.revisionId) {
@@ -61,8 +98,7 @@ export class RepositorySession {
       }
       if (cursor) {
 
-        const projection = await client.request<RepositoryProjection>({ type: 'projection', reference: cursor.revision, generation: 1 }, options.signal);
-        const redo = await readNavigationPreferences(cursor, reference => client.request<RepositoryRecord>({ type: 'record', reference }, options.signal));
+        const { projection, redo } = await readHead(client, cursor, options.signal);
         coordinator.restore(projection, opening.recovery.operationSequence, redo);
 
         await storage.bindProjection(cursor.revisionId, options.signal, cursor.revision);
@@ -71,8 +107,9 @@ export class RepositorySession {
         coordinator.restore({ revisionId: null, generation: 0, entities: new Map() }, opening.recovery.operationSequence);
       }
       const session = new RepositorySession(options.descriptor, options.location, opening, client, storage, coordinator);
+      session.writerSeat = writerSeat;
       openSessions.add(session); return session;
-    } catch (error) { await client.close().catch(() => {}); throw error; }
+    } catch (error) { await client.close().catch(() => {}); writerSeat?.close(); throw error; }
   }
   /**
    * Commits the first revision. `flush: false` leaves the confirmation to the caller, who writes the
@@ -91,16 +128,31 @@ export class RepositorySession {
       throw error;
     }
   }
+  /**
+   * The tab that wrote the files is gone: this one goes on. `confirmed` is the state all tabs agreed on. Returns
+   * what the files lack of it, or null when another tab was faster.
+   */
+  async takeOverWriting(confirmed: () => ReadonlyMap<EntityKey, EntityDTO>): Promise<LogicalEntityChange[] | null> {
+    const opening = await this.client.request<StorageOpenResult | null>({ type: 'acquire-writer' });
+    if (!opening) return null;
+    this.client.follow(null);
+    const cursor = await readCursor(this.client, opening, this.coordinator.workspaceId), head = cursor && await readHead(this.client, cursor);
+    if (cursor) await this.storage.bindProjection(cursor.revisionId, undefined, cursor.revision);
+    Object.assign(this.opening, opening); this.follower = null; this.startWorkspace = null; this.storage.continueAsWriter(opening);
+    return this.coordinator.continueFrom(head?.projection ?? { revisionId: null, generation: 0, entities: new Map() }, head?.redo ?? {}, confirmed());
+  }
   async updateView(key: string, value: JsonValue): Promise<number> {
+    // Layout, playhead and selection stay in this tab; stored fields travel with the edits (see tabCollab).
+    if (this.follower) return 0;
     const sequence = this.readerWorkspace ? this.readerWorkspace.write(key, value) : await this.client.request<number>({ type: 'view-update', key, value });
     this.coordinator.noteView(key, sequence); return sequence;
   }
   /** Existing view keys for this workspace, or null for local read-only views (probe per key instead). */
-  async viewKeys(): Promise<Set<string> | null> { return this.readerWorkspace ? null : new Set(await this.client.request<string[]>({ type: 'view-keys' })); }
-  readView(key: string, previous = false): Promise<JsonValue | null> { const local = previous ? null : this.readerWorkspace?.read(key); if (local !== null && local !== undefined) return Promise.resolve(local); return this.client.request({ type: 'view-read', key, ...(previous ? { previous: true } : {}) }); }
+  async viewKeys(): Promise<Set<string> | null> { if (this.follower) return new Set(); return this.readerWorkspace ? null : new Set(await this.client.request<string[]>({ type: 'view-keys' })); }
+  readView(key: string, previous = false): Promise<JsonValue | null> { if (this.follower) return Promise.resolve(key === 'project' ? this.startWorkspace : null); const local = previous ? null : this.readerWorkspace?.read(key); if (local !== null && local !== undefined) return Promise.resolve(local); return this.client.request({ type: 'view-read', key, ...(previous ? { previous: true } : {}) }); }
   async close(): Promise<void> {
     if (this.closed) return;
-    await this.coordinator.handoff(async () => { try { await this.storage.close(); } finally { this.closed = true; openSessions.delete(this); } });
+    await this.coordinator.handoff(async () => { try { await this.storage.close(); } finally { this.closed = true; openSessions.delete(this); this.leaveTabs(); } });
   }
   /**
    * Ends a session whose files are gone without the final save `close` needs: that save can only fail.
@@ -108,6 +160,7 @@ export class RepositorySession {
    */
   async abandon(): Promise<void> {
     if (this.closed) return;
-    try { await this.storage.close(); } finally { this.closed = true; openSessions.delete(this); }
+    try { await this.storage.close(); } finally { this.closed = true; openSessions.delete(this); this.leaveTabs(); }
   }
+  private leaveTabs(): void { this.follower?.close(); this.writerSeat?.close(); }
 }

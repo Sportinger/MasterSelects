@@ -42,7 +42,7 @@ function install() {
   for (const [key, entity] of encoded.entities) coordinator.write(seed, key, entity);
   coordinator.commit(seed);
   cleanup = installEditorRepositorySession({ opening: { writable: true }, coordinator, updateView: async () => 1 } as unknown as RepositorySession);
-  shared = new SharedProject(coordinator, 'me', { sequence: 0, ownOrdinal: 0, lineage: [], devices: [] }, { outbox: [], nextOrdinal: 1 }, { project: changes => projectSharedChanges(changes, coordinator.getEntities()), notice: () => {}, ready: () => !isEditorCancelling() });
+  shared = SharedProject.open(coordinator, 'me', { sequence: 0, ownOrdinal: 0, lineage: [], devices: [] }, { outbox: [], nextOrdinal: 1 }, { project: changes => projectSharedChanges(changes, coordinator.getEntities()), notice: () => {}, ready: () => !isEditorCancelling() });
   const member = { memberId: 'me', name: 'Me', kind: 'person', role: 'edit' } as const;
   shared.client.connect(() => {}); shared.client.receive({ type: 'welcome', lineage: [{ term: 't', at: 0 }], fork: null, member, members: [member], head: 0, floor: 0, snapshot: null, deviceSequence: 1 });
   sequence = 0;

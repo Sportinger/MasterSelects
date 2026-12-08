@@ -2,6 +2,7 @@ import type { EntityDTO, EntityKey, JsonValue } from '../../services/project/rep
 import { COLLAB_PROTOCOL_VERSION, COLLAB_RULES_VERSION, type CollabClientMessage, type CollabInvite, type CollabMember, type CollabServerMessage, type OperationBody, type OrderLineage, type SequencedOperation, type SnapshotChunk, type SubmitRefusal, type SubmittedOperation } from '../protocol';
 import type { EntityWrite } from '../operations/aggregate';
 import type { OperationOutcome } from '../operations/applyOperation';
+import type { StoredReferences } from '../tabs/tabProtocol';
 import { Replica, type ConfirmedOperation } from '../replica/Replica';
 
 /** Comment operations may only touch objects under this prefix; every replica checks it. */
@@ -43,12 +44,42 @@ export interface CollabClientEvents {
   status?(status: CollabClientStatus): void;
   presence?(memberId: string, deviceId: string, state: JsonValue | null): void;
   members?(members: readonly CollabMember[]): void;
+  /** What is shown changed without a confirmation: another tab of this device edited. */
+  changed?(visible: readonly EntityWrite[]): void;
+  /** Another tab stored results in the project files. */
+  references?(references: StoredReferences): void;
   invites?(invites: readonly Omit<CollabInvite, 'secretHash'>[]): void;
 }
 export type CollabClientStatus = { state: 'offline' | 'joining' | 'live' } | { state: 'denied'; code: Extract<CollabServerMessage, { type: 'denied' }>['code'] };
 
+/** Follows a client without taking part, in the order things happen to its replica. */
+export interface CollabClientObserver {
+  submitted(entry: OutboxEntry): void;
+  sequenced(operations: readonly SequencedOperation[]): void;
+  refused(entry: OutboxEntry, code: SubmitRefusal): void;
+  reset(): void;
+  references(references: StoredReferences): void;
+  member(member: CollabMember | null): void;
+  presence(memberId: string, deviceId: string, state: JsonValue | null): void;
+}
+/** What a project needs from its connection to the others: this device's own one, or the tab that writes the files. */
+export interface ProjectClient {
+  readonly deviceId: string;
+  readonly replica: Replica;
+  readonly member: CollabMember | null;
+  readonly pending: readonly OutboxEntry[];
+  readonly order: { lineage: OrderLineage; devices: ContainedOperations };
+  /** Made in this tab. An edit of another tab is reported there. */
+  isMine(operationId: string): boolean;
+  submit(operationId: string, operation: OperationBody, scope?: SubmittedOperation['scope']): OperationOutcome;
+  sendPresence(state: JsonValue): void;
+  /** Tells the other tabs of this device where results are stored. */
+  sendReferences(references: StoredReferences): void;
+  disconnect(): void;
+}
+
 /** One device in a shared project. Knows no transport: the host hands messages in and out. */
-export class CollabClient {
+export class CollabClient implements ProjectClient {
   readonly deviceId: string;
   readonly replica: Replica;
   member: CollabMember | null = null;
@@ -76,6 +107,9 @@ export class CollabClient {
   private nextLineage: OrderLineage = [];
   private snapshot: { id: string; chunks: Map<number, SnapshotChunk> } | null = null;
   private status: CollabClientStatus = { state: 'offline' };
+  private readonly observers = new Set<CollabClientObserver>();
+  /** Unconfirmed operations another tab of this device made. */
+  private readonly foreign = new Set<string>();
   constructor(deviceId: string, state: CollabClientState, events: CollabClientEvents = {}) {
     this.deviceId = deviceId; this.events = events; this.outbox = [...state.outbox]; this.nextOrdinal = state.nextOrdinal; this.lineage = state.lineage ?? []; this.devices = new Map(state.devices ?? []); this.retained = [...state.retained ?? []];
     this.replica = new Replica(state.entities, state.sequence, state.outbox);
@@ -84,6 +118,12 @@ export class CollabClient {
   /** Belongs to the confirmed state at the current sequence. */
   get order(): { lineage: OrderLineage; devices: ContainedOperations } { return { lineage: this.lineage, devices: [...this.devices] }; }
   getStatus(): CollabClientStatus { return this.status; }
+  get upcomingOrdinal(): number { return this.nextOrdinal; }
+  observe(observer: CollabClientObserver): () => void { this.observers.add(observer); return () => { this.observers.delete(observer); }; }
+  isMine(operationId: string): boolean { return !this.foreign.has(operationId); }
+  setForeign(operationId: string, foreign: boolean): void { if (foreign) this.foreign.add(operationId); else this.foreign.delete(operationId); }
+  /** Waiting for its place, or recently placed. */
+  knows(operationId: string): boolean { return [...this.outbox, ...this.retained].some(entry => entry.operationId === operationId); }
 
   connect(send: (message: CollabClientMessage) => void): void {
     this.send = send; this.early.clear(); this.snapshot = null; this.numbers.clear(); this.welcomed = false; this.unread = []; this.fork = null; this.needsSnapshot = false; this.catchUp = null; this.setStatus({ state: 'joining' });
@@ -98,11 +138,22 @@ export class CollabClient {
     const outcome = this.replica.submit({ operationId, body });
     // Impossible already in the state this device knows: the author hears it now, the others never see it.
     if (outcome.status === 'rejected') { this.replica.drop(operationId); return outcome; }
-    const entry: OutboxEntry = { ordinal: this.nextOrdinal++, operationId, scope, payload, body };
-    this.outbox.push(entry); this.saveOutbox();
-    if (this.status.state === 'live') this.transmit([entry]);
+    this.enqueue({ ordinal: this.nextOrdinal++, operationId, scope, payload, body });
     return outcome;
   }
+  /** Hands on an edit of another tab, whatever it does here. Returns what it changed. */
+  pass(operationId: string, body: OperationBody, scope: SubmittedOperation['scope']): readonly EntityWrite[] {
+    const outcome = this.replica.submit({ operationId, body });
+    this.enqueue({ ordinal: this.nextOrdinal++, operationId, scope, payload: JSON.stringify(body), body });
+    return outcome.status === 'applied' ? outcome.writes : [];
+  }
+  private enqueue(entry: OutboxEntry): void {
+    this.outbox.push(entry); this.saveOutbox();
+    for (const observer of this.observers) observer.submitted(entry);
+    if (this.status.state === 'live') this.transmit([entry]);
+  }
+  sendReferences(references: StoredReferences): void { for (const observer of this.observers) observer.references(references); }
+  takeReferences(references: StoredReferences): void { this.events.references?.(references); this.sendReferences(references); }
   sendPresence(state: JsonValue): void { if (this.status.state === 'live') this.send?.({ type: 'presence', state }); }
   manage(message: Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>): void { this.send?.(message); }
 
@@ -112,7 +163,7 @@ export class CollabClient {
       case 'welcome': {
         if (this.welcomed) break; // a repeated welcome must not give the same numbers again
         this.welcomed = true;
-        this.member = message.member; this.events.members?.(message.members);
+        this.member = message.member; this.events.members?.(message.members); this.tellMember();
         this.nextNumber = message.deviceSequence; this.catchUp = message.head;
         this.fork = message.fork;
         this.nextLineage = message.lineage;
@@ -130,11 +181,14 @@ export class CollabClient {
         if (!entry) break;
         const visible = this.replica.drop(entry.operationId);
         this.outbox = this.outbox.filter(candidate => candidate !== entry); this.saveOutbox();
-        this.events.refused?.(entry, message.code, visible); break;
+        for (const observer of this.observers) observer.refused(entry, message.code);
+        this.events.refused?.(entry, message.code, visible); this.foreign.delete(entry.operationId); break;
       }
-      case 'presence': this.events.presence?.(message.memberId, message.deviceId, message.state); break;
+      case 'presence':
+        for (const observer of this.observers) observer.presence(message.memberId, message.deviceId, message.state);
+        this.events.presence?.(message.memberId, message.deviceId, message.state); break;
       case 'members':
-        this.member = message.members.find(member => member.memberId === this.member?.memberId) ?? this.member;
+        this.member = message.members.find(member => member.memberId === this.member?.memberId) ?? this.member; this.tellMember();
         this.events.members?.(message.members); break;
       case 'invites': this.events.invites?.(message.invites); break;
       case 'snapshot': this.takeSnapshot(message.chunk); break;
@@ -185,6 +239,7 @@ export class CollabClient {
     const { visible, confirmed } = this.replica.reset(new Map(state.entities), chunk.sequence, this.outbox);
     if (this.replica.digest() !== chunk.digest) throw new Error('The shared project snapshot is damaged');
     if (contained.length) this.events.absorbed?.(contained);
+    for (const observer of this.observers) observer.reset();
     this.events.reset?.(chunk.sequence, visible, confirmed); this.goLive();
     this.send?.({ type: 'fetch', since: chunk.sequence });
   }
@@ -200,11 +255,13 @@ export class CollabClient {
       for (const { author, operationId } of ready) containOperation(this.devices, author.deviceId, operationId);
       const { confirmed, visible } = this.replica.confirm(ready.map(operation => ({ operationId: operation.operationId, sequence: operation.sequence,
         acceptedAt: operation.acceptedAt, author: operation.author, body: readPayload(operation) })));
+      for (const observer of this.observers) observer.sequenced(ready);
       // The outbox still lists them while the event runs: the host stores the history first, then the shorter outbox.
       this.events.confirmed?.(confirmed, visible);
       const count = this.outbox.length;
       this.outbox = this.outbox.filter(entry => !places.has(entry.operationId));
       if (this.outbox.length !== count) this.saveOutbox();
+      for (const id of places.keys()) this.foreign.delete(id);
     }
     this.goLive();
     if (this.early.size && head > this.replica.sequence) this.send?.({ type: 'fetch', since: this.replica.sequence });
@@ -232,12 +289,13 @@ export class CollabClient {
     }
     flush();
   }
+  private tellMember(): void { for (const observer of this.observers) observer.member(this.member); }
   private saveOutbox(): void { this.events.outbox?.(this.outbox, this.nextOrdinal); }
   private setStatus(status: CollabClientStatus): void { this.status = status; this.events.status?.(status); }
 }
 
 /** Null for a payload no replica may apply: unreadable, or a comment that reaches into the project. */
-function readPayload(operation: SequencedOperation): OperationBody | null {
+export function readPayload(operation: SequencedOperation): OperationBody | null {
   try {
     const body = JSON.parse(operation.payload) as OperationBody;
     if (!body || !Array.isArray(body.steps)) return null;

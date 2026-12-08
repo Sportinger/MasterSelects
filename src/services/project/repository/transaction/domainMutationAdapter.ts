@@ -1,5 +1,5 @@
 import type { EntityDTO, JsonValue } from '../contracts';
-import type { ProjectTransactionCoordinator, TransactionToken } from './ProjectTransactionCoordinator';
+import type { LogicalEntityChange, ProjectTransactionCoordinator, TransactionToken } from './ProjectTransactionCoordinator';
 import { canonicalJson } from '../segments/canonical';
 
 export interface AggregateMutation {
@@ -56,6 +56,17 @@ export function finishDomainMutation(coordinator: ProjectTransactionCoordinator,
       } else coordinator.write(prepared.token, key, after ?? null);
     }
   }
+}
+
+/** The same result as a write, without writing. */
+export function changesOf(aggregate: AggregateMutation, entities: ReadonlyMap<string, EntityDTO>): LogicalEntityChange[] {
+  return [...new Set([...aggregate.before.keys(), ...aggregate.after.keys()])].flatMap(entityKey => {
+    const before = aggregate.before.get(entityKey) ?? null, after = aggregate.after.get(entityKey) ?? null, saved = entities.get(entityKey) ?? null;
+    if (canonicalJson(before) === canonicalJson(after)) return [];
+    const extra = saved?.value && typeof saved.value === 'object' && !Array.isArray(saved.value) ? Object.fromEntries(Object.entries(saved.value).filter(([name]) => name === '$sourceIdentity' || name === '$resultBindings')) : {};
+    const value = after?.value && typeof after.value === 'object' && !Array.isArray(after.value) ? { ...after.value, ...extra } : after?.value;
+    return [{ entityKey, before: saved, after: after ? { ...after, value: value!, references: saved?.references ?? after.references, blobs: saved?.blobs ?? after.blobs } : null }];
+  });
 }
 
 /** Structural identity scans do not clone/hash untouched payloads. */

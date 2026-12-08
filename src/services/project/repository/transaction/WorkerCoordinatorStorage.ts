@@ -9,6 +9,7 @@ import { canonicalBytes } from '../segments/canonical';
 import { StorageWorkerClient } from '../persistence/StorageWorkerClient';
 import type { PublicationResult } from '../persistence/RepositoryPersistence';
 import type { DraftPublication, DraftRecord, StorageOpenResult } from '../storageWorkerProtocol';
+import { WriterMovedError, type FollowerSeat, type TabMethod } from '../tabs/tabSeats';
 import type { CoordinatorStorage, LogicalRevision, RevisionPublication } from './ProjectTransactionCoordinator';
 
 const json = (value: unknown): JsonValue => value as JsonValue;
@@ -37,16 +38,38 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
   private checkpointCount = 0;
   private checkpointBytes = 0;
   private owned: boolean;
+  /** Set while another tab writes the project. */
+  private writer: FollowerSeat | null;
+  /** This tab took over writing: its operation numbers continue the ones in the files. */
+  private numbering: { next: number; given: Map<number, number> } | null = null;
   private readonly readerWorkspace: ReadonlyWorkspace | null;
   readonly client: StorageWorkerClient;
-  constructor(client: StorageWorkerClient, opening: StorageOpenResult) {
-    this.client = client;
+  constructor(client: StorageWorkerClient, opening: StorageOpenResult, writer: FollowerSeat | null = null) {
+    this.client = client; this.writer = writer;
     this.readerWorkspace = opening.writable ? null : new ReadonlyWorkspace(`${opening.recovery.commit?.repositoryId}:${opening.locationId}:history-reader`);
     this.owned = opening.writable; this.heads = { ...opening.recovery.heads };
   }
   assertOwned(): void {
     if (this.client.error) throw this.client.error;
     if (!this.owned) throw new RepositoryError('ownership', READ_ONLY_PROJECT_MESSAGE);
+  }
+  /** False: this tab writes, do it here. */
+  private async throughWriter(method: TabMethod, args: unknown[]): Promise<boolean> {
+    if (!this.writer) return false;
+    try { await this.writer.call(method, args); return true; } catch (error) { if (error instanceof WriterMovedError) return false; throw error; }
+  }
+  continueAsWriter(opening: StorageOpenResult): void {
+    this.writer = null; this.numbering = { next: opening.recovery.operationSequence + 1, given: new Map() };
+    for (const key of Object.keys(this.heads)) delete this.heads[key];
+    Object.assign(this.heads, opening.recovery.heads);
+  }
+  /** A retry gets the same numbers, so an interrupted publication is recognized. */
+  private place(first: number, count = 1): number {
+    const { numbering } = this;
+    if (!numbering) return first;
+    let place = numbering.given.get(first);
+    if (place === undefined) { place = numbering.next; numbering.next += count; numbering.given.set(first, place); if (numbering.given.size > 64) numbering.given.delete(numbering.given.keys().next().value!); }
+    return place;
   }
   private rememberRevision(id: string, reference: RecordReference): void {
     this.revisionReferences.delete(id); this.revisionReferences.set(id, reference);
@@ -99,6 +122,7 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
     this.assertOwned();
     const first = items[0];
     if (!first) throw new RepositoryError('corrupt', 'Empty revision publication');
+    if (this.writer) return items.length; // the writing tab stores the shared history
     if (first.revision.parentRevisionId && this.currentRevision !== first.revision.parentRevisionId) await this.bindProjection(first.revision.parentRevisionId);
     const state: RevisionDraftState = {
       references: new Map<EntityKey, StructuralPointer>(this.currentReferences),
@@ -120,10 +144,11 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
       if (draft.checkpoint) { checkpoints.push(`${prefix}checkpoint`); break; }
     }
     const count = revisionIds.length, last = items[count - 1]!;
-    records.push(...draftNavigationRecords(last.revision.revisionId, revisionIds[count - 1]!, workspaceId, last.redo, last.sequence));
+    const firstOperation = this.place(first.sequence, count), lastOperation = firstOperation + count - 1;
+    records.push(...draftNavigationRecords(last.revision.revisionId, revisionIds[count - 1]!, workspaceId, last.redo, lastOperation));
     const result = await this.publish({
       batchId: count === 1 ? first.revision.transactionId : `${first.revision.transactionId}..${last.revision.transactionId}`,
-      firstOperation: first.sequence, lastOperation: last.sequence,
+      firstOperation, lastOperation,
       records, heads: { [`navigation:${workspaceId}`]: 'navigation' }, checkpoints });
     const resolve = (pointer: StructuralPointer): RecordReference => typeof pointer === 'string' ? result.records.get(pointer)! : pointer;
     this.currentReferences = new Map([...state.references].map(([key, pointer]) => [key, resolve(pointer)]));
@@ -226,21 +251,23 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
       this.readerWorkspace.write(`navigation:${workspaceId}`, { revisionId, redoPreferences: { ...redo }, sequence });
       return;
     }
-    const reference = await this.reference(revisionId);
+    const reference = await this.reference(revisionId); sequence = this.place(sequence);
     await this.publish({ batchId: `navigation-${workspaceId}-${sequence}`, firstOperation: sequence, lastOperation: sequence,
       records: draftNavigationRecords(revisionId, reference, workspaceId, redo, sequence), heads: { [`navigation:${workspaceId}`]: 'navigation' } });
     await this.bindProjection(revisionId);
   }
   async publishMetadata(key: string, value: JsonValue, sequence: number, dependencies: { references?: RecordReference[]; blobs?: import('../contracts').BlobReference[] } = {}): Promise<void> {
+    if (await this.throughWriter('metadata', [key, value, dependencies])) return;
     const revisionId = value && typeof value === 'object' && !Array.isArray(value) && typeof value.revisionId === 'string' ? value.revisionId : null;
     const reference = revisionId ? await this.reference(revisionId) : null;
-    const previous = this.heads.metadata;
+    const previous = this.heads.metadata; sequence = this.place(sequence);
     const references = [...(reference ? [reference] : []), ...(previous ? [previous] : []), ...(dependencies.references ?? [])];
     await this.publish({ batchId: `metadata-${sequence}`, firstOperation: sequence, lastOperation: sequence,
       records: [{ id: 'metadata', kind: 'metadata', schemaVersion: 1, payload: json({ key, value, revision: reference, previous: previous ?? null }), references, blobs: dependencies.blobs ?? [] }], heads: { metadata: 'metadata' } });
   }
   async publishJournal(id: string, value: JsonValue, sequence: number, dependencies: { references?: RecordReference[]; blobs?: import('../contracts').BlobReference[] } = {}): Promise<void> {
-    const previous = this.heads.journal;
+    if (await this.throughWriter('journal', [id, value, dependencies])) return;
+    const previous = this.heads.journal; sequence = this.place(sequence);
     const records: DraftRecord[] = [];
     let storedValue = value;
     const references: Array<RecordReference | string> = [...(previous ? [previous] : []), ...(dependencies.references ?? [])];
@@ -263,6 +290,6 @@ export class WorkerCoordinatorStorage implements CoordinatorStorage {
     const result = await this.client.request<PublicationResult>({ type: 'publish', batch });
     Object.assign(this.heads, result.commit.heads); return result;
   }
-  flushViews(views: Readonly<Record<string, number>>): Promise<void> { if (this.readerWorkspace) return Promise.resolve(); return this.client.request({ type: 'view-flush', views: { ...views } }); }
+  async flushViews(views: Readonly<Record<string, number>>): Promise<void> { if (this.readerWorkspace || await this.throughWriter('flush', [])) return; return this.client.request({ type: 'view-flush', views: { ...views } }); }
   async close(): Promise<void> { await this.client.close(); this.owned = false; }
 }

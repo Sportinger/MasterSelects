@@ -85,6 +85,17 @@ export class Replica {
     return { confirmed, visible: this.netChange(original) };
   }
 
+  /** Brings the unconfirmed operations into this order; new ones are applied. Returns the net change. */
+  arrange(operations: readonly PendingOperation[]): EntityWrite[] {
+    const original = new Map<EntityKey, EntityDTO | null>();
+    if (this.pending.every((operation, index) => operations[index]?.operationId === operation.operationId)) {
+      for (const operation of operations.slice(this.pending.length)) {
+        const outcome = applyOperation(this.entities, operation.body);
+        this.write(writesOf(outcome), original); this.pending.push({ operationId: operation.operationId, body: operation.body, outcome });
+      }
+    } else { this.rewind(original); this.replay(operations, original); }
+    return this.netChange(original);
+  }
   /** Removes an own operation the sequencer refused. */
   drop(operationId: string): EntityWrite[] {
     const original = new Map<EntityKey, EntityDTO | null>();

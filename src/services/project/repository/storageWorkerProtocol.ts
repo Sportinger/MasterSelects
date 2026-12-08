@@ -20,6 +20,8 @@ export interface DraftPublication {
 export type StorageRequest =
   /** `browserStorage` carries the editor's OPFS-or-fallback choice so the worker opens the same store. */
   | { type: 'open'; location: RepositoryLocation; descriptor: RepositoryDescriptor; workspaceId: string; browserStorage?: BrowserStorageKind }
+  /** A reading session becomes the writer. Null while another one still is. */
+  | { type: 'acquire-writer' }
   | { type: 'publish'; batch: DraftPublication }
   | { type: 'projection'; reference: RecordReference; generation: number }
   | { type: 'projection-references'; reference: RecordReference }

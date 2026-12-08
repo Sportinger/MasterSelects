@@ -1,5 +1,5 @@
-import { CollabClient } from '../../collab/client/CollabClient';
-import type { CollabRole } from '../../collab/protocol';
+import { CollabClient, type CollabClientEvents, type ProjectClient, type RetainedOperation } from '../../collab/client/CollabClient';
+import type { CollabRole, OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { COLLAB_IDLE, useCollabStore, type CollabConnection } from '../../stores/collabStore';
@@ -7,7 +7,7 @@ import { isExclusiveTimelineMutationLeaseActive } from '../../stores/timeline/ex
 import type { TimelineStore } from '../../stores/timeline/types';
 import { Logger } from '../logger';
 import type { EntityDTO, EntityKey, JsonValue, RepositoryRecord, RevisionMetadata, RevisionPayload, SharedRevisionPosition } from '../project/repository/contracts';
-import { RepositoryError } from '../project/repository/contracts';
+import { RepositoryError, SHARED_CAPABILITY } from '../project/repository/contracts';
 import { PROJECT_ENTITY_KEY } from '../project/repository/domains/projectDomains';
 import type { RepositorySession } from '../project/repository/RepositorySession';
 import { getEditorRepositorySession, isEditorCancelling } from '../project/repository/transaction/editorMutationRuntime';
@@ -16,17 +16,37 @@ import { getRepositoryStore } from '../project/repository/transaction/storeMutat
 import { projectSharedChanges } from './editorProjection';
 import { describeNotice } from './noticeText';
 import { PeerLinks } from './peerLinks';
-import { createInvitation, openRoom, RoomSocket, type Invitation } from './roomSocket';
+import { createInvitation, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
-import { readOutbox, SharedProject, type StoredOutbox } from './SharedProject';
+import { readOutbox, SharedProject, type SharedProjectHooks } from './SharedProject';
 
 const log = Logger.create('EditorCollab');
+let tabsChanged = (): void => {}, hearPresence: NonNullable<CollabClientEvents['presence']> = () => {};
+/** The tabs of this browser follow whatever this device is connected to. */
+export function connectTabs(changed: () => void): void { tabsChanged = changed; }
+export function connectPresence(heard: NonNullable<CollabClientEvents['presence']>): void { hearPresence = heard; }
+export const heardPresence: NonNullable<CollabClientEvents['presence']> = (memberId, deviceId, state) => hearPresence(memberId, deviceId, state);
+let relay: (id: string, state: JsonValue | null) => void = () => {};
+export function connectRelay(next: typeof relay | null): void { relay = next ?? (() => {}); }
+export const relayToTabs = (id: string, state: JsonValue | null): void => relay(id, state);
+let ownPart: (body: OperationBody) => OperationBody = body => body;
+export function connectPreview(next: typeof ownPart): void { ownPart = next; }
+export const showPreview = projectSharedChanges;
+export const isTakingChanges = (): boolean => canTakeChanges();
+export const projectChanged = (): void => tabsChanged();
 const ROOM_JOURNAL = 'collab/room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
-interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition }
+export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
 
-let active: { session: RepositorySession; record: RoomRecord; room: RoomClient; project: SharedProject; stop(): void } | null = null;
+interface ActiveProject {
+  session: RepositorySession; project: SharedProject<ProjectClient>;
+  /** Null in a project that is not shared and only open in several tabs. */ record: RoomRecord | null; room: RoomClient | null;
+  stop(): void;
+}
+let active: ActiveProject | null = null;
+export const getActiveProject = (): ActiveProject | null => active;
+export function setActiveProject(next: ActiveProject | null): void { active = next; useCollabStore.setState({ together: next !== null }); }
 
 /** Reads what a shared project needs while it opens; `start` then connects it with the installed editor. */
 export async function prepareSharedEditor(session: RepositorySession): Promise<{ session: RepositorySession; start(): () => void } | null> {
@@ -34,7 +54,13 @@ export async function prepareSharedEditor(session: RepositorySession): Promise<{
   const record = await readJournal(ROOM_JOURNAL) as unknown as RoomRecord | null;
   if (!record || record.repositoryId !== session.descriptor.repositoryId) return null;
   const position = await readPosition(session) ?? record.start, stored = await readOutbox(readJournal, position.ownOrdinal);
-  return { session, start: () => start(session, record, position, stored) };
+  return { session, start: () => start(session, record, (hooks, events) => SharedProject.open(session.coordinator, record.deviceId, position, stored, hooks, events)) };
+}
+/** The room of a project whose writing tab is gone, for the tab that takes its place. */
+export async function readSharing(session: RepositorySession): Promise<{ record: RoomRecord; retained: RetainedOperation[] } | null> {
+  const readJournal = (id: string) => session.client.request<JsonValue | null>({ type: 'journal-read', id });
+  const record = await readJournal(ROOM_JOURNAL) as unknown as RoomRecord | null;
+  return record?.repositoryId === session.descriptor.repositoryId ? { record, retained: (await readOutbox(readJournal, 0)).retained ?? [] } : null;
 }
 async function readPosition(session: RepositorySession): Promise<SharedRevisionPosition | null> {
   const { revisionId } = session.coordinator.getProjection();
@@ -49,25 +75,43 @@ function canTakeChanges(): boolean {
   const timeline = getRepositoryStore('timeline')?.getState() as TimelineStore | undefined;
   return !readEditorContentPublication().blocked && !isEditorCancelling() && !timeline?.isExporting && !isExclusiveTimelineMutationLeaseActive();
 }
-function start(session: RepositorySession, record: RoomRecord, position: SharedRevisionPosition, stored: StoredOutbox): () => void {
-  active?.stop();
-  const { coordinator } = session, { setState } = useCollabStore;
-  let waitTimer: ReturnType<typeof setInterval> | null = null, connection: CollabConnection = 'offline';
-  const ready = (): boolean => {
-    if (canTakeChanges()) return true;
-    waitTimer ??= setInterval(() => { if (canTakeChanges()) { clearInterval(waitTimer!); waitTimer = null; coordinator.releaseShared(); } }, READY_POLL_MS);
-    return false;
+/** The open session was prepared before the project was shared. */
+export function noteShared(session: RepositorySession): void {
+  const { requiredReaderCapabilities: required } = session.descriptor;
+  if (!required.includes(SHARED_CAPABILITY)) required.push(SHARED_CAPABILITY);
+}
+/** What the editor does for a project that is edited in more than one place. */
+export function editorHooks(session: RepositorySession, shown: () => boolean = () => true): { hooks: SharedProjectHooks; stop(): void } {
+  const { coordinator } = session;
+  let waitTimer: ReturnType<typeof setInterval> | null = null;
+  return {
+    hooks: {
+      ownPart: body => ownPart(body),
+      project: changes => projectSharedChanges(changes, coordinator.getEntities()),
+      ready: () => {
+        if (!shown()) return false;
+        if (canTakeChanges()) return true;
+        waitTimer ??= setInterval(() => { if (shown() && canTakeChanges()) { clearInterval(waitTimer!); waitTimer = null; coordinator.releaseShared(); } }, READY_POLL_MS);
+        return false;
+      },
+      notice: notice => { const message = describeNotice(notice); useCollabStore.setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), ...message }].slice(-20) })); },
+    },
+    stop: () => { if (waitTimer) clearInterval(waitTimer); },
   };
+}
+export function start(session: RepositorySession, record: RoomRecord, open: (hooks: SharedProjectHooks, events: CollabClientEvents) => SharedProject): () => void {
+  active?.stop();
+  const { setState } = useCollabStore, editor = editorHooks(session);
+  let connection: CollabConnection = 'offline';
   const showConnection = (next: CollabConnection): void => { connection = next; setState({ connection: next }); };
-  setState({ ...COLLAB_IDLE, roomId: record.roomId, waiting: stored.outbox.length,
+  setState({ ...COLLAB_IDLE, roomId: record.roomId,
     messages: session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [] });
-  const project = new SharedProject(coordinator, record.deviceId, position, stored, {
-    project: changes => projectSharedChanges(changes, coordinator.getEntities()), ready,
-    notice: notice => { const message = describeNotice(notice); setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), ...message }].slice(-20) })); },
-  }, {
+  const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
     status: status => { if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state); },
+    presence: heardPresence,
   });
+  setState({ waiting: project.client.pending.length });
   let links!: PeerLinks;
   const room: RoomClient = new RoomClient(project.client, (events, signal) => links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used: bytes => room.relayUsed(bytes) }), {
     changed: (view: RoomView) => setState({ room: view, member: view.members.find(member => member.memberId === view.peers.find(peer => peer.deviceId === record.deviceId)?.memberId) ?? useCollabStore.getState().member }),
@@ -79,10 +123,10 @@ function start(session: RepositorySession, record: RoomRecord, position: SharedR
   const socket = new RoomSocket(record.roomId, room);
   const stop = (): void => {
     if (active?.session !== session) return;
-    active = null; if (waitTimer) clearInterval(waitTimer);
+    setActiveProject(null); editor.stop(); tabsChanged();
     links.dispose(); socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
-  active = { session, record, room, project, stop };
+  setActiveProject({ session, record, room, project, stop }); tabsChanged();
   return stop;
 }
 
@@ -91,31 +135,50 @@ export function restoreOwnValues(values: readonly OverwrittenValue[]): void { ac
 /** Opens a room for the current project; from then on it can be edited together. */
 export async function shareProject(): Promise<void> {
   const session = getEditorRepositorySession();
+  if (session?.follower) return session.follower.call('collab', ['share']);
   if (!session?.opening.writable) throw new RepositoryError('ownership', 'Open a project you can edit before sharing it.');
   if (session.location.kind === 'opfs' && session.location.path.startsWith('repository-scratch/')) throw new RepositoryError('ownership', 'Save the project before sharing it.');
-  if (active?.session === session) return;
+  if (active?.session === session && active.record) return;
   const record: RoomRecord = { repositoryId: session.descriptor.repositoryId, roomId: crypto.randomUUID(), deviceId: crypto.randomUUID(),
     start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] } };
   await openRoom(record.roomId);
   // From here older editors refuse the project: they would change it without telling the others.
-  await session.client.request({ type: 'require-capability', capability: 'shared-v1' });
+  await session.client.request({ type: 'require-capability', capability: 'shared-v1' }); noteShared(session);
   if (getEditorRepositorySession() !== session) throw new RepositoryError('cancelled', 'Another project was opened meanwhile.');
   const { id, value } = roomJournal(record);
-  start(session, record, record.start, { outbox: [], nextOrdinal: 1 });
+  await untilNoOpenEdits(session);
+  start(session, record, (hooks, events) => SharedProject.open(session.coordinator, record.deviceId, record.start, { outbox: [], nextOrdinal: 1 }, hooks, events));
   await session.coordinator.flush(session.coordinator.appendJournal(id, value));
 }
 export async function inviteToProject(role: CollabRole): Promise<string> {
-  if (!active) throw new Error('Share the project first.');
+  const writer = active?.session.follower;
+  if (writer) return writer.call('collab', ['invite', role]);
+  if (!active?.record || !active.room) throw new Error('Share the project first.');
   const { link, secretHash } = await createInvitation(active.record.roomId);
   active.room.manage({ type: 'invite-create', invite: { inviteId: crypto.randomUUID(), secretHash, role, expiresAt: Date.now() + INVITE_DAYS * 86_400_000, usesLeft: INVITE_USES } });
   return link;
 }
-export function manageRoom(message: ManageMessage): void { active?.room.manage(message); }
-export function setRoomMode(mode: RoomMode): void { active?.room.setMode(mode); }
+export function manageRoom(message: ManageMessage): void { if (active?.session.follower) void active.session.follower.call('collab', ['manage', message]); else active?.room?.manage(message); }
+export function setRoomMode(mode: RoomMode): void { if (active?.session.follower) void active.session.follower.call('collab', ['mode', mode]); else active?.room?.setMode(mode); }
+/** What another tab asks the one that speaks for this device. */
+export function runForTab([command, value]: unknown[]): Promise<unknown> {
+  switch (command) {
+    case 'share': return shareProject();
+    case 'invite': return inviteToProject(value as CollabRole);
+    case 'manage': manageRoom(value as ManageMessage); break;
+    case 'mode': setRoomMode(value as RoomMode); break;
+  }
+  return Promise.resolve();
+}
+/** Connecting a project waits for the end of a drag. */
+export async function untilNoOpenEdits(session: RepositorySession): Promise<void> {
+  while (session.coordinator.hasOpenEdits()) await new Promise(resolve => setTimeout(resolve, 50));
+}
 
 /** Fetches the shared state and opens it as an own copy on this device. */
 export async function joinProject({ roomId, secret }: Invitation, signal?: AbortSignal): Promise<void> {
-  if (active?.record.roomId === roomId) return;
+  if (active?.record?.roomId === roomId) return;
+  if (!await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
   const deviceId = crypto.randomUUID(), state = await fetchState(roomId, secret, deviceId, signal);
   const { projectFileService } = await import('../projectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
