@@ -53,7 +53,7 @@ export interface OperationBody {
 }
 
 export type CollabRole = 'view' | 'comment' | 'edit' | 'manage';
-export interface CollabMember { memberId: string; name: string; kind: 'person' | 'agent'; role: CollabRole; color?: string; /** Joined by link without an account: may watch and comment, never edit. */ guest?: true }
+export interface CollabMember { memberId: string; name: string; kind: 'person' | 'agent'; role: CollabRole; color?: string; /** Joined by link without an account: never manages the room and never orders the edits. */ guest?: true }
 export interface OperationAuthor { memberId: string; deviceId: string; kind: 'person' | 'agent'; name: string }
 
 /** What a device sends. `deviceSequence` is gapless per device, which makes resending safe. */

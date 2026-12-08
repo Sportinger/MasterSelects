@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getCollabName, readInvitation, setCollabName } from '../../services/collab/roomSocket';
 import { keepInvitation } from '../../services/collab/pendingInvitation';
 import { useAccountStore } from '../../stores/accountStore';
+import { useCollabStore } from '../../stores/collabStore';
 import { useEngineStore } from '../../stores/engineStore';
 import { CollabDialog } from './CollabDialog';
 
 export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string; onClose: () => void; onSignIn: () => void; onJoined: () => void }) {
   // Only a clear answer counts: without one (offline) the attempt itself says what is wrong.
   const signedOut = useAccountStore(state => state.session?.authenticated === false), checkSignedIn = useAccountStore(state => state.checkSignedIn);
+  const { available, features } = useCollabStore(), guests = features.includes('guests');
   const noPicture = useEngineStore(state => state.engineInitFailed) || !navigator.gpu;
   const [name, setName] = useState(getCollabName), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const attempt = useRef<AbortController | null>(null);
@@ -18,7 +20,7 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
     if (!invitation || busy) return;
     const controller = new AbortController(); attempt.current = controller;
     setBusy(true); setError(null); setCollabName(name);
-    if (!invitation.lan) {
+    if (!invitation.lan && !guests) {
       // The session may have ended since the page was opened, and the room cannot tell the browser why it stays shut.
       const signedIn = await checkSignedIn();
       if (controller.signal.aborted) return;
@@ -34,11 +36,12 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
     </CollabDialog>
   );
   const warning = noPicture && <p className="collab-error" role="note">This browser cannot show the picture, because WebGPU is not available here. The preview stays black; the timeline still works. For the picture, open the link in a current Chrome or Edge on a computer.</p>;
-  if (signedOut && !invitation.lan) return (
+  const signIn = () => { keepInvitation(link); onSignIn(); };
+  if (signedOut && available && !guests && !invitation.lan) return (
     <CollabDialog title="Join a shared project" onClose={onClose}>
       <p>Editing together needs an account. Sign in, and you continue here with this link.</p>
       {warning}
-      <button type="button" data-autofocus className="collab-primary" onClick={() => { keepInvitation(link); onSignIn(); }}>Sign in to join</button>
+      <button type="button" data-autofocus className="collab-primary" onClick={signIn}>Sign in to join</button>
     </CollabDialog>
   );
   return (
@@ -49,6 +52,7 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
         <label>Your name, as others see it<input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
         <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>{busy ? 'Joining…' : 'Join'}</button>
       </form>
+      {signedOut && guests && !invitation.lan && !busy && <p>You join as a guest. <button type="button" onClick={signIn}>Sign in instead</button></p>}
       {error && <p className="collab-error" role="alert">{error}</p>}
     </CollabDialog>
   );

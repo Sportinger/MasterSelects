@@ -41,12 +41,23 @@ export class Room {
   connect(connection: RoomConnection, identity: RoomIdentity, secretHash: string | null): boolean {
     if (!this.storage.read()) return false;
     const { memberId, name, kind, guest } = identity, person = { memberId, name, kind, ...(guest ? { guest } : {}) };
-    if (secretHash) this.sequencer.redeem(person, secretHash);
+    if (identity.formerly) this.adopt(identity, identity.formerly);
+    if (secretHash) this.sequencer.redeem(person, secretHash, identity.edits);
     const member = this.sequencer.member(memberId);
-    if (!member) return false;
+    if (!member || (guest && !identity.edits && ROLE_RANK[member.role] > ROLE_RANK.comment)) return false;
     if (member.name !== name) this.store.saveMember({ ...member, name });
     this.restore(connection, { identity, deviceId: null, position: { term: null, sequence: 0 } });
     return true;
+  }
+  /** A guest signed in: the account takes over the place, so the project on that device stays connected. */
+  private adopt({ memberId, name, kind }: RoomIdentity, formerly: string): void {
+    const guest = this.sequencer.member(formerly), member = this.sequencer.member(memberId);
+    if (!guest?.guest) return;
+    this.store.transact(() => {
+      if (!member || ROLE_RANK[member.role] < ROLE_RANK[guest.role]) this.store.saveMember({ ...member, memberId, name, kind, role: guest.role });
+      this.store.removeMember(formerly);
+    });
+    for (const link of [...this.links.values()]) if (link.identity.memberId === formerly) this.refuse(link, 'membership');
   }
   /** Brings a connection back that outlived the room object. */
   restore(connection: RoomConnection, session: RoomSession): void {

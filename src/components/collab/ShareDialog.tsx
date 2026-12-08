@@ -56,7 +56,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
   });
   return (
     <CollabDialog title="People in this project" onClose={onClose}>
-      {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.</p>}
+      {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.{!signedIn && !lan && ' If you joined with an account, sign in and reload the page.'}</p>}
       {connection === 'offline' && <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>}
       {lanRoom && !lanRoom.open && !lanRoom.paused && <p className="collab-error" role="alert">Other devices cannot reach this project. Start the Native Helper on this computer.</p>}
       {lanRoom && (
@@ -75,14 +75,15 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
             <span className="collab-dot" data-online={online.has(person.memberId)} title={online.has(person.memberId) ? 'Here now' : 'Away'} />
             <span className="collab-name">{person.name}{person.memberId === member?.memberId && ' (you)'}{person.guest && ' · guest'}</span>
             {manages && person.memberId !== member?.memberId ? (
-              <select aria-label={`Access of ${person.name}`} value={person.role} onChange={event => { const next = event.target.value; void collab().then(({ manageRoom }) => manageRoom({ type: 'member-role', memberId: person.memberId, role: next === 'remove' ? null : next as CollabRole })); }}>
-                {ROLES.filter(option => !person.guest || option === 'view' || option === 'comment').map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
+              <select aria-label={`Access of ${person.name}`} value={person.role} onChange={event => { const next = event.target.value; setLink(null); void collab().then(({ manageRoom }) => manageRoom({ type: 'member-role', memberId: person.memberId, role: next === 'remove' ? null : next as CollabRole })); }}>
+                {ROLES.filter(option => !person.guest || option === person.role || option === 'view' || option === 'comment' || (option === 'edit' && features.includes('guests'))).map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
                 <option value="remove">Remove</option>
               </select>
             ) : <span className="collab-role">{ROLE_LABELS[person.role]}</span>}
           </li>
         ))}
       </ul>
+      {manages && room.members.length > 1 && <p><small>Removing someone or lowering their access also ends the open links that would let them back in.</small></p>}
       {devices.length > 0 && (
         <label className="collab-picture">Preview picture
           <select value={pictureFrom ?? ''} onChange={event => useCollabStore.setState({ pictureFrom: event.target.value || null })}>
@@ -99,7 +100,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           <button type="button" data-autofocus className="collab-primary" disabled={busy || lanRoom?.open === false} onClick={() => { void invite(); }}>Create link</button>
           {link && <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />}
           {link && lan && <InviteCode link={link} />}
-          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : lan ? 'For devices in this network. Works without an account.' : 'Needs a MasterSelects account.'}</small>
+          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : lan ? 'For devices in this network. Works without an account.' : !features.includes('guests') ? 'Needs a MasterSelects account.' : role === 'manage' ? 'Managing needs an account; without one people can edit.' : 'Works without an account: anyone with the link can edit.'}</small>
         </div>
       )}
       {inWork}

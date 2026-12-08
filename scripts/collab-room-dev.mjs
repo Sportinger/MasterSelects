@@ -12,6 +12,6 @@ const { outputFiles } = await build({ stdin: { contents, resolveDir: process.cwd
 const server = new Miniflare(convertV4MiniflareOptions({ modules: true, script: outputFiles[0].text, port, host: '127.0.0.1', compatibilityDate: '2026-03-18',
   durableObjects: { COLLAB_ROOM: { className: 'CollabRoom', useSQLite: true }, COLLAB_RELAY_USAGE: { className: 'RelayUsage', useSQLite: true } },
   // No outside server unless the test names one.
-  bindings: { SESSION_SECRET: 'local-test-only', COLLAB_SHARING: 'on', COLLAB_FEATURES: 'review,variants,assistants,picture,network,show', COLLAB_CLOUD_ROOMS: 'on', STUN_URLS: '', ...JSON.parse(process.env.COLLAB_ROOM_BINDINGS ?? '{}') } }));
+  bindings: { SESSION_SECRET: 'local-test-only', COLLAB_SHARING: 'on', COLLAB_FEATURES: 'review,guests,variants,assistants,picture,network,show', COLLAB_CLOUD_ROOMS: 'on', STUN_URLS: '', ...JSON.parse(process.env.COLLAB_ROOM_BINDINGS ?? '{}') } }));
 console.log(`Collaboration room on ${await server.ready}`);
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { void server.dispose().then(() => process.exit(0)); });

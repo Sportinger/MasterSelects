@@ -20,7 +20,7 @@ class Line {
 beforeEach(() => {
   localStorage.clear(); answer = null;
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ sealedRooms: true, features: [] }))); vi.stubGlobal('WebSocket', Line);
-  useAccountStore.setState({ session: session(false), dialog: null, loadAccountState: async () => {} }); useEngineStore.setState({ engineInitFailed: false }); useCollabStore.setState({ dialog: null, invitation: null });
+  useAccountStore.setState({ session: session(false), dialog: null, loadAccountState: async () => {} }); useEngineStore.setState({ engineInitFailed: false }); useCollabStore.setState({ dialog: null, invitation: null, available: true, features: [] });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -34,6 +34,12 @@ it('offers the sign-in at once and continues with the link afterwards, also in a
   expect(screen.getByRole('button', { name: 'Join' })).toBeTruthy();
   fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
   act(() => {}); expect(keptInvitation()).toBeNull();
+});
+it('lets a guest join without signing in where the server allows it', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ sealedRooms: true, features: ['guests'] }))); useCollabStore.setState({ features: ['guests'] });
+  host(); act(() => useCollabStore.getState().setDialog('join', link));
+  expect(screen.getByRole('button', { name: 'Join' })).toBeTruthy(); expect(screen.getByText(/You join as a guest/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in instead' })); expect([useAccountStore.getState().dialog, keptInvitation()]).toEqual(['auth', link]);
 });
 it('notices on joining that the session has ended', async () => {
   useAccountStore.setState({ session: session(true), loadAccountState: async () => { useAccountStore.setState({ session: session(false) }); } });

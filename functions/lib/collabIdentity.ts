@@ -18,8 +18,8 @@ export async function accountIdentity(env: Env, roomId: string, user: Pick<AppUs
   return { memberId: `account:${id}`, name: cleanName(name), kind: 'person', ...(env.COLLAB_CLOUD_ROOMS === 'on' ? { cloud: true as const } : {}) };
 }
 /** Someone with only a link. The secret stays on their device and proves later that it is the same person. */
-export async function guestIdentity(roomId: string, secret: string | null, name: string | null): Promise<RoomIdentity | null> {
+export async function guestIdentity(roomId: string, secret: string | null, name: string | null, edits = false): Promise<RoomIdentity | null> {
   if (!secret || secret.length < 32 || secret.length > 128) return null;
-  return { memberId: `guest:${(await sha256Hex(`${roomId}:${secret}`)).slice(0, 32)}`, name: cleanName(name), kind: 'person', guest: true };
+  return { memberId: `guest:${(await sha256Hex(`${roomId}:${secret}`)).slice(0, 32)}`, name: cleanName(name), kind: 'person', guest: true, ...(edits ? { edits: true as const } : {}) };
 }
 function cleanName(name: string | null): string { return (name ?? '').replace(/\p{C}/gu, '').trim().slice(0, NAME_CHARS) || 'Guest'; }

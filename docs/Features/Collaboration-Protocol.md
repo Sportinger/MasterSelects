@@ -269,7 +269,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
   bound to its sender and place, so it cannot be moved, but the server can withhold something.
 - Invitation links look like `/editor?join#join=…`. If the part behind `#` is missing or cut off, the editor and the review
   page say so. A key that does not fit is reported after about 5 seconds.
-- Joining through an editor link needs an account, except in the own network. Without one the dialog offers the sign-in
+- Where `guests` is off, joining through an editor link needs an account, except in the own network. Without one the dialog offers the sign-in
   at once. The link stays in this browser for up to an hour, so joining continues after the sign-in, also in the tab that
   the sign-in mail opens. Joining or closing the dialog removes it.
 - A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
@@ -283,13 +283,14 @@ without internet may have a wrong clock. Someone who has or had a link can still
 
 ### Access and storage
 
-- Roles: `view`, `comment`, `edit`, `manage`. Guests without an account never get more than `comment`.
+- Roles: `view`, `comment`, `edit`, `manage`. Guests without an account get `comment` at most, or `edit` where the server switches on `guests`. They never manage the room and never order the edits: while nobody with an account has the project open, a guest keeps editing alone and the edits are sent later. When a guest signs in in the same browser, the account takes over the place.
+- Removing someone or lowering their role also ends all open links that would give the access back.
 - A link works for 30 days and 100 people. The room stores only the hash of its secret. Account ids and e-mail addresses are never shown to others.
 - Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged.
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
-- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
+- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
 - Where sharing is on, a card tells each person once that it exists (`SharingAnnouncement.tsx`). It waits for an open project without dialogs, tour, playback or export, and stops moving while something plays. Closing it, or ten seconds on screen, counts as seen: in this browser and, with an account, in KV (`announcement:sharing:<user>`) for all devices.
 
 ### Variants and the list of open edits
