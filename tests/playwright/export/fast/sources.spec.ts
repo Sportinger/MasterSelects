@@ -44,7 +44,9 @@ test('repeated exports of a 1080p H.265 source with B-frames stay frame-exact @m
   // because the decoder reused the surface before the GPU had read it.
   const source = await ensureFastSource(FAST_SOURCES.h265Hd);
   await arrange(fast.bridge, source, 30, 3);
-  for (let run = 1; run <= 8; run += 1) {
+  for (let run = 1; run <= 12; run += 1) {
+    // The preview decodes between two exports, as when someone looks at the result and exports again.
+    await fast.bridge.toolData('setPlayhead', { time: run % 2 === 0 ? 2.4 : 0 });
     await withWorkDir(async (workDir) => {
       const result = await exportFast(fast, workDir, 30, { container: '.mp4', videoCodec: 'H.264 (AVC)' });
       if (run === 1) await attachSummary(testInfo, result);
