@@ -532,7 +532,7 @@ export class AudioDecodeService {
       },
       readSourceBytes: async () => {
         try {
-          return await readAudioDecodeSourceBytes(request.source);
+          return await readAudioDecodeSourceBytes(request.source, signal);
         } catch (error) {
           throw new AudioDecodeServiceError(`Failed to read audio source: ${errorMessage(error)}`, {
             code: 'source-read-failed',

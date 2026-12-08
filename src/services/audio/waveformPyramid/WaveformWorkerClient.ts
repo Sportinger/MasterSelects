@@ -16,7 +16,7 @@ interface AnalysisOptions {
 
 export interface WaveformPcmSource {
   sampleRate: number; duration: number; length: number; numberOfChannels: number;
-  copyFromChannel(destination: Float32Array<ArrayBuffer>, channel: number, offset: number): void;
+  copyFromChannel(destination: Float32Array<ArrayBuffer>, channel: number, offset: number): void | Promise<void>;
 }
 
 // Jobs own their workers and terminate them when they settle. Preserve the
@@ -104,7 +104,8 @@ function runWaveformWorker(request: WaveformWorkerRequest, options: AnalysisOpti
           if (settled) return;
           if (!buffer) throw new Error('Waveform worker requested PCM while loading a payload');
           const samples = new Float32Array(message.length);
-          buffer.copyFromChannel(samples, message.channelIndex, message.offset);
+          await buffer.copyFromChannel(samples, message.channelIndex, message.offset);
+          if (settled) return;
           worker.postMessage({ type: 'chunk', channelIndex: message.channelIndex, offset: message.offset, samples } satisfies WaveformWorkerRequest, [samples.buffer]);
         })().catch(fail);
       } else if (message.type === 'error') {

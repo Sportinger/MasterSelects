@@ -100,9 +100,9 @@ describe('timeline waveform analysis cache', () => {
     expect(contexts[0].close).toHaveBeenCalledTimes(1);
   });
 
-  it('maps quick preview and long pyramid work to a steadier source waveform progress curve', () => {
+  it('gives the read that builds preview and pyramid most of the source waveform progress', () => {
     expect(mapSourceWaveformPreviewProgress(0)).toBe(0);
-    expect(mapSourceWaveformPreviewProgress(70)).toBe(20);
+    expect(mapSourceWaveformPreviewProgress(70)).toBe(90);
     expect(mapSourceWaveformPyramidProgress({
       jobId: 'job',
       mediaFileId: 'media',
@@ -111,7 +111,7 @@ describe('timeline waveform analysis cache', () => {
       percent: 0,
       timestamp: '2026-05-27T00:00:00.000Z',
       cacheKey: 'cache',
-    })).toBe(20);
+    })).toBe(90);
     expect(mapSourceWaveformPyramidProgress({
       jobId: 'job',
       mediaFileId: 'media',
@@ -120,7 +120,7 @@ describe('timeline waveform analysis cache', () => {
       percent: 75,
       timestamp: '2026-05-27T00:00:00.000Z',
       cacheKey: 'cache',
-    })).toBe(79);
+    })).toBe(97);
     expect(mapSourceWaveformPyramidProgress({
       jobId: 'job',
       mediaFileId: 'media',
@@ -129,6 +129,6 @@ describe('timeline waveform analysis cache', () => {
       percent: 95,
       timestamp: '2026-05-27T00:00:00.000Z',
       cacheKey: 'cache',
-    })).toBe(95);
+    })).toBe(99);
   });
 });

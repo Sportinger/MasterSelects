@@ -27,6 +27,7 @@ import {
 } from './sourceAudioFallbackDecode';
 import { isDurableSourceAudioDecodeFailure, type SourceAudioDecodeChainError } from './sourceAudioDecodeFailures';
 import { sourceAudioDecodeIdentity } from './sourceAudioIdentity';
+import { reportWholeDecodeMemory } from './wholeDecodeMemory';
 
 const log = Logger.create('SharedSourceAudioDecode');
 
@@ -134,7 +135,10 @@ export async function decodeSourceAudioShared(
   signal?.throwIfAborted();
   const key = await sourceAudioDecodeIdentity(file);
   signal?.throwIfAborted();
-  if (!key) return decodeSourceAudioWithFallbacks(file, attempts, signal);
+  if (!key) {
+    void reportWholeDecodeMemory(file);
+    return decodeSourceAudioWithFallbacks(file, attempts, signal);
+  }
   return decodeWithKey(file, key, attempts, options);
 }
 
@@ -176,6 +180,7 @@ async function decodeWithKey(
     }
   }
 
+  void reportWholeDecodeMemory(file);
   const entry: RunningDecode = {
     promise: decodeSourceAudioWithFallbacks(file, attempts, signal),
     ownerSignal: signal,

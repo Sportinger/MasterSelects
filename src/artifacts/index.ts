@@ -17,6 +17,7 @@ export {
   blobToArrayBuffer,
   getArtifactHashAlgorithm,
   sha256ArrayBuffer,
+  sha256Blob,
   sha256ArtifactInput,
 } from './hash';
 export { isArtifactManifest } from './guards';

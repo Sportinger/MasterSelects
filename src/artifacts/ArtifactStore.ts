@@ -42,6 +42,11 @@ export class ArtifactStore {
     this.now = now;
   }
 
+  /** Content hash computed where the bytes are stored; null when this storage has no such worker. */
+  async hashInStorageWorker(blob: Blob, signal?: AbortSignal): Promise<string | null> {
+    return await this.adapter.hashArtifactBlob?.(blob, signal) ?? null;
+  }
+
   async putArtifact(
     input: ArtifactInput,
     options: PutArtifactOptions = {},
