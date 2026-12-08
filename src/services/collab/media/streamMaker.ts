@@ -1,8 +1,9 @@
 import { ALL_FORMATS, AudioBufferSink, BlobSource, Input, type InputAudioTrack } from 'mediabunny';
 import { AUDIO_FRAME, AUDIO_RATE, SEGMENT_SECONDS, SLOT_BYTES, packSegment, segmentCount, withParameterSets, type EncodedSample, type Segment, type StreamInfo } from '../../../collab/media/streamFile';
+import { AUDIO_BITS, VIDEO_BITS } from './joinLoad';
 import { openSourceFrameReader } from '../../mediaRuntime/sourceFrames/SourceFrameReader';
 
-const MAX_WIDTH = 1280, MAX_FPS = 30, VIDEO_BITS = 2_000_000, AUDIO_BITS = 96_000;
+const MAX_WIDTH = 1280, MAX_FPS = 30;
 /** Opus needs a moment to settle, and delays the sound by this many samples. */
 const AUDIO_LEAD = 4 * AUDIO_FRAME, OPUS_DELAY = 312;
 type FrameReader = Awaited<ReturnType<typeof openSourceFrameReader>>;

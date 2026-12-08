@@ -7,8 +7,8 @@ import type { RoomSeal } from './seal';
 import { ROOM_HOST, type IceServer, type RelayState, type ManageMessage, type OrderPosition, type RoomClientMessage, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
 
 /** An open, ordered and reliable line to another device. */
-export interface PeerChannel { readonly deviceId: string; send(message: CollabClientMessage | CollabServerMessage): void; sendBytes?(bytes: Uint8Array): void; close(): void }
-export interface PeerEvents { opened(channel: PeerChannel): void; message(channel: PeerChannel, message: CollabClientMessage | CollabServerMessage): void; closed(channel: PeerChannel): void; bytes?(channel: PeerChannel, bytes: Uint8Array<ArrayBuffer>): void }
+export interface PeerChannel { readonly deviceId: string; send(message: CollabClientMessage | CollabServerMessage): void; sendBytes?(bytes: Uint8Array, /** Called with the size of each part that left. */ sent?: (count: number) => void): void; close(): void }
+export interface PeerEvents { opened(channel: PeerChannel): void; message(channel: PeerChannel, message: CollabClientMessage | CollabServerMessage): void; closed(channel: PeerChannel): void; bytes?(channel: PeerChannel, bytes: Uint8Array<ArrayBuffer>): void; /** A part of bytes that are still arriving. */ part?(channel: PeerChannel, part: Uint8Array, first: boolean): void }
 /** Direct connections between devices. `signal` carries what the room passed on from the other side. */
 export interface PeerNetwork { connect(deviceId: string): void; signal(deviceId: string, data: JsonValue): void; close(deviceId: string): void;
   /** `relay`: whether the servers include one. Lines through a relay that is no longer allowed end. */
@@ -55,6 +55,8 @@ export class RoomClient {
   relayUsed(bytes: number): boolean { if (!this.sendToRoom) return false; this.sendToRoom({ type: 'relay-used', bytes }); return true; }
   /** Before a new line after hours: the relay credentials end. */
   renewIce(): void { if (this.iceExpiresAt !== null && Date.now() > this.iceExpiresAt) this.sendToRoom?.({ type: 'ice-renew' }); }
+  /** Gives up a membership that this connection's invitation has just created. */
+  withdraw(): void { this.sendToRoom?.({ type: 'withdraw' }); }
   manage(message: ManageMessage): void { this.sendToRoom?.({ type: 'manage', message }); }
   setMode(mode: RoomMode): void { this.sendToRoom?.({ type: 'mode', mode }); }
 

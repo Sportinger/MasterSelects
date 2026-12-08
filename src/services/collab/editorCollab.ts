@@ -32,6 +32,8 @@ import { programPicture } from './programPicture';
 import type { LanAccess } from './lan/lanLine';
 import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
 import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation, guestSecret } from './roomSocket';
+import { TransferMeter } from './media/transferMeter';
+import { joinLoad, type JoinLoad } from './media/joinLoad';
 import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
@@ -170,7 +172,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const room: RoomClient = new RoomClient(project.client, (events, signal) => {
     const used = (bytes: number): boolean => room.relayUsed(bytes);
     links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used });
-    media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used });
+    media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used }, new TransferMeter(transfers => setState({ transfers })));
     const showWatchers = (): void => {
       const { peers, members } = room.getView();
       setState({ watchers: [...new Set([...pictures.connected(), ...stages.connected()])].map(device => members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.name ?? 'Guest') });
@@ -280,12 +282,14 @@ export async function untilNoOpenEdits(session: RepositorySession): Promise<void
   while (session.coordinator.hasOpenEdits() || session.coordinator.hasWaitingChanges()) await new Promise(resolve => setTimeout(resolve, 50));
 }
 
-/** Fetches the shared state and opens it as an own copy on this device, in `folder` or in browser storage. */
-export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal, folder: NewProjectParent | null = null): Promise<void> {
+/** Where the copy goes: a folder, or null for browser storage. Asked once the project is known, before anything is stored here. */
+export type ChoosePlace = (load: JoinLoad) => Promise<NewProjectParent | null>;
+/** Fetches the shared state and opens it as an own copy on this device. */
+export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal, choose: ChoosePlace = async () => null): Promise<void> {
   if (lan) { await fetchSharingAvailable(); requireNetwork(); }
   if (active?.record?.roomId === roomId) { if (lan && active.record.lan !== 'here') active.moveTo?.(lan); return; }
   if (!lan && !await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
-  const way = lan ? { lan } : { key: key! }, deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...way }, deviceId, signal);
+  const way = lan ? { lan } : { key: key! }, deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...way }, deviceId, choose, signal), { folder } = state;
   // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
   const { projectFileService } = await import('../project/ProjectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
@@ -300,18 +304,26 @@ function joinFailure({ online, host }: RoomView, lan: boolean): string {
   if (!host) return 'Nobody has this project open right now. Ask them to open it, keep the tab open, and try again.';
   return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
 }
-function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
+/** Stays connected while the person decides, so leaving the dialog can also end the new membership. */
+function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, choose: ChoosePlace, signal?: AbortSignal): Promise<{ folder: NewProjectParent | null; entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
   return new Promise((resolve, reject) => {
-    const finish = (error: Error | null): void => {
-      clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
+    let asked = false, done = false;
+    const finish = (error: Error | null, folder: NewProjectParent | null = null): void => {
+      if (done) return;
+      done = true; clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
       const { lineage, devices } = client.order, entities = client.replica.confirmedEntities(), { sequence } = client.replica;
       queueMicrotask(() => { links.dispose(); socket.close(); room.close(); });
-      if (error) reject(error); else resolve({ entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
+      if (error) reject(error); else resolve({ folder, entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
     };
-    const cancel = (): void => finish(new DOMException('Joining was cancelled', 'AbortError'));
-    const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') finish(null); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
+    const cancel = (): void => { room.withdraw(); finish(new DOMException('Joining was cancelled', 'AbortError')); };
+    const arrived = (): void => {
+      if (asked || done) return;
+      asked = true; clearTimeout(timer); clearTimeout(unreadable);
+      choose(joinLoad(client.replica.confirmedEntities())).then(folder => finish(null, folder), error => finish(error as Error));
+    };
+    const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') arrived(); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
     let links!: PeerLinks, unreadable: ReturnType<typeof setTimeout> | undefined;
-    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { ...sealFor(key, deviceId), unreadable: () => { unreadable ??= setTimeout(() => finish(new Error('This link does not fit the project. Ask for a new one.')), UNREADABLE_MS); }, refused: () => finish(new Error(lan || hasCollabFeature('guests') ? 'This invitation no longer works. Ask for a new link.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
+    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { visitor: true, ...sealFor(key, deviceId), unreadable: () => { if (!asked) unreadable ??= setTimeout(() => finish(new Error('This link does not fit the project. Ask for a new one.')), UNREADABLE_MS); }, refused: () => finish(new Error(lan || hasCollabFeature('guests') ? 'This invitation no longer works. Ask for a new link.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
     const socket = new RoomSocket(dialRoom(roomId, lan), room, secret);
     const giveUp = (): void => finish(new Error(joinFailure(room.getView(), lan !== undefined)));
     let timer = setTimeout(() => {
