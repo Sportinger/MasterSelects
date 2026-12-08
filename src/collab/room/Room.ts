@@ -9,7 +9,7 @@ export const ROOM_LIMITS = { signalChars: 64 * 1024, stateChunks: 4096 } as cons
 export interface RoomRecord { mode: RoomMode; host: string | null; term: string | null; vacantSince: number | null; /** The host that left. */ left?: string | null }
 export interface RoomStorage { read(): RoomRecord | null; save(record: RoomRecord): void }
 export interface RoomConnection { send(message: RoomServerMessage): void; close(reason: string): void; /** Survives hibernation of the room. */ remember?(session: RoomSession): void }
-export interface RoomSession { identity: RoomIdentity; deviceId: string | null; position: OrderPosition }
+export interface RoomSession { identity: RoomIdentity; deviceId: string | null; position: OrderPosition; /** The invitation of this connection created the membership. */ admitted?: true }
 interface Link extends RoomSession { connection: RoomConnection; order: SequencerConnection }
 
 /**
@@ -42,11 +42,12 @@ export class Room {
     if (!this.storage.read()) return false;
     const { memberId, name, kind, guest } = identity, person = { memberId, name, kind, ...(guest ? { guest } : {}) };
     if (identity.formerly) this.adopt(identity, identity.formerly);
+    const known = this.sequencer.member(memberId);
     if (secretHash) this.sequencer.redeem(person, secretHash, identity.edits);
     const member = this.sequencer.member(memberId);
     if (!member || (guest && !identity.edits && ROLE_RANK[member.role] > ROLE_RANK.comment)) return false;
     if (member.name !== name) this.store.saveMember({ ...member, name });
-    this.restore(connection, { identity, deviceId: null, position: { term: null, sequence: 0 } });
+    this.restore(connection, { identity, deviceId: null, position: { term: null, sequence: 0 }, ...(known ? {} : { admitted: true as const }) });
     return true;
   }
   /** A guest signed in: the account takes over the place, so the project on that device stays connected. */
@@ -81,6 +82,11 @@ export class Room {
     const member = this.sequencer.member(link.identity.memberId);
     if (!member) { this.refuse(link, 'membership'); return; }
     if (message.type === 'join') { this.join(link, message); return; }
+    if (message.type === 'withdraw') {
+      // The same person may have joined in another tab meanwhile.
+      if (!link.admitted || [...this.links.values()].some(other => other !== link && other.identity.memberId === member.memberId)) return;
+      this.store.removeMember(member.memberId); this.refuse(link, 'membership'); return;
+    }
     if (!link.deviceId) { this.refuse(link, 'device'); return; }
     switch (message.type) {
       case 'position': link.position = message.position; this.remember(link); this.elect(); break;
@@ -104,7 +110,7 @@ export class Room {
 
   private get record(): RoomRecord { return this.storage.read()!; }
   private link(deviceId: string): Link | undefined { return [...this.links.values()].find(link => link.deviceId === deviceId); }
-  private remember(link: Link): void { link.connection.remember?.({ identity: link.identity, deviceId: link.deviceId, position: link.position }); }
+  private remember(link: Link): void { link.connection.remember?.({ identity: link.identity, deviceId: link.deviceId, position: link.position, ...(link.admitted ? { admitted: link.admitted } : {}) }); }
   private join(link: Link, message: Extract<RoomClientMessage, { type: 'join' }>): void {
     const other = this.link(message.deviceId);
     if (other && other !== link) {

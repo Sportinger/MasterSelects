@@ -14,11 +14,12 @@ import type { RepositorySession } from '../../project/repository/RepositorySessi
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from './mediaExchange';
 import { answerMedia, ownFile, type MediaOffer } from './mediaOffer';
+import { SMALL_FILE } from './joinLoad';
 import { keepPiece, readPiece } from './pieceCache';
 import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
-const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SMALL_FILE = 300 * 1024 * 1024, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
+const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
 const told = new Set<string>(), tried = new Map<string, number>(), makers = new Map<string, string>();
 let tabFiles: { session: RepositorySession; files: TabFiles } | null = null, busy = 0, artifactsAsked = new Map<string, number>();
 
@@ -101,7 +102,8 @@ async function attach(media: MediaFile): Promise<boolean> {
   if (media.type === 'image') { const bytes = await piece(media.id, offer.version, 0); show(media.id, markStandIn(new File([bytes], media.name, { type: 'image/webp' }))); return true; }
   const why = whyNotHere(media, offer);
   if (why) { explain(media, why); return false; }
-  try { return await loadOriginal(media.id, share => note(media.id, { label: `Loading ${Math.floor(share * 100)} %`, detail: 'The file is on its way from another device.' })); } finally { note(media.id, null); }
+  note(media.id, { label: 'Loading', detail: 'The file is on its way from another device.' });
+  try { return await loadOriginal(media.id); } finally { note(media.id, null); }
 }
 function show(id: string, file: File, url?: string): void {
   if (!mediaNeedsRelinkNow(id)) return;
@@ -130,7 +132,7 @@ async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Pr
   }
 }
 /** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
-async function loadOriginal(id: string, progress: (share: number) => void): Promise<boolean> {
+async function loadOriginal(id: string): Promise<boolean> {
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
   if (!offer?.original) return false;
   const { name, size } = offer.original, folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('collab-originals', { create: true })).getDirectoryHandle(offer.version.replace(/[^\w-]/gu, '_'), { create: true });
@@ -140,10 +142,10 @@ async function loadOriginal(id: string, progress: (share: number) => void): Prom
     let at = await tell({ open: handle });
     const ranges = new Map<number, Promise<MediaReply | null>>();
     while (at < size) {
-      for (let ahead = 0; ahead < PARALLEL; ahead++) { const start = at + ahead * RANGE; if (start < size && !ranges.has(start)) ranges.set(start, askAll({ kind: 'original', media: id, start, end: Math.min(size, start + RANGE) }, reply => !!reply.bytes?.length)); }
+      for (let ahead = 0; ahead < PARALLEL; ahead++) { const start = at + ahead * RANGE; if (start < size && !ranges.has(start)) ranges.set(start, askAll({ kind: 'original', media: id, start, end: Math.min(size, start + RANGE), size }, reply => !!reply.bytes?.length)); }
       const bytes = (await ranges.get(at)!)?.bytes; ranges.delete(at);
       if (!bytes) return false;
-      at = await tell({ bytes }); progress(at / size);
+      at = await tell({ bytes });
     }
     await tell({ close: true });
   } finally { worker.terminate(); }
@@ -159,9 +161,7 @@ export async function loadOriginalsForExport(ids: Iterable<string>): Promise<voi
   for (const id of ids) {
     const media = useMediaStore.getState().files.find(item => item.id === id);
     if (!media || !isStandIn(media.file)) continue;
-    const note = crypto.randomUUID(), say = (share: number) => useCollabStore.setState(state => ({ messages: [...state.messages.filter(message => message.id !== note), { id: note, text: `Loading the original of ${media.name}`, detail: `${Math.floor(share * 100)} %` }] }));
-    say(0);
-    try { if (!await loadOriginal(id, say)) missing.push(media.name); } finally { useCollabStore.getState().dismissMessage(note); }
+    if (!await loadOriginal(id)) missing.push(media.name);
   }
   if (missing.length) throw new Error(`The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.`);
 }

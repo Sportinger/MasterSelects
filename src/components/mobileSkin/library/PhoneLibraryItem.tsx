@@ -8,7 +8,7 @@ import { LABEL_COLORS } from '../../panels/media/labelColors';
 import { PhoneSheet } from '../sheets/PhoneSheet';
 import { usePhoneEditSession } from '../sheets/phoneEditSession';
 import { usePhoneUiStore } from '../state/phoneUiStore';
-import { useCollabStore } from '../../../stores/collabStore';
+import { useMediaNote } from '../../../stores/collabStore';
 import {
   addPhoneLibraryItemAtPlayhead, applyPhoneLibraryItemDraft, canRenamePhoneLibraryItem, choosePhoneMediaSource,
   duplicatePhoneLibraryItems, linkPhoneProxyFile, regeneratePhoneThumbnail, regeneratePhoneWaveform, relinkPhoneMedia,
@@ -84,7 +84,7 @@ export function PhoneLibraryItem({ id, onBack, onDelete }: PhoneLibraryItemProps
   const [draft, setDraft] = useState(() => ({
     name: item?.name ?? '', labelColor: ((item as { labelColor?: LabelColor } | undefined)?.labelColor ?? 'none') as LabelColor, folderId: item?.parentId ?? null,
   }));
-  const shared = useCollabStore((state) => state.mediaNotes[id]);
+  const shared = useMediaNote(id);
   const relinkInput = useRef<HTMLInputElement>(null);
   const targets = useMemo(() => phoneLibraryFolderTargets(folders), [folders]);
   const renamable = canRenamePhoneLibraryItem(id);

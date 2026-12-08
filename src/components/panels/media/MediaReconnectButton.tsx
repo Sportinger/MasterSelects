@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 
-import { useCollabStore } from '../../../stores/collabStore';
+import { useCollabStore, useMediaNote } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 
 type ReconnectState = 'idle' | 'reconnecting' | 'restored' | 'unavailable';
@@ -18,7 +18,7 @@ export function MediaReconnectButton({
 }: MediaReconnectButtonProps) {
   const reloadFile = useMediaStore((store) => store.reloadFile);
   // In a shared project the file may still come from another device.
-  const note = useCollabStore((store) => store.mediaNotes[mediaFileId]);
+  const note = useMediaNote(mediaFileId);
   const [state, setState] = useState<ReconnectState>('idle');
   const resetTimerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);

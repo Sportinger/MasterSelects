@@ -102,6 +102,13 @@ it('removes a person from every line at once', () => {
   const { world, ann, add } = share(), ben = add('ben'); ben.join('edit'); ann.room.manage({ type: 'member-role', memberId: 'ben', role: null }); world.settle();
   ann.paint('secret'); expect(ben.color).not.toBe('secret'); expect(ben.refused).toContain('membership'); expect(ben.join()).toBe(false);
 });
+it('forgets someone who looked and did not join, never a person who was a member before', () => {
+  const { world, ann, add } = share(), ben = add('ben'), names = () => world.store.members().map(member => member.memberId); ben.join('edit'); ben.vanish();
+  const back = add('ben'); back.join('edit'); back.room.withdraw(); world.settle(); expect(names()).toEqual(['ann', 'ben']);
+  const cleo = add('cleo'), twice = new Device(world, 'C2', cleo.identity, new Map()); cleo.join('edit'); twice.join('edit'); cleo.room.withdraw(); world.settle(); expect(names()).toContain('cleo');
+  const dora = add('dora'); dora.join('edit'); expect(ann.room.getView().members.map(member => member.memberId)).toContain('dora');
+  dora.room.withdraw(); world.settle(); expect(ann.room.getView().members.map(member => member.memberId)).toEqual(['ann', 'ben', 'cleo']);
+});
 it('lets a guest edit where the server allows it, but never manage or order', async () => {
   const { world, ann, add } = share(), gast = add('gast', { guest: true, edits: true });
   ann.room.manage({ type: 'invite-create', invite: { inviteId: 'manage', secretHash: 'manage', role: 'manage', expiresAt: 1e9, usesLeft: 9 } }); world.settle();

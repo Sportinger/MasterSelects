@@ -114,7 +114,7 @@ try {
   await ben.page.goto('about:blank'); await ben.page.goto(link.replace(/\.[^.]+$/, ''));
   await until('a link without the key says so', () => ben.page.getByText('This link is not complete').isVisible());
   await ben.page.goto('about:blank'); await ben.page.goto(link);
-  await ben.page.getByLabel(/Your name/).fill('Ben', { timeout: 60_000 }); await ben.page.getByRole('button', { name: 'Join', exact: true }).click();
+  await ben.page.getByLabel(/Your name/).fill('Ben', { timeout: 60_000 }); await ben.page.getByRole('button', { name: 'Continue', exact: true }).click(); await ben.page.getByRole('button', { name: 'Join', exact: true }).click({ timeout: 90_000 });
   await must('the other person has the project', async () => (await clips(ben)).length > 0 && await clips(ann) === await clips(ben), 90_000);
   await closeGuide(ben);
 

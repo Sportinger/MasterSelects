@@ -25,6 +25,8 @@ export type RoomClientMessage =
   | { type: 'signal'; to: string; data: JsonValue }
   | { type: 'manage'; message: ManageMessage }
   | { type: 'mode'; mode: RoomMode }
+  /** Someone looked at the project and did not join. Ends the membership if this connection's invitation created it. */
+  | { type: 'withdraw' }
   /** The ordering device hands its state to the room. */
   | { type: 'state'; rules: number; lineage: OrderLineage; chunk: SnapshotChunk }
   | { type: 'order'; message: CollabClientMessage }

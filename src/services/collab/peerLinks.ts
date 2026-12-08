@@ -11,7 +11,7 @@ const PART_CHARS = 16 * 1024, PART_BYTES = 60 * 1024, HIGH_WATER = 4 * 1024 * 10
 /** An attempt whose signals got lost never fails by itself. */
 const CONNECT_MS = 10_000, RELAY_CHECK_MS = 10_000;
 type Signal = { offer: string } | { answer: string } | { candidate: RTCIceCandidateInit } | { bye: true };
-interface Link { connection: RTCPeerConnection; channel: RTCDataChannel | null; peer: PeerChannel | null; candidates: RTCIceCandidateInit[]; queue: (string | Uint8Array<ArrayBuffer>)[]; parts: string[]; bytes: Uint8Array[]; done: boolean; /** This side reports the relay traffic. */ caller: boolean; relayed: boolean; counted: number; /** Characters carried since the last count, for a line that ends in between. */ carried: number }
+interface Link { connection: RTCPeerConnection; channel: RTCDataChannel | null; peer: PeerChannel | null; candidates: RTCIceCandidateInit[]; queue: { part: string | Uint8Array<ArrayBuffer>; sent?: ((count: number) => void) | undefined }[]; parts: string[]; bytes: Uint8Array[]; done: boolean; /** This side reports the relay traffic. */ caller: boolean; relayed: boolean; counted: number; /** Characters carried since the last count, for a line that ends in between. */ carried: number }
 
 export interface RelayEvents { /** Some line runs through the relay, or none does any more. */ relayed?(relayed: boolean): void; /** False: try again later. */ used?(bytes: number): boolean }
 
@@ -85,7 +85,7 @@ export class PeerLinks implements PeerNetwork {
   }
   private bind(deviceId: string, link: Link, channel: RTCDataChannel): void {
     link.channel = channel; channel.binaryType = 'arraybuffer'; channel.bufferedAmountLowThreshold = LOW_WATER;
-    const peer: PeerChannel = { deviceId, send: message => this.send(link, message), sendBytes: bytes => this.sendBytes(link, bytes), close: () => this.end(deviceId, link) };
+    const peer: PeerChannel = { deviceId, send: message => this.send(link, message), sendBytes: (bytes, sent) => this.sendBytes(link, bytes, sent), close: () => this.end(deviceId, link) };
     link.peer = peer;
     channel.onopen = () => { if (link.done) return; this.events.opened(peer); void this.checkRelay(link); };
     channel.onbufferedamountlow = () => this.pump(link);
@@ -93,7 +93,7 @@ export class PeerLinks implements PeerNetwork {
     channel.onmessage = event => {
       if (event.data instanceof ArrayBuffer) {
         const bytes = new Uint8Array(event.data);
-        link.carried += bytes.length; link.bytes.push(bytes.subarray(1));
+        link.carried += bytes.length; link.bytes.push(bytes.subarray(1)); this.events.part?.(peer, bytes.subarray(1), link.bytes.length === 1);
         if (bytes[0]) return;
         const whole = join(link.bytes); link.bytes = [];
         this.events.bytes?.(peer, whole); return;
@@ -112,18 +112,18 @@ export class PeerLinks implements PeerNetwork {
   private send(link: Link, message: CollabClientMessage | CollabServerMessage): void {
     if (link.done) return;
     const text = JSON.stringify(message);
-    for (let at = 0; at < text.length; at += PART_CHARS) link.queue.push((at + PART_CHARS < text.length ? '+' : '.') + text.slice(at, at + PART_CHARS));
+    for (let at = 0; at < text.length; at += PART_CHARS) link.queue.push({ part: (at + PART_CHARS < text.length ? '+' : '.') + text.slice(at, at + PART_CHARS) });
     this.pump(link);
   }
   /** The first byte says whether more parts follow. */
-  private sendBytes(link: Link, bytes: Uint8Array): void {
+  private sendBytes(link: Link, bytes: Uint8Array, sent?: (count: number) => void): void {
     if (link.done) return;
-    for (let at = 0; at === 0 || at < bytes.length; at += PART_BYTES) { const part = new Uint8Array(Math.min(PART_BYTES, bytes.length - at) + 1); part[0] = at + PART_BYTES < bytes.length ? 1 : 0; part.set(bytes.subarray(at, at + PART_BYTES), 1); link.queue.push(part); }
+    for (let at = 0; at === 0 || at < bytes.length; at += PART_BYTES) { const part = new Uint8Array(Math.min(PART_BYTES, bytes.length - at) + 1); part[0] = at + PART_BYTES < bytes.length ? 1 : 0; part.set(bytes.subarray(at, at + PART_BYTES), 1); link.queue.push({ part, sent }); }
     this.pump(link);
   }
   private pump(link: Link): void {
     let sent = 0;
-    while (sent < link.queue.length && link.channel?.readyState === 'open' && link.channel.bufferedAmount < HIGH_WATER) { const part = link.queue[sent++]!; link.carried += part.length; if (typeof part === 'string') link.channel.send(part); else link.channel.send(part); }
+    while (sent < link.queue.length && link.channel?.readyState === 'open' && link.channel.bufferedAmount < HIGH_WATER) { const { part, sent: tell } = link.queue[sent++]!; link.carried += part.length; if (typeof part === 'string') link.channel.send(part); else link.channel.send(part); tell?.(part.length - 1); }
     if (sent) link.queue.splice(0, sent);
   }
   /** False: the path is not known. */

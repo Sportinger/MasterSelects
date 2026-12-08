@@ -141,7 +141,7 @@ try {
     for (const name of ['ben', 'cy']) {
       const page = await openPage(await browserOf(name)); pages.push(page);
       await ann.getByRole('button', { name: 'Create link' }).click(); await sleep(500); await page.goto(await ann.getByLabel('Invitation link').inputValue());
-      await page.getByLabel(/Your name/).fill(name, { timeout: 60_000 }); await page.getByRole('button', { name: 'Join', exact: true }).click(); await until(`${name} is live`, () => live(page)); await endGuide(page);
+      await page.getByLabel(/Your name/).fill(name, { timeout: 60_000 }); await page.getByRole('button', { name: 'Continue', exact: true }).click(); await page.getByRole('button', { name: 'Join', exact: true }).click({ timeout: 90_000 }); await until(`${name} is live`, () => live(page)); await endGuide(page);
     }
     await ann.keyboard.press('Escape');
   }
