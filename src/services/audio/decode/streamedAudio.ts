@@ -27,7 +27,8 @@ const CHECK_EDGE_FRAMES = 1024;
 /** A third of a step of 16-bit audio; rounding in the converter stays a hundred times below. */
 const MAX_DIFFERENCE = 1e-5;
 const BATCH_PACKETS = 512;
-const CACHED_SECTIONS = 2;
+/** Enough for two readers that stay close together (withStreamedAudio). */
+export const CACHED_SECTIONS = 5;
 
 export class AudioStreamError extends Error {
   constructor(message: string, options?: ErrorOptions) {
@@ -203,6 +204,7 @@ export class StreamedAudio {
   private readonly marginUnits: number;
   private readonly cache = new Map<number, Promise<AudioSection>>();
   private queue: Promise<unknown> = Promise.resolve();
+  private disposed = false;
 
   constructor(file: Blob, track: AacTrack, options: StreamedAudioOptions) {
     this.track = track;
@@ -222,9 +224,19 @@ export class StreamedAudio {
 
   /** Sections come in order without extra work; an earlier one decodes the recording from its start again. */
   readSection(index: number): Promise<AudioSection> {
+    const section = this.loadSection(index);
+    // The next section is decoded while the reader works on this one.
+    void section.then(() => { if (!this.disposed && index + 1 < this.sectionCount) void this.loadSection(index + 1); }, () => undefined);
+    return section;
+  }
+
+  private loadSection(index: number): Promise<AudioSection> {
     const cached = this.cache.get(index);
     if (cached) return cached;
-    const section = this.queue.then(() => this.decodeSection(index));
+    const section = this.queue.then(() => {
+      if (this.disposed) throw new AudioStreamError('the recording is no longer read');
+      return this.decodeSection(index);
+    });
     this.queue = section.catch(() => undefined);
     this.cache.set(index, section);
     section.catch((error: unknown) => {
@@ -235,10 +247,13 @@ export class StreamedAudio {
     return section;
   }
 
-  async copyFromChannel(destination: Float32Array<ArrayBuffer>, channel: number, offset: number): Promise<void> {
+  async copyFromChannel(
+    destination: Float32Array<ArrayBuffer>, channel: number, offset: number,
+    readSection = (index: number) => this.readSection(index),
+  ): Promise<void> {
     for (let done = 0; done < destination.length && offset + done < this.length;) {
       const position = offset + done;
-      const section = await this.readSection(Math.floor(position / (this.sectionUnits * this.outputGrid)));
+      const section = await readSection(Math.floor(position / (this.sectionUnits * this.outputGrid)));
       const from = position - section.start;
       const samples = section.channels[channel]!.subarray(from, from + destination.length - done);
       destination.set(samples, done);
@@ -247,6 +262,7 @@ export class StreamedAudio {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.stream.dispose();
     this.cache.clear();
   }

@@ -12,7 +12,7 @@ import { buildPeakDecimatedAudioBuffer } from './longWavPeaksClient';
 /** Share of the 0–70 preview progress range spent streaming a long WAV. */
 const LONG_WAV_READ_PROGRESS = 60;
 import { hashSourceContent } from './sourceContentHash';
-import { generateSourceWaveformPreview } from './sourceWaveformPreview';
+import { analyzeSourceWaveform } from './sourceWaveformPreview';
 import { sourceWaveformAnalysisCacheForFile, rememberSourceWaveformAnalysis, getSourceWaveformProjectScope } from './sourceWaveformAnalysisCache';
 import { findSavedSourceWaveform, oneTabPerSource, sampleSourceContent, previewSavedSourceWaveform } from './sourceWaveformPersistence';
 import { runBackgroundSourceWaveform, SOURCE_WAVEFORM_STALL_MS } from './sourceWaveformJobQueue';
@@ -24,7 +24,8 @@ import {
   type WaveformPyramidGenerationProgress,
 } from './WaveformPyramidGenerator';
 import type { WaveformPcmSource } from './waveformPyramid/WaveformWorkerClient';
-import type { WaveformPyramidManifest } from './waveformPyramidManifest';
+import { createPyramidDataFromLevelStats } from './waveformPyramid/pyramidAssembly';
+import { DEFAULT_WAVEFORM_PYRAMID_BUCKET_SIZES, type WaveformPyramidManifest } from './waveformPyramidManifest';
 import { createCurrentAudioArtifactStore } from './currentAudioArtifactStore';
 import { readTimelineWaveformPyramid, primeTimelineWaveformPyramidCache } from './timelineWaveformPyramidLoading';
 import {
@@ -68,11 +69,10 @@ export interface GenerateTimelineWaveformAnalysisOptions {
 
 const DEFAULT_LEGACY_SAMPLES_PER_SECOND = 50;
 const DEFAULT_PYRAMID_TIMEOUT_MS = 120_000;
-/** A streamed recording is decoded once per channel during the analysis, so hours of audio get more time. */
-const PYRAMID_TIMEOUT_MS_PER_CHANNEL_SECOND = 20;
 export const SOURCE_WAVEFORM_PREVIEW_SAMPLES_PER_SECOND = 160;
 export const SOURCE_WAVEFORM_MAX_PREVIEW_SAMPLES = 32000;
-const SOURCE_WAVEFORM_PREVIEW_PROGRESS_MAX = 20;
+/** Preview and pyramid come from the same read of the source; only hashing and storing follow. */
+const SOURCE_WAVEFORM_PREVIEW_PROGRESS_MAX = 90;
 interface TimelineWaveformAnalysisProgressListener {
   onProgress?: GenerateTimelineWaveformAnalysisOptions['onProgress'];
   onPyramidProgress?: GenerateTimelineWaveformAnalysisOptions['onPyramidProgress'];
@@ -445,7 +445,7 @@ async function decodeTimelineWaveformAnalysisForFile(file: File, options: Genera
     // Long recordings are decoded while the worker reads them instead of into one AudioBuffer.
     const streamed = await withStreamedAudio(file, audio => generateTimelineWaveformAnalysisFromBuffer(
       file, () => hashSourceContent(file, { signal: options.signal }), audio, options,
-    ), { context: audioContext, signal: options.signal });
+    ), options.signal);
     if (streamed) return streamed;
     assertCurrentAnalysis(options);
     // Browser decodeAudioData first, then the container/WebCodecs and FFmpeg paths;
@@ -484,22 +484,26 @@ async function generateTimelineWaveformAnalysisFromBuffer(
   audioBuffer: WaveformPcmSource,
   options: GenerateTimelineWaveformAnalysisOptions,
 ): Promise<TimelineWaveformAnalysisResult> {
-  const preview = await generateSourceWaveformPreview(
-    audioBuffer,
-    options.samplesPerSecond ?? DEFAULT_LEGACY_SAMPLES_PER_SECOND,
-    options.onProgress,
-    options.maxPreviewSamples,
-    options.signal,
-    options.includePartialPreview !== false,
-  );
+  const includePyramid = options.includePyramid !== false;
+  // Hashing a large source takes longer than its audio, so it runs alongside; a failure counts when it is awaited.
+  const sourceHash = includePyramid ? hashSource() : null;
+  sourceHash?.catch(() => undefined);
+  const { preview, levels, packedPayload } = await analyzeSourceWaveform(audioBuffer, {
+    samplesPerSecond: options.samplesPerSecond ?? DEFAULT_LEGACY_SAMPLES_PER_SECOND,
+    maxSamples: options.maxPreviewSamples,
+    bucketSizes: includePyramid ? DEFAULT_WAVEFORM_PYRAMID_BUCKET_SIZES : undefined,
+    onProgress: options.onProgress,
+    signal: options.signal,
+    includePartialPreview: options.includePartialPreview !== false,
+  });
   assertCurrentAnalysis(options);
-  if (options.includePyramid === false) {
+  if (!sourceHash) {
     options.onProgress?.(100, preview.waveform);
     return preview;
   }
 
   try {
-    const hash = await hashSource();
+    const hash = await sourceHash;
     assertCurrentAnalysis(options);
     const mediaFileId = options.mediaFileId ?? `file:${file.name}:${file.size}:${file.lastModified}`;
     const sourceFingerprint = `sha256:${hash}`;
@@ -530,16 +534,18 @@ async function generateTimelineWaveformAnalysisFromBuffer(
       sourceContentSample: await sampleSourceContent(file).catch(() => null),
     };
     assertCurrentAnalysis(options);
-    const generateInto = async (artifactStore: AudioArtifactStore) => {
+    const analyzed = createPyramidDataFromLevelStats(audioBuffer.sampleRate, audioBuffer.duration, levels);
+    const storeInto = async (artifactStore: AudioArtifactStore, payload?: ArrayBuffer) => {
       const generator = new WaveformPyramidGenerator({ artifactStore });
       const pyramidSignal = createPyramidTimeoutSignal(
         options.signal,
-        options.pyramidTimeoutMs ?? Math.max(DEFAULT_PYRAMID_TIMEOUT_MS, audioBuffer.duration * audioBuffer.numberOfChannels * PYRAMID_TIMEOUT_MS_PER_CHANNEL_SECOND),
+        options.pyramidTimeoutMs ?? DEFAULT_PYRAMID_TIMEOUT_MS,
       );
-      const generation = generator.generate({
+      const generation = generator.storePyramid({
         mediaFileId,
         sourceFingerprint,
-        buffer: audioBuffer,
+        pyramid: analyzed,
+        packedPayload: payload,
         clipAudioStateHash: options.clipAudioStateHash,
         decoderId: 'browser-audio-context',
         decoderVersion: '1.0.0',
@@ -559,16 +565,17 @@ async function generateTimelineWaveformAnalysisFromBuffer(
 
     // Read-only tab or paused folder access: compute in memory now, save when writing resumes.
     let storage = currentPyramidStorageMode();
-    let generated: Awaited<ReturnType<typeof generateInto>>;
+    let generated: Awaited<ReturnType<typeof storeInto>>;
     try {
-      generated = await generateInto(storage === 'memory' ? createMemoryAudioArtifactStore() : store);
+      generated = await storeInto(storage === 'memory' ? createMemoryAudioArtifactStore() : store, packedPayload);
     } catch (error) {
       if (storage === 'memory' || !isTransientArtifactStorageError(error)) throw error;
       assertCurrentAnalysis(options);
       noteFolderAccessFailure(error);
       log.info('Waveform pyramid storage is unavailable; keeping the pyramid in memory until it can be saved', { mediaFileId });
       storage = 'memory';
-      generated = await generateInto(createMemoryAudioArtifactStore());
+      // The first attempt may have handed the payload to the storage worker; it is packed again.
+      generated = await storeInto(createMemoryAudioArtifactStore());
     }
 
     const pyramid = generated.pyramid;
