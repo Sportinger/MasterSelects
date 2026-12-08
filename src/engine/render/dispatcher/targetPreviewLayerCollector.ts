@@ -1,3 +1,4 @@
+import { videoFrameLayerSource } from '../../texture/videoFrameLayerSource';
 import type { Layer, LayerRenderData } from '../../core/types';
 import { flags } from '../../featureFlags';
 import { getMotionReplicatorSourceGeometry } from '../../motion/MotionTypes';
@@ -61,13 +62,12 @@ export class TargetPreviewLayerCollector {
           ?? layer.source.webCodecsPlayer?.getCurrentFrame?.()
           ?? readRuntimeFrameForSource(layer.source)?.frameHandle?.frame
           ?? null;
-        const externalTexture = frame && 'displayWidth' in frame ? d.textureManager?.importVideoTexture(frame) : null;
-        if (frame && 'displayWidth' in frame && externalTexture) {
+        const frameSource = frame && 'displayWidth' in frame && d.textureManager
+          ? videoFrameLayerSource(d.textureManager, frame, `target:${layer.id}`, layer.source.videoRotation) : null;
+        if (frame && 'displayWidth' in frame && frameSource) {
           layerData.push({
             layer,
-            isVideo: true,
-            externalTexture,
-            textureView: null,
+            ...frameSource,
             sourceWidth: frame.displayWidth,
             sourceHeight: frame.displayHeight,
             displayedMediaTime: frame.timestamp / 1e6,

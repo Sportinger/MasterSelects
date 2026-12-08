@@ -19,6 +19,8 @@
  * (as the effect pipeline cache, the flock session gate and the flock renderer do).
  */
 import { Logger } from '../../services/logger';
+import { installGpuUploadGuard } from '../texture/gpuUploadGuard';
+import { describeShaderErrors, labelShaderModules, pipelineShaderModules } from './shaderCompilationDiagnostics';
 import {
   canScopePipelineErrors,
   popPipelineErrorScopes,
@@ -246,7 +248,13 @@ function wrapPipelineFactory(device: GPUDevice, source: string, name: 'createRen
       return layout;
     };
     settledPipelines.set(pipeline, verdict.then(failure => {
-      if (failure) { failedPipelines.add(pipeline); failedPipelineCount += 1; report(source, pipeline, label, stage, failure); }
+      if (!failure) return failure;
+      failedPipelines.add(pipeline); failedPipelineCount += 1;
+      // The browser's pipeline message often says only "shader module is invalid"; the compiler names the line.
+      const modules = failure.kind === 'validation' ? pipelineShaderModules(descriptor) : [];
+      if (modules.length === 0) report(source, pipeline, label, stage, failure);
+      else void describeShaderErrors(modules).then(shaderErrors =>
+        report(source, pipeline, label, stage, shaderErrors ? { ...failure, message: `${shaderErrors} | ${failure.message}` } : failure));
       return failure;
     }, () => null));
     return pipeline;
@@ -255,9 +263,11 @@ function wrapPipelineFactory(device: GPUDevice, source: string, name: 'createRen
 
 /** Install once per device, right after `requestDevice`. */
 export function guardGpuDevice(device: GPUDevice, source: string): GPUDevice {
+  installGpuUploadGuard(device);
   if (guardedDevices.has(device) || !canScopePipelineErrors(device)) return device;
   guardedDevices.set(device, source);
   clearGpuPipelineFailures(source);
+  labelShaderModules(device);
   wrapPipelineFactory(device, source, 'createRenderPipeline');
   wrapPipelineFactory(device, source, 'createComputePipeline');
   const target = device as unknown as Patchable;

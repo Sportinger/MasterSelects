@@ -1,3 +1,4 @@
+import { videoFrameLayerSource } from '../../texture/videoFrameLayerSource';
 import { providerFramePresentation } from './providerFramePresentation';
 import type { Layer, LayerRenderData } from '../../core/types';
 import { scrubSettleState } from '../../../services/scrubSettleState';
@@ -124,8 +125,9 @@ export function collectProviderFrame(options: {
       });
       return null;
     }
-    const extTex = deps.textureManager.importVideoTexture(frame);
-    if (extTex) {
+    const presentation = providerFramePresentation(layer, frame, frameProvider);
+    const frameSource = videoFrameLayerSource(deps.textureManager, frame, layer.id, presentation.layer.source?.videoRotation);
+    if (frameSource) {
       wcPipelineMonitor.record('frame_read', {
         frameTs: frame.timestamp,
       });
@@ -139,10 +141,8 @@ export function collectProviderFrame(options: {
       context.status.setWebCodecsInfo(frameProvider.getDebugInfo?.() ?? undefined);
       context.status.markHasVideo();
       return {
-        ...providerFramePresentation(layer, frame, frameProvider),
-        isVideo: true,
-        externalTexture: extTex,
-        textureView: null,
+        ...presentation,
+        ...frameSource,
         displayedMediaTime,
         targetMediaTime,
         previewPath: 'webcodecs',
@@ -170,18 +170,17 @@ export function collectProviderFrame(options: {
   ) {
     const bridgeFrame = clipProvider.getCurrentFrame?.();
     if (bridgeFrame) {
-      const extTex = deps.textureManager.importVideoTexture(bridgeFrame);
-      if (extTex) {
+      const presentation = providerFramePresentation(layer, bridgeFrame, clipProvider);
+      const frameSource = videoFrameLayerSource(deps.textureManager, bridgeFrame, layer.id, presentation.layer.source?.videoRotation);
+      if (frameSource) {
         context.setCollectorState(layerReuseKey, 'hold', {
           reason: 'scrub_bridge_frame',
         });
         context.status.setDecoder('WebCodecs');
         context.status.markHasVideo();
         return {
-          ...providerFramePresentation(layer, bridgeFrame, clipProvider),
-          isVideo: true,
-          externalTexture: extTex,
-          textureView: null,
+          ...presentation,
+          ...frameSource,
           displayedMediaTime: getFrameTimestampSeconds(bridgeFrame.timestamp, layer.source?.mediaTime),
           targetMediaTime: layer.source?.mediaTime,
           previewPath: 'webcodecs',

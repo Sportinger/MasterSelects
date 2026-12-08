@@ -97,9 +97,12 @@ export async function requestGpuAdapter(
   }
 }
 
-function requiredDeviceLimits(adapter: GPUAdapter): GPUDeviceDescriptor['requiredLimits'] {
+type DeviceLimits = Record<string, number>;
+
+function requiredDeviceLimits(adapter: GPUAdapter): DeviceLimits {
   return {
-    maxTextureDimension2D: Math.min(4096, adapter.limits.maxTextureDimension2D),
+    // Panoramas, LED walls and wide stills exceed the default of 8192; most desktop GPUs offer 16384.
+    maxTextureDimension2D: adapter.limits.maxTextureDimension2D,
     maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
     maxBufferSize: adapter.limits.maxBufferSize,
   };
@@ -126,22 +129,55 @@ function requiredDeviceFeatures(adapter: GPUAdapter): GPUFeatureName[] {
 }
 
 /**
- * The editor's device: full limits and optional features first, then without
- * limits, then a bare device. Null when every rejected-but-not-pending request
- * failed; timeouts and superseded requests throw.
+ * A browser can refuse what its own adapter advertises. Give up only what it named:
+ * lower the refused limit to the supported value, or drop the refused feature.
+ */
+function withoutRefusedRequirement(
+  error: unknown, features: GPUFeatureName[], limits: DeviceLimits,
+): { features: GPUFeatureName[]; limits: DeviceLimits } | null {
+  const message = error instanceof Error ? error.message : String(error);
+  const limit = /Required limit \((\d+)\) is greater than the supported limit \((\d+)\)/i.exec(message);
+  if (limit) {
+    const [requested, supported] = [Number(limit[1]), Number(limit[2])];
+    if (supported >= requested || !Object.values(limits).includes(requested)) return null;
+    return { features, limits: Object.fromEntries(Object.entries(limits).map(([name, value]) => [name, value === requested ? supported : value])) };
+  }
+  const named = /(?:Unsupported feature:|Requested feature)\s+(?:FeatureName::)?([\w-]+)/i.exec(message)?.[1];
+  const normalized = named?.replace(/-/g, '').toLowerCase();
+  const kept = features.filter(feature => feature.replace(/-/g, '').toLowerCase() !== normalized);
+  return kept.length < features.length ? { features: kept, limits } : null;
+}
+
+const MAX_REFUSED_REQUIREMENTS = 6;
+
+/**
+ * The editor's device: full limits and optional features first, then without the
+ * requirements the browser refuses by name, then without limits, then a bare device.
+ * Null when every rejected-but-not-pending request failed; timeouts and superseded
+ * requests throw.
  */
 export async function requestEditorDevice(adapter: GPUAdapter, generation: GPURequestGeneration): Promise<GPUDevice | null> {
   log.info('Requesting GPU device...');
-  const requiredFeatures = requiredDeviceFeatures(adapter);
+  let requiredFeatures = requiredDeviceFeatures(adapter);
+  let requiredLimits = requiredDeviceLimits(adapter);
   const dispose = (device: GPUDevice) => device.destroy();
-  try {
-    return await withGpuRequestTimeout(
-      adapter.requestDevice({ requiredFeatures, requiredLimits: requiredDeviceLimits(adapter) }),
-      'requestDevice (with limits)', generation, dispose,
-    );
-  } catch (error) {
-    if (isTerminalRequestError(error)) throw error;
-    log.warn('Device request with limits failed, retrying without limits...', error);
+  for (let refused = 0; ; refused++) {
+    try {
+      return await withGpuRequestTimeout(
+        adapter.requestDevice({ requiredFeatures, requiredLimits }),
+        'requestDevice (with limits)', generation, dispose,
+      );
+    } catch (error) {
+      if (isTerminalRequestError(error)) throw error;
+      const reduced = refused < MAX_REFUSED_REQUIREMENTS ? withoutRefusedRequirement(error, requiredFeatures, requiredLimits) : null;
+      if (!reduced) {
+        log.warn('Device request with limits failed, retrying without limits...', error);
+        break;
+      }
+      log.warn('The browser refused a GPU requirement its own adapter advertises; retrying without it', error);
+      requiredFeatures = reduced.features;
+      requiredLimits = reduced.limits;
+    }
   }
 
   log.warn('Retrying device request without requiredLimits...');

@@ -62,6 +62,23 @@ Timeouts and unsupported runtimes terminate with a visible error rather than
 an indefinite loading state. Destroy/reinitialize invalidates older recovery
 work, and retained output canvases are rebound to the replacement device.
 
+GPU objects that live outside the engine resources (module-level renderers and
+caches) register with `registerGpuDeviceOwner` (`src/engine/core/gpuDeviceOwners.ts`)
+and are released on every device change. `tests/unit/gpuDeviceOwners.test.ts`
+scans the source for module-level GPU state that does not.
+
+The device request asks for the adapter's full texture, buffer and storage limits.
+When the browser refuses one of them, or an optional feature, by name, only that
+requirement is reduced; the others stay.
+
+Browser pixels (video, `VideoFrame`, bitmap, canvas, image) pass through
+`src/engine/texture/gpuUploadGuard.ts`, installed by `guardGpuDevice`. A source
+larger than `maxTextureDimension2D` never reaches the native import: size its
+texture with `fitTextureSize` and the copy scales it, while layout keeps the
+original size. The preview names the reduced size. Collectors take decoded frames
+through `videoFrameLayerSource`, which copies a frame upright when the device
+cannot import it.
+
 Only the first real loss per session is reported as an error; repeats are
 warnings. A loss while the page is hidden, frozen, or unloading (Android Chrome
 reports it as "Device was destroyed.") is a warning and recovery waits until the
@@ -127,7 +144,12 @@ are only wrapped after a failure. Each failure is logged with feature, label,
 kind and driver message (huge messages are condensed to their first line and
 compiler error lines: WebKit prefixes the whole generated Metal source); the preview shows "Not supported by this graphics
 driver" with the affected features (`PreviewGpuFailureNotice`, full messages as
-tooltip). A new device clears the records of its source.
+tooltip). A new device clears the records of its source. Unlabeled shader modules
+get a label from their entry points and a source hash, and a validation failure
+starts with the first compiler errors and their source lines.
+
+Firefox validates WGSL with naga, which rejects `ptr<storage>` and `ptr<uniform>`
+function parameters (`tests/unit/scopeShaderPortability.test.ts`).
 
 Callers that must react themselves use `createCheckedPipeline(device, create)`,
 which returns the pipeline and its verdict without opening competing error

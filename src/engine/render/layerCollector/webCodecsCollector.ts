@@ -1,3 +1,4 @@
+import { videoFrameLayerSource } from '../../texture/videoFrameLayerSource';
 import { providerFramePresentation } from './providerFramePresentation';
 import type { Layer, LayerRenderData } from '../../core/types';
 import { flags } from '../../featureFlags';
@@ -217,8 +218,9 @@ export class WebCodecsLayerCollector {
         });
         return null;
       }
-      const extTex = deps.textureManager.importVideoTexture(runtimeFrame);
-      if (extTex) {
+      const presentation = providerFramePresentation(layer, runtimeFrame, runtimeProvider ?? frameProvider);
+      const frameSource = videoFrameLayerSource(deps.textureManager, runtimeFrame, layer.id, presentation.layer.source?.videoRotation);
+      if (frameSource) {
         wcPipelineMonitor.record('frame_read', {
           frameTs: runtimeFrame.timestamp,
         });
@@ -232,10 +234,8 @@ export class WebCodecsLayerCollector {
         this.status.setWebCodecsInfo(frameProvider?.getDebugInfo?.() ?? undefined);
         this.status.markHasVideo();
         return {
-          ...providerFramePresentation(layer, runtimeFrame, runtimeProvider ?? frameProvider),
-          isVideo: true,
-          externalTexture: extTex,
-          textureView: null,
+          ...presentation,
+          ...frameSource,
           displayedMediaTime,
           targetMediaTime,
           previewPath: 'webcodecs',

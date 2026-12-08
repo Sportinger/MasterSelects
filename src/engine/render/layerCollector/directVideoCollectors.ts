@@ -1,3 +1,4 @@
+import { videoFrameLayerSource } from '../../texture/videoFrameLayerSource';
 import type { Layer, LayerRenderData } from '../../core/types';
 import type { LayerCollectorDeps } from '../LayerCollector';
 import { getOrientedVideoDimensions } from '../../webcodecs/videoTrackOrientation';
@@ -38,8 +39,8 @@ export function collectParallelVideoFrame(
     return null;
   }
 
-  const extTex = deps.textureManager.importVideoTexture(frame);
-  if (!extTex) {
+  const source = videoFrameLayerSource(deps.textureManager, frame, layer.id, layer.source?.videoRotation);
+  if (!source) {
     return null;
   }
 
@@ -51,9 +52,7 @@ export function collectParallelVideoFrame(
 
   return {
     layer,
-    isVideo: true,
-    externalTexture: extTex,
-    textureView: null,
+    ...source,
     sourceWidth: displaySize.width,
     sourceHeight: displaySize.height,
     displayedMediaTime: frame.timestamp / 1_000_000,

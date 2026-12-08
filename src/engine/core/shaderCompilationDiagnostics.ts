@@ -30,3 +30,49 @@ export async function reportShaderCompilation(
     log.warn(`Shader compilation diagnostics unavailable for ${label}`, error);
   }
 }
+
+const moduleSources = new WeakMap<object, string>();
+
+/** Names a module by its entry points, so "Shader '' validation error" becomes traceable. */
+function shaderName(code: string): string {
+  const entries = [...code.matchAll(/@(?:vertex|fragment|compute)\b[^{;]*?\bfn\s+(\w+)/g)].map(match => match[1]);
+  let hash = 0;
+  for (let i = 0; i < code.length; i++) hash = (hash * 31 + code.charCodeAt(i)) | 0;
+  return `wgsl:${entries.slice(0, 3).join('+') || 'module'}:${(hash >>> 0).toString(16)}`;
+}
+
+/** Gives every shader module of a device a label and keeps its source for failure reports. */
+export function labelShaderModules(device: GPUDevice): void {
+  const create = device.createShaderModule?.bind(device);
+  if (!create) return;
+  device.createShaderModule = descriptor => {
+    const module = create(descriptor.label ? descriptor : { ...descriptor, label: shaderName(descriptor.code) });
+    moduleSources.set(module, descriptor.code);
+    return module;
+  };
+}
+
+/** The distinct shader modules of a pipeline descriptor that can report compiler messages. */
+export function pipelineShaderModules(descriptor: unknown): GPUShaderModule[] {
+  const stages = descriptor as Partial<GPURenderPipelineDescriptor & GPUComputePipelineDescriptor> | undefined;
+  const modules = [stages?.vertex?.module, stages?.fragment?.module, stages?.compute?.module];
+  return [...new Set(modules)].filter((module): module is GPUShaderModule => typeof module?.getCompilationInfo === 'function');
+}
+
+/** The first compiler errors of these modules with their source lines, or '' when they compiled. */
+export async function describeShaderErrors(modules: readonly GPUShaderModule[]): Promise<string> {
+  const errors: string[] = [];
+  for (const module of modules) {
+    try {
+      const info = await module.getCompilationInfo();
+      const lines = moduleSources.get(module)?.split(/\r?\n/);
+      for (const message of info.messages.filter(item => item.type === 'error').slice(0, 3)) {
+        errors.push(`shader ${module.label || '(unlabeled)'} ${message.lineNum}:${message.linePos} `
+          + `${message.message.split('\n').slice(0, 4).join(' ').slice(0, 300)} | ${lines?.[message.lineNum - 1]?.trim().slice(0, 120) ?? ''}`);
+      }
+    } catch (error) {
+      errors.push(`shader ${module.label || '(unlabeled)'}: compiler messages unavailable (${error instanceof Error ? error.message : String(error)})`);
+    }
+  }
+  return errors.join(' | ');
+}

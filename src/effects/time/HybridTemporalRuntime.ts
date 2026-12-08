@@ -1,3 +1,4 @@
+import { isSharedImportBlocked } from '../../engine/texture/gpuUploadGuard';
 import type { EffectOperatorGraph } from '../../types/operatorGraph';
 import { temporalSampleMetadata } from './TemporalSampleMetadata';
 import type { ResolvedImageGraphExternalResource } from '../_shared/imageGraphExternalResources';
@@ -130,7 +131,7 @@ export class HybridTemporalRuntime {
     device.queue.writeBuffer(entry.metadata, 0, window.metadata);
     // The shared-source block samples borrowed frames as external textures;
     // without them (Firefox) the atlas path below uploads copied frames.
-    if (axis !== undefined && blockMemory.count && step && supportsExternalTextures(device)) {
+    if (axis !== undefined && blockMemory.count && step && supportsExternalTextures(device) && !isSharedImportBlocked()) {
       entry.block ??= new LinearTemporalBlock(device);
       const { localTime: _localTime, ...sourceIdentity } = request.source;
       const blockIdentity = JSON.stringify([sourceIdentity, request.horizon, request.timeFactor, request.samples, request.nearest,
