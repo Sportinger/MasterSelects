@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { RecordReference, RepositoryBackend, RepositoryDescriptor, RepositoryOwner } from '../../src/services/project/repository/contracts';
 import { RepositoryError } from '../../src/services/project/repository/contracts';
 import { RepositoryPersistence } from '../../src/services/project/repository/persistence/RepositoryPersistence';
-import { recoverRepository } from '../../src/services/project/repository/persistence/recovery';
+import { createRecoveryProofs, recoverRepository } from '../../src/services/project/repository/persistence/recovery';
 
 const descriptor: RepositoryDescriptor = { format: 'masterselects-repository', formatVersion: 1, repositoryId: 'cost', lineageId: 'cost-lineage', requiredReaderCapabilities: [], requiredWriterCapabilities: [] };
 const owner: RepositoryOwner = { writerEpoch: 'writer', assertOwned() {}, async release() {} };
@@ -55,7 +55,12 @@ describe('publication cost after importing a wide project', () => {
     expect(Math.max(...costs)).toBeLessThan(40);
     expect(costs.at(-1)!).toBeLessThanOrEqual(costs[4] + 2);
     // A fresh session still validates everything from disk.
-    expect((await recoverRepository(source.backend, descriptor)).operationSequence).toBe(41);
+    const confirmed = await recoverRepository(source.backend, descriptor);
+    expect(confirmed.operationSequence).toBe(41);
+    // A long session drops the proofs of its oldest segments; a save must not read those segments again.
+    const before = source.reads();
+    expect((await recoverRepository(source.backend, descriptor, undefined, undefined, confirmed, createRecoveryProofs())).operationSequence).toBe(41);
+    expect(source.reads() - before).toBe(0);
     // CPU-bound (41 hashed publishes over 300 records); the assertions count reads, not time.
   }, 120_000);
 });

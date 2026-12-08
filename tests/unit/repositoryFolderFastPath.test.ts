@@ -47,10 +47,10 @@ function memoryFolder(calls: Calls, options: { truncateWrites?: boolean } = {}) 
   }
   return folder();
 }
-async function writable(options: { truncateWrites?: boolean } = {}, calls: Calls = {}, root = memoryFolder(calls, options)) {
+async function writable(options: { truncateWrites?: boolean; privateStorage?: boolean } = {}, calls: Calls = {}, root = memoryFolder(calls, options)) {
   vi.stubGlobal('FileSystemFileHandle', class { createWritable() {} });
   vi.stubGlobal('navigator', { locks: { request: async (_name: string, _options: unknown, callback: (lock: object) => Promise<void>) => callback({}) } });
-  const backend = directoryBackend(root, 'fast-path');
+  const backend = directoryBackend(root, 'fast-path', true, true, options.privateStorage);
   const owner = (await backend.acquireOwner('repository'))!;
   return { backend, owner, calls, root, reset: () => { for (const key of Object.keys(calls)) delete calls[key]; } };
 }
@@ -88,6 +88,31 @@ describe('folder backend fast path', () => {
     // Head check listing (an absent folder lists empty), create, stream, close and the completion check:
     // the one getFile is the completion check, the create's size probe is not needed.
     expect(calls).toMatchObject({ getFileHandle: 1, getFile: 1, createWritable: 1, close: 1 });
+  });
+
+  it('lists the commits of browser storage once per writer, and those of a folder at every save', async () => {
+    const save = async ({ backend, owner }: Awaited<ReturnType<typeof writable>>, n: number, previous: { commitId: string; hash: string } | null) => {
+      const bytes = new TextEncoder().encode(JSON.stringify({ format: 'masterselects-commit', commitId: `c${n}`, lastOperation: n }));
+      await backend.publishCommit!(`.masterselects/commits/c${n}.json`, bytes, previous, owner);
+      return { commitId: `c${n}`, hash: `sha256:${Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex')}` };
+    };
+    for (const privateStorage of [true, false]) {
+      const options = { privateStorage, truncateWrites: false }, calls: Calls = {}, root = memoryFolder(calls, options), first = await writable(options, calls, root);
+      let head = await save(first, 1, null); head = await save(first, 2, head);
+      first.reset();
+      for (let n = 3; n <= 140; n += 1) head = await save(first, n, head);
+      expect(calls.entries ?? 0).toBe(privateStorage ? 0 : 138);
+      // Also over several pages, and a commit that does not follow the newest one is still refused.
+      const paths: string[] = []; let cursor: string | undefined;
+      do { const page = await first.backend.list('.masterselects/commits/', cursor, 50); paths.push(...page.paths); cursor = page.nextCursor ?? undefined; } while (cursor);
+      expect([paths.length, new Set(paths).size]).toEqual([140, 140]);
+      await expect(save(first, 141, null)).rejects.toThrow('Repository head changed');
+      // After a failed write, and for the next writer, the disk counts again.
+      first.reset(); options.truncateWrites = true; await expect(save(first, 141, head)).rejects.toThrow('did not complete'); options.truncateWrites = false;
+      expect(calls.entries).toBe(1); await save(first, 142, head); expect(calls.entries).toBeGreaterThan(1);
+      await first.owner.release(); first.reset();
+      const next = await writable(options, calls, root); await next.backend.list('.masterselects/commits/'); expect(calls.entries).toBe(1);
+    }
   });
 
   it('serves an own slot from memory only while it holds the writer locks', async () => {
