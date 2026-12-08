@@ -2011,6 +2011,11 @@
   transform: none;
 }
 
+/* Only takes the first focus, so that Tab starts in the dialog. */
+.auth-dialog-signin:focus {
+  outline: none;
+}
+
 .auth-dialog-signin button {
   -webkit-tap-highlight-color: transparent;
 }

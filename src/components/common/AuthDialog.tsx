@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { isLocalDevAuthHost } from './localDevAuth';
 import { IconArrowRight, IconMail, IconSparkles, IconX } from '@tabler/icons-react';
+import { useDialogKeys } from './useDialogKeys';
 import { useAccountStore } from '../../stores/accountStore';
 import type { BillingPlanId } from '../../services/cloudApi';
 import { getAndroidApp } from '../../services/android/androidApp';
@@ -50,6 +51,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
   const androidApp = getAndroidApp();
   const [email, setEmail] = useState('');
   const [isClosing, setIsClosing] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { devLogin, error, isLoading, login, notice } = useAccountStore();
 
   const handleClose = useCallback(() => {
@@ -60,16 +62,12 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
     }, 200);
   }, [isClosing, onClose]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        handleClose();
-      }
-    };
+  useDialogKeys(dialogRef, handleClose);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleClose]);
+  // Tab starts inside the dialog, not in the editor behind it.
+  useEffect(() => {
+    if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus();
+  }, []);
 
   const handleBackdropClick = (event: React.MouseEvent) => {
     if (event.target === event.currentTarget) {
@@ -88,7 +86,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
 
   return (
     <div className={`whats-new-backdrop ${isClosing ? 'closing' : ''}`} onClick={handleBackdropClick}>
-      <div className="welcome-overlay auth-dialog auth-dialog-signin">
+      <div ref={dialogRef} className="welcome-overlay auth-dialog auth-dialog-signin" role="dialog" aria-modal="true" aria-label="Sign in or create account" tabIndex={-1}>
         {/* Header — same layout as changelog */}
         <div className="auth-dialog-header">
           <div className="auth-dialog-header-left">
@@ -122,9 +120,21 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
             </span>
             <h3 className="auth-dialog-subtitle">Sign in or create account</h3>
             <p className="auth-dialog-description">
-              Passwordless access for AI generation capabilities. Everything else is FREE. New here? We create your account automatically.
+              Passwordless access for AI generation and for sharing projects. Sharing and everything else except AI is free. New here? We create your account automatically.
             </p>
           </div>
+
+          {!androidApp && (
+            <button
+              className="auth-dialog-google-button"
+              disabled={isLoading}
+              onClick={handleGoogleSignIn}
+              type="button"
+            >
+              <GoogleLogo />
+              <span>{isLoading ? 'Opening Google...' : 'Continue with Google'}</span>
+            </button>
+          )}
 
           <form className="auth-dialog-form" onSubmit={handleSubmit}>
             <div className="auth-dialog-email-line">
@@ -134,7 +144,7 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
                   <IconMail size={18} stroke={1.9} aria-hidden="true" />
                   <input
                     autoComplete="email"
-                    autoFocus
+                    autoFocus={Boolean(androidApp)}
                     className="auth-dialog-input"
                     placeholder="you@example.com"
                     type="email"
@@ -155,15 +165,17 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
             </div>
           </form>
 
-          <button
-            className="auth-dialog-google-button"
-            disabled={isLoading}
-            onClick={androidApp ? () => { void androidApp.openEmailSignInLink().catch(() => {}); } : handleGoogleSignIn}
-            type="button"
-          >
-            {androidApp ? <IconMail size={18} aria-hidden="true" /> : <GoogleLogo />}
-            <span>{androidApp ? 'Open email sign-in link' : isLoading ? 'Opening Google...' : 'Continue with Google'}</span>
-          </button>
+          {androidApp && (
+            <button
+              className="auth-dialog-google-button"
+              disabled={isLoading}
+              onClick={() => { void androidApp.openEmailSignInLink().catch(() => {}); }}
+              type="button"
+            >
+              <IconMail size={18} aria-hidden="true" />
+              <span>Open email sign-in link</span>
+            </button>
+          )}
 
           {androidApp && <p className="auth-dialog-description">Send yourself a link, then open it with MasterSelects or paste it here. Local editing works without signing in.</p>}
 
