@@ -27,7 +27,10 @@ const following = new WeakMap<RepositorySession, () => () => void>();
 export function startTabs(session: RepositorySession): () => void {
   // Opening another project failed and this one comes back.
   if (session.follower) return following.get(session)?.() ?? follow(session);
-  return session.writerSeat ? serve(session, session.writerSeat) : () => {};
+  if (!session.writerSeat) return () => {};
+  const stopServing = serve(session, session.writerSeat);
+  // A project shared since it was opened leaves its room here too.
+  return () => { stopServing(); const active = getActiveProject(); if (active?.session === session) active.stop(); };
 }
 
 /** Edits leave in a microtask: a stored field changed by the same edit arrives before it. */
