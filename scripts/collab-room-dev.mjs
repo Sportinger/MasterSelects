@@ -1,0 +1,14 @@
+// Local collaboration room for tests: the real Pages door and Durable Object in workerd, without Cloudflare.
+// The person comes from the cookie `collab-test-user` (none: a guest). Usage: node scripts/collab-room-dev.mjs [port]
+import { build } from 'esbuild';
+import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
+
+const port = Number(process.argv[2] ?? 8795);
+const contents = `export { CollabRoom } from './workers/collab-room/src/index.ts'; import { onRequest } from './functions/api/collab/rooms/[id].ts';
+  export default { fetch(request, env) { const id = /collab-test-user=([a-z]+)/.exec(request.headers.get('Cookie') ?? '')?.[1];
+    return onRequest({ request, env, params: { id: new URL(request.url).pathname.split('/').at(-1) }, data: { user: id ? { id, email: '' } : null } }); } };`;
+const { outputFiles } = await build({ stdin: { contents, resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', write: false, target: 'es2022' });
+const server = new Miniflare(convertV4MiniflareOptions({ modules: true, script: outputFiles[0].text, port, host: '127.0.0.1', compatibilityDate: '2026-03-18',
+  durableObjects: { COLLAB_ROOM: { className: 'CollabRoom', useSQLite: true } }, bindings: { SESSION_SECRET: 'local-test-only', COLLAB_CLOUD_ROOMS: 'on' } }));
+console.log(`Collaboration room on ${await server.ready}`);
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { void server.dispose().then(() => process.exit(0)); });

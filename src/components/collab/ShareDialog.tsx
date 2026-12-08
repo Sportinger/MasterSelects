@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import type { CollabRole } from '../../collab/protocol';
+import { getCollabName, setCollabName } from '../../services/collab/roomSocket';
+import { useAccountStore } from '../../stores/accountStore';
+import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
+import { CollabDialog } from './CollabDialog';
+
+const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
+const collab = () => import('../../services/collab/editorCollab');
+
+export function ShareDialog({ onClose }: { onClose: () => void }) {
+  const { roomId, room, member, connection } = useCollabStore();
+  const signedIn = useAccountStore(state => state.session?.authenticated === true), openAuthDialog = useAccountStore(state => state.openAuthDialog);
+  const [name, setName] = useState(getCollabName), [role, setRole] = useState<CollabRole>('edit');
+  const [link, setLink] = useState<string | null>(null), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true); setError(null);
+    try { await action(); } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); } finally { setBusy(false); }
+  };
+  if (!roomId) return (
+    <CollabDialog title="Edit together" onClose={onClose}>
+      <p>Others open your project through a link and edit it with you at the same time. It runs between your devices while one of you has it open. Older MasterSelects versions can no longer open a shared project.</p>
+      {signedIn ? (
+        <form onSubmit={event => { event.preventDefault(); void run(async () => { setCollabName(name); await (await collab()).shareProject(); }); }}>
+          <label>Your name, as others see it<input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
+          <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>{busy ? 'Sharing…' : 'Share project'}</button>
+        </form>
+      ) : <button type="button" data-autofocus className="collab-primary" onClick={() => { onClose(); openAuthDialog(); }}>Sign in to share</button>}
+      {error && <p className="collab-error" role="alert">{error}</p>}
+    </CollabDialog>
+  );
+  const online = new Set(room?.peers.map(peer => peer.memberId)), manages = member?.role === 'manage' && room?.online === true;
+  const invite = () => run(async () => {
+    const created = await (await collab()).inviteToProject(role); setLink(created);
+    // Without clipboard access the link stays selectable in the field.
+    setCopied(await navigator.clipboard.writeText(created).then(() => true, () => false));
+  });
+  return (
+    <CollabDialog title="People in this project" onClose={onClose}>
+      {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.</p>}
+      {connection === 'offline' && <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>}
+      <ul className="collab-people">
+        {room?.members.map(person => (
+          <li key={person.memberId}>
+            <span className="collab-dot" data-online={online.has(person.memberId)} title={online.has(person.memberId) ? 'Here now' : 'Away'} />
+            <span className="collab-name">{person.name}{person.memberId === member?.memberId && ' (you)'}{person.guest && ' · guest'}</span>
+            {manages && person.memberId !== member?.memberId ? (
+              <select aria-label={`Access of ${person.name}`} value={person.role} onChange={event => { const next = event.target.value; void collab().then(({ manageRoom }) => manageRoom({ type: 'member-role', memberId: person.memberId, role: next === 'remove' ? null : next as CollabRole })); }}>
+                {ROLES.filter(option => !person.guest || option === 'view' || option === 'comment').map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
+                <option value="remove">Remove</option>
+              </select>
+            ) : <span className="collab-role">{ROLE_LABELS[person.role]}</span>}
+          </li>
+        ))}
+      </ul>
+      {manages && (
+        <div className="collab-invite">
+          <select aria-label="Access for the invitation" value={role} onChange={event => { setRole(event.target.value as CollabRole); setLink(null); }}>
+            {ROLES.map(option => <option key={option} value={option}>{ROLE_LABELS[option]}</option>)}
+          </select>
+          <button type="button" data-autofocus className="collab-primary" disabled={busy} onClick={() => { void invite(); }}>Create link</button>
+          {link && <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />}
+          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Works without an account.' : 'Needs a MasterSelects account.'}</small>
+        </div>
+      )}
+      {error && <p className="collab-error" role="alert">{error}</p>}
+    </CollabDialog>
+  );
+}

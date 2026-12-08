@@ -12,7 +12,7 @@
   .toolbar-save-status[data-phase="unsaved"] { color: #e7c276; }
   .toolbar-save-status:disabled { cursor: progress; }
   .toolbar-save-status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-  .toolbar-save-status span[role="status"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toolbar-save-status span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .toolbar-write-access { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1; }
   .toolbar-write-access-notice {
     min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

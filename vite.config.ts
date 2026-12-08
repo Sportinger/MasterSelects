@@ -248,6 +248,7 @@ export default defineConfig(({ command, mode }) => {
     target: hostedApiProxyTarget,
     ws: true,
   };
+  hostedApiProxy['/api/collab'] = { changeOrigin: false, target: process.env.MASTERSELECTS_COLLAB_PROXY_TARGET ?? hostedApiProxyTarget, ws: true };
   if (directCodexKernelToken) {
     hostedApiProxy['/api/direct-codex/ws'] = {
       changeOrigin: false,

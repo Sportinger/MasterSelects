@@ -6,6 +6,8 @@ import { Logger } from '../logger';
 const log = Logger.create('PeerLinks');
 /** Data channels carry small messages everywhere; longer ones travel in parts. */
 const PART_CHARS = 16 * 1024, HIGH_WATER = 4 * 1024 * 1024, LOW_WATER = 1024 * 1024;
+/** An attempt whose signals got lost never fails by itself. */
+const CONNECT_MS = 10_000;
 type Signal = { offer: string } | { answer: string } | { candidate: RTCIceCandidateInit } | { bye: true };
 interface Link { connection: RTCPeerConnection; channel: RTCDataChannel | null; peer: PeerChannel | null; candidates: RTCIceCandidateInit[]; queue: string[]; parts: string[]; done: boolean }
 
@@ -53,6 +55,7 @@ export class PeerLinks implements PeerNetwork {
     this.links.set(deviceId, link);
     connection.onicecandidate = event => { if (event.candidate) this.signalTo(deviceId, { candidate: event.candidate.toJSON() }); };
     connection.onconnectionstatechange = () => { if (connection.connectionState === 'failed' || connection.connectionState === 'closed') this.end(deviceId, link); };
+    setTimeout(() => { if (!link.done && link.channel?.readyState !== 'open') { log.info('Direct connection attempt timed out'); this.end(deviceId, link); } }, CONNECT_MS);
     return link;
   }
   private async describe(link: Link, description: RTCSessionDescriptionInit): Promise<void> {

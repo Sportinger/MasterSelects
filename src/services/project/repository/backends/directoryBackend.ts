@@ -217,7 +217,7 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
           if (latest?.commitId !== expectedPrevious?.commitId || latest?.hash !== expectedPrevious?.hash) throw new RepositoryError('conflict', 'Repository head changed before publication');
           listedAbsent = !listedSelf;
         }
-        if (replace && !/^\.masterselects\/views\/[^/]+\/[^/]+\/[ab]\.json$/.test(path) && !/^\.masterselects\/cache\/startup\/[ab]\.json$/.test(path)) throw new RepositoryError('permission', 'Only inactive view or startup cache slots may be replaced');
+        if (replace && path !== 'project.msrepo.json' && !/^\.masterselects\/views\/[^/]+\/[^/]+\/[ab]\.json$/.test(path) && !/^\.masterselects\/cache\/startup\/[ab]\.json$/.test(path)) throw new RepositoryError('permission', 'Only inactive view or startup cache slots may be replaced');
         const { directory, name } = await parent(path, true);
         // A slot replace drops its cached copy before the old bytes can be overwritten.
         if (replace) files.forgetContent(path);

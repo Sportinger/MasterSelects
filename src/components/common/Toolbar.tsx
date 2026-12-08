@@ -21,6 +21,7 @@ import { SettingsDialog } from './SettingsDialog';
 import { SavedToast } from './SavedToast';
 import { ToolbarSaveStatus } from './toolbar/ToolbarSaveStatus';
 import { ToolbarActivity } from './toolbar/ToolbarActivity';
+import { ToolbarShare } from './toolbar/ToolbarShare';
 import { ToolbarWriteAccess } from './toolbar/ToolbarWriteAccess';
 import { ToolbarSavePermanently } from './toolbar/ToolbarSavePermanently';
 import { SavePermanentlyDialog } from './toolbar/SavePermanentlyDialog';
@@ -447,6 +448,7 @@ export function Toolbar({
         <ToolbarSavePermanently status={permanentSave} onOpen={() => setShowSavePermanently(true)} />
         <ToolbarActivity />
         <ToolbarSaveStatus onSave={() => { void projectActions.handleSave(); }} onSaveAs={projectActions.handleSaveAs} onExportArchive={() => setShowSavePermanently(true)} />
+        <ToolbarShare />
         <ToolbarWriteAccess />
         <ToolbarFolderAccess />
         {(capturePhase === 'recording' || capturePhase === 'paused' || capturePhase === 'stopping') && (

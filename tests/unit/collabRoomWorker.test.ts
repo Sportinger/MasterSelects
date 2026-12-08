@@ -30,7 +30,7 @@ async function join(client: CollabClient, user: string | null, protocols: string
 }
 const until = async (check: () => boolean) => { for (let i = 0; i < 200 && !check(); i++) await new Promise(resolve => setTimeout(resolve, 25)); expect(check()).toBe(true); };
 const sha = async (text: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(byte => byte.toString(16).padStart(2, '0')).join('');
-const device = (id: string, base = new Map() as ReturnType<typeof timelineProject>) => new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1 });
+const device = (id: string, base = new Map() as ReturnType<typeof timelineProject>) => new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1, lineage: base.size ? [{ term: 'origin', at: 0 }] : [] });
 
 it('runs a shared project in the real worker: door, invitation, cloud order, guest', async () => {
   expect((await door({}, 'POST')).status).toBe(401);

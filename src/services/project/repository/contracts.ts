@@ -31,6 +31,8 @@ export interface EntityChange {
 }
 /** Who made a revision of a shared project, and its place in the shared order. */
 export interface RevisionAuthor { memberId: string; deviceId: string; kind: 'person' | 'agent'; name: string }
+/** Required to open a project that other people edit too: an older editor would change it without telling them. */
+export const SHARED_CAPABILITY = 'shared-v1';
 export interface SharedRevisionPosition {
   sequence: number;
   /** Highest own operation (by its local count) confirmed up to this revision: those entries of the outbox are done. */
@@ -142,6 +144,7 @@ export interface RepositoryBackend {
   readBlob?(path: string, signal?: AbortSignal): Promise<Blob | null>;
   stat(path: string): Promise<{ length: number; modifiedTime?: number } | null>;
   writeNew(path: string, chunks: AsyncIterable<Uint8Array>, signal?: AbortSignal): Promise<void>;
+  /** Replaces a view or startup cache slot, or the descriptor when a project gets a new required capability. */
   replaceViewSlot(path: string, chunks: AsyncIterable<Uint8Array>, signal?: AbortSignal): Promise<void>;
   removeUnpublished(path: string): Promise<void>;
   /**

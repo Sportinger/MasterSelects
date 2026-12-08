@@ -1,6 +1,6 @@
 import type { BlobReference, JsonValue } from '../contracts';
 import type { RepositorySession } from '../RepositorySession';
-import { RepositoryError } from '../contracts';
+import { RepositoryError, SHARED_CAPABILITY } from '../contracts';
 import { getRepositoryStore, withRepositoryHydration } from '../transaction/storeMutationBoundary';
 import type { MediaState } from '../../../../stores/mediaStore/types';
 import type { TimelineStore } from '../../../../stores/timeline/types';
@@ -112,6 +112,8 @@ function showLoadStage(stage: Parameters<typeof setProjectLoadProgress>[0] & obj
 }
 /** Set when a project open cancelled the background scratch open; a failed open brings it back. */
 let scratchSuperseded = false;
+/** A shared project connects with the installed editor, before the first edit can happen. */
+let sharedStart: { session: RepositorySession; start(): () => void } | null = null;
 const lifecycle = createLifecycle({
   measure: startProjectLoadMeasurement,
   progress(progress) {
@@ -154,6 +156,7 @@ const lifecycle = createLifecycle({
     const old = lifecycle.getSession(); setRepositoryDomainPublication(publicationFor(session));
     try { const merged = await readEditorRepositoryWorkspace(session, workspace ?? {});
       await activateRepositoryProjection(session, merged); projectWorkspace = merged;
+      sharedStart = session.opening.writable && session.descriptor.requiredReaderCapabilities.includes(SHARED_CAPABILITY) ? await (await import('../../../collab/editorCollab')).prepareSharedEditor(session) : null;
       activeDirectory = session.location.kind === 'fsa' ? session.location.handle : session.location.kind === 'opfs' ? await directoryForOpfs(session.location.path, session.location.store) : null;
       if (session.location.kind === 'opfs' && !session.location.path.startsWith('repository-scratch/')) sessionStorage.setItem('ms.repository.last-opfs-path', session.location.path);
       else sessionStorage.removeItem('ms.repository.last-opfs-path');
@@ -162,7 +165,10 @@ const lifecycle = createLifecycle({
   },
   install(session) {
     installedCleanup?.(); installedCleanup = null;
-    if (session) { installedCleanup = installEditorRepositorySession(session, { workspace: projectWorkspace }); setRepositoryDomainPublication(publicationFor(session)); }
+    if (session) {
+      const uninstall = installEditorRepositorySession(session, { workspace: projectWorkspace }), stopSharing = sharedStart?.session === session ? sharedStart.start() : null;
+      installedCleanup = () => { stopSharing?.(); uninstall(); }; setRepositoryDomainPublication(publicationFor(session));
+    }
     else { setRepositoryDomainPublication(null); activeDirectory = null; }
   },
 });

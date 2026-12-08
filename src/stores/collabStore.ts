@@ -1,0 +1,32 @@
+import { create } from 'zustand';
+import { subscribeWithSelector } from 'zustand/middleware';
+import type { CollabMember, CollabRole } from '../collab/protocol';
+import type { RoomView } from '../collab/room/RoomClient';
+
+export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
+export interface CollabMessage { id: string; text: string; detail?: string }
+interface CollabStore {
+  /** Room of the open project, null while it is not shared. */
+  roomId: string | null;
+  connection: CollabConnection;
+  /** The own person in the room. */
+  member: CollabMember | null;
+  /** Own edits the others do not have yet. */
+  waiting: number;
+  room: RoomView | null;
+  /** What happened to own edits; nothing is taken back silently. */
+  messages: CollabMessage[];
+  dialog: 'share' | 'join' | null;
+  invitation: string | null;
+  setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
+  dismissMessage: (id: string) => void;
+}
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, messages: [] } satisfies Partial<CollabStore>;
+export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
+
+/** Live state of the shared project for the interface. Nothing here is saved. */
+export const useCollabStore = create<CollabStore>()(subscribeWithSelector(set => ({
+  ...COLLAB_IDLE, dialog: null, invitation: null,
+  setDialog: (dialog, invitation = null) => set({ dialog, invitation }),
+  dismissMessage: id => set(state => ({ messages: state.messages.filter(message => message.id !== id) })),
+})));

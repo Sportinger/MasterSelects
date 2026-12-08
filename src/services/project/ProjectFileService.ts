@@ -264,6 +264,9 @@ class ProjectFileService {
   }
   createProjectInBrowserStorage(path: string, name: string): Promise<boolean> { return this.coreService.createProjectInBrowserStorage(path, name); }
 
+  /** Own copy of a project someone shared, in this browser's storage. */
+  createSharedProject(...args: Parameters<ProjectCoreService['createSharedProject']>): Promise<boolean> { return this.coreService.createSharedProject(...args); }
+
   async openProject(): Promise<boolean> {
     if (this.backends.backend === 'fsa' && this.isFsaAvailable) return this.coreService.openProject();
     const nativeCore = await this.backends.selectReadyNative();

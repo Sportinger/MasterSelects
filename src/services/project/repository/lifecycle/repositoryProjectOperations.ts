@@ -9,7 +9,7 @@ import { openEditorRepository, getActiveRepositorySession, repositoryWorkspaceId
 import { splitProjectWorkspace } from './workspaceProjection';
 import { captureEditorProjectDomains } from '../transaction/editorRepositorySession';
 import { getEditorRepositoryWorkspace } from '../transaction/editorMutationRuntime';
-import type { JsonValue } from '../contracts';
+import { SHARED_CAPABILITY, type EntityDTO, type JsonValue } from '../contracts';
 import { recoverRepository } from '../persistence/recovery';
 import { prepareArchive } from '../archive/selectiveArchive';
 import { captureRuntimeArchiveSources } from '../archive/runtimeSources';
@@ -92,6 +92,15 @@ export async function createRepositoryAt(location: RepositoryLocation, name: str
   }, preserveCurrent && previous ? 'duplicate' : 'create');
   if (preserveCurrent && previous) await renameRepositoryProject(name);
   return session;
+}
+/** The own copy of a project other people share; only editors that know shared projects open it. */
+export async function createSharedRepository(location: RepositoryLocation, entities: ReadonlyMap<string, EntityDTO>, journal: (repositoryId: string) => { id: string; value: JsonValue }) {
+  return openEditorRepository(async () => {
+    const prepared = await prepareNewRepository(location, repositoryWorkspaceId), { descriptor } = prepared.options;
+    descriptor.requiredReaderCapabilities = [SHARED_CAPABILITY];
+    prepared.initialize = { entities, workspace: {}, journals: [journal(descriptor.repositoryId)] };
+    return prepared;
+  }, 'create');
 }
 export async function renameRepositoryProject(name: string): Promise<boolean> {
   const session = getActiveRepositorySession(); const root = session?.coordinator.getProjection().entities.get(PROJECT_ENTITY_KEY);

@@ -10,7 +10,7 @@ import { newProjectFolderPickerId, PROJECT_OPEN_PICKER_ID } from '../pickerMemor
 import { addRecentFsaProject, addRecentOpfsProject, getRecentFsaProjectMediaFileIds, getRecentFsaProjectMediaSourceRootIds } from '../recentProjects';
 import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSourceRootAccess';
 import { getTabLastProjectHandleKey, getTabOpfsLastProjectNameKey, LEGACY_LAST_PROJECT_HANDLE_KEY, LEGACY_OPFS_LAST_PROJECT_NAME_KEY } from '../tabProjectPersistence';
-import { openRepositoryProject, createRepositoryAt, renameRepositoryProject, createIndependentProjectBackup, repositoryHasUnsavedChanges } from '../repository/lifecycle/repositoryProjectOperations';
+import { openRepositoryProject, createRepositoryAt, createSharedRepository, renameRepositoryProject, createIndependentProjectBackup, repositoryHasUnsavedChanges } from '../repository/lifecycle/repositoryProjectOperations';
 import { closeEditorRepository, flushEditorRepository, getActiveRepositorySession, readEditorRepositoryProject, isScratchRepository } from '../repository/lifecycle/editorRepositoryLifecycle';
 import { directoryForOpfs, isLegacyProjectLocation, opfsLocationExists } from '../repository/lifecycle/repositoryLocations';
 import { requestLegacyImportTarget } from '../legacyImportTarget';
@@ -94,6 +94,10 @@ export class ProjectCoreService {
   async createProjectInBrowserStorage(path: string, name: string): Promise<boolean> {
     await createRepositoryAt({ kind: 'opfs', path, store: 'opfs' }, name, true);
     await this.adoptSession(undefined, false); return true;
+  }
+  async createSharedProject(path: string, ...content: Parameters<typeof createSharedRepository> extends [unknown, ...infer Rest] ? Rest : never): Promise<boolean> {
+    this.assertWritableProjects();
+    await createSharedRepository({ kind: 'opfs', path }, ...content); await this.adoptSession(); return true;
   }
   async listStoredProjects(): Promise<string[]> {
     const root = await acquireProjectRoot('opfs', { throwOnFailure: true }); return root ? listProjectFolderNames(root) : [];

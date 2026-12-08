@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
-import { CollabClient } from '../../src/collab/client/CollabClient';
+import { CollabClient, type CollabClientState } from '../../src/collab/client/CollabClient';
 import { aggregateWrites } from '../../src/collab/operations/aggregate';
 import { deriveOperation } from '../../src/collab/operations/deriveOperation';
 import { HOST_GRACE_MS, Room, type RoomConnection, type RoomRecord } from '../../src/collab/room/Room';
@@ -28,9 +28,9 @@ class Device {
   private link: (RoomConnection & { open: boolean }) | null = null;
   readonly channels = new Set<{ open: boolean; ends: [PeerEvents, PeerChannel][] }>();
   private readonly world: World; readonly identity: RoomIdentity;
-  constructor(world: World, id: string, identity: RoomIdentity, base: ReadonlyMap<string, EntityDTO>) {
+  constructor(world: World, id: string, identity: RoomIdentity, base: ReadonlyMap<string, EntityDTO>, stored: Partial<CollabClientState> = {}) {
     this.world = world; this.identity = identity;
-    this.client = new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1 });
+    this.client = new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1, lineage: base.size ? [{ term: 'origin', at: 0 }] : [], ...stored });
     this.room = new RoomClient(this.client, events => { world.lines.set(id, events); return { signal: () => {}, close: () => {}, connect: other => world.post(() => this.dial(id, other)) }; }, { refused: code => { this.refused.push(code); }, later: action => { world.timers.push(action); } });
     world.devices.push(this);
   }
@@ -99,4 +99,10 @@ it('moves into the always reachable room and back without losing state or edits'
 it('removes a person from every line at once', () => {
   const { world, ann, add } = share(), ben = add('ben'); ben.join('edit'); ann.room.manage({ type: 'member-role', memberId: 'ben', role: null }); world.settle();
   ann.paint('secret'); expect(ben.color).not.toBe('secret'); expect(ben.refused).toContain('membership'); expect(ben.join()).toBe(false);
+});
+it('continues at once when the only ordering device reloads, but never from someone who is still joining', () => {
+  const { world, ann, add } = share(), joining = add('joe');
+  ann.paint('red'); const { lineage } = ann.client.order; ann.vanish();
+  joining.join('edit'); world.wait(HOST_GRACE_MS); expect(joining.room.hosting).toBe(false); joining.vanish();
+  const again = new Device(world, 'A', ann.identity, ann.client.replica.entities, { lineage, sequence: ann.client.replica.sequence }); again.join(); expect(again.room.hosting).toBe(true);
 });

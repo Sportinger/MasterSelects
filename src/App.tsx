@@ -14,6 +14,7 @@ import { LinuxVulkanWarning } from './components/common/LinuxVulkanWarning';
 import { LinuxCodecNotices } from './components/common/LinuxCodecNotices';
 import { ProjectLoadProgressOverlay } from './components/common/ProjectLoadProgressOverlay';
 import { HistoryActionToast } from './components/common/HistoryActionToast';
+import { CollabHost } from './components/collab/CollabHost';
 import { EditRejectedToast } from './components/common/EditRejectedToast';
 import { ProjectMediaCopyToast } from './components/common/ProjectMediaCopyToast';
 import { CameraSolveJobOverlay } from './components/common/CameraSolveJobOverlay';
@@ -556,6 +557,7 @@ function App({ initialExperience = 'editor' }: AppProps) {
           onProjectSelected={() => setIsProjectOpen(true)}
         />
       )}
+      {!isProjectBootPending && <CollabHost onProjectOpened={() => setIsProjectOpen(true)} />}
       {!isStartLayout && (
         <>
           <GuidedActionOverlay />

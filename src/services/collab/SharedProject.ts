@@ -3,7 +3,7 @@ import type { EntityReader } from '../../collab/operations/aggregate';
 import type { LostStep, OverwrittenValue, RejectionCode } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
 import { planUndo } from '../../collab/operations/undoOperation';
-import type { OperationAuthor, OperationBody, SubmitRefusal } from '../../collab/protocol';
+import { COLLAB_RULES_VERSION, type OperationAuthor, type OperationBody, type SubmitRefusal } from '../../collab/protocol';
 import type { ConfirmedOperation } from '../../collab/replica/Replica';
 import { Logger } from '../logger';
 import type { CheckoutResult, EntityDTO, EntityKey, JsonValue, RecordReference, SharedRevisionPosition } from '../project/repository/contracts';
@@ -42,8 +42,9 @@ export interface StoredOutbox { outbox: OutboxEntry[]; nextOrdinal: number; reta
 /** Own unconfirmed operations as stored, without those the stored history already contains. */
 export async function readOutbox(readJournal: (id: string) => Promise<JsonValue | null>, confirmedOrdinal: number): Promise<StoredOutbox> {
   const retained: RetainedOperation[] = [];
-  for (let slot = 0; slot < RETAINED_SLOTS; slot++) {
-    const stored = await readJournal(retainedJournal(slot)) as unknown as { entries: Omit<RetainedOperation, 'body'>[] } | null;
+  const slots = await Promise.all(Array.from({ length: RETAINED_SLOTS }, (_, slot) => readJournal(retainedJournal(slot))));
+  for (const slot of slots) {
+    const stored = slot as unknown as { entries: Omit<RetainedOperation, 'body'>[] } | null;
     for (const entry of stored?.entries ?? []) retained.push({ ...entry, body: JSON.parse(entry.payload) as OperationBody });
   }
   retained.sort((a, b) => a.sequence - b.sequence);
@@ -107,6 +108,9 @@ export class SharedProject implements SharedProjectBinding {
     for (const change of edit.changes) if (change.after?.references.length) this.references.set(change.entityKey, [...change.after.references]);
     // The state the person saw, which can lack changes others made to the objects held during this edit.
     const reader: EntityReader = this.coordinator.getEntities();
+    if (!this.mayEdit()) {
+      this.hooks.notice({ kind: 'rejected', label: edit.label, code: 'role', entities: [], body: { rules: COLLAB_RULES_VERSION, label: edit.label, source: edit.source, createdAt: Date.now(), steps: [] } }); return;
+    }
     const derived = deriveOperation(edit.changes, reader, { label: edit.label, source: edit.source, createdAt: Date.now() });
     if (!derived) return;
     if (!derived.intentful) log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
@@ -114,6 +118,8 @@ export class SharedProject implements SharedProjectBinding {
     if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
     this.report(operationId, derived.body, outcome);
   }
+  /** Known once the room answered; until then edits wait in the outbox. */
+  private mayEdit(): boolean { const role = this.client.member?.role; return role === undefined || role === 'edit' || role === 'manage'; }
   ready(): boolean { return this.hooks.ready?.() ?? true; }
   settled(changes: readonly LogicalEntityChange[]): void { this.hooks.project(changes); }
 

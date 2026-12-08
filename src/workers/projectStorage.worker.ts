@@ -334,6 +334,19 @@ async function execute(request: StorageRequest, signal: AbortSignal, onRead?: Bl
     }
     case 'journal-entry': return new RepositoryJournalReader({ getHead: () => recovery?.heads.journal ?? null, index: journalIndex,
       readRecord: reference => readRecord(requireBackend(), reference, signal) }).latestEntry(request.id, signal);
+    case 'require-capability': {
+      requireWriter();
+      const target = requireBackend(), size = (await target.stat('project.msrepo.json'))!.length;
+      const descriptor = parseJson<RepositoryDescriptor>(await target.read('project.msrepo.json', 0, size, signal));
+      if (descriptor.requiredReaderCapabilities.includes(request.capability)) return null;
+      const next: RepositoryDescriptor = { ...descriptor, requiredReaderCapabilities: [...descriptor.requiredReaderCapabilities, request.capability] };
+      try { await target.replaceViewSlot('project.msrepo.json', (async function* () { yield canonicalBytes(next); })(), signal); }
+      catch (error) {
+        if (target.locationId.startsWith('native:') && String(error).includes('Only inactive view slots')) throw new RepositoryError('unsupported', 'Update the Native Helper to share projects stored through it.');
+        throw error;
+      }
+      return null;
+    }
     case 'journal-read': return new RepositoryJournalReader({ getHead: () => recovery?.heads.journal ?? null, index: journalIndex,
       readRecord: reference => readRecord(requireBackend(), reference, signal) }).latest(request.id, signal);
     case 'journal-page': return new RepositoryJournalReader({ getHead: () => recovery?.heads.journal ?? null,

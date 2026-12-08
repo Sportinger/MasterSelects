@@ -6,7 +6,7 @@ import { ROLE_RANK, ROOM_HOST, type OrderPosition, type RoomClientMessage, type 
 export const HOST_GRACE_MS = 5000;
 export const ROOM_LIMITS = { signalChars: 64 * 1024, stateChunks: 4096 } as const;
 /** `host` orders the edits, `term` is the one it opened. `vacantSince`: when the last host left. */
-export interface RoomRecord { mode: RoomMode; host: string | null; term: string | null; vacantSince: number | null }
+export interface RoomRecord { mode: RoomMode; host: string | null; term: string | null; vacantSince: number | null; /** The host that left. */ left?: string | null }
 export interface RoomStorage { read(): RoomRecord | null; save(record: RoomRecord): void }
 export interface RoomConnection { send(message: RoomServerMessage): void; close(reason: string): void; /** Survives hibernation of the room. */ remember?(session: RoomSession): void }
 export interface RoomSession { identity: RoomIdentity; deviceId: string | null; position: OrderPosition }
@@ -72,7 +72,7 @@ export class Room {
     if (message.type === 'join') { this.join(link, message); return; }
     if (!link.deviceId) { this.refuse(link, 'device'); return; }
     switch (message.type) {
-      case 'position': link.position = message.position; this.remember(link); break;
+      case 'position': link.position = message.position; this.remember(link); this.elect(); break;
       case 'hosting':
         if (this.record.host !== link.deviceId) break;
         link.position = { ...link.position, term: message.term }; this.remember(link);
@@ -105,10 +105,12 @@ export class Room {
     if (record.mode === 'room') this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);
     else if (message.hosting && this.mayHost(link) && message.hosting === record.term && (record.host === null || record.host === link.deviceId)) this.storage.save({ ...record, host: link.deviceId, vacantSince: null });
     else if (record.host === link.deviceId) this.vacate(); // it started again and no longer holds the order
-    this.announce(); this.elect();
+    this.announce();
+    // Alone there is nobody to wait for who could know more.
+    this.elect(message.position.term === record.term && this.record.left === link.deviceId && [...this.links.values()].every(candidate => candidate === link || !this.mayHost(candidate)));
   }
   private vacate(): void {
-    this.storage.save({ ...this.record, host: null, vacantSince: this.now() });
+    this.storage.save({ ...this.record, host: null, left: this.record.host ?? this.record.left, vacantSince: this.now() });
     for (const link of this.links.values()) if (link.deviceId) link.connection.send({ type: 'position-wanted' });
     this.wake(this.now() + HOST_GRACE_MS);
   }
@@ -117,11 +119,12 @@ export class Room {
     return !!link.deviceId && !!member && !member.guest && ROLE_RANK[member.role] >= ROLE_RANK.edit;
   }
   /** Gives the order to the device that knows most of it. */
-  elect(): void {
+  elect(now = false): void {
     const record = this.storage.read();
     if (!record || record.mode !== 'device' || record.host !== null) return;
-    if (record.vacantSince !== null && this.now() < record.vacantSince + HOST_GRACE_MS) return;
-    const [next] = [...this.links.values()].filter(link => this.mayHost(link)).toSorted((a, b) =>
+    if (!now && record.vacantSince !== null && this.now() < record.vacantSince + HOST_GRACE_MS) return;
+    // Someone who is still joining has no project state to continue from.
+    const [next] = [...this.links.values()].filter(link => this.mayHost(link) && link.position.term !== null).toSorted((a, b) =>
       Number(b.position.term === record.term) - Number(a.position.term === record.term) || b.position.sequence - a.position.sequence);
     if (!next) return;
     this.storage.save({ ...record, host: next.deviceId, vacantSince: null }); this.announce();

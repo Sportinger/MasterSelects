@@ -33,7 +33,10 @@ export const CACHEABLE_FILE_BYTES = 4 * 1024 * 1024;
 const CONTENT_BUDGET = REPOSITORY_LIMITS.objectCacheBytes;
 const HANDLE_LIMIT = 1024;
 
-/** Paths `directoryBackend.write` creates exactly once and never replaces or removes. */
+/**
+ * Paths `directoryBackend.write` creates exactly once and never removes. Only the descriptor is ever replaced:
+ * sharing a project adds a required capability to it, under the writer lock, and drops the cached copy.
+ */
 export function isWriteOncePath(path: string): boolean {
   return path === 'project.msrepo.json' || /^\.masterselects\/(segments\/[^/]+\.msseg|commits\/[^/]+\.json)$/.test(path);
 }

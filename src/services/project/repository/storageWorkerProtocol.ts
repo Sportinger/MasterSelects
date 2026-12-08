@@ -40,6 +40,8 @@ export type StorageRequest =
   | { type: 'blob-read'; reference: BlobReference; mimeType?: string }
   | { type: 'blob-range'; reference: BlobReference; offset: number; length: number }
   | { type: 'journal-read'; id: string }
+  /** From now on only editors that know this capability open the repository. */
+  | { type: 'require-capability'; capability: 'shared-v1' }
   | { type: 'journal-entry'; id: string }
   | { type: 'journal-page'; cursor?: RecordReference | null; limit?: number }
   | { type: 'blob-start'; reference: BlobReference; transferId: string }
