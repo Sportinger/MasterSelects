@@ -13,6 +13,7 @@ import {
 import { FlashBoardChatOutput } from '../flashboard/FlashBoardChatOutput';
 import { FLASHBOARD_CHAT_AGENT_OPTIONS, flashBoardChatAgentModeLabel } from '../flashboard/flashBoardChatAgentOptions';
 import { FlashBoardPromptBook } from '../flashboard/FlashBoardPromptBook';
+import { useAgentSuggestionToggle } from '../flashboard/useAgentSuggestionToggle';
 import { useFlashBoardChatController } from '../flashboard/useFlashBoardChatController';
 import { useFlashBoardChatHistoryScroll } from '../flashboard/useFlashBoardChatHistoryScroll';
 import { useFlashBoardComposerAccessState } from '../flashboard/useFlashBoardComposerAccessState';
@@ -80,6 +81,7 @@ export function AIStudioChat() {
   });
   const chatHistoryRef = useFlashBoardChatHistoryScroll({ chatError, chatMessages });
   const storySelected = decisionPolicy !== 'automatic';
+  const suggestion = useAgentSuggestionToggle();
   const automaticPathLabel = import.meta.env.DEV ? 'Direkt' : 'Auto';
   chatPromptRef.current = chatPrompt;
 
@@ -185,6 +187,9 @@ export function AIStudioChat() {
                 title={`Model: ${agentModeLabel(chatAgentMode)}`}
               >
                 {agentModeLabel(chatAgentMode)}
+              </AIStudioPill>
+              <AIStudioPill className={suggestion.props['aria-pressed'] ? 'active' : ''} disabled={isChatting} {...suggestion.props}>
+                {suggestion.label}
               </AIStudioPill>
               <AIStudioPill onClick={() => setPromptBookOpen(true)} title="Open chat Prompt Book">
                 Prompt Book

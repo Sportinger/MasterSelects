@@ -222,6 +222,10 @@
 }
 
 @container (max-width: 899px) {
+  .ai-studio-chat-control-bar .ai-studio-composer-pill {
+    padding-inline: 7px;
+  }
+
   .ai-studio-composer-pills {
     flex: 1 1 auto;
   }

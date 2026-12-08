@@ -31,6 +31,7 @@ import {
   preflightBatchToolAccess,
 } from './handlers/batch';
 import { setAIExecutionActive, setStaggerBudget } from './executionState';
+import { suggestionRefusal } from './agentSuggestion';
 import { checkToolAccess } from './policy';
 import type { CallerContext } from './policy';
 import { beginAIToolAudit, completeAIToolAudit } from './audit';
@@ -175,10 +176,11 @@ async function executeAIToolWithDeferredAudit(
   const access = checkToolAccess(toolName, callerContext, {
     executionMode: options.executionMode,
   });
-  if (!access.allowed) {
-    log.warn(`Policy denied: ${toolName} from ${callerContext} — ${access.reason}`);
-    const result = { success: false, error: access.reason };
-    completeOrDeferAgentToolAudit({ callId: audit.callId, tool: toolName, result, error: access.reason, explicitStatus: 'denied' }, deferAuditCompletion);
+  const refusal = access.allowed ? suggestionRefusal(toolName, callerContext, options.agentRequestId) : access.reason;
+  if (!access.allowed || refusal) {
+    log.warn(`Policy denied: ${toolName} from ${callerContext} — ${refusal}`);
+    const result = { success: false, error: refusal ?? undefined };
+    completeOrDeferAgentToolAudit({ callId: audit.callId, tool: toolName, result, error: refusal, explicitStatus: 'denied' }, deferAuditCompletion);
     return result;
   }
 
@@ -245,8 +247,9 @@ export async function executeAIToolCalls(
           options.executionMode,
         )
       : null;
-    if (!access.allowed || batchAccessFailure) {
-      const reason = access.reason ?? batchAccessFailure?.error;
+    const refusal = access.allowed && !batchAccessFailure ? suggestionRefusal(toolCall.tool, callerContext, options.agentRequestId) : null;
+    if (!access.allowed || batchAccessFailure || refusal) {
+      const reason = refusal ?? access.reason ?? batchAccessFailure?.error;
       log.warn(`Policy denied: ${toolCall.tool} from ${callerContext} â€” ${reason}`);
       const result = { success: false, error: reason };
       policyResults.set(getToolCallResultKey(toolCall), result);

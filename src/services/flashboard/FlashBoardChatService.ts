@@ -1,4 +1,5 @@
 import { sendIntelligenceChat } from './FlashBoardChatProviderTransport';
+import { beginAgentSuggestion, endAgentSuggestion } from '../aiTools/agentSuggestion';
 import { runAgentRequestScope } from '../aiTools/agentTransaction';
 import { FlashBoardNodeGraphPresentation } from './FlashBoardNodeGraphPresentation';
 import {
@@ -70,6 +71,7 @@ export async function sendFlashBoardChatMessage(request: FlashBoardChatRequest):
   };
 
   try {
+    if (request.intent !== 'plan' && request.toolExecutionMode !== 'plan') await beginAgentSuggestion(run.runId);
     // One request is one Undo step: its tool calls' revisions are grouped (runAgentRequestScope).
     const response = await runAgentRequestScope(run.runId, () => sendIntelligenceChat(tracedRequest));
     if (!request.signal?.aborted) nodePresentation.complete();
@@ -86,5 +88,7 @@ export async function sendFlashBoardChatMessage(request: FlashBoardChatRequest):
     });
     if (completed) request.onRunCompleted?.(completed);
     throw error;
+  } finally {
+    await endAgentSuggestion(run.runId);
   }
 }

@@ -3,6 +3,7 @@ import type {
   FlashBoardChatAgentMode,
 } from '../../../services/flashboard/FlashBoardChatService';
 import { FLASHBOARD_CHAT_AGENT_OPTIONS, flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
+import { useAgentSuggestionToggle } from './useAgentSuggestionToggle';
 import { useFlashBoardChatAgentUnavailability } from './FlashBoardChatAgentAvailability';
 
 type ChatControlsPopover = 'chatModelClass';
@@ -41,6 +42,7 @@ export function FlashBoardChatControls({
   onOpenPromptBook,
   onOpenPopover,
 }: FlashBoardChatControlsProps) {
+  const suggestion = useAgentSuggestionToggle();
   const unavailability = useFlashBoardChatAgentUnavailability();
   return (
     <div className="fb-control-stack fb-chat-control-stack">
@@ -56,6 +58,14 @@ export function FlashBoardChatControls({
           disabled={isChatting}
         >
           <span className="fb-pill-label">{flashBoardChatAgentModeLabel(chatAgentMode)}</span>
+        </button>
+        <button
+          className={`fb-pill ${suggestion.props['aria-pressed'] ? 'active' : ''}`}
+          type="button"
+          disabled={isChatting}
+          {...suggestion.props}
+        >
+          <span className="fb-pill-label">{suggestion.label}</span>
         </button>
         <button
           className="fb-pill fb-prompt-book-pill"
