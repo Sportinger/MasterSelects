@@ -7,7 +7,8 @@
 //   1. a full `Security Checks` run is green for HEAD (or HEAD only bumps the version of it),
 //   2. dist was built by `vite build` from exactly this clean commit and package version,
 //   3. the new build has its entry chunks and its projectStorage.worker-*.js,
-//   4. after retention, dist/assets holds the live deployment's entry chunks and storage worker.
+//   4. that build starts in a headless browser (scripts/check-built-editor.mjs),
+//   5. after retention, dist/assets holds the live deployment's entry chunks and storage worker.
 // Only then it runs `wrangler pages deploy dist --project-name masterselects --branch main`.
 //
 // Usage: node scripts/deploy-pages.mjs [--dry-run] [--skip-build] [--skip-ci] [--keep 8]
@@ -160,6 +161,9 @@ export async function deployPages({ argv = [], cwd = process.cwd(), run = runCom
   const indexHtml = existsSync(path.join(dist, 'index.html')) ? readFileSync(path.join(dist, 'index.html'), 'utf8') : '';
   const hasAsset = name => existsSync(path.join(assetsDir, name));
   requireNone('Build check', checkOwnBuild({ indexHtmlReferences: extractAssetReferences(indexHtml), hasAsset, assetNames: readdirSync(assetsDir) }));
+  log('[deploy-pages] starting the built editor in a headless browser');
+  try { run('node', ['scripts/check-built-editor.mjs', '--dist', options.dist], { cwd, inherit: true }); }
+  catch { throw new DeployGuardError('Start check', ['the built editor does not start in a browser (details above)']); }
 
   const origins = listProductionOrigins(options.project, options.keep, (command, args) => run(command, args, { cwd }));
   const totals = { copied: new Set() };

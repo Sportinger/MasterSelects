@@ -29,6 +29,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Starts the bundle in the runner's Chrome: a circular import can pass every other check and
+      # still leave production on a black page.
+      - run: npm run test:build-boot
       - run: npx vitest run tests/unit/publicRepositoryBoundary.test.ts
       - run: npm run test:kernel-boundary
       - run: npm run test:normal-path-boundary

@@ -201,7 +201,8 @@ export async function joinProject({ roomId, secret }: Invitation, signal?: Abort
   if (active?.record?.roomId === roomId) return;
   if (!await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
   const deviceId = crypto.randomUUID(), state = await fetchState(roomId, secret, deviceId, signal);
-  const { projectFileService } = await import('../projectFileService');
+  // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
+  const { projectFileService } = await import('../project/ProjectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
   await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position }));
