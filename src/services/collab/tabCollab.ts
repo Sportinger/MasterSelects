@@ -12,6 +12,7 @@ import { adoptEditorStoredField, getEditorRepositoryWorkspace, queueEditorReposi
 import { connectRelay, connectTabs, editorHooks, getActiveProject, heardPresence, noteShared, projectChanged, readSharing, runForTab, setActiveProject, start, untilNoOpenEdits } from './editorCollab';
 import { getCollabName } from './roomSocket';
 import { SharedProject } from './SharedProject';
+import { isStagePage } from './stage/stageProtocol';
 
 const log = Logger.create('TabCollab');
 /** A reloading tab comes back within this time. */
@@ -135,7 +136,7 @@ function follow(session: RepositorySession): () => void {
   const stopFollowing = (): void => { if (getActiveProject()?.project !== mirror) return; setActiveProject(null); editor.stop(); useCollabStore.setState(COLLAB_IDLE); };
   const show = (): (() => void) => {
     stopped = false; setActiveProject({ session, project: mirror, record: null, room: null, stop: stopFollowing });
-    watchEditorStoredFields((key, value) => { void seat.call('view', [key, value]).catch(error => log.debug('A stored field did not reach the writing tab', error)); });
+    if (!isStagePage()) watchEditorStoredFields((key, value) => { void seat.call('view', [key, value]).catch(error => log.debug('A stored field did not reach the writing tab', error)); });
     session.coordinator.releaseShared();
     return () => { stopped = true; watchEditorStoredFields(null); if (stopServing) { stopServing(); getActiveProject()?.stop(); } else stopFollowing(); };
   };

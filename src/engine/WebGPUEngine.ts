@@ -25,6 +25,7 @@ const log = Logger.create('WebGPUEngine');
 import { PerformanceStats } from './stats/PerformanceStats';
 import type { RenderLoop, RenderLoopCallbacks } from './render/RenderLoop';
 import type { LayerCollector } from './render/LayerCollector';
+import { notifyFrameRendered } from '../services/render/renderedFrames';
 import type { RenderDispatcher, RenderDispatcherDebugSnapshot } from './render/RenderDispatcher';
 import type { TextureManager } from './texture/TextureManager';
 import type { ScrubbingCacheStats } from './texture/ScrubbingCache';
@@ -501,7 +502,7 @@ export class WebGPUEngine {
   ): void {
     renderWithPreviewBackpressure(this.context.getDevice(), this.exportCanvasManager.shouldSkipPreviewOutput(),
       // A skipped frame replays without advancing the content epoch: its own request did.
-      () => this.renderDispatcher?.render(layers, frameContext), () => this.requestCameraRender(),
+      () => { this.renderDispatcher?.render(layers, frameContext); notifyFrameRendered(); }, () => this.requestCameraRender(),
       previewSubmissionPolicy(this._isPlaying || !!this.renderLoop?.getIsScrubbing(), layers, frameContext));
   }
 

@@ -2,6 +2,12 @@ import { CollabClient, type CollabClientEvents, type ProjectClient, type Retaine
 import type { CollabRole, OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
 import type { DialRoom } from './roomLine';
+import { useMediaStore } from '../../stores/mediaStore';
+import { isStandIn } from '../mediaRuntime/remoteFile';
+import { mediaNeedsRelink } from '../project/relinkMedia';
+import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../routing/phoneEntry';
+import { RemotePicture } from './stage/remotePicture';
+import { StageHost } from './stage/stageHost';
 import { createRoomKey, RoomSeal } from '../../collab/room/seal';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { useEditReviewStore } from '../../stores/editReviewStore';
@@ -52,6 +58,7 @@ interface ActiveProject {
   session: RepositorySession; project: SharedProject<ProjectClient>;
   /** Null in a project that is not shared and only open in several tabs. */ record: RoomRecord | null; room: RoomClient | null;
   media?: MediaExchange;
+  remotePicture?: RemotePicture;
   /** How others in the network reach the room on this computer. */ lanAccess?(): LanAccess | null;
   /** Closes the room to the network or opens it again. */ pauseLan?(paused: boolean): void;
   /** The room has another address now. */ moveTo?(access: LanAccess): void;
@@ -141,22 +148,29 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     presence: heardPresence,
   });
   setState({ waiting: project.client.pending.length });
-  let links!: PeerLinks, media!: MediaExchange, pictures!: PictureLinks;
+  let links!: PeerLinks, media!: MediaExchange, pictures!: PictureLinks, stages!: StageHost, stageView!: PictureLinks;
   const room: RoomClient = new RoomClient(project.client, (events, signal) => {
     const used = (bytes: number): boolean => room.relayUsed(bytes);
     links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used });
     media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used });
-    pictures = new PictureLinks(signal, { ...programPicture, watchers: devices => {
+    const showWatchers = (): void => {
       const { peers, members } = room.getView();
-      setState({ watchers: devices.map(device => members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.name ?? 'Guest') });
-    } });
-    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) pictures.signal(from, data); else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
-      configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); } };
+      setState({ watchers: [...new Set([...pictures.connected(), ...stages.connected()])].map(device => members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.name ?? 'Guest') });
+    };
+    pictures = new PictureLinks(signal, { ...programPicture, watchers: showWatchers });
+    stages = new StageHost(signal, (device, missing) => {
+      const { peers, members } = room.getView(), role = members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.role, files = useMediaStore.getState().files;
+      return (role === 'edit' || role === 'manage') && !isPhoneSizedTouchDevice(readPhoneEntryEnvironment()) && missing.some(id => { const media = files.find(item => item.id === id); return !!media && !mediaNeedsRelink(media) && !isStandIn(media.file); });
+    }, showWatchers);
+    stageView = new PictureLinks(signal, null, { sends: 'stage-host', hears: 'stage-view' });
+    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) pictures.signal(from, data); else if (PictureLinks.isSignal(data, 'stage-host')) stages.signal(from, data); else if (PictureLinks.isSignal(data, 'stage-view')) stageView.signal(from, data); else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
+      configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); stages.configure(servers); stageView.configure(servers); } };
   }, {
     ...sealFor(record.key, record.deviceId),
     changed: (view: RoomView) => {
       // Without the room the direct lines stay.
       if (view.online) for (const device of pictures.connected()) if (!view.peers.some(peer => peer.deviceId === device)) pictures.gone(device);
+      if (view.online) for (const device of [...stages.connected(), ...stageView.connected()]) if (!view.peers.some(peer => peer.deviceId === device)) { stages.gone(device); stageView.gone(device); }
       setState({ room: view, member: view.members.find(member => member.memberId === view.peers.find(peer => peer.deviceId === record.deviceId)?.memberId) ?? useCollabStore.getState().member });
     },
     refused: code => {
@@ -180,12 +194,13 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const stop = (): void => {
     if (active?.session !== session) return;
     setActiveProject(null); editor.stop(); tabsChanged();
-    links.dispose(); media.dispose(); pictures.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
+    links.dispose(); media.dispose(); pictures.dispose(); remotePicture.dispose(); stages.dispose(); stageView.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
-  setActiveProject({ session, record, room, project, media, stop, moveTo, ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
+  const remotePicture = new RemotePicture(stageView);
+  setActiveProject({ session, record, room, project, media, remotePicture, stop, moveTo, ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
     lanRoom.setPaused(paused);
     // Direct lines would outlive the room.
-    if (paused) { links.closeAll(); media.hangUp(); for (const device of pictures.connected()) pictures.gone(device); }
+    if (paused) { links.closeAll(); media.hangUp(); stages.dispose(); for (const device of stageView.connected()) stageView.gone(device); for (const device of pictures.connected()) pictures.gone(device); }
   } } : {}) }); tabsChanged();
   return stop;
 }

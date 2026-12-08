@@ -3,6 +3,7 @@
 // owns its canvas, its registration, its fit / actual-pixels sizing and the overlays laid over the
 // picture (clip handles, mask pen, shape path, rulers and guides, compare line, view button).
 
+import { RemotePictureView } from '../../collab/RemotePictureView';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { usePreviewRenderTargetRegistration } from '../../preview/usePreviewRenderTargetRegistration';
@@ -162,6 +163,7 @@ export function PhonePreview() {
             : { width: rect.width || '100%', height: rect.height || '100%' }}
         />
       )}
+      <RemotePictureView width={rect.width} height={rect.height} offset={actual ? offset : undefined} />
       {live && actual ? <PhonePreviewPanSurface clampPan={clampPan} /> : null}
       {showGizmo ? <PhoneTransformGizmo rect={rect} compWidth={resolution.width} compHeight={resolution.height} /> : null}
       {live && !fullscreen ? (

@@ -81,14 +81,16 @@ export function createProgramTap(
     try {
       context.fillStyle = '#000000';
       context.fillRect(0, 0, options.width, options.height);
+      const pictureHeight = options.height - (options.footer?.height ?? 0);
       const sourceCanvas = getSourceCanvas();
       if (sourceCanvas && sourceCanvas.width > 0 && sourceCanvas.height > 0) {
         const rect = getContainedVideoRect(
-          { width: options.width, height: options.height },
+          { width: options.width, height: pictureHeight },
           { width: sourceCanvas.width, height: sourceCanvas.height },
         );
         context.drawImage(sourceCanvas, rect.x, rect.y, rect.width, rect.height);
       }
+      options.footer?.draw(context, pictureHeight);
       drawFailureLogged = false;
     } catch (error) {
       if (!drawFailureLogged) {

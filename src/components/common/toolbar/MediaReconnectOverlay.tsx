@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { IconFolder } from '@tabler/icons-react';
+import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { mediaNeedsRelink } from '../../../services/project/relinkMedia';
 import { requestRelinkDialog } from '../../../services/project/relinkDialogRuntime';
@@ -64,7 +65,9 @@ export function MediaReconnectHost() {
   useEffect(() => subscribeEditorRepositorySession(() => { setSession(getEditorRepositorySession()); setNotes({}); }), []);
   useEffect(() => subscribeLinkedMediaConnection(() => setConnecting(isLinkedMediaConnectionRunning())), []);
   // Shown while the opened composition is still being checked too, so the user sees the work instead of a silent wait.
-  const visible = Boolean(session) && offline > 0 && dismissed !== session || busy !== null;
+  // Other computers of a shared project have the media and send it or its picture.
+  const elsewhere = useCollabStore(state => (state.room?.peers.length ?? 0) > 1);
+  const visible = Boolean(session) && offline > 0 && dismissed !== session && !elsewhere || busy !== null;
   // Folder states are read asynchronously; until then an automatic search may still start, so nothing is offered yet.
   const [foldersKnown, setFoldersKnown] = useState(false);
   // The automatic search calls the latest run() without re-running the folder lookup on every render.

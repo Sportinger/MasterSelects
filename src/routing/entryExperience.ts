@@ -5,6 +5,7 @@ export type EntryExperience =
   | 'medium'
   | 'phone'
   | 'review'
+  | 'stage'
   | 'imprint'
   | 'landing'
   | 'privacy'
@@ -35,6 +36,8 @@ const MEDIUM_PATHS = ['/medium'];
 const PHONE_PATHS = ['/m'];
 // Live preview and comments of a shared project, without the editor.
 const REVIEW_PATH = '/review';
+// Hidden page that renders for someone who edits a shared project elsewhere (StageHost).
+const STAGE_PATH = '/editor/stage';
 const IMPRINT_PATHS = ['/impressum', '/imprint'];
 const PRIVACY_PATHS = ['/datenschutz', '/privacy'];
 // Keep in sync with LEGAL_PAGE_PATHS in src/legal/consumerContractTexts.ts.
@@ -206,6 +209,10 @@ export function resolveEntryExperience(locationLike: EntryLocationLike): EntryEx
 
   if (isCreditClaimPath(locationLike.pathname)) {
     return 'creditClaim';
+  }
+
+  if (normalizePathname(locationLike.pathname) === STAGE_PATH) {
+    return 'stage';
   }
 
   if (normalizePathname(locationLike.pathname) === REVIEW_PATH) {

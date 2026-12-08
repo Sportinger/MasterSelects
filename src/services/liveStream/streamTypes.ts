@@ -168,6 +168,8 @@ export interface ProgramTapOptions {
   fps: StreamFps;
   /** Attach the master-bus audio tap track when true. */
   includeMasterAudio: boolean;
+  /** Drawn below the picture with every frame; its height is part of `height`. */
+  footer?: { height: number; draw(context: CanvasRenderingContext2D, y: number): void };
 }
 
 export interface ProgramTapHandle {

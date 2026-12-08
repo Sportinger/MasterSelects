@@ -22,6 +22,7 @@ import { ColorReferenceOverlay } from './colorReference/ColorReferenceOverlay';
 import { FaceAnalysisOverlay } from './FaceAnalysisOverlay';
 import { PreciseFaceOverlay } from './PreciseFaceOverlay';
 import { PreviewBottomControls } from './PreviewBottomControls';
+import { RemotePictureView } from '../collab/RemotePictureView';
 import { PreviewSketches } from '../review/PreviewSketches';
 import { SAM2Overlay } from './SAM2Overlay';
 import { SceneObjectOverlay } from './SceneObjectOverlay';
@@ -335,6 +336,7 @@ export function PreviewCanvasMount({
                   height: canvasSize.height,
                 }}
               />
+              {isEditableSource && !isExporting && <RemotePictureView width={canvasSize.width} height={canvasSize.height} />}
               <NativeLiveInputPreview
                 canvasSize={canvasSize}
                 clips={clips}

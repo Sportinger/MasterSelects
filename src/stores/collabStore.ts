@@ -25,6 +25,8 @@ interface CollabStore {
   relayed: boolean;
   /** People who watch the programme picture of this device. */
   watchers: string[];
+  /** The preview comes from the computer of this person, because media is missing here. `hidden`: their window is in the background and draws nothing. */
+  remotePicture: { from: string; hidden: boolean } | null;
   /** What happened to own edits; nothing is taken back silently. */
   messages: CollabMessage[];
   /** Whether this device keeps the editor for networks without internet. */
@@ -34,7 +36,7 @@ interface CollabStore {
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 /** Live state of the shared project for the interface. Nothing here is saved. */

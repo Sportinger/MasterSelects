@@ -16,6 +16,7 @@ import { getEditorRepositorySession, readEditorGestureChanges } from '../project
 import { isAgentRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 import { connectPresence, connectPreview, getActiveProject, isTakingChanges, relayToTabs, showPreview } from './editorCollab';
 import { GesturePreview } from './gesturePreview';
+import { isStagePage } from './stage/stageProtocol';
 
 const log = Logger.create('Presence');
 const TICK_MS = 50, ALONE_MS = 5000, AGENT_MS = 10_000, MAX_CHARS = 14_000, MAX_GESTURE_CHARS = 8000, FOLLOW_DRIFT_S = 0.25, MARKED = 200;
@@ -95,6 +96,7 @@ function ownState(): PresenceState {
 }
 function tick(): void {
   const active = getActiveProject();
+  if (isStagePage()) { preview?.gestures.settle(); return; }
   if (!active) { if (usePresenceStore.getState().people.length || preview) forget(); last = ''; announce = true; return; }
   preview?.gestures.settle();
   const alone = !usePresenceStore.getState().people.length, now = Date.now();
@@ -215,7 +217,7 @@ export function startPresence(): () => void {
   };
   const left = (): void => { pointer = null; };
   // A closed window disappears at once, not when its connection times out.
-  const gone = (): void => { const active = getActiveProject(); if (active) active.project.client.sendPresence((active.session.follower ? { tab: null } : { tabs: {} }) as JsonValue); announce = true; };
+  const gone = (): void => { if (isStagePage()) return; const active = getActiveProject(); if (active) active.project.client.sendPresence((active.session.follower ? { tab: null } : { tabs: {} }) as JsonValue); announce = true; };
   window.addEventListener('pagehide', gone);
   const acts = ['pointerdown', 'focusin', 'keydown', 'wheel'] as const;
   for (const type of acts) window.addEventListener(type, acted, { capture: true, passive: true });

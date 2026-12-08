@@ -6,6 +6,7 @@ export class PixelReadback {
   private readbackBufferSize = 0;
   private readbackBytesPerRow = 0;
   private readbackHeight = 0;
+  private busy = false;
 
   async readPixels(
     device: GPUDevice,
@@ -23,10 +24,32 @@ export class PixelReadback {
     const unalignedBytesPerRow = width * bytesPerPixel;
     const bytesPerRow = Math.ceil(unalignedBytesPerRow / 256) * 256;
     const bufferSize = bytesPerRow * height;
-    const stagingBuffer = this.getOrCreateReadbackBuffer(device, bufferSize, bytesPerRow, height);
+    // A read that starts while another one waits must not touch the buffer being mapped.
+    const kept = !this.busy;
+    const stagingBuffer = kept
+      ? this.getOrCreateReadbackBuffer(device, bufferSize, bytesPerRow, height)
+      : device.createBuffer({ size: bufferSize, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
     if (!stagingBuffer) {
       return null;
     }
+    if (kept) this.busy = true;
+    try {
+      return await this.copy(device, sourceTexture, stagingBuffer, width, height, bytesPerRow);
+    } finally {
+      if (kept) this.busy = false;
+      else stagingBuffer.destroy();
+    }
+  }
+
+  private async copy(
+    device: GPUDevice,
+    sourceTexture: GPUTexture,
+    stagingBuffer: GPUBuffer,
+    width: number,
+    height: number,
+    bytesPerRow: number,
+  ): Promise<Uint8ClampedArray> {
+    const unalignedBytesPerRow = width * 4;
 
     const commandEncoder = device.createCommandEncoder();
     commandEncoder.copyTextureToBuffer(
@@ -38,7 +61,7 @@ export class PixelReadback {
 
     await stagingBuffer.mapAsync(GPUMapMode.READ);
     const arrayBuffer = stagingBuffer.getMappedRange();
-    const result = new Uint8ClampedArray(width * height * bytesPerPixel);
+    const result = new Uint8ClampedArray(unalignedBytesPerRow * height);
     const srcView = new Uint8Array(arrayBuffer);
 
     if (bytesPerRow === unalignedBytesPerRow) {

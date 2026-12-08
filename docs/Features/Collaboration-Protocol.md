@@ -129,6 +129,11 @@ Files that only another person has play here as a preview (up to 1280 px). Their
 you watch when you watch them. An export first loads the originals. They travel only over a direct
 connection, never through the relay; the editor says which ones are missing.
 
+While a preview has not arrived, you can already edit: the picture and sound come from a computer that has the media,
+marked "Picture from Ann's computer". Moving pictures are small; as soon as you stop, the exact full picture follows.
+The other person's playhead and view stay as they are. Once the media is here, your own preview takes over. This
+needs a direct connection, and the other editor window must be visible: browsers stop drawing in the background.
+
 ## Technical details
 
 Code: `src/collab/` (pure protocol, no browser objects), `src/services/collab/` (editor and network),
@@ -278,6 +283,25 @@ changed picture. Two real networks, Safari and Firefox are not measured.
 Tool calls use the same transactions and operations as people. The operation source (`agent`, `agent-request:<id>`)
 tells them apart; the presence state carries `agents` per tab. `aiTools/agentSuggestion.ts` opens the variant before a
 chat request and refuses edits to its original. A page reload during a request ends this protection.
+
+### Picture from another computer
+
+`RemotePicture` (`src/services/collab/stage/`) asks the other devices in turn when the open composition has had missing
+media for 4 seconds. Roles `edit` and `manage` only; a device that lacks the originals itself, or a phone, refuses.
+One computer renders for at most two people.
+
+- The host opens `/editor/stage` in a hidden frame: a second editor without interface, a follower tab of the same
+  project with its own playhead. It announces nobody, saves no settings and plays no sound on the host.
+- Picture and sound travel as WebRTC on their own signals (`stage-host`, `stage-view`), without TURN servers. Every
+  picture carries its timeline frame number as 40 black and white blocks below it (`frameStrip.ts`), with a check
+  value of the composition. The number names the picture the decoders delivered, not the place the playhead wants
+  (`videoLag.ts`); pixels are read from the GPU in the task that drew them.
+- While playing, the remote playhead follows these numbers. Standing still, the exact picture follows over a data
+  channel, first WebP, then PNG.
+
+Measured on one computer with a GPU and burnt-in frame numbers: 40 of 40 samples correct while playing, the exact
+PNG 300 to 450 ms after a jump and identical to the host preview, first picture after about 8 seconds (4 of them
+waiting for the preview). Two real networks, Safari and Firefox are not measured.
 
 ### Testing
 

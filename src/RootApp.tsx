@@ -35,6 +35,7 @@ const PhoneApp = lazy(preloadPhoneRuntime);
 const CreditClaimPage = lazy(() =>
   import('./creditClaims/CreditClaimPage').then((module) => ({ default: module.CreditClaimPage }))
 );
+const RemoteStage = lazy(() => import('./remoteStage/RemoteStage'));
 const ReviewPage = lazy(() => import('./review/ReviewPage').then(module => ({ default: module.ReviewPage })));
 const CreationModeLandingPage = lazy(() =>
   import('./marketing/CreationModeLandingPage').then((module) => ({
@@ -306,6 +307,10 @@ export function RootApp({ initialExperience }: RootAppProps) {
         <CreditClaimPage />
       </Suspense>
     );
+  }
+
+  if (activeExperience === 'stage') {
+    return <Suspense fallback={null}><RemoteStage /></Suspense>;
   }
 
   if (activeExperience === 'review') {

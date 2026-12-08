@@ -90,14 +90,19 @@ function watch(video: HTMLVideoElement): PresentedSurfaceFrame | null {
   return entry;
 }
 
+let identifyAll = false;
+/** Every video is drawn from a frame whose time is known, not from whatever its element shows at that moment. */
+export function identifyVideoFrames(on: boolean): void { identifyAll = on; }
+
 /** undefined = ordinary clip; null = tracked clip awaiting its first identified frame. */
 export function collectSurfaceVideoFrame(layer: Layer, video: HTMLVideoElement, textures: TextureManager): LayerRenderData | null | undefined {
-  if (!layer.effects.some(effect => effect.surfaceTrack)) {
+  const tracked = layer.effects.some(effect => effect.surfaceTrack);
+  if (!tracked && !identifyAll) {
     const entry = frames.get(video); if (entry) release(entry);
     return undefined;
   }
   const frame = watch(video)?.frame;
-  if (!frame) return null;
+  if (!frame) return tracked ? null : undefined;
   const source = videoFrameLayerSource(textures, frame, `surface:${layer.id}`);
   if (!source) return null;
   return {
