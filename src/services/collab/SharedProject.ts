@@ -3,7 +3,7 @@ import { CollabClient, containOperation, type CollabClientEvents, type CollabCli
 import { aggregateWrites, readAggregate, type EntityReader } from '../../collab/operations/aggregate';
 import { writePath, type LostStep, type OverwrittenValue, type RejectionCode } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
-import { planUndo } from '../../collab/operations/undoOperation';
+import { overlapsBefore, planUndo, walkOverlaps } from '../../collab/operations/undoOperation';
 import { COLLAB_RULES_VERSION, type OperationAuthor, type OperationBody, type SubmitRefusal } from '../../collab/protocol';
 import type { ConfirmedOperation } from '../../collab/replica/Replica';
 import { TabMirror } from '../../collab/tabs/TabMirror';
@@ -97,7 +97,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   private readonly references = new Map<EntityKey, RecordReference[]>();
   private constructor(coordinator: ProjectTransactionCoordinator, mode: SharingMode, position: { ownOrdinal: number; devices: ContainedOperations }, hooks: SharedProjectHooks, events: CollabClientEvents) {
     this.coordinator = coordinator; this.mode = mode; this.hooks = hooks; this.events = events; this.ownOrdinal = position.ownOrdinal; this.devices = new Map(position.devices);
-    for (const step of coordinator.recentSteps()) this.undoStack.edited(step.revisionId, step.source, step.changes);
+    for (const step of walkOverlaps(coordinator.getEntities(), coordinator.recentSteps().map(({ revisionId, source, changes }) => ({ operationId: revisionId, source, writes: changes })))) this.undoStack.edited(step.operationId, step.source, step.writes, step.overlaps);
   }
   /** This tab writes the files and speaks for the device. */
   static open(coordinator: ProjectTransactionCoordinator, deviceId: string, position: SharedRevisionPosition, stored: StoredOutbox, hooks: SharedProjectHooks, events: CollabClientEvents = {}, mode: 'device' | 'local' = 'device'): SharedProject {
@@ -130,7 +130,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   private bind(): void {
     const { pending: outbox, replica } = this.client;
     this.coordinator.bindShared(this);
-    if (this.mode !== 'mirror') for (const entry of outbox) this.undoStack.edited(entry.operationId, entry.body.source, replica.pendingWrites(entry.operationId) ?? []);
+    if (this.mode !== 'mirror') for (const step of walkOverlaps(replica.entities, outbox.map(({ operationId, body }) => ({ operationId, source: body.source, writes: replica.pendingWrites(operationId) ?? [] })))) this.undoStack.edited(step.operationId, step.source, step.writes, step.overlaps);
     // Edits made before the last close, or in another tab, that are not confirmed yet.
     this.show([...new Set(outbox.flatMap(entry => (replica.pendingWrites(entry.operationId) ?? []).map(write => write.entityKey)))]);
   }
@@ -183,7 +183,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     if (!body.steps.length) return;
     if (!derived.intentful) log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
     const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, body, this.scope());
-    if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
+    if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes, overlapsBefore(this.client.replica.entities, outcome.writes));
     this.report(operationId, body, outcome);
   }
   /** Puts back own values someone replaced. An ordinary edit: the timeline rules apply and it can be undone. */
@@ -203,7 +203,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     if (!this.mayEdit(body.steps.map(step => step.entity))) return false;
     const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, { ...body, createdAt: Date.now() }, this.scope(), writes => this.showEdited(writes));
     if (outcome.status !== 'applied') return outcome.status === 'redundant';
-    this.undoStack.edited(operationId, body.source, outcome.writes); this.report(operationId, body, outcome);
+    this.undoStack.edited(operationId, body.source, outcome.writes, overlapsBefore(this.client.replica.entities, outcome.writes)); this.report(operationId, body, outcome);
     return true;
   }
   /** Known once the room answered; until then edits wait in the outbox. */
@@ -225,8 +225,9 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     const step = this.undoStack.take(direction);
     if (!step) return null;
     const label = direction === 'undo' ? 'Undo' : 'Redo', last = step.operations.at(-1)!;
-    const plan = planUndo(this.client.replica.entities, step.operations.map(operation => operation.writes), { label, source: step.source, createdAt: Date.now(), undoes: last.operationId });
+    const plan = planUndo(this.client.replica.entities, step.operations, { label, source: step.source, createdAt: Date.now(), undoes: last.operationId });
     if (plan.status === 'blocked') {
+      if (step.refused) return this.navigate(direction);
       this.undoStack.restore(direction, step); this.hooks.notice({ kind: 'undo-blocked', label, entities: plan.entities });
       return { status: 'failed', revisionId: last.operationId, error: plan.code };
     }
@@ -235,7 +236,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, plan.body, this.scope(), writes => this.showEdited(writes));
     this.reported.set(operationId, JSON.stringify(plan.kept));
     if (outcome.status !== 'applied') return { status: 'failed', revisionId: last.operationId, error: outcome.status };
-    this.undoStack.reversed(direction, step.source, operationId, outcome.writes);
+    this.undoStack.reversed(direction, step.source, operationId, outcome.writes, overlapsBefore(this.client.replica.entities, outcome.writes));
     return { status: 'applied', revisionId: operationId };
   }
 

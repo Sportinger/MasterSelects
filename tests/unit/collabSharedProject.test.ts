@@ -101,6 +101,25 @@ describe('undo per person', () => {
     ann.connect(); network.settle();
     for (const editor of [ann, ben]) expect(fieldOf(editor.shown, 'a', 'color')).toBe('blue');
   });
+  it.each([
+    ['a deleted clip, where someone moved theirs', (draft: Draft) => draft.remove('b'), (draft: Draft) => draft.patch('c', { startTime: 6 }), 'a@0+5 c@6+5'],
+    ['a moved clip, where someone added one', (draft: Draft) => draft.patch('b', { startTime: 30 }), (draft: Draft) => draft.add(clipValue('x', 'v1', 6, 2)), 'a@0+5 x@6+2 c@10+5 b@30+5'],
+  ])('does not put back %s, and the next undo passes over that step', async (_name, own, theirs, kept) => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); ann.edit('Own', own(new Draft(ann.entities)).changes); network.settle();
+    ben.edit('Theirs', theirs(new Draft(ben.entities)).changes); network.settle();
+    await ann.coordinator.undo(); network.settle();
+    expect(layout(ben.shown)).toBe(kept); expect(ann.notices.map(notice => notice.kind)).toEqual(['undo-blocked']);
+    await ann.coordinator.undo(); network.settle();
+    expect(fieldOf(ben.shown, 'a', 'color')).not.toBe('red'); expect(layout(ben.shown)).toBe(kept); expect(brokenRules(ben.entities)).toEqual([]);
+  });
+  it('brings back clips that already lay on top of each other before the edit, also after a restart', async () => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Stack', new Draft(ann.entities).patch('c', { startTime: 7 }).changes); network.settle(); const before = layout(ann.shown);
+    ann.disconnect(); ann.edit('Move', new Draft(ann.entities).patch('c', { startTime: 30 }).changes); await ann.reopen(); ann.connect(); network.settle();
+    await ann.coordinator.undo(); network.settle();
+    expect(layout(ben.shown)).toBe(before); expect(ann.notices).toEqual([]);
+  });
   it('undoes and redoes a ripple delete exactly', async () => {
     const { network, ann } = await setup(), before = layout(ann.entities);
     ann.edit('Ripple delete', new Draft(ann.entities).rippleDelete('a').changes); network.settle();
@@ -126,6 +145,7 @@ it('converges with drags, undo, redo, disconnects and restarts, and shows exactl
       const editor = editors[Math.floor(random() * 3)]!, list = clipsOf(editor.entities), clip = list[Math.floor(random() * list.length)], draft = new Draft(editor.entities), choice = random(), id = `n${seed}-${round}`;
       if (choice < 0.2) await editor.coordinator.undo(); else if (choice < 0.28) await editor.coordinator.redoRevision();
       else if (choice < 0.4 || !clip) { const end = Math.max(0, ...list.map(item => item.startTime + item.duration)); editor.edit('Add', draft.add(clipValue(id, 'v1', end, 3)).changes); }
+      else if (choice < 0.47) { const at = Math.floor(random() * 30), length = Math.min(clip.duration, 2); if (list.every(item => item.startTime >= at + length || item.startTime + item.duration <= at)) editor.edit('Place', (random() < 0.5 && clip.duration <= length ? draft.patch(idOf(clip), { startTime: at }) : draft.add(clipValue(id, 'v1', at, length))).changes); }
       else if (choice < 0.55) editor.edit('Colour', draft.patch(idOf(clip), { color: id }).changes);
       else if (choice < 0.65) editor.edit('Ripple', draft.rippleDelete(idOf(clip)).changes);
       else if (choice < 0.75 && clip.duration > 1) editor.edit('Split', draft.split(idOf(clip), clip.startTime + clip.duration / 2, id).changes);
