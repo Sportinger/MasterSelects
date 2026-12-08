@@ -40,6 +40,28 @@ built on your step, undo leaves it and says so.
 
 If someone replaces your value at the same moment, a note says so. **Use mine** puts your value back.
 
+## Working offline and edits that were not applied
+
+You can go on editing without a connection. When you are back, your edits are made again on the shared state, in
+the order you made them. An edit that no longer fits is not lost without a word: it stands under **Not applied** in
+the History panel, on your device, until you deal with it. **Try again** makes the edit once more on the project as
+it is now, **Use mine** puts back a value someone replaced, and a click on the entry shows the place in the timeline.
+
+## Variants
+
+A variant is a copy of a composition to try things in, while others go on in the original. Right-click a composition
+in the Media panel and choose **Create Variant**. The History panel then lists under **Variants** what the variant
+does differently, clip by clip. This also works in a project that is not shared.
+
+- **Take over** brings one clip into the original, as one undo step. Linked clips, and clips that have to make room,
+  come along.
+- If you only changed the look of a clip, it stays where the original has it now, and the other way round.
+- "also changed in the original" means that taking the clip over replaces what someone did there.
+- If a clip of the original is in the way, nothing is taken over and the panel names that clip.
+- **Show side by side** opens a second preview. Both follow the playhead.
+
+Settings of the composition itself (size, frame rate, markers, master audio) are not taken over.
+
 ## Seeing each other
 
 Circles in the toolbar show who is here and where they work, for example "Ben: Nodes, Interview 3".
@@ -142,6 +164,17 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
+
+### Variants and the list of open edits
+
+A variant is an ordinary composition with a `variant` field: the original's id and, per clip, a print of its content
+and its place at the moment of copying (`src/collab/variants/compositionVariant.ts`). Copies keep their clip ids,
+which pairs the clips. The comparison is three-way, with content and timing apart; `original` holds the source clip's
+state where an older project stores it differently from a fresh copy. Taking over writes entities through the
+transaction coordinator (`contentEdit.ts`), so it is a normal operation for everyone else.
+
+The list of open edits is personal and not project content: `editReviewStore` keeps up to 300 entries per room in
+the browser's local storage. More than three messages at once collapse into one that opens the list.
 
 ### Testing
 

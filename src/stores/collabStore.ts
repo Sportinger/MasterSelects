@@ -5,7 +5,7 @@ import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
 export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
-export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[] }
+export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean }
 interface CollabStore {
   /** Room of the open project, null while it is not shared. */
   roomId: string | null;

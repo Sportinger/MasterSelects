@@ -248,6 +248,7 @@ export interface ProjectComposition {
   still?: boolean;
   guides?: import('../../../types/compositionGuides').CompositionGuide[];
   slotOutput?: boolean;
+  variant?: import('../../../collab/variants/compositionVariant').CompositionVariant;
 
   // Tracks and clips
   tracks: ProjectTrack[];

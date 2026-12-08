@@ -1,0 +1,15 @@
+import { createVariant } from '../../../../services/collab/variants';
+import { useDockStore } from '../../../../stores/dockStore';
+import { useEditReviewStore } from '../../../../stores/editReviewStore';
+
+/** Makes a variant of the composition: a copy whose clips can later be taken over one by one. */
+export function MediaContextVariantItem({ compositionId, onClose }: { compositionId: string; onClose: () => void }) {
+  return (
+    <div className="context-menu-item" role="menuitem" title="A copy to try things in. Its clips can be taken over one by one." onClick={() => {
+      onClose();
+      void createVariant(compositionId).then(id => { if (id) { useEditReviewStore.setState({ view: 'variants' }); useDockStore.getState().activatePanelType('history'); } });
+    }}>
+      Create Variant
+    </div>
+  );
+}

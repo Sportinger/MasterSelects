@@ -124,6 +124,8 @@ export const createCompositionCrudActions: MediaSliceCreator<Pick<
       log.warn('Composition duplicate failed', { compositionId: id, error });
       return null;
     }
+    // A plain copy of a variant is a composition of its own.
+    delete plan.duplicate.variant;
     if (plan.droppedTransitionCompositionIds.length > 0) {
       log.warn('Duplicate dropped references to missing transition compositions', {
         compositionId: id,

@@ -3,15 +3,21 @@ import { getEditorRepositorySession, subscribeEditorRepositorySession } from '..
 import { RepositoryHistoryReader, HISTORY_PAGE_SIZE, type HistoryCollection, type HistoryPage, type HistoryRow } from '../../services/project/repository/history/RepositoryHistoryReader';
 import type { CoordinatorStatus } from '../../services/project/repository/transaction/ProjectTransactionCoordinator';
 import { revisionSourceDisplayLabel as historyDisplayLabel } from '../../services/project/repository/history/revisionSourceLabel';
+import { useEditReviewStore } from '../../stores/editReviewStore';
+import { EditReviewView } from './history/EditReviewView';
+import { historyCollections as collections } from './history/historyCollections';
+import { HistoryViewSelect } from './history/HistoryViewSelect';
+import { VariantsView } from './history/VariantsView';
 import './HistoryPanel.css';
 const ROW_HEIGHT = 42;
-const collections: Array<{ id: HistoryCollection; label: string }> = [
-  { id: 'revisions', label: 'Changes' }, { id: 'branches', label: 'Branches' }, { id: 'versions', label: 'Versions' },
-  { id: 'roots', label: 'Starting points' }, { id: 'legacy', label: 'Imported history' },
-];
 const dateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 interface IndexStatus { phase: 'ready' | 'rebuilding' | 'fallback'; scannedRecords: number; writable: boolean; }
+/** History of the project, its variants, and own edits that did not end up as made. */
 export function HistoryPanel() {
+  const view = useEditReviewStore(state => state.view);
+  return view === 'variants' ? <VariantsView /> : view === 'review' ? <EditReviewView /> : <RevisionHistory />;
+}
+function RevisionHistory() {
   const session = useSyncExternalStore(subscribeEditorRepositorySession, getEditorRepositorySession, () => null);
   const reader = useMemo(() => session ? new RepositoryHistoryReader(session) : null, [session]);
   const [status, setStatus] = useState<CoordinatorStatus | null>(null);
@@ -147,7 +153,7 @@ export function HistoryPanel() {
         <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.undo())}>Undo</button>
         <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.redoRevision())}>Redo</button>
       </div></div>
-    <div className="history-query"><select aria-label="History collection" value={collection} onChange={event => setCollection(event.target.value as HistoryCollection)}>{collections.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
+    <div className="history-query"><HistoryViewSelect collection={collection} onCollection={setCollection} />
       <input type="search" aria-label="Search history" placeholder="Search history" value={search} onChange={event => setSearch(event.target.value)} /></div>
     {session && <div className="history-current" title={status?.revisionId ?? undefined}>{status?.revisionId ? 'Current version' : 'No saved version'}{status?.navigation === 'pending' || actionPending ? ' - Loading\u2026' : ''}</div>}
     {index && index.phase !== 'ready' && <div className="history-status" role="status">{index.phase === 'rebuilding' ? 'Preparing history' : 'Reading saved history'} - {index.scannedRecords} entries</div>}

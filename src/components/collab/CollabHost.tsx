@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { fetchSharingAvailable, readInvitation } from '../../services/collab/roomSocket';
 import { useCollabStore } from '../../stores/collabStore';
+import { useDockStore } from '../../stores/dockStore';
+import { useEditReviewStore } from '../../stores/editReviewStore';
 import { JoinDialog } from './JoinDialog';
 import { PresenceOverlay } from './PresenceOverlay';
 import { ShareDialog } from './ShareDialog';
@@ -30,6 +32,8 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
     void Promise.all([import('../../services/collab/presence'), import('../../services/collab/media/sharedMedia')]).then(([{ startPresence }, { startSharedMedia }]) => { if (ended) return; const ends = [startPresence(), startSharedMedia()]; stop = () => ends.forEach(end => end()); });
     return () => { ended = true; stop?.(); };
   }, [connected]);
+  const roomId = useCollabStore(state => state.roomId), openReview = useEditReviewStore(state => state.open);
+  useEffect(() => { if (roomId) openReview(roomId); }, [roomId, openReview]);
   const message = messages[0];
   useEffect(() => {
     if (!message) return;
@@ -46,6 +50,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
           <span><strong>{message.text}</strong>{message.detail && <small>{message.detail}</small>}</span>
           {messages.length > 1 && <span className="collab-message-count">{messages.length - 1} more</span>}
           {message.restore && <button type="button" className="collab-message-action" onClick={() => { const { restore } = message; dismissMessage(message.id); void import('../../services/collab/editorCollab').then(({ restoreOwnValues }) => restoreOwnValues(restore!)); }}>Use mine</button>}
+          {message.review && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); useEditReviewStore.setState({ view: 'review' }); useDockStore.getState().activatePanelType('history'); }}>Show list</button>}
           <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>
         </div>
       )}

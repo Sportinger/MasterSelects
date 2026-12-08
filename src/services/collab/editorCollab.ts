@@ -2,6 +2,7 @@ import { CollabClient, type CollabClientEvents, type ProjectClient, type Retaine
 import type { CollabRole, OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
+import { useEditReviewStore } from '../../stores/editReviewStore';
 import { COLLAB_IDLE, useCollabStore, type CollabConnection } from '../../stores/collabStore';
 import { isExclusiveTimelineMutationLeaseActive } from '../../stores/timeline/exclusiveMutationLease';
 import type { TimelineStore } from '../../stores/timeline/types';
@@ -14,7 +15,7 @@ import { getEditorRepositorySession, isEditorCancelling } from '../project/repos
 import { readEditorContentPublication } from '../project/repository/transaction/editorPublication';
 import { getRepositoryStore } from '../project/repository/transaction/storeMutationBoundary';
 import { projectSharedChanges } from './editorProjection';
-import { describeNotice } from './noticeText';
+import { describeNotice, reviewOf } from './noticeText';
 import { MediaExchange, type MediaAsk } from './media/mediaExchange';
 import { answerMedia, closeMediaOffers } from './media/mediaOffer';
 import { PeerLinks } from './peerLinks';
@@ -36,7 +37,7 @@ export function connectPreview(next: typeof ownPart): void { ownPart = next; }
 export const showPreview = projectSharedChanges;
 export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
-const ROOM_JOURNAL = 'collab/room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100;
+const ROOM_JOURNAL = 'collab/room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
 export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
@@ -97,7 +98,15 @@ export function editorHooks(session: RepositorySession, shown: () => boolean = (
         waitTimer ??= setInterval(() => { if (shown() && canTakeChanges()) { clearInterval(waitTimer!); waitTimer = null; coordinator.releaseShared(); } }, READY_POLL_MS);
         return false;
       },
-      notice: notice => { const message = describeNotice(notice); useCollabStore.setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), ...message }].slice(-20) })); },
+      notice: notice => {
+        const message = { id: crypto.randomUUID(), ...describeNotice(notice) }, review = reviewOf(notice);
+        if (review) useEditReviewStore.getState().add({ ...message, ...review, at: Date.now() });
+        useCollabStore.setState(state => {
+          const messages = [...state.messages.filter(item => !item.review), message];
+          // Many at once (back from working offline) are one message; the list has the details.
+          return { messages: messages.length > MESSAGES_SHOWN ? [{ id: message.id, text: 'Several of your edits did not end up as you made them', review: true }] : messages };
+        });
+      },
     },
     stop: () => { if (waitTimer) clearInterval(waitTimer); },
   };
@@ -140,6 +149,8 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
 }
 
 export function restoreOwnValues(values: readonly OverwrittenValue[]): void { active?.project.restoreValues(values, 'Use my value'); }
+/** Makes an edit that was not applied once more, on the state as it is now. */
+export function repeatEdit(body: OperationBody): boolean { return active?.project.repeat(body) ?? false; }
 
 /** Opens a room for the current project; from then on it can be edited together. */
 export async function shareProject(): Promise<void> {

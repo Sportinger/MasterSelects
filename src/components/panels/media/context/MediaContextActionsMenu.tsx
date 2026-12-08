@@ -13,6 +13,7 @@ import { MediaContextExplorerSubmenu } from './MediaContextExplorerSubmenu';
 import { MediaContextMoveFolderSubmenu } from './MediaContextMoveFolderSubmenu';
 import { MediaContextRegenerateSubmenu } from './MediaContextRegenerateSubmenu';
 import { MediaContextSourceSubmenu } from './MediaContextSourceSubmenu';
+import { MediaContextVariantItem } from './MediaContextVariantItem';
 import { MediaContextSlotOutputItem } from './MediaContextSlotOutputItem';
 import { canDownloadMediaFileInBrowser } from './useMediaContextExplorerHandlers';
 import { flashBoardMediaBridge } from '../../../../services/flashboard/FlashBoardMediaBridge';
@@ -291,6 +292,10 @@ export function MediaContextActionsMenu({
 
           {!multiSelect && composition && (
             <MediaContextSlotOutputItem composition={composition} onClose={onClose} />
+          )}
+
+          {!multiSelect && composition && !composition.variant && !composition.transitionComp && !composition.captionComp && (
+            <MediaContextVariantItem compositionId={composition.id} onClose={onClose} />
           )}
 
           {!multiSelect && solidItem && (

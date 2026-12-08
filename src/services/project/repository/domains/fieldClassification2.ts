@@ -401,6 +401,7 @@ export const ProjectCompositionFields = {
   "still": { class: 'content', owner: 'timeline' },
   "guides": { class: 'content', owner: 'timeline' },
   "slotOutput": { class: 'content', owner: 'timeline' },
+  "variant": { class: 'content', owner: 'timeline' },
   "tracks": { class: 'content', owner: 'timeline' },
   "trackGroups": { class: 'content', owner: 'timeline' },
   "clips": { class: 'content', owner: 'timeline' },

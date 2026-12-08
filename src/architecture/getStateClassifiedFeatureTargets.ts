@@ -129,11 +129,15 @@ export const classifiedFeatureGetStateHardTargets = [
   { path: 'src/components/preview/sceneOverlay/sceneOverlayMarkPlans.ts', maxCurrentHits: 1 },
   // Shared projects: presence samples the stores on its tick and moves the view on a click, incoming edits are
   // laid over the live editor state, and media requests of other devices arrive outside React.
+  { path: 'src/components/collab/CollabHost.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/panels/history/VariantsView.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/panels/media/context/MediaContextVariantItem.tsx', maxCurrentHits: 1 },
+  { path: 'src/services/collab/variants.ts', maxCurrentHits: 3 },
   { path: 'src/components/collab/PresenceOverlay.tsx', maxCurrentHits: 4 },
-  { path: 'src/services/collab/editorCollab.ts', maxCurrentHits: 2 },
+  { path: 'src/services/collab/editorCollab.ts', maxCurrentHits: 3 },
   { path: 'src/services/collab/editorProjection.ts', maxCurrentHits: 4 },
   { path: 'src/services/collab/media/mediaOffer.ts', maxCurrentHits: 2 },
   { path: 'src/services/collab/media/sharedMedia.ts', maxCurrentHits: 6 },
-  { path: 'src/services/collab/presence.ts', maxCurrentHits: 29 },
+  { path: 'src/services/collab/presence.ts', maxCurrentHits: 32 },
   { path: 'src/services/collab/tabCollab.ts', maxCurrentHits: 1 },
 ] as const;

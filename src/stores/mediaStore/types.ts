@@ -377,6 +377,8 @@ export interface Composition extends MediaItem {
    * See services/layerPlayback/slotOutput.ts and docs/Features/Slot-Grid.md.
    */
   slotOutput?: boolean;
+  /** Made from another composition, whose clips can be replaced one by one. */
+  variant?: import('../../collab/variants/compositionVariant').CompositionVariant;
 }
 
 // Folder for organization

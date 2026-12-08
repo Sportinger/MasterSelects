@@ -192,6 +192,13 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     this.commit({ label, source: 'user', changes }, { get: key => after.has(key) ? after.get(key) ?? undefined : entities.get(key) });
     this.show(changes.map(change => change.entityKey));
   }
+  repeat(body: OperationBody): boolean {
+    if (!this.mayEdit()) return false;
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, { ...body, createdAt: Date.now() });
+    if (outcome.status !== 'applied') return outcome.status === 'redundant';
+    this.undoStack.edited(operationId, body.source, outcome.writes); this.show(outcome.writes.map(write => write.entityKey)); this.report(operationId, body, outcome);
+    return true;
+  }
   /** Known once the room answered; until then edits wait in the outbox. */
   private mayEdit(): boolean { const role = this.client.member?.role; return role === undefined || role === 'edit' || role === 'manage'; }
   ready(): boolean { return this.hooks.ready?.() ?? true; }

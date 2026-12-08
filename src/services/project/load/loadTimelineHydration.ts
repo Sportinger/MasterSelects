@@ -482,6 +482,7 @@ export function convertProjectCompositionToStore(
       still: pc.still === true ? true : undefined,
       guides: normalizeCompositionGuides(pc.guides, pc.id),
       slotOutput: pc.slotOutput === true ? true : undefined,
+      variant: pc.variant ? structuredClone(pc.variant) : undefined,
       timelineData,
     };
   });

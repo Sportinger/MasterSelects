@@ -35,3 +35,11 @@
 .history-name-version input { flex:1; width:0; }
 .history-name-version button { flex:none; }
 .history-parent { flex:none; padding:2px 5px !important; border-color:transparent !important; background:transparent !important; }
+.history-list { flex:1; min-height:0; margin:0; padding:0; overflow:auto; list-style:none; }
+.history-list li { display:flex; align-items:center; gap:6px; padding:4px 10px; border-bottom:1px solid var(--border-color); }
+.history-list li > button { flex:none; }
+.history-list .history-list-main { display:flex; flex:1; min-width:0; flex-direction:column; gap:2px; padding:2px 0; border:0; background:transparent; text-align:left; }
+.history-list-main > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary); font-size:var(--font-sm); }
+.history-list-main > small { font-size:var(--font-xs); color:var(--text-muted); }
+.history-list-main > small[data-conflict="true"], .history-list-main > small[role="alert"] { color:var(--error-color, #e88989); }
+.history-list-footer { display:flex; flex:none; justify-content:flex-end; gap:6px; padding:8px 10px; border-top:1px solid var(--border-color); }

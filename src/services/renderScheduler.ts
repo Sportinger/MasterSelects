@@ -258,9 +258,10 @@ class RenderSchedulerService {
    * Calculate the playhead time for a composition
    * If nested in active timeline and main playhead is within the clip, sync to it
    * If active composition is nested in this composition, sync from child to parent
+   * An original and its variants run together, so they can be compared side by side
    * Otherwise, use the composition's own stored playhead
    */
-  private calculatePlayheadTime(compositionId: string): { time: number; syncSource: 'nested' | 'reverse-nested' | 'stored' | 'default' } {
+  private calculatePlayheadTime(compositionId: string): { time: number; syncSource: 'nested' | 'reverse-nested' | 'variant' | 'stored' | 'default' } {
     const mainPlayhead = this.getMainPlayheadTime();
     const activeCompId = useMediaStore.getState().activeCompositionId;
 
@@ -302,8 +303,16 @@ class RenderSchedulerService {
       }
     }
 
+    const { compositions } = useMediaStore.getState();
+    const composition = compositions.find(c => c.id === compositionId);
+    // Case 3: one is a variant of the other, or both are variants of the same original
+    const active = compositions.find(c => c.id === activeCompId);
+    if (active && composition && (active.variant || composition.variant)
+      && (active.variant?.of ?? active.id) === (composition.variant?.of ?? composition.id)) {
+      return { time: mainPlayhead, syncSource: 'variant' };
+    }
+
     // Not nested - use composition's own stored playhead
-    const composition = useMediaStore.getState().compositions.find(c => c.id === compositionId);
     if (composition?.timelineData?.playheadPosition !== undefined) {
       return { time: composition.timelineData.playheadPosition, syncSource: 'stored' };
     }

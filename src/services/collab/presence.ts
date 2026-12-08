@@ -128,6 +128,14 @@ export async function goTo(id: string): Promise<void> {
   const selector = object && { clip: 'data-clip-id', media: 'data-item-id', node: 'data-node-id', composition: 'data-comp-id' }[object.kind];
   if (selector) requestAnimationFrame(() => document.querySelector(`[data-panel-type="${state.panel}"] [${selector}="${CSS.escape(object!.id)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
 }
+/** Opens the composition an object of the project belongs to, and selects it. */
+export async function showEntity(key: string): Promise<void> {
+  const [domain, owner, id] = key.split('/').map(decodeURIComponent);
+  if (domain === 'media') { useDockStore.getState().activatePanelType('media'); useMediaStore.getState().setSelection([id!]); return; }
+  await openComposition(domain === 'composition' ? id! : owner === 'project' ? null : owner ?? null);
+  const timeline = useTimelineStore.getState(), clip = domain === 'clip' ? timeline.clips.find(candidate => candidate.id === id) : undefined;
+  if (clip) { timeline.selectClip(clip.id); showTime(clip.startTime + Math.min(clip.duration / 2, 2)); }
+}
 async function openComposition(id: string | null): Promise<void> {
   const media = useMediaStore.getState();
   if (id && id !== media.activeCompositionId && media.compositions.some(comp => comp.id === id)) await media.openCompositionTab(id);
