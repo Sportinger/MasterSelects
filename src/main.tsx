@@ -33,6 +33,9 @@ document.addEventListener('keydown', (event) => {
 }, true);
 
 // Phones open the phone editor unless the user chose the full editor on this device.
+// React's development build records about 190 measures per edit and never drops them: hundreds of MB per hour.
+if (import.meta.env.DEV) setInterval(() => performance.clearMeasures(), 10_000);
+
 const phoneEntryRedirect = resolvePhoneEntryRedirect(window.location, readPhoneEntryEnvironment());
 if (phoneEntryRedirect) {
   window.history.replaceState(window.history.state, '', phoneEntryRedirect);
