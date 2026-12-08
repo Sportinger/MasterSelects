@@ -29,7 +29,8 @@ export function shouldShowSceneObjectOverlay(
  * The scene camera that a click into the preview canvas makes the navigation target, so orbit,
  * pan, look and WASD work without selecting the camera clip first: the active camera at the
  * playhead of the composition this preview edits, on a visible track, while no camera is the
- * target yet and the plain preview (no Edit mode, no source monitor) shows it. Clicks on object
+ * target yet and the plain preview (no Edit mode, no source monitor) shows it. A locked camera
+ * track never becomes the target, so the preview cannot move its camera. Clicks on object
  * badges, gizmos and controls never reach this (see usePreviewMouseRouting).
  */
 export function resolveCanvasClickSceneNavCamera(input: {
@@ -45,7 +46,7 @@ export function resolveCanvasClickSceneNavCamera(input: {
     return null;
   }
   const track = input.tracks.find((candidate) => candidate.id === camera.trackId);
-  return track && track.visible !== false ? camera : null;
+  return track && track.visible !== false && track.locked !== true ? camera : null;
 }
 
 interface UsePreviewModeStateOptions {
@@ -193,8 +194,13 @@ export function usePreviewModeState({
     [getInterpolatedTextBounds, playheadPosition, selectedClip],
   );
   const selectedSceneNavClip = useMemo(
-    () => (selectedClip?.source?.type === 'camera' ? selectedClip : null),
-    [selectedClip],
+    () => (
+      selectedClip?.source?.type === 'camera'
+      && tracks.find((track) => track.id === selectedClip.trackId)?.locked !== true
+        ? selectedClip
+        : null
+    ),
+    [selectedClip, tracks],
   );
   const navigationSceneNavClip = editCameraModeActive ? editCameraClip : selectedSceneNavClip;
   const sceneNavEnabled = Boolean(
