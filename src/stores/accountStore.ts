@@ -178,7 +178,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
 
       if (response.nextStep === 'check_email' || response.delivery === 'email_sent') {
         set({
-          notice: response.message || 'Magic link sent. Check your inbox to finish sign-in.',
+          notice: response.message || 'Sign-in link sent. Check your inbox, or your spam folder if it is not there.',
         });
         return;
       }

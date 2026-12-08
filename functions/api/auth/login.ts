@@ -150,7 +150,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       stateId: state.stateId,
     });
     const verificationUrl = buildAuthCallbackUrl(context.request, state.stateId, token);
-    let message = 'Magic link sent. Check your inbox.';
+    let message = 'Sign-in link sent. Check your inbox, or your spam folder if it is not there.';
 
     if (context.env.RESEND_API_KEY && context.env.AUTH_EMAIL_FROM) {
       await sendMagicLinkEmail(context.env, {
