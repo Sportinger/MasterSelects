@@ -1,5 +1,5 @@
 import { SLOT_BYTES, streamBytes, streamHeader, streamSlot, unpackSegment, type StreamInfo } from '../../../collab/media/streamFile';
-import { useCollabStore } from '../../../stores/collabStore';
+import { useCollabStore, type MediaNote } from '../../../stores/collabStore';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { updateTimelineClips } from '../../../stores/mediaStore/slices/fileManageSlice';
 import { useTimelineStore } from '../../../stores/timeline';
@@ -19,7 +19,7 @@ import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SMALL_FILE = 300 * 1024 * 1024, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
-const tried = new Map<string, number>(), makers = new Map<string, string>();
+const told = new Set<string>(), tried = new Map<string, number>(), makers = new Map<string, string>();
 let tabFiles: { session: RepositorySession; files: TabFiles } | null = null, busy = 0, artifactsAsked = new Map<string, number>();
 
 /** Asks the devices of the room until one can answer, the last helpful one first. */
@@ -66,13 +66,32 @@ function previewOf(media: MediaFile, version: string, info: StreamInfo): RemoteB
   } };
 }
 
+const note = (id: string, value: MediaNote | null): void => useCollabStore.setState(state => {
+  const { [id]: before, ...others } = state.mediaNotes;
+  return before?.label === value?.label ? state : { mediaNotes: value ? { ...others, [id]: value } : others };
+});
+/** Tells once per file; the item in the Media panel keeps saying it. */
+function explain(media: MediaFile, value: MediaNote): void {
+  if (!told.has(media.id)) { told.add(media.id); useCollabStore.setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: `${media.name} is not here yet`, detail: value.detail }] })); }
+  note(media.id, value);
+}
+/** 3D models and other files without a preview version only travel as originals. Null: the file can be loaded now. */
+export function whyNotHere(media: Pick<MediaFile, 'modelSequence' | 'gaussianSplatSequence'>, offer: Pick<MediaOffer, 'original'>): MediaNote | null {
+  if (media.modelSequence || media.gaussianSplatSequence) return { label: 'Not sent', detail: 'Numbered 3D sequences are not sent to other devices. Relink the files here.' };
+  if (!offer.original) return { label: 'Needs direct line', detail: 'This file only travels over a direct connection, and your networks allow none right now. Put both devices into the same Wi-Fi, or relink the file here.' };
+  if (offer.original.size > SMALL_FILE) return { label: 'Too large', detail: `It has ${Math.round(offer.original.size / 1024 / 1024)} MB; files above ${SMALL_FILE / 1024 / 1024} MB are not sent by themselves. Relink the file here.` };
+  return null;
+}
+
 async function attach(media: MediaFile): Promise<boolean> {
   const here = media.modelSequence || media.gaussianSplatSequence ? null : await tabFiles?.files.ask(media.id);
   if (here) { show(media.id, here, await createRenderablePrimaryMediaObjectUrl(media.id, here, { revokeExisting: false })); return true; }
   // Only tabs of this browser work on the project: nobody else can have the file.
   if (!useCollabStore.getState().roomId) return false;
-  const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = reply?.data as unknown as MediaOffer | undefined;
-  if (!offer) return false;
+  // A device that has the file but may not send it over this line still explains why it is missing.
+  let held: MediaOffer | undefined;
+  const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; held ??= offer ?? undefined; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = (reply?.data as unknown as MediaOffer | undefined) ?? held;
+  if (!offer) { note(media.id, null); return false; }
   if (offer.stream) {
     if (!await prepareRemoteFiles()) return false;
     const { video } = offer.stream;
@@ -80,8 +99,9 @@ async function attach(media: MediaFile): Promise<boolean> {
     return true;
   }
   if (media.type === 'image') { const bytes = await piece(media.id, offer.version, 0); show(media.id, markStandIn(new File([bytes], media.name, { type: 'image/webp' }))); return true; }
-  if (!offer.original || offer.original.size > SMALL_FILE || media.modelSequence || media.gaussianSplatSequence) return false;
-  return loadOriginal(media.id, () => {});
+  const why = whyNotHere(media, offer);
+  if (why) { explain(media, why); return false; }
+  try { return await loadOriginal(media.id, share => note(media.id, { label: `Loading ${Math.floor(share * 100)} %`, detail: 'The file is on its way from another device.' })); } finally { note(media.id, null); }
 }
 function show(id: string, file: File, url?: string): void {
   if (!mediaNeedsRelinkNow(id)) return;
@@ -160,5 +180,5 @@ export function startSharedMedia(): () => void {
     const reply = await askAll({ kind: 'artifact', id }, ({ bytes }) => !!bytes), manifest = reply?.data as unknown as ArtifactManifest | undefined;
     return manifest && reply?.bytes ? { manifest, blob: new Blob([reply.bytes], { type: manifest.mimeType }) } : null;
   });
-  return () => { clearInterval(timer); tabFiles?.files.close(); tabFiles = null; connectMissingArtifacts(null); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
+  return () => { clearInterval(timer); tabFiles?.files.close(); tabFiles = null; connectMissingArtifacts(null); told.clear(); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
 }
