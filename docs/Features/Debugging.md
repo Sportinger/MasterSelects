@@ -448,6 +448,15 @@ all versions. Automated sessions (tests, crawlers; `functions/lib/diagnosticTraf
 separately and never count as people. Without a flag it
 lists only what needs attention; `--all` and `--json` show everything. See AGENTS.md section 11.
 
+For a fresh look at a release, `--since 3.5.0` lists only the groups reported from that version or a
+later one, and `--since 2026-12-08T22:15Z` those the server received since that time. Nothing is reset.
+The counts cover only that window, and the list is split into **new** and **known before** (reported
+outside the window, or given a status before it began). With a version, a tab still running an older
+build does not count. People are distinct devices here, with their sessions next to them; the other
+views count sessions. `--hide ignored,environment` leaves out ignored groups and those the operations
+host does not class as `product` (browser noise, unsupported devices, assets of an older deploy); the
+first line says how many are hidden.
+
 ### Chunk-load recovery diagnostics
 
 A failed dynamic import can request one reload, with a 60-second session cooldown.

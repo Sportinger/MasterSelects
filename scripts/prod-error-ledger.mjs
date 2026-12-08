@@ -8,6 +8,8 @@
 //   node scripts/prod-error-ledger.mjs            what needs attention
 //   node scripts/prod-error-ledger.mjs --all      every group
 //   node scripts/prod-error-ledger.mjs --json     machine-readable
+//   node scripts/prod-error-ledger.mjs --since 3.5.0 [--hide ignored,environment]
+//                                                 only what was seen since a version or an ISO time
 //
 // Run `git fetch origin` first: releases are read from origin/master.
 
@@ -18,6 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { automatedDiagnosticTrafficSql } from '../functions/lib/diagnosticTraffic.ts';
 
 const STATUS_PATH = '/var/lib/masterselects-aws-control/status.json';
+const CATEGORY_MODULE = '/home/admin/masterselects-social/current/repair/issue-category.mjs';
 const OVERVIEW_PATH = '/var/lib/masterselects-aws-public/overview.json';
 
 /** Note of a group closed only because it stopped happening: unlike browser noise, its return means work. */
@@ -93,7 +96,33 @@ function databaseId() {
   return id;
 }
 
-async function queryTelemetry() {
+/** A version (what ran on it or a later one) or an ISO time (what the server received since then). */
+export function parseSince(value) {
+  if (/^\d+\.\d+(\.\d+)?$/.test(value ?? '')) return { version: value };
+  const time = /^\d{4}-\d{2}-\d{2}/.test(value ?? '') ? Date.parse(value) : NaN;
+  if (Number.isNaN(time)) throw new Error(`--since needs a version (3.5.0) or an ISO time (2026-12-08T22:15Z), not "${value ?? ''}"`);
+  return { time: new Date(time).toISOString() };
+}
+
+const HIDEABLE = ['ignored', 'environment'];
+
+export function parseOptions(argv) {
+  const flags = new Set();
+  const values = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const name = argv[index];
+    if (name === '--since' || name === '--hide') values[name.slice(2)] = argv[index += 1] ?? '';
+    else if (name === '--all' || name === '--json') flags.add(name);
+    else throw new Error(`Unknown option ${name}`);
+  }
+  const hide = values.hide === undefined ? [] : values.hide.split(',');
+  const unknown = hide.find(entry => !HIDEABLE.includes(entry));
+  if (unknown !== undefined) throw new Error(`--hide takes ${HIDEABLE.join(' and ')}, not "${unknown}"`);
+  if (hide.length > 0 && values.since === undefined) throw new Error('--hide belongs to --since');
+  return { all: flags.has('--all'), json: flags.has('--json'), since: values.since === undefined ? null : parseSince(values.since), hide };
+}
+
+async function openTelemetry() {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   if (!token) throw new Error('CLOUDFLARE_API_TOKEN is not set');
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -104,6 +133,10 @@ async function queryTelemetry() {
     if (!body.success) throw new Error(`D1 query failed: ${JSON.stringify(body.errors)}`);
     return body.result[0].results;
   };
+  return query;
+}
+
+async function queryTelemetry(query) {
   const [versions, messages] = await Promise.all([
     query(`SELECT fingerprint fp, app_version version, count(distinct session_id) sessions,
       count(distinct CASE WHEN ${automatedDiagnosticTrafficSql} THEN session_id END) automated, max(occurred_at) last
@@ -112,6 +145,74 @@ async function queryTelemetry() {
       WHERE kind='client_runtime' AND fingerprint IS NOT NULL GROUP BY 1`),
   ]);
   return { versions, messages: new Map(messages.map(row => [row.fp, row.message])) };
+}
+
+/** Counts per group inside the window. People are distinct devices; a report without a device id counts by session. */
+async function querySince(query, since) {
+  const from = "FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL";
+  const versions = await query(`SELECT app_version version, min(received_at) first ${from} GROUP BY 1`);
+  const oldest = versions.map(row => row.first).sort()[0] ?? null;
+  const matching = since.version ? versions.filter(row => versionNumber(row.version) >= versionNumber(since.version)) : [];
+  const startedAt = since.time ?? matching.map(row => row.first).sort()[0] ?? null;
+  if (!startedAt) return { startedAt, oldest, rows: [] };
+  const literal = value => `'${String(value).replaceAll("'", "''")}'`;
+  const inside = since.time ? `received_at >= ${literal(since.time)}` : `COALESCE(app_version IN (${matching.map(row => literal(row.version)).join(',')}), 0)`;
+  const person = 'COALESCE(device_id, session_id, id)';
+  const rows = await query(`SELECT fp, count(distinct CASE WHEN inside AND NOT automated THEN person END) people,
+    count(distinct CASE WHEN inside AND NOT automated THEN session_id END) sessions,
+    count(distinct CASE WHEN inside AND automated THEN person END) automated,
+    sum(NOT inside) before, max(CASE WHEN inside THEN received_at END) last
+    FROM (SELECT fingerprint fp, ${person} person, session_id, received_at, ${inside} inside, ${automatedDiagnosticTrafficSql} automated ${from})
+    GROUP BY fp HAVING sum(inside) > 0`);
+  // SQLite takes the bare columns from the row that holds the maximum: the latest report of the group.
+  const details = await query(`SELECT fingerprint fp, message, stage, failure_code failureCode, max(received_at) latest ${from} GROUP BY 1`);
+  const categories = readCategories(details.filter(detail => rows.some(row => row.fp === detail.fp)));
+  return { startedAt, oldest, rows: rows.map(row => ({ ...row, category: categories[row.fp] })) };
+}
+
+/** The operations host owns the category rules; asking it keeps one definition. */
+function readCategories(groups) {
+  const code = `import { issueCategory } from '${CATEGORY_MODULE}'; let input = ''; for await (const part of process.stdin) input += part;`
+    + ' console.log(JSON.stringify(Object.fromEntries(JSON.parse(input).map(group => [group.fp, issueCategory(group)]))));';
+  return JSON.parse(execFileSync('ssh', ['fassandra.de', `node --input-type=module -e ${JSON.stringify(code)}`], {
+    encoding: 'utf8', input: JSON.stringify(groups), maxBuffer: 64 * 1024 * 1024,
+  }));
+}
+
+/**
+ * The ledger narrowed to a window. A group is known when it was reported outside the window or had a status
+ * before it began: old reports are deleted after a while, their status stays.
+ */
+export function buildSinceView(ledger, { startedAt, rows }, hide = []) {
+  const groups = new Map(ledger.map(group => [group.fingerprint, group]));
+  const all = rows.map((row) => {
+    const group = groups.get(row.fp);
+    const known = row.before > 0 || (group?.statusAt != null && group.statusAt < Date.parse(startedAt));
+    return { ...group, fingerprint: row.fp, category: row.category, known,
+      since: { people: row.people, sessions: row.sessions, automated: row.automated, last: row.last } };
+  }).sort((a, b) => b.since.people - a.since.people || b.since.last.localeCompare(a.since.last));
+  const hiddenBy = group => (hide.includes('ignored') && group.state === STATES.IGNORED)
+    || (hide.includes('environment') && group.category !== 'product');
+  const shown = all.filter(group => !hiddenBy(group));
+  return { fresh: shown.filter(group => !group.known), known: shown.filter(group => group.known), hidden: all.length - shown.length };
+}
+
+function printSince(since, window, view) {
+  const label = since.version ? `${since.version} or later` : `since ${since.time}`;
+  if (!window.startedAt) {
+    console.log(`No reports from ${label}.`);
+    return;
+  }
+  console.log(`Reports ${since.version ? `from ${label} (first one ${window.startedAt})` : label}. new: ${view.fresh.length} | known before: ${view.known.length} | hidden: ${view.hidden}`);
+  if (since.time && window.oldest > since.time) console.log(`The telemetry only goes back to ${window.oldest}.`);
+  for (const [title, rows] of [['new', view.fresh], ['known before', view.known]]) {
+    if (rows.length === 0) continue;
+    console.log(`\n== ${title} (${rows.length})`);
+    for (const row of rows) {
+      const { people, sessions, automated, last } = row.since;
+      console.log(`${row.fingerprint.slice(0, 12)} | ${people} people in ${sessions} sessions${automated ? ` + ${automated} automated` : ''} | ${last.slice(0, 16)} | ${row.state}, ${row.category} | ${(row.message ?? '').slice(0, 110)}`);
+    }
+  }
 }
 
 export function buildLedger({ versions, messages, statuses, loopStatuses, releases }) {
@@ -139,24 +240,33 @@ export function buildLedger({ versions, messages, statuses, loopStatuses, releas
       revision: status?.revision ?? null,
       fixedIn: fix?.version ?? null,
       note: status?.note ?? null,
+      statusAt: status?.at ?? null,
       message: (messages.get(group.fingerprint) ?? '').replace(/\s+/g, ' '),
     };
   });
 }
 
 async function main() {
-  const args = new Set(process.argv.slice(2));
-  const { versions, messages } = await queryTelemetry();
+  const options = parseOptions(process.argv.slice(2));
+  const query = await openTelemetry();
+  const { versions, messages } = await queryTelemetry(query);
   const statuses = readRemoteJson(STATUS_PATH).items ?? {};
   const loopStatuses = readRemoteJson(OVERVIEW_PATH).issueStatus ?? {};
   const ledger = buildLedger({ versions, messages, statuses, loopStatuses, releases: readReleases() });
-  if (args.has('--json')) {
+  if (options.since) {
+    const window = await querySince(query, options.since);
+    const view = buildSinceView(ledger, window, options.hide);
+    if (options.json) console.log(JSON.stringify({ startedAt: window.startedAt, telemetryFrom: window.oldest, ...view }, null, 2));
+    else printSince(options.since, window, view);
+    return;
+  }
+  if (options.json) {
     console.log(JSON.stringify(ledger, null, 2));
     return;
   }
   const count = state => ledger.filter(group => group.state === state).length;
   console.log(`${ledger.length} error groups. ${Object.values(STATES).map(state => `${state}: ${count(state)}`).join(' | ')}`);
-  for (const state of args.has('--all') ? Object.values(STATES) : ATTENTION) {
+  for (const state of options.all ? Object.values(STATES) : ATTENTION) {
     const rows = ledger.filter(group => group.state === state).sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || b.people - a.people);
     if (rows.length === 0) continue;
     console.log(`\n== ${state} (${rows.length})`);
