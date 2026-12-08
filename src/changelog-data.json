@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "improve",
+    "title": "MasterSelects 3.5.4",
+    "description": "Joining a shared project first shows how much will be loaded: the number of files, what comes right away and roughly how much follows while playing, in large figures, together with the choice where the copy is kept. While shared media is on its way, the status card names the file, how far it is and how fast it loads, and whether it comes directly or through the relay; with several files it shows their number and a list, and it also shows when this device is sending to others. Whoever closes the dialog before joining is taken off the list of people again.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "improve",
     "title": "MasterSelects 3.5.3",
     "description": "Whoever joins a shared project chooses where the copy is kept: in this browser, or in a folder where the browser can open folders (computers and Chrome on Android). In a folder the project stays connected to the others, received originals are stored beside it, and a guest gets back in even after the website data was deleted. For a copy in the browser the editor asks for permanent storage and says that deleting the website data removes it while the project stays with the others. A shared 3D model that does not arrive now says why at its entry in the Media panel (needs a direct connection, too large, not sent) and shows its loading progress. One file that is not on the device yet no longer stops the other media of a shared project from being found again.",
     "section": "Release"
