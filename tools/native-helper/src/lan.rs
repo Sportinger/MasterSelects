@@ -5,7 +5,7 @@
 //! fingerprint, ICE password), hence no signalling server. The helper only passes text between a device and the
 //! editor tab that runs the room; it does not know the protocol.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -16,7 +16,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::{Deserialize, Serialize};
 use str0m::channel::ChannelId;
 use str0m::config::{CryptoProvider, DtlsCert};
-use str0m::ice::{IceCreds, StunMessage};
+use str0m::ice::{IceCreds, StunMessage, TransId};
 use str0m::net::{Protocol, Receive};
 use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc, RtcConfig};
 use tokio::net::UdpSocket;
@@ -25,11 +25,16 @@ use tracing::{info, warn};
 
 use crate::protocol::{Command, Response};
 
+/// Devices the editor admitted.
 const MAX_PEERS: usize = 64;
+/// Devices that still have to prove themselves. They never take the place of an admitted one.
+const MAX_WAITING: usize = 32;
 const MAX_MESSAGE: usize = 200 * 1024;
 const MAX_QUEUED: usize = 8 * 1024 * 1024;
-/// A device that connects but never names a room.
-const NAME_ROOM: Duration = Duration::from_secs(15);
+/// Time to connect, name a room and be admitted by the editor with a valid invitation.
+const PROVE: Duration = Duration::from_secs(8);
+/// Connection names that cannot be used again.
+const USED_NAMES: usize = 20_000;
 /// A page that reloads opens its room again within this time; after that the port closes.
 const KEEP_OPEN: Duration = Duration::from_secs(30);
 /// Time for the last packets of a channel that is being closed.
@@ -37,6 +42,39 @@ const LINGER: Duration = Duration::from_millis(500);
 
 /// Told to a device before its line ends: closing a channel alone may never reach it.
 const AWAY: &str = "away";
+
+/// Browsers choose a new name for every connection and sign it with the password from the invitation. Each name works
+/// once, so a recorded first packet opens nothing. Clocks are not compared: devices without internet may be far off.
+#[derive(Default)]
+struct UsedNames {
+    known: HashSet<String>,
+    order: VecDeque<String>,
+}
+
+impl UsedNames {
+    /// False when the name was used before.
+    fn take(&mut self, name: &str) -> bool {
+        if !self.known.insert(name.to_string()) {
+            return false;
+        }
+        self.order.push_back(name.to_string());
+        if self.order.len() > USED_NAMES {
+            if let Some(oldest) = self.order.pop_front() {
+                self.known.remove(&oldest);
+            }
+        }
+        true
+    }
+}
+
+/// What the line holds right now.
+struct Usage {
+    rooms: usize,
+    #[cfg(test)]
+    admitted: usize,
+    #[cfg(test)]
+    waiting: usize,
+}
 
 pub type Events = mpsc::UnboundedSender<String>;
 
@@ -96,9 +134,10 @@ impl Identity {
 enum Order {
     Open { room: String, owner: u64, events: Events },
     Send { owner: u64, peer: u64, data: String },
+    Admit { owner: u64, peer: u64 },
     Drop { owner: u64, peer: u64 },
     Leave { owner: u64 },
-    Unused { answer: oneshot::Sender<bool> },
+    Usage { answer: oneshot::Sender<Usage> },
 }
 
 #[derive(Clone)]
@@ -112,6 +151,8 @@ pub struct LanHub {
     port: u16,
     identity: PathBuf,
     running: Arc<Mutex<Option<Running>>>,
+    /// Outlives the open port.
+    used: Arc<std::sync::Mutex<UsedNames>>,
 }
 
 impl LanHub {
@@ -121,7 +162,7 @@ impl LanHub {
     }
 
     fn with_identity(port: u16, identity: PathBuf) -> Self {
-        Self { port, identity, running: Arc::new(Mutex::new(None)) }
+        Self { port, identity, running: Arc::new(Mutex::new(None)), used: Arc::default() }
     }
 
     /// `owner` is the WebSocket connection of the editor tab that runs the room.
@@ -132,6 +173,7 @@ impl LanHub {
         let order = match (action.as_str(), room, peer, data) {
             ("open", Some(room), _, _) => Order::Open { room, owner, events: events.clone() },
             ("send", _, Some(peer), Some(data)) => Order::Send { owner, peer, data },
+            ("admit", _, Some(peer), _) => Order::Admit { owner, peer },
             ("drop", _, Some(peer), _) => Order::Drop { owner, peer },
             _ => return Response::error(id, "LAN_COMMAND", "Unknown local network command"),
         };
@@ -157,9 +199,9 @@ impl LanHub {
             // Locked meanwhile, so no room can open on a line that is about to end.
             let mut running = running.lock().await;
             let Some(active) = running.as_ref() else { return };
-            let (answer, unused) = oneshot::channel();
-            let _ = active.orders.send(Order::Unused { answer });
-            if unused.await.unwrap_or(true) {
+            let (answer, usage) = oneshot::channel();
+            let _ = active.orders.send(Order::Usage { answer });
+            if usage.await.map_or(true, |usage| usage.rooms == 0) {
                 *running = None;
                 info!("Local network line closed");
             }
@@ -184,6 +226,7 @@ impl LanHub {
             creds: IceCreds { ufrag: identity.ufrag.clone(), pass: identity.password.clone() },
             peers: HashMap::new(),
             rooms: HashMap::new(),
+            used: self.used.clone(),
             next: 1,
         };
         let access = serde_json::json!({
@@ -230,6 +273,10 @@ struct Peer {
     rtc: Rtc,
     address: IpAddr,
     since: Instant,
+    admitted: bool,
+    /// Where each signed request came from first, until the channel is open.
+    asked: HashMap<TransId, SocketAddr>,
+    sources: HashSet<SocketAddr>,
     room: Option<(String, ChannelId)>,
     queue: VecDeque<String>,
     queued: usize,
@@ -246,10 +293,23 @@ struct Line {
     creds: IceCreds,
     peers: HashMap<u64, Peer>,
     rooms: HashMap<String, Host>,
+    used: Arc<std::sync::Mutex<UsedNames>>,
     next: u64,
 }
 
 impl Peer {
+    /// A recorded request repeated from elsewhere must not move the connection there.
+    fn trusts(&mut self, request: TransId, source: SocketAddr) -> bool {
+        if self.room.is_some() {
+            return self.sources.contains(&source);
+        }
+        let first = *self.asked.entry(request).or_insert(source) == source;
+        if first {
+            self.sources.insert(source);
+        }
+        first
+    }
+
     fn hang_up(&mut self) {
         if self.closing.is_none() {
             self.closing = Some(Instant::now());
@@ -297,6 +357,11 @@ impl Line {
         let now = Instant::now();
         let input = Input::Receive(now, Receive { proto: Protocol::Udp, source, destination: self.local, contents });
         if let Some(peer) = self.peers.values_mut().find(|peer| peer.rtc.accepts(&input)) {
+            if let Ok(stun) = StunMessage::parse(bytes) {
+                if !peer.trusts(stun.trans_id(), source) {
+                    return;
+                }
+            }
             if peer.rtc.handle_input(input).is_err() {
                 peer.rtc.disconnect();
             }
@@ -305,7 +370,7 @@ impl Line {
         // A new device. The name it chose for itself is in its first packet.
         let Ok(stun) = StunMessage::parse(bytes) else { return };
         let Some((local, remote)) = stun.split_username() else { return };
-        if local != self.creds.ufrag || self.peers.len() >= MAX_PEERS {
+        if local != self.creds.ufrag || !stun.is_binding_request() {
             return;
         }
         let Ok(mut rtc) = self.rtc() else { return };
@@ -315,14 +380,25 @@ impl Line {
         if let Ok(unknown) = format!("sha-256 {}", ["00"; 32].join(":")).parse() {
             api.set_remote_fingerprint(unknown);
         }
+        // `accepts` checks the signature: only then does the name count as used.
+        if !rtc.accepts(&input) || !self.used.lock().is_ok_and(|mut used| used.take(remote)) {
+            return;
+        }
+        let mut api = rtc.direct_api();
         if api.start_dtls(false).is_err() {
             return;
         }
         api.start_sctp(false);
-        if !rtc.accepts(&input) || rtc.handle_input(input).is_err() {
+        if rtc.handle_input(input).is_err() {
             return;
         }
-        let peer = Peer { rtc, address: source.ip(), since: now, room: None, queue: VecDeque::new(), queued: 0, closing: None, hung_up: false };
+        let waiting = self.peers.iter().filter(|(_, peer)| !peer.admitted);
+        if waiting.clone().count() >= MAX_WAITING {
+            if let Some(oldest) = waiting.map(|(&id, _)| id).min() {
+                self.remove(oldest);
+            }
+        }
+        let peer = Peer { rtc, address: source.ip(), since: now, admitted: false, asked: HashMap::from([(stun.trans_id(), source)]), sources: HashSet::from([source]), room: None, queue: VecDeque::new(), queued: 0, closing: None, hung_up: false };
         self.peers.insert(self.next, peer);
         self.next += 1;
     }
@@ -344,13 +420,30 @@ impl Line {
                     peer.queue.push_back(data);
                 }
             }
+            Order::Admit { owner, peer } => {
+                let full = self.peers.values().filter(|peer| peer.admitted).count() >= MAX_PEERS;
+                if let Some(peer) = self.owned(owner, peer).filter(|peer| !peer.admitted) {
+                    if full {
+                        warn!("A device was turned away: {MAX_PEERS} devices are connected");
+                        peer.hang_up();
+                    } else {
+                        peer.admitted = true;
+                    }
+                }
+            }
             Order::Drop { owner, peer } => {
                 if let Some(peer) = self.owned(owner, peer) {
                     peer.hang_up();
                 }
             }
-            Order::Unused { answer } => {
-                let _ = answer.send(self.rooms.is_empty());
+            Order::Usage { answer } => {
+                let _ = answer.send(Usage {
+                    rooms: self.rooms.len(),
+                    #[cfg(test)]
+                    admitted: self.peers.values().filter(|peer| peer.admitted).count(),
+                    #[cfg(test)]
+                    waiting: self.peers.values().filter(|peer| !peer.admitted).count(),
+                });
             }
             Order::Leave { owner } => {
                 let rooms: Vec<String> = self.rooms.iter().filter(|(_, host)| host.owner == owner).map(|(room, _)| room.clone()).collect();
@@ -359,6 +452,13 @@ impl Line {
                     self.hang_up(&room);
                 }
             }
+        }
+    }
+
+    fn remove(&mut self, id: u64) {
+        let Some(peer) = self.peers.remove(&id) else { return };
+        if let Some(host) = peer.room.as_ref().and_then(|(name, _)| self.rooms.get(name)) {
+            let _ = host.events.send(serde_json::json!({"type": "lan", "event": "closed", "peer": id}).to_string());
         }
     }
 
@@ -427,6 +527,7 @@ impl Line {
                             peer.hang_up();
                         }
                         peer.room = Some((room, channel));
+                        peer.asked.clear();
                         tell(&peer.room, serde_json::json!({"type": "lan", "event": "open", "peer": id, "address": peer.address}));
                     }
                     Ok(Output::Event(Event::ChannelData(message))) => {
@@ -448,15 +549,14 @@ impl Line {
                     }
                 }
             }
-            let silent = peer.room.is_none() && now > peer.since + NAME_ROOM;
+            let unproven = !peer.admitted && now > peer.since + PROVE;
             let lingered = peer.closing.is_some_and(|at| now > at + LINGER);
-            if closed || silent || lingered || peer.queued > MAX_QUEUED || !peer.rtc.is_alive() {
-                tell(&peer.room, serde_json::json!({"type": "lan", "event": "closed", "peer": id}));
+            if closed || unproven || lingered || peer.queued > MAX_QUEUED || !peer.rtc.is_alive() {
                 gone.push(id);
             }
         }
         for id in gone {
-            self.peers.remove(&id);
+            self.remove(id);
         }
         next.max(now + Duration::from_millis(1))
     }
@@ -474,6 +574,141 @@ mod tests {
         let first = Identity::load(&path, &provider).unwrap();
         let second = Identity::load(&path, &provider).unwrap();
         assert_eq!((first.certificate, first.password), (second.certificate, second.password));
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    /// A device with the invitation, and every packet it sent: what someone in the same network could record.
+    struct Device {
+        rtc: Rtc,
+        socket: UdpSocket,
+        helper: SocketAddr,
+        sent: Vec<Vec<u8>>,
+        open: Option<ChannelId>,
+        heard: Vec<String>,
+    }
+
+    impl Device {
+        async fn new(access: &serde_json::Value) -> Self {
+            let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+            let helper = SocketAddr::from((Ipv4Addr::LOCALHOST, access["port"].as_u64().unwrap() as u16));
+            let mut rtc = RtcConfig::new().set_crypto_provider(Arc::new(str0m::crypto::from_feature_flags())).build(Instant::now());
+            rtc.add_local_candidate(Candidate::host(socket.local_addr().unwrap(), "udp").unwrap());
+            rtc.add_remote_candidate(Candidate::host(helper, "udp").unwrap());
+            let mut api = rtc.direct_api();
+            api.set_ice_controlling(true);
+            let text = |name: &str| access[name].as_str().unwrap().to_string();
+            api.set_remote_ice_credentials(IceCreds { ufrag: text("ufrag"), pass: text("password") });
+            api.set_remote_fingerprint(text("fingerprint").parse().unwrap());
+            api.start_dtls(true).unwrap();
+            api.start_sctp(true);
+            api.create_data_channel(str0m::channel::ChannelConfig { label: "room".into(), ..Default::default() });
+            Self { rtc, socket, helper, sent: Vec::new(), open: None, heard: Vec::new() }
+        }
+
+        async fn run(&mut self, time: Duration, done: impl Fn(&Self) -> bool) -> bool {
+            let end = Instant::now() + time;
+            let mut buffer = vec![0; 2000];
+            while Instant::now() < end && !done(self) {
+                let until = loop {
+                    match self.rtc.poll_output().unwrap() {
+                        Output::Timeout(at) => break at.min(end),
+                        Output::Transmit(packet) => {
+                            self.sent.push(packet.contents.to_vec());
+                            self.socket.send_to(&packet.contents, self.helper).await.unwrap();
+                        }
+                        Output::Event(Event::ChannelOpen(channel, _)) => self.open = Some(channel),
+                        Output::Event(Event::ChannelData(data)) => self.heard.push(String::from_utf8(data.data.to_vec()).unwrap()),
+                        Output::Event(_) => {}
+                    }
+                };
+                let input = match tokio::time::timeout_at(until.into(), self.socket.recv_from(&mut buffer)).await {
+                    Ok(Ok((length, source))) => Input::Receive(
+                        Instant::now(),
+                        Receive { proto: Protocol::Udp, source, destination: self.socket.local_addr().unwrap(), contents: buffer[..length].try_into().unwrap() },
+                    ),
+                    _ => Input::Timeout(Instant::now()),
+                };
+                self.rtc.handle_input(input).unwrap();
+            }
+            done(self)
+        }
+
+        async fn answers(&mut self) -> bool {
+            let (channel, before) = (self.open.unwrap(), self.heard.len());
+            self.rtc.channel(channel).unwrap().write(false, b"ping").unwrap();
+            self.run(Duration::from_secs(2), |device| device.heard.len() > before).await
+        }
+    }
+
+    async fn usage(hub: &LanHub) -> (usize, usize) {
+        let (answer, usage) = oneshot::channel();
+        let _ = hub.running().await.unwrap().orders.send(Order::Usage { answer });
+        let usage = usage.await.unwrap();
+        (usage.admitted, usage.waiting)
+    }
+
+    fn command(action: &str, peer: Option<u64>) -> Command {
+        Command::Lan { id: "1".into(), action: action.into(), room: Some("room".into()), peer, data: None }
+    }
+
+    async fn opened(events: &mut mpsc::UnboundedReceiver<String>) -> u64 {
+        loop {
+            let event: serde_json::Value = serde_json::from_str(&events.recv().await.unwrap()).unwrap();
+            if event["event"] == "open" {
+                return event["peer"].as_u64().unwrap();
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn recorded_packets_open_nothing_and_take_no_place() {
+        let folder = std::env::temp_dir().join(format!("ms-lan-{}", uuid::Uuid::new_v4()));
+        let hub = LanHub::with_identity(0, folder.join("identity.json"));
+        let (events, mut heard) = mpsc::unbounded_channel();
+        hub.handle(1, &events, command("open", None)).await;
+        let access = hub.running().await.unwrap().access;
+
+        let mut device = Device::new(&access).await;
+        assert!(device.run(Duration::from_secs(5), |device| device.open.is_some()).await);
+        assert_eq!(usage(&hub).await, (0, 1));
+        let peer = opened(&mut heard).await;
+        hub.handle(1, &events, command("admit", Some(peer))).await;
+        assert_eq!(usage(&hub).await, (1, 0));
+
+        // While the device is connected: no new place, no answer to the listener, and the line stays with the device.
+        let listener = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let recorded = device.sent.clone();
+        let mut buffer = [0; 2000];
+        for packet in &recorded {
+            listener.send_to(packet, device.helper).await.unwrap();
+        }
+        assert!(tokio::time::timeout(Duration::from_millis(300), listener.recv_from(&mut buffer)).await.is_err());
+        assert_eq!(usage(&hub).await, (1, 0));
+        assert!(device.answers().await);
+
+        // After it left.
+        hub.handle(1, &events, command("drop", Some(peer))).await;
+        device.run(Duration::from_secs(2), |_| false).await;
+        assert_eq!(usage(&hub).await, (0, 0));
+        for packet in &recorded {
+            listener.send_to(packet, device.helper).await.unwrap();
+        }
+        assert!(tokio::time::timeout(Duration::from_millis(300), listener.recv_from(&mut buffer)).await.is_err());
+        assert_eq!(usage(&hub).await, (0, 0));
+
+        // Unused first packets, more than there are places: an invited device still gets in, and they end by themselves.
+        for _ in 0..MAX_PEERS + 10 {
+            let mut silent = Device::new(&access).await;
+            silent.run(Duration::from_secs(1), |device| !device.sent.is_empty()).await;
+        }
+        assert_eq!(usage(&hub).await, (0, MAX_WAITING));
+        let mut device = Device::new(&access).await;
+        assert!(device.run(Duration::from_secs(5), |device| device.open.is_some()).await);
+        let peer = opened(&mut heard).await;
+        hub.handle(1, &events, command("admit", Some(peer))).await;
+        device.run(PROVE + Duration::from_secs(2), |_| false).await;
+        assert_eq!(usage(&hub).await, (1, 0));
+        assert!(device.answers().await);
         let _ = std::fs::remove_dir_all(folder);
     }
 }

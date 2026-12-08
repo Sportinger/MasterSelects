@@ -13,7 +13,7 @@ const RETRY_MS = 3000, OPEN_MS = 5000, HIDDEN_ADDRESS = /[0-9a-f]{8}-[0-9a-f-]{2
 /** Members and invitations of a room this computer runs. Kept with the project. */
 export interface LanRoomState { directory: RoomRecord | null; members: CollabMember[]; invites: CollabInvite[]; /** Closed to the network by the person at this computer. */ paused?: true }
 export interface LanRoomHooks { load(): Promise<LanRoomState | null>; save(state: LanRoomState): void; /** Null: devices in the network cannot reach the room right now. */ access(access: LanAccess | null, paused: boolean): void }
-interface Device { connection: RoomConnection; address: string | null; deviceId: string | null }
+interface Device { /** Tells the helper that this device may stay. */ admitted?(): void; connection: RoomConnection; address: string | null; deviceId: string | null }
 type HelperEvent = { type?: unknown; event?: unknown; peer?: number; address?: string; data?: string };
 
 const hex = (bytes: ArrayBuffer): string => [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -119,7 +119,7 @@ export class LanRoom {
         if (event === 'open') {
           const tell = (command: object): void => { try { helper.sendControl({ cmd: 'lan', id: 'tell', peer, ...command }); } catch { /* closing; its close event follows */ } };
           const device = this.device(address ?? null, text => tell({ action: 'send', data: text }), () => tell({ action: 'drop' }));
-          devices.set(peer, Object.assign(device, { waiting: Promise.resolve() }));
+          devices.set(peer, Object.assign(device, { waiting: Promise.resolve(), admitted: () => tell({ action: 'admit' }) }));
           return;
         }
         const device = devices.get(peer);
@@ -141,7 +141,7 @@ export class LanRoom {
   private admit(device: Device, identity: RoomIdentity, invite: string | null): boolean {
     this.devices.add(device);
     const admitted = this.room.connect(device.connection, identity, invite);
-    if (admitted) device.connection.send({ type: 'ice', iceServers: [], relay: 'unavailable', expiresAt: null }); else this.devices.delete(device);
+    if (admitted) { device.admitted?.(); device.connection.send({ type: 'ice', iceServers: [], relay: 'unavailable', expiresAt: null }); } else this.devices.delete(device);
     this.keep();
     return admitted;
   }
