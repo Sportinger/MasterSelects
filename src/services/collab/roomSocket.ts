@@ -70,7 +70,9 @@ export class RoomSocket {
   private readonly retryNow = (): void => { if (this.timer && document.visibilityState === 'visible') { clearTimeout(this.timer); this.open(); } };
   private open(): void {
     this.timer = null;
-    const socket = this.dial(greet(this.invite));
+    let socket: RoomLine;
+    // A browser without free connections throws here; the next attempt must still come.
+    try { socket = this.dial(greet(this.invite)); } catch (error) { log.warn('The room could not be called', error); this.retryLater(); return; }
     this.socket = socket;
     socket.onopen = () => { if (this.socket === socket) this.client.connected(message => { if (this.socket === socket) socket.send(JSON.stringify(message)); }); };
     socket.onmessage = event => {
@@ -85,8 +87,11 @@ export class RoomSocket {
       if (this.socket !== socket) return;
       this.socket = null; this.client.disconnected();
       if (this.closed || event.code === CLOSE_REFUSED) return;
-      const delay = RETRY_MS[Math.min(this.attempts++, RETRY_MS.length - 1)]!;
-      log.debug(`Room connection lost, next attempt in ${delay} ms`); this.timer = setTimeout(() => this.open(), delay);
+      this.retryLater();
     };
+  }
+  private retryLater(): void {
+    const delay = RETRY_MS[Math.min(this.attempts++, RETRY_MS.length - 1)]!;
+    log.debug(`Room connection lost, next attempt in ${delay} ms`); this.timer = setTimeout(() => this.open(), delay);
   }
 }
