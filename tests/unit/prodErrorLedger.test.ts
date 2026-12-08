@@ -57,4 +57,17 @@ describe('production error ledger', () => {
     });
     expect(ledger.find((group: { fingerprint: string }) => group.fingerprint === 'bbbb')).toMatchObject({ state: STATES.IGNORED, people: 0 });
   });
+
+  // On 2026-12-08 a group read "124 people came back" although 14 had hit it since its fix.
+  it('counts the people since the fix apart from all versions', () => {
+    const [group] = buildLedger({
+      versions: [
+        { fp: 'cccc', version: '0.0.1', sessions: 110, crawlers: 0, last: '2026-10-01T00:00:00Z' },
+        { fp: 'cccc', version: '99.0.0', sessions: 20, crawlers: 6, last: '2026-12-01T00:00:00Z' },
+      ],
+      messages: new Map(), statuses: { 'issue:cccc': { status: 'fixed', revision: 'HEAD' } }, loopStatuses: {},
+      releases: [{ commit: 'HEAD', version: '98.0.0' }],
+    });
+    expect(group).toMatchObject({ state: STATES.RETURNED, people: 124, peopleSinceFix: 14 });
+  });
 });

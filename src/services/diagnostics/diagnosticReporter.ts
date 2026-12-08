@@ -406,7 +406,7 @@ export function reportRuntimeError(report: RuntimeErrorReport): void {
 }
 
 export function reportChunkLoadRecovery(
-  action: 'reload' | 'reload_suppressed' | 'reload_deferred' | 'reload_waiting_online',
+  action: 'reload' | 'reload_suppressed' | 'reload_deferred' | 'reload_waiting_online' | 'reload_waiting_visible',
   reason: string,
 ): void {
   reporter.reportRuntimeError({
@@ -414,7 +414,8 @@ export function reportChunkLoadRecovery(
     message: `${action === 'reload' ? 'Reloading after chunk load failure'
       : action === 'reload_deferred' ? 'Chunk reload deferred to preserve unsaved project'
         : action === 'reload_waiting_online' ? 'Chunk load failed offline; reload waits for the connection'
-          : 'Chunk load failure within reload cooldown'}: ${reason}`,
+          : action === 'reload_waiting_visible' ? 'Chunk load failed in the background; reload waits until the page is visible'
+            : 'Chunk load failure within reload cooldown'}: ${reason}`,
     stage: 'chunk_load',
   });
 }

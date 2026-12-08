@@ -132,6 +132,9 @@ export function buildLedger({ versions, messages, statuses, loopStatuses, releas
       fingerprint: group.fingerprint,
       state: classifyGroup(status, group.versions, fix),
       people: group.versions.reduce((sum, entry) => sum + entry.people, 0),
+      // The total adds up every version; whether a fix held shows only here.
+      peopleSinceFix: fix?.version ? group.versions.filter(entry => versionNumber(entry.version) >= versionNumber(fix.version))
+        .reduce((sum, entry) => sum + entry.people, 0) : null,
       lastSeen: group.versions.map(entry => entry.last).sort().at(-1),
       lastVersion: newest.version,
       revision: status?.revision ?? null,
@@ -160,7 +163,7 @@ async function main() {
     console.log(`\n== ${state} (${rows.length})`);
     for (const row of rows) {
       const fix = row.revision ? ` ${row.revision.slice(0, 9)}${row.fixedIn ? ` in ${row.fixedIn}` : ''}` : '';
-      console.log(`${row.fingerprint.slice(0, 12)} | ${row.people} people | ${row.lastSeen.slice(0, 10)} on ${row.lastVersion}${fix} | ${row.message.slice(0, 110)}`);
+      console.log(`${row.fingerprint.slice(0, 12)} | ${row.people} people${row.peopleSinceFix === null ? '' : ` (${row.peopleSinceFix} since the fix)`} | ${row.lastSeen.slice(0, 10)} on ${row.lastVersion}${fix} | ${row.message.slice(0, 110)}`);
     }
   }
   console.log('\nMark a group: ssh fassandra.de node /home/admin/masterselects-social/current/repair/status-cli.mjs set <fingerprint> fixed|ignored --by <agent> [--revision <commit>] --note "<tests and platforms>"');
