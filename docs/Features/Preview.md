@@ -329,6 +329,79 @@ RAM preview is implemented by `RamPreviewEngine` and the timeline RAM preview sl
 
 ---
 
+## Overlays
+
+The preview draws help over the picture: handles, the 3D grid, rulers, safe areas. The overlay button at the top left decides what you see. None of it is in an export.
+
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The overlay menu open below the overlay button in a 3D edit view: the main switch, the mode, the All on, All off and Reset buttons, and checkboxes for the 3D scene, 3D objects and tools](assets/preview/overlay-menu.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 628" aria-hidden="true" focusable="false">
+<defs><marker id="preview-overlays-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M40 23 L90 23" marker-end="url(#preview-overlays-arrow)" />
+<circle class="docs-shot-number" cx="40" cy="23" r="18" /><text x="40" y="23" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M40 63 L90 63" marker-end="url(#preview-overlays-arrow)" />
+<circle class="docs-shot-number" cx="40" cy="63" r="18" /><text x="40" y="63" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M602 97 L532 97" marker-end="url(#preview-overlays-arrow)" />
+<circle class="docs-shot-number" cx="602" cy="97" r="18" /><text x="602" y="97" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M602 131 L532 131" marker-end="url(#preview-overlays-arrow)" />
+<circle class="docs-shot-number" cx="602" cy="131" r="18" /><text x="602" y="131" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M266 329 L196 329" marker-end="url(#preview-overlays-arrow)" />
+<circle class="docs-shot-number" cx="266" cy="329" r="18" /><text x="266" y="329" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>The overlay button (1) and its menu: main switch (2), mode (3), all on, all off and reset (4), and the single overlays (5).</figcaption>
+</figure>
+
+- **Click** the button to hide or show all overlays of this preview. Your settings stay as they are.
+- **Right-click** it to choose single overlays. On a touch screen, hold it; with the keyboard, focus it and press Arrow Down. Escape or a click outside closes the menu.
+
+**Mode** picks which settings you see. The menu starts with the mode the preview is in, marked **now**, and follows it until you pick another one.
+
+| Mode | Applies |
+|---|---|
+| **Preview (paused)** | paused, outside Edit mode |
+| **Playback** | while playing |
+| **Camera navigation** | while you fly the selected camera |
+| **3D edit view** | Edit mode with a camera at the playhead |
+| **Edit mode** | Edit mode for 2D layers |
+| **Masks** | while the Masks tab is open |
+| **Text** | Edit mode with a text clip selected |
+
+**Use in Edit mode too** (in Playback, off by default) also applies the Playback settings while you play in Edit mode. While it is off, Edit mode keeps its own overlays during playback.
+
+**All on**, **All off** and **Reset** change the mode you see. **Reset all modes** brings back every default.
+
+### What you can show
+
+The menu lists an overlay only in the modes that can draw it.
+
+**3D Scene** has the grid, the world axes, the world origin, the gizmo and the ring around the orbit target. Grid and axes are on in the edit views. **Upright axis** adds the axis that stands on the grid. Without the gizmo, a click on an object's badge still selects it, but the W, E and R keys do nothing.
+
+**3D Objects** has one switch each for the badges of models, 3D layers, splats, effectors, nulls and lights. **Light shapes** draws the size of point and panel lights in their color, and the direction a panel shines; environment lights have no shape. **Camera**, **Camera frustum** and **View direction** belong to the 3D edit view. **Names** and **Origins** are off by default.
+
+**Layers** has the frames, scale handles, center point and names of 2D layers, the motion path with its handles, and the null handle. You can still drag a layer when its frame is hidden. Hidden scale handles cannot be grabbed.
+
+**Canvas** has **Action safe** (93 % of the picture), **Title safe** (90 %), **Thirds**, **Center cross** and **Picture border**, all off by default. **Rulers & guides** and **Transparency grid** hide those two in single modes; the main switch for them is under **This Preview**. `Shift+R` brings the rulers back, also in a mode that hides them, as long as overlays are shown.
+
+**Tools** has masks, color windows, the color reference, tracking, roto, SAM 2, faces, flock guides and the render region. A mask, track or region stays visible while you draw it. Clicks still select in roto and SAM 2 when their colors are hidden.
+
+**Text & Status** has the info text (composition, size, frame rate, timecode; off by default), key hints, statistics and loading progress. Errors always show.
+
+### Where the settings live
+
+The choices per mode are stored in this browser and apply to all previews. They are a habit of yours, not part of a project, so they stay the same in every workspace and project, and Undo does not touch them. The main switch, the rulers and the transparency grid belong to a single preview: one preview can stay clean while the one beside it shows everything.
+
+### Technical details
+
+`src/services/previewOverlayCatalog.ts` lists every overlay with its modes and defaults and resolves the current mode; the menu and the preview both read it. `src/stores/previewOverlayStore.ts` persists only the choices that differ from the defaults. The engine draws the visible gizmo: previews of the main picture share `engineStore.sceneGizmoVisible`, a preview with its own edit camera sends `viewportOverride.sceneGizmoVisible`.
+
+---
+
 ## Rulers And Still-Image Zoom
 
 - Every dock preview has pixel rulers along its top and left edges. Toggle them with the ruler button in the viewer tools or `Shift+R`. The choice is stored per preview panel (`showRulers`); the Image workspace opens with rulers on.
@@ -362,7 +435,7 @@ Edit mode is a canvas overlay for layer transforms.
 - Moving or scaling a layer publishes a transient render transform once per animation frame, so the canvas and edit handles stay live without rewriting the durable clip, mask state, or RAM-preview caches. The final transform is committed as one history batch when the pointer is released.
 - A dock preview with `initialEditMode` starts in Edit mode. With `initialEditCameraView` it opens a 3D camera edit view (3D workspace); without one it opens 2D canvas edit mode (Image workspace, see [Image Mode](./Image-Mode.md)).
 - Multiple preview panels can mix edit and non-edit views at the same time. Camera and object changes update every visible view immediately, while each panel keeps its own perspective.
-- 3D object handles remain visible across preview modes; selecting one activates the native 3D scene gizmo for that clip.
+- 3D object handles remain visible across preview modes unless you hide them under [Overlays](#overlays); selecting one activates the native 3D scene gizmo for that clip.
 - In camera Edit mode, the independent editor camera always orbits the scene origin `(0, 0, 0)`; timeline and viewport selection do not change its pivot.
 - Vertical camera orbit drags carry the front of the scene with the pointer, matching horizontal orbit movement.
 - Camera Edit mode uses an independent editor camera with a 35 mm default, initially offset so the timeline camera is visible as an object. Navigating the editor view never changes the timeline camera; dragging the timeline camera's object gizmo updates its output live in every normal Preview.

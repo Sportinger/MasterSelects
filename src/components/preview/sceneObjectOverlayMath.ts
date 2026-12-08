@@ -29,6 +29,8 @@ import {
 } from '../../engine/scene/SceneGizmoConstants';
 
 export type SceneObjectKind = 'camera' | 'effector' | 'splat' | 'model' | 'plane';
+/** What the overlay menu lists an object as; lights and nulls transform like planes. */
+export type SceneObjectCategory = SceneObjectKind | 'light' | 'null';
 export type SceneObjectTransformSpace = 'world' | 'effector';
 export type { SceneGizmoAxis, SceneGizmoMode } from '../../engine/scene/types';
 
@@ -36,10 +38,13 @@ export interface PreviewSceneObject {
   clipId: string;
   name: string;
   kind: SceneObjectKind;
+  category: SceneObjectCategory;
   transformSpace: SceneObjectTransformSpace;
   worldPosition: SceneVector3;
   axisBasis: Record<SceneGizmoAxis, SceneVector3>;
   cameraSettings?: SceneCameraSettings;
+  /** World size of the object's local X and Y axes (light shapes follow the clip's scale). */
+  axisScale?: { x: number; y: number };
   screen: {
     x: number;
     y: number;
@@ -95,6 +100,12 @@ function resolveSceneObjectKind(clip: TimelineClip): SceneObjectKind | null {
   if (sourceType === 'model') return 'model';
   if (clip.is3D && sourceType && sourceType !== 'audio') return 'plane';
   return null;
+}
+
+function resolveSceneObjectCategory(clip: TimelineClip, kind: SceneObjectKind): SceneObjectCategory {
+  if (clip.source?.type === 'light') return 'light';
+  if (clip.source?.type === 'motion-null') return 'null';
+  return kind;
 }
 
 function multiplyMat4Vec4(matrix: Float32Array, vector: [number, number, number, number]): [number, number, number, number] {
@@ -315,6 +326,7 @@ export function buildCameraPreviewSceneObject(
     clipId: clip.id,
     name: clip.name,
     kind: 'camera',
+    category: 'camera',
     transformSpace: 'world',
     worldPosition: frame.eye,
     axisBasis: {
@@ -475,14 +487,17 @@ export function collectPreviewSceneObjects({
       const { position, transformSpace } = resolveClipWorldPosition(kind, transform, viewport);
       const axisBasis = resolveClipAxisBasis(clip, transform);
       const screen = projectWorldToCanvas(position, camera, canvasSize);
+      const scale = getEffectiveScale(transform.scale);
 
       return {
         clipId: clip.id,
         name: clip.name,
         kind,
+        category: resolveSceneObjectCategory(clip, kind),
         transformSpace,
         worldPosition: position,
         axisBasis,
+        axisScale: { x: Math.abs(scale.x), y: Math.abs(scale.y) },
         screen,
       };
     })

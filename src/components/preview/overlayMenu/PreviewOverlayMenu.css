@@ -1,0 +1,136 @@
+.preview-overlay-menu {
+  position: fixed;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 16px));
+  max-height: min(680px, calc(100dvh - 16px));
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  font-size: 11px;
+  outline: none;
+  user-select: none;
+}
+
+.preview-overlay-menu-head {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.preview-overlay-menu-mode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+}
+
+.preview-overlay-menu-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.preview-overlay-menu-actions button {
+  flex: 1 1 auto;
+  min-height: 22px;
+  padding: 2px 8px;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.preview-overlay-menu-actions button:hover {
+  background: var(--bg-hover);
+}
+
+.preview-overlay-menu-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The main switch is off: the settings stay editable but have no effect right now. */
+.preview-overlay-menu-body.is-off {
+  opacity: 0.5;
+}
+
+.preview-overlay-menu-wide {
+  padding: 4px 10px;
+}
+
+.preview-overlay-menu .resolve-inspector-section-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+  padding: 2px 10px 6px;
+}
+
+/* Checkbox first, then its name: the compact form of an inspector row. */
+.preview-overlay-menu .preview-overlay-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 22px;
+  padding: 0;
+}
+
+.preview-overlay-menu .preview-overlay-menu-row > .resolve-inspector-row-control {
+  order: -1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.preview-overlay-menu .preview-overlay-menu-row > .resolve-inspector-row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-primary);
+  cursor: pointer;
+  line-height: 22px;
+  text-align: left;
+}
+
+.preview-overlay-menu .preview-overlay-menu-row.is-disabled > .resolve-inspector-row-label {
+  cursor: default;
+}
+
+.preview-overlay-menu .preview-overlay-menu-row > .resolve-inspector-row-actions {
+  display: none;
+}
+
+.preview-overlay-menu .preview-overlay-menu-row input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.preview-overlay-menu input:focus:not(:focus-visible),
+.preview-overlay-menu-actions button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.preview-overlay-menu input:focus-visible,
+.preview-overlay-menu-actions button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .preview-overlay-menu .preview-overlay-menu-row,
+  .preview-overlay-menu-actions button {
+    min-height: 34px;
+  }
+}

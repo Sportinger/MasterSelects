@@ -26,8 +26,12 @@ export const MODE_LABELS: Record<SceneGizmoMode, string> = {
   scale: 'Scale',
 };
 
-export function getObjectBadge(kind: PreviewSceneObject['kind']): string {
-  switch (kind) {
+export function getObjectBadge(category: PreviewSceneObject['category']): string {
+  switch (category) {
+    case 'light':
+      return 'L';
+    case 'null':
+      return 'N';
     case 'camera':
       return 'C';
     case 'effector':
@@ -112,12 +116,14 @@ export function buildCameraWireframePaths(
   camera: SceneCamera,
   canvasSize: { width: number; height: number },
   selectedClipId: string | null,
+  visibleRoles: Record<DisplayCameraWireframePath['role'], boolean>,
 ): DisplayCameraWireframePath[] {
   return objects.flatMap((object) => {
     const lines = buildCameraWireframeLines(object, camera, canvasSize);
     if (lines.length === 0) return [];
 
     return (['body', 'frustum', 'direction'] as const).flatMap((role) => {
+      if (!visibleRoles[role]) return [];
       const roleLines = lines.filter((line) => line.role === role);
       if (roleLines.length === 0) return [];
       return [{

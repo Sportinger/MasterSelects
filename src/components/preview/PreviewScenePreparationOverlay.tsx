@@ -7,7 +7,11 @@ import { sceneModelLoadProgress } from '../../services/render/sceneModelLoadProg
 import { scenePreparationStatus, type ScenePreparationStatus } from './scenePreparationStatus';
 import './PreviewScenePreparationOverlay.css';
 
-export function PreviewScenePreparationOverlay({ clips, tracks }: { clips: TimelineClip[]; tracks: TimelineTrack[] }) {
+export function PreviewScenePreparationOverlay({ clips, tracks, errorsOnly = false }: {
+  clips: TimelineClip[];
+  tracks: TimelineTrack[];
+  errorsOnly?: boolean;
+}) {
   const [progress, setProgress] = useState<ScenePreparationStatus | null>(null);
   useEffect(() => {
     let waitingSince = 0;
@@ -30,7 +34,7 @@ export function PreviewScenePreparationOverlay({ clips, tracks }: { clips: Timel
     const timer = window.setInterval(update, 150);
     return () => { unsubscribe(); window.clearInterval(timer); };
   }, [clips, tracks]);
-  if (!progress) return null;
+  if (!progress || (errorsOnly && !progress.error)) return null;
   return (
     <div className={`preview-splat-progress-overlay preview-scene-preparation ${progress.error ? 'error' : ''}`} role="status" aria-live="polite">
       <div className="preview-splat-progress-header"><span>{progress.label}</span><span>{progress.percent === null ? '' : `${progress.percent}%`}</span></div>

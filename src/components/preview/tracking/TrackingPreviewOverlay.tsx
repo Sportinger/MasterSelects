@@ -21,11 +21,15 @@ const defaultQuad:SurfaceQuad=[{x:.3,y:.3},{x:.7,y:.3},{x:.7,y:.7},{x:.3,y:.7}];
 
 interface TrackingPreviewOverlayProps {
   displayedCompId: string | null; width: number; height: number; resolution: { width: number; height: number };
+  /** False hides the tracked outline; editing tools and the 3D geometry view always show. */
+  outlineVisible?: boolean;
 }
 
 export function TrackingPreviewOverlay(props: TrackingPreviewOverlayProps) {
   const active = useTrackingEditorStore(state => state.active);
   const compositionId = useMediaStore(state => state.activeCompositionId);
+  const passive = useTrackingEditorStore(state => state.tool === 'inspect' && state.view !== '3d');
+  if (props.outlineVisible === false && passive) return null;
   if (!active || props.displayedCompId !== compositionId || props.width <= 0 || props.height <= 0) return null;
   return <ActiveTrackingPreviewOverlay {...props} />;
 }

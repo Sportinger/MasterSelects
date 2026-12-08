@@ -66,6 +66,7 @@ interface UsePreviewModeStateOptions {
   preserveEditModeWithoutSource?: boolean;
   sceneNavClipId: string | null;
   sceneObjectOverlayEnabled: boolean;
+  sceneOverlayDuringPlayback: boolean;
   selectedClipId: string | null;
   selectedLayerId: string | null;
   selectLayer: (id: string) => void;
@@ -159,6 +160,7 @@ export function usePreviewModeState({
   preserveEditModeWithoutSource = false,
   sceneNavClipId,
   sceneObjectOverlayEnabled,
+  sceneOverlayDuringPlayback,
   selectedClipId,
   selectedLayerId,
   selectLayer,
@@ -222,7 +224,7 @@ export function usePreviewModeState({
     sceneObjectOverlayEnabled,
     activeSharedSceneOverlayContent,
     isEditableSource,
-    isPlaying,
+    isPlaying && !sceneOverlayDuringPlayback,
     editMode,
   );
   const textPreviewEditorEnabled = Boolean(

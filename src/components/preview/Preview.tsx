@@ -24,6 +24,9 @@ import {
 import { useTimelineStore } from '../../stores/timeline';
 import { useDockStore } from '../../stores/dockStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { hasVisibleSceneOverlay } from '../../services/previewOverlayCatalog';
+import { PreviewOverlayMenu, type PreviewOverlayMenuAnchor } from './overlayMenu/PreviewOverlayMenu';
+import { usePreviewOverlayVisibility, useSceneOverlayDuringPlayback } from './overlayMenu/usePreviewOverlayVisibility';
 import { usePreviewSceneNavHistory } from './usePreviewSceneNavHistory';
 import { PreviewControls } from './PreviewControls';
 import { PreviewTransport } from './PreviewTransport';
@@ -86,6 +89,7 @@ const SCENE_OBJECT_INTERACTION_SELECTOR = [
 function isSceneObjectInteractionTarget(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest(SCENE_OBJECT_INTERACTION_SELECTOR));
 }
+const findNoHandle = () => null;
 interface PreviewProps {
   panelId: string;
   source: PreviewPanelSource;
@@ -106,7 +110,6 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   const sceneNavFpsMoveSpeed = useEngineStore(selectSceneNavFpsMoveSpeed);
   const sceneNavNoKeyframes = useEngineStore(selectSceneNavNoKeyframes);
   const sceneNavTouchControlsOverride = useEngineStore((s) => s.sceneNavTouchControlsOverride);
-  const setSceneGizmoVisible = useEngineStore((s) => s.setSceneGizmoVisible);
   const activateStatsPanel = useDockStore((s) => s.activatePanelType);
   const activeDockLayoutId = useDockStore((s) => s.activeSavedLayoutId);
   const activeSplatLoadProgress = useEngineStore(selectActiveGaussianSplatLoadProgress);
@@ -232,9 +235,9 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   const [sceneObjectOverlayEnabled, setSceneObjectOverlayEnabled] = useState(true);
   const [playbackControlsVisible, setPlaybackControlsVisible] = useState(true);
   const [sourceControlsTarget, setSourceControlsTarget] = useState<HTMLDivElement | null>(null);
-  useEffect(() => {
-    setSceneGizmoVisible(sceneObjectOverlayEnabled);
-  }, [sceneObjectOverlayEnabled, setSceneGizmoVisible]);
+  const [overlayMenuAnchor, setOverlayMenuAnchor] = useState<PreviewOverlayMenuAnchor | null>(null);
+  const closeOverlayMenu = useCallback(() => setOverlayMenuAnchor(null), []);
+  const sceneOverlayDuringPlayback = useSceneOverlayDuringPlayback();
   const [viewZoom, setViewZoom] = useState(1);
   const [viewPan, setViewPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
@@ -251,24 +254,6 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   const renderResolution = usesPanelSizedEditViewport && containerSize.width > 0 && containerSize.height > 0
     ? containerSize
     : effectiveResolution;
-  const viewportOverride = useMemo(() => usesPanelSizedEditViewport && containerSize.width > 0 && containerSize.height > 0
-    ? {
-        width: containerSize.width,
-        height: containerSize.height,
-        cameraOverride: previewCameraOverride,
-      }
-    : null, [containerSize.height, containerSize.width, previewCameraOverride, usesPanelSizedEditViewport]);
-
-  usePreviewRenderTargetRegistration({
-    canvasRef,
-    isEngineReady,
-    panelId,
-    setCompReady,
-    showTransparencyGrid,
-    stableRenderSource,
-    viewportOverride,
-  });
-
   const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
   const gaussianOrbitStart = useRef({
     clipId: null as string | null,
@@ -427,7 +412,6 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   usePreviewInitialEditCameraView(initialEdit, editCameraModeActive, setEditCameraView);
 
   const {
-    activeSharedSceneOverlayContent,
     canvasClickSceneNavCamera,
     freeCanvasNavigationMode,
     layerTransformMode,
@@ -460,6 +444,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     preserveEditModeWithoutSource: initialEdit?.initialEditMode === true,
     sceneNavClipId,
     sceneObjectOverlayEnabled,
+    sceneOverlayDuringPlayback,
     selectedClipId,
     selectedLayerId,
     selectLayer,
@@ -469,6 +454,32 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     textTyping,
     tracks,
   });
+  const {
+    mode: overlayMode, overlays, toggleVisibleRulers, toggleVisibleTransparency, transparencyVisible,
+  } = usePreviewOverlayVisibility({
+    enabled: sceneObjectOverlayEnabled,
+    input: { editCameraModeActive, editMode, isPlaying, maskPanelActive: isEditableSource && maskPanelActive, sceneNavEnabled, textClipEditMode },
+    showRulers, showsSharedPicture: isEditableSource && !usesPanelSizedEditViewport, showTransparencyGrid, toggleRulers, toggleTransparency,
+  });
+  const viewportOverride = useMemo(() => usesPanelSizedEditViewport && containerSize.width > 0 && containerSize.height > 0
+    ? {
+        width: containerSize.width,
+        height: containerSize.height,
+        cameraOverride: previewCameraOverride,
+        sceneGizmoVisible: overlays.gizmo,
+      }
+    : null, [containerSize.height, containerSize.width, overlays.gizmo, previewCameraOverride, usesPanelSizedEditViewport]);
+
+  usePreviewRenderTargetRegistration({
+    canvasRef,
+    isEngineReady,
+    panelId,
+    setCompReady,
+    showTransparencyGrid: transparencyVisible,
+    stableRenderSource,
+    viewportOverride,
+  });
+
   const viewNavigationEnabled = freeCanvasNavigationMode || (
     !sourceMonitorActive
     && !sceneNavEnabled
@@ -681,11 +692,11 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     isPreviewShortcutTarget,
     sceneNavEnabled,
     setEditMode,
-    toggleRulers,
+    toggleRulers: toggleVisibleRulers,
     viewNavigationEnabled,
   });
 
-  const rulersVisible = showRulers && !sourceMonitorActive && !usesPanelSizedEditViewport;
+  const rulersVisible = showRulers && overlays.rulers && !sourceMonitorActive && !usesPanelSizedEditViewport;
   const canvasZoom = usePreviewCanvasZoom({
     enabled: displayedCompIsStill && !sourceMonitorActive && !usesPanelSizedEditViewport,
     fittedSize: canvasSize, containerSize, rulerInset: rulersVisible ? PREVIEW_RULER_SIZE : 0,
@@ -721,7 +732,9 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
       editMode: layerTransformMode, overlayRef, canvasSize, canvasInContainer, viewZoom,
       layers, clips, tracks, selectedLayerId, selectedClipId,
       selectClip, selectLayer, hasKeyframes, setPropertyValue, updateClipTransform, updateLayer,
-      calculateLayerBounds, findLayersAtPosition, findHandleAtPosition, guideSnapPoints,
+      calculateLayerBounds, findLayersAtPosition, guideSnapPoints, overlays,
+      // Hidden scale handles must not catch a drag that should move the layer.
+      findHandleAtPosition: overlays.layerHandles ? findHandleAtPosition : findNoHandle,
     });
 
   const motionPathLayer = useMemo(
@@ -759,8 +772,10 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   });
   const motionPathOverlayProps = useMemo(() => ({
     ...rawMotionPathOverlayProps,
-    onionPositions: motionPathOnionVisible ? rawMotionPathOverlayProps.onionPositions : [],
-  }), [motionPathOnionVisible, rawMotionPathOverlayProps]);
+    visible: rawMotionPathOverlayProps.visible && overlays.motionPath,
+    handles: overlays.motionPathHandles ? rawMotionPathOverlayProps.handles : [],
+    onionPositions: motionPathOnionVisible && overlays.motionPathGhosts ? rawMotionPathOverlayProps.onionPositions : [],
+  }), [motionPathOnionVisible, overlays, rawMotionPathOverlayProps]);
 
   const setMotionNullPropertyValueAtTime = useCallback((
     clipId: string,
@@ -801,8 +816,9 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   });
 
   const previewCanvasMountProps = {
-    activeSharedSceneOverlayContent, activeSplatLoadProgress, canvasInContainer, canvasRef,
+    activeSplatLoadProgress, canvasInContainer, canvasRef,
     canvasSize, canvasWrapperRef, clips, closeSourceMonitor, containerSize, displayedCompId,
+    displayedComp: compositions.find((composition) => composition.id === displayedCompId), overlays,
     dragHandle, dragMode, editCameraGizmoTransform: activeCameraClipAtPlayhead ? getInterpolatedTransform(activeCameraClipAtPlayhead.id, playheadPosition - activeCameraClipAtPlayhead.startTime) : null, editCameraModeActive, editCameraOrthoHint,
     editMode, effectiveResolution: renderResolution, engineInitError, engineInitFailed,
     exportPreviewCanvasRef, exportPreviewDisplaySize, exportPreviewFrame,
@@ -818,9 +834,10 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     selectedClip, selectedTextBounds, selectedTextLayer, setPropertyValue, setPreviewQuality,
     setQualityOpen, setTextTyping, showPlaybackWaiter,
     showBottomControls: !showTransport, rulersVisible, sceneObjectOverlayEnabled,
-    showSceneObjectOverlay, showTransparencyGrid, sourceMonitorActive, sourceMonitorFile,
+    showSceneObjectOverlay: showSceneObjectOverlay && hasVisibleSceneOverlay(overlays),
+    showTransparencyGrid: transparencyVisible, sourceMonitorActive, sourceMonitorFile,
     sourceMonitorPlaybackRequestId, textClipEditMode, textPreviewEditorEnabled,
-    textTypingActive, toggleTransparency, tracks, updateTextBoundsVertex,
+    textTypingActive, toggleTransparency: toggleVisibleTransparency, tracks, updateTextBoundsVertex,
     updateTextBoundsVertices, updateTextProperties, viewTransform, viewZoom,
     editCameraClip: activeCameraClipAtPlayhead,
     worldGridPlane: sceneObjectWorldGridPlane,
@@ -916,6 +933,8 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
         )}
         sceneObjectOverlayEnabled={sceneObjectOverlayEnabled}
         setSceneObjectOverlayEnabled={setSceneObjectOverlayEnabled}
+        overlayMenuOpen={overlayMenuAnchor !== null}
+        setOverlayMenuAnchor={setOverlayMenuAnchor}
         viewZoom={viewZoom}
         resetView={resetView}
         source={source}
@@ -952,19 +971,33 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
           playbackControlsVisible={playbackControlsVisible}
           onTogglePlaybackControls={togglePlaybackControls}
           onToggleSceneObjectOverlay={() => setSceneObjectOverlayEnabled(!sceneObjectOverlayEnabled)}
-          onToggleTransparency={toggleTransparency}
+          onToggleTransparency={toggleVisibleTransparency}
           previewQuality={previewQuality}
           sceneObjectOverlayEnabled={sceneObjectOverlayEnabled}
           sourceMonitorActive={sourceMonitorActive}
           setPreviewQuality={setPreviewQuality}
-          showTransparencyGrid={showTransparencyGrid}
-          showRulers={showRulers}
-          onToggleRulers={toggleRulers}
+          showTransparencyGrid={transparencyVisible}
+          showRulers={showRulers && (overlays.rulers || usesPanelSizedEditViewport)}
+          onToggleRulers={toggleVisibleRulers}
           canvasZoom={canvasZoom}
           compositionSize={effectiveResolution}
         />
       )}
       </div>
+      {/* Beside the container: events inside the menu must not reach the preview's pointer and key handlers. */}
+      {overlayMenuAnchor && !sourceMonitorActive && (
+        <PreviewOverlayMenu
+          anchor={overlayMenuAnchor}
+          currentMode={overlayMode}
+          enabled={sceneObjectOverlayEnabled}
+          onClose={closeOverlayMenu}
+          onEnabledChange={setSceneObjectOverlayEnabled}
+          onToggleRulers={toggleRulers}
+          onToggleTransparency={toggleTransparency}
+          showRulers={showRulers}
+          showTransparencyGrid={showTransparencyGrid}
+        />
+      )}
     </PreviewTransportPortalContext.Provider>
   );
 }
