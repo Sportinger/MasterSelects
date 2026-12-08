@@ -81,6 +81,12 @@ original size. The preview names the reduced size. Collectors take decoded frame
 through `videoFrameLayerSource`, which copies a frame upright when the device
 cannot import it.
 
+The same guard keeps every `VideoFrame` that goes into the GPU alive until the queue
+has finished reading it (`src/engine/texture/videoFrameGpuHold.ts`), so its owner may
+close it right after the submit. Closing returns the surface to the hardware decoder,
+and Chrome on Windows does not make the decoder wait for queued WebGPU work: HEVC
+exports there contained a later picture or a mix of two.
+
 Only the first real loss per session is reported as an error; repeats are
 warnings. A loss while the page is hidden, frozen, or unloading (Android Chrome
 reports it as "Device was destroyed.") is a warning and recovery waits until the

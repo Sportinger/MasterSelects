@@ -39,6 +39,20 @@ test('H.265 8-bit source exports frame-exactly @module:export @case:export.fast.
   });
 });
 
+test('repeated exports of a 1080p H.265 source with B-frames stay frame-exact @module:export @case:export.fast.src-h265-repeat', async ({ fast }, testInfo) => {
+  // Windows hardware decoder: about every second export showed a later picture as its second frame,
+  // because the decoder reused the surface before the GPU had read it.
+  const source = await ensureFastSource(FAST_SOURCES.h265Hd);
+  await arrange(fast.bridge, source, 30, 3);
+  for (let run = 1; run <= 8; run += 1) {
+    await withWorkDir(async (workDir) => {
+      const result = await exportFast(fast, workDir, 30, { container: '.mp4', videoCodec: 'H.264 (AVC)' });
+      if (run === 1) await attachSummary(testInfo, result);
+      assertFrameCodes(result.read.codes, expectedCodes(source, 30, 3), `HEVC source codes, export ${run}`);
+    });
+  }
+});
+
 test('long-GOP source exports frame-exactly from the middle of a GOP @module:export @case:export.fast.src-long-gop', async ({ fast }, testInfo) => {
   const source = await ensureFastSource(FAST_SOURCES.longGop);
   await arrange(fast.bridge, source, 30, 12);

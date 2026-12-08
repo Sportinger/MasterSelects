@@ -70,6 +70,7 @@ export const FAST_SOURCES = {
   h264Eight: { name: 'h264-8s', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 8, profile: 'high' }, audio: { codec: 'aac', sampleRate: 48_000, seconds: 8 } },
   h264Baseline: { name: 'h264-baseline', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 3, profile: 'baseline' } },
   h265: { name: 'h265-8bit', container: 'mp4', video: { codec: 'h265', width: 640, height: 360, fps: 30, seconds: 3 } },
+  h265Hd: { name: 'h265-1080p30', container: 'mp4', video: { codec: 'h265', width: 1920, height: 1080, fps: 30, seconds: 3 } },
   longGop: { name: 'h264-long-gop', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 12, profile: 'high', gop: 300 } },
   vfr: { name: 'h264-vfr', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 3, profile: 'high', dropEvery: 4 } },
   movPortrait: { name: 'mov-portrait-rotated', container: 'mov', video: { codec: 'h264', width: 360, height: 640, fps: 30, seconds: 3, profile: 'high', portraitRotated: true } },
