@@ -12,7 +12,7 @@ import { buildPeakDecimatedAudioBuffer } from './longWavPeaksClient';
 const LONG_WAV_READ_PROGRESS = 60;
 import { generateSourceWaveformPreview } from './sourceWaveformPreview';
 import { sourceWaveformAnalysisCacheForFile, rememberSourceWaveformAnalysis, getSourceWaveformProjectScope } from './sourceWaveformAnalysisCache';
-import { findSavedSourceWaveform, previewSavedSourceWaveform } from './sourceWaveformPersistence';
+import { findSavedSourceWaveform, oneTabPerSource, sampleSourceContent, previewSavedSourceWaveform } from './sourceWaveformPersistence';
 import { runBackgroundSourceWaveform, SOURCE_WAVEFORM_STALL_MS } from './sourceWaveformJobQueue';
 import type { AudioChannelLayout } from './audioArtifactTypes';
 import { isAudioAnalysisArtifactStaleForInput } from './audioAnalysisManifestKeys';
@@ -358,42 +358,47 @@ async function findReusableSourceWaveformPyramid(input: {
   };
 }
 
+async function readSavedSourceWaveform(file: File, options: GenerateTimelineWaveformAnalysisOptions): Promise<TimelineWaveformAnalysisResult | null> {
+  if (options.reusePersisted === false || !options.mediaFileId) return null;
+  const store = createCurrentAudioArtifactStore();
+  const saved = await findSavedSourceWaveform(file, options.mediaFileId, options.clipAudioStateHash, store)
+    .catch(error => treatPausedStorageAsMiss<Awaited<ReturnType<typeof findSavedSourceWaveform>>>(error, 'Saved waveform lookup'));
+  assertCurrentAnalysis(options);
+  if (saved) {
+    try {
+      const pyramid = await readTimelineWaveformPyramid(saved.manifest, store);
+      const preview = await previewSavedSourceWaveform(pyramid, {
+        samplesPerSecond: options.samplesPerSecond ?? DEFAULT_LEGACY_SAMPLES_PER_SECOND,
+        maxSamples: options.maxPreviewSamples, signal: options.signal,
+      });
+      assertCurrentAnalysis(options);
+      primeTimelineWaveformPyramidCache([saved.artifact.id, saved.artifact.manifestRef.artifactId], pyramid);
+      options.onProgress?.(100, preview.waveform);
+      return { ...preview, ...(options.includePyramid === false ? {} : {
+        pyramid, audioAnalysisRefs: { waveformPyramidId: saved.artifact.manifestRef.artifactId },
+      }) };
+    } catch (error) {
+      assertCurrentAnalysis(options);
+      log.debug('Saved waveform payload unavailable; regenerating source waveform', error);
+    }
+  }
+  return null;
+}
+
 async function generateTimelineWaveformAnalysisForFileUncached(
   file: File,
   options: GenerateTimelineWaveformAnalysisOptions = {},
 ): Promise<TimelineWaveformAnalysisResult> {
   assertCurrentAnalysis(options);
-  if (options.reusePersisted !== false && options.mediaFileId) {
-    const store = createCurrentAudioArtifactStore();
-    const saved = await findSavedSourceWaveform(file, options.mediaFileId, options.clipAudioStateHash, store)
-      .catch(error => treatPausedStorageAsMiss<Awaited<ReturnType<typeof findSavedSourceWaveform>>>(error, 'Saved waveform lookup'));
-    assertCurrentAnalysis(options);
-    if (saved) {
-      try {
-        const pyramid = await readTimelineWaveformPyramid(saved.manifest, store);
-        const preview = await previewSavedSourceWaveform(pyramid, {
-          samplesPerSecond: options.samplesPerSecond ?? DEFAULT_LEGACY_SAMPLES_PER_SECOND,
-          maxSamples: options.maxPreviewSamples, signal: options.signal,
-        });
-        assertCurrentAnalysis(options);
-        primeTimelineWaveformPyramidCache([saved.artifact.id, saved.artifact.manifestRef.artifactId], pyramid);
-        options.onProgress?.(100, preview.waveform);
-        return { ...preview, ...(options.includePyramid === false ? {} : {
-          pyramid, audioAnalysisRefs: { waveformPyramidId: saved.artifact.manifestRef.artifactId },
-        }) };
-      } catch (error) {
-        assertCurrentAnalysis(options);
-        log.debug('Saved waveform payload unavailable; regenerating source waveform', error);
-      }
-    }
-  }
+  const saved = await readSavedSourceWaveform(file, options);
+  if (saved) return saved;
   if (options.background === false) return decodeTimelineWaveformAnalysisForFile(file, options);
   // Progress of the decode and the pyramid tells the queue that this source has not hung.
-  return runBackgroundSourceWaveform(progress => decodeTimelineWaveformAnalysisForFile(file, {
+  return runBackgroundSourceWaveform(progress => oneTabPerSource(options.mediaFileId, () => readSavedSourceWaveform(file, options), () => decodeTimelineWaveformAnalysisForFile(file, {
     ...options,
     onProgress: options.onProgress && ((value, preview) => { progress(); options.onProgress!(value, preview); }),
     onPyramidProgress: value => { progress(); options.onPyramidProgress?.(value); },
-  }), options.signal, {
+  }), options.signal), options.signal, {
     ms: SOURCE_WAVEFORM_STALL_MS,
     onStall: () => log.warn('Source waveform analysis made no progress; the next sources go on without it', {
       name: file.name, mediaFileId: options.mediaFileId, stalledAfterMs: SOURCE_WAVEFORM_STALL_MS,
@@ -519,7 +524,9 @@ async function generateTimelineWaveformAnalysisFromBuffer(
       sourceFileName: file.name,
       sourceFileSize: file.size,
       sourceLastModified: file.lastModified,
+      sourceContentSample: await sampleSourceContent(file).catch(() => null),
     };
+    assertCurrentAnalysis(options);
     const generateInto = async (artifactStore: AudioArtifactStore) => {
       const generator = new WaveformPyramidGenerator({ artifactStore });
       const pyramidSignal = createPyramidTimeoutSignal(
