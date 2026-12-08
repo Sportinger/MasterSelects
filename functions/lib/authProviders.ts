@@ -55,6 +55,8 @@ function getGoogleClientSecret(env: Env): string {
   return clientSecret;
 }
 
+const PUBLIC_CONTACT_EMAIL = 'admin@masterselects.com';
+
 function getResendApiKey(env: Env): string {
   const apiKey = trimOrNull(env.RESEND_API_KEY);
 
@@ -86,7 +88,7 @@ function getCreditClaimNotifyEmail(env: Env): string {
 }
 
 function getSupportNoteEmail(env: Env): string {
-  return trimOrNull(env.SUPPORT_NOTE_EMAIL) ?? 'admin@masterselects.com';
+  return trimOrNull(env.SUPPORT_NOTE_EMAIL) ?? PUBLIC_CONTACT_EMAIL;
 }
 
 function escapeHtml(value: string): string {
@@ -166,6 +168,46 @@ export async function exchangeGoogleCodeForProfile(
   };
 }
 
+/**
+ * The sign-in mail. Gmail filed the old one as spam although SPF, DKIM and DMARC passed: a bare HTML
+ * fragment, "secure link", one button hiding its address, no sender details and a text part that said
+ * something else. This one names the account and the site, shows the address and says the same twice.
+ */
+export function buildMagicLinkEmail(input: { callbackUrl: string; email: string; expiresAt: string }) {
+  const host = new URL(input.callbackUrl).host;
+  const expires = `${new Date(input.expiresAt).toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  })} UTC`;
+  const request = `You asked to sign in to MasterSelects, the video editor in your browser, as ${input.email}.`;
+  const validity = `The link works once and expires on ${expires}.`;
+  const ignore = 'If this was not you, ignore this email. Nobody can sign in without the link.';
+  const sender = `MasterSelects, ${host}. Questions? Just reply to this email.`;
+  const url = escapeHtml(input.callbackUrl);
+
+  return {
+    html: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Sign in to MasterSelects</title>
+  </head>
+  <body style="margin:0;padding:24px;font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0f172a">
+    <p style="margin:0 0 16px">${escapeHtml(request)}</p>
+    <p style="margin:0 0 16px"><a href="${url}" style="color:#1d4ed8;font-weight:600">Sign in to MasterSelects</a></p>
+    <p style="margin:0 0 16px">Or copy this address into your browser:<br><span style="font-size:13px;word-break:break-all">${url}</span></p>
+    <p style="margin:0 0 16px">${escapeHtml(validity)}</p>
+    <p style="margin:0 0 16px">${escapeHtml(ignore)}</p>
+    <p style="margin:0;font-size:13px;color:#475569">${escapeHtml(sender)}</p>
+  </body>
+</html>`,
+    subject: 'Sign in to MasterSelects',
+    text: [request, `Sign in to MasterSelects:\n${input.callbackUrl}`, validity, ignore, sender].join('\n\n'),
+  };
+}
+
 export async function sendMagicLinkEmail(
   env: Env,
   input: {
@@ -182,25 +224,9 @@ export async function sendMagicLinkEmail(
     },
     body: JSON.stringify({
       from: getAuthFromEmail(env),
-      html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.6;color:#0f172a">
-          <h2 style="margin:0 0 12px">Sign in to MasterSelects</h2>
-          <p style="margin:0 0 16px">Use the secure link below to continue.</p>
-          <p style="margin:0 0 20px">
-            <a href="${escapeHtml(input.callbackUrl)}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:12px 18px;border-radius:10px;font-weight:600">
-              Sign in
-            </a>
-          </p>
-          <p style="margin:0 0 8px;font-size:14px;color:#475569">This link expires at ${new Date(input.expiresAt).toLocaleString('en-US', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-            timeZone: 'UTC',
-          })} UTC.</p>
-          <p style="margin:0;font-size:13px;color:#64748b">If you did not request this email, you can ignore it.</p>
-        </div>
-      `,
-      subject: 'Your MasterSelects sign-in link',
-      text: `Sign in to MasterSelects: ${input.callbackUrl}\n\nThis link expires at ${input.expiresAt}.`,
+      ...buildMagicLinkEmail(input),
+      // The public contact address; SUPPORT_NOTE_EMAIL may be a private one.
+      reply_to: PUBLIC_CONTACT_EMAIL,
       to: [input.email],
     }),
   });

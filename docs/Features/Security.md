@@ -158,6 +158,12 @@ Local editor tool execution does not itself write to `chat_logs`.
 
 ---
 
+## Sign-in Email
+
+`buildMagicLinkEmail()` in `functions/lib/authProviders.ts` writes the sign-in mail, sent through Resend from `send.masterselects.com`. It names the account and the site, shows the address it links to, says the same in HTML and text, and answers go to the public contact address. Keep it that way: a mail with one button, a hidden address and no sender details reads like phishing to spam filters, even when SPF, DKIM and DMARC pass.
+
+Judge delivery only with mails from the live site. Links to `*.pages.dev` previews or `localhost` can be filtered for their address alone (`pages.dev` was on the URIBL blocklist on 2026-12-08), and they count against the sending domain.
+
 ## Known Limitations
 
 1. IndexedDB encryption protects the optional YouTube credential from casual inspection only. Same-origin code or browser extensions with storage access can still read it.
