@@ -205,11 +205,29 @@ export function encodeFloat32PcmChunksToWavBytes(
   return bytes;
 }
 
+/** Frames per Blob part: the browser keeps finished parts outside the JS heap, on disk when they are many. */
+const WAV_BLOB_PART_FRAMES = 2 ** 20;
+
+/** Same bytes as `encodeAudioBufferToWavBytes`, without holding the whole WAV in memory. */
 export function encodeAudioBufferToWavBlob(buffer: AudioBufferLike, options?: WavEncodeOptions): Blob {
-  const bytes = encodeAudioBufferToWavBytes(buffer, options);
-  const arrayBuffer = new ArrayBuffer(bytes.byteLength);
-  new Uint8Array(arrayBuffer).set(bytes);
-  return new Blob([arrayBuffer], { type: 'audio/wav' });
+  estimateWavByteSize(buffer, options);
+  const channelCount = Math.floor(buffer.numberOfChannels);
+  const sampleCount = Math.floor(buffer.length);
+  const header = new ArrayBuffer(WAV_HEADER_BYTES);
+  writeWavHeader(new DataView(header), buffer.sampleRate, channelCount, sampleCount, options?.bitDepth ?? 16);
+  const channels = Array.from({ length: channelCount }, (_, channel) => buffer.getChannelData(channel));
+  const parts: Blob[] = [new Blob([header])];
+  for (let start = 0; start < sampleCount; start += WAV_BLOB_PART_FRAMES) {
+    const frames = Math.min(WAV_BLOB_PART_FRAMES, sampleCount - start);
+    const part = new DataView(new ArrayBuffer(frames * channelCount * 2));
+    for (let frame = 0, offset = 0; frame < frames; frame += 1) {
+      for (let channel = 0; channel < channelCount; channel += 1, offset += 2) {
+        part.setInt16(offset, floatToPcm16(channels[channel]?.[start + frame] ?? 0), true);
+      }
+    }
+    parts.push(new Blob([part.buffer]));
+  }
+  return new Blob(parts, { type: 'audio/wav' });
 }
 
 export async function encodeAudioBufferToMp3Blob(buffer: AudioBuffer, options?: Mp3EncodeOptions): Promise<Blob> {

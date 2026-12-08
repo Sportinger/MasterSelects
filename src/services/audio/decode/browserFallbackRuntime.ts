@@ -28,10 +28,6 @@ export interface BrowserAudioDecodeRuntimeOptions {
   createAudioContext?: () => AudioContext;
 }
 
-function cloneArrayBuffer(buffer: ArrayBuffer): ArrayBuffer {
-  return buffer.slice(0);
-}
-
 function normalizeByteLimit(value: number | undefined, fallback: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
     return fallback;
@@ -110,7 +106,7 @@ export function createBrowserAudioDecodeRuntime(
       context.throwIfCancelled();
       context.reportProgress({ phase: 'decoding', percent: 20, message: 'Decoding with browser AudioContext' });
 
-      const decoded = await getContext().decodeAudioData(cloneArrayBuffer(sourceBytes));
+      const decoded = await getContext().decodeAudioData(sourceBytes);
       context.throwIfCancelled();
 
       validateAudioBuffer(decoded, context.jobId, runtime);

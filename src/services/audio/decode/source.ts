@@ -1,4 +1,8 @@
+import { Logger } from '../../logger';
 import type { AudioDecodeSource, AudioDecodeSourceInfo } from '../audioDecodeTypes';
+import { AUDIO_ONLY_MAX_SOURCE_BYTES, AUDIO_ONLY_MIN_SOURCE_BYTES, readAudioOnlyContainer } from './audioOnlyContainer';
+
+const log = Logger.create('AudioDecodeSource');
 
 function cloneArrayBuffer(buffer: ArrayBuffer): ArrayBuffer {
   return buffer.slice(0);
@@ -54,12 +58,27 @@ export function getAudioDecodeSourceInfo(source: AudioDecodeSource): AudioDecode
   }
 }
 
-export async function readAudioDecodeSourceBytes(source: AudioDecodeSource): Promise<ArrayBuffer> {
+/** A large recording is reduced to its audio before it is read; everything else is read whole. */
+async function readBlobForDecode(blob: Blob, signal?: AbortSignal): Promise<ArrayBuffer> {
+  if (blob.size >= AUDIO_ONLY_MIN_SOURCE_BYTES && blob.size < AUDIO_ONLY_MAX_SOURCE_BYTES) {
+    try {
+      const audioOnly = await readAudioOnlyContainer(blob, signal);
+      if (audioOnly) return audioOnly;
+      log.debug('Source has no separable audio track; reading it whole', { bytes: blob.size });
+    } catch (error) {
+      signal?.throwIfAborted();
+      log.info('Could not separate the audio track; reading the whole source', { bytes: blob.size, error });
+    }
+  }
+  return blob.arrayBuffer();
+}
+
+export async function readAudioDecodeSourceBytes(source: AudioDecodeSource, signal?: AbortSignal): Promise<ArrayBuffer> {
   switch (source.kind) {
     case 'file':
-      return source.file.arrayBuffer();
+      return readBlobForDecode(source.file, signal);
     case 'blob':
-      return source.blob.arrayBuffer();
+      return readBlobForDecode(source.blob, signal);
     case 'array-buffer':
       return cloneArrayBuffer(source.arrayBuffer);
     case 'bytes':
