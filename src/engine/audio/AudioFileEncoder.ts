@@ -205,6 +205,15 @@ export function encodeFloat32PcmChunksToWavBytes(
   return bytes;
 }
 
+/** floatToPcm16 for a whole channel: about twice as fast, which counts for hours of audio on the UI thread. */
+function writePcm16(target: Int16Array, samples: Float32Array, first: number, step: number): void {
+  for (let index = 0, at = first; index < samples.length; index += 1, at += step) {
+    const sample = samples[index]!;
+    if (sample >= -1 && sample <= 1) target[at] = Math.round(sample < 0 ? sample * 32768 : sample * 32767);
+    else target[at] = floatToPcm16(sample);
+  }
+}
+
 /** Frames per Blob part: the browser keeps finished parts outside the JS heap, on disk when they are many. */
 const WAV_BLOB_PART_FRAMES = 2 ** 20;
 
@@ -219,11 +228,11 @@ function wavHeaderPart(sampleRate: number, channelCount: number, sampleCount: nu
 function appendWavParts(parts: Blob[], channels: readonly Float32Array[], channelCount: number, sampleCount: number): void {
   for (let start = 0; start < sampleCount; start += WAV_BLOB_PART_FRAMES) {
     const frames = Math.min(WAV_BLOB_PART_FRAMES, sampleCount - start);
-    const part = new DataView(new ArrayBuffer(frames * channelCount * 2));
-    for (let frame = 0, offset = 0; frame < frames; frame += 1) {
-      for (let channel = 0; channel < channelCount; channel += 1, offset += 2) {
-        part.setInt16(offset, floatToPcm16(channels[channel]?.[start + frame] ?? 0), true);
-      }
+    // Browsers only run on little-endian machines, so the samples are already in WAV order.
+    const part = new Int16Array(frames * channelCount);
+    for (let channel = 0; channel < channelCount; channel += 1) {
+      const samples = channels[channel]?.subarray(start, start + frames);
+      if (samples) writePcm16(part, samples, channel, channelCount);
     }
     parts.push(new Blob([part.buffer]));
   }
