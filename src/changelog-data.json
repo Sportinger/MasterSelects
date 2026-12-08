@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-08",
+    "type": "new",
+    "title": "MasterSelects 3.4.9",
+    "description": "One project can be open in several tabs of the same browser. Every tab can edit, changes appear in the other tabs at once, and each tab shows where the others are working. If a tab is busy, for example with an export, changes from the other tabs wait and arrive afterwards. Importing long recordings needs much less memory: about 1.4 GB instead of 5.2 GB for 60 minutes of audio. The first part of the waveform appears after a few seconds, and a notice says so when a file still has to be decoded in one piece. Saving a project folder on Windows also works while another program reads its files.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-08",
     "type": "fix",
     "title": "MasterSelects 3.4.8",
     "description": "Exports from HEVC footage no longer contain a wrong or mixed frame on Windows with hardware decoding. A decoded picture was handed back to the decoder before the graphics card had read it, so about half of the test exports showed a later frame in one or two places near the start. The preview was not affected. This was an old defect, present at least since 3.4.4.",
