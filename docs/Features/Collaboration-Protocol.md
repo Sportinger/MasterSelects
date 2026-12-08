@@ -217,6 +217,7 @@ Only one tab computes the waveform of a source; the others read the saved one (`
 - Media use WebRTC lines of their own, so they never delay edits. Any device of the room can answer.
 - A preview is an MP4 whose layout is fixed in advance: one slot of 1.5 MB per 2 seconds (`src/collab/media/streamFile.ts`). Only the filled part of a slot travels. `public/collab-media-sw.js` lets media elements read it and touches no other request.
 - Received pieces stay in the cache `collab-media-pieces` and are passed on. Originals go to `collab-originals` in browser storage; an interrupted copy continues.
+- A file that exists only on another device so far does not stop the search for the other media, on opening or in the relink dialog. Test: `repositoryFilesMissing.test.ts`.
 - `isStandIn(file)` marks previews. Nothing may hash, copy, analyse or export them as the original.
 - Analyses and transcripts are fetched by artifact id and checked by hash. Files of the project's media folders are excluded.
 
