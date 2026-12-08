@@ -13,9 +13,10 @@ const timelineStore = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/stores/timeline', () => ({
-  useTimelineStore: {
-    getState: () => timelineStore.current,
-  },
+  useTimelineStore: Object.assign(
+    <T,>(selector: (state: typeof timelineStore.current) => T) => selector(timelineStore.current),
+    { getState: () => timelineStore.current },
+  ),
 }));
 
 function audioTrack(id: string, name: string): TimelineTrack {
