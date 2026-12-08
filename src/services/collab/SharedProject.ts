@@ -24,7 +24,9 @@ export type CollabNotice =
   /** What the own value belonged to was deleted meanwhile. */
   | { kind: 'restore-failed'; label: string }
   | { kind: 'undo-kept'; label: string; steps: LostStep[] }
-  | { kind: 'undo-blocked'; label: string; entities: EntityKey[] };
+  | { kind: 'undo-blocked'; label: string; entities: EntityKey[] }
+  /** This editor stays behind the others until the page reloads. */
+  | { kind: 'not-shown' };
 
 /** A replaced field can be put back. What someone deleted comes back through their undo. */
 export const canRestore = (value: OverwrittenValue): boolean => typeof value.path.at(-1) === 'string';
@@ -35,6 +37,8 @@ export interface SharedProjectHooks {
   notice(notice: CollabNotice): void;
   /** Leaves out what an edit only picked up from the live preview of someone else's unfinished edit. */
   ownPart?(body: OperationBody): OperationBody;
+  /** `project` failed; its changes wait in the coordinator. */
+  unshown?(): void;
   /** False while the editor cannot take changes of others; call `coordinator.releaseShared()` afterwards. */
   ready?(): boolean;
 }
@@ -200,7 +204,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   settled(changes: readonly LogicalEntityChange[]): void {
     try { this.hooks.project(changes); } catch (error) {
       this.coordinator.holdUnshown(changes);
-      log.error('Changes of others could not be shown yet and wait for the next change', error);
+      log.error('Changes of others could not be shown; trying again', error); this.hooks.unshown?.();
     }
   }
 

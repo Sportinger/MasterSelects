@@ -4,9 +4,9 @@ import type { TimelineStore } from '../../../../stores/timeline/types';
 import { RepositoryError } from '../contracts';
 import { getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
 import { flushEditorGesturePreviews, getEditorRepositorySession, getEditorRepositoryWorkspace, queueEditorRepositoryView } from './editorMutationRuntime';
-import { blockEditorContentPublication, publishEditorContentProjection, readEditorContentPublication } from './editorPublication';
+import { holdEditorContentPublication, readEditorContentPublication } from './editorPublication';
 import { stageEditorTimeline } from './editorTimelineRestore';
-import { isExclusiveTimelineMutationLeaseActive } from '../../../../stores/timeline/exclusiveMutationLease';
+import { isExclusiveTimelineMutationLeaseActive, untilExclusiveTimelineMutationLeaseEnds } from '../../../../stores/timeline/exclusiveMutationLease';
 import { playheadState, stopInternalPosition, updateInternalPosition } from '../../../layerBuilder/PlayheadState';
 import { stopTimelineAudioPlayback } from '../../../audio/timelineAudioPlaybackStopper';
 import { syncHistoryRehydratedTimelineRuntimeResources } from '../../../timeline/historyRuntimeRehydration';
@@ -34,7 +34,6 @@ export async function navigateEditorComposition(id: string | null): Promise<void
   // its transaction first (this also updates the composition's projection the snapshots below carry).
   flushEditorGesturePreviews('Composition switch');
   const media = mediaStore.getState() as MediaState, timeline = timelineStore.getState() as TimelineStore;
-  const composition = media.compositions.find(comp => comp.id === id);
   const started = performance.now();
   const position = playheadState.isUsingInternalPosition ? playheadState.position : timeline.playheadPosition;
   if (media.activeCompositionId) {
@@ -48,18 +47,28 @@ export async function navigateEditorComposition(id: string | null): Promise<void
     const value = workspace[`timeline/${id}/${field}`];
     if (typeof value === 'number' && Number.isFinite(value)) view[field] = value;
   }
-  blockEditorContentPublication();
+  const release = holdEditorContentPublication();
   let staged: Awaited<ReturnType<typeof stageEditorTimeline>> | null = null;
   let swapped = false;
   const current = () => getEditorRepositorySession() === session;
   try {
     stopInternalPosition();
     withRepositoryHydration(stopTimelineAudioPlayback);
-    staged = await stageEditorTimeline(timeline, media, composition, new AbortController().signal, patch => {
+    const target = () => (mediaStore.getState() as MediaState).compositions.find(comp => comp.id === id);
+    const stage = (composition: MediaState['compositions'][number] | undefined) => stageEditorTimeline(timeline, media, composition, new AbortController().signal, patch => {
       if (current() && (timelineStore.getState() as TimelineStore).timelineSessionId === staged?.state.timelineSessionId) {
         withRepositoryHydration(() => timelineStore.setState(patch));
       }
     }, () => timelineStore.getState() as TimelineStore);
+    let composition = target();
+    staged = await stage(composition);
+    // A kernel operation that began meanwhile locks the stores. A swap it refuses could not be taken back either.
+    await untilExclusiveTimelineMutationLeaseEnds();
+    // An edit that ended meanwhile (a cancelled drag or tool) can have changed the composition that is about to show.
+    while (current() && target() !== composition) {
+      staged.abandon(); composition = target();
+      staged = await stage(composition); await untilExclusiveTimelineMutationLeaseEnds();
+    }
     if (!current()) throw new RepositoryError('cancelled', 'Project session changed during composition switch');
     swapped = true;
     withRepositoryHydration(() => {
@@ -73,7 +82,7 @@ export async function navigateEditorComposition(id: string | null): Promise<void
     syncHistoryRehydratedTimelineRuntimeResources((timelineStore.getState() as TimelineStore).clips);
     layerBuilder.invalidateCache();
     renderHostPort.clearCaches();
-    publishEditorContentProjection(publication);
+    release(publication);
     renderHostPort.requestNewFrameRender();
     queueEditorRepositoryView('media/activeCompositionId', id);
     log.info('Composition switched', { compositionId: id, durationMs: Math.round(performance.now() - started) });
@@ -85,9 +94,9 @@ export async function navigateEditorComposition(id: string | null): Promise<void
       syncHistoryRehydratedTimelineRuntimeResources(timeline.clips);
       layerBuilder.invalidateCache();
       renderHostPort.clearCaches();
-      publishEditorContentProjection(publication);
+      release(publication);
       renderHostPort.requestNewFrameRender();
     }
     throw error;
-  }
+  } finally { release(); }
 }

@@ -18,6 +18,7 @@ export class ExclusiveTimelineMutationBlockedError extends Error {
 
 let activeLease: ExclusiveTimelineMutationLease | null = null;
 let authorizedLease: ExclusiveTimelineMutationLease | null = null;
+let leaseEnd: (() => void)[] = [];
 
 export function acquireExclusiveTimelineMutationLease(
   label: string,
@@ -60,12 +61,22 @@ export function releaseExclusiveTimelineMutationLease(
     throw new Error('timeline mutation lease cannot be released during a mutation');
   }
   activeLease = null;
+  const waiting = leaseEnd; leaseEnd = [];
+  for (const resolve of waiting) resolve();
 }
 
 export function assertExclusiveTimelineMutationAllowed(): void {
   if (activeLease !== null && authorizedLease !== activeLease) {
     throw new ExclusiveTimelineMutationBlockedError();
   }
+}
+
+/**
+ * For work that began before a verified kernel operation and has to write the stores when it is done, such as a
+ * composition switch. Check again what the work relies on afterwards.
+ */
+export async function untilExclusiveTimelineMutationLeaseEnds(): Promise<void> {
+  while (activeLease !== null) await new Promise<void>(resolve => { leaseEnd.push(resolve); });
 }
 
 export function isExclusiveTimelineMutationLeaseActive(): boolean {

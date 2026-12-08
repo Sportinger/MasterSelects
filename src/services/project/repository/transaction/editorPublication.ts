@@ -10,15 +10,19 @@ export function readEditorContentPublication(): EditorContentPublication { retur
 export function subscribeEditorContentPublication(listener: () => void): () => void {
   runtime.listeners.add(listener); return () => runtime.listeners.delete(listener);
 }
-export function blockEditorContentPublication(): void { update({ ...runtime.value, blocked: true }); }
-/** Session handoff owns an outer barrier; nested projection installs cannot release it. */
-export function holdEditorContentPublication(): () => void {
+/**
+ * Nothing may write or take changes until the returned function is called, optionally with the projection now shown.
+ * Holds nest, and an edit that ends meanwhile cannot lift them: what it let through would go into stores that a
+ * composition switch or project activation is about to replace.
+ */
+export function holdEditorContentPublication(): (projection?: Pick<RepositoryProjection, 'generation' | 'revisionId'>) => void {
   const token = Symbol('publication hold');
   (runtime.holds ??= new Set()).add(token);
-  blockEditorContentPublication();
-  return () => {
+  update({ ...runtime.value, blocked: true });
+  return projection => {
     if (!runtime.holds?.delete(token)) return;
-    if (!runtime.holds.size) update({ ...runtime.value, blocked: false });
+    if (projection) publishEditorContentProjection(projection);
+    else if (!runtime.holds.size) update({ ...runtime.value, blocked: false });
   };
 }
 export function publishEditorContentProjection(projection: Pick<RepositoryProjection, 'generation' | 'revisionId'>): void {
