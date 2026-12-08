@@ -20,7 +20,7 @@ import { decodeProjectDomains, encodeCompositionClip, encodeProjectDomains, trac
 import { agentRequestRevisionSource, planRedo, planUndo, type NavigationGraph, type RevisionStep } from '../../src/services/project/repository/transaction/historyNavigationPlan';
 import { beginAgentTransaction, runAgentRequestScope } from '../../src/services/aiTools/agentTransaction';
 import { resolvePhoneColorScheme } from '../../src/components/mobileSkin/runtime/phoneColorScheme';
-import type { ProjectComposition } from '../../src/services/project/projectFileService';
+import type { ProjectComposition } from '../../src/services/project/types';
 import type { ProjectFile } from '../../src/services/project/types/project.types';
 import type { Composition } from '../../src/stores/mediaStore/types';
 import type { TimelineStore } from '../../src/stores/timeline/types';

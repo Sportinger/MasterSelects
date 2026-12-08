@@ -4,7 +4,7 @@ import { useMediaStore } from '../../../../stores/mediaStore';
 import type { TimelineAudioDisplayMode } from '../../../../stores/timeline/types';
 import { timelineRuntimeCoordinator } from '../../../timeline/timelineRuntimeCoordinator';
 import type { Composition } from '../../../../stores/mediaStore/types';
-import { clearAINodeRuntimeCache } from '../../../nodeGraph';
+import { clearAINodeRuntimeCache } from '../../../nodeGraph/aiNodeRuntime';
 import type {
   FrameFingerprint,
   FrameFingerprintComparison,

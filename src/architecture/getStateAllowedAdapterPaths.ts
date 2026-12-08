@@ -9,7 +9,6 @@ export const allowedAdapterPaths = [
   'src/components/common/tutorial/InteractiveTutorialOverlay.tsx',
   'src/components/common/tutorial/timelineTutorialSandbox.ts',
   'src/services/project/**',
-  'src/services/projectFileService.ts',
   'src/services/seedancePreproduction/**',
   'src/stores/historyStore/**',
   'src/stores/dockStore/**',

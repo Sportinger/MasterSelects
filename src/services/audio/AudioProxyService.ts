@@ -1,6 +1,6 @@
 import type { MediaFile, ProxyStatus } from '../../stores/mediaStore/types';
 import { encodeAudioBufferToWavBlob } from '../../engine/audio/AudioFileEncoder';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { Logger } from '../logger';
 import { getSharedAudioDecodeService } from './AudioDecodeService';
 import { BROWSER_AUDIO_DECODE_DECODER_ID } from './decode/browserFallbackRuntime';

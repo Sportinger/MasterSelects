@@ -1,5 +1,5 @@
 import { artifactService } from '../../services/project/domains/ArtifactService';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import type { SignalArtifact, SignalKind, SignalMetadata, SignalRef } from '../../signals';
 import type { SignalAssetItem } from '../../stores/mediaStore';
 import type { AddClipOptions } from '../../stores/timeline/types';

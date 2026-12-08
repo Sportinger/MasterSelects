@@ -15,7 +15,7 @@ import { fromProjectTransform } from '../transformSerialization';
 import { normalizeRulerLaneState } from '../../../timeline/tempo/rulerDefaults';
 import { hydrateMaskEdgeFeathers, hydrateMaskKeyframeProperty } from '../maskSerialization';
 import { ensureTransitionCompositionForPair } from '../../timeline/transitionCompositionService';
-import type { ProjectComposition, ProjectFile } from '../../projectFileService';
+import type { ProjectComposition, ProjectFile } from '../types';
 import type { LabelColor } from '../../../stores/mediaStore/types';
 import type {
   AnalysisStatus,

@@ -3,7 +3,7 @@
 
 import { openFullEditorFromPhone } from '../../../routing/phoneEntry';
 import { Logger } from '../../../services/logger';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { saveCurrentProject } from '../../../services/projectSync';
 import { describeEditorSwitchBlocker } from '../../../services/project/editorSwitchGuard';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';

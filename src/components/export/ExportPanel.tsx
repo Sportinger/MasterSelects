@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState, type DragEvent as ReactDragEvent } from
 import './ExportPanel.css';
 import './ExportInspector.css';
 import { Logger } from '../../services/logger';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';

@@ -7,7 +7,8 @@ import {
 } from '../../../stores/mediaStore/slices/fileManageSlice';
 import { fileSystemService } from '../../fileSystemService';
 import { projectDB } from '../../projectDB';
-import { projectFileService, type ProjectFile } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
+import type { ProjectFile } from '../types';
 import { createRenderablePrimaryMediaObjectUrl } from '../mediaObjectUrlManager';
 import {
   applyRelinkMatch,

@@ -34,7 +34,7 @@ vi.mock('../../src/services/project/core/browserStorageFailure', () => ({
 }));
 vi.mock('../../src/services/project/projectLifecycle', () => ({ teardownAutoSync: vi.fn() }));
 vi.mock('../../src/services/projectDB', () => ({ projectDB: { hasInitFailed: () => false, hasLastProject: async () => true } }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => project.open,
     needsPermission: () => false,

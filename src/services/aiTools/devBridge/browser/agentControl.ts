@@ -23,7 +23,7 @@ import {
 import { getAIToolAuditEntry, listAIToolAuditEntries } from '../../audit';
 import type { CallerContext, ToolPolicyEntry } from '../../policy';
 import { isRecord, resolveBridgeToolExecution } from './guidedOptions';
-import { projectFileService } from '../../../projectFileService';
+import { projectFileService } from '../../../project/ProjectFileService';
 import {
   getFlashBoardBridgeChatModelClass,
   hasFlashBoardBridgeChatHandler,

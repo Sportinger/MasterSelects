@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../src/stores/mediaStore', () => ({ useMediaStore: () => ({ files: mocks.files }) }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     isProjectOpen: () => true,
     activeBackend: 'fsa',

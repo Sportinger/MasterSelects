@@ -1,7 +1,7 @@
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { isBrowserStorageFallbackActive } from '../../../services/project/core/browserStorageRoot';
 import { orderRecentProjectsForChoice, recentProjectLocation } from '../../../services/project/recentProjectLocation';
-import type { RecentProjectEntry } from '../../../services/projectFileService';
+import type { RecentProjectEntry } from '../../../services/project/recentProjects';
 import { clearAllCacheAndReload } from './cacheActions';
 import type { ToolbarMenuController, ToolbarShortcutLabels } from './menuTypes';
 

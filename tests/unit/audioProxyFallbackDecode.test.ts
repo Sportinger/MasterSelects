@@ -23,7 +23,7 @@ vi.mock('../../src/engine/ffmpeg', () => ({
   FFmpegBridge: { isSupported: () => true },
   getFFmpegBridge: () => ({ load: async () => {}, runVirtualCommand: mocks.runVirtualCommand }),
 }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: { isProjectOpen: () => false },
 }));
 

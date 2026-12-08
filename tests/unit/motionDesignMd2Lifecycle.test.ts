@@ -8,7 +8,7 @@ import { useFlashBoardStore } from '../../src/stores/flashboardStore';
 import { getHistoryStateView, useHistoryStore } from '../../src/stores/historyStore';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { useTimelineStore } from '../../src/stores/timeline';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { renderHostPort } from '../../src/services/render/renderHostPort';
 import {
   assertMd2DisposableEvidenceSession,

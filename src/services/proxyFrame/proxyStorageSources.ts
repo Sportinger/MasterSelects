@@ -2,7 +2,7 @@
 // parsed proxy video sources (cached per media file via a shared promise map).
 
 import { Logger } from '../logger';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { useMediaStore } from '../../stores/mediaStore';
 import {
   decodeProxyVideoFrameFromSource,

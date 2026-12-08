@@ -14,7 +14,7 @@ import type { TranscriptStatus, TranscriptWord } from '../../types';
 import { getExpectedProxyFps, isProxyFrameIndexSetComplete } from './helpers/proxyCompleteness';
 import { fileSystemService } from '../../services/fileSystemService';
 import { projectDB } from '../../services/projectDB';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { Logger } from '../../services/logger';
 import {
   createRenderablePrimaryMediaObjectUrl,

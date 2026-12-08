@@ -1,7 +1,7 @@
 import { loadGaussianSplatAsset } from '../../../engine/gaussian/loaders';
 import { Logger } from '../../../services/logger';
 import { projectDB } from '../../../services/projectDB';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { fileSystemService } from '../../../services/fileSystemService';
 import type { GaussianSplatSequenceData, GaussianSplatSequenceFrame } from '../../../types';
 import {

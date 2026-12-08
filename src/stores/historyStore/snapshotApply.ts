@@ -1,4 +1,4 @@
-import { clearAINodeRuntimeCache } from '../../services/nodeGraph';
+import { clearAINodeRuntimeCache } from '../../services/nodeGraph/aiNodeRuntime';
 import { stopTimelineAudioPlayback } from '../../services/audio/timelineAudioPlaybackStopper';
 import {
   rehydrateHistoryGeneratedTimelineRuntimes,

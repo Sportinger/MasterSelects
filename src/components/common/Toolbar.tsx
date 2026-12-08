@@ -33,11 +33,8 @@ import {
   ProjectNameDialog,
   type ProjectNameDialogRequest,
 } from './ProjectNameDialog';
-import {
-  RECENT_PROJECTS_CHANGED_EVENT,
-  projectFileService,
-  type RecentProjectEntry,
-} from '../../services/projectFileService';
+import { RECENT_PROJECTS_CHANGED_EVENT, type RecentProjectEntry } from '../../services/project/recentProjects';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { useMediaStore } from '../../stores/mediaStore';
 import {
   createNewProject,

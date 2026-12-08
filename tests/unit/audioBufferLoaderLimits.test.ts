@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAudioBufferLoadState, loadAudioBufferForScrub } from '../../src/services/proxyFrame/audioBufferLoader';
 import { estimateDecodedSourceAudioBytes, MAX_DECODED_SOURCE_AUDIO_BYTES } from '../../src/services/audio/fullSourceDecodeBudget';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { useMediaStore } from '../../src/stores/mediaStore';
 
 function mockMediaFiles(files: Record<string, unknown>[]): void {

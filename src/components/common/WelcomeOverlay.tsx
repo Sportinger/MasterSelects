@@ -8,7 +8,7 @@ import { Logger } from '../../services/logger';
 
 const log = Logger.create('WelcomeOverlay');
 import { isFileSystemAccessSupported } from '../../services/fileSystemService';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { openExistingProject } from '../../services/projectSync';
 import { NativeHelperClient } from '../../services/nativeHelper/NativeHelperClient';
 import { loadProjectToStores } from '../../services/project/projectLoad';

@@ -1,5 +1,5 @@
 import type { MediaFile, MediaState } from '../../types';
-import { projectFileService } from '../../../../services/projectFileService';
+import { projectFileService } from '../../../../services/project/ProjectFileService';
 import { calculateFileHash } from '../../helpers/fileHashHelpers';
 import { fileManageLog as log } from './log';
 

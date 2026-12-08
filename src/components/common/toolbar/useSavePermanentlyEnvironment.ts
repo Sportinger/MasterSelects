@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { ensurePersistentStorage, isFsaPickerAvailable } from '../../../services/project/core/projectRootAccess';
 import { canUsePersistentBrowserStorage } from '../../../services/project/permanentSave/browserStorageMigration';
 import type { StoragePersistence } from '../../../services/project/permanentSave/permanentSaveOptions';

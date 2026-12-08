@@ -2,7 +2,7 @@
 // updateReloadFlow.ts, wired to the editor's export flag, media copies, project save and the page.
 
 import { Logger } from '../logger';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { saveCurrentProject } from '../projectSync';
 import { hasPendingProjectMediaCopies, subscribeProjectMediaCopyNotice } from '../project/mediaCopy/projectMediaCopyNotices';
 import { isProjectStoreSyncInProgress, waitForProjectStoreSync } from '../project/projectStoreSyncGuard';

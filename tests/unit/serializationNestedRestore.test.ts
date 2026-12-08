@@ -7,7 +7,7 @@ import {
   mediaObjectUrlManager,
   revokeAllMediaObjectUrls,
 } from '../../src/services/project/mediaObjectUrlManager';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { vectorAnimationRuntimeManager } from '../../src/services/vectorAnimation/VectorAnimationRuntimeManager';
 import * as lottieMetadata from '../../src/services/vectorAnimation/lottieMetadata';
 import * as riveMetadata from '../../src/services/vectorAnimation/riveMetadata';

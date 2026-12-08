@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     getProjectData: vi.fn(() => null),
     isProjectOpen: mocks.isProjectOpen,

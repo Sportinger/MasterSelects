@@ -9,7 +9,7 @@ import type {
 import type { TimelineClip } from '../../types/timeline';
 import { restoreCachedClipAnalysis } from '../faceAnalysis/faceAnalysisPersistence';
 import { Logger } from '../logger';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from '../project/ProjectFileService';
 import { captureRepositoryDomainPublication } from '../project/repository/artifacts/RepositoryDomainPublication';
 
 const log = Logger.create('MediaSourceArtifacts');

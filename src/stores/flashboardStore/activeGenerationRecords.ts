@@ -8,7 +8,7 @@ import {
   readFlashBoardVideoJobRecovery,
 } from '../../services/flashboard/FlashBoardVideoJobRecovery';
 import { resolveFlashBoardJobStartedAt } from '../../services/flashboard/FlashBoardJobTiming';
-import { projectFileService } from '../../services/projectFileService';
+import { projectFileService } from '../../services/project/ProjectFileService';
 import { useFlashBoardStore } from './index';
 import {
   createDefaultFlashBoardAIWorkspace,

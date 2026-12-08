@@ -6,7 +6,7 @@ import { linkedMediaSourceRuntime } from '../mediaRuntime/linkedMediaSourceRunti
 import { releaseClipSourceRuntime } from '../mediaRuntime/clipBindings';
 import { fileSystemService } from '../fileSystemService';
 import { projectDB } from '../projectDB';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from './ProjectFileService';
 import { createRenderablePrimaryMediaObjectUrl } from './mediaObjectUrlManager';
 import { updateTimelineClips } from '../../stores/mediaStore/slices/fileManageSlice';
 import { getMediaInfo } from '../../stores/mediaStore/helpers/mediaInfoHelpers';

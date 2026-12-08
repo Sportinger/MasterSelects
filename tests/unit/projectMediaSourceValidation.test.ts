@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMediaSourceMismatch, isRestoredMediaSourceCompatible } from '../../src/services/project/mediaSourceValidation';
 import { hydrateProjectMediaRuntimeSources } from '../../src/services/project/load/loadMediaRuntimeSources';
-import type { ProjectMediaFile } from '../../src/services/projectFileService';
+import type { ProjectMediaFile } from '../../src/services/project/types';
 
 const mocks = vi.hoisted(() => ({
   metadata: vi.fn(), hash: vi.fn(), storedProjectHandle: vi.fn(), cacheHandle: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('../../src/services/project/mediaSourceResolver', () => ({
   cacheProjectFileHandle: mocks.cacheHandle,
   getProjectRawPathCandidates: () => ['Raw/short.mp4', 'Raw/long.mp4'],
 }));
-vi.mock('../../src/services/projectFileService', () => ({
+vi.mock('../../src/services/project/ProjectFileService', () => ({
   projectFileService: { isProjectOpen: () => true, getFileFromRaw: mocks.raw },
 }));
 vi.mock('../../src/services/fileSystemService', () => ({

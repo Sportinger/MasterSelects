@@ -1,6 +1,6 @@
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from './ProjectFileService';
 import { isProjectStoreSyncInProgress } from './projectStoreSyncGuard';
 import type { ProjectFile } from './types/project.types';
 

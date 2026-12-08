@@ -14,7 +14,7 @@ vi.mock('../../src/services/project/projectLifecycle', () => ({ teardownAutoSync
 import { PhoneAdjustSheet } from '../../src/components/mobileSkin/effects/PhoneAdjustSheet';
 import { notifyPhoneProjectStateChanged } from '../../src/components/mobileSkin/runtime/phoneProjectStateEvents';
 import { usePhoneProjectBoot } from '../../src/components/mobileSkin/runtime/usePhoneProjectBoot';
-import { projectFileService } from '../../src/services/projectFileService';
+import { projectFileService } from '../../src/services/project/ProjectFileService';
 import { useTimelineStore } from '../../src/stores/timeline';
 
 afterEach(() => {

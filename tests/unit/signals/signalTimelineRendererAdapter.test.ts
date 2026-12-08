@@ -8,7 +8,7 @@ const artifactMocks = vi.hoisted(() => ({
   getIndexedDBArtifact: vi.fn(),
 }));
 
-vi.mock('../../../src/services/projectFileService', () => ({
+vi.mock('../../../src/services/project/ProjectFileService', () => ({
   projectFileService: {
     getProjectHandle: artifactMocks.getProjectHandle,
   },

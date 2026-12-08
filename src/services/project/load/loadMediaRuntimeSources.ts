@@ -1,7 +1,8 @@
 import { Logger } from '../../logger';
 import { fileSystemService } from '../../fileSystemService';
 import { projectDB } from '../../projectDB';
-import { projectFileService, type ProjectMediaFile } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
+import type { ProjectMediaFile } from '../types';
 import {
   cacheProjectFileHandle,
   getProjectRawPathCandidates,

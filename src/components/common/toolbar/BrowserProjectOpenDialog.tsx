@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { describeBrowserStorageFailure } from '../../../services/project/core/browserStorageFailure';
 import { Logger } from '../../../services/logger';
 import '../ProjectNameDialog.css';

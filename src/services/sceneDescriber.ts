@@ -6,7 +6,7 @@ import { Logger } from './logger';
 import { useTimelineStore } from '../stores/timeline';
 import { useMediaStore } from '../stores/mediaStore';
 import type { SceneSegment, SceneDescriptionStatus } from '../types';
-import { projectFileService } from './projectFileService';
+import { projectFileService } from './project/ProjectFileService';
 import { runEditorBackgroundWrite } from './project/repository/transaction/editorTransactionBinding';
 import {
   getMediaSourceArtifactProjection,

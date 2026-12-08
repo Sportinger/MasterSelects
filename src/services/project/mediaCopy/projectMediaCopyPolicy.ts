@@ -3,7 +3,7 @@
 // or stays linked to its original location. Linking is only kept when the link
 // itself survives a reload.
 
-import { projectFileService } from '../../projectFileService';
+import { projectFileService } from '../ProjectFileService';
 import { captureRepositoryDomainPublication } from '../repository/artifacts/RepositoryDomainPublication';
 import { getActiveRepositorySession } from '../repository/lifecycle/editorRepositoryLifecycle';
 import { isCopyingUndurableMedia, probeMediaLinkDurability } from './mediaLinkDurability';

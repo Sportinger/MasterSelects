@@ -1,7 +1,7 @@
 // Folder projects on the phone: open an existing project folder (secondary to browser storage) and
 // resume the last folder project whose access the browser asks for again after a restart.
 // Both use the editor's own lifecycle; every failure is a sentence the phone can show as is.
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { openExistingProject } from '../../../services/projectSync';
 import { resumePendingProject } from '../../../services/project/pendingProjectResume';
 import type { PhoneActionResult } from '../contracts';

@@ -1,7 +1,7 @@
 import { useTimelineStore } from '../../../../../stores/timeline';
 import { useMediaStore } from '../../../../../stores/mediaStore';
 import { DEFAULT_STEM_MODEL_ID, getStemModelManager } from '../../../../audio/stemSeparation';
-import { projectFileService } from '../../../../projectFileService';
+import { projectFileService } from '../../../../project/ProjectFileService';
 import { getRuntimeDiagnostics } from '../../../../runtimeDiagnostics';
 import { summarizeNumberList } from './performance';
 

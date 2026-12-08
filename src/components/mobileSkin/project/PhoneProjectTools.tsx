@@ -5,7 +5,7 @@ import { usePhoneUiStore } from '../state/phoneUiStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { isUserVisibleComposition } from '../../../stores/mediaStore/compositionVisibility';
 import { downloadBlob } from '../../../engine/export/FrameExporter';
-import { projectFileService } from '../../../services/projectFileService';
+import { projectFileService } from '../../../services/project/ProjectFileService';
 import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
 import type { PhoneActionResult } from '../contracts';
 import { duplicatePhoneProject } from './usePhoneProjectCommands';

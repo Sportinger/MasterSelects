@@ -29,7 +29,7 @@ import {
 } from '../../stores/flashboardStore/activeGenerationRecords';
 import { useExportStore } from '../../stores/exportStore';
 import { useMIDIStore } from '../../stores/midiStore';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from './ProjectFileService';
 import {
   isProjectStoreDirtyMarkSuppressed,
   saveCurrentProject,

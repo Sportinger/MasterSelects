@@ -1,6 +1,6 @@
 import { Logger } from '../logger';
 import { projectDB } from '../projectDB';
-import { projectFileService } from '../projectFileService';
+import { projectFileService } from './ProjectFileService';
 import { PROJECT_FOLDER_MEDIA_SOURCE_ROOT_ID, type ProjectMediaSourceRoot } from './types/project.types';
 import { mediaSourceRootHandleKey as handleKey } from './mediaSourceRootAccess';
 import { rememberRecentFsaProjectMediaSourceRoots } from './recentProjects';
