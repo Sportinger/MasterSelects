@@ -37,7 +37,7 @@ interface TrackGroupTrackMenuItemsProps {
 }
 
 export function TrackGroupTrackMenuItems({ trackId, onClose }: TrackGroupTrackMenuItemsProps) {
-  const track = useTimelineStore.getState().tracks.find(candidate => candidate.id === trackId);
+  const track = useTimelineStore(state => state.tracks.find(candidate => candidate.id === trackId));
   if (!track) return null;
   return (
     <>
@@ -74,13 +74,14 @@ interface TrackGroupRowMenuItemsProps {
 }
 
 export function TrackGroupRowMenuItems({ groupId, onClose }: TrackGroupRowMenuItemsProps) {
-  const state = useTimelineStore.getState();
-  const group = state.trackGroups.find(candidate => candidate.id === groupId);
+  const tracks = useTimelineStore(state => state.tracks);
+  const trackGroups = useTimelineStore(state => state.trackGroups);
+  const group = trackGroups.find(candidate => candidate.id === groupId);
   if (!group) return null;
   const store = () => useTimelineStore.getState();
-  const groupTrackIds = new Set(getTrackGroupTrackIds(groupId, state.tracks, indexTrackGroups(state.trackGroups)));
-  const isVideoGroup = state.tracks.some(track => groupTrackIds.has(track.id))
-    && state.tracks.every(track => !groupTrackIds.has(track.id) || track.type === 'video');
+  const groupTrackIds = new Set(getTrackGroupTrackIds(groupId, tracks, indexTrackGroups(trackGroups)));
+  const isVideoGroup = tracks.some(track => groupTrackIds.has(track.id))
+    && tracks.every(track => !groupTrackIds.has(track.id) || track.type === 'video');
   const currentColor: LabelColor = group.labelColor ?? 'none';
   const run = (action: () => { ok: boolean; error?: string }) => {
     reportFailure(action());

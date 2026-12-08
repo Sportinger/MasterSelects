@@ -104,4 +104,21 @@ export const classifiedFeatureGetStateHardTargets = [
   { path: 'src/services/effects/effectStyles.ts', maxCurrentHits: 1 },
   // 2026-10-29 app update: one action-time read of isExporting before the update reload.
   { path: 'src/services/appUpdate/reloadForAppUpdate.ts', maxCurrentHits: 1 },
+  // 2026-12-08, classified at measured counts after the November and December feature work.
+  // Event handlers and MIDI callbacks that must see the state of the moment, not of the last render:
+  { path: 'src/components/panels/midiController/useMIDIControllerCalibration.ts', maxCurrentHits: 6 },
+  { path: 'src/components/timeline/ClipColorReferenceContextMenuItem.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/timeline/trackGroups/TrackGroupContextMenuItems.tsx', maxCurrentHits: 4 },
+  { path: 'src/components/timeline/trackGroups/TrackGroupHeader.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/timeline/trackGroups/trackRowDrop.ts', maxCurrentHits: 1 },
+  // Initial scroll position and the settled write-back, without a render per scroll step.
+  { path: 'src/components/timeline/hooks/useTimelineSectionScroll.ts', maxCurrentHits: 3 },
+  // Services outside React: export audio cache key, color reference still, live pitch, pinned 3D scenes.
+  { path: 'src/engine/audio/exportAudioCache.ts', maxCurrentHits: 2 },
+  { path: 'src/services/colorGrades/colorReference.ts', maxCurrentHits: 3 },
+  { path: 'src/services/livePitch/liveNotesParameterMapping.ts', maxCurrentHits: 1 },
+  { path: 'src/services/livePitch/livePitchManager.ts', maxCurrentHits: 7 },
+  { path: 'src/services/pinnedScene/pinnedSceneRig.ts', maxCurrentHits: 3 },
+  // Baseline of the store subscription that publishes track groups for lock checks.
+  { path: 'src/stores/timeline/trackGroupSlice.ts', maxCurrentHits: 3 },
 ] as const;

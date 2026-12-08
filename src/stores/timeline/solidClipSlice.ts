@@ -30,14 +30,10 @@ export const createSolidClipSlice: SliceCreator<SolidClipActions> = (set, get) =
 
     const clipId = generateSolidClipId();
 
-    const activeComp = useMediaStore.getState().getActiveComposition();
-    const compWidth = activeComp?.width || 1920;
-    const compHeight = activeComp?.height || 1080;
-
     const solidSize = normalizeSolidClipSize(size);
     const canvas = createTimelineSolidCanvasRuntime({
       color,
-      dimensions: { width: compWidth, height: compHeight },
+      dimensions: activeCompositionDimensions(),
       size: solidSize,
     });
 

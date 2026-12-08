@@ -152,9 +152,10 @@ class RenderSchedulerService {
     this.registeredTargets.add(targetId);
 
     // Resolve source to compositionId and prepare it
-    const target = useRenderTargetStore.getState().targets.get(targetId);
+    const targetStore = useRenderTargetStore.getState();
+    const target = targetStore.targets.get(targetId);
     if (target) {
-      const compId = useRenderTargetStore.getState().resolveSourceToCompId(target.source);
+      const compId = targetStore.resolveSourceToCompId(target.source);
       if (compId && !this.preparedCompositions.has(compId)) {
         this.preparedCompositions.add(compId);
         compositionRenderer.prepareComposition(compId).then((ready) => {
@@ -187,9 +188,10 @@ class RenderSchedulerService {
     if (!this.registeredTargets.has(targetId)) return;
     this.frameGate.forget(targetId);
 
-    const target = useRenderTargetStore.getState().targets.get(targetId);
+    const targetStore = useRenderTargetStore.getState();
+    const target = targetStore.targets.get(targetId);
     if (target) {
-      const compId = useRenderTargetStore.getState().resolveSourceToCompId(target.source);
+      const compId = targetStore.resolveSourceToCompId(target.source);
       if (compId && !this.preparedCompositions.has(compId)) {
         this.preparedCompositions.add(compId);
         compositionRenderer.prepareComposition(compId).then((ready) => {
@@ -379,9 +381,9 @@ class RenderSchedulerService {
       this.nestedCompCache.clear();
     }
 
-    const activeCompId = useMediaStore.getState().activeCompositionId;
-    const store = useRenderTargetStore.getState();
     const mediaState = useMediaStore.getState();
+    const activeCompId = mediaState.activeCompositionId;
+    const store = useRenderTargetStore.getState();
     const timelineState = useTimelineStore.getState();
     // A composition rendered on its own depends on the stored compositions and media, and, when
     // it is nested in or contains the active composition, on the live timeline.

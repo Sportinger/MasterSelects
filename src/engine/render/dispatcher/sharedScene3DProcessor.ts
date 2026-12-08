@@ -153,6 +153,7 @@ export class SharedScene3DProcessor {
     width: number,
     height: number,
     targetId: string | undefined,
+    timelineIsPlaying: boolean,
   ): void {
     this.lastNestedScenePlanes = null;
     const entries = layerData.filter(isSceneNestedCompositionLayer);
@@ -164,7 +165,7 @@ export class SharedScene3DProcessor {
     let failed: LayerRenderData[] = entries;
     if (nestedRenderer && sampler) {
       const particleQuality = isExporting ? 'export' as const : 'preview' as const;
-      const isPlaying = (d.renderLoop?.getIsPlaying() ?? false) && useTimelineStore.getState().isPlaying;
+      const isPlaying = (d.renderLoop?.getIsPlaying() ?? false) && timelineIsPlaying;
       // Only the main preview frame follows the render loop's epoch; independent targets render
       // on their own schedule (see renderScheduler) and always render their planes.
       const contentEpoch = isExporting || targetId !== undefined ? null : d.renderLoop?.getContentEpoch() ?? null;
@@ -260,7 +261,8 @@ export class SharedScene3DProcessor {
     const resolvedTargetId = hasReferenceSize
       ? targetId
       : typeof referenceHeightOrTargetId === 'string' ? referenceHeightOrTargetId : undefined;
-    this.preRenderNestedScenePlanes(layerData, device, width, height, resolvedTargetId);
+    const timelineState = useTimelineStore.getState();
+    this.preRenderNestedScenePlanes(layerData, device, width, height, resolvedTargetId, timelineState.isPlaying);
     const indices3D: number[] = [];
     for (let i = 0; i < layerData.length; i++) {
       const source = layerData[i].layer.source;
@@ -349,7 +351,6 @@ export class SharedScene3DProcessor {
       layer.kind === 'splat',
     );
     const nativeRenderer = getGaussianSplatGpuRenderer();
-    const timelineState = useTimelineStore.getState();
     const engineState = useEngineStore.getState();
     const effectivePreviewCameraOverride = resolvedCameraOverride === undefined
       ? engineState.previewCameraOverride
