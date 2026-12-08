@@ -16,7 +16,8 @@ import { useMediaStore } from '../../src/stores/mediaStore';
 import type { Composition } from '../../src/stores/mediaStore/types';
 import { useSlotGridPanelStore } from '../../src/stores/slotGridPanelStore';
 import { useTimelineStore } from '../../src/stores/timeline';
-import type { Layer, TimelineClip } from '../../src/types';
+import type { Layer } from '../../src/types/layers';
+import type { TimelineClip } from '../../src/types/timeline';
 import { createMockClip, createMockTrack } from '../helpers/mockData';
 
 const initialTimeline = useTimelineStore.getState();

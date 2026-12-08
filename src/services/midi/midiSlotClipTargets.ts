@@ -8,7 +8,7 @@
 // duplicated slot compositions share clip ids, and during a crossfade both play. Its value is
 // stored for that composition (midiLiveValues, `<compositionId>/<clipId>`).
 
-import type { Keyframe } from '../../types';
+import type { Keyframe } from '../../types/keyframes';
 import type { TimelineClip } from '../../types/timeline';
 import type { MIDIParameterBinding } from '../../types/midi';
 import {

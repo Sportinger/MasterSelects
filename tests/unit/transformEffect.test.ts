@@ -4,7 +4,7 @@ import { prepareTransformEffects } from '../../src/effects/distort/transform/can
 import { getDefaultParams } from '../../src/effects';
 import { liveNotesRange } from '../../src/services/livePitch/liveNotesParameterMapping';
 import { canvasPlacement } from '../../src/utils/photoCanvasPlacement';
-import type { Layer } from '../../src/types';
+import type { Layer } from '../../src/types/layers';
 
 const ASPECT = 16 / 9;
 const near = (point: { x: number; y: number }, x: number, y: number) => { expect(point.x).toBeCloseTo(x, 5); expect(point.y).toBeCloseTo(y, 5); };

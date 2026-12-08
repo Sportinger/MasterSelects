@@ -1,4 +1,4 @@
-import type { Layer } from '../../../types';
+import type { Layer } from '../../../types/layers';
 import { getEffect, isParticleRenderEffectDefinition } from '../..';
 import { canvasPlacement } from '../../../utils/photoCanvasPlacement';
 import { apply3, invert3, transformMatrix, type Matrix3, type TransformPoint } from './geometry';

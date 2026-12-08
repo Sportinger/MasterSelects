@@ -5,7 +5,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
-import type { SolidClipSize } from '../../../types';
+import type { SolidClipSize } from '../../../types/timeline';
 import { InspectorSelect, type InspectorSelectOption } from '../../inspector/InspectorSelect';
 import { ResolveInspectorIconButton, ResolveInspectorRow, ResolveResetIcon } from './resolveInspector/ResolveInspectorPrimitives';
 import { normalizeSolidClipSize, SOLID_CLIP_SIZE_PRESETS } from '../../../services/timeline/solidClipSize';
