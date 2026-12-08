@@ -52,7 +52,7 @@ ENVIRONMENT = "preview"
 # Sharing between devices.
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. The preview has the same ones as production.
-COLLAB_FEATURES = "review,guests"
+COLLAB_FEATURES = "review,guests,variants,picture"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
@@ -90,7 +90,7 @@ ENVIRONMENT = "production"
 # Sharing between devices: on since 3.5.0, after the run between two real networks passed on the preview (2026-12-08).
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. Sharing by link, editing together, presence and preview media are always on.
-COLLAB_FEATURES = "review,guests"
+COLLAB_FEATURES = "review,guests,variants,picture"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
