@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-09",
+    "type": "new",
+    "title": "MasterSelects 3.5.2",
+    "description": "A shared project can be joined without an account. Open the link, enter a name and edit; signing in is still offered, and whoever signs in later in the same browser keeps their place. Sharing a project still needs an account. Guests are marked as guests in the list of people and cannot manage or share. Removing someone or lowering their role also ends the open links that would let them back in; the dialog says so. Review links are switched on: people without an account can watch and comment. If nobody with an account has the project open, a new guest cannot join yet, and guests who are already in keep editing on their own until someone with an account returns. The phone home screen shows Sign in at the top right while signed out. After this update everyone in a shared project should reload once.",
+    "section": "Release"
+  },
+  {
     "date": "2026-12-08",
     "type": "fix",
     "title": "MasterSelects 3.5.1",
