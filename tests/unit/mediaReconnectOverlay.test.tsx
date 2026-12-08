@@ -50,7 +50,9 @@ vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime
   subscribeEditorRepositorySession: () => () => {},
 }));
 
-vi.mock('../../src/services/project/repository/lifecycle/editorWriterHandover', () => ({ takeOverEditing: mocks.takeOverEditing }));
+vi.mock('../../src/services/project/repository/lifecycle/editorWriterHandover', () => ({
+  takeOverEditing: mocks.takeOverEditing, getEditorWriterHandover: () => ({ getSnapshot: () => ({ notice: 'This is a copy' }) }),
+}));
 
 import { MediaReconnectHost } from '../../src/components/common/toolbar/MediaReconnectOverlay';
 
@@ -138,6 +140,18 @@ describe('MediaReconnectHost', () => {
       expect(mocks.reconnectMedia).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Take over editing' }));
       expect(mocks.takeOverEditing).toHaveBeenCalledOnce();
+    } finally { mocks.session = { opening: { writable: true } }; }
+  });
+
+  it('says that the project was last edited in another folder instead of blaming another tab', async () => {
+    mocks.session = { opening: { writable: false, ownershipReason: 'needs-copy-restore' } } as typeof mocks.session;
+    mocks.takeOverEditing.mockResolvedValueOnce(false);
+    try {
+      render(<MediaReconnectHost />);
+      await waitFor(() => expect(screen.getByRole('dialog').textContent).toContain('last edited in another folder'));
+      expect(screen.getByRole('dialog').textContent).not.toContain('another tab');
+      fireEvent.click(screen.getByRole('button', { name: 'Continue here' }));
+      expect((await screen.findByRole('alert')).textContent).toBe('This is a copy');
     } finally { mocks.session = { opening: { writable: true } }; }
   });
 

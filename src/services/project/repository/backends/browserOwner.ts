@@ -28,16 +28,32 @@ export async function acquireBrowserOwner(locationId: string, repositoryId: stri
   return pending;
 }
 
+function openLocationHandles(): Promise<IDBDatabase> {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open('ms-repository-locations', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('handles', { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+/** The folder behind an `fsa:<id>` location, also after it was moved or deleted; null when it was forgotten. */
+export async function readFsaLocationHandle(id: string): Promise<FileSystemDirectoryHandle | null> {
+  const db = await openLocationHandles();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = db.transaction('handles').objectStore('handles').get(id);
+      request.onsuccess = () => resolve((request.result as { handle: FileSystemDirectoryHandle } | undefined)?.handle ?? null);
+      request.onerror = () => reject(request.error);
+    });
+  } finally { db.close(); }
+}
+
 /** Persist handles separately from transportable project records. Registration itself is locked. */
 export async function registerFsaLocation(handle: FileSystemDirectoryHandle): Promise<string> {
   if (!navigator.locks || !globalThis.indexedDB) return `fsa-readonly:${crypto.randomUUID()}`;
   return navigator.locks.request('ms.repository.location-registry', async () => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('ms-repository-locations', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('handles', { keyPath: 'id' });
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
+    const db = await openLocationHandles();
     try {
       let cursor: string | undefined;
       for (;;) {

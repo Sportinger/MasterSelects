@@ -153,6 +153,8 @@ export class NativeSceneRuntime {
   beginNativeBenchmark() { return this.pathTrace.beginNativeBenchmark(); }
 
   async initialize(_width: number, _height: number): Promise<boolean> {
+    // A nested composition's frame that started this went out without its 3D layers: draw again.
+    if (!this.initialized) this.host.requestRender?.();
     this.initialized = true;
     return true;
   }

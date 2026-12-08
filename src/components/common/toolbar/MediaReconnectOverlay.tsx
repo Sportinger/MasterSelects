@@ -10,7 +10,8 @@ import { mediaPickerStart, rememberPickerIdUsed } from '../../../services/projec
 import { getProjectMediaPickerContext } from '../../../services/project/projectMediaPicker';
 import { isLinkedMediaConnectionRunning, subscribeLinkedMediaConnection } from '../../../services/project/repository/transaction/editorLinkedMediaConnection';
 import { getEditorRepositorySession, subscribeEditorRepositorySession } from '../../../services/project/repository/transaction/editorMutationRuntime';
-import { takeOverEditing } from '../../../services/project/repository/lifecycle/editorWriterHandover';
+import { isOpenedElsewhere, MOVED_PROJECT_ACTION, MOVED_PROJECT_DETAIL } from '../../../services/project/repository/lifecycle/movedProject';
+import { getEditorWriterHandover, takeOverEditing } from '../../../services/project/repository/lifecycle/editorWriterHandover';
 import { InstallAppHint } from '../InstallAppHint';
 import '../ProjectNameDialog.css';
 import './RepositoryArchiveDialog.css';
@@ -89,6 +90,12 @@ export function MediaReconnectHost() {
   }, [visible, offlineNames, session, readOnly, connecting, refresh]);
   useEffect(() => { if (visible) dialog.current?.querySelector<HTMLElement>('[data-primary]')?.focus(); }, [visible, busy, foldersKnown]);
   if (!visible) return null;
+  const openedElsewhere = isOpenedElsewhere(session);
+  async function takeOver() {
+    setFailure(null);
+    // The dialog covers the toolbar, where the reason would be shown otherwise.
+    if (!await takeOverEditing() && openedElsewhere) setFailure(getEditorWriterHandover().getSnapshot().notice);
+  }
   const close = () => { if (!busy) { setDismissed(session); setNotes({}); } };
   async function run(chosenFolder?: FileSystemDirectoryHandle, options: MediaReconnectOptions = {}): Promise<boolean> {
     if (searching.current) return false;
@@ -147,9 +154,11 @@ export function MediaReconnectHost() {
         </div>
         <p>{busy ? `${PHASES[busy.phase]}${busy.total ? ` ${busy.done.toLocaleString()} / ${busy.total.toLocaleString()}` : ''}` : 'Opening the media of this composition'}</p>
       </div> : readOnly ? <>
-        <p>{fileCount(offline)} offline. This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.</p>
+        <p>{fileCount(offline)} offline. {openedElsewhere ? MOVED_PROJECT_DETAIL
+          : 'This project is open for editing in another tab, so this tab cannot save reconnected media. Take over editing here: the other tab saves its changes and switches to read-only.'}</p>
+        {openedElsewhere && failure && <p role="alert">{failure}</p>}
         <div className="repository-archive-actions">
-          <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void takeOverEditing(); }}>Take over editing</button>
+          <button data-primary onPointerUp={blurAfterPointer} onClick={() => { void takeOver(); }}>{openedElsewhere ? MOVED_PROJECT_ACTION : 'Take over editing'}</button>
         </div>
       </> : <>
         <p className="media-reconnect-summary">{fileCount(offline)} offline</p>

@@ -115,6 +115,7 @@ function createDispatcher(isPlaying = true) {
     renderLoop: {
       getIsPlaying: vi.fn(() => isPlaying),
       setHasActiveVideo: vi.fn(),
+      requestRender: vi.fn(),
     },
   } as unknown as RenderDeps;
 
@@ -937,6 +938,19 @@ describe('RenderDispatcher empty playback hold', () => {
       clipId: cameraClip.id,
     });
   });
+
+  it('draws again once the scene renderer exists, so a paused 3D scene returns after a GPU loss', async () => {
+    const { dispatcher, deps } = createDispatcher(false);
+    deps.sceneRenderer = null;
+    const layerData = [{ layer: { id: 'cube', is3D: true, source: { type: 'model' } } }] as unknown as LayerRenderData[];
+
+    dispatcher.sharedScene3DProcessor.process3DLayers(layerData, {} as GPUDevice, 1920, 1080);
+
+    // The frame itself goes out without the 3D layer.
+    expect(layerData).toHaveLength(0);
+    await vi.waitFor(() => expect(deps.renderLoop.requestRender).toHaveBeenCalled(), { timeout: 20_000 });
+    expect(deps.sceneRenderer).not.toBeNull();
+  }, 30_000);
 
   it('routes pure native gaussian-splat scenes through the shared scene renderer', () => {
     const { dispatcher, deps } = createDispatcher(false);

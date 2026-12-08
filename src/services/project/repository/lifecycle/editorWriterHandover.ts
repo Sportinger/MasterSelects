@@ -2,6 +2,7 @@ import { Logger } from '../../../logger';
 import { createWriterHandover, type HandoverChannel, type HandoverMessage, type WriterHandover } from './writerHandover';
 import type { RepositorySession } from '../RepositorySession';
 import { flushEditorRepository, getActiveRepositorySession, openEditorRepository, repositoryWorkspaceId, subscribeRepositoryLifecycle } from './editorRepositoryLifecycle';
+import { claimMovedProject, isOpenedElsewhere } from './movedProject';
 
 const log = Logger.create('WriterHandover');
 const CHANNEL_NAME = 'ms.repository.writer-handover';
@@ -105,6 +106,17 @@ export function installEditorWriterHandover(): () => void {
   return () => cleanup?.();
 }
 
+/** A project opened read-only because it was last edited in another folder: no tab can hand it over. */
+async function continueMovedProject(session: RepositorySession): Promise<boolean> {
+  let problem: string | null;
+  try {
+    problem = await claimMovedProject(session);
+    if (!problem && await reopenActiveProject()) return true;
+  } catch (error) { problem = error instanceof Error ? error.message : String(error); }
+  getEditorWriterHandover().reportFailure(problem ?? 'The project could not be opened for editing here.');
+  return false;
+}
+
 /**
  * The toolbar action. Folder permission is requested first, while the click
  * still counts as a user gesture; only then is the writing tab asked to hand over.
@@ -114,9 +126,11 @@ export async function takeOverEditing(): Promise<boolean> {
   const session = getActiveRepositorySession();
   if (session?.location.kind === 'fsa') {
     const handle = session.location.handle as FileSystemDirectoryHandle & { requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState> };
+    // Resolves without a prompt when access is already granted.
     const permission = handle.requestPermission ? await handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied' as const) : 'denied';
     if (permission !== 'granted') { current.reportFailure('Folder access was not granted, so this tab cannot write the project.'); return false; }
   }
+  if (session && isOpenedElsewhere(session)) return continueMovedProject(session);
   return current.requestTakeover();
 }
 

@@ -55,9 +55,17 @@ export async function attestWritableRepositoryLocation(repositoryId: string, loc
   finally { db?.close(); }
 }
 
+/** The place a repository was last written in; null when none is registered. */
+export async function readRegisteredRepositoryLocation(repositoryId: string): Promise<string | null> {
+  const db = await openRegistry();
+  try { return await update(db, repositoryId, existing => existing?.locationId ?? null); }
+  finally { db.close(); }
+}
+
 /**
  * Hands the writer identity to the verified copy of a project the app itself moved
- * (e.g. from the IndexedDB fallback into OPFS under a free folder name). Only the
+ * (e.g. from the IndexedDB fallback into OPFS under a free folder name), or to the folder
+ * a person moved the project to (lifecycle/movedProject.ts). Only the
  * registered source location may hand over; an unregistered repository is registered.
  */
 export async function moveRepositoryLocationIdentity(repositoryId: string, fromLocationId: string, toLocationId: string): Promise<boolean> {
