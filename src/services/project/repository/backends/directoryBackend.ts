@@ -4,6 +4,7 @@ import { CACHEABLE_FILE_BYTES, DirectoryFileCache, WrittenBytes, isOwnedSlotPath
 import { Logger } from '../../../logger';
 
 const log = Logger.create('RepositoryDirectoryBackend');
+const COMMITS_PREFIX = '.masterselects/commits/';
 const COMMIT_PATH = /^\.masterselects\/commits\/[^/]+\.json$/;
 /** Bytes per writable-stream write call (see the write loop). */
 const WRITE_CALL_BYTES = 4 * 1024 * 1024;
@@ -31,13 +32,21 @@ export function checkAbort(signal?: AbortSignal): void { if (signal?.aborted) th
 function translate(error: unknown): never { throw toRepositoryError(error); }
 const isNotFound = (error: unknown) => error instanceof DOMException && error.name === 'NotFoundError';
 
-export function directoryBackend(root: FileSystemDirectoryHandle, locationId: string, hasWritePermission = true, writableStreams = supportsRepositoryWritableStreams()): RepositoryBackend {
+export function directoryBackend(root: FileSystemDirectoryHandle, locationId: string, hasWritePermission = true, writableStreams = supportsRepositoryWritableStreams(), privateStorage = false): RepositoryBackend {
   let owner: RepositoryOwner | null = null;
   let releasing = false;
   let queue = Promise.resolve();
   // Commit files are immutable once written: each is read and hashed once, not on every publication.
   // Only final files are summarized here: an empty (torn) file is never cached, see the head check.
   const commitSummaries = new Map<string, CommitSummary | null>();
+  // Every save asks for all commit files twice, and a project keeps them all: on disk that gets slower with every
+  // save, and Chrome keeps memory for each listed handle. In browser storage (`privateStorage`) only the holder of
+  // the writer locks adds commits, so while this backend holds them it answers from what it listed and wrote
+  // itself. In a folder another computer or program can add files, so those listings always read the disk.
+  let knownCommits: string[] | null = null;
+  let commitWrites = 0;
+  const forgetKnownCommits = () => { commitWrites += 1; knownCommits = null; };
+  const keepsCommits = (prefix: string) => privateStorage && owner !== null && !releasing && prefix === COMMITS_PREFIX;
   // Commit paths whose write failed in this session after the file may have been created. If the cleanup
   // failed too (a paused SAF folder fails both), what is left is this session's own torn write.
   const failedCommitWrites = new Set<string>();
@@ -146,7 +155,7 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
     log.info(`Empty commit file not written by this session ignored and left in place: ${commitPath}`);
   }
   async function removeTornCommit(commitPath: string, size: number): Promise<boolean> {
-    files.forget(commitPath); commitSummaries.delete(commitPath);
+    files.forget(commitPath); commitSummaries.delete(commitPath); forgetKnownCommits();
     try {
       const { directory, name } = await parent(commitPath);
       await directory.removeEntry(name);
@@ -218,6 +227,7 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
           listedAbsent = !listedSelf;
         }
         if (replace && path !== 'project.msrepo.json' && !/^\.masterselects\/views\/[^/]+\/[^/]+\/[ab]\.json$/.test(path) && !/^\.masterselects\/cache\/startup\/[ab]\.json$/.test(path)) throw new RepositoryError('permission', 'Only inactive view or startup cache slots may be replaced');
+        if (COMMIT_PATH.test(path)) commitWrites += 1;
         const { directory, name } = await parent(path, true);
         // A slot replace drops its cached copy before the old bytes can be overwritten.
         if (replace) files.forgetContent(path);
@@ -280,10 +290,13 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
           if (COMMIT_PATH.test(path)) failedCommitWrites.add(path);
           throw new RepositoryError('corrupt', `Write did not complete: ${path}`);
         }
-        if (COMMIT_PATH.test(path)) { commitSummaries.delete(path); failedCommitWrites.delete(path); }
+        if (COMMIT_PATH.test(path)) {
+          commitSummaries.delete(path); failedCommitWrites.delete(path); commitWrites += 1;
+          if (knownCommits && !knownCommits.includes(path)) knownCommits = [...knownCommits, path].toSorted();
+        }
         const bytes = written.bytes();
         if (bytes) files.remember(path, bytes, stored.lastModified, writer.writerEpoch);
-      } catch (error) { translate(error); }
+      } catch (error) { if (COMMIT_PATH.test(path)) forgetKnownCommits(); translate(error); }
     };
     if (replace) {
       // Slot replaces do not wait behind content writes and may run concurrently with each other: they touch
@@ -307,13 +320,13 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
       if (owner) throw new RepositoryError('ownership', 'This backend already owns a repository');
       const acquired = await acquireBrowserOwner(locationId, repositoryId, signal);
       if (!acquired) return null;
-      releasing = false;
+      releasing = false; forgetKnownCommits();
       const wrapped = {
         writerEpoch: acquired.writerEpoch, assertOwned: () => acquired.assertOwned(),
         async release() {
           // Refuse new writes first (synchronously, see write()), then wait for every write started before:
           // the content queue and the slot replaces running beside it. Only then are the locks dropped.
-          releasing = true;
+          releasing = true; forgetKnownCommits();
           await queue; await Promise.allSettled([...slotWrites]);
           // Owned-slot bytes belong to this ownership epoch; another owner may rewrite the slots next.
           files.forgetOwnedSlots();
@@ -334,6 +347,11 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
       if (prefix && !prefix.endsWith('/')) repositoryPath(prefix); else if (prefix) repositoryPath(prefix.slice(0, -1));
       const now = Date.now();
       for (const [id, listing] of listings) if (listing.expires <= now) forgetListing(id);
+      if (keepsCommits(prefix) && knownCommits && !cursor.startsWith('directory-page:')) {
+        const from = cursor ? knownCommits.findIndex(path => path > cursor) : 0, paths = from < 0 ? [] : knownCommits.slice(from, from + limit);
+        return { paths, nextCursor: from >= 0 && from + limit < knownCommits.length ? paths.at(-1)! : null };
+      }
+      const writesBefore = commitWrites;
       let after = cursor;
       let continuedId: string | undefined;
       if (cursor.startsWith('directory-page:')) {
@@ -412,6 +430,7 @@ export function directoryBackend(root: FileSystemDirectoryHandle, locationId: st
       checkAbort(signal);
       if (snapshot) {
         const paths = snapshot.toSorted();
+        if (!after && keepsCommits(prefix) && commitWrites === writesBefore) knownCommits = paths;
         if (paths.length <= limit) return { paths, nextCursor: null };
         while (listings.size >= 4 || listingBytes + snapshotBytes > listingBudget) forgetListing(listings.keys().next().value!);
         const id = crypto.randomUUID();

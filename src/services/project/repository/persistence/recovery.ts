@@ -230,7 +230,10 @@ export async function recoverRepository(backend: RepositoryBackend, descriptor: 
       }
     }
   }));
-  await prefetchSegments(backend, discovered.map(path => manifests.get(path)?.commit).filter(commit => commit !== undefined), proofs, signal);
+  // Commits up to the confirmed state are not validated again below. Proofs of old segments are dropped after 4096,
+  // and reading those segments ahead at every save cost more with each further one.
+  const confirmedSequence = result.operationSequence;
+  await prefetchSegments(backend, discovered.map(path => manifests.get(path)?.commit).filter(commit => commit !== undefined && commit.lastOperation > confirmedSequence) as CommitManifest[], proofs, signal);
   for (;;) {
     let candidate: Awaited<ReturnType<typeof readCommit>> | null = null;
     for (const path of discovered) {

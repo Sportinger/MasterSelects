@@ -17,7 +17,7 @@ export function describeNotice(notice: CollabNotice): { text: string; detail?: s
     case 'restore-failed': return { text: 'Your value could not be put back', detail: 'What it belonged to is gone.' };
     case 'undo-kept': return { text: `${label} kept newer changes of others` };
     case 'not-shown': return { text: 'New edits cannot be shown here', detail: 'Nothing is lost. Reload this page to see them.' };
-    case 'undo-blocked': return { text: `${label} is not possible`, detail: 'Others have built on this edit.' };
+    case 'undo-blocked': return { text: `${label} is not possible`, detail: `Others have built on this edit or use its place. ${label} again to skip it.` };
   }
 }
 

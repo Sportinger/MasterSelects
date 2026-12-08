@@ -11,5 +11,5 @@ export async function createOpfsRepositoryBackend(path: string, store?: BrowserS
   const fallback = isFallbackStorageHandle(root);
   for (const part of parts) root = await root.getDirectoryHandle(part, { create: true });
   // Fallback handles write through their own streams, whatever FileSystemFileHandle supports.
-  return directoryBackend(root, browserRepositoryLocationId(fallback ? 'indexeddb' : 'opfs', path), true, fallback || supportsRepositoryWritableStreams());
+  return directoryBackend(root, browserRepositoryLocationId(fallback ? 'indexeddb' : 'opfs', path), true, fallback || supportsRepositoryWritableStreams(), true);
 }

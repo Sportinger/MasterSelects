@@ -2,6 +2,7 @@
 
 import { Logger } from '../../services/logger';
 import { copyVideoFrameUpright, fitTextureSize, mustCopyVideo } from './gpuUploadGuard';
+import { SourceTextureCache } from './sourceTextureCache';
 import { getCanvasVersion } from '../../services/canvasVersion';
 import {
   getCanvasSourceSize,
@@ -26,15 +27,13 @@ export class TextureManager {
   private device: GPUDevice;
 
   // Cached image textures (created from HTMLImageElement)
-  private imageTextures: Map<HTMLImageElement, GPUTexture> = new Map();
+  private imageTextures = new SourceTextureCache<HTMLImageElement, { texture: GPUTexture }>(({ texture }) => this.cachedImageViews.delete(texture));
 
   // Cached canvas textures (created from HTMLCanvasElement - for text clips)
   // Canvas reference changes when text properties change, so caching by reference is safe
-  private canvasTextures: Map<HTMLCanvasElement, GPUTexture> = new Map();
-  private canvasTextureSizes: Map<HTMLCanvasElement, { width: number; height: number }> = new Map();
-  private canvasTextureVersions: Map<HTMLCanvasElement, string> = new Map();
+  private canvasTextures = new SourceTextureCache<HTMLCanvasElement, { texture: GPUTexture; width: number; height: number; version: string }>(({ texture }) => this.cachedImageViews.delete(texture));
   // Source-sized copies of cropped text rasters, built only for passes that need them.
-  private expandedCanvasTextures: Map<HTMLCanvasElement, { texture: GPUTexture; view: GPUTextureView; key: string }> = new Map();
+  private expandedCanvasTextures = new SourceTextureCache<HTMLCanvasElement, { texture: GPUTexture; view: GPUTextureView; key: string }>();
 
   // Cached image texture views
   private cachedImageViews: Map<GPUTexture, GPUTextureView> = new Map();
@@ -72,7 +71,7 @@ export class TextureManager {
     if (width === 0 || height === 0) return null;
 
     // Check cache first
-    const cached = this.imageTextures.get(image);
+    const cached = this.imageTextures.get(image)?.texture;
     if (cached) return cached;
 
     try {
@@ -89,7 +88,7 @@ export class TextureManager {
         size
       );
 
-      this.imageTextures.set(image, texture);
+      this.imageTextures.set(image, { texture });
       return texture;
     } catch (e) {
       log.error('Failed to create image texture', e);
@@ -106,17 +105,17 @@ export class TextureManager {
     if (width === 0 || height === 0) return null;
 
     // Check cache first
-    const cached = this.canvasTextures.get(canvas);
-    if (cached) {
-      const cachedSize = this.canvasTextureSizes.get(canvas);
-      if (cachedSize?.width !== width || cachedSize?.height !== height) {
+    const entry = this.canvasTextures.get(canvas);
+    if (entry) {
+      const cached = entry.texture;
+      if (entry.width !== width || entry.height !== height) {
         this.removeCanvasTexture(canvas);
       } else {
         if (!isDynamicCanvas(canvas)) {
           return cached;
         }
 
-        if (isVersionedCanvas(canvas) && this.canvasTextureVersions.get(canvas) === getCanvasVersion(canvas)) {
+        if (isVersionedCanvas(canvas) && entry.version === getCanvasVersion(canvas)) {
           return cached;
         }
 
@@ -142,9 +141,7 @@ export class TextureManager {
         size
       );
 
-      this.canvasTextures.set(canvas, texture);
-      this.canvasTextureSizes.set(canvas, { width, height });
-      this.canvasTextureVersions.set(canvas, getCanvasVersion(canvas));
+      this.canvasTextures.set(canvas, { texture, width, height, version: getCanvasVersion(canvas) });
       return texture;
     } catch (e) {
       log.error('Failed to create canvas texture', e);
@@ -158,16 +155,16 @@ export class TextureManager {
     const size = fitTextureSize(this.device, canvas.width, canvas.height);
     if (size.width === 0 || size.height === 0) return false;
 
-    const texture = this.canvasTextures.get(canvas);
-    if (!texture) return false;
+    const entry = this.canvasTextures.get(canvas);
+    if (!entry) return false;
 
     try {
       this.device.queue.copyExternalImageToTexture(
         { source: canvas },
-        { texture },
+        { texture: entry.texture },
         size
       );
-      this.canvasTextureVersions.set(canvas, getCanvasVersion(canvas));
+      entry.version = getCanvasVersion(canvas);
       return true;
     } catch (e) {
       log.error('Failed to update canvas texture', e);
@@ -210,7 +207,7 @@ export class TextureManager {
     const key = `${getCanvasVersion(canvas)}:${frame.x},${frame.y},${canvas.width}x${canvas.height}:${frame.frameWidth}x${frame.frameHeight}`;
     const cached = this.expandedCanvasTextures.get(canvas);
     if (cached?.key === key) return cached.view;
-    cached?.texture.destroy();
+    this.expandedCanvasTextures.delete(canvas);
     try {
       // New textures start transparent, so only the cropped pixels need copying.
       const texture = this.device.createTexture({
@@ -229,7 +226,6 @@ export class TextureManager {
       this.expandedCanvasTextures.set(canvas, { texture, view, key });
       return view;
     } catch (e) {
-      this.expandedCanvasTextures.delete(canvas);
       log.error('Failed to expand cropped canvas texture', e);
       return null;
     }
@@ -237,7 +233,7 @@ export class TextureManager {
 
   // Get cached canvas texture
   getCachedCanvasTexture(canvas: HTMLCanvasElement): GPUTexture | undefined {
-    return this.canvasTextures.get(canvas);
+    return this.canvasTextures.get(canvas)?.texture;
   }
 
   // Create or reuse GPU texture from ImageBitmap (for native helper decoded frames).
@@ -324,7 +320,7 @@ export class TextureManager {
 
   // Get cached image texture
   getCachedImageTexture(image: HTMLImageElement): GPUTexture | undefined {
-    return this.imageTextures.get(image);
+    return this.imageTextures.get(image)?.texture;
   }
 
   // Import external texture - true zero-copy from video decoder
@@ -451,20 +447,11 @@ export class TextureManager {
   // Clear all caches
   clearCaches(): void {
     // Destroy all cached textures to free VRAM immediately
-    for (const texture of this.imageTextures.values()) {
-      texture.destroy();
-    }
-    for (const texture of this.canvasTextures.values()) {
-      texture.destroy();
-    }
     for (const texture of this.videoFrameTextures.values()) {
       texture.destroy();
     }
     this.imageTextures.clear();
     this.canvasTextures.clear();
-    this.canvasTextureSizes.clear();
-    this.canvasTextureVersions.clear();
-    for (const entry of this.expandedCanvasTextures.values()) entry.texture.destroy();
     this.expandedCanvasTextures.clear();
     this.cachedImageViews.clear();
     this.videoFrameTextures.clear();
@@ -480,26 +467,13 @@ export class TextureManager {
 
   // Remove a specific image from cache
   removeImageTexture(image: HTMLImageElement): void {
-    const texture = this.imageTextures.get(image);
-    if (texture) {
-      texture.destroy();
-      this.imageTextures.delete(image);
-      this.cachedImageViews.delete(texture);
-    }
+    this.imageTextures.delete(image);
   }
 
   // Remove a specific canvas from cache
   removeCanvasTexture(canvas: HTMLCanvasElement): void {
-    this.expandedCanvasTextures.get(canvas)?.texture.destroy();
     this.expandedCanvasTextures.delete(canvas);
-    const texture = this.canvasTextures.get(canvas);
-    if (texture) {
-      texture.destroy();
-      this.canvasTextures.delete(canvas);
-      this.canvasTextureSizes.delete(canvas);
-      this.canvasTextureVersions.delete(canvas);
-      this.cachedImageViews.delete(texture);
-    }
+    this.canvasTextures.delete(canvas);
   }
 
   destroy(): void {
