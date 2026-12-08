@@ -78,7 +78,7 @@ beforeEach(async () => {
   await store.flush();
   // The change arrives after the lifecycle's own save and before the copy starts.
   state.beforeTarget = async () => { write(LATE_VIEW, ['folder']); };
-  state.session = { location: { kind: 'opfs', path: 'source' }, descriptor, coordinator: {
+  state.session = { opening: { writable: true }, location: { kind: 'opfs', path: 'source' }, descriptor, coordinator: {
     receipt: () => ({ views: { ...views } }),
     flush: async (receipt?: { views: Record<string, number> }) => store.flush(receipt?.views),
     getProjection: () => ({ entities: new Map([[PROJECT_ENTITY_KEY, entity]]) }),
@@ -98,6 +98,17 @@ describe('copying the open project while a view is still being written', () => {
   it('Save As names the copy before the editor can edit it', async () => {
     await createRepositoryAt({ kind: 'opfs', path: 'copy' }, ' Copy ', true);
     expect(state.written.map(root => root.value.name)).toEqual(['Copy']);
+  });
+
+  it('Save As works from a read-only tab whose changed views are not on disk', async () => {
+    const session = state.session as { coordinator: { receipt(): unknown; flush(): Promise<void> } };
+    state.beforeTarget = async () => {};
+    session.coordinator.receipt = () => ({ views: { 'media/selectedIds': 1, [LATE_VIEW]: 2 } });
+    session.coordinator.flush = async () => {};
+    Object.assign(session, { opening: { writable: false }, client: { request: async () => ['media/selectedIds'] } });
+    await createRepositoryAt({ kind: 'opfs', path: 'copy' }, 'Copy', true);
+    expect(viewPath()).toBeUndefined();
+    expect([...copy.files.keys()].some(path => path.includes(encodeURIComponent('media/selectedIds')))).toBe(true);
   });
 
   it('Backup takes the latest view along', async () => {

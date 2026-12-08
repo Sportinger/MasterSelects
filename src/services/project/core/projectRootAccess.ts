@@ -99,14 +99,26 @@ export function getProjectWriteSupportError(): string | null {
 
 let persistenceDenialLogged = false;
 let handlePersistenceRequested = false;
+let persistenceRequest: Promise<boolean> | null = null;
 
 /**
  * Browser-managed storage is evictable by default: under storage pressure the
  * browser may drop OPFS project data as well as IndexedDB-held FSA handles and
  * caches. Requesting persistence is the only defence the platform offers, so
  * ask before the first browser-storage write rather than after data exists.
+ *
+ * Firefox asks the person and answers only once they did, maybe never: opening browser storage uses
+ * `requestPersistentStorage` and does not wait. Callers during an open question share it.
  */
-export async function ensurePersistentStorage(): Promise<boolean> {
+export function ensurePersistentStorage(): Promise<boolean> {
+  persistenceRequest ??= askForPersistentStorage().finally(() => { persistenceRequest = null; });
+  return persistenceRequest;
+}
+
+/** Asks without waiting: a later yes covers everything already stored, so no project step depends on it. */
+export function requestPersistentStorage(): void { void ensurePersistentStorage(); }
+
+async function askForPersistentStorage(): Promise<boolean> {
   if (typeof navigator === 'undefined' || typeof navigator.storage?.persist !== 'function') {
     return false;
   }
@@ -140,7 +152,7 @@ export async function ensurePersistentStorage(): Promise<boolean> {
 export function requestPersistenceForStoredHandles(): void {
   if (handlePersistenceRequested) return;
   handlePersistenceRequested = true;
-  void ensurePersistentStorage();
+  requestPersistentStorage();
 }
 
 /**
@@ -161,7 +173,7 @@ export interface ProjectRootPickerOptions {
 
 export async function acquireProjectRoot(mode: ProjectRootMode, options: ProjectRootPickerOptions = {}): Promise<FileSystemDirectoryHandle | null> {
   if (mode === 'opfs') {
-    await ensurePersistentStorage();
+    requestPersistentStorage();
     try {
       // OPFS (retried once while WebKit's storage process resumes), or the
       // IndexedDB fallback when the browser refuses OPFS outright.

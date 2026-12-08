@@ -61,6 +61,8 @@ waits for asynchronous renderer resources before making the preview ready.
 Timeouts and unsupported runtimes terminate with a visible error rather than
 an indefinite loading state. Destroy/reinitialize invalidates older recovery
 work, and retained output canvases are rebound to the replacement device.
+The 3D scene renderer is recreated by the first frame that needs it and then
+requests another frame, so a paused 3D scene comes back without a seek or edit.
 
 GPU objects that live outside the engine resources (module-level renderers and
 caches) register with `registerGpuDeviceOwner` (`src/engine/core/gpuDeviceOwners.ts`)

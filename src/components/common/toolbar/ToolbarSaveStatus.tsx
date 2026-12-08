@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getActiveRepositorySession, getRepositoryLifecycleState, isScratchRepository } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
+import { isOpenedElsewhere, MOVED_PROJECT_DETAIL } from '../../../services/project/repository/lifecycle/movedProject';
 import { describeBrowserStorageFailure } from '../../../services/project/core/browserStorageFailure';
 import { FALLBACK_STORAGE_NOTICE, isBrowserStorageFallbackActive } from '../../../services/project/core/browserStorageRoot';
 import { getFolderAccessPause } from '../../../services/project/folderAccess/folderAccessPause';
@@ -17,7 +18,7 @@ function readStatus() {
   // The IndexedDB fallback may vanish with the private window: say so and offer the archive export.
   const temporary = session.location.kind === 'opfs' && isBrowserStorageFallbackActive();
   const local = temporary ? ' - Temporary storage' : session.location.kind === 'opfs' ? ' - Browser local' : '';
-  if (!session.opening.writable) return { phase: 'unsaved', label: 'Read-only' + local, detail: session.opening.ownershipReason
+  if (!session.opening.writable) return { phase: 'unsaved', label: 'Read-only' + local, detail: isOpenedElsewhere(session) ? MOVED_PROJECT_DETAIL : session.opening.ownershipReason
     ? 'This tab can browse history. ' + (session.opening.recovery.warnings.at(-1) ?? 'This project location cannot be written.')
     : 'This tab can browse history. Use Take over editing to edit here.' };
   // Not a failed save: the browser paused folder access and the changes wait in this tab.

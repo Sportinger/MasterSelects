@@ -10,6 +10,7 @@ import {
   getRepositoryLifecycleState,
   isScratchRepository,
 } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
+import { isOpenedElsewhere, MOVED_PROJECT_DETAIL } from '../../../services/project/repository/lifecycle/movedProject';
 import { describeBrowserStorageFailure } from '../../../services/project/core/browserStorageFailure';
 import { isRepositoryFilesMissingError } from '../../../services/project/repository/contracts';
 import { FALLBACK_STORAGE_NOTICE, isBrowserStorageFallbackActive } from '../../../services/project/core/browserStorageRoot';
@@ -27,6 +28,8 @@ export interface PhoneStorageState {
   detail: string;
   /** Another tab writes this project and this tab can ask for it. */
   canTakeOver?: boolean;
+  /** It was last edited in another folder: a tap checks that folder instead of asking a tab. */
+  movedHere?: boolean;
 }
 
 /** Same decision order as the desktop toolbar's save status, reduced to four phone phases. */
@@ -44,6 +47,7 @@ function readPhoneStorageStatus(): PhoneStorageState {
   }
   const state = session.coordinator.getStatus();
   const temporary = session.location.kind === 'opfs' && isBrowserStorageFallbackActive();
+  if (isOpenedElsewhere(session)) return { phase: 'pending', label: 'Read-only', detail: MOVED_PROJECT_DETAIL, canTakeOver: true, movedHere: true };
   if (!session.opening.writable) {
     return {
       phase: 'pending',
@@ -72,12 +76,12 @@ function readPhoneStorageStatus(): PhoneStorageState {
 }
 
 function sameStatus(a: PhoneStorageState, b: PhoneStorageState): boolean {
-  return a.phase === b.phase && a.label === b.label && a.detail === b.detail && a.canTakeOver === b.canTakeOver;
+  return a.phase === b.phase && a.label === b.label && a.detail === b.detail && a.canTakeOver === b.canTakeOver && a.movedHere === b.movedHere;
 }
 
 /** The phone counterpart of the toolbar's Take over editing button. */
-async function takeOverHere(showToast: (message: string, kind?: 'info' | 'error') => void): Promise<void> {
-  showToast('Taking over editing from the other tab…', 'info');
+async function takeOverHere(showToast: (message: string, kind?: 'info' | 'error') => void, movedHere = false): Promise<void> {
+  showToast(movedHere ? 'Checking the folder this project was last edited in…' : 'Taking over editing from the other tab…', 'info');
   const done = await takeOverEditing();
   if (!done) showToast(getEditorWriterHandover().getSnapshot().notice ?? 'The other tab did not hand over. Close it, then try again.', 'error');
 }
@@ -103,7 +107,7 @@ export function PhoneStorageStatus() {
       aria-label={`${status.label}. ${status.detail}${status.canTakeOver ? ' Tap to edit here.' : ''}`}
       onPointerUp={(event) => event.currentTarget.blur()}
       onClick={() => {
-        if (status.canTakeOver) void takeOverHere(showToast);
+        if (status.canTakeOver) void takeOverHere(showToast, status.movedHere);
         else showToast(status.detail, status.phase === 'failed' ? 'error' : 'info');
       }}
     >
