@@ -212,8 +212,15 @@ Moving between the stores never locks a project read-only: the writer registry
 (`ms-repository-identity-locations`) treats `opfs:<origin>:<path>` and
 `indexeddb:<origin>:<path>` of one repository as the same project changing
 store, and a moved temporary project that gets a new folder name takes over the
-writer registration from its verified source. Copies at any other location still
-open read-only (Copy/Restore). Renaming (also inside Save As and Keep in this
+writer registration from its verified source. A project folder found at any other
+place opens read-only, because it may be a copy. **Continue here** (toolbar, the
+Reconnect media dialog, or a tap on Read-only on a phone) makes the new folder the
+project's place, but only when its old folder no longer exists or holds no project
+or a different one; the browser may ask for access to the old folder to check that.
+If the project is still there, or it cannot be checked, the project stays read-only
+and the message suggests Save As. An old folder that comes back later (a drive that
+was not connected) opens read-only. The check and the change run under the project's
+writer lock (`lifecycle/movedProject.ts`). Renaming (also inside Save As and Keep in this
 browser) rewrites only the project root, so media carrying repository-internal
 source-identity proofs no longer abort these moves.
 
@@ -715,6 +722,7 @@ projects as well as cached handles.
 - **"Folder access was paused by the browser":** click **Re-allow** and accept
   the browser prompt; choose "Allow on every visit" or install the app to avoid
   it. Queued changes are saved afterwards.
+- **Project is read-only after its folder was moved:** choose **Continue here**.
 - **Project is read-only:** use **Take over editing** in the toolbar. If the
   writing tab does not answer within a few seconds while it still holds the
   lock (a frozen or suspended tab), the toolbar says so: switch to that tab or

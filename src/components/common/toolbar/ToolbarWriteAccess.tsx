@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { getEditorWriterHandover, takeOverEditing } from '../../../services/project/repository/lifecycle/editorWriterHandover';
+import { isOpenedElsewhere, MOVED_PROJECT_ACTION, MOVED_PROJECT_DETAIL } from '../../../services/project/repository/lifecycle/movedProject';
 import { HANDOVER_STALE_NOTICE, type WriterHandoverState } from '../../../services/project/repository/lifecycle/writerHandover';
 import { focusStableToolbarControl } from './toolbarFocusFallback';
 import './ToolbarSaveStatus.css';
@@ -19,11 +20,13 @@ function describeWriter(state: WriterHandoverState): string {
   return 'Another tab of this browser is editing this project.';
 }
 
-/** Null when this tab writes, nothing is open, or the project can only be made writable by Copy/Restore. */
+/** Null when this tab writes, nothing is open, or the browser cannot tell where the project was last edited. */
 function readView(): WriteAccessView | null {
   const session = getActiveRepositorySession();
-  if (!session || session.opening.writable || session.opening.ownershipReason) return null;
+  if (!session || session.opening.writable) return null;
   const state = getEditorWriterHandover().getSnapshot();
+  if (isOpenedElsewhere(session)) return { label: MOVED_PROJECT_ACTION, detail: MOVED_PROJECT_DETAIL, busy: false, notice: state.notice, stale: false };
+  if (session.opening.ownershipReason) return null;
   const free = state.writerLockHeld === false;
   const action = free
     ? 'Enable editing reopens the project here with write access.'
