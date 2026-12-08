@@ -5,6 +5,7 @@ import { updateTimelineClips } from '../../../stores/mediaStore/slices/fileManag
 import { useTimelineStore } from '../../../stores/timeline';
 import type { ArtifactManifest } from '../../../artifacts/types';
 import { Logger } from '../../logger';
+import { runEditorOwnRevision } from '../../project/repository/transaction/editorMutationRuntime';
 import { RemoteFile, isStandIn, markStandIn, prepareRemoteFiles, type RemoteBytes } from '../../mediaRuntime/remoteFile';
 import { createRenderablePrimaryMediaObjectUrl } from '../../project/mediaObjectUrlManager';
 import { applyRelinkMatch, mediaNeedsRelink } from '../../project/relinkMedia';
@@ -85,9 +86,12 @@ async function attach(media: MediaFile): Promise<boolean> {
 function show(id: string, file: File, url?: string): void {
   if (!mediaNeedsRelinkNow(id)) return;
   url ??= URL.createObjectURL(file);
-  useMediaStore.setState(state => ({ files: state.files.map(item => item.id === id ? { ...item, file, url } : item) }));
-  useTimelineStore.setState(state => ({ clips: state.clips.map(clip => clip.source?.mediaFileId === id && !clip.file?.size ? { ...clip, needsReload: true } : clip) }));
-  void updateTimelineClips(id, file, { generateThumbnails: false, invalidateCaches: false }).catch(error => log.warn('A clip could not use the shared media', error));
+  // Only this device changes: no Undo step and no entry in anybody's history.
+  runEditorOwnRevision('Show shared media', 'background', () => {
+    useMediaStore.setState(state => ({ files: state.files.map(item => item.id === id ? { ...item, file, url } : item) }));
+    useTimelineStore.setState(state => ({ clips: state.clips.map(clip => clip.source?.mediaFileId === id && !clip.file?.size ? { ...clip, needsReload: true } : clip) }));
+  });
+  void updateTimelineClips(id, file, { generateThumbnails: false, invalidateCaches: false, source: 'background' }).catch(error => log.warn('A clip could not use the shared media', error));
 }
 const mediaNeedsRelinkNow = (id: string): boolean => { const media = useMediaStore.getState().files.find(item => item.id === id); return !!media && mediaNeedsRelink(media); };
 

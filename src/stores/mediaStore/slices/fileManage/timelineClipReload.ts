@@ -1,3 +1,4 @@
+import type { TimelineClip } from '../../../../types/timeline';
 import { captureEditorAsyncMutation } from '../../../../services/project/repository/transaction/editorAsyncMutation';
 import { thumbnailCacheService } from '../../../../services/thumbnailCacheService';
 import { readLottieMetadata } from '../../../../services/vectorAnimation/lottieMetadata';
@@ -19,6 +20,9 @@ import {
 } from './sourceReplacementCache';
 import { bindRuntimeToClip } from '../../../../services/mediaRuntime/clipBindings';
 
+/** A setting of the clip, not of the file: a reload keeps it. */
+const sceneEffectorsOf = ({ source }: TimelineClip): { threeDEffectorsEnabled?: boolean } => source?.threeDEffectorsEnabled === undefined ? {} : { threeDEffectorsEnabled: source.threeDEffectorsEnabled };
+
 /**
  * Update timeline clips with reloaded file.
  * Rebinds video/audio clip sources to the replacement file runtime.
@@ -28,6 +32,8 @@ export type UpdateTimelineClipsOptions = {
   generateThumbnails?: boolean;
   invalidateCaches?: boolean;
   fileHash?: string;
+  /** Revision source; a system source such as 'background' makes no Undo step. */
+  source?: string;
 };
 
 export async function updateTimelineClips(
@@ -38,7 +44,7 @@ export async function updateTimelineClips(
   const generateThumbnails = options.generateThumbnails !== false;
   const shouldInvalidateCaches = options.invalidateCaches !== false;
   const originalTimeline = useTimelineStore.getState(), timelineSessionId = originalTimeline.timelineSessionId;
-  const binding = captureEditorAsyncMutation('Reload timeline source', () => useTimelineStore.getState().timelineSessionId === timelineSessionId && useMediaStore.getState().files.find(entry => entry.id === mediaFileId)?.file === file);
+  const binding = captureEditorAsyncMutation('Reload timeline source', () => useTimelineStore.getState().timelineSessionId === timelineSessionId && useMediaStore.getState().files.find(entry => entry.id === mediaFileId)?.file === file, { source: options.source });
   const timelineStore = new Proxy(originalTimeline, { get(target, key, receiver) {
     const value = Reflect.get(target, key, receiver);
     if (key !== 'updateClip') return value;
@@ -96,6 +102,7 @@ export async function updateTimelineClips(
           type: 'video' as const,
           naturalDuration,
           mediaFileId,
+          ...sceneEffectorsOf(clip),
         },
       };
       const runtimeClip = bindRuntimeToClip({ ...clip, ...updates }, { file, mediaFileId });
@@ -115,6 +122,7 @@ export async function updateTimelineClips(
             type: 'audio',
             naturalDuration,
             mediaFileId,
+            ...sceneEffectorsOf(clip),
           },
         });
         continue;
@@ -128,6 +136,7 @@ export async function updateTimelineClips(
           type: 'audio' as const,
           naturalDuration,
           mediaFileId,
+          ...sceneEffectorsOf(clip),
         },
       };
       const runtimeClip = bindRuntimeToClip({ ...clip, ...updates }, { file, mediaFileId });
@@ -145,6 +154,7 @@ export async function updateTimelineClips(
           imageUrl,
           naturalDuration,
           mediaFileId,
+          ...sceneEffectorsOf(clip),
         },
       });
     } else if (isVectorAnimationSourceType(sourceType)) {

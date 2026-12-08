@@ -6,6 +6,7 @@ import { convertCompositions } from '../../../projectCompositionSerialization';
 import { encodeCompositionClip, encodeCompositionTrack } from '../../domains/projectDomains';
 import { entityKey } from '../../domains/jsonBoundary';
 import { signalAssetItemToProjectMetadata } from '../../../../../stores/mediaStore/helpers/signalItems';
+import { isStandIn } from '../../../../mediaRuntime/remoteFile';
 import { changedItems, type DomainMutationPlan } from '../domainMutationAdapter';
 import { assertListKnown, emptyPlan, existingAggregate, ensureRootField, membership, reference, replaceAggregate } from './aggregatePlan';
 import { encodedPatch } from './projectPatchCodec';
@@ -55,6 +56,8 @@ const FINGERPRINT = /^[a-f0-9]{64}$/i;
  */
 export function keepsVerifiedSource(before: MediaItem | null | undefined, after: MediaItem | null | undefined, identity: EntityDTO | undefined): boolean {
   if (!before || !after || !(after.file instanceof Blob)) return false;
+  // A preview from another device shows the same original; what the project knows about it stays, for everyone.
+  if (isStandIn(after.file)) return true;
   const value = object(identity?.value);
   if (value?.identityStatus !== 'verified' || value.byteLength !== after.file.size) return false;
   const previous = before.fileHash ?? '', next = after.fileHash ?? '';
