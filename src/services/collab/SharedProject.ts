@@ -113,6 +113,8 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     next.mode = mode; next.hooks = hooks; next.events = events; next.connectDevice(deviceId, { ...state, retained: [...retained.filter(entry => !known.has(entry.operationId) && entry.sequence <= state.sequence), ...state.retained] });
     if (missing.length) next.publish({ revisionId: crypto.randomUUID(), label: 'Edits of a closed tab', source: 'background', createdAt: Date.now(), changes: missing.map(change => next.withReferences(change)) }, state.sequence);
     next.storedBlocks.clear(); next.storeOutbox(state.outbox, state.nextOrdinal);
+    // What still waited for this editor keeps waiting under the new hooks.
+    next.show([]);
     return next;
   }
   private connectDevice(deviceId: string, state: CollabClientState): void {
@@ -154,7 +156,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     const { author: _author, ...plain } = revision;
     this.coordinator.publishSharedRevision(this.mode === 'device' ? { ...revision, shared: { ...this.position(sequence), ...(undoes ? { undoes } : {}) } } : plain);
   }
-  /** Another tab edited through this one. */
+  /** An undo here, or another tab edited through this one. */
   showEdited(writes: readonly LogicalEntityChange[]): void { this.show(writes.map(write => write.entityKey)); }
   close(): void { this.client.disconnect(); this.coordinator.bindShared(null); }
 
@@ -195,7 +197,12 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   /** Known once the room answered; until then edits wait in the outbox. */
   private mayEdit(): boolean { const role = this.client.member?.role; return role === undefined || role === 'edit' || role === 'manage'; }
   ready(): boolean { return this.hooks.ready?.() ?? true; }
-  settled(changes: readonly LogicalEntityChange[]): void { this.hooks.project(changes); }
+  settled(changes: readonly LogicalEntityChange[]): void {
+    try { this.hooks.project(changes); } catch (error) {
+      this.coordinator.holdUnshown(changes);
+      log.error('Changes of others could not be shown yet and wait for the next change', error);
+    }
+  }
 
   availability(): { canUndo: boolean; canRedo: boolean } { return { canUndo: this.undoStack.canUndo, canRedo: this.undoStack.canRedo }; }
   async navigate(direction: 'undo' | 'redo'): Promise<CheckoutResult | null> {
@@ -209,11 +216,10 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     }
     if (plan.kept.length) this.hooks.notice({ kind: 'undo-kept', label, steps: plan.kept });
     if (plan.status === 'nothing') return { status: 'cancelled', revisionId: last.operationId };
-    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, plan.body);
+    const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, plan.body, undefined, writes => this.showEdited(writes));
     this.reported.set(operationId, JSON.stringify(plan.kept));
     if (outcome.status !== 'applied') return { status: 'failed', revisionId: last.operationId, error: outcome.status };
     this.undoStack.reversed(direction, step.source, operationId, outcome.writes);
-    this.show(outcome.writes.map(write => write.entityKey));
     return { status: 'applied', revisionId: operationId };
   }
 
@@ -264,7 +270,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   }
   private show(keys: readonly EntityKey[]): void {
     const changes = this.coordinator.applyShared(keys);
-    if (changes.length) this.hooks.project(changes);
+    if (changes.length) this.settled(changes);
   }
 
   private readonly storedRetained = new Map<number, string>();

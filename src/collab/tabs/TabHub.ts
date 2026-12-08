@@ -71,7 +71,7 @@ export class TabHub {
     if (this.known.size > KNOWN) this.known.delete(this.known.values().next().value!);
     this.client.setForeign(operationId, true);
     // An edit that does not fit here is passed on all the same: every replica then rejects it, and its tab says so.
-    this.show(this.client.pass(operationId, JSON.parse(payload) as OperationBody, scope));
+    this.client.pass(operationId, JSON.parse(payload) as OperationBody, scope, this.show);
   }
   private state(): TabState {
     const { client } = this, { lineage, devices } = client.order, pending = client.pending.map(plain), open = new Set(pending.map(entry => entry.operationId));

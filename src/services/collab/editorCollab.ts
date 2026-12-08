@@ -180,9 +180,9 @@ export function runForTab([command, value]: unknown[]): Promise<unknown> {
   }
   return Promise.resolve();
 }
-/** Connecting a project waits for the end of a drag. */
+/** Connecting a project waits for the end of a drag and until this editor shows what others changed. */
 export async function untilNoOpenEdits(session: RepositorySession): Promise<void> {
-  while (session.coordinator.hasOpenEdits()) await new Promise(resolve => setTimeout(resolve, 50));
+  while (session.coordinator.hasOpenEdits() || session.coordinator.hasWaitingChanges()) await new Promise(resolve => setTimeout(resolve, 50));
 }
 
 /** Fetches the shared state and opens it as an own copy on this device. */

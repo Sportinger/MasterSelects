@@ -28,7 +28,7 @@ const timeline = () => useTimelineStore.getState(), clip = (id: string) => timel
 const solid = (id: string, startTime: number) => createMockClip({ id, trackId: 'video-1', file: undefined, name: `Solid ${id}`, startTime, duration: 2, outPoint: 2, source: { type: 'solid', naturalDuration: 2 } as TimelineClip['source'], solidColor: '#ff0000' } as Partial<TimelineClip>);
 const composition = (id: string, timelineData: Composition['timelineData']): Composition => ({ id, name: id, type: 'composition', parentId: null, createdAt: 0, width: 1920, height: 1080, frameRate: 25, duration: 60, backgroundColor: '#000', timelineData });
 const CLIPS = entityKey('membership', 'main', 'clips');
-let cleanup: (() => void) | undefined, shared: SharedProject, coordinator: ProjectTransactionCoordinator, sequence = 0;
+let cleanup: (() => void) | undefined, shared: SharedProject, coordinator: ProjectTransactionCoordinator, sequence = 0, busy = false, broken = false;
 
 function install() {
   const main = composition('main', createSerializableTimelineState(timeline())), other = composition('other', createSerializableTimelineState({ ...timeline(), clips: [], clipKeyframes: new Map() }));
@@ -42,7 +42,7 @@ function install() {
   for (const [key, entity] of encoded.entities) coordinator.write(seed, key, entity);
   coordinator.commit(seed);
   cleanup = installEditorRepositorySession({ opening: { writable: true }, coordinator, updateView: async () => 1 } as unknown as RepositorySession);
-  shared = SharedProject.open(coordinator, 'me', { sequence: 0, ownOrdinal: 0, lineage: [], devices: [] }, { outbox: [], nextOrdinal: 1 }, { project: changes => projectSharedChanges(changes, coordinator.getEntities()), notice: () => {}, ready: () => !isEditorCancelling() });
+  shared = SharedProject.open(coordinator, 'me', { sequence: 0, ownOrdinal: 0, lineage: [], devices: [] }, { outbox: [], nextOrdinal: 1 }, { project: changes => { if (broken) throw new Error('not shown'); projectSharedChanges(changes, coordinator.getEntities()); }, notice: () => {}, ready: () => !busy && !isEditorCancelling() });
   const member = { memberId: 'me', name: 'Me', kind: 'person', role: 'edit' } as const;
   shared.client.connect(() => {}); shared.client.receive({ type: 'welcome', lineage: [{ term: 't', at: 0 }], fork: null, member, members: [member], head: 0, floor: 0, snapshot: null, deviceSequence: 1 });
   sequence = 0;
@@ -105,6 +105,18 @@ describe('changes of other members in the open editor', () => {
     expect(clip('a')).toMatchObject({ name: 'Theirs', transform: { opacity: 0.3 } });
     expect(shared.client.pending).toHaveLength(1); expect(shared.client.pending[0]!.body.steps.every(step => step.entity === key('a'))).toBe(true);
     expectSavedEqualsShown();
+  });
+  it('what waited for the editor comes along with the next change', () => {
+    const fresh = (id: string, startTime: number) => ({ [key(id)]: { ...savedClip('a')!, id, startTime }, [CLIPS]: (value: unknown) => [...(value as JsonValue[]), { $repositoryEntity: key(id) }] });
+    busy = true; remote(fresh('c', 20)); expect(timeline().clips).toHaveLength(2);
+    busy = false; remote(fresh('d', 30));
+    expect(timeline().clips.map(item => item.id)).toEqual(['a', 'b', 'c', 'd']); expectSavedEqualsShown();
+  });
+  it('an own edit never deletes what the editor failed to show', () => {
+    broken = true; remote({ [key('c')]: { ...savedClip('a')!, id: 'c', startTime: 20 }, [CLIPS]: value => [...(value as unknown as JsonValue[]), { $repositoryEntity: key('c') }] });
+    expect(timeline().clips).toHaveLength(2); broken = false;
+    useTimelineStore.setState({ clips: [...timeline().clips, solid('d', 30)] });
+    expect(timeline().clips.map(item => item.id).toSorted()).toEqual(['a', 'b', 'c', 'd']); expectSavedEqualsShown();
   });
   it('shows the other change after the own drag is cancelled', () => {
     const drag = beginEditorTransaction('Drag', 'gesture');
