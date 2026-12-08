@@ -573,7 +573,7 @@ export function PreviewCanvasMount({
           </div>
         )}
 
-        {isEngineReady && motionPathOverlayProps.visible && (
+        {isEngineReady && overlays.motionPath && motionPathOverlayProps.visible && (
           <div
             className="preview-motion-path-overlay-host"
             style={{
@@ -588,6 +588,8 @@ export function PreviewCanvasMount({
               width={canvasSize.width}
               height={canvasSize.height}
               {...motionPathOverlayProps}
+              handles={overlays.motionPathHandles ? motionPathOverlayProps.handles : []}
+              onionPositions={overlays.motionPathGhosts ? motionPathOverlayProps.onionPositions : []}
             />
           </div>
         )}

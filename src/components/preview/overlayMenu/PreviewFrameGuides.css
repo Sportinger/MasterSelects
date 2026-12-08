@@ -39,6 +39,25 @@
   text-shadow: 0 0 2px #000000, 0 1px 2px #000000;
 }
 
+/* Answers a ruler shortcut that has no visible result. */
+.preview-overlay-notice {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  z-index: 21;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 /* Hidden tool overlays: what they draw disappears, their input surface keeps working. */
 .hide-mask-outlines .mask-outline,
 .hide-mask-outlines .mask-edge,

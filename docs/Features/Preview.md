@@ -386,7 +386,7 @@ The menu lists an overlay only in the modes that can draw it.
 
 **Layers** has the frames, scale handles, center point and names of 2D layers, the motion path with its handles, and the null handle. You can still drag a layer when its frame is hidden. Hidden scale handles cannot be grabbed.
 
-**Canvas** has **Action safe** (93 % of the picture), **Title safe** (90 %), **Thirds**, **Center cross** and **Picture border**, all off by default. **Rulers & guides** and **Transparency grid** hide those two in single modes; the main switch for them is under **This Preview**. `Shift+R` brings the rulers back, also in a mode that hides them, as long as overlays are shown.
+**Canvas** has **Action safe** (93 % of the picture), **Title safe** (90 %), **Thirds**, **Center cross** and **Picture border**, all off by default. **Rulers & guides** and **Transparency grid** hide those two in single modes; the main switch for them is under **This Preview**. `Shift+R` brings the rulers back, also in a mode that hides them, as long as overlays are shown. With all overlays off, in a 3D camera view or in the Source Monitor, a short message says why no rulers appear.
 
 **Tools** has masks, color windows, the color reference, tracking, roto, SAM 2, faces, flock guides and the render region. A mask, track or region stays visible while you draw it. Clicks still select in roto and SAM 2 when their colors are hidden.
 
@@ -398,7 +398,7 @@ The choices per mode are stored in this browser and apply to all previews. They 
 
 ### Technical details
 
-`src/services/previewOverlayCatalog.ts` lists every overlay with its modes and defaults and resolves the current mode; the menu and the preview both read it. `src/stores/previewOverlayStore.ts` persists only the choices that differ from the defaults. The engine draws the visible gizmo: previews of the main picture share `engineStore.sceneGizmoVisible`, a preview with its own edit camera sends `viewportOverride.sceneGizmoVisible`.
+`src/services/previewOverlayCatalog.ts` lists every overlay with its modes and defaults and resolves the current mode; the menu and the preview both read it. `src/stores/previewOverlayStore.ts` persists only the choices that differ from the defaults. The engine draws the visible gizmo: previews of the main picture share `engineStore.sceneGizmoVisible`, which is on while one of them wants the gizmo (`useSharedSceneGizmo.ts`). A preview that hides it meanwhile renders its own picture, but only while a clip is selected in a composition with 3D content. A preview with its own edit camera sends `viewportOverride.sceneGizmoVisible`. `tests/unit/previewOverlaySwitches.test.tsx` checks for every switch that its overlay appears and disappears.
 
 ---
 

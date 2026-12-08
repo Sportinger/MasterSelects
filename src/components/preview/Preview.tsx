@@ -412,6 +412,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   usePreviewInitialEditCameraView(initialEdit, editCameraModeActive, setEditCameraView);
 
   const {
+    activeSharedSceneOverlayContent,
     canvasClickSceneNavCamera,
     freeCanvasNavigationMode,
     layerTransformMode,
@@ -455,12 +456,15 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     tracks,
   });
   const {
-    mode: overlayMode, overlays, toggleVisibleRulers, toggleVisibleTransparency, transparencyVisible,
+    mode: overlayMode, needsOwnPicture, overlays, rulersNotice, rulersVisible, toggleVisibleRulers, toggleVisibleTransparency, transparencyVisible,
   } = usePreviewOverlayVisibility({
     enabled: sceneObjectOverlayEnabled,
     input: { editCameraModeActive, editMode, isPlaying, maskPanelActive: isEditableSource && maskPanelActive, sceneNavEnabled, textClipEditMode },
+    rulersBlockedBy: sourceMonitorActive ? 'source' : usesPanelSizedEditViewport ? 'camera' : null,
     showRulers, showsSharedPicture: isEditableSource && !usesPanelSizedEditViewport, showTransparencyGrid, toggleRulers, toggleTransparency,
   });
+  // Only a selected 3D object has a gizmo; without one the shared picture is already clean.
+  const ownGizmoFreePicture = needsOwnPicture && activeSharedSceneOverlayContent && selectedClipId !== null;
   const viewportOverride = useMemo(() => usesPanelSizedEditViewport && containerSize.width > 0 && containerSize.height > 0
     ? {
         width: containerSize.width,
@@ -468,7 +472,10 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
         cameraOverride: previewCameraOverride,
         sceneGizmoVisible: overlays.gizmo,
       }
-    : null, [containerSize.height, containerSize.width, overlays.gizmo, previewCameraOverride, usesPanelSizedEditViewport]);
+    : ownGizmoFreePicture
+      ? { width: effectiveResolution.width, height: effectiveResolution.height, cameraOverride: null, sceneGizmoVisible: false }
+      : null, [containerSize.height, containerSize.width, effectiveResolution.height, effectiveResolution.width, overlays.gizmo,
+    ownGizmoFreePicture, previewCameraOverride, usesPanelSizedEditViewport]);
 
   usePreviewRenderTargetRegistration({
     canvasRef,
@@ -696,7 +703,6 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
     viewNavigationEnabled,
   });
 
-  const rulersVisible = showRulers && overlays.rulers && !sourceMonitorActive && !usesPanelSizedEditViewport;
   const canvasZoom = usePreviewCanvasZoom({
     enabled: displayedCompIsStill && !sourceMonitorActive && !usesPanelSizedEditViewport,
     fittedSize: canvasSize, containerSize, rulerInset: rulersVisible ? PREVIEW_RULER_SIZE : 0,
@@ -772,10 +778,8 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
   });
   const motionPathOverlayProps = useMemo(() => ({
     ...rawMotionPathOverlayProps,
-    visible: rawMotionPathOverlayProps.visible && overlays.motionPath,
-    handles: overlays.motionPathHandles ? rawMotionPathOverlayProps.handles : [],
-    onionPositions: motionPathOnionVisible && overlays.motionPathGhosts ? rawMotionPathOverlayProps.onionPositions : [],
-  }), [motionPathOnionVisible, overlays, rawMotionPathOverlayProps]);
+    onionPositions: motionPathOnionVisible ? rawMotionPathOverlayProps.onionPositions : [],
+  }), [motionPathOnionVisible, rawMotionPathOverlayProps]);
 
   const setMotionNullPropertyValueAtTime = useCallback((
     clipId: string,
@@ -983,6 +987,7 @@ export function Preview({ panelId, source, showTransparencyGrid, showRulers = fa
           compositionSize={effectiveResolution}
         />
       )}
+        {rulersNotice && <div className="preview-overlay-notice" role="status">{rulersNotice}</div>}
       </div>
       {/* Beside the container: events inside the menu must not reach the preview's pointer and key handlers. */}
       {overlayMenuAnchor && !sourceMonitorActive && (
