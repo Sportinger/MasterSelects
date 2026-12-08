@@ -282,16 +282,17 @@ export class SharedScene3DProcessor {
     if (!renderer || !renderer.isInitialized) {
       if (!this.sceneRendererInitializing && !renderer?.isInitialized) {
         this.sceneRendererInitializing = true;
-        import('../../native3d/NativeSceneRenderer').then(({ getNativeSceneRenderer }) => {
+        void import('../../native3d/NativeSceneRenderer').then(async ({ getNativeSceneRenderer }) => {
           const r = getNativeSceneRenderer();
-          r.initialize(width, height).then((ok) => {
-            if (ok) {
-              d.sceneRenderer = r;
-              log.info('Shared scene renderer initialized lazily');
-            }
-            this.sceneRendererInitializing = false;
-          });
-        });
+          if (!await r.initialize(width, height)) return;
+          d.sceneRenderer = r;
+          log.info('Shared scene renderer initialized lazily');
+          // This frame went out without its 3D layers. A paused editor draws no other one by itself, so after
+          // a GPU loss the scene stayed missing until the next seek or edit.
+          d.renderLoop?.requestRender();
+        }).catch(error => {
+          log.warn('Shared scene renderer could not be initialized; the next frame tries again', error);
+        }).finally(() => { this.sceneRendererInitializing = false; });
       }
       for (let i = indices3D.length - 1; i >= 0; i--) {
         layerData.splice(indices3D[i], 1);
