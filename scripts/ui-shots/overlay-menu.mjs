@@ -37,7 +37,7 @@ try {
     store().setPlayheadPosition(1);
     store().selectClip(cube);
   });
-  await page.locator('.preview-edit-btn').first().click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).last().click();
   await page.waitForTimeout(2000);
   const overlayButton = page.getByRole('button', { name: 'Hide overlays' }).first();
   await overlayButton.click({ button: 'right' });
