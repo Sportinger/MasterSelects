@@ -106,3 +106,11 @@ it('continues at once when the only ordering device reloads, but never from some
   joining.join('edit'); world.wait(HOST_GRACE_MS); expect(joining.room.hosting).toBe(false); joining.vanish();
   const again = new Device(world, 'A', ann.identity, ann.client.replica.entities, { lineage, sequence: ann.client.replica.sequence }); again.join(); expect(again.room.hosting).toBe(true);
 });
+it('does not make the others wait when the ordering device reloads while they stay', async () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit');
+  ann.paint('red'); const { lineage } = ann.client.order, stored = { lineage, sequence: ann.client.replica.sequence };
+  ann.vanish(); ben.paint('blue');
+  const again = new Device(world, 'A', ann.identity, ann.client.replica.entities, stored); again.join();
+  expect([again, ben].filter(device => device.room.hosting)).toHaveLength(1);
+  world.wait(1000); expect(again.color).toBe('blue'); await same(again, ben);
+});

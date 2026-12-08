@@ -116,7 +116,7 @@ async function open(request: Extract<StorageRequest, { type: 'open' }>, signal: 
       if (actual.format !== descriptor.format || actual.formatVersion !== 1 || actual.repositoryId !== descriptor.repositoryId || actual.lineageId !== descriptor.lineageId)
         throw new RepositoryError('conflict', 'Repository descriptor identity changed before opening');
       const supported = new Set(['records-v1', 'views-v1', 'sha256', 'shared-v1']);
-      if (actual.requiredReaderCapabilities.some(value => !supported.has(value))) throw new RepositoryError('unsupported', 'Repository requires a newer reader');
+      if (actual.requiredReaderCapabilities.some(value => !supported.has(value))) throw new RepositoryError('unsupported', 'This project needs a newer version of MasterSelects. Reload the page to update.');
     }
 
     owner = await backend.acquireOwner(descriptor.repositoryId, signal);

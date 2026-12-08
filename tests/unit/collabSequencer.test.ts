@@ -55,7 +55,7 @@ describe('sequencer rights', () => {
     cluster.store.saveMember({ ...identity('eve'), role: 'edit' });
     const seen: CollabServerMessage[] = [], link = { send: (message: CollabServerMessage) => { seen.push(message); }, close: () => {} };
     cluster.sequencer.connect(link, 'eve');
-    cluster.sequencer.receive(link, { type: 'hello', protocol: 1, rules: COLLAB_RULES_VERSION, deviceId: ed.deviceId, since: 0 });
+    cluster.sequencer.receive(link, { type: 'hello', protocol: 1, rules: COLLAB_RULES_VERSION, deviceId: ed.deviceId, since: 0, lineage: [] });
     expect(seen).toEqual([{ type: 'denied', code: 'device' }]);
   });
   it('turns away clients with other rules instead of letting them drift apart', () => {

@@ -106,8 +106,8 @@ export class Room {
     else if (message.hosting && this.mayHost(link) && message.hosting === record.term && (record.host === null || record.host === link.deviceId)) this.storage.save({ ...record, host: link.deviceId, vacantSince: null });
     else if (record.host === link.deviceId) this.vacate(); // it started again and no longer holds the order
     this.announce();
-    // Alone there is nobody to wait for who could know more.
-    this.elect(message.position.term === record.term && this.record.left === link.deviceId && [...this.links.values()].every(candidate => candidate === link || !this.mayHost(candidate)));
+    // The device everybody is waiting for is back: nobody else could know more.
+    this.elect(message.position.term === record.term && this.record.left === link.deviceId);
   }
   private vacate(): void {
     this.storage.save({ ...this.record, host: null, left: this.record.host ?? this.record.left, vacantSince: this.now() });
