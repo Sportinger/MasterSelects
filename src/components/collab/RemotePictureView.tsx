@@ -11,7 +11,7 @@ export function RemotePictureView({ width, height, offset }: { width: number; he
   return (
     <div className="collab-remote-picture" style={{ width, height, ...(offset ? { translate: `${offset.x}px ${offset.y}px` } : {}) }}>
       <canvas ref={canvas} />
-      <span role="status">{picture.hidden ? `${picture.from}’s MasterSelects window is in the background, so the picture stands still` : `Picture from ${picture.from}’s computer`}</span>
+      <span role="status">{picture.hidden ? `MasterSelects is in the background on ${picture.from}, so the picture stands still` : `Picture from ${picture.from}`}</span>
     </div>
   );
 }

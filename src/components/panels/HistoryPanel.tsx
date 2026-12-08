@@ -4,6 +4,7 @@ import { RepositoryHistoryReader, HISTORY_PAGE_SIZE, type HistoryCollection, typ
 import type { CoordinatorStatus } from '../../services/project/repository/transaction/ProjectTransactionCoordinator';
 import { revisionSourceDisplayLabel as historyDisplayLabel } from '../../services/project/repository/history/revisionSourceLabel';
 import { useEditReviewStore } from '../../stores/editReviewStore';
+import { EditStoryView } from './history/EditStoryView';
 import { EditReviewView } from './history/EditReviewView';
 import { historyCollections as collections } from './history/historyCollections';
 import { HistoryViewSelect } from './history/HistoryViewSelect';
@@ -15,7 +16,7 @@ interface IndexStatus { phase: 'ready' | 'rebuilding' | 'fallback'; scannedRecor
 /** History of the project, its variants, and own edits that did not end up as made. */
 export function HistoryPanel() {
   const view = useEditReviewStore(state => state.view);
-  return view === 'variants' ? <VariantsView /> : view === 'review' ? <EditReviewView /> : <RevisionHistory />;
+  return view === 'story' ? <EditStoryView /> : view === 'variants' ? <VariantsView /> : view === 'review' ? <EditReviewView /> : <RevisionHistory />;
 }
 function RevisionHistory() {
   const session = useSyncExternalStore(subscribeEditorRepositorySession, getEditorRepositorySession, () => null);

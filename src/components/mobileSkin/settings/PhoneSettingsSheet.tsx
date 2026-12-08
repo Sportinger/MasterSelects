@@ -9,6 +9,7 @@ import { PhoneSheet } from '../sheets/PhoneSheet';
 import { usePhoneUiStore } from '../state/phoneUiStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { isLegacyMobileDockLayoutEnabled } from '../../../stores/dockStore/legacyMobileLayout';
+import { useCollabStore } from '../../../stores/collabStore';
 import { hasHostedAiSession, useAccountStore } from '../../../stores/accountStore';
 import { reloadForAppUpdate } from '../../../services/appUpdate/reloadForAppUpdate';
 import { blurTappedControl, PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
@@ -53,6 +54,8 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
   const resolveUnlocked = useSettingsStore((state) => state.resolveThemeUnlocked);
   const hosted = useAccountStore((state) => hasHostedAiSession(state.session));
   const authenticated = useAccountStore((state) => state.session?.authenticated === true);
+  const shared = useCollabStore((state) => state.roomId !== null);
+  const sharing = useCollabStore((state) => state.available) || shared;
   const youtubeKeySaved = useSettingsStore((state) => state.youtubeApiKey.length > 0);
   const [draft, setDraft] = useState<PhoneSettingsDraft>(readPhoneSettingsDraft);
   const storedTranscription = phoneTranscriptionAvailability(draft.transcriptionProvider, hosted);
@@ -191,6 +194,15 @@ export const PhoneSettingsSheet: PhoneSheetComponent = () => {
           <span>YouTube search key<small>{youtubeKeySaved ? 'Saved on this device' : 'Not set'}</small></span>
           <span className="phone-settings__state">›</span>
         </button>
+
+        {sharing && (
+          <>
+            <h3 className="phone-lib__section">Edit together</h3>
+            <div className="phone-lib__bar">
+              <button type="button" className="phone-lib__button" data-testid={IDS.together} onClick={() => { closeSheet(); useCollabStore.getState().setDialog('share'); }}>{shared ? 'People in this project' : 'Share project'}</button>
+            </div>
+          </>
+        )}
 
         <h3 className="phone-lib__section">Account</h3>
         <div className="phone-lib__bar">

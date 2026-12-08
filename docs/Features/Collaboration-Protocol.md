@@ -134,6 +134,35 @@ marked "Picture from Ann's computer". Moving pictures are small; as soon as you 
 The other person's playhead and view stay as they are. Once the media is here, your own preview takes over. This
 needs a direct connection, and the other editor window must be visible: browsers stop drawing in the background.
 
+On a phone or a weak computer you can choose this yourself: open the people dialog (on a phone under **Settings**,
+**Edit together**) and pick the other computer under **Preview picture**.
+
+The Export panel shows **Render on** while other computers are here. If originals are missing on your device, the
+export runs on the computer that has them, and the finished file comes to you. The other person can go on working and
+can stop it. Animatics and FFmpeg exports always run on your own device.
+
+## Running a show together
+
+On the computer at the projector, open the list of people and tick **This computer shows the output**. Everyone who
+may edit then has three buttons in the top bar:
+
+- **Go** plays the output from your own playhead.
+- **Show frame** shows the frame at your playhead and stays there.
+- **Pause** stops the output.
+
+Until you press one, your playhead is yours: you can prepare the next scene while the show runs. Edits reach the
+output at once. The output computer ignores the keyboard, and after a reload it goes on where the show is by then. The
+top bar warns if it plays previews instead of originals. All of this also works in a local network without internet.
+
+Sound, colour and edit can work at the same time: everybody opens their own workspace in the bar at the bottom, and
+layouts stay private.
+
+## Replay
+
+In the History panel, choose **Replay** to watch how the open composition grew, edit by edit, with the name of who
+made each one. It shows the clips on the timeline, not the picture. Alone, **Restore** takes the project back to that
+edit. With others in the project it is off, because it would take back their work.
+
 ## Technical details
 
 Code: `src/collab/` (pure protocol, no browser objects), `src/services/collab/` (editor and network),
@@ -302,6 +331,27 @@ One computer renders for at most two people.
 Measured on one computer with a GPU and burnt-in frame numbers: 40 of 40 samples correct while playing, the exact
 PNG 300 to 450 ms after a jump and identical to the host preview, first picture after about 8 seconds (4 of them
 waiting for the preview). Two real networks, Safari and Firefox are not measured.
+
+`collabStore.pictureFrom` asks one chosen device at once, also when the media is here.
+
+### Export on another computer
+
+`sharedExport.ts` uses the media line (`MediaExchange`) with the asks `export`, `export-state`, `export-part` and
+`export-stop`. The start and the file need a direct connection. The host waits until it has the sequence the asking
+device had, then opens a fresh stage page, which exports there; edits that arrive meanwhile wait, as in every export.
+One job at a time; it ends when the asking device leaves, and the file is kept for 10 minutes at most. One export is
+never split: encoders of different GPUs write different codec parameters, and feedback effects need a continuous run.
+
+### Show output
+
+Cues travel in the presence state (`cue`, `output`), so they need no operation and leave no history. The highest
+number counts; cues of people who may not edit are ignored. `showOutput.ts` keeps the running place in
+`sessionStorage`.
+
+### Background work
+
+A preview from another device changes only this device: it is written as source `background`, makes no Undo step, and
+keeps the verified identity and the analysis results of the original.
 
 ### Testing
 

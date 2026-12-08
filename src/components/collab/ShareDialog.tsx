@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { CollabRole } from '../../collab/protocol';
+import { getActiveProject } from '../../services/collab/editorCollab';
+import { otherDevices } from '../../services/collab/stage/renderDevice';
 import { getCollabName, setCollabName } from '../../services/collab/roomSocket';
 import { NativeHelperClient } from '../../services/nativeHelper/NativeHelperClient';
 import { useAccountStore } from '../../stores/accountStore';
@@ -11,7 +13,7 @@ const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
-  const { roomId, room, member, connection, relayed, watchers, available, lanRoom, offlineEditor } = useCollabStore();
+  const { roomId, room, member, connection, relayed, watchers, available, lanRoom, offlineEditor, deviceId, pictureFrom } = useCollabStore();
   const signedIn = useAccountStore(state => state.session?.authenticated === true), openAuthDialog = useAccountStore(state => state.openAuthDialog);
   const [name, setName] = useState(getCollabName), [where, setWhere] = useState<'internet' | 'network'>(available ? 'internet' : 'network'), [role, setRole] = useState<CollabRole>('edit');
   const [link, setLink] = useState<string | null>(null), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
@@ -39,6 +41,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     </CollabDialog>
   );
   const online = new Set(room?.peers.map(peer => peer.memberId)), manages = member?.role === 'manage' && room?.online === true;
+  // The tab that speaks for this device receives the picture.
+  const devices = getActiveProject()?.remotePicture && (member?.role === 'edit' || member?.role === 'manage') ? otherDevices({ room, member, deviceId }) : [];
   const invite = () => run(async () => {
     const created = await (await collab()).inviteToProject(role); setLink(created);
     // Without clipboard access the link stays selectable in the field.
@@ -73,6 +77,14 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      {devices.length > 0 && (
+        <label className="collab-picture">Preview picture
+          <select value={pictureFrom ?? ''} onChange={event => useCollabStore.setState({ pictureFrom: event.target.value || null })}>
+            <option value="">From this device</option>
+            {devices.map(device => <option key={device.id} value={device.id}>From {device.name.replace(/^Your/u, 'your')}</option>)}
+          </select>
+        </label>
+      )}
       {manages && (
         <div className="collab-invite">
           <select aria-label="Access for the invitation" value={role} onChange={event => { setRole(event.target.value as CollabRole); setLink(null); }}>

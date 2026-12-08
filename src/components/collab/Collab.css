@@ -1,4 +1,14 @@
 @layer overlays {
+  .show-controls { display: flex; align-items: center; gap: 4px; margin-right: 6px; font-size: 11px; white-space: nowrap; }
+  .show-controls span { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .show-controls .show-warning { color: #f2c94c; }
+  .toolbar .show-controls button, .show-cover button { height: 22px; padding: 0 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .show-cover { position: fixed; inset: 0; z-index: 10030; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(5, 8, 13, 0.85); color: var(--text-primary); font-size: 13px; }
+  .show-cover strong { font-size: 18px; }
+  .show-cover span { color: var(--text-secondary); }
+  .show-cover button { height: 30px; padding: 0 14px; }
+  :is(.show-controls, .show-cover) button:focus { outline: none; }
+  :is(.show-controls, .show-cover) button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .collab-remote-picture { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
   .collab-remote-picture canvas { display: block; width: 100%; height: 100%; }
   .collab-remote-picture span { position: absolute; left: 8px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; }

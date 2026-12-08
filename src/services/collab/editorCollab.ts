@@ -138,7 +138,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const { setState } = useCollabStore, editor = editorHooks(session);
   let connection: CollabConnection = 'offline';
   const showConnection = (next: CollabConnection): void => { connection = next; setState({ connection: next }); };
-  setState({ ...COLLAB_IDLE, roomId: record.roomId,
+  setState({ ...COLLAB_IDLE, roomId: record.roomId, deviceId: record.deviceId,
     messages: session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [] });
   const unsealed = !record.key && !record.lan;
   if (unsealed) setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'This project is no longer connected to others', detail: 'It was shared before sharing was encrypted. To work together again, share a duplicate of it.' }] }));
@@ -246,6 +246,7 @@ export function runForTab([command, value]: unknown[]): Promise<unknown> {
   switch (command) {
     case 'share': return shareProject(value as 'internet' | 'network' | undefined);
     case 'media': return import('./media/sharedMedia').then(({ askForTab }) => askForTab(value as MediaAsk));
+    case 'ask': return import('./stage/sharedExport').then(({ askDevice }) => { const { device, ask } = value as { device: string; ask: MediaAsk }; return askDevice(device, ask); });
     case 'invite': return inviteToProject(value as CollabRole);
     case 'manage': manageRoom(value as ManageMessage); break;
     case 'pause': pauseLan(value as boolean); break;

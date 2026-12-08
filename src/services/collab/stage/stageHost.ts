@@ -9,7 +9,7 @@ const log = Logger.create('StageHost');
 const READY_MS = 40_000, KEEP_MS = 3000, MAX_STAGES = 2;
 
 /** A second editor inside this page, with its own playhead and renderer. The person here does not see or hear it. */
-class StageFrame implements PictureSource {
+export class StageFrame implements PictureSource {
   private frame: HTMLIFrameElement | null = null;
   private page: StagePage | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -18,9 +18,10 @@ class StageFrame implements PictureSource {
   async open(): Promise<ProgramTapHandle> {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    const page = this.page ??= await this.load(), handle = await page.open();
+    const page = await this.start(), handle = await page.open();
     return { ...handle, close: () => { handle.close(); this.timer ??= setTimeout(() => this.remove(), KEEP_MS); } };
   }
+  async start(): Promise<StagePage> { return this.page ??= await this.load(); }
   remove(): void { if (this.timer) clearTimeout(this.timer); this.timer = null; this.frame?.remove(); this.frame = null; this.page = null; }
   private async load(): Promise<StagePage> {
     const frame = this.frame = document.createElement('iframe');

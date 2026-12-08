@@ -17,7 +17,7 @@ import { isStagePage } from './stage/stageProtocol';
 const log = Logger.create('TabCollab');
 /** A reloading tab comes back within this time. */
 const ALONE_MS = 3000;
-type Shared = Pick<ReturnType<typeof useCollabStore.getState>, 'roomId' | 'connection' | 'member' | 'waiting' | 'room' | 'lanRoom' | 'relayed'>;
+type Shared = Pick<ReturnType<typeof useCollabStore.getState>, 'roomId' | 'deviceId' | 'connection' | 'member' | 'waiting' | 'room' | 'lanRoom' | 'relayed'>;
 type HubMessage = TabHubMessage | { type: 'stored-field'; key: string; value: JsonValue } | { type: 'sharing'; state: Shared };
 type Dependencies = { references?: RecordReference[]; blobs?: BlobReference[] };
 /** What the first tab has selected is not a starting point for the second one. */
@@ -47,7 +47,7 @@ function serve(session: RepositorySession, seat: WriterSeat): () => void {
   const tabs = new Map<string, (message: HubMessage) => void>();
   let hub: TabHub | null = null, aloneTimer: ReturnType<typeof setTimeout> | null = null, stopped = false;
   const broadcast = (message: HubMessage): void => { for (const tab of tabs.keys()) seat.send(tab, message); };
-  const sharing = (): HubMessage => { const { roomId, connection, member, waiting, room, lanRoom, relayed } = useCollabStore.getState(); return { type: 'sharing', state: { roomId, connection, member, waiting, room, lanRoom, relayed } }; };
+  const sharing = (): HubMessage => { const { roomId, deviceId, connection, member, waiting, room, lanRoom, relayed } = useCollabStore.getState(); return { type: 'sharing', state: { roomId, deviceId, connection, member, waiting, room, lanRoom, relayed } }; };
   /** Not shared and nobody else here: the project goes back to its plain history. */
   const endAlone = (): void => {
     if (aloneTimer) clearTimeout(aloneTimer);

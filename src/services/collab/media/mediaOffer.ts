@@ -6,7 +6,7 @@ import { isLinkedMediaDeferred, requestLinkedMedia } from '../../project/linkedM
 import type { JsonValue } from '../../project/repository/contracts';
 import type { RepositorySession } from '../../project/repository/RepositorySession';
 import { getEditorRepositorySession } from '../../project/repository/transaction/editorMutationRuntime';
-import type { MediaAnswerer } from './mediaExchange';
+import { isExportAsk, type MediaAnswerer } from './mediaExchange';
 import { readPiece } from './pieceCache';
 import { StreamMaker } from './streamMaker';
 
@@ -46,7 +46,8 @@ function isOriginal(session: RepositorySession, id: string): boolean {
   return false;
 }
 /** Answers other devices of the room. Only files of the open project can be asked for. */
-export const answerMedia: MediaAnswerer = async (ask, direct) => {
+export const answerMedia: MediaAnswerer = async (ask, direct, device) => {
+  if (isExportAsk(ask)) return device ? (await import('../stage/sharedExport')).answerExport(ask, direct, device) : null;
   if (ask.kind === 'artifact') {
     const session = getEditorRepositorySession();
     if (!session) return null;

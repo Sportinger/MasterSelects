@@ -1,3 +1,6 @@
+import type { WebCodecsExportRunnerResult } from '../../../components/export/runners/webCodecsExportRunner';
+import type { ExportProgress } from '../../../engine/export';
+import type { ExportSettings } from './sharedExport';
 import type { PictureSource } from '../pictureLinks';
 
 /** Where a remote editor is, sent to the computer that renders for them. */
@@ -6,7 +9,7 @@ export interface StageStill { composition: string; frame: number; width: number;
 /** The bytes of a still follow in parts. */
 export type StageMessage = { moving: true } | { ended: true } | { hidden: boolean } | { still: StageStill };
 /** What the hidden page offers to the editor around it. */
-export interface StagePage extends Pick<PictureSource, 'open' | 'shape'> { connect(channel: RTCDataChannel): void }
+export interface StagePage extends Pick<PictureSource, 'open' | 'shape'> { connect(channel: RTCDataChannel): void; export(composition: string, settings: ExportSettings, progress: (progress: ExportProgress) => void): Promise<WebCodecsExportRunnerResult> }
 declare global { interface Window { masterSelectsStage?: StagePage } }
 
 export const STAGE_PATH = '/editor/stage';

@@ -3,13 +3,14 @@
 
 import { useEffect, useState } from 'react';
 import { PHONE_SKIN_ROOT_CLASS, PHONE_TEST_IDS } from './contracts';
+import { CollabHost } from '../collab/CollabHost';
 import { PhoneHome } from './home/PhoneHome';
 import { PhonePreview } from './preview/PhonePreview';
 import { subscribePhoneHomeRequests } from './shell/phoneHomeRequests';
 import { PhoneBootStatus } from './runtime/PhoneBootStatus';
 import { PhoneProjectLoadingView } from './runtime/PhoneProjectLoadingView';
 import { usePhoneColorScheme } from './runtime/phoneColorScheme';
-import { usePhoneRuntime } from './runtime/PhoneRuntimeContext';
+import { usePhoneProjectSelection, usePhoneRuntime } from './runtime/PhoneRuntimeContext';
 import { PhoneRuntimeHost } from './runtime/PhoneRuntimeHost';
 import { PhoneShell } from './shell/PhoneShell';
 import { PhoneSheetHost } from './sheets/PhoneSheetHost';
@@ -19,6 +20,7 @@ import './PhoneApp.css';
 
 function PhoneWorkspace() {
   const { status } = usePhoneRuntime();
+  const { markProjectSelected } = usePhoneProjectSelection();
   const [homeRequested, setHomeRequested] = useState(false);
 
   // The top bar and the project sheet ask for the home screen; any open sheet closes first.
@@ -54,6 +56,7 @@ function PhoneWorkspace() {
       <PhoneSheetHost />
       <PhoneProjectLoadingView booting={false} coverOtherLoads={!showHome} />
       <PhoneBootStatus />
+      <CollabHost onProjectOpened={() => { markProjectSelected(); setHomeRequested(false); }} />
     </>
   );
 }

@@ -5,7 +5,7 @@ import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
 export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
-export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string }
+export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string; /** Someone exports on this computer; it can be stopped here. */ stopExport?: boolean }
 interface CollabStore {
   /** Room of the open project, null while it is not shared. */
   roomId: string | null;
@@ -25,8 +25,13 @@ interface CollabStore {
   relayed: boolean;
   /** People who watch the programme picture of this device. */
   watchers: string[];
-  /** The preview comes from the computer of this person, because media is missing here. `hidden`: their window is in the background and draws nothing. */
+  /** The preview comes from this computer ("Ann’s computer"), because media is missing here or it was chosen. `hidden`: their window is in the background and draws nothing. */
   remotePicture: { from: string; hidden: boolean } | null;
+  /** This device in the room. */ deviceId: string | null;
+  /** Device whose picture the preview shows by choice, although the media is here; for a phone beside a strong computer. */
+  pictureFrom: string | null;
+  /** Device chosen for video exports, 'here' for this one; null: where the files are. */
+  exportOn: string | null;
   /** What happened to own edits; nothing is taken back silently. */
   messages: CollabMessage[];
   /** Whether this device keeps the editor for networks without internet. */
@@ -36,7 +41,7 @@ interface CollabStore {
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 /** Live state of the shared project for the interface. Nothing here is saved. */

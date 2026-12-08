@@ -6,6 +6,7 @@ import { useDockStore } from '../../stores/dockStore';
 import { useEditReviewStore } from '../../stores/editReviewStore';
 import { JoinDialog } from './JoinDialog';
 import { PresenceOverlay } from './PresenceOverlay';
+import { ShowOutputCover } from './ShowControls';
 import { ShareDialog } from './ShareDialog';
 import './Collab.css';
 
@@ -45,6 +46,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
   return (
     <>
       {connected && <PresenceOverlay />}
+      {connected && <ShowOutputCover />}
       {dialog === 'share' && <ShareDialog onClose={() => setDialog(null)} />}
       {dialog === 'join' && invitation && <JoinDialog key={invitation} link={invitation} onClose={() => setDialog(null)} onJoined={() => { setDialog(null); onProjectOpened(); }} />}
       {message && (
@@ -54,7 +56,8 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
           {message.restore && <button type="button" className="collab-message-action" onClick={() => { const { restore } = message; dismissMessage(message.id); void import('../../services/collab/editorCollab').then(({ restoreOwnValues }) => restoreOwnValues(restore!)); }}>Use mine</button>}
           {message.comment && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); void showComment(message.comment!); }}>Show</button>}
           {message.review && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); useEditReviewStore.setState({ view: 'review' }); useDockStore.getState().activatePanelType('history'); }}>Show list</button>}
-          <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>
+          {message.stopExport && <button type="button" className="collab-message-action" onClick={() => { void import('../../services/collab/stage/sharedExport').then(({ stopSharedExport }) => stopSharedExport()); }}>Stop</button>}
+          {!message.stopExport && <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>}
         </div>
       )}
     </>

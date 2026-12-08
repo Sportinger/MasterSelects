@@ -1,18 +1,21 @@
 import type { JsonValue } from '../../project/repository/contracts';
 import type { IceServer, RelayState } from '../../../collab/room/roomProtocol';
 import type { PeerChannel } from '../../../collab/room/RoomClient';
+import type { ExportAsk } from '../stage/sharedExport';
 import { PeerLinks, type RelayEvents } from '../peerLinks';
 
 /** `info`: what a device can offer. `piece`: a preview piece. `original`: bytes of the file itself, never through the relay. */
 export type MediaAsk =
   | { kind: 'info'; media: string } | { kind: 'piece'; media: string; version: string; index: number }
-  | { kind: 'original'; media: string; start: number; end: number } | { kind: 'artifact'; id: string };
+  | { kind: 'original'; media: string; start: number; end: number } | { kind: 'artifact'; id: string } | ExportAsk;
+export const isExportAsk = (ask: MediaAsk): ask is ExportAsk => ask.kind.startsWith('export');
 export interface MediaReply { data?: JsonValue; bytes?: Uint8Array<ArrayBuffer> }
 /** `direct` is false when the line runs through the relay. */
-export type MediaAnswerer = (ask: MediaAsk, direct: boolean) => Promise<MediaReply | null>;
+export type MediaAnswerer = (ask: MediaAsk, direct: boolean, device?: string) => Promise<MediaReply | null>;
 type Message = { id: number; ask: MediaAsk } | { id: number; data: JsonValue | null; bytes: boolean };
 type Signal = { media: JsonValue } | { media: 'call' };
 interface Waiting { device: string; done(reply: MediaReply | null): void; data?: JsonValue | undefined }
+const DIRECT = new Set<MediaAsk['kind']>(['original', 'info', 'export', 'export-part']);
 const ASK_MS = 60_000, OPEN_MS = 12_000;
 
 /** Media lines between the devices of a room. Separate from the edits, so a large file never delays a cut. */
@@ -78,7 +81,7 @@ export class MediaExchange {
     }
     const { id, ask } = message;
     void (async () => {
-      const reply = await this.answer(ask, ask.kind !== 'original' && ask.kind !== 'info' || !await this.links.usesRelay(channel.deviceId)).catch(() => null);
+      const reply = await this.answer(ask, !DIRECT.has(ask.kind) || !await this.links.usesRelay(channel.deviceId), channel.deviceId).catch(() => null);
       this.send(channel, { id, data: reply?.data ?? null, bytes: !!reply?.bytes });
       if (reply?.bytes) { const bytes = new Uint8Array(reply.bytes.length + 4); new DataView(bytes.buffer).setUint32(0, id); bytes.set(reply.bytes, 4); channel.sendBytes!(bytes); }
     })();

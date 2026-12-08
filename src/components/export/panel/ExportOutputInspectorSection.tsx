@@ -1,3 +1,4 @@
+import { ExportRenderDeviceRow } from './ExportRenderDeviceRow';
 import type { ContainerFormat } from '../../../engine/export';
 import type { FFmpegContainer } from '../../../engine/ffmpeg';
 import type { BatchExportMediaType, ExportAudioFormat, ExportImageFormat } from '../../../stores/exportStore';
@@ -214,6 +215,8 @@ export function ExportOutputInspectorSection({
           />
         </ExportInspectorRow>
       )}
+
+      {!sourceMediaType && mode.isVideoMode && (mode.encoder === 'webcodecs' || mode.encoder === 'htmlvideo') && <ExportRenderDeviceRow />}
 
       {mode.encoder === 'ffmpeg' && mode.isVideoMode && !mode.isFFmpegReady && (
         <ExportInspectorRow label="Runtime">

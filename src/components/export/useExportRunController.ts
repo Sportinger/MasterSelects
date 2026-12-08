@@ -25,7 +25,8 @@ import { runBrowserGifExport } from './runners/gifExportRunner';
 import { runImageSequenceExport } from './runners/imageSequenceExportRunner';
 import type { RunnerImageFormatOption } from './runners/runnerUtils';
 import { runStillImageExport } from './runners/stillImageExportRunner';
-import { runWebCodecsExport } from './runners/webCodecsExportRunner';
+import { resolveRenderDevice } from '../../services/collab/stage/renderDevice';
+import { runWebCodecsExport, type WebCodecsExportRunnerInput } from './runners/webCodecsExportRunner';
 import { createStoryboardAnimaticExportFrameDecorator } from '../../services/storyboard/animatic/exportFrameDecorator';
 import { resolveStoryboardExportGuard } from '../../services/storyboard/animatic/exportPolicy';
 import type { StoryboardAnimaticRenderMode } from '../../services/storyboard/animatic/types';
@@ -173,7 +174,11 @@ export function useExportRunController({
     startExport(startTime, endTime);
 
     try {
-      const result = await withTimelineLinkedMedia(runWebCodecsExport, {
+      const renderOn = resolveRenderDevice();
+      const run = renderOn
+        ? async (input: WebCodecsExportRunnerInput) => (await import('../../services/collab/stage/sharedExport')).exportOn(renderOn, input)
+        : (input: WebCodecsExportRunnerInput) => withTimelineLinkedMedia(runWebCodecsExport, input);
+      const result = await run({
         width: actualWidth, height: actualHeight, fps: exportFps, startTime, endTime,
         videoCodec, containerFormat, bitrate, rateControl, stackedAlpha,
         includeAudio, audioSampleRate, audioBitrate, normalizeAudio,

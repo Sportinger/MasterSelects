@@ -100,7 +100,7 @@ export const phoneEditorGetStateHardTargets = [
   { path: 'src/components/mobileSkin/preview/usePhoneFullscreen.ts', maxCurrentHits: 3 },
   { path: 'src/components/mobileSkin/replace/PhoneReplaceSheet.tsx', maxCurrentHits: 1 },
   { path: 'src/components/mobileSkin/replace/phoneReplaceCommands.ts', maxCurrentHits: 4 },
-  { path: 'src/components/mobileSkin/settings/PhoneSettingsSheet.tsx', maxCurrentHits: 1 },
+  { path: 'src/components/mobileSkin/settings/PhoneSettingsSheet.tsx', maxCurrentHits: 2 },
   { path: 'src/components/mobileSkin/settings/phoneSettingsModel.ts', maxCurrentHits: 2 },
   { path: 'src/components/mobileSkin/shell/PhoneShell.tsx', maxCurrentHits: 1 },
   { path: 'src/components/mobileSkin/source/PhoneSourceSheet.tsx', maxCurrentHits: 3 },

@@ -8,11 +8,12 @@ export function HistoryViewSelect({ collection = 'revisions', onCollection }: Hi
   const view = useEditReviewStore(state => state.view), open = useEditReviewStore(state => state.items.length);
   return (
     <select aria-label="History collection" value={view === 'history' ? collection : view} onChange={event => {
-      const { value } = event.target, special = value === 'variants' || value === 'review';
+      const { value } = event.target, special = value === 'story' || value === 'variants' || value === 'review';
       useEditReviewStore.setState({ view: special ? value as HistoryView : 'history' });
       if (!special) onCollection?.(value as HistoryCollection);
     }}>
       {historyCollections.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      <option value="story">Replay</option>
       <option value="variants">Variants</option>
       <option value="review">{open ? `Not applied (${open})` : 'Not applied'}</option>
     </select>

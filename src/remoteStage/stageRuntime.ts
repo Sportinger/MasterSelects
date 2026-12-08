@@ -4,8 +4,11 @@ import { audioRoutingManager } from '../services/audioRoutingManager';
 import { SILENT_OUTPUT } from '../services/audio/routing/outputDeviceRouting';
 import { startPresence } from '../services/collab/presence';
 import { startSharedMedia } from '../services/collab/media/sharedMedia';
+import { missingMedia } from '../services/collab/stage/remotePicture';
+import { withTimelineLinkedMedia } from '../services/project/repository/transaction/editorLinkedMediaConnection';
 import { frameAt, streamSize, type StageMessage, type StagePage, type StagePlace } from '../services/collab/stage/stageProtocol';
-import { clearMasterAudio, getPlayheadPosition, startInternalPosition } from '../services/layerBuilder';
+import { getPlayheadPosition } from '../services/layerBuilder';
+import { jumpPlayhead } from '../services/layerBuilder/jumpPlayhead';
 import { createProgramTap } from '../services/liveStream/programTap';
 import { Logger } from '../services/logger';
 import { projectFileService } from '../services/project/ProjectFileService';
@@ -18,7 +21,7 @@ import { useTimelineStore } from '../stores/timeline';
 import { useUiSettingsStore } from '../stores/uiSettingsStore';
 
 const log = Logger.create('RemoteStage');
-const FPS = 30, QUIET_MS = 80, SAME_MS = 60, SETTLE_MS = 3000, RECHECK_MS = 700, RECHECKS = 8, CHUNK = 64 * 1024, BUFFERED = 1024 * 1024;
+const MEDIA_MS = 15_000, FPS = 30, QUIET_MS = 80, SAME_MS = 60, SETTLE_MS = 3000, RECHECK_MS = 700, RECHECKS = 8, CHUNK = 64 * 1024, BUFFERED = 1024 * 1024;
 /** Enough for the moving picture, and light for the computer that also edits. */
 const movingQuality = (): PreviewQuality => { const { width, height } = composition() ?? { width: 1920, height: 1080 }; return ([1, 0.5] as const).find(quality => Math.max(width, height) * quality <= 960) ?? 0.25; };
 
@@ -77,8 +80,7 @@ class Stage {
         if (timeline.isPlaying && !place.playing) timeline.pause();
         // While playing, this clock leads; the other side follows the pictures.
         const moved = !before?.playing || before.seek !== place.seek;
-        if (!place.playing || moved) timeline.setPlayheadPosition(place.time);
-        if (place.playing && timeline.isPlaying && moved) { clearMasterAudio(); startInternalPosition(place.time, place.speed); }
+        if (!place.playing || moved) jumpPlayhead(place.time);
         if (timeline.playbackSpeed !== place.speed) timeline.setPlaybackSpeed(place.speed);
         if (place.playing && !useTimelineStore.getState().isPlaying && moved) await timeline.play();
       }
@@ -129,6 +131,23 @@ class Stage {
   }
 }
 
+/** Edits that arrive meanwhile wait, as in every export. */
+const exportHere: StagePage['export'] = async (id, settings, progress) => {
+  const media = useMediaStore.getState(), timeline = useTimelineStore.getState();
+  if (!media.compositions.some(item => item.id === id)) throw new Error('That computer does not have this composition.');
+  if (media.activeCompositionId !== id) await media.openCompositionTab(id);
+  const { runWebCodecsExport } = await import('../components/export/runners/webCodecsExportRunner');
+  // Files come over from the tab around this one first.
+  for (const until = Date.now() + MEDIA_MS; missingMedia().length && Date.now() < until;) await wait(100);
+  if (missingMedia().length) throw new Error('That computer does not have all media of this composition.');
+  timeline.startExport(settings.startTime, settings.endTime);
+  try {
+    const result = await withTimelineLinkedMedia(runWebCodecsExport, { ...settings, onExporter: () => {}, onProgress: progress, onTimelineProgress: timeline.setExportProgress });
+    if (!result) throw new Error('The export was stopped.');
+    return result;
+  } finally { timeline.endExport(); }
+};
+
 let started = false;
 export function startStage(): void {
   if (started) return;
@@ -143,6 +162,7 @@ export function startStage(): void {
     const stage = new Stage();
     window.masterSelectsStage = {
       connect: channel => stage.connect(channel),
+      export: exportHere,
       shape: () => { const { width, height } = pictureSize(); return `${width}x${height}`; },
       open: async () => {
         const { width, height } = pictureSize();

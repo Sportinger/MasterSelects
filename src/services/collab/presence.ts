@@ -16,6 +16,8 @@ import { getEditorRepositorySession, readEditorGestureChanges } from '../project
 import { isAgentRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 import { connectPresence, connectPreview, getActiveProject, isTakingChanges, relayToTabs, showPreview } from './editorCollab';
 import { GesturePreview } from './gesturePreview';
+import { jumpPlayhead } from '../layerBuilder/jumpPlayhead';
+import { tickShowOutput } from './showOutput';
 import { isStagePage } from './stage/stageProtocol';
 
 const log = Logger.create('Presence');
@@ -29,9 +31,9 @@ let last = '', lastAt = 0, announce = true, preview: { session: unknown; gesture
 let place: Pick<PresenceState, 'panel' | 'object' | 'field'> = { panel: null, object: null, field: null }, pointer: PresenceState['pointer'] = null;
 
 const colorOf = (id: string): string => COLORS[[...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7) % COLORS.length]!;
-function nameOf(memberId: string): string {
+function nameOf(memberId: string, device = ''): string {
   const { member, room } = useCollabStore.getState();
-  if (memberId === (member?.memberId ?? 'local')) return 'You, other tab';
+  if (memberId === (member?.memberId ?? 'local')) return room?.peers.some(peer => peer.deviceId === device) ? 'You, other device' : 'You, other tab';
   return room?.members.find(person => person.memberId === memberId)?.name ?? 'Guest';
 }
 
@@ -77,17 +79,17 @@ function ownAgents(): PresenceAgent[] {
 }
 function agentPeople(key: string, memberId: string, state: PresenceState): PresencePerson[] {
   const owner = nameOf(memberId), name = memberId === (useCollabStore.getState().member?.memberId ?? 'local') ? 'Your assistant, other tab' : `${owner}’s assistant`;
-  return (state.agents ?? []).map(agent => ({ id: `${key}/${agent.id}`, memberId, name, color: colorOf(`${key}/${agent.id}`), agent: true, state: { ...state, id: agent.id, agents: [], panel: agent.clips.length ? 'timeline' : null, object: agent.clips[0] ? named({ kind: 'clip', id: agent.clips[0] }) : null, field: null,
+  return (state.agents ?? []).map(agent => ({ id: `${key}/${agent.id}`, memberId, name, color: colorOf(`${key}/${agent.id}`), agent: true, state: { ...state, id: agent.id, agents: [], cue: undefined, output: undefined, panel: agent.clips.length ? 'timeline' : null, object: agent.clips[0] ? named({ kind: 'clip', id: agent.clips[0] }) : null, field: null,
     // Only what it edits is marked: it has no playhead.
     compositionId: agent.clips.length ? agent.compositionId : null, playhead: -1, playing: false, clips: agent.clips, media: [], pointer: null, drag: [], gesture: null, following: null, layout: null, sketch: undefined } }));
 }
 function ownState(): PresenceState {
   const timeline = useTimelineStore.getState(), media = useMediaStore.getState(), { following, people } = usePresenceStore.getState();
   const followed = people.some(person => person.state.following === OWN);
-  const { strokes } = useReviewStore.getState();
+  const { strokes } = useReviewStore.getState(), show = tickShowOutput();
   const layout = followed ? useDockStore.getState().layout : null;
   return {
-    ...place, ...(strokes.length ? { sketch: liveSketch(strokes), sketchOn: media.activeCompositionId } : {}), id: OWN, object: named(place.object), compositionId: media.activeCompositionId,
+    ...place, ...show, ...(strokes.length ? { sketch: liveSketch(strokes), sketchOn: media.activeCompositionId } : {}), id: OWN, object: named(place.object), compositionId: media.activeCompositionId,
     playhead: playheadState.isUsingInternalPosition ? playheadState.position : timeline.playheadPosition, playing: timeline.isPlaying,
     clips: [...timeline.selectedClipIds].slice(0, MARKED), media: media.selectedIds.slice(0, MARKED), pointer, gesture: ownGesture(), agents: ownAgents(),
     drag: Object.entries(timeline.clipDragPreview?.patches ?? {}).slice(0, MARKED).flatMap(([id, patch]) => { const clip = timeline.clips.find(candidate => candidate.id === id); return clip ? [{ clip: id, track: patch.trackId ?? clip.trackId, start: patch.startTime ?? clip.startTime, duration: clip.duration }] : []; }),
@@ -112,6 +114,8 @@ function tick(): void {
   active.project.client.sendPresence(all as unknown as JsonValue);
 }
 
+/** For what cannot wait for the next tick. */
+export function sendPresenceNow(): void { announce = true; tick(); }
 function heard(memberId: string, id: string, message: JsonValue | null): void {
   const wire = message as unknown as Wire | null, store = usePresenceStore.getState();
   const next = new Map<string, PresenceState>();
@@ -119,12 +123,13 @@ function heard(memberId: string, id: string, message: JsonValue | null): void {
   else if (wire?.tab) next.set(id, wire.tab);
   if (wire === null || 'tab' in wire) { if (wire?.tab && !getActiveProject()?.session.follower) tabs.set(id, wire.tab); else tabs.delete(id); }
   const kept = store.people.filter(person => person.id !== id && !person.id.startsWith(`${id}/`)), known = new Set(store.people.map(person => person.id));
-  const people: PresencePerson[] = [...kept, ...[...next].flatMap(([key, state]) => [{ id: key, memberId, name: nameOf(memberId), color: colorOf(memberId === (useCollabStore.getState().member?.memberId ?? 'local') ? key : memberId), state }, ...agentPeople(key, memberId, state)])].toSorted((a, b) => a.id < b.id ? -1 : 1);
+  const people: PresencePerson[] = [...kept, ...[...next].flatMap(([key, state]) => [{ id: key, memberId, name: nameOf(memberId, id), color: colorOf(memberId === (useCollabStore.getState().member?.memberId ?? 'local') ? key : memberId), state }, ...agentPeople(key, memberId, state)])].toSorted((a, b) => a.id < b.id ? -1 : 1);
   if (!wire || [...next.keys()].some(key => !known.has(key))) announce = true;
   usePresenceStore.setState({ people });
   const gestures = previews();
   for (const person of store.people) if (!people.some(({ id: key }) => key === person.id)) { gestures?.set(person.id, null); if (store.following === person.id) stopFollowing(); }
   if (gestures && isTakingChanges()) for (const [key, state] of next) gestures.set(key, store.quiet ? null : state.gesture);
+  if (store.output) tickShowOutput();
   const followed = store.following && next.get(store.following);
   if (followed) void apply(followed);
 }
@@ -197,7 +202,7 @@ async function apply(state: PresenceState): Promise<void> {
     if (timeline.scrollX !== state.view.scrollX) timeline.setScrollX(state.view.scrollX);
     const position = playheadState.isUsingInternalPosition ? playheadState.position : timeline.playheadPosition;
     if (timeline.isPlaying && !state.playing) timeline.pause();
-    if (Math.abs(position - state.playhead) > (state.playing ? FOLLOW_DRIFT_S : 0.0005)) timeline.setPlayheadPosition(state.playhead);
+    if (Math.abs(position - state.playhead) > (state.playing ? FOLLOW_DRIFT_S : 0.0005)) jumpPlayhead(state.playhead);
     if (!timeline.isPlaying && state.playing) await timeline.play();
   } finally { applying = false; }
 }

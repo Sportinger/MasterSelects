@@ -12,6 +12,7 @@ export const PHONE_SETTINGS_TEST_IDS = {
   repeatDeselect: 'phone-settings-repeat-deselect',
   zoomAnchor: 'phone-settings-zoom-anchor',
   autoMobileLayout: 'phone-settings-auto-mobile-layout',
+  together: 'phone-settings-together',
   account: 'phone-settings-account',
   redeem: 'phone-settings-redeem',
   leaveNote: 'phone-settings-leave-note',

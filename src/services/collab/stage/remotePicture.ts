@@ -3,13 +3,13 @@ import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useUiSettingsStore } from '../../../stores/uiSettingsStore';
-import type { TimelineClip } from '../../../types';
 import { SILENT_OUTPUT } from '../../audio/routing/outputDeviceRouting';
 import { audioRoutingManager } from '../../audioRoutingManager';
 import { clearInternalPlaybackHold, getPlayheadPosition, playheadState, updateInternalPosition } from '../../layerBuilder';
 import { mediaNeedsRelink } from '../../project/relinkMedia';
 import { getActiveProject } from '../editorCollab';
 import type { PictureLinks, PictureState } from '../pictureLinks';
+import { usedMedia } from './usedMedia';
 import { videoLag } from './videoLag';
 import { renderHostPort } from '../../render/renderHostPort';
 import { frameAt, streamSize, type StageMessage, type StagePlace, type StageStill } from './stageProtocol';
@@ -19,16 +19,15 @@ const composition = () => { const { compositions, activeCompositionId } = useMed
 const position = (): number => getPlayheadPosition(useTimelineStore.getState().playheadPosition);
 
 /** Media the open composition shows or plays and this device has no picture or sound of. */
-function missingMedia(): string[] {
-  const { files } = useMediaStore.getState(), missing = new Set(files.filter(mediaNeedsRelink).map(file => file.id)), found = new Set<string>();
-  if (!missing.size) return [];
-  const visit = (clips: readonly TimelineClip[]): void => { for (const clip of clips) { const id = clip.source?.mediaFileId ?? clip.mediaFileId; if (id && missing.has(id)) found.add(id); if (clip.nestedClips) visit(clip.nestedClips); } };
-  visit(useTimelineStore.getState().clips);
-  return [...found].slice(0, MAX_IDS);
+export function missingMedia(): string[] {
+  const missing = useMediaStore.getState().files.filter(mediaNeedsRelink);
+  if (!missing.length) return [];
+  const used = usedMedia(useTimelineStore.getState().clips);
+  return missing.flatMap(file => used.has(file.id) ? [file.id] : []).slice(0, MAX_IDS);
 }
 
 /**
- * Shows what a computer with the media renders, while this device lacks some of it. The own timeline stays the one
+ * Shows what a computer with the media renders, while this device lacks some of it or the person chose that computer. The own timeline stays the one
  * that is edited; only the picture and the sound come from there. Ends by itself when the media is here.
  */
 export class RemotePicture {
@@ -60,8 +59,10 @@ export class RemotePicture {
   dispose(): void { clearInterval(this.timer); this.unsubscribe(); this.leave(); }
 
   private look(): void {
-    const missing = missingMedia(), now = Date.now();
-    if (!missing.length) {
+    const { pictureFrom, room } = useCollabStore.getState(), now = Date.now();
+    if (this.device && pictureFrom && this.device !== pictureFrom) this.leave();
+    const missing = pictureFrom ? [...usedMedia(useTimelineStore.getState().clips)].slice(0, MAX_IDS) : missingMedia();
+    if (!pictureFrom && !missing.length) {
       this.since = 0;
       if (!this.device) return;
       // Until the own preview shows this place, the picture from there stays.
@@ -71,19 +72,23 @@ export class RemotePicture {
     }
     this.had = 0; this.since ||= now;
     // Previews of the media usually arrive within this time.
-    if (this.device || now - this.since < PATIENCE_MS) return;
-    const { room } = useCollabStore.getState(), self = getActiveProject()?.record?.deviceId;
-    const next = (room?.peers ?? []).find(peer => peer.deviceId !== self && now - (this.tried.get(peer.deviceId) ?? 0) > AGAIN_MS);
+    if (this.device || !pictureFrom && now - this.since < PATIENCE_MS) return;
+    const self = getActiveProject()?.record?.deviceId;
+    const next = (room?.peers ?? []).find(peer => peer.deviceId !== self && (!pictureFrom || peer.deviceId === pictureFrom) && now - (this.tried.get(peer.deviceId) ?? 0) > AGAIN_MS);
     if (!next) return;
     this.tried.set(next.deviceId, now); this.device = next.deviceId;
     this.links.watch(next.deviceId, state => this.changed(next.deviceId, state), { missing, channel: channel => this.connect(channel) });
   }
   private changed(device: string, state: PictureState): void {
     if (this.device !== device) return;
-    if (state.state === 'ended' || state.state === 'unreachable') { this.device = null; this.close(); return; }
+    if (state.state === 'ended' || state.state === 'unreachable') {
+      this.device = null; this.close();
+      if (useCollabStore.getState().pictureFrom === device) useCollabStore.setState(store => ({ pictureFrom: null, messages: [...store.messages, { id: crypto.randomUUID(), text: 'The picture from the other computer is not available', detail: 'It is not reachable directly, lacks the media, or already renders for two others. The preview runs on this device again.' }] }));
+      return;
+    }
     if (state.state !== 'live') return;
     const { room } = useCollabStore.getState(), member = room?.peers.find(peer => peer.deviceId === device)?.memberId;
-    useCollabStore.setState({ remotePicture: { from: room?.members.find(item => item.memberId === member)?.name ?? 'Guest', hidden: false } });
+    useCollabStore.setState({ remotePicture: { from: member && member === useCollabStore.getState().member?.memberId ? 'your other device' : `${room?.members.find(item => item.memberId === member)?.name ?? 'Guest'}’s computer`, hidden: false } });
     if (this.video.srcObject !== state.stream) { this.video.srcObject = state.stream; void this.listen(); this.watchFrames(); }
     this.tick();
   }

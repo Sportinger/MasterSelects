@@ -10,7 +10,7 @@ export interface EditReviewItem {
   /** Own values someone replaced. */ restore?: OverwrittenValue[];
   /** The whole edit, when making it again can work. */ again?: OperationBody;
 }
-export type HistoryView = 'history' | 'variants' | 'review';
+export type HistoryView = 'history' | 'story' | 'variants' | 'review';
 interface EditReviewStore {
   roomId: string | null; items: EditReviewItem[];
   view: HistoryView;
