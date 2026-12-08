@@ -49,7 +49,7 @@ export function connectPreview(next: typeof ownPart): void { ownPart = next; }
 export const showPreview = projectSharedChanges;
 export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
-const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, SHOW_AGAIN_MS = 250, MESSAGES_SHOWN = 3;
+const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, JOIN_ANSWER_MS = 20_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, SHOW_AGAIN_MS = 250, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
 export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
@@ -291,6 +291,13 @@ export async function joinProject({ roomId, secret, lan, key }: Invitation, sign
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
   await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way }));
 }
+/** Says which part of the way is missing: the server, a person with the project, or the line to them. */
+function joinFailure({ online, host }: RoomView, lan: boolean): string {
+  if (lan) return 'The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.';
+  if (!online) return 'The sharing server did not let this browser in. Check your internet connection, reload the page and open the link again.';
+  if (!host) return 'Nobody has this project open right now. Ask them to open it, keep the tab open, and try again.';
+  return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
+}
 function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
   return new Promise((resolve, reject) => {
     const finish = (error: Error | null): void => {
@@ -304,7 +311,11 @@ function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, 
     let links!: PeerLinks, unreadable: ReturnType<typeof setTimeout> | undefined;
     const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { ...sealFor(key, deviceId), unreadable: () => { unreadable ??= setTimeout(() => finish(new Error('This link does not fit the project. Ask for a new one.')), UNREADABLE_MS); }, refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
     const socket = new RoomSocket(dialRoom(roomId, lan), room, secret);
-    const timer = setTimeout(() => finish(new Error(lan ? 'The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.' : 'Nobody who has this project open could be reached. Ask them to open it and try again.')), JOIN_WAIT_MS);
+    const giveUp = (): void => finish(new Error(joinFailure(room.getView(), lan !== undefined)));
+    let timer = setTimeout(() => {
+      // Someone is there, or a computer in the network is still being called: the line may need more time.
+      if (lan || room.getView().host) timer = setTimeout(giveUp, JOIN_WAIT_MS - JOIN_ANSWER_MS); else giveUp();
+    }, JOIN_ANSWER_MS);
     signal?.addEventListener('abort', cancel);
   });
 }

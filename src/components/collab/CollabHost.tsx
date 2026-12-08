@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { showComment } from '../../services/collab/comments';
 import { fetchSharingStatus, isBrokenInvitation, readInvitation } from '../../services/collab/roomSocket';
+import { forgetInvitation, keptInvitation } from '../../services/collab/pendingInvitation';
+import { useAccountStore } from '../../stores/accountStore';
 import { useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useEditReviewStore } from '../../stores/editReviewStore';
@@ -23,11 +25,17 @@ export function CollabHost({ onProjectOpened, quiet }: { onProjectOpened: () => 
       const search = new URLSearchParams(window.location.search); search.delete('join');
       // The secret must not stay in the address bar or the history.
       window.history.replaceState(window.history.state, '', window.location.pathname + (search.size ? `?${search}` : ''));
-      setDialog('join', href);
+      forgetInvitation(); setDialog('join', href); // the newest link counts
     };
     read(); window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [setDialog]);
+  const signedIn = useAccountStore(state => state.session?.authenticated === true), closeAccount = useAccountStore(state => state.closeDialog), openAuthDialog = useAccountStore(state => state.openAuthDialog);
+  // Back from signing in, here or in the tab that the sign-in mail opened.
+  useEffect(() => {
+    const kept = signedIn ? keptInvitation() : null;
+    if (kept) { closeAccount(); setDialog('join', kept); }
+  }, [signedIn, closeAccount, setDialog]);
   useEffect(() => { void fetchSharingStatus().then(status => useCollabStore.setState(status)); void import('../../services/collab/lan/offlineEditor').then(({ refreshOfflineEditor }) => refreshOfflineEditor()); }, []);
   const connected = useCollabStore(state => state.together);
   useEffect(() => {
@@ -50,7 +58,7 @@ export function CollabHost({ onProjectOpened, quiet }: { onProjectOpened: () => 
       {connected && <PresenceOverlay />}
       {connected && <ShowOutputCover />}
       {dialog === 'share' && <ShareDialog onClose={() => setDialog(null)} />}
-      {dialog === 'join' && invitation && <JoinDialog key={invitation} link={invitation} onClose={() => setDialog(null)} onJoined={() => { setDialog(null); onProjectOpened(); }} />}
+      {dialog === 'join' && invitation && <JoinDialog key={invitation} link={invitation} onClose={() => { forgetInvitation(); setDialog(null); }} onSignIn={() => { setDialog(null); openAuthDialog(); }} onJoined={() => { forgetInvitation(); setDialog(null); onProjectOpened(); }} />}
       {message && (
         <div className="collab-message" role="status" aria-live="polite">
           <span><strong>{message.text}</strong>{message.detail && <small>{message.detail}</small>}</span>

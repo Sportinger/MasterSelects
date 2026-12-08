@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getCollabName, readInvitation, setCollabName } from '../../services/collab/roomSocket';
+import { keepInvitation } from '../../services/collab/pendingInvitation';
+import { useAccountStore } from '../../stores/accountStore';
+import { useEngineStore } from '../../stores/engineStore';
 import { CollabDialog } from './CollabDialog';
 
-export function JoinDialog({ link, onClose, onJoined }: { link: string; onClose: () => void; onJoined: () => void }) {
+export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string; onClose: () => void; onSignIn: () => void; onJoined: () => void }) {
+  // Only a clear answer counts: without one (offline) the attempt itself says what is wrong.
+  const signedOut = useAccountStore(state => state.session?.authenticated === false), checkSignedIn = useAccountStore(state => state.checkSignedIn);
+  const noPicture = useEngineStore(state => state.engineInitFailed) || !navigator.gpu;
   const [name, setName] = useState(getCollabName), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const attempt = useRef<AbortController | null>(null);
   useEffect(() => () => attempt.current?.abort(), []);
@@ -12,17 +18,33 @@ export function JoinDialog({ link, onClose, onJoined }: { link: string; onClose:
     if (!invitation || busy) return;
     const controller = new AbortController(); attempt.current = controller;
     setBusy(true); setError(null); setCollabName(name);
+    if (!invitation.lan) {
+      // The session may have ended since the page was opened, and the room cannot tell the browser why it stays shut.
+      const signedIn = await checkSignedIn();
+      if (controller.signal.aborted) return;
+      if (signedIn === false) { attempt.current = null; setBusy(false); return; }
+    }
     try { await (await import('../../services/collab/editorCollab')).joinProject(invitation, controller.signal); attempt.current = null; onJoined(); }
     catch (reason) { if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : String(reason)); setBusy(false); } }
   };
-  if (!readInvitation(link)) return (
+  const invitation = readInvitation(link);
+  if (!invitation) return (
     <CollabDialog title="Join a shared project" onClose={onClose}>
       <p className="collab-error" role="alert">This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.</p>
+    </CollabDialog>
+  );
+  const warning = noPicture && <p className="collab-error" role="note">This browser cannot show the picture, because WebGPU is not available here. The preview stays black; the timeline still works. For the picture, open the link in a current Chrome or Edge on a computer.</p>;
+  if (signedOut && !invitation.lan) return (
+    <CollabDialog title="Join a shared project" onClose={onClose}>
+      <p>Editing together needs an account. Sign in, and you continue here with this link.</p>
+      {warning}
+      <button type="button" data-autofocus className="collab-primary" onClick={() => { keepInvitation(link); onSignIn(); }}>Sign in to join</button>
     </CollabDialog>
   );
   return (
     <CollabDialog title="Join a shared project" onClose={onClose}>
       <p>You get your own copy in this browser. It stays in sync with everyone else.</p>
+      {warning}
       <form onSubmit={event => { void join(event); }}>
         <label>Your name, as others see it<input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
         <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>{busy ? 'Joining…' : 'Join'}</button>

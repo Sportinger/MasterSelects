@@ -269,6 +269,12 @@ without internet may have a wrong clock. Someone who has or had a link can still
   bound to its sender and place, so it cannot be moved, but the server can withhold something.
 - Invitation links look like `/editor?join#join=…`. If the part behind `#` is missing or cut off, the editor and the review
   page say so. A key that does not fit is reported after about 5 seconds.
+- Joining through an editor link needs an account, except in the own network. Without one the dialog offers the sign-in
+  at once. The link stays in this browser for up to an hour, so joining continues after the sign-in, also in the tab that
+  the sign-in mail opens. Joining or closing the dialog removes it.
+- A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
+- A failed attempt names the missing part: the server or nobody with the project (after 20 seconds), or the line to the
+  other computer (after 60 seconds).
 - The server admits only editors that encrypt (subprotocol `masterselects-collab-2`). A project shared in a room from
   before encryption does not connect any more; it says so and stays usable alone.
 - Removing someone ends their access to the room. The key stays the same; to lock out a removed person who could also

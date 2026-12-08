@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { keptInvitation } from '../../services/collab/pendingInvitation';
 import { useAccountStore } from '../../stores/accountStore';
 import { BILLING_UPGRADE_REQUIRED_EVENT } from '../../services/billingPromptEvents';
 import { AccountDialog } from './AccountDialog';
@@ -71,7 +72,8 @@ export function AccountDialogHost() {
 
     const finalize = async () => {
       await loadAccountState();
-      if (!showBillingSuccessPreview) {
+      // Someone who signed in to join a shared project continues there.
+      if (!showBillingSuccessPreview && (billingStatus === 'success' || !keptInvitation())) {
         openAccountDialog();
       }
       if (billingStatus === 'success' || showBillingSuccessPreview) {

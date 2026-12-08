@@ -36,6 +36,8 @@ export interface AccountState {
   session: CloudMeResponse['session'] | null;
   user: CloudMeResponse['user'];
   loadAccountState: () => Promise<void>;
+  /** Asks the server now. Null: it gave no answer. */
+  checkSignedIn: () => Promise<boolean | null>;
   openAuthDialog: () => void;
   openAccountDialog: () => void;
   openPricingDialog: () => void;
@@ -131,6 +133,7 @@ export const useAccountStore = create<AccountState>((set, get) => ({
       });
     }
   },
+  checkSignedIn: async () => { await get().loadAccountState(); return get().session?.authenticated ?? null; },
   openAuthDialog: () => set({ dialog: 'auth', error: null, notice: null }),
   openAccountDialog: () => set({ dialog: 'account', error: null, notice: null }),
   openPricingDialog: () => {
