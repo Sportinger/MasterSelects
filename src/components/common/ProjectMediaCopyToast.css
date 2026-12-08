@@ -21,6 +21,12 @@
   pointer-events: none;
 }
 
+/* Can be visible together with the copy notice of the same import. */
+.project-media-copy-toast--top {
+  top: 64px;
+  bottom: auto;
+}
+
 .project-media-copy-toast-body {
   display: flex;
   flex: 1 1 240px;

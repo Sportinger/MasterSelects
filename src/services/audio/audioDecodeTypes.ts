@@ -172,6 +172,7 @@ export interface AudioDecodeRuntimeContext extends AudioDecodeRuntimeCanDecodeCo
   startedAt: string;
   now: () => string;
   reportProgress: (progress: AudioDecodeRuntimeProgressUpdate) => void;
+  /** Bytes for this call alone: the runtime may transfer them. Large MP4/MOV sources arrive without their video. */
   readSourceBytes: () => Promise<ArrayBuffer>;
   throwIfCancelled: () => void;
 }

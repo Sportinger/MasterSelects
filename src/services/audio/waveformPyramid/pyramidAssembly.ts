@@ -7,7 +7,7 @@ import {
   type WaveformStatistic,
 } from '../waveformPyramidManifest';
 import { normalizeBucketSizes } from './bucketMath';
-import { analyzeWaveformInWorker } from './WaveformWorkerClient';
+import { analyzeWaveformInWorker, type WaveformPcmSource } from './WaveformWorkerClient';
 import type { WaveformWorkerResult } from './waveformWorkerProtocol';
 import type {
   WaveformLevelStats,
@@ -55,7 +55,7 @@ export function createPyramidDataFromLevelStats(
 }
 
 export async function generateWaveformLevelStats(input: {
-  buffer: AudioBuffer;
+  buffer: WaveformPcmSource;
   bucketSizes: readonly number[];
   context: WaveformPyramidAnalysisContext;
   now: () => string;

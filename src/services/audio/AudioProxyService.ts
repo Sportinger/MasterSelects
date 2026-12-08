@@ -1,5 +1,5 @@
 import type { MediaFile, ProxyStatus } from '../../stores/mediaStore/types';
-import { encodeAudioBufferToWavBlob } from '../../engine/audio/AudioFileEncoder';
+import { encodeAudioBufferToWavBlob, encodeAudioSectionsToWavBlob } from '../../engine/audio/AudioFileEncoder';
 import { projectFileService } from '../project/ProjectFileService';
 import { Logger } from '../logger';
 import { getSharedAudioDecodeService } from './AudioDecodeService';
@@ -14,6 +14,7 @@ import { buildMxfAudioProxyWav } from '../mediaRuntime/mxf/mxfAudioProxyClient';
 import { readLongPcmWavInfo } from './longPcmWav';
 import { isUndecodableAudioSourceError } from './decode/errors';
 import { decodeSourceAudioShared } from './decode/sharedSourceAudioDecode';
+import { withStreamedAudio } from './decode/withStreamedAudio';
 import { isSourceAudioMissingError } from './decode/sourceAudioDecodeFailures';
 
 const log = Logger.create('AudioProxy');
@@ -185,12 +186,19 @@ export async function ensureAudioProxyForMediaFile(
       return;
     }
 
+    const usesProviderAudio = decideTurboResCodec(mediaFile.videoCodecId, true).kind === 'turbores' || isHapCodecId(mediaFile.videoCodecId);
+    if (!wavBlob && !usesProviderAudio) {
+      // Long recordings: one minute of PCM in memory at a time instead of all of it.
+      wavBlob = await withStreamedAudio(sourceFile, audio => encodeAudioSectionsToWavBlob(audio, fraction => {
+        callbacks.onUpdate?.({ status: 'generating', progress: 18 + Math.round(fraction * 72), storageKey });
+      }));
+    }
+
     if (!wavBlob) {
       let audioBuffer: AudioBuffer;
       try {
         callbacks.onUpdate?.({ status: 'generating', progress: 35, storageKey });
-        const proResDecision = decideTurboResCodec(mediaFile.videoCodecId, true);
-        if (proResDecision.kind === 'turbores' || isHapCodecId(mediaFile.videoCodecId)) {
+        if (usesProviderAudio) {
           const duration = mediaFile.duration ?? (await readIsobmffMetadata(sourceFile))?.duration;
           if (!duration || duration <= 0) {
             throw new Error('Provider-codec audio proxy could not determine source duration');

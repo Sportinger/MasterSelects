@@ -116,7 +116,8 @@ export function startMediaFileWaveformGeneration(
         background: true,
         reuseCompleted: options.force !== true,
         reusePersisted: options.force !== true,
-        includePartialPreview: false,
+        // Clips placed during the import join this job and show the waveform while it grows.
+        includePartialPreview: true,
         samplesPerSecond: SOURCE_WAVEFORM_PREVIEW_SAMPLES_PER_SECOND,
         maxPreviewSamples: SOURCE_WAVEFORM_MAX_PREVIEW_SAMPLES,
         onProgress: progress => reportProgress(mapSourceWaveformPreviewProgress(progress)),

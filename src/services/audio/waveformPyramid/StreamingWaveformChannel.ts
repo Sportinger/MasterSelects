@@ -23,23 +23,28 @@ export class StreamingWaveformChannel {
   }
 
   append(samples: Float32Array, offset: number): void {
+    const { stats, length, bucketSize } = this;
+    // Locals: this loop runs for every sample of hours of audio.
+    let { count, min, max, peak, squareSum } = this;
     for (let index = 0; index < samples.length; index++) {
-      const value = Number.isFinite(samples[index]) ? samples[index] : 0;
-      this.min = Math.min(this.min, value);
-      this.max = Math.max(this.max, value);
-      this.peak = Math.max(this.peak, Math.abs(value));
-      this.squareSum += value * value;
-      this.count++;
-      const position = offset + index + 1;
-      if (this.count === this.bucketSize || position === this.length) {
+      const sample = samples[index];
+      const value = Number.isFinite(sample) ? sample : 0;
+      min = Math.min(min, value);
+      max = Math.max(max, value);
+      peak = Math.max(peak, Math.abs(value));
+      squareSum += value * value;
+      count++;
+      if (count === bucketSize || offset + index + 1 === length) {
         const bucket = this.bucketIndex++;
-        this.stats.min[bucket] = this.min;
-        this.stats.max[bucket] = this.max;
-        this.stats.rms[bucket] = Math.sqrt(this.squareSum / this.count);
-        this.stats.peak[bucket] = this.peak;
-        this.count = 0; this.min = Infinity; this.max = -Infinity;
-        this.peak = 0; this.squareSum = 0;
+        stats.min[bucket] = min;
+        stats.max[bucket] = max;
+        stats.rms[bucket] = Math.sqrt(squareSum / count);
+        stats.peak[bucket] = peak;
+        count = 0; min = Infinity; max = -Infinity;
+        peak = 0; squareSum = 0;
       }
     }
+    this.count = count; this.min = min; this.max = max;
+    this.peak = peak; this.squareSum = squareSum;
   }
 }

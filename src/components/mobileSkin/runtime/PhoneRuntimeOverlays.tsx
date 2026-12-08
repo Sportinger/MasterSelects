@@ -9,6 +9,7 @@ import { PremiereSequenceImportDialog } from '../../common/PremiereSequenceImpor
 import { PhoneBackgroundLoadStatus } from './PhoneBackgroundLoadStatus';
 import { ProjectMediaCopyToast } from '../../common/ProjectMediaCopyToast';
 import { SourceFitDialogHost } from '../../common/SourceFitDialog';
+import { WholeDecodeNotice } from '../../common/WholeDecodeNotice';
 import { LegacyImportTargetHost } from '../../common/toolbar/LegacyImportDialog';
 import { MediaReconnectHost } from '../../common/toolbar/MediaReconnectOverlay';
 import type { HistoryFeedbackNotice } from '../../../hooks/useGlobalHistory';
@@ -39,6 +40,7 @@ export function PhoneRuntimeOverlays({
       <HistoryActionToast notice={historyNotice} onDone={onHistoryNoticeDone} />
       <EditRejectedToast />
       <ProjectMediaCopyToast />
+      <WholeDecodeNotice />
     </>
   );
 }

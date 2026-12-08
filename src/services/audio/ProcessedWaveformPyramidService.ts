@@ -1,4 +1,4 @@
-import { sha256ArrayBuffer } from '../../artifacts';
+import { hashSourceContent } from './sourceContentHash';
 import type {
   Keyframe,
   TimelineClip,
@@ -93,7 +93,7 @@ export interface ProcessedWaveformPyramidServiceOptions {
 }
 
 export async function createFileAudioSourceFingerprint(file: File): Promise<string> {
-  return `sha256:${await sha256ArrayBuffer(await file.arrayBuffer())}`;
+  return `sha256:${await hashSourceContent(file)}`;
 }
 
 function emitProgress(
