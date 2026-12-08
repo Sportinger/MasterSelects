@@ -21,7 +21,9 @@ import { answerMedia, closeMediaOffers } from './media/mediaOffer';
 import { PeerLinks } from './peerLinks';
 import { PictureLinks } from './pictureLinks';
 import { programPicture } from './programPicture';
-import { createInvitation, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
+import type { LanAccess } from './lan/lanLine';
+import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
+import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type SharedProjectHooks } from './SharedProject';
 
@@ -39,15 +41,17 @@ export function connectPreview(next: typeof ownPart): void { ownPart = next; }
 export const showPreview = projectSharedChanges;
 export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
-const ROOM_JOURNAL = 'collab/room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
+const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
-export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition }
+export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
 
 interface ActiveProject {
   session: RepositorySession; project: SharedProject<ProjectClient>;
   /** Null in a project that is not shared and only open in several tabs. */ record: RoomRecord | null; room: RoomClient | null;
   media?: MediaExchange;
+  /** How others in the network reach the room on this computer. */ lanAccess?(): LanAccess | null;
+  /** The room has another address now. */ moveTo?(access: LanAccess): void;
   stop(): void;
 }
 let active: ActiveProject | null = null;
@@ -148,13 +152,25 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
       setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'The always-on cloud room is not available for this account.' }] }));
     },
   });
-  const socket = new RoomSocket(record.roomId, room);
+  let access: LanAccess | null = null;
+  const lanRoom = record.lan === 'here' ? new LanRoom(record.roomId, {
+    load: async () => { const saved = await session.client.request<JsonValue | null>({ type: 'journal-read', id: LAN_JOURNAL }) as unknown as (LanRoomState & { roomId: string }) | null; return saved?.roomId === record.roomId ? saved : null; },
+    save: state => { session.coordinator.appendJournal(LAN_JOURNAL, { ...state, roomId: record.roomId } as unknown as JsonValue); },
+    access: next => { access = next; setState({ lanRoom: { open: next !== null } }); },
+  }) : null;
+  if (lanRoom) setState({ lanRoom: { open: false } });
+  if (record.lan) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
+  const socket = new RoomSocket(lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
+  const moveTo = (next: LanAccess): void => {
+    record.lan = next; const { id, value } = roomJournal(record); session.coordinator.appendJournal(id, value);
+    socket.redial(dialRoom(record.roomId, next));
+  };
   const stop = (): void => {
     if (active?.session !== session) return;
     setActiveProject(null); editor.stop(); tabsChanged();
-    links.dispose(); media.dispose(); pictures.dispose(); closeMediaOffers(); socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
+    links.dispose(); media.dispose(); pictures.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
-  setActiveProject({ session, record, room, project, media, stop }); tabsChanged();
+  setActiveProject({ session, record, room, project, media, stop, moveTo, ...(lanRoom ? { lanAccess: () => access } : {}) }); tabsChanged();
   return stop;
 }
 
@@ -162,16 +178,17 @@ export function restoreOwnValues(values: readonly OverwrittenValue[]): void { ac
 /** Makes an edit that was not applied once more, on the state as it is now. */
 export function repeatEdit(body: OperationBody): boolean { return active?.project.repeat(body) ?? false; }
 
-/** Opens a room for the current project; from then on it can be edited together. */
-export async function shareProject(): Promise<void> {
+/** Opens a room for the current project; from then on it can be edited together. `network`: on this computer, for the local network and without internet. */
+export async function shareProject(where: 'internet' | 'network' = 'internet'): Promise<void> {
   const session = getEditorRepositorySession();
-  if (session?.follower) return session.follower.call('collab', ['share']);
+  if (session?.follower) return session.follower.call('collab', ['share', where]);
   if (!session?.opening.writable) throw new RepositoryError('ownership', 'Open a project you can edit before sharing it.');
   if (session.location.kind === 'opfs' && session.location.path.startsWith('repository-scratch/')) throw new RepositoryError('ownership', 'Save the project before sharing it.');
   if (active?.session === session && active.record) return;
   const record: RoomRecord = { repositoryId: session.descriptor.repositoryId, roomId: crypto.randomUUID(), deviceId: crypto.randomUUID(),
-    start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] } };
-  await openRoom(record.roomId);
+    start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] }, ...(where === 'network' ? { lan: 'here' as const } : {}) };
+  // Says what is missing before the project changes.
+  if (where === 'network') (await openLanLine(record.roomId)).helper.close(); else await openRoom(record.roomId);
   // From here older editors refuse the project: they would change it without telling the others.
   await session.client.request({ type: 'require-capability', capability: 'shared-v1' }); noteShared(session);
   if (getEditorRepositorySession() !== session) throw new RepositoryError('cancelled', 'Another project was opened meanwhile.');
@@ -184,7 +201,9 @@ export async function inviteToProject(role: CollabRole): Promise<string> {
   const writer = active?.session.follower;
   if (writer) return writer.call('collab', ['invite', role]);
   if (!active?.record || !active.room) throw new Error('Share the project first.');
-  const { link, secretHash } = await createInvitation(active.record.roomId, role === 'view' || role === 'comment' ? '/review' : '/editor');
+  const access = active.record.lan === 'here' ? active.lanAccess?.() : active.record.lan;
+  if (active.record.lan && !access) throw new Error('Start the Native Helper on this computer, so others in the network can reach the project.');
+  const { link, secretHash } = await createInvitation(active.record.roomId, role === 'view' || role === 'comment' ? '/review' : '/editor', access ?? undefined);
   active.room.manage({ type: 'invite-create', invite: { inviteId: crypto.randomUUID(), secretHash, role, expiresAt: Date.now() + INVITE_DAYS * 86_400_000, usesLeft: INVITE_USES } });
   return link;
 }
@@ -193,7 +212,7 @@ export function setRoomMode(mode: RoomMode): void { if (active?.session.follower
 /** What another tab asks the one that speaks for this device. */
 export function runForTab([command, value]: unknown[]): Promise<unknown> {
   switch (command) {
-    case 'share': return shareProject();
+    case 'share': return shareProject(value as 'internet' | 'network' | undefined);
     case 'media': return import('./media/sharedMedia').then(({ askForTab }) => askForTab(value as MediaAsk));
     case 'invite': return inviteToProject(value as CollabRole);
     case 'manage': manageRoom(value as ManageMessage); break;
@@ -207,17 +226,17 @@ export async function untilNoOpenEdits(session: RepositorySession): Promise<void
 }
 
 /** Fetches the shared state and opens it as an own copy on this device. */
-export async function joinProject({ roomId, secret }: Invitation, signal?: AbortSignal): Promise<void> {
-  if (active?.record?.roomId === roomId) return;
-  if (!await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
-  const deviceId = crypto.randomUUID(), state = await fetchState(roomId, secret, deviceId, signal);
+export async function joinProject({ roomId, secret, lan }: Invitation, signal?: AbortSignal): Promise<void> {
+  if (active?.record?.roomId === roomId) { if (lan && active.record.lan !== 'here') active.moveTo?.(lan); return; }
+  if (!lan && !await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
+  const deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...(lan ? { lan } : {}) }, deviceId, signal);
   // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
   const { projectFileService } = await import('../project/ProjectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
-  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position }));
+  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...(lan ? { lan } : {}) }));
 }
-function fetchState(roomId: string, secret: string, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
+function fetchState({ roomId, secret, lan }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
   return new Promise((resolve, reject) => {
     const finish = (error: Error | null): void => {
       clearTimeout(timer); signal?.removeEventListener('abort', cancel);
@@ -228,9 +247,9 @@ function fetchState(roomId: string, secret: string, deviceId: string, signal?: A
     const cancel = (): void => finish(new DOMException('Joining was cancelled', 'AbortError'));
     const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') finish(null); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
     let links!: PeerLinks;
-    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { refused: () => finish(new Error('This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
-    const socket = new RoomSocket(roomId, room, secret);
-    const timer = setTimeout(() => finish(new Error('Nobody who has this project open could be reached. Ask them to open it and try again.')), JOIN_WAIT_MS);
+    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
+    const socket = new RoomSocket(dialRoom(roomId, lan), room, secret);
+    const timer = setTimeout(() => finish(new Error(lan ? 'The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.' : 'Nobody who has this project open could be reached. Ask them to open it and try again.')), JOIN_WAIT_MS);
     signal?.addEventListener('abort', cancel);
   });
 }

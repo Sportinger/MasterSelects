@@ -19,23 +19,27 @@ interface CollabStore {
   /** Own edits the others do not have yet. */
   waiting: number;
   room: RoomView | null;
+  /** The room runs on this computer for the local network; `open`: other devices can reach it. Null: the room is elsewhere. */
+  lanRoom: { open: boolean } | null;
   /** Edits pass through the relay because the networks allow no direct line. */
   relayed: boolean;
   /** People who watch the programme picture of this device. */
   watchers: string[];
   /** What happened to own edits; nothing is taken back silently. */
   messages: CollabMessage[];
+  /** Whether this device keeps the editor for networks without internet. */
+  offlineEditor: 'no' | 'saving' | 'ready' | 'failed';
   dialog: 'share' | 'join' | null;
   invitation: string | null;
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, relayed: false, watchers: [], messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 /** Live state of the shared project for the interface. Nothing here is saved. */
 export const useCollabStore = create<CollabStore>()(subscribeWithSelector(set => ({
-  ...COLLAB_IDLE, together: false, available: false, dialog: null, invitation: null,
+  ...COLLAB_IDLE, together: false, available: false, offlineEditor: 'no', dialog: null, invitation: null,
   setDialog: (dialog, invitation = null) => set({ dialog, invitation }),
   dismissMessage: id => set(state => ({ messages: state.messages.filter(message => message.id !== id) })),
 })));

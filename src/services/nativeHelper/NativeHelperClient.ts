@@ -59,6 +59,7 @@ class NativeHelperClientImpl {
   private reconnectTimer: number | null = null;
   private wasEverConnected = false;
   private mediaSearchCapability: boolean | null = null;
+  private lanCapability = false;
   private readonly commandHost: NativeHelperCommandHost = {
     nextId: () => this.nextId(),
     isConnected: () => this.isConnected(),
@@ -177,6 +178,7 @@ class NativeHelperClientImpl {
           // new startup token, so a cached token from the previous process is stale.
           this.config.token = '';
           this.mediaSearchCapability = null;
+          this.lanCapability = false;
           let authDisabled = false;
           try {
             const httpPort = this.config.port + 1;
@@ -193,6 +195,7 @@ class NativeHelperClientImpl {
               } else if (data.auth_disabled === true) {
                 authDisabled = true;
               }
+              this.lanCapability = data.lan === true;
               if (typeof data.media_search === 'boolean') {
                 this.mediaSearchCapability = data.media_search;
               }
@@ -290,6 +293,12 @@ class NativeHelperClientImpl {
 
   isConnected(): boolean {
     return this.ws?.readyState === WebSocket.OPEN;
+  }
+
+
+  /** The helper can open a shared project to the local network. */
+  supportsLan(): boolean {
+    return this.lanCapability;
   }
 
 

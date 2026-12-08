@@ -152,6 +152,7 @@ async fn get_startup_token(state: Arc<AppState>) -> Result<impl warp::Reply, war
         "ok": true,
         "version": env!("CARGO_PKG_VERSION"),
         "media_search": true,
+        "lan": true,
         "ytdlp_available": crate::download::find_ytdlp().is_some(),
     });
     match &state.auth_token {

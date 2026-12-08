@@ -1,5 +1,7 @@
 import { IconUsers } from '@tabler/icons-react';
 import { useCollabStore } from '../../../stores/collabStore';
+import { useSettingsStore } from '../../../stores/settingsStore';
+import { NativeHelperClient } from '../../../services/nativeHelper/NativeHelperClient';
 import './ToolbarSaveStatus.css';
 
 const STATES = { offline: 'Not connected', joining: 'Connecting', live: 'Connected', refused: 'No access' } as const;
@@ -9,7 +11,9 @@ export function ToolbarShare() {
   const { roomId, connection, waiting, room, available, setDialog } = useCollabStore();
   const people = new Set(room?.peers.map(peer => peer.memberId)).size;
   const state = connection === 'live' && !waiting ? `${people} here` : waiting ? `${waiting} to send` : STATES[connection];
-  if (!available && !roomId) return null;
+  // Sharing in the own network needs the helper on this computer instead of the server.
+  const helper = useSettingsStore(state => state.nativeHelperConnected) && NativeHelperClient.supportsLan();
+  if (!available && !helper && !roomId) return null;
   return (
     <button type="button" className="toolbar-save-status" data-phase={roomId && connection !== 'live' ? 'unsaved' : undefined} aria-haspopup="dialog" aria-label={roomId ? `People in this project: ${state}` : 'Share'}
       title={roomId ? `${STATES[connection]}. ${waiting ? `${waiting} of your edits are saved here and will be sent.` : 'People in this project'}` : 'Edit this project together with others'}

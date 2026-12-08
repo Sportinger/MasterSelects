@@ -103,6 +103,25 @@ button. Layout, selection and playhead stay separate per tab. If one tab closes,
 Tabs with different editor versions (right after an update) do not edit together: the later one is read-only
 until you press **Take over editing**. The other tabs then become read-only. Reload old tabs to edit together again.
 
+## Working in a network without internet
+
+On a stage or on location, one computer can share a project with the devices in the same network. Nobody needs an
+account or internet.
+
+1. Start the [Native Helper](./Native-Helper.md) on the main computer and open the project there.
+2. Choose **Share**, then **In this network only**, and create a link.
+3. Open the link on the other devices, or scan its code with a phone or tablet.
+
+The project can be reached while it is open on the main computer. Everyone keeps editing their own copy when that
+computer or the network fails, and the copies come together again afterwards. If the main computer gets another
+address, open a new link in the already open project.
+
+Open the link once on each device while it still has internet. The device then keeps the editor (about 160 MB) and
+can start without internet. Online it always loads the current version. AI models and other downloads are not kept.
+
+If a device cannot reach the main computer, allow the Native Helper in its firewall (UDP port 9878). Guest networks
+often block connections between devices.
+
 ## Media
 
 Files that only another person has play here as a preview (up to 1280 px). Their device makes the parts
@@ -185,6 +204,19 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - `RELAY_ROOM_LIMIT_MB` (default 2000) limits a room per month. At the limit relay lines end and everyone in the room is told.
 - Devices report their relay traffic; `GET /api/admin/collab-relay` lists it per month and room. The numbers rely on these reports, Cloudflare's own analytics are exact.
 - Original media must never use a relay line. The device that has the file checks this for every request (`PeerLinks.usesRelay`).
+
+### Local network
+
+- The room runs as the same `Room` class in the writing tab of the main computer (`lan/lanRoom.ts`). Members and
+  invitations are kept in the project journal `collab/lan-room`. The helper (`tools/native-helper/src/lan.rs`) only
+  passes text between that tab and the devices.
+- Devices reach the helper by WebRTC without signalling. The helper is an ICE lite endpoint with a fixed identity,
+  and the link carries its addresses, port, certificate fingerprint and ICE password. The device checks the
+  fingerprint; the room checks the invitation and the device's own secret.
+- Edits, media and pictures then go directly between the browsers. Browsers hide their address behind an mDNS name
+  that many networks do not resolve, so the room puts in the address the helper saw.
+- A device asks the line itself (`ping`, answered by the helper): ICE also answers for lines that no longer exist.
+- `collab-media-sw.js` opens the kept editor (`lan/offlineEditor.ts`) only when the server cannot be reached.
 
 ### Access and storage
 

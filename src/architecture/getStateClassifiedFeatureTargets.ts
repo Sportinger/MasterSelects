@@ -138,6 +138,7 @@ export const classifiedFeatureGetStateHardTargets = [
   { path: 'src/services/collab/comments.ts', maxCurrentHits: 6 },
   { path: 'src/services/collab/programPicture.ts', maxCurrentHits: 1 },
   { path: 'src/services/collab/editorCollab.ts', maxCurrentHits: 3 },
+  { path: 'src/services/collab/lan/lanRoom.ts', maxCurrentHits: 1 },
   { path: 'src/services/collab/editorProjection.ts', maxCurrentHits: 4 },
   { path: 'src/services/collab/media/mediaOffer.ts', maxCurrentHits: 2 },
   { path: 'src/services/collab/media/sharedMedia.ts', maxCurrentHits: 8 },

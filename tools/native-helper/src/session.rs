@@ -93,11 +93,18 @@ pub struct AppState {
     granted_paths: RwLock<Vec<PathBuf>>,
     pub matanyone_process: Mutex<matanyone::process::MatAnyoneProcess>,
     pub muscriptor_process: Mutex<muscriptor::process::MuscriptorProcess>,
+    pub lan: crate::lan::LanHub,
 }
 
 impl AppState {
+    #[cfg(test)]
     pub fn new(auth_token: Option<String>) -> Self {
+        Self::with_lan_port(auth_token, 0)
+    }
+
+    pub fn with_lan_port(auth_token: Option<String>, lan_port: u16) -> Self {
         Self {
+            lan: crate::lan::LanHub::new(lan_port),
             auth_token,
             granted_paths: RwLock::new(Vec::new()),
             matanyone_process: Mutex::new(matanyone::process::MatAnyoneProcess::new()),
@@ -301,6 +308,7 @@ impl Session {
 
             // Download and streaming MatAnyone2 commands are handled in server.rs with WsSender
             Command::DownloadYoutube { id, .. }
+            | Command::Lan { id, .. }
             | Command::RtmpStart { id, .. }
             | Command::RtmpStop { id }
             | Command::Download { id, .. }

@@ -25,7 +25,7 @@ pub async fn run(config: ServerConfig) -> Result<()> {
     let listener = TcpListener::bind(&ws_addr).await?;
     info!("WebSocket server listening on ws://{}", ws_addr);
 
-    let state = Arc::new(AppState::new(config.auth_token.clone()));
+    let state = Arc::new(AppState::with_lan_port(config.auth_token.clone(), config.port + 2));
     let allowed_origins = Arc::new(config.allowed_origins.clone());
 
     let http_state = state.clone();
@@ -63,7 +63,7 @@ pub async fn run_with_shutdown(
     let listener = TcpListener::bind(&ws_addr).await?;
     info!("WebSocket server listening on ws://{}", ws_addr);
 
-    let state = Arc::new(AppState::new(config.auth_token.clone()));
+    let state = Arc::new(AppState::with_lan_port(config.auth_token.clone(), config.port + 2));
     let allowed_origins = Arc::new(config.allowed_origins.clone());
 
     tray_state.running.store(true, Ordering::Relaxed);

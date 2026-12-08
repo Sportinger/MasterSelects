@@ -50,6 +50,10 @@ rfd = "0.15"
 # RTMP publishing for the browser live-stream relay
 rml_rtmp = "0.8"
 bytes = "1"
+
+# Local network line for shared projects (WebRTC data channels, pure Rust)
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+if-addrs = "0.13"
 url = "2"
 
 [target.'cfg(windows)'.dependencies]

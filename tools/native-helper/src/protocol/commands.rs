@@ -17,6 +17,8 @@ pub enum Command {
         #[serde(default)] replace: bool, #[serde(default)] publish: bool,
         #[serde(default)] expected_previous: Option<serde_json::Value>,
     },
+    /// Local network line of a shared project: `open` a room, `send` to a device, `drop` one.
+    Lan { id: String, action: String, #[serde(default)] room: Option<String>, #[serde(default)] peer: Option<u64>, #[serde(default)] data: Option<String> },
     /// Authenticate with token
     Auth { id: String, token: String },
 
@@ -430,6 +432,7 @@ impl Command {
     pub fn name(&self) -> &'static str {
         match self {
             Self::Optix { .. } => "optix",
+            Self::Lan { .. } => "lan",
             Self::Auth { .. } => "auth",
             Self::Info { .. } => "info",
             Self::Ping { .. } => "ping",

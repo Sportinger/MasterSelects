@@ -16,7 +16,7 @@ import { SharedProject } from './SharedProject';
 const log = Logger.create('TabCollab');
 /** A reloading tab comes back within this time. */
 const ALONE_MS = 3000;
-type Shared = Pick<ReturnType<typeof useCollabStore.getState>, 'roomId' | 'connection' | 'member' | 'waiting' | 'room' | 'relayed'>;
+type Shared = Pick<ReturnType<typeof useCollabStore.getState>, 'roomId' | 'connection' | 'member' | 'waiting' | 'room' | 'lanRoom' | 'relayed'>;
 type HubMessage = TabHubMessage | { type: 'stored-field'; key: string; value: JsonValue } | { type: 'sharing'; state: Shared };
 type Dependencies = { references?: RecordReference[]; blobs?: BlobReference[] };
 /** What the first tab has selected is not a starting point for the second one. */
@@ -46,7 +46,7 @@ function serve(session: RepositorySession, seat: WriterSeat): () => void {
   const tabs = new Map<string, (message: HubMessage) => void>();
   let hub: TabHub | null = null, aloneTimer: ReturnType<typeof setTimeout> | null = null, stopped = false;
   const broadcast = (message: HubMessage): void => { for (const tab of tabs.keys()) seat.send(tab, message); };
-  const sharing = (): HubMessage => { const { roomId, connection, member, waiting, room, relayed } = useCollabStore.getState(); return { type: 'sharing', state: { roomId, connection, member, waiting, room, relayed } }; };
+  const sharing = (): HubMessage => { const { roomId, connection, member, waiting, room, lanRoom, relayed } = useCollabStore.getState(); return { type: 'sharing', state: { roomId, connection, member, waiting, room, lanRoom, relayed } }; };
   /** Not shared and nobody else here: the project goes back to its plain history. */
   const endAlone = (): void => {
     if (aloneTimer) clearTimeout(aloneTimer);
@@ -85,7 +85,7 @@ function serve(session: RepositorySession, seat: WriterSeat): () => void {
     call: (method, args) => answer(session, method, args),
   };
   watchEditorStoredFields((key, value) => broadcast({ type: 'stored-field', key, value }));
-  const unsubscribe = useCollabStore.subscribe(state => state, (next, previous) => { if (tabs.size && (['roomId', 'connection', 'member', 'waiting', 'room', 'relayed'] as const).some(key => next[key] !== previous[key])) for (const send of tabs.values()) send(sharing()); });
+  const unsubscribe = useCollabStore.subscribe(state => state, (next, previous) => { if (tabs.size && (['roomId', 'connection', 'member', 'waiting', 'room', 'lanRoom', 'relayed'] as const).some(key => next[key] !== previous[key])) for (const send of tabs.values()) send(sharing()); });
   if (getActiveProject()) { connect(); endAlone(); }
   seat.setHost(host);
   return () => {

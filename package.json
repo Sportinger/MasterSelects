@@ -113,6 +113,7 @@
     "saxes": "^6.0.0",
     "soundtouch-ts": "^1.1.1",
     "turbores": "1.2.2",
+    "uqr": "^0.1.3",
     "vexflow": "^5.0.0",
     "zustand": "^5.0.9"
   },

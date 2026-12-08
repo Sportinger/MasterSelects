@@ -1,27 +1,36 @@
 import { useState } from 'react';
 import type { CollabRole } from '../../collab/protocol';
 import { getCollabName, setCollabName } from '../../services/collab/roomSocket';
+import { NativeHelperClient } from '../../services/nativeHelper/NativeHelperClient';
 import { useAccountStore } from '../../stores/accountStore';
 import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
 import { CollabDialog } from './CollabDialog';
+import { InviteCode } from './InviteCode';
 
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
 export function ShareDialog({ onClose }: { onClose: () => void }) {
-  const { roomId, room, member, connection, relayed, watchers } = useCollabStore();
+  const { roomId, room, member, connection, relayed, watchers, available, lanRoom, offlineEditor } = useCollabStore();
   const signedIn = useAccountStore(state => state.session?.authenticated === true), openAuthDialog = useAccountStore(state => state.openAuthDialog);
-  const [name, setName] = useState(getCollabName), [role, setRole] = useState<CollabRole>('edit');
+  const [name, setName] = useState(getCollabName), [where, setWhere] = useState<'internet' | 'network'>(available ? 'internet' : 'network'), [role, setRole] = useState<CollabRole>('edit');
   const [link, setLink] = useState<string | null>(null), [copied, setCopied] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const run = async (action: () => Promise<void>) => {
     setBusy(true); setError(null);
     try { await action(); } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); } finally { setBusy(false); }
   };
+  const lan = lanRoom !== null, helper = NativeHelperClient.supportsLan();
   if (!roomId) return (
     <CollabDialog title="Edit together" onClose={onClose}>
-      <p>Others open your project through a link and edit it with you at the same time. It runs between your devices while one of you has it open. Older MasterSelects versions can no longer open a shared project.</p>
-      {signedIn ? (
-        <form onSubmit={event => { event.preventDefault(); void run(async () => { setCollabName(name); await (await collab()).shareProject(); }); }}>
+      {available && helper && (
+        <select aria-label="Where to share" value={where} onChange={event => setWhere(event.target.value as typeof where)}>
+          <option value="internet">Over the internet</option>
+          <option value="network">In this network only, works without internet</option>
+        </select>
+      )}
+      <p>Others open your project through a link and edit it with you at the same time. {where === 'network' ? 'It runs on this computer while the project is open here; nobody needs an account.' : 'It runs between your devices while one of you has it open.'} Older MasterSelects versions can no longer open a shared project.</p>
+      {signedIn || where === 'network' ? (
+        <form onSubmit={event => { event.preventDefault(); void run(async () => { setCollabName(name); await (await collab()).shareProject(where); }); }}>
           <label>Your name, as others see it<input data-autofocus value={name} maxLength={60} required onChange={event => setName(event.target.value)} /></label>
           <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>{busy ? 'Sharing…' : 'Share project'}</button>
         </form>
@@ -39,6 +48,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     <CollabDialog title="People in this project" onClose={onClose}>
       {connection === 'refused' && <p className="collab-error" role="alert">You no longer have access to the shared project. Your copy stays on this device.</p>}
       {connection === 'offline' && <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>}
+      {lanRoom?.open === false && <p className="collab-error" role="alert">Other devices cannot reach this project. Start the Native Helper on this computer.</p>}
+      {lan && <p>{offlineEditor === 'saving' ? 'Keeping the editor on this device for use without internet…' : offlineEditor === 'failed' ? 'The editor could not be kept on this device. Without internet, do not reload it.' : 'Runs on this computer for your network.'}{offlineEditor === 'ready' && ' The editor also opens here without internet. Other devices need to open their link once while they have internet.'}</p>}
       {relayed && <p>Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.</p>}
       {watchers.length > 0 && <p>Watching your preview now: {watchers.join(', ')}</p>}
       {room?.relay === 'limit' && <p className="collab-error">This project has used up its relay traffic for this month. People in other networks may not reach you until next month.</p>}
@@ -63,7 +74,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </select>
           <button type="button" data-autofocus className="collab-primary" disabled={busy} onClick={() => { void invite(); }}>Create link</button>
           {link && <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />}
-          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : 'Needs a MasterSelects account.'}</small>
+          {link && lan && <InviteCode link={link} />}
+          <small>{link ? `${copied ? 'Copied. ' : ''}Works for 30 days.` : role === 'view' || role === 'comment' ? 'Opens a page with your live preview and the comments. Works without an account.' : lan ? 'For devices in this network. Works without an account.' : 'Needs a MasterSelects account.'}</small>
         </div>
       )}
       {error && <p className="collab-error" role="alert">{error}</p>}

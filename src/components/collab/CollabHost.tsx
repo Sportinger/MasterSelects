@@ -25,7 +25,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
     read(); window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [setDialog]);
-  useEffect(() => { void fetchSharingAvailable().then(available => useCollabStore.setState({ available })); }, []);
+  useEffect(() => { void fetchSharingAvailable().then(available => useCollabStore.setState({ available })); void import('../../services/collab/lan/offlineEditor').then(({ refreshOfflineEditor }) => refreshOfflineEditor()); }, []);
   const connected = useCollabStore(state => state.together);
   useEffect(() => {
     if (!connected) return;

@@ -15,6 +15,7 @@
 
 mod download;
 mod http_server;
+mod lan;
 mod matanyone;
 mod muscriptor;
 mod optix;

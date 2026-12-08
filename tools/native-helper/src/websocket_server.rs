@@ -56,6 +56,7 @@ pub(super) async fn handle_connection(
 fn get_command_id(cmd: &Command) -> &str {
     match cmd {
         Command::Optix { id, .. }
+        | Command::Lan { id, .. }
         | Command::Auth { id, .. }
         | Command::Info { id }
         | Command::Ping { id }
@@ -104,6 +105,7 @@ async fn handle_websocket(
     let write = Arc::new(tokio::sync::Mutex::new(write));
     let mut session = Session::new(state.clone());
     let mut relay: Option<RelayHandle> = None;
+    let mut lan: Option<(u64, crate::lan::Events)> = None;
     let mut dropped_binary_without_relay = 0_u64;
 
     // Track authentication state for this connection.
@@ -191,6 +193,14 @@ async fn handle_websocket(
                 match cmd {
                     // Auth is handled above in the auth gate
                     Command::Auth { .. } => unreachable!(),
+
+                    command @ Command::Lan { .. } => {
+                        let (owner, events) = lan.get_or_insert_with(|| lan_events(write.clone()));
+                        let response = state.lan.handle(*owner, events, command).await;
+                        let json = serde_json::to_string(&response)?;
+                        let mut w = write.lock().await;
+                        w.send(Message::Text(json)).await?;
+                    }
 
                     command @ (Command::RtmpStart { .. } | Command::RtmpStop { .. }) => {
                         let response =
@@ -672,12 +682,29 @@ async fn handle_websocket(
         }
     }
 
+    if let Some((owner, _)) = lan.take() {
+        state.lan.leave(owner).await;
+    }
     if let Some(active) = relay.take() {
         active.stop().await;
     }
 
     info!("Connection closed: {}", addr);
     Ok(())
+}
+
+/// Passes what arrives from the local network on to this connection.
+fn lan_events(write: crate::rtmp::WsWrite) -> (u64, crate::lan::Events) {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    let (events, mut received) = tokio::sync::mpsc::unbounded_channel::<String>();
+    tokio::spawn(async move {
+        while let Some(event) = received.recv().await {
+            if write.lock().await.send(Message::Text(event)).await.is_err() {
+                return;
+            }
+        }
+    });
+    (NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed), events)
 }
 
 /// Browsers send `Origin` as `scheme://host[:port]` - lowercase, no path, no

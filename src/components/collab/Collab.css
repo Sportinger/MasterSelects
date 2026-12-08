@@ -27,7 +27,8 @@
   .collab-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .collab-role { color: var(--text-secondary); }
   .collab-invite { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-color); }
-  .collab-invite input, .collab-invite small { grid-column: 1 / -1; }
+  .collab-invite input, .collab-invite small, .collab-code { grid-column: 1 / -1; }
+  .collab-code { justify-self: center; width: 240px; max-width: 100%; border-radius: 4px; }
   .collab-message .collab-message-action { width: auto; padding: 0 8px; background: var(--accent); color: #fff; font-size: 12px; white-space: nowrap; }
   .collab-message {
     position: fixed; right: 16px; bottom: 48px; z-index: 10010; display: flex; align-items: center; gap: 8px; max-width: min(360px, calc(100vw - 32px)); padding: 8px 8px 8px 12px;

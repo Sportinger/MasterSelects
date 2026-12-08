@@ -20,6 +20,13 @@ export interface HelperStreamConnection {
   close(): void;
 }
 
+/** A direct connection to the helper, for more than streaming. */
+export interface HelperConnection extends HelperStreamConnection {
+  /** Every message after authentication, also answers to commands. */
+  onMessage(listener: (message: unknown) => void): () => void;
+  onClose(listener: () => void): void;
+}
+
 export interface HelperStreamConnectionDeps {
   WebSocketImpl?: typeof WebSocket;
   fetchImpl?: typeof fetch;
@@ -61,7 +68,7 @@ export function parseHelperStreamEvent(value: unknown): HelperStreamEvent | null
 
 export async function openHelperStreamConnection(
   deps: HelperStreamConnectionDeps = {},
-): Promise<HelperStreamConnection> {
+): Promise<HelperConnection> {
   const WebSocketImpl = deps.WebSocketImpl ?? globalThis.WebSocket;
   const fetchImpl = deps.fetchImpl ?? globalThis.fetch;
   if (!WebSocketImpl) throw new Error('Native Helper WebSocket support is unavailable.');
@@ -70,9 +77,11 @@ export async function openHelperStreamConnection(
   const port = deps.port ?? DEFAULT_PORT;
   const timeoutMs = deps.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
   const listeners = new Set<(event: HelperStreamEvent) => void>();
+  const messageListeners = new Set<(message: unknown) => void>();
+  const closeListeners = new Set<() => void>();
   const pendingJson: unknown[] = [];
 
-  return new Promise<HelperStreamConnection>((resolve, reject) => {
+  return new Promise<HelperConnection>((resolve, reject) => {
     let settled = false;
     let authenticated = false;
     let authId = '';
@@ -88,7 +97,7 @@ export async function openHelperStreamConnection(
       reject(new Error(message));
     };
 
-    const connection: HelperStreamConnection = {
+    const connection: HelperConnection = {
       sendControl: command => {
         if (!authenticated || ws.readyState !== WebSocketImpl.OPEN) {
           throw new Error('Native Helper stream connection is not open.');
@@ -110,6 +119,11 @@ export async function openHelperStreamConnection(
         });
         return () => listeners.delete(listener);
       },
+      onMessage: listener => {
+        messageListeners.add(listener);
+        return () => messageListeners.delete(listener);
+      },
+      onClose: listener => { closeListeners.add(listener); },
       close: () => ws.close(),
     };
 
@@ -181,6 +195,7 @@ export async function openHelperStreamConnection(
         }
         return;
       }
+      for (const listener of [...messageListeners]) listener(value);
       const parsed = parseHelperStreamEvent(value);
       if (!parsed) return;
       if (listeners.size === 0) pendingJson.push(value);
@@ -188,7 +203,10 @@ export async function openHelperStreamConnection(
     };
 
     ws.onerror = () => reportSocketFailure('Native Helper stream connection failed.');
-    ws.onclose = () => reportSocketFailure('Native Helper stream connection closed.');
+    ws.onclose = () => {
+      reportSocketFailure('Native Helper stream connection closed.');
+      closeListeners.forEach(listener => listener());
+    };
   });
 }
 
