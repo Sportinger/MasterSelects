@@ -6,7 +6,11 @@ import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
 export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
-export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string; /** Someone exports on this computer; it can be stopped here. */ stopExport?: boolean }
+export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string }
+/** This computer works for another device. `percent`: of an export. */
+export interface Rendering { device: string; name: string; kind: 'picture' | 'export'; percent: number | null }
+/** Someone wants this computer to work for them. */
+export interface RenderQuestion { id: string; name: string; kind: Rendering['kind']; guest: boolean }
 /** Why shared media is not here yet: a short label for the item and a sentence with what helps. */
 export interface MediaNote { label: string; detail: string }
 /** Shared media on its way right now. `total` is null where nobody knows it, as for previews that come piece by piece. `media`: id in the project. */
@@ -43,6 +47,8 @@ interface CollabStore {
   exportOn: string | null;
   /** By media id. */
   mediaNotes: Record<string, MediaNote>;
+  renderQuestions: RenderQuestion[];
+  rendering: Rendering[];
   /** Empty while no media moves. */
   transfers: MediaTransfer[];
   /** What happened to own edits; nothing is taken back silently. */
@@ -54,7 +60,7 @@ interface CollabStore {
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, mediaNotes: {}, transfers: [], messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, mediaNotes: {}, transfers: [], renderQuestions: [], rendering: [], messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 const FEATURES_KEY = 'ms.collab.features';

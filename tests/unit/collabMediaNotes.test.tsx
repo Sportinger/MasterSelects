@@ -11,7 +11,7 @@ const MB = 1024 * 1024, original = (size: number) => ({ original: { name: 'churc
 afterEach(() => { cleanup(); vi.useRealTimers(); setActiveProject(null); useCollabStore.setState(COLLAB_IDLE); });
 
 it('names the reason for each file that does not come by itself', () => {
-  expect([whyNotHere({}, { original: null }), whyNotHere({}, original(301 * MB)), whyNotHere({ modelSequence: {} as never }, original(1)), whyNotHere({}, original(20 * MB))].map(why => why?.label)).toEqual(['Needs direct line', 'Too large', 'Not sent', undefined]);
+  expect([whyNotHere({}, { original: null }), whyNotHere({}, { original: null, size: 120 * MB }), whyNotHere({}, { original: null, size: 400 * MB }), whyNotHere({}, original(301 * MB)), whyNotHere({ modelSequence: {} as never }, original(1)), whyNotHere({}, original(20 * MB))].map(why => why?.label)).toEqual(['Needs direct line', 'Needs direct line', 'Too large', 'Too large', 'Not sent', undefined]);
 });
 it('says once that a model needs a direct line, and again when someone taps the item', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -26,4 +26,12 @@ it('says once that a model needs a direct line, and again when someone taps the 
     render(<MediaReconnectButton mediaFileId="m" />); fireEvent.click(screen.getByText('Needs direct line'));
     await waitFor(() => expect(useCollabStore.getState().messages).toHaveLength(2)); expect(useCollabStore.getState().messages[1]!.detail).toContain('same Wi-Fi');
   } finally { stop(); }
+});
+it('says that the relay is used up when someone could only be reached through it', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  useMediaStore.setState({ files: [{ id: 'n', name: 'church.glb', type: 'model', parentId: null, createdAt: 0 } as never] });
+  useCollabStore.setState({ roomId: 'r', deviceId: 'me', room: { relay: 'limit', peers: [{ deviceId: 'me' }, { deviceId: 'other' }], members: [] } as never });
+  setActiveProject({ session: { coordinator: { repositoryId: 'p' } }, record: { deviceId: 'me' }, media: { ask: async () => null, reaches: () => false } } as never);
+  const stop = startSharedMedia();
+  try { await vi.advanceTimersByTimeAsync(30_000); expect(useCollabStore.getState().mediaNotes.n?.label).toBe('Relay limit'); } finally { stop(); }
 });

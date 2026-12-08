@@ -31,7 +31,7 @@ export class PeerLinks implements PeerNetwork {
     this.configuration = { iceServers };
     if (relay === 'limit') for (const [deviceId, link] of [...this.links]) if (link.relayed) this.end(deviceId, link);
   }
-  /** True when edits to this device pass through the relay. Original media must not use such a line. */
+  /** True when edits to this device pass through the relay. Original media with a preview version must not use such a line. */
   isRelayed(deviceId: string): boolean { return this.links.get(deviceId)?.relayed ?? false; }
   /** Looked up now. A line whose path is not known yet counts as relayed. */
   async usesRelay(deviceId: string): Promise<boolean> {

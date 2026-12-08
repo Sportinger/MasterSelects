@@ -127,12 +127,17 @@ often block connections between devices.
 
 Files that only another person has play here as a preview (up to 1280 px). Their device makes the parts
 you watch when you watch them. An export first loads the originals. They travel only over a direct
-connection, never through the relay; the editor says which ones are missing.
+connection; the editor says which ones are missing. Files without a preview version, such as 3D models, also come
+through the relay up to 100 MB.
 
 While a preview has not arrived, you can already edit: the picture and sound come from a computer that has the media,
 marked "Picture from Ann's computer". Moving pictures are small; as soon as you stop, the exact full picture follows.
 The other person's playhead and view stay as they are. Once the media is here, your own preview takes over. This
 needs a direct connection, and the other editor window must be visible: browsers stop drawing in the background.
+
+Before a computer works for someone else, its person is asked: **Allow** or **Not now**. Allow is remembered for that
+person, guests are asked about every time, and without an answer nothing starts. While the computer works for someone,
+it says so and offers **Stop**; after that the person has to be allowed again. Your own other devices need no question.
 
 On a phone or a weak computer you can choose this yourself: open the people dialog (on a phone under **Settings**,
 **Edit together**) and pick the other computer under **Preview picture**.
@@ -218,7 +223,7 @@ Only one tab computes the waveform of a source; the others read the saved one (`
 - A preview is an MP4 whose layout is fixed in advance: one slot of 1.5 MB per 2 seconds (`src/collab/media/streamFile.ts`). Only the filled part of a slot travels. `public/collab-media-sw.js` lets media elements read it and touches no other request.
 - Received pieces stay in the cache `collab-media-pieces` and are passed on. Originals go to `collab-originals` in browser storage; an interrupted copy continues.
 - The status card that shows project loading, also on the phone, names shared media on its way in both directions: file, speed and, for originals, percent; opened, it lists each file with preview or original, size, person and direct line or relay. `TransferMeter` measures at the media line and is the only source, also for the percentage in the Media panel. Other tabs get the list from the tab that holds the line. Previews come piece by piece and have no total. Test: `collabTransfers.test.tsx`.
-- 3D models and other files without a preview version only travel as originals: over a direct line, by themselves up to 300 MB, and never numbered sequences. If one cannot come, a message says why and what helps, and the item in the Media panel keeps the reason or the loading progress. Test: `collabMediaNotes.test.tsx`.
+- 3D models and other files without a preview version only travel as originals: by themselves up to 300 MB over a direct line and up to 100 MB through the relay (`mayUseRelay`), never numbered sequences. If one cannot come, a message says why and what helps, and the item in the Media panel keeps the reason or the loading progress. Test: `collabMediaNotes.test.tsx`.
 - A file that exists only on another device so far does not stop the search for the other media, on opening or in the relink dialog. Test: `repositoryFilesMissing.test.ts`.
 - `isStandIn(file)` marks previews. Nothing may hash, copy, analyse or export them as the original.
 - Analyses and transcripts are fetched by artifact id and checked by hash. Files of the project's media folders are excluded.
@@ -241,7 +246,7 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - The worker hands out credentials for 4 hours. The key exists only as the worker secrets `TURN_KEY_ID` and `TURN_KEY_TOKEN`; without them there is no relay.
 - `RELAY_ROOM_LIMIT_MB` (default 2000) limits a room per month. At the limit relay lines end and everyone in the room is told.
 - Devices report their relay traffic; `GET /api/admin/collab-relay` lists it per month and room. The numbers rely on these reports, Cloudflare's own analytics are exact.
-- Original media must never use a relay line. The device that has the file checks this for every request (`PeerLinks.usesRelay`).
+- Original media must not use a relay line, except files up to 100 MB without a preview version; they count towards the room's limit. The device that has the file checks this for every request (`PeerLinks.usesRelay`, `mayUseRelay`). At the limit the media item says "Relay limit".
 
 ### Local network
 
@@ -333,6 +338,11 @@ chat request and refuses edits to its original. A page reload during a request e
 `RemotePicture` (`src/services/collab/stage/`) asks the other devices in turn when the open composition has had missing
 media for 4 seconds. Roles `edit` and `manage` only; a device that lacks the originals itself, or a phone, refuses.
 One computer renders for at most two people.
+
+`renderConsent.ts` asks the person first, for pictures and exports. The request waits up to 45 seconds. Allow is kept in
+this browser per room and member; for a guest it counts for one start. Not now silences picture requests for 10 minutes
+and export requests for 30 seconds. The question appears in the tab that holds the line to the room. Test:
+`collabRenderConsent.test.tsx`.
 
 - The host opens `/editor/stage` in a hidden frame: a second editor without interface, a follower tab of the same
   project with its own playhead. It announces nobody, saves no settings and plays no sound on the host.

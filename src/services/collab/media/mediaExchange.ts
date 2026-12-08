@@ -5,7 +5,7 @@ import type { ExportAsk } from '../stage/sharedExport';
 import type { TransferMeter } from './transferMeter';
 import { PeerLinks, type RelayEvents } from '../peerLinks';
 
-/** `info`: what a device can offer. `piece`: a preview piece. `original`: bytes of the file itself, never through the relay. */
+/** `info`: what a device can offer. `piece`: a preview piece. `original`: bytes of the file itself; through the relay only small files without a preview version. */
 export type MediaAsk =
   | { kind: 'info'; media: string } | { kind: 'piece'; media: string; version: string; index: number }
   | { kind: 'original'; media: string; start: number; end: number; /** Of the whole file, so both sides can show how far it is. */ size?: number } | { kind: 'artifact'; id: string } | ExportAsk;
@@ -68,6 +68,8 @@ export class MediaExchange {
       this.send(channel, { id, ask });
     });
   }
+  /** A line to this device is open. */
+  reaches(device: string): boolean { return this.open.has(device); }
   private send(channel: PeerChannel, message: Message): void { channel.send(message as never); }
   private settle(device: string, channel: PeerChannel | null): void { const calls = this.opening.get(device); this.opening.delete(device); for (const call of calls ?? []) call(channel); }
   private line(device: string): Promise<PeerChannel | null> {

@@ -83,7 +83,7 @@ export class RemotePicture {
     if (this.device !== device) return;
     if (state.state === 'ended' || state.state === 'unreachable') {
       this.device = null; this.close();
-      if (useCollabStore.getState().pictureFrom === device) useCollabStore.setState(store => ({ pictureFrom: null, messages: [...store.messages, { id: crypto.randomUUID(), text: 'The picture from the other computer is not available', detail: 'It is not reachable directly, lacks the media, or already renders for two others. The preview runs on this device again.' }] }));
+      if (useCollabStore.getState().pictureFrom === device) useCollabStore.setState(store => ({ pictureFrom: null, messages: [...store.messages, { id: crypto.randomUUID(), text: 'The picture from the other computer is not available', detail: 'It is not reachable directly, lacks the media, nobody allowed it there, or it already renders for two others. The preview runs on this device again.' }] }));
       return;
     }
     if (state.state !== 'live') return;

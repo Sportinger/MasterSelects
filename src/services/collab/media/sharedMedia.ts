@@ -14,12 +14,12 @@ import type { RepositorySession } from '../../project/repository/RepositorySessi
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from './mediaExchange';
 import { answerMedia, ownFile, type MediaOffer } from './mediaOffer';
-import { SMALL_FILE } from './joinLoad';
+import { RELAY_FILE, SMALL_FILE } from './joinLoad';
 import { keepPiece, readPiece } from './pieceCache';
 import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
-const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
+const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024, MB = 1024 * 1024;
 const told = new Set<string>(), tried = new Map<string, number>(), makers = new Map<string, string>();
 let tabFiles: { session: RepositorySession; files: TabFiles } | null = null, busy = 0, artifactsAsked = new Map<string, number>();
 
@@ -77,13 +77,20 @@ function explain(media: MediaFile, value: MediaNote): void {
   note(media.id, value);
 }
 /** 3D models and other files without a preview version only travel as originals. Null: the file can be loaded now. */
-export function whyNotHere(media: Pick<MediaFile, 'modelSequence' | 'gaussianSplatSequence'>, offer: Pick<MediaOffer, 'original'>): MediaNote | null {
+export function whyNotHere(media: Pick<MediaFile, 'modelSequence' | 'gaussianSplatSequence'>, offer: Pick<MediaOffer, 'original' | 'size'>): MediaNote | null {
   if (media.modelSequence || media.gaussianSplatSequence) return { label: 'Not sent', detail: 'Numbered 3D sequences are not sent to other devices. Relink the files here.' };
-  if (!offer.original) return { label: 'Needs direct line', detail: 'This file only travels over a direct connection, and your networks allow none right now. Put both devices into the same Wi-Fi, or relink the file here.' };
-  if (offer.original.size > SMALL_FILE) return { label: 'Too large', detail: `It has ${Math.round(offer.original.size / 1024 / 1024)} MB; files above ${SMALL_FILE / 1024 / 1024} MB are not sent by themselves. Relink the file here.` };
+  const size = offer.original?.size ?? offer.size ?? 0;
+  if (size > SMALL_FILE) return { label: 'Too large', detail: `It has ${Math.round(size / MB)} MB; files above ${SMALL_FILE / MB} MB are not sent by themselves. Relink the file here.` };
+  if (!offer.original) return size > RELAY_FILE ? { label: 'Needs direct line', detail: `It has ${Math.round(size / MB)} MB. Your networks allow no direct connection right now, and without one only files up to ${RELAY_FILE / MB} MB travel. Put both devices into the same Wi-Fi, or relink the file here.` } : { label: 'Needs direct line', detail: 'This file only travels over a direct connection, and your networks allow none right now. Put both devices into the same Wi-Fi, or relink the file here.' };
   return null;
 }
 
+const RELAY_USED_UP: MediaNote = { label: 'Relay limit', detail: 'This project has used up its relay traffic for this month. Put both devices into the same Wi-Fi, or relink the file here.' };
+/** Somebody is here who could only be reached through the relay. */
+function relayUsedUp(): boolean {
+  const { room, deviceId } = useCollabStore.getState(), media = getActiveProject()?.media;
+  return room?.relay === 'limit' && !!media && room.peers.some(peer => peer.deviceId !== deviceId && !media.reaches(peer.deviceId));
+}
 async function attach(media: MediaFile): Promise<boolean> {
   const here = media.modelSequence || media.gaussianSplatSequence ? null : await tabFiles?.files.ask(media.id);
   if (here) { show(media.id, here, await createRenderablePrimaryMediaObjectUrl(media.id, here, { revokeExisting: false })); return true; }
@@ -92,7 +99,7 @@ async function attach(media: MediaFile): Promise<boolean> {
   // A device that has the file but may not send it over this line still explains why it is missing.
   let held: MediaOffer | undefined;
   const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; held ??= offer ?? undefined; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = (reply?.data as unknown as MediaOffer | undefined) ?? held;
-  if (!offer) { note(media.id, null); return false; }
+  if (!offer) { note(media.id, relayUsedUp() ? RELAY_USED_UP : null); return false; }
   if (offer.stream) {
     if (!await prepareRemoteFiles()) return false;
     const { video } = offer.stream;
