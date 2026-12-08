@@ -1,8 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CollabHost } from '../../src/components/collab/CollabHost';
 import { createRoomKey } from '../../src/collab/room/seal';
-import { joinProject } from '../../src/services/collab/editorCollab';
+import * as editorCollab from '../../src/services/collab/editorCollab';
+import type { RoomGreeting } from '../../src/services/collab/roomLine';
+import { RoomSocket } from '../../src/services/collab/roomSocket';
 import { keepInvitation, keptInvitation } from '../../src/services/collab/pendingInvitation';
 import { useAccountStore } from '../../src/stores/accountStore';
 import { useEngineStore } from '../../src/stores/engineStore';
@@ -52,6 +54,23 @@ it.each([false, true])('says before joining that this browser shows no picture (
   host(); act(() => useCollabStore.getState().setDialog('join', link)); expect(screen.queryByRole('note')).toBeNull();
   act(() => useEngineStore.setState({ engineInitFailed: true })); expect(screen.getByRole('note').textContent).toContain('cannot show the picture');
 });
+it('asks for the folder right after the click, keeps it for a second attempt and goes on without one when cancelled', async () => {
+  useAccountStore.setState({ session: session(true) });
+  const root = { kind: 'directory', name: 'Films' }, picker = vi.fn(async (): Promise<unknown> => { throw new DOMException('', 'AbortError'); }); vi.stubGlobal('showDirectoryPicker', picker); vi.stubGlobal('showSaveFilePicker', picker);
+  const join = vi.spyOn(editorCollab, 'joinProject').mockRejectedValue(new Error('Nobody there'));
+  try {
+    host(); act(() => useCollabStore.getState().setDialog('join', link));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ben' } }); fireEvent.change(screen.getByRole('combobox'), { target: { value: 'folder' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Join' })); await waitFor(() => expect(picker).toHaveBeenCalledOnce()); expect(await screen.findByRole('button', { name: 'Join' })).toBeTruthy(); expect(join).not.toHaveBeenCalled();
+    picker.mockResolvedValue(root);
+    for (const times of [1, 2]) { fireEvent.click(await screen.findByRole('button', { name: 'Join' })); await waitFor(() => expect(join).toHaveBeenCalledTimes(times)); await screen.findByText('Nobody there'); }
+    expect(join.mock.calls[1]![2]?.root).toBe(root); expect(picker).toHaveBeenCalledTimes(2);
+  } finally { join.mockRestore(); }
+});
+it('comes back as the same guest with the secret kept in the project', () => {
+  const greetings: RoomGreeting[] = [], socket = new RoomSocket(greeting => { greetings.push(greeting); return new Line() as never; }, {} as never, null, 'kept-with-project'); socket.close();
+  expect(greetings.map(greeting => greeting.secret)).toEqual(['kept-with-project']);
+});
 it('keeps a link for an hour at most', () => {
   vi.useFakeTimers(); keepInvitation(link); vi.advanceTimersByTime(61 * 60 * 1000);
   expect([keptInvitation(), localStorage.length]).toEqual([null, 0]);
@@ -63,6 +82,6 @@ it.each([
 ])('names %s as the missing part', async (_part, message, text, after = 20_100) => {
   vi.useFakeTimers(); answer = message;
   vi.stubGlobal('RTCPeerConnection', class { createDataChannel() { return {}; } createOffer() { return new Promise(() => {}); } close() {} });
-  const failed = expect(joinProject({ roomId, secret, key })).rejects.toThrow(text);
+  const failed = expect(editorCollab.joinProject({ roomId, secret, key })).rejects.toThrow(text);
   await vi.advanceTimersByTimeAsync(after as number); await failed;
 });

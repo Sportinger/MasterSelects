@@ -31,7 +31,8 @@ import { PictureLinks } from './pictureLinks';
 import { programPicture } from './programPicture';
 import type { LanAccess } from './lan/lanLine';
 import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
-import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
+import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation, guestSecret } from './roomSocket';
+import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 
@@ -51,7 +52,7 @@ export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
 const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, JOIN_ANSWER_MS = 20_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, SHOW_AGAIN_MS = 250, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
-export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string }
+export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string; /** Proves to the room that the same guest comes back, also after the browser data was cleared. */ guest?: string }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
 
 interface ActiveProject {
@@ -203,7 +204,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   }) : null;
   if (lanRoom) setState({ lanRoom: { open: false, paused: false } });
   if (record.lan && !closed) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
-  const socket = new RoomSocket(closed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
+  const socket = new RoomSocket(closed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room, null, record.guest);
   const moveTo = (next: LanAccess): void => {
     record.lan = next; const { id, value } = roomJournal(record); session.coordinator.appendJournal(id, value);
     socket.redial(dialRoom(record.roomId, next));
@@ -279,8 +280,8 @@ export async function untilNoOpenEdits(session: RepositorySession): Promise<void
   while (session.coordinator.hasOpenEdits() || session.coordinator.hasWaitingChanges()) await new Promise(resolve => setTimeout(resolve, 50));
 }
 
-/** Fetches the shared state and opens it as an own copy on this device. */
-export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal): Promise<void> {
+/** Fetches the shared state and opens it as an own copy on this device, in `folder` or in browser storage. */
+export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal, folder: NewProjectParent | null = null): Promise<void> {
   if (lan) { await fetchSharingAvailable(); requireNetwork(); }
   if (active?.record?.roomId === roomId) { if (lan && active.record.lan !== 'here') active.moveTo?.(lan); return; }
   if (!lan && !await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
@@ -289,7 +290,8 @@ export async function joinProject({ roomId, secret, lan, key }: Invitation, sign
   const { projectFileService } = await import('../project/ProjectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
-  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way }));
+  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, folder, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way, guest: guestSecret() }));
+  if (!folder) useCollabStore.setState(store => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: 'Your copy is stored in this browser', detail: 'Clearing the data of this website removes it. The project stays with the others.' }] }));
 }
 /** Says which part of the way is missing: the server, a person with the project, or the line to them. */
 function joinFailure({ online, host }: RoomView, lan: boolean): string {

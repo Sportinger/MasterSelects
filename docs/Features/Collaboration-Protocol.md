@@ -275,6 +275,8 @@ without internet may have a wrong clock. Someone who has or had a link can still
   at once. The link stays in this browser for up to an hour, so joining continues after the sign-in, also in the tab that
   the sign-in mail opens. Joining or closing the dialog removes it.
 - A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
+- Whoever joins chooses where the own copy is kept: in this browser, or, where the browser can pick folders, in a folder. A folder copy survives cleared browser data: originals received from others go to `Shared media` in the project folder, and the room record holds the guest's secret, so the same guest comes back. A browser copy says after joining that clearing the website data removes it.
+- Save As and folder backups of a shared project are independent projects without the room.
 - A failed attempt names the missing part: the server or nobody with the project (after 20 seconds), or the line to the
   other computer (after 60 seconds).
 - The server admits only editors that encrypt (subprotocol `masterselects-collab-2`). A project shared in a room from

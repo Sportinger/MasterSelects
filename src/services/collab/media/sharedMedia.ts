@@ -115,6 +115,20 @@ function show(id: string, file: File, url?: string): void {
 }
 const mediaNeedsRelinkNow = (id: string): boolean => { const media = useMediaStore.getState().files.find(item => item.id === id); return !!media && mediaNeedsRelink(media); };
 
+/** A project in a folder keeps received originals beside it, where cleared browser data does not reach them. */
+async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Promise<{ file: File; handle: FileSystemFileHandle } | null> {
+  const location = getActiveProject()?.session.location;
+  if (location?.kind !== 'fsa') return null;
+  const media = await location.handle.getDirectoryHandle('Shared media', { create: true }), dot = source.name.lastIndexOf('.'), stem = dot > 0 ? source.name.slice(0, dot) : source.name, end = dot > 0 ? source.name.slice(dot) : '';
+  for (let number = 1; ; number++) {
+    const name = number === 1 ? source.name : `${stem} ${number}${end}`;
+    // Never over a file that is there: two originals can have the same name.
+    if (await media.getFileHandle(name).then(() => true, error => { if ((error as DOMException).name === 'NotFoundError') return false; throw error; })) continue;
+    const handle = await media.getFileHandle(name, { create: true });
+    try { await file.stream().pipeTo(await handle.createWritable()); const copy = await handle.getFile(); if (copy.size === file.size) return { file: copy, handle }; throw new Error('The copy is incomplete'); }
+    catch (error) { await media.removeEntry(name).catch(() => {}); throw error; }
+  }
+}
 /** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
 async function loadOriginal(id: string, progress: (share: number) => void): Promise<boolean> {
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
@@ -135,7 +149,9 @@ async function loadOriginal(id: string, progress: (share: number) => void): Prom
   } finally { worker.terminate(); }
   const file = await handle.getFile();
   if (file.size !== size) { await folder.removeEntry(handle.name); return false; }
-  return applyRelinkMatch(id, { kind: 'single', candidate: { name, file, handle } });
+  const kept = await keepInProjectFolder(handle, file).catch(error => { log.warn(`${name} stays in browser storage`, error); return null; });
+  if (kept) await folder.removeEntry(handle.name).catch(() => {});
+  return applyRelinkMatch(id, { kind: 'single', candidate: kept ? { name, ...kept } : { name, file, handle } });
 }
 /** An export needs the real files. Says which ones cannot be had. */
 export async function loadOriginalsForExport(ids: Iterable<string>): Promise<void> {
