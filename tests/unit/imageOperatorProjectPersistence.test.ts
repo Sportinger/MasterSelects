@@ -4,7 +4,7 @@ import { convertProjectCompositionToStore } from '../../src/services/project/loa
 import { createDefaultInvertImageGraph } from '../../src/services/operators/imageOperatorGraph';
 import type { Composition } from '../../src/stores/mediaStore';
 import { createLegacyKaleidoscopeGraph } from '../../src/services/operators/legacyMirrorPixelEffectGraphs';
-import { effectOperatorGraph } from '../../src/services/operators/effectGraphOwner';
+import { effectOperatorGraph, UNREADABLE_EFFECT_GRAPH_PARAM } from '../../src/services/operators/effectGraphOwner';
 
 function compositionWithGraph(version = 1): Composition {
   const graph = createDefaultInvertImageGraph();
@@ -53,7 +53,15 @@ describe('image operator project persistence', () => {
     expect(effect.operatorGraph?.groups).toEqual([{ id: 'edited', label: 'Edited invert', color: '#123456', nodeIds: ['one'] }]);
   });
 
-  it('rejects unsupported saved graph versions instead of replacing them with defaults', () => {
-    expect(() => convertCompositions([compositionWithGraph(99)])).toThrow();
+  it('switches an effect with an unsupported graph version off and keeps its saved graph through save and load', () => {
+    const composition = compositionWithGraph(99);
+    const authored = structuredClone(composition.timelineData!.clips[0].effects[0].operatorGraph);
+    const saved = convertCompositions([composition]);
+    const [restored] = convertProjectCompositionToStore(JSON.parse(JSON.stringify(saved)));
+    // The project stays usable, but the person's graph must never be silently lost to the default one.
+    for (const effect of [saved[0].clips[0].effects[0], restored.timelineData!.clips[0].effects[0]]) {
+      expect(effect.enabled).toBe(false);
+      expect(JSON.parse(effect.params[UNREADABLE_EFFECT_GRAPH_PARAM] as string)).toEqual(authored);
+    }
   });
 });
