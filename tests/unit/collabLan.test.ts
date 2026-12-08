@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoomServerMessage } from '../../src/collab/room/roomProtocol';
 import { decodeLanAccess, encodeLanAccess, type LanAccess } from '../../src/services/collab/lan/lanLine';
 import { LanRoom, nearest, type LanRoomState } from '../../src/services/collab/lan/lanRoom';
-import { readInvitation } from '../../src/services/collab/roomSocket';
+import { isBrokenInvitation, readInvitation } from '../../src/services/collab/roomSocket';
 
 const ACCESS: LanAccess = { addresses: ['10.0.0.5', '192.168.1.20'], port: 9878, fingerprint: 'AB'.repeat(32), ufrag: 'abcd1234', password: 'p'.repeat(32) };
 const ROOM = 'room-0123456789-0123456789', SECRET = 'f'.repeat(48), HIDDEN = '0f3b1c2d-1111-2222-3333-444455556666.local';
@@ -49,6 +49,8 @@ describe('room in the local network', () => {
     expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}.${encodeLanAccess(ACCESS)}`)).toEqual({ roomId: ROOM, secret: SECRET, lan: ACCESS });
     expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}.${'k'.repeat(43)}`)).toEqual({ roomId: ROOM, secret: SECRET, key: 'k'.repeat(43) });
     expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}`)).toBeNull();
+    for (const broken of ['?join', `?join#join=${ROOM}.${SECRET}.${'k'.repeat(40)}`, `#join=${ROOM}`]) expect(isBrokenInvitation(`https://example.com/editor${broken}`)).toBe(true);
+    for (const fine of ['', '?joined=1', `?join#join=${ROOM}.${SECRET}.${'k'.repeat(43)}`]) expect(isBrokenInvitation(`https://example.com/editor${fine}`)).toBe(false);
     expect(readInvitation(`https://example.com/editor#join=${ROOM}.${SECRET}.broken`)).toBeNull();
   });
 

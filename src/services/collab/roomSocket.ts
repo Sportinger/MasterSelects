@@ -1,5 +1,6 @@
 import type { RoomClient } from '../../collab/room/RoomClient';
 import type { RoomServerMessage } from '../../collab/room/roomProtocol';
+import { COLLAB_SUBPROTOCOL } from '../../collab/room/roomProtocol';
 import { isRoomKey } from '../../collab/room/seal';
 import { Logger } from '../logger';
 import { decodeLanAccess, dialLanRoom, encodeLanAccess, type LanAccess } from './lan/lanLine';
@@ -16,23 +17,24 @@ export function setCollabName(name: string): void { localStorage.setItem(NAME_KE
 function guestSecret(): string { let secret = localStorage.getItem(GUEST_KEY); if (!secret) { secret = randomSecret(); localStorage.setItem(GUEST_KEY, secret); } return secret; }
 const greet = (invite: string | null): RoomGreeting => ({ name: getCollabName(), secret: guestSecret(), invite });
 /** As subprotocols: browsers cannot set headers on a WebSocket, and URLs end up in logs. */
-const protocols = ({ name, secret, invite }: RoomGreeting): string[] => ['masterselects-collab', `guest.${secret}`, ...(name ? [`name.${base64url(name)}`] : []), ...(invite ? [`invite.${invite}`] : [])];
+const protocols = ({ name, secret, invite }: RoomGreeting): string[] => [COLLAB_SUBPROTOCOL, `guest.${secret}`, ...(name ? [`name.${base64url(name)}`] : []), ...(invite ? [`invite.${invite}`] : [])];
 const roomPath = (roomId: string): string => `/api/collab/rooms/${roomId}`;
 
 export async function fetchSharingAvailable(): Promise<boolean> {
-  try { const response = await fetch('/api/collab/status'); return response.ok && (await response.json() as { available?: unknown }).available === true; } catch { return false; }
+  try { const response = await fetch('/api/collab/status'); return response.ok && (await response.json() as { sealedRooms?: unknown }).sealedRooms === true; } catch { return false; }
 }
 export async function openRoom(roomId: string): Promise<void> {
   const response = await fetch(roomPath(roomId), { method: 'POST', headers: { 'X-Collab-Hello': protocols(greet(null)).join(', ') } });
   if (response.status === 401) throw new Error('Sign in to share a project.');
   if (response.status === 503) throw new Error('Sharing is not available on this server yet.');
+  if (response.status === 426) throw new Error('Sharing needs the current MasterSelects version. Reload the page and try again.');
   if (!response.ok) throw new Error('The project could not be shared. Check the connection and try again.');
 }
 export interface Invitation { roomId: string; secret: string; /** Encrypts what passes through the room; the server never gets it. */ key?: string; /** The room is on a computer in the local network. */ lan?: LanAccess }
 export async function createInvitation(roomId: string, page: '/editor' | '/review', access: { key?: string; lan?: LanAccess }): Promise<{ link: string; secretHash: string }> {
   const secret = randomSecret(), hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
-  // Behind `#`: browsers never send this part to a server.
-  return { link: `${location.origin}${page}#join=${roomId}.${secret}.${access.lan ? encodeLanAccess(access.lan) : access.key}`, secretHash: [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') };
+  // Behind `#`: browsers never send this part to a server. `?join` shows that it is missing when someone passes on only the front.
+  return { link: `${location.origin}${page}?join#join=${roomId}.${secret}.${access.lan ? encodeLanAccess(access.lan) : access.key}`, secretHash: [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('') };
 }
 export function readInvitation(link: string): Invitation | null {
   const match = /#join=([a-z0-9-]{20,64})\.([a-f0-9]{48})\.([\w~-]+)$/i.exec(link.trim());
@@ -40,6 +42,8 @@ export function readInvitation(link: string): Invitation | null {
   const invitation = { roomId: match[1]!, secret: match[2]! }, way = match[3]!, lan = decodeLanAccess(way);
   return lan ? { ...invitation, lan } : isRoomKey(way) ? { ...invitation, key: way } : null;
 }
+/** An invitation that lost a part on the way, for example the end behind `#`. */
+export const isBrokenInvitation = (link: string): boolean => /[?&]join(?=[&#=]|$)|#join=/.test(link) && !readInvitation(link);
 const dialCloudRoom = (roomId: string): DialRoom => greeting => new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${roomPath(roomId)}`, protocols(greeting)) as RoomLine;
 export const dialRoom = (roomId: string, lan?: LanAccess): DialRoom => lan ? greeting => dialLanRoom(roomId, lan, greeting) : dialCloudRoom(roomId);
 

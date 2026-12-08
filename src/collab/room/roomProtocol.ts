@@ -1,6 +1,8 @@
 import type { JsonValue } from '../../services/project/repository/contracts';
 import type { CollabClientMessage, CollabInvite, CollabMember, CollabRole, CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
 
+/** Names the line to a room on the server. `2`: everything is sealed; the server turns away editors that would send readable edits. */
+export const COLLAB_SUBPROTOCOL = 'masterselects-collab-2';
 /** Instead of a device id: the room itself puts the operations in order. */
 export const ROOM_HOST = 'room';
 /** `device`: a participant's device orders the edits. `room`: the always reachable room does. */

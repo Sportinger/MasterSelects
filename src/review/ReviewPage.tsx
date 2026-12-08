@@ -11,7 +11,7 @@ import '../components/collab/Collab.css';
 export function ReviewPage() {
   const [invitation] = useState(() => readInvitation(window.location.href)), [name, setName] = useState(getCollabName), [session, setSession] = useState<ReviewSession | null>(null);
   useEffect(() => () => session?.close(), [session]);
-  if (!invitation) return <main className="review-page"><div className="review-note">This link is not complete. Ask for a new one.</div></main>;
+  if (!invitation) return <main className="review-page"><div className="review-note">This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.</div></main>;
   if (session) return <Review session={session} />;
   const enter = (event: FormEvent, to: Invitation) => { event.preventDefault(); setCollabName(name); setSession(new ReviewSession(to)); };
   return (

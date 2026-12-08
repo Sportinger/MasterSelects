@@ -1,6 +1,7 @@
 import { CollabClient, type CollabClientEvents, type ProjectClient, type RetainedOperation } from '../../collab/client/CollabClient';
 import type { CollabRole, OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
+import type { DialRoom } from './roomLine';
 import { createRoomKey, RoomSeal } from '../../collab/room/seal';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { useEditReviewStore } from '../../stores/editReviewStore';
@@ -42,7 +43,7 @@ export function connectPreview(next: typeof ownPart): void { ownPart = next; }
 export const showPreview = projectSharedChanges;
 export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
-const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
+const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
 export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
@@ -119,6 +120,8 @@ export function editorHooks(session: RepositorySession, shown: () => boolean = (
     stop: () => { if (waitTimer) clearInterval(waitTimer); },
   };
 }
+/** A room from before encryption is never called: nothing readable leaves this device. */
+const noLine: DialRoom = () => ({ onopen: null, onmessage: null, onclose: null, send: () => {}, close: () => {} });
 /** Rooms in the local network run on the computer of a member and need no key. */
 function sealFor(key: string | undefined, deviceId: string): { seal?: RoomSeal; unreadable?(type: string): void } {
   return key ? { seal: new RoomSeal(key, deviceId), unreadable: type => log.warn(`Ignored a ${type} message that does not fit the key of this project`) } : {};
@@ -130,6 +133,8 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const showConnection = (next: CollabConnection): void => { connection = next; setState({ connection: next }); };
   setState({ ...COLLAB_IDLE, roomId: record.roomId,
     messages: session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [] });
+  const unsealed = !record.key && !record.lan;
+  if (unsealed) setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'This project is no longer connected to others', detail: 'It was shared before sharing was encrypted. To work together again, share a duplicate of it.' }] }));
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
     status: status => { if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state); },
@@ -167,7 +172,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   }) : null;
   if (lanRoom) setState({ lanRoom: { open: false, paused: false } });
   if (record.lan) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
-  const socket = new RoomSocket(lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
+  const socket = new RoomSocket(unsealed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
   const moveTo = (next: LanAccess): void => {
     record.lan = next; const { id, value } = roomJournal(record); session.coordinator.appendJournal(id, value);
     socket.redial(dialRoom(record.roomId, next));
@@ -252,15 +257,15 @@ export async function joinProject({ roomId, secret, lan, key }: Invitation, sign
 function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
   return new Promise((resolve, reject) => {
     const finish = (error: Error | null): void => {
-      clearTimeout(timer); signal?.removeEventListener('abort', cancel);
+      clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
       const { lineage, devices } = client.order, entities = client.replica.confirmedEntities(), { sequence } = client.replica;
       queueMicrotask(() => { links.dispose(); socket.close(); room.close(); });
       if (error) reject(error); else resolve({ entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
     };
     const cancel = (): void => finish(new DOMException('Joining was cancelled', 'AbortError'));
     const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') finish(null); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
-    let links!: PeerLinks;
-    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { ...sealFor(key, deviceId), refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
+    let links!: PeerLinks, unreadable: ReturnType<typeof setTimeout> | undefined;
+    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { ...sealFor(key, deviceId), unreadable: () => { unreadable ??= setTimeout(() => finish(new Error('This link does not fit the project. Ask for a new one.')), UNREADABLE_MS); }, refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
     const socket = new RoomSocket(dialRoom(roomId, lan), room, secret);
     const timer = setTimeout(() => finish(new Error(lan ? 'The main computer could not be reached. Check that both devices are in the same network, that the project is open there, and that its firewall allows the Native Helper.' : 'Nobody who has this project open could be reached. Ask them to open it and try again.')), JOIN_WAIT_MS);
     signal?.addEventListener('abort', cancel);

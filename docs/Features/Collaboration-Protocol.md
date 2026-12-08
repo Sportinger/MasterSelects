@@ -208,6 +208,12 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 
 ### Local network
 
+The helper lets a device stay only after the editor admitted it (`admit`). Until then it has 8 seconds and takes none of
+the 64 places. Every connection name a browser chooses works once per helper run, so a recorded first packet opens
+nothing, and a recorded packet repeated from another address cannot move a connection. There is no time window: devices
+without internet may have a wrong clock. Someone who has or had a link can still start connections; they end after
+8 seconds.
+
 - The room runs as the same `Room` class in the writing tab of the main computer (`lan/lanRoom.ts`). Members and
   invitations are kept in the project journal `collab/lan-room`. The helper (`tools/native-helper/src/lan.rs`) only
   passes text between that tab and the devices.
@@ -227,6 +233,10 @@ TURN relay that is free for users. The **People in this project** dialog says wh
   which browsers do not send, and is stored with each member's copy of the project.
 - The server still sees who takes part, their names and roles, when they edit, and how large edits are. Every text is
   bound to its sender and place, so it cannot be moved, but the server can withhold something.
+- Invitation links look like `/editor?join#join=…`. If the part behind `#` is missing or cut off, the editor and the review
+  page say so. A key that does not fit is reported after about 5 seconds.
+- The server admits only editors that encrypt (subprotocol `masterselects-collab-2`). A project shared in a room from
+  before encryption does not connect any more; it says so and stays usable alone.
 - Removing someone ends their access to the room. The key stays the same; to lock out a removed person who could also
   read the server's data, share a duplicate of the project.
 - Media goes directly between devices or through the relay, encrypted by WebRTC.

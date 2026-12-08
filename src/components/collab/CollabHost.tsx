@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { showComment } from '../../services/collab/comments';
-import { fetchSharingAvailable, readInvitation } from '../../services/collab/roomSocket';
+import { fetchSharingAvailable, isBrokenInvitation, readInvitation } from '../../services/collab/roomSocket';
 import { useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useEditReviewStore } from '../../stores/editReviewStore';
@@ -17,9 +17,10 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
   useEffect(() => {
     const read = () => {
       const { href } = window.location;
-      if (!readInvitation(href)) return;
+      if (!readInvitation(href) && !isBrokenInvitation(href)) return;
+      const search = new URLSearchParams(window.location.search); search.delete('join');
       // The secret must not stay in the address bar or the history.
-      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      window.history.replaceState(window.history.state, '', window.location.pathname + (search.size ? `?${search}` : ''));
       setDialog('join', href);
     };
     read(); window.addEventListener('hashchange', read);

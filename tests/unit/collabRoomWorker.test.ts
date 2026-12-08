@@ -25,9 +25,9 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(async () => { await worker?.dispose(); turn.close(); });
 
-const door = (headers: Record<string, string>, method = 'GET') => worker.dispatchFetch(URL_, { method, headers: { Origin: ORIGIN, ...headers } });
+const door = (headers: Record<string, string>, method = 'GET') => worker.dispatchFetch(URL_, { method, headers: { Origin: ORIGIN, 'X-Collab-Hello': 'masterselects-collab-2', ...headers } });
 async function join(client: CollabClient, user: string | null, protocols: string) {
-  const response = await door({ Upgrade: 'websocket', ...(user ? { 'X-Test-User': user } : {}), 'Sec-WebSocket-Protocol': `masterselects-collab, ${protocols}` }), socket = response.webSocket!;
+  const response = await door({ Upgrade: 'websocket', ...(user ? { 'X-Test-User': user } : {}), 'Sec-WebSocket-Protocol': `masterselects-collab-2, ${protocols}` }), socket = response.webSocket!;
   const seen: RoomServerMessage[] = [], room = new RoomClient(client, () => ({ connect: () => {}, signal: () => {}, close: () => {} }));
   socket.addEventListener('message', event => { const message = JSON.parse(event.data as string) as RoomServerMessage; seen.push(message); room.receive(message); });
   socket.accept(); room.connected(message => socket.send(JSON.stringify(message)));
@@ -38,6 +38,8 @@ const sha = async (text: string) => [...new Uint8Array(await crypto.subtle.diges
 const device = (id: string, base = new Map() as ReturnType<typeof timelineProject>) => new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1, lineage: base.size ? [{ term: 'origin', at: 0 }] : [] });
 
 it('runs a shared project in the real worker: door, invitation, cloud order, guest', async () => {
+  // An editor from before encryption would send readable edits.
+  expect((await door({ 'X-Test-User': 'ann', 'X-Collab-Hello': 'masterselects-collab' }, 'POST')).status).toBe(426);
   expect((await door({}, 'POST')).status).toBe(401);
   expect((await door({ 'X-Test-User': 'ann', Origin: 'https://evil.test' }, 'POST')).status).toBe(403);
   expect((await door({ 'X-Test-User': 'ann' }, 'POST')).status).toBe(201); expect((await door({ 'X-Test-User': 'eve' }, 'POST')).status).toBe(409);

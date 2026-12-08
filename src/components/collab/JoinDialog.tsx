@@ -15,6 +15,11 @@ export function JoinDialog({ link, onClose, onJoined }: { link: string; onClose:
     try { await (await import('../../services/collab/editorCollab')).joinProject(invitation, controller.signal); attempt.current = null; onJoined(); }
     catch (reason) { if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : String(reason)); setBusy(false); } }
   };
+  if (!readInvitation(link)) return (
+    <CollabDialog title="Join a shared project" onClose={onClose}>
+      <p className="collab-error" role="alert">This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.</p>
+    </CollabDialog>
+  );
   return (
     <CollabDialog title="Join a shared project" onClose={onClose}>
       <p>You get your own copy in this browser. It stays in sync with everyone else.</p>
