@@ -381,6 +381,9 @@ export function useToolbarProjectActions({
     } catch (error) {
       log.error('Project could not be resumed', error);
       failProjectLoadProgress(error);
+      // A folder that no longer exists is not offered again.
+      setNeedsPermission(projectFileService.needsPermission());
+      setPendingProjectName(projectFileService.getPendingProjectName());
     } finally {
       setIsLoading(false);
     }

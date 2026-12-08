@@ -229,7 +229,7 @@ describe('Editor project selection overlay', () => {
     render(<EditorProjectSelectionOverlay onProjectSelected={() => undefined} />);
     fireEvent.click(screen.getByRole('button', { name: /Interview Cut/i }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Confirm the folder of “frida” in the folder dialog: the browser lost its saved access.');
+    expect(await screen.findByRole('status')).toHaveTextContent('Confirm the folder of “frida” in the folder dialog: it was moved, or the browser lost its saved access.');
     expect(screen.getByRole('button', { name: /Interview Cut/i })).toHaveTextContent('Confirm its folder…');
 
     await act(async () => { cancel(); });
