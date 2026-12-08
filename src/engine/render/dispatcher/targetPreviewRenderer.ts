@@ -70,6 +70,11 @@ export function resolvePinnedRenderSize(
   return width === baseResolution.width && height === baseResolution.height ? null : { width, height };
 }
 
+/** Gizmo visibility of a preview with its own edit camera; undefined when it follows the main picture. */
+export function readTargetSceneGizmoVisible(targetId: string): boolean | undefined {
+  return useRenderTargetStore.getState().targets.get(targetId)?.viewportOverride?.sceneGizmoVisible;
+}
+
 export class TargetPreviewRenderer {
   private readonly deps: RenderDeps;
   private readonly layerCollector: TargetPreviewLayerCollector;

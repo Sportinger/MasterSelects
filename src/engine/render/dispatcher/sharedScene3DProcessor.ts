@@ -21,7 +21,7 @@ import type {
 } from '../../scene/types';
 import { Logger } from '../../../services/logger';
 import { useEngineStore } from '../../../stores/engineStore';
-import { useRenderTargetStore } from '../../../stores/renderTargetStore';
+import { readTargetSceneGizmoVisible } from './targetPreviewRenderer';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineClip } from '../../../types/timeline';
 import { calculateSourcePixelScale } from '../../../utils/sourcePixelScale';
@@ -362,7 +362,7 @@ export class SharedScene3DProcessor {
       : timelineState.selectedClipIds.values().next().value as string | undefined;
     // A preview with its own edit camera decides for itself; the others share the main picture.
     const targetGizmoVisible = resolvedTargetId
-      ? useRenderTargetStore.getState().targets.get(resolvedTargetId)?.viewportOverride?.sceneGizmoVisible
+      ? readTargetSceneGizmoVisible(resolvedTargetId)
       : undefined;
     const sceneGizmoVisible = (targetGizmoVisible ?? engineState.sceneGizmoVisible !== false) && !scene;
     const sceneOverlayActive = (engineState.activeSceneOverlayOwners?.size ?? 0) > 0;

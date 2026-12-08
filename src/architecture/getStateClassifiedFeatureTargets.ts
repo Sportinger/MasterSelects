@@ -121,4 +121,10 @@ export const classifiedFeatureGetStateHardTargets = [
   { path: 'src/services/pinnedScene/pinnedSceneRig.ts', maxCurrentHits: 3 },
   // Baseline of the store subscription that publishes track groups for lock checks.
   { path: 'src/stores/timeline/trackGroupSlice.ts', maxCurrentHits: 3 },
+  // Preview overlay menu and guided tour: menu clicks, gizmo registration, light values at the playhead
+  // and the tour's open history batch when its project goes away.
+  { path: 'src/components/common/tutorial/tutorialEditScope.ts', maxCurrentHits: 2 },
+  { path: 'src/components/preview/overlayMenu/usePreviewOverlayVisibility.ts', maxCurrentHits: 1 },
+  { path: 'src/components/preview/overlayMenu/useSharedSceneGizmo.ts', maxCurrentHits: 2 },
+  { path: 'src/components/preview/sceneOverlay/sceneOverlayMarkPlans.ts', maxCurrentHits: 1 },
 ] as const;
