@@ -417,6 +417,8 @@ Limits:
   recovery opens one level above the project folder; Select works there.
 - Chrome keeps at most 32 picker ids per site and drops the least recently
   used, so a project not picked for a long time may start in Documents again.
+- Creating or opening a browser-stored project asks for persistent storage without
+  waiting for the answer: Firefox shows a prompt and replies only after it.
 - Storing a handle asks once per page for persistent storage
   (`navigator.storage.persist()`); Chrome decides silently and denies it for
   localhost. The keep-storage notice stays with Save permanently: a folder

@@ -9,7 +9,7 @@ import { ProjectCoreService } from '../../src/services/project/core/ProjectCoreS
 import { NativeProjectCoreService } from '../../src/services/project/core/NativeProjectCoreService';
 import { NativeHelperClient } from '../../src/services/nativeHelper/NativeHelperClient';
 import { fileStorageService } from '../../src/services/project/core/FileStorageService';
-import { acquireProjectRoot, getProjectWriteSupportError, resolveProjectRootMode } from '../../src/services/project/core/projectRootAccess';
+import { acquireProjectRoot, ensurePersistentStorage, getProjectWriteSupportError, resolveProjectRootMode } from '../../src/services/project/core/projectRootAccess';
 import { BROWSER_STORAGE_UNAVAILABLE_MESSAGE, canHostNativeHelper, describeBrowserStorageFailure } from '../../src/services/project/core/browserStorageFailure';
 import { projectFileService } from '../../src/services/project/ProjectFileService';
 
@@ -31,6 +31,20 @@ it('reports native storage failures rather than treating them as dismissed picke
     await expect(core.createProject('Local test')).rejects.toMatchObject({ name: 'RepositoryError', code: 'io' });
     await expect(core.createProjectAtPath('/tmp/local-test', 'Local test')).rejects.toMatchObject({ name: 'RepositoryError', code: 'io' });
   } finally { root.mockRestore(); grant.mockRestore(); create.mockRestore(); }
+});
+
+it('opens browser storage while the browser still asks about permanent storage, and asks only once', { timeout: 5_000 }, async () => {
+  // Firefox answers persist() only after the person answered its prompt: New project stayed at "Creating…".
+  let answer!: (granted: boolean) => void;
+  const persist = vi.fn(() => new Promise<boolean>(resolve => { answer = resolve; }));
+  const root = { name: 'storage' } as FileSystemDirectoryHandle;
+  vi.stubGlobal('navigator', { storage: { getDirectory: async () => root, persisted: async () => false, persist } });
+  expect(await acquireProjectRoot('opfs')).toBe(root);
+  expect(await acquireProjectRoot('opfs')).toBe(root);
+  const asked = ensurePersistentStorage();
+  await vi.waitFor(() => expect(persist).toHaveBeenCalledOnce());
+  answer(true);
+  expect(await asked).toBe(true);
 });
 
 it.each(['AbortError', 'UnknownError'])('recovers an OPFS root after transient %s without recreating projects', async name => {
