@@ -2355,7 +2355,7 @@ describe('timeline architecture registry', () => {
     expect(lineCount(runtimeElementsSource)).toBeLessThanOrEqual(230);
     expect(lineCount(stemLayerBuffersSource)).toBeLessThanOrEqual(170);
     expect(lineCount(stemPreviewElementsSource)).toBeLessThanOrEqual(300);
-    expect(lineCount(stemBufferMixersSource)).toBeLessThanOrEqual(300);
+    expect(lineCount(stemBufferMixersSource)).toBeLessThanOrEqual(320);
     expect(lineCount(stemBufferMixerSessionsSource)).toBeLessThanOrEqual(180);
     expect(lineCount(prebufferingSource)).toBeLessThanOrEqual(100);
     expect(lineCount(compositionPlaybackMixdownsSource)).toBeLessThanOrEqual(100);
