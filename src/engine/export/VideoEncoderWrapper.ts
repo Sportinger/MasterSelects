@@ -9,6 +9,7 @@ import { AudioEncoderWrapper, type AudioCodec, type EncodedAudioResult } from '.
 import type { ExportSettings, VideoCodec, ContainerFormat } from './types';
 import { getCodecString, isCodecSupportedInContainer, getFallbackCodec } from './codecHelpers';
 import { isMobileAppleWebKit } from '../../utils/mobileAppleWebKit';
+import { EncoderIdleFlush, isCodecReclaimed, sameDecoderDescription } from './encoderReclaimGuard';
 import { resolveVideoEncoderBitrate } from './videoEncoderConfigPolicy';
 import { reportLinuxCodecSupport } from '../../services/codecNotices/linuxCodecNotices';
 
@@ -45,6 +46,16 @@ export class VideoEncoderWrapper {
   private isClosed = false;
   /** Error the codec reported before it closed itself; later calls name it instead of "closed codec". */
   private encoderError: DOMException | null = null;
+  /** Starts another encoder with the configuration the first one got. */
+  private recreateEncoder: (() => void) | null = null;
+  /** framesSubmitted when the last completed flush began: everything before it is in the file. */
+  private framesFlushed = 0;
+  private forceKeyFrame = false;
+  private encoderReplaced = false;
+  /** Stream header the first encoder wrote into the file. */
+  private streamHeader: { description: AllowSharedBufferSource | undefined } | null = null;
+  private streamHeaderChanged = false;
+  private readonly idleFlush = new EncoderIdleFlush(() => this.flushPendingVideo());
   private hasAudio = false;
   private audioCodec: AudioCodec = 'aac';
   private containerFormat: ContainerFormat = 'mp4';
@@ -171,26 +182,28 @@ export class VideoEncoderWrapper {
 
     // Source/audio preparation can take minutes. Keep codec resources unallocated
     // until a frame is ready, while validating support and choosing audio up front.
+    const createEncoder = () => new VideoEncoder({
+      output: (chunk, meta) => {
+        if (meta?.decoderConfig) this.checkStreamHeader(meta.decoderConfig.description);
+        if (this.muxer && !this.streamHeaderChanged) {
+          // Synchronous queue — MediaBunnyMuxerAdapter buffers internally
+          this.muxer.addVideoChunk(chunk, meta);
+        }
+        this.encodedFrameCount++;
+        const waiters = this.outputWaiters; this.outputWaiters = [];
+        for (const wake of waiters) wake();
+      },
+      error: (e) => {
+        if (isCodecReclaimed(e)) log.warn('The browser took the idle video encoder away', { reason: e.message, framesLost: this.framesAtRisk() });
+        else log.error('Encode error:', e);
+        this.encoderError = e;
+        // The codec is closed now: wake backpressure waits so the export fails at once.
+        const waiters = this.outputWaiters; this.outputWaiters = [];
+        for (const wake of waiters) wake();
+      },
+    });
     this.startEncoder = () => {
-      // Create encoder
-      this.encoder = new VideoEncoder({
-        output: (chunk, meta) => {
-          if (this.muxer) {
-            // Synchronous queue — MediaBunnyMuxerAdapter buffers internally
-            this.muxer.addVideoChunk(chunk, meta);
-          }
-          this.encodedFrameCount++;
-          const waiters = this.outputWaiters; this.outputWaiters = [];
-          for (const wake of waiters) wake();
-        },
-        error: (e) => {
-          log.error('Encode error:', e);
-          this.encoderError = e;
-          // The codec is closed now: wake backpressure waits so the export fails at once.
-          const waiters = this.outputWaiters; this.outputWaiters = [];
-          for (const wake of waiters) wake();
-        },
-      });
+      this.encoder = createEncoder();
 
       let selectedEncoderConfig: VideoEncoderConfig | null = null;
 
@@ -212,6 +225,12 @@ export class VideoEncoderWrapper {
         throw new Error(`Failed to configure encoder for codec ${codecString}`);
       }
 
+      const activeConfig = selectedEncoderConfig;
+      this.recreateEncoder = () => {
+        this.encoder = createEncoder();
+        this.encoder.configure(activeConfig);
+      };
+
       if (requestedBitrateMode !== this.effectiveBitrateMode) {
         log.warn(`Requested ${requestedBitrateMode} bitrate mode is not supported for this encoder config; using ${this.effectiveBitrateMode}`);
       }
@@ -231,6 +250,34 @@ export class VideoEncoderWrapper {
       this.startEncoder = null;
       start();
     }
+  }
+
+  /** Frames handed to the encoder that are not certain to be in the file. */
+  private framesAtRisk(): number {
+    return Math.max(0, this.framesSubmitted - Math.max(this.encodedFrameCount, this.framesFlushed));
+  }
+
+  /** Replaces an encoder the browser reclaimed while idle. The next frame starts a new GOP, so the file stays playable. */
+  private resumeReclaimedEncoder(): void {
+    if (this.isClosed || this.encoder?.state !== 'closed' || !isCodecReclaimed(this.encoderError)) return;
+    if (this.framesAtRisk() > 0 || !this.recreateEncoder) return;
+    this.encoderError = null;
+    this.recreateEncoder();
+    this.encoderReplaced = true;
+    this.forceKeyFrame = true;
+    log.warn('Continuing the export with a new video encoder', { frame: this.framesSubmitted });
+  }
+
+  private checkStreamHeader(description: AllowSharedBufferSource | undefined): void {
+    if (!this.streamHeader) this.streamHeader = { description };
+    else if (this.encoderReplaced && !sameDecoderDescription(this.streamHeader.description, description)) this.streamHeaderChanged = true;
+  }
+
+  private takeKeyFrame(frameIndex: number, keyframeInterval: number | undefined): boolean {
+    // FPS-based keyframe interval (default: 1 keyframe per second)
+    const keyFrame = this.forceKeyFrame || frameIndex % (keyframeInterval ?? this.settings.fps) === 0;
+    this.forceKeyFrame = false;
+    return keyFrame;
   }
 
   private async initializeAudioCodec(): Promise<void> {
@@ -289,6 +336,8 @@ export class VideoEncoderWrapper {
 
   async encodeFrame(pixels: Uint8ClampedArray, frameIndex: number, keyframeInterval?: number): Promise<void> {
     this.ensureEncoderStarted();
+    this.resumeReclaimedEncoder();
+    this.throwIfEncoderFailed();
     if (!this.encoder || this.isClosed) {
       throw new Error('Encoder not initialized or already closed');
     }
@@ -318,13 +367,12 @@ export class VideoEncoderWrapper {
       duration: durationMicros,
     });
 
-    // FPS-based keyframe interval (default: 1 keyframe per second)
-    const interval = keyframeInterval ?? this.settings.fps;
-    const keyFrame = frameIndex % interval === 0;
+    const keyFrame = this.takeKeyFrame(frameIndex, keyframeInterval);
     try {
       this.encoder.encode(frame, { keyFrame });
       this.framesSubmittedSinceFlush++;
       this.framesSubmitted++;
+      this.idleFlush.restart();
     } finally {
       frame.close();
     }
@@ -341,6 +389,7 @@ export class VideoEncoderWrapper {
    */
   async encodeVideoFrame(frame: VideoFrame, frameIndex: number, keyframeInterval?: number): Promise<void> {
     this.ensureEncoderStarted();
+    this.resumeReclaimedEncoder();
     this.throwIfEncoderFailed();
     if (!this.encoder || this.isClosed) {
       throw new Error('Encoder not initialized or already closed');
@@ -348,12 +397,11 @@ export class VideoEncoderWrapper {
     await this.waitForEncodeCapacity();
     this.throwIfEncoderFailed();
 
-    // FPS-based keyframe interval (default: 1 keyframe per second)
-    const interval = keyframeInterval ?? this.settings.fps;
-    const keyFrame = frameIndex % interval === 0;
+    const keyFrame = this.takeKeyFrame(frameIndex, keyframeInterval);
     this.encoder.encode(frame, { keyFrame });
     this.framesSubmittedSinceFlush++;
     this.framesSubmitted++;
+    this.idleFlush.restart();
 
     // WebKit can keep the GPU-backed canvas surface alive asynchronously after
     // encode() returns. Re-rendering into that surface before the encode task
@@ -374,11 +422,14 @@ export class VideoEncoderWrapper {
   /** The browser closes a VideoEncoder after an encode error; report that error, not the closed state. */
   private throwIfEncoderFailed(): void {
     if (this.muxer instanceof MediaBunnyMuxerAdapter && this.muxer.failure) throw this.muxer.failure;
+    if (this.streamHeaderChanged) {
+      throw new Error('The browser replaced the idle video encoder with one that writes a different stream, which this file cannot continue. Keep this tab visible and export again.');
+    }
     const failure = this.encoderError;
     if (!failure || this.encoder?.state !== 'closed') return;
-    const error = new Error(
-      `The video encoder stopped (${failure.name}: ${failure.message}). This often follows a GPU or driver reset; export again.`,
-    );
+    const error = new Error(isCodecReclaimed(failure)
+      ? `The browser took the video encoder away while it waited for the next frame (${failure.message}), and ${this.framesAtRisk()} frames were still inside it. Keep this tab visible during the export and export again.`
+      : `The video encoder stopped (${failure.name}: ${failure.message}). This often follows a GPU or driver reset; export again.`);
     Object.assign(error, { cause: failure });
     throw error;
   }
@@ -428,8 +479,7 @@ export class VideoEncoderWrapper {
     }
     if (hasCapacity()) return;
     // Codecs that hold frames until more input or a flush arrives still drain here.
-    await encoder.flush();
-    this.framesSubmittedSinceFlush = 0;
+    await this.flushPendingVideo();
     if (encoder.state === 'closed' || this.isClosed) {
       throw new Error('Encoder closed while applying export backpressure');
     }
@@ -444,9 +494,11 @@ export class VideoEncoderWrapper {
   }
 
   async flushPendingVideo(): Promise<void> {
-    if (!this.encoder || this.isClosed) return;
+    if (!this.encoder || this.isClosed || this.encoder.state === 'closed') return;
+    const submitted = this.framesSubmitted;
     await this.encoder.flush();
-    this.framesSubmittedSinceFlush = 0;
+    this.framesFlushed = Math.max(this.framesFlushed, submitted);
+    this.framesSubmittedSinceFlush = this.framesSubmitted - submitted;
   }
 
   /** A file written to disk stays in time order when the muxer has the audio before the video starts. */
@@ -484,14 +536,21 @@ export class VideoEncoderWrapper {
     if (!this.encoder || !this.muxer) {
       throw new Error('Encoder not initialized');
     }
+    this.resumeReclaimedEncoder();
     this.throwIfEncoderFailed();
 
+    this.idleFlush.stop();
     this.isClosed = true;
 
     // Flush all pending frames from the WebCodecs encoder
     await this.encoder.flush();
     this.framesSubmittedSinceFlush = 0;
     this.encoder.close();
+    // The last frames may be the first ones of a replacement encoder.
+    if (this.streamHeaderChanged) {
+      if (this.muxer instanceof MediaBunnyMuxerAdapter) this.muxer.cancel();
+      this.throwIfEncoderFailed();
+    }
 
     // Finalize the muxer — this flushes the internal queue and writes the file
     const mimeType = this.containerFormat === 'webm' ? 'video/webm' : 'video/mp4';
@@ -511,6 +570,7 @@ export class VideoEncoderWrapper {
   cancel(): void {
     if (this.isClosed) return;
     this.isClosed = true;
+    this.idleFlush.stop();
     this.startEncoder = null;
     try { this.encoder?.close(); } catch {}
     this.framesSubmittedSinceFlush = 0;

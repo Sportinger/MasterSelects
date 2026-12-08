@@ -2,6 +2,7 @@ import { Logger } from '../../../services/logger';
 import type { TimelineClip } from '../../../stores/timeline/types';
 import type { MediaFile } from '../../../stores/mediaStore/types';
 import type { ClipPreparationModeResult, ExportClipState } from '../ClipPreparation';
+import { startExportCodecProvider } from './codecProviderStart';
 import { createPreciseExportVideoElement, getClipWarmupSourceTime } from './mediaElements';
 import { createExportRuntimeSource, getExportRuntimeOwnerId } from './runtimeBinding';
 import { collectNestedVideoClips, type NestedVideoExportRange } from './nestedVideoClips';
@@ -11,7 +12,6 @@ import {
 } from './sourceSharing';
 import { flags } from '../../featureFlags';
 import { describeUnsupportedProviderPlan, isCodecProviderPlan, selectRuntimeFrameProviderPlan } from '../../../services/mediaRuntime/providerSelection';
-import { ensureRuntimeFrameProvider } from '../../../services/mediaRuntime/runtimePlayback';
 import { isLiveInputClip, requireLiveInputExportVideo } from '../liveInputExport';
 
 const log = Logger.create('ClipPreparation');
@@ -109,14 +109,7 @@ export async function initializePreciseMode(
         ...(runtimeOwnerId ? { runtimeOwnerId } : {}),
         runtimeSource: runtimeBinding.runtimeSource,
       });
-      const frameProvider = await ensureRuntimeFrameProvider(
-        runtimeBinding.runtimeSource,
-        'export',
-        warmupTime,
-      );
-      if (!frameProvider?.seekExact) {
-        throw new Error(`Codec-provider PRECISE export failed for clip "${clip.name}".`);
-      }
+      const frameProvider = await startExportCodecProvider(clip, mediaFile, runtimeBinding.runtimeSource, warmupTime);
       await frameProvider.seekExact(warmupTime);
       clipStates.set(clip.id, {
         clipId: clip.id,
