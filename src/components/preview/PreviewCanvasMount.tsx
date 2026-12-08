@@ -51,9 +51,11 @@ import { PreviewGpuFailureNotice } from './PreviewGpuFailureNotice';
 import { PathTraceRegionOverlay } from './PathTraceRegionOverlay';
 import { PerspectiveGuidePreviewHost } from './PerspectiveGuidePreviewHost';
 import { PreviewRulers } from './PreviewRulers';
+import { PreviewFrameGuides } from './overlayMenu/PreviewFrameGuides';
+import type { PreviewOverlayFlags } from '../../services/previewOverlayCatalog';
+import type { Composition } from '../../stores/mediaStore/types';
 
 interface PreviewCanvasMountProps {
-  activeSharedSceneOverlayContent: boolean;
   activeSplatLoadProgress: GaussianSplatLoadProgressEntry | null;
   canvasInContainer: { x: number; y: number; width: number; height: number };
   canvasRef: React.RefObject<HTMLCanvasElement | null>;
@@ -62,6 +64,7 @@ interface PreviewCanvasMountProps {
   clips: TimelineClip[];
   closeSourceMonitor: () => void;
   containerSize: { width: number; height: number };
+  displayedComp: Composition | undefined;
   displayedCompId: string | null;
   dragHandle: string | null;
   dragMode: string | null;
@@ -92,6 +95,7 @@ interface PreviewCanvasMountProps {
   maskPanelActive: boolean;
   motionPathOverlayProps: Omit<MotionPathOverlayProps, 'width' | 'height'>;
   motionNullViewportOverlayProps: Omit<MotionNullViewportOverlayProps, 'width' | 'height'>;
+  overlays: PreviewOverlayFlags;
   overlayRef: React.RefObject<HTMLCanvasElement | null>;
   playbackWaiterVideoCount: number;
   previewCameraOverride: SceneCameraConfig | null;
@@ -153,7 +157,6 @@ function PreviewStatsOverlay({
 }
 
 export function PreviewCanvasMount({
-  activeSharedSceneOverlayContent,
   activeSplatLoadProgress,
   canvasInContainer,
   canvasRef,
@@ -162,6 +165,7 @@ export function PreviewCanvasMount({
   clips,
   closeSourceMonitor,
   containerSize,
+  displayedComp,
   displayedCompId,
   dragHandle,
   dragMode,
@@ -192,6 +196,7 @@ export function PreviewCanvasMount({
   maskPanelActive,
   motionPathOverlayProps,
   motionNullViewportOverlayProps,
+  overlays,
   overlayRef,
   playbackWaiterVideoCount,
   previewCameraOverride,
@@ -259,6 +264,13 @@ export function PreviewCanvasMount({
   useEffect(() => {
     renderHostPort.requestRender();
   }, [canvasBacking.width, canvasBacking.height]);
+  // A mask that is being drawn stays visible whatever the overlay menu says.
+  const hiddenToolClasses = [
+    maskEditMode === 'editing' && !overlays.maskOutlines && 'hide-mask-outlines',
+    maskEditMode === 'editing' && !overlays.maskPoints && 'hide-mask-points',
+    !overlays.roto && 'hide-roto',
+    !overlays.sam2 && 'hide-sam2',
+  ].filter(Boolean).join(' ');
   const rotoActive = !!rotoState && rotoState.compositionId === displayedCompId && rotoState.clipId === selectedClip?.id;
   const layerEditTouchBridge = useTouchMouseBridge<HTMLCanvasElement>();
   const preview3DMediaDrop = usePreview3DMediaDrop({
@@ -279,7 +291,7 @@ export function PreviewCanvasMount({
       )}
 
       <div style={{ display: sourceMonitorActive ? 'none' : 'contents' }}>
-        {sceneObjectOverlayEnabled && (
+        {overlays.stats && (
           <div className="preview-top-right-overlays">
             <PreviewStatsOverlay
               resolution={effectiveResolution}
@@ -290,7 +302,7 @@ export function PreviewCanvasMount({
 
         <div
           ref={canvasWrapperRef}
-          className={`preview-canvas-wrapper ${showTransparencyGrid ? 'show-transparency-grid' : ''}${preview3DMediaDrop.dropActive ? ' preview-media-drop-active' : ''}`}
+          className={`preview-canvas-wrapper ${showTransparencyGrid ? 'show-transparency-grid' : ''}${preview3DMediaDrop.dropActive ? ' preview-media-drop-active' : ''} ${hiddenToolClasses}`}
           style={viewTransform}
           onDragLeave={preview3DMediaDrop.handleDragLeave}
           onDragOver={preview3DMediaDrop.handleDragOver}
@@ -344,7 +356,7 @@ export function PreviewCanvasMount({
                 displayWidth={canvasSize.width}
                 displayHeight={canvasSize.height}
               />
-              {!isExporting && !sourceMonitorActive && <TrackingPreviewOverlay displayedCompId={displayedCompId} width={canvasSize.width} height={canvasSize.height} resolution={effectiveResolution}/>}
+              {!isExporting && !sourceMonitorActive && <TrackingPreviewOverlay displayedCompId={displayedCompId} width={canvasSize.width} height={canvasSize.height} resolution={effectiveResolution} outlineVisible={overlays.tracking}/>}
               {isExporting && exportPreviewFrame && (
                 // The engine renders at the export size meanwhile, so the live canvas underneath
                 // would show stretched frames around an export frame of another shape.
@@ -371,10 +383,10 @@ export function PreviewCanvasMount({
                   viewZoom={viewTransform.transform ? viewZoom : 1}
                 />
               )}
-              {isEditableSource && !isExporting && !maskPanelActive && (
+              {overlays.colorWindows && isEditableSource && !isExporting && !maskPanelActive && (
                 <ColorWindowOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height} canvasRef={canvasRef} />
               )}
-              {!isExporting && !sourceMonitorActive && <ColorReferenceOverlay canvasRef={canvasRef} />}
+              {overlays.colorReference && !isExporting && !sourceMonitorActive && <ColorReferenceOverlay canvasRef={canvasRef} />}
               {isEditableSource && sam2Active && (
                 <SAM2Overlay
                   canvasWidth={effectiveResolution.width}
@@ -383,9 +395,9 @@ export function PreviewCanvasMount({
               )}
               {isEditableSource && !isExporting && !sourceMonitorActive && <RotoPreviewOverlay
                 displayedCompId={displayedCompId} width={canvasSize.width} height={canvasSize.height} resolution={effectiveResolution} />}
-              {isEditableSource && !isExporting && <PreciseFaceOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height}
+              {overlays.faces && isEditableSource && !isExporting && <PreciseFaceOverlay canvasWidth={effectiveResolution.width} canvasHeight={effectiveResolution.height}
                 displayWidth={canvasSize.width} displayHeight={canvasSize.height} />}
-              {isEditableSource && selectedClip?.analysis?.faceAnalysis && (
+              {overlays.faces && isEditableSource && selectedClip?.analysis?.faceAnalysis && (
                 <FaceAnalysisOverlay
                   canvasWidth={effectiveResolution.width}
                   canvasHeight={effectiveResolution.height}
@@ -405,7 +417,7 @@ export function PreviewCanvasMount({
                   editCameraClip={editCameraModeActive ? editCameraClip : null}
                   editCameraTransform={editCameraModeActive ? editCameraGizmoTransform : null}
                   showOnlyEditCamera={false}
-                  showWorldGrid={editMode && activeSharedSceneOverlayContent}
+                  overlays={overlays}
                   worldGridPlane={worldGridPlane}
                   toolbarPortalTarget={sceneGizmoToolbarTarget}
                   enabled
@@ -417,7 +429,7 @@ export function PreviewCanvasMount({
 
         <PreviewPlaybackWaiter
           pendingVideoCount={playbackWaiterVideoCount}
-          show={showPlaybackWaiter}
+          show={showPlaybackWaiter && overlays.loading}
         />
 
         {textPreviewEditorEnabled && isEngineReady && (
@@ -452,12 +464,17 @@ export function PreviewCanvasMount({
           />
         )}
 
-        <PreviewSplatProgressOverlay progress={activeSplatLoadProgress} />
+        <PreviewSplatProgressOverlay
+          progress={overlays.loading || activeSplatLoadProgress?.phase === 'error' ? activeSplatLoadProgress : null}
+        />
         {!activeSplatLoadProgress && !isExporting && !sourceMonitorActive && isEngineReady
-          && <PreviewScenePreparationOverlay clips={clips} tracks={tracks} />}
+          && <PreviewScenePreparationOverlay clips={clips} tracks={tracks} errorsOnly={!overlays.loading} />}
         {isEngineReady && <PreviewGpuFailureNotice />}
         {!isExporting && !sourceMonitorActive && isEngineReady
-          && <PathTraceRegionOverlay compositionId={displayedCompId} canvasInContainer={canvasInContainer} />}
+          && <PathTraceRegionOverlay compositionId={displayedCompId} canvasInContainer={canvasInContainer} regionVisible={overlays.renderRegion} />}
+        {isEngineReady && !isExporting && (
+          <PreviewFrameGuides composition={displayedComp} overlays={overlays} picture={canvasInContainer} />
+        )}
         {rulersVisible && isEngineReady && (
           <PreviewRulers
             canvasInContainer={canvasInContainer}
@@ -510,7 +527,7 @@ export function PreviewCanvasMount({
         )}
 
         {isEngineReady && (
-          motionNullViewportOverlayProps.controller
+          (overlays.nullHandle && motionNullViewportOverlayProps.controller)
           || motionNullViewportOverlayProps.diagnostics.length > 0
         ) && (
           <div
@@ -527,12 +544,13 @@ export function PreviewCanvasMount({
               width={canvasSize.width}
               height={canvasSize.height}
               {...motionNullViewportOverlayProps}
+              controller={overlays.nullHandle ? motionNullViewportOverlayProps.controller : null}
             />
           </div>
         )}
 
         {isEngineReady && isEditableSource && !isExporting && !sourceMonitorActive
-          && rendersFlock(selectedClip) && (
+          && overlays.flockGuides && rendersFlock(selectedClip) && (
           <div
             className="preview-flock-guidance-overlay-host"
             style={{
@@ -555,7 +573,7 @@ export function PreviewCanvasMount({
           </div>
         )}
 
-        {isEngineReady && motionPathOverlayProps.visible && (
+        {isEngineReady && overlays.motionPath && motionPathOverlayProps.visible && (
           <div
             className="preview-motion-path-overlay-host"
             style={{
@@ -570,11 +588,13 @@ export function PreviewCanvasMount({
               width={canvasSize.width}
               height={canvasSize.height}
               {...motionPathOverlayProps}
+              handles={overlays.motionPathHandles ? motionPathOverlayProps.handles : []}
+              onionPositions={overlays.motionPathGhosts ? motionPathOverlayProps.onionPositions : []}
             />
           </div>
         )}
 
-        <PreviewEditHints
+        {overlays.hints && <PreviewEditHints
           editCameraOrthoHint={editCameraOrthoHint}
           isEditableSource={isEditableSource}
           layerTransformMode={layerTransformMode}
@@ -582,7 +602,7 @@ export function PreviewCanvasMount({
           sceneNavEnabled={sceneNavEnabled}
           textClipEditMode={textClipEditMode}
           textTypingActive={textTypingActive}
-        />
+        />}
 
         {showBottomControls && sceneObjectOverlayEnabled && (
           <PreviewBottomControls

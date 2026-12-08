@@ -34,6 +34,8 @@ export interface RenderTargetViewportOverride {
   width: number;
   height: number;
   cameraOverride: SceneCameraConfig | null;
+  /** Draw the 3D gizmo into this preview; without a value the shared preview setting applies. */
+  sceneGizmoVisible?: boolean;
 }
 
 // === RenderTarget ===

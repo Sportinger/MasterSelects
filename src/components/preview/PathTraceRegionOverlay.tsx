@@ -25,9 +25,11 @@ interface Rect { x: number; y: number; width: number; height: number }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-export function PathTraceRegionOverlay({ compositionId, canvasInContainer }: {
+export function PathTraceRegionOverlay({ compositionId, canvasInContainer, regionVisible = true }: {
   compositionId: string | null;
   canvasInContainer: { x: number; y: number; width: number; height: number };
+  /** False hides the stored region; drawing a new one always shows it. */
+  regionVisible?: boolean;
 }) {
   const active = usePtRegionDrawing();
   const stored = useMediaStore(state => state.compositions.find(item => item.id === compositionId)?.renderSettings);
@@ -42,7 +44,7 @@ export function PathTraceRegionOverlay({ compositionId, canvasInContainer }: {
     return () => window.removeEventListener('keydown', onKey);
   }, [active]);
 
-  if (!compositionId || settings.engine !== 'path-traced' || (!active && !settings.region)) return null;
+  if (!compositionId || settings.engine !== 'path-traced' || (!active && !(settings.region && regionVisible))) return null;
   const toNormalized = (event: React.PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     return { x: clamp01((event.clientX - box.left) / box.width), y: clamp01((event.clientY - box.top) / box.height) };

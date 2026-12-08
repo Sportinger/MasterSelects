@@ -14,7 +14,7 @@ function mountSelector() {
   const view = render(<PreviewControls
     sourceMonitorActive={false} sourceMonitorFileName={null} closeSourceMonitor={vi.fn()}
     editMode={false} canEdit setEditMode={vi.fn()} showEditViewControls={false}
-    sceneObjectOverlayEnabled setSceneObjectOverlayEnabled={vi.fn()}
+    sceneObjectOverlayEnabled setSceneObjectOverlayEnabled={vi.fn()} overlayMenuOpen={false} setOverlayMenuAnchor={vi.fn()}
     viewZoom={1} resetView={vi.fn()} source={{ type: 'activeComp' }} sourceLabel="Active"
     activeCompositionId={null} activeCompositionVideoTracks={[]} selectorOpen
     setSelectorOpen={vi.fn()} setSceneGizmoToolbarTarget={vi.fn()}
