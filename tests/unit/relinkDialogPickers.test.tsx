@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   roots: [] as Array<Record<string, unknown>>,
   session: null as unknown,
   registerRoot: vi.fn(),
+  matchIds: new Set<string>(),
 }));
 
 vi.mock('../../src/stores/mediaStore', () => ({ useMediaStore: () => ({ files: mocks.files }) }));
@@ -28,7 +29,7 @@ vi.mock('../../src/services/project/relinkMedia', () => ({
   applyRelinkMatch: vi.fn(async () => true),
   createRelinkCandidateMapFromFiles: () => new Map(),
   createRelinkCandidateMapFromHandles: async () => new Map(),
-  findRelinkMatch: () => null,
+  findRelinkMatch: (file: { id: string }) => (mocks.matchIds.has(file.id) ? {} : null),
   mediaNeedsRelink: () => true,
   setRelinkHandleSource: vi.fn(),
 }));
@@ -50,6 +51,7 @@ const showOpenFilePicker = vi.fn();
 
 beforeEach(() => {
   localStorage.clear();
+  mocks.matchIds.clear();
   mocks.files = [
     { id: 'raum', name: 'halle_raum.glb', sourceRootId: 'root-venue', sourceRelativePath: 'halle_raum.glb' },
     { id: 'decke', name: 'halle_decke.glb', sourceRootId: 'root-venue', sourceRelativePath: 'halle_decke.glb' },
@@ -110,6 +112,41 @@ describe('RelinkDialog pickers', () => {
     await screen.findByText(/Pick the folder that contains/);
     await act(async () => { fireEvent.click(screen.getByText('halle_raum.glb')); });
     expect(showOpenFilePicker).toHaveBeenLastCalledWith({ multiple: true, excludeAcceptAllOption: false, id: mediaId, startIn: projectFolder });
+  });
+
+  // 2026-12: after one file from Downloads was relinked, the folder dialog opened on its own and Chrome refused Downloads.
+  it('locates one file by its button and searches its folder only on request', async () => {
+    const picked = { kind: 'file', name: 'halle_raum.glb' };
+    showOpenFilePicker.mockResolvedValue([picked]);
+    mocks.matchIds.add('raum');
+    render(<RelinkDialog onClose={() => undefined} />);
+    await screen.findByText(/Pick the folder that contains/);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Locate file halle_raum.glb' })); });
+    expect(showOpenFilePicker).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('1 missing · 1 found')).toBeTruthy();
+    expect(showDirectoryPicker).not.toHaveBeenCalled();
+
+    showDirectoryPicker.mockRejectedValue(new DOMException('The user aborted a request.', 'AbortError'));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Search the folder of “halle_raum.glb”...' })); });
+    expect(showDirectoryPicker).toHaveBeenCalledExactlyOnceWith({ id: mediaId, mode: 'read', startIn: picked });
+    expect(screen.getByRole('alert').textContent).toBe('The browser does not allow whole folders like Downloads, Documents or Desktop. Choose the files themselves or a subfolder.');
+    expect(screen.getByText('1 missing · 1 found')).toBeTruthy();
+  });
+
+  it.each(['Search Folder...', /Reconnect venue/])('explains a refused folder after %s', async (name) => {
+    showDirectoryPicker.mockRejectedValue(new DOMException('The user aborted a request.', 'AbortError'));
+    render(<RelinkDialog onClose={() => undefined} />);
+    const button = await screen.findByRole('button', { name });
+    await act(async () => { fireEvent.click(button); });
+    expect(screen.getByRole('alert').textContent).toContain('does not allow whole folders like Downloads');
+  });
+
+  it('says so when a chosen file matches nothing', async () => {
+    showOpenFilePicker.mockResolvedValue([{ kind: 'file', name: 'other.glb' }]);
+    render(<RelinkDialog onClose={() => undefined} />);
+    await screen.findByText(/Pick the folder that contains/);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Locate file halle_raum.glb' })); });
+    expect(screen.getByRole('alert').textContent).toBe('“other.glb” does not match the missing media.');
   });
 
   it('keeps the shared id where no project is open', async () => {

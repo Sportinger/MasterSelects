@@ -67,8 +67,11 @@ function getNativeMediaAccept(statuses: FileStatus[]): string {
   return [...accepts].join(',');
 }
 
+const FOLDER_NOT_ALLOWED_MESSAGE = 'The browser does not allow whole folders like Downloads, Documents or Desktop. Choose the files themselves or a subfolder.';
+
 function isAbortError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'AbortError';
+  // A DOMException is not an Error instance in every environment.
+  return (error as { name?: unknown } | null)?.name === 'AbortError';
 }
 
 function getMissingFiles(files: MediaFile[]): MediaFile[] {
@@ -136,11 +139,18 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
   const [searchedFolders, setSearchedFolders] = useState<string[]>([]);
   const [folderSelectionError, setFolderSelectionError] = useState<string>('');
   const [sourceRoots, setSourceRoots] = useState<ProjectMediaSourceRootState[]>([]);
+  // The last file picked on its own: its folder can be searched for the rest, on request only.
+  const [pickedFileHandle, setPickedFileHandle] = useState<FileSystemFileHandle | null>(null);
+  const fileStatusesRef = useRef<FileStatus[]>([]);
   const nativeFileInputRef = useRef<HTMLInputElement>(null);
   const nativeFolderInputRef = useRef<HTMLInputElement>(null);
   const nativePhotoInputRef = useRef<HTMLInputElement>(null);
   const pendingNativeStatusIdRef = useRef<string | null>(null);
   const pendingNativeSourceRootIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    fileStatusesRef.current = fileStatuses;
+  }, [fileStatuses]);
 
   useEffect(() => {
     // Safari exposes folder upload through the long-established
@@ -238,6 +248,24 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     }
   }, [files]);
 
+  // Chrome reports a blocked folder (Downloads, Documents, Desktop, home) exactly like Cancel,
+  // so every folder dialog that ends without a folder explains the rule.
+  const pickFolder = useCallback(async (options: object): Promise<FileSystemDirectoryHandle | null> => {
+    setFolderSelectionError('');
+    try {
+      return await (window as RelinkPickerWindow).showDirectoryPicker({ mode: 'read', ...options });
+    } catch (error) {
+      if (isAbortError(error)) {
+        log.info('Folder dialog ended without a folder');
+        setFolderSelectionError(FOLDER_NOT_ALLOWED_MESSAGE);
+      } else {
+        log.error('Folder dialog failed', error);
+        setFolderSelectionError(`The folder could not be opened: ${error instanceof Error ? error.message : String(error)}`);
+      }
+      return null;
+    }
+  }, []);
+
   const handleReconnectSourceRoot = useCallback(async (root: ProjectMediaSourceRootState) => {
     let handle = await requestProjectMediaSourceRootAccess(root);
     // A remembered folder that no longer holds its saved media (moved drive, wrong earlier choice) needs a new choice.
@@ -252,24 +280,17 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         input.click();
         return;
       }
-      try {
-        // The project's own media id (shared with the reconnect dialog), never another project's last folder.
-        const picker = getProjectMediaPickerContext();
-        handle = await (window as RelinkPickerWindow).showDirectoryPicker({
-          mode: 'read',
-          ...mediaPickerStart({ id: picker.id, remembered: root.handle, projectFolder: picker.projectFolder }),
-        });
-        rememberPickerIdUsed(picker.id);
-      } catch (error) {
-        if (!isAbortError(error)) log.error('Source folder reconnect error', error);
-        return;
-      }
+      // The project's own media id (shared with the reconnect dialog), never another project's last folder.
+      const picker = getProjectMediaPickerContext();
+      handle = await pickFolder(mediaPickerStart({ id: picker.id, remembered: root.handle, projectFolder: picker.projectFolder }));
+      if (!handle) return;
+      rememberPickerIdUsed(picker.id);
     }
     const check = await checkSourceRootFolder(handle, root.id, files);
     setFolderSelectionError(check.holds ? '' : `“${handle.name}” does not contain the saved media of “${root.name}” (for example “${check.expectedPath}”). `
       + `Choose the folder that contains “${check.expectedPath?.split('/')[0]}”. Matching files in “${handle.name}” were still searched.`);
     await scanFolder(handle, root.id);
-  }, [files, scanFolder]);
+  }, [files, pickFolder, scanFolder]);
 
   // Handle browse button
   const handleBrowse = useCallback(async () => {
@@ -305,21 +326,39 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
 
       const remembered = sourceRoots.find(root => root.handle)?.handle;
       const picker = getProjectMediaPickerContext();
-      const dirHandle = await (window as RelinkPickerWindow).showDirectoryPicker({
-        mode: 'read',
-        ...mediaPickerStart({ id: picker.id, remembered, projectFolder: picker.projectFolder }),
-      });
+      const dirHandle = await pickFolder(mediaPickerStart({ id: picker.id, remembered, projectFolder: picker.projectFolder }));
 
       if (dirHandle) {
         rememberPickerIdUsed(picker.id);
         await scanFolder(dirHandle);
       }
     } catch (e) {
-      if (!isAbortError(e)) {
-        log.error('Browse error', e);
-      }
+      log.error('Browse error', e);
     }
-  }, [files, scanFolder, sourceRoots]);
+  }, [files, pickFolder, scanFolder, sourceRoots]);
+
+  const handleSearchPickedFileFolder = useCallback(async () => {
+    if (!pickedFileHandle) return;
+    const picker = getProjectMediaPickerContext();
+    const dirHandle = await pickFolder({ id: picker.id, startIn: pickedFileHandle });
+    if (!dirHandle) return;
+    rememberPickerIdUsed(picker.id);
+    await scanFolder(dirHandle);
+  }, [pickFolder, pickedFileHandle, scanFolder]);
+
+  // Match files picked on their own. A single file belongs to the row it was picked for.
+  const matchPickedFiles = useCallback((candidates: RelinkCandidateMap, pickedNames: string[], statusId: string | null) => {
+    const candidate = statusId && pickedNames.length === 1 ? [...candidates.values()][0]?.[0] : undefined;
+    const previous = fileStatusesRef.current;
+    const updated = matchStatuses(previous, files, candidates, statusId && candidate ? { statusId, candidate } : undefined);
+    const countFound = (statuses: FileStatus[]) => statuses.filter(status => status.status === 'found').length;
+    const matched = countFound(updated) > countFound(previous);
+    setFolderSelectionError(matched ? '' : pickedNames.length === 1
+      ? `“${pickedNames[0]}” does not match the missing media.`
+      : `None of the ${pickedNames.length} chosen files match the missing media.`);
+    fileStatusesRef.current = updated;
+    setFileStatuses(updated);
+  }, [files]);
 
   // Handle picking individual file - allows multiple selection to relink several at once
   const handlePickFile = useCallback(async (fileStatus: FileStatus) => {
@@ -348,47 +387,18 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
 
       if (handles && handles.length > 0) {
         rememberPickerIdUsed(picker.id);
-        const selectedFiles = await createRelinkCandidateMapFromHandles(handles);
-        const directCandidate = handles.length === 1
-          ? [...selectedFiles.values()][0]?.[0]
-          : undefined;
-
-        log.debug(`User selected ${selectedFiles.size} file(s)`);
-
-        const updatedStatuses = matchStatuses(fileStatuses, files, selectedFiles, directCandidate
-          ? { statusId: fileStatus.id, candidate: directCandidate }
-          : undefined);
-        setFileStatuses(updatedStatuses);
-
-        // If there are still missing files after selection, offer to scan the folder
-        const stillMissing = updatedStatuses.filter(s => s.status === 'missing');
-
-        if (stillMissing.length > 0 && handles.length > 0) {
-          // Automatically open folder picker starting from the selected file's location
-          try {
-            const dirHandle = await (window as RelinkPickerWindow).showDirectoryPicker({
-              id: picker.id,
-              mode: 'read',
-              startIn: handles[0], // Start in same folder as selected file
-            });
-            if (dirHandle) {
-              log.debug('Scanning folder for remaining files...');
-              await scanFolder(dirHandle);
-            }
-          } catch (e) {
-            // User cancelled - that's fine, we still have the manually selected files
-            if (!isAbortError(e)) {
-              log.debug('Folder access declined, using manually selected files only');
-            }
-          }
-        }
+        const candidates = await createRelinkCandidateMapFromHandles(handles);
+        matchPickedFiles(candidates, handles.map(handle => handle.name), fileStatus.id);
+        setPickedFileHandle(handles[0] ?? null);
+        log.debug(`User selected ${handles.length} file(s)`);
       }
     } catch (e) {
       if (!isAbortError(e)) {
         log.error('Pick file error', e);
+        setFolderSelectionError(`The file could not be opened: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
-  }, [fileStatuses, files, scanFolder, sourceRoots]);
+  }, [fileStatuses, matchPickedFiles, sourceRoots]);
 
   const handleNativeFileChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.currentTarget.files ?? []);
@@ -397,18 +407,9 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
     event.currentTarget.value = '';
     if (selectedFiles.length === 0) return;
 
-    const candidates = createRelinkCandidateMapFromFiles(selectedFiles);
-    const directCandidate = statusId && selectedFiles.length === 1
-      ? [...candidates.values()][0]?.[0]
-      : undefined;
-    setFileStatuses((previous) => matchStatuses(
-      previous,
-      files,
-      candidates,
-      statusId && directCandidate ? { statusId, candidate: directCandidate } : undefined,
-    ));
+    matchPickedFiles(createRelinkCandidateMapFromFiles(selectedFiles), selectedFiles.map(file => file.name), statusId);
     log.debug(`User selected ${selectedFiles.length} file(s) through native input`);
-  }, [files]);
+  }, [matchPickedFiles]);
 
   const handlePickPhotos = useCallback(() => {
     const input = nativePhotoInputRef.current;
@@ -537,9 +538,19 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
                 )}
               </div>
               {status.status === 'missing' && (
-                <span className="relink-pick-hint">
-                  {missingCount > 1 ? 'Click to select files' : 'Click to locate'}
-                </span>
+                <button
+                  className="relink-btn relink-btn-secondary relink-locate-btn"
+                  aria-label={`Locate file ${status.name}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void handlePickFile(status);
+                  }}
+                  onPointerUp={(event) => event.currentTarget.blur()}
+                  title={missingCount > 1 ? 'Choose this file. You can select several missing files at once.' : undefined}
+                  type="button"
+                >
+                  Locate file
+                </button>
               )}
             </div>
           ))}
@@ -553,6 +564,20 @@ export function RelinkDialog({ onClose }: RelinkDialogProps) {
         )}
         {folderSelectionError && (
           <div className="relink-folder-error" role="alert">{folderSelectionError}</div>
+        )}
+        {pickedFileHandle && missingCount > 0 && (
+          <div className="relink-picked-folder">
+            <span>{missingCount} still missing.</span>
+            <button
+              className="relink-btn relink-btn-secondary relink-locate-btn"
+              onClick={() => void handleSearchPickedFileFolder()}
+              onPointerUp={(event) => event.currentTarget.blur()}
+              disabled={isSearching}
+              type="button"
+            >
+              Search the folder of “{pickedFileHandle.name}”...
+            </button>
+          </div>
         )}
         {folderHint && missingCount > 0 && (
           <div className="relink-folder-hint">Pick the folder that contains “{folderHint.path}” (was: “{folderHint.folderName}”).</div>

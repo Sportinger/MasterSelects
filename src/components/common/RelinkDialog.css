@@ -105,10 +105,29 @@
   text-overflow: ellipsis;
 }
 
-.relink-pick-hint {
-  font-size: 11px;
-  color: var(--gray-200);
+.relink-locate-btn {
   flex-shrink: 0;
+  max-width: 100%;
+  padding: 5px 10px;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The file list clips an outside ring. */
+.relink-file-item .relink-locate-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+.relink-picked-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 4px 12px;
+  color: var(--gray-100);
+  font-size: 11px;
 }
 
 .relink-searched {

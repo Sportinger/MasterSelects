@@ -658,6 +658,10 @@ When media files lose access (e.g., after browser restart):
 2. **Relink dialog** - Click the button to open the relink interface
 3. Files dimmed in list with `no-file` styling when unavailable
 
+Every missing file has a **Locate file** button. With several files missing, the file dialog accepts several at once. If files are still missing afterwards, **Search the folder of "name"...** looks for them next to the file you picked; the folder dialog never opens on its own.
+
+Chrome does not hand out whole system folders such as Downloads, Documents, Desktop or the home folder, only single files in them or a subfolder. It reports such a refusal to the page exactly like Cancel, so the dialog explains the rule whenever a folder dialog ends without a folder. Chosen files that match no missing media are named in the dialog too.
+
 ### Reload Strategy
 Files are reloaded in priority order:
 1. **Project RAW folder** - If the asset was copied into the project and the project is open
