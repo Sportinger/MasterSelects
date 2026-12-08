@@ -36,6 +36,8 @@ export interface FastVideoRecipe {
   dropEvery?: number;
   /** Store the picture rotated by 90° with display-rotation metadata (phone portrait). */
   portraitRotated?: boolean;
+  /** Draw the chart this many times smaller and enlarge it; drawing it at full HD size takes minutes on a small host. */
+  drawScale?: number;
 }
 
 export interface FastAudioRecipe {
@@ -70,6 +72,7 @@ export const FAST_SOURCES = {
   h264Eight: { name: 'h264-8s', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 8, profile: 'high' }, audio: { codec: 'aac', sampleRate: 48_000, seconds: 8 } },
   h264Baseline: { name: 'h264-baseline', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 3, profile: 'baseline' } },
   h265: { name: 'h265-8bit', container: 'mp4', video: { codec: 'h265', width: 640, height: 360, fps: 30, seconds: 3 } },
+  h265Hd: { name: 'h265-1080p30', container: 'mp4', video: { codec: 'h265', width: 1920, height: 1080, fps: 30, seconds: 3, drawScale: 3 } },
   longGop: { name: 'h264-long-gop', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 12, profile: 'high', gop: 300 } },
   vfr: { name: 'h264-vfr', container: 'mp4', video: { codec: 'h264', width: 640, height: 360, fps: 30, seconds: 3, profile: 'high', dropEvery: 4 } },
   movPortrait: { name: 'mov-portrait-rotated', container: 'mov', video: { codec: 'h264', width: 360, height: 640, fps: 30, seconds: 3, profile: 'high', portraitRotated: true } },
@@ -120,7 +123,9 @@ function videoFilter(video: FastVideoRecipe): string {
   // The chart and flash are drawn in display orientation; a rotated source stores the picture
   // turned 90° clockwise and asks the player to turn it back. The chart's geq reads the frame
   // number N before frames are dropped, so a VFR source keeps each frame's original number.
-  const { width, height, fps, seconds } = video;
+  const { fps, seconds, drawScale = 1 } = video;
+  const width = video.width / drawScale;
+  const height = video.height / drawScale;
   const flash = Math.round(Math.min(width, height) * FLASH_SQUARE_FRACTION / 2) * 2;
   return `color=c=black:size=${width}x${height}:rate=${fps}:duration=${seconds},${frameCodeFilter(width, height)},`
       + `drawbox=x=${width - flash}:y=${height - flash}:w=${flash}:h=${flash}:color=black:t=fill,`
@@ -129,6 +134,7 @@ function videoFilter(video: FastVideoRecipe): string {
         ? `,settb=1/${video.fps * 1000},setpts='(N+0.25*gt(N\\,0)*eq(mod(N\\,${video.dropEvery})\\,0))/(${video.fps}*TB)'`
           + `,select='not(eq(mod(n\\,${video.dropEvery})\\,${video.dropEvery - 1}))'`
         : '')
+      + (drawScale > 1 ? `,scale=${video.width}:${video.height}:flags=neighbor` : '')
       + (video.portraitRotated ? ',transpose=clock' : '')
       + ',format=yuv420p[v]';
 }

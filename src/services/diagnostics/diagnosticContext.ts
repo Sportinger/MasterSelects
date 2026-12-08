@@ -61,6 +61,8 @@ export interface DiagnosticBreadcrumb {
 }
 
 export interface DiagnosticContext {
+  /** Set only when a program drives the browser (tests, crawlers), so its errors do not count as people. */
+  automation?: 'webdriver' | 'headless';
   buildId?: string;
   sourceRevision?: string | null;
   sourceDirty?: boolean;
@@ -184,6 +186,13 @@ function referrerOrigin(referrer: string): string | undefined {
   try { return new URL(referrer).origin.slice(0, 300); } catch { return undefined; }
 }
 
+/** Automation often sends a normal user agent, but keeps `navigator.webdriver` or the HeadlessChrome brand. */
+function detectAutomation(nav: NavigatorWithExtras): DiagnosticContext['automation'] {
+  if (nav.webdriver) return 'webdriver';
+  const names = [nav.userAgent, ...(nav.userAgentData?.brands?.map((brand) => brand.brand) ?? [])];
+  return names.some((name) => name?.includes('HeadlessChrome')) ? 'headless' : undefined;
+}
+
 export function collectDiagnosticContext(): DiagnosticContext {
   const context: DiagnosticContext = { buildId: APP_BUILD_ID, sourceRevision: APP_SOURCE_REVISION,
     sourceDirty: APP_SOURCE_DIRTY, releaseId: APP_RELEASE_ID, uptimeMs: Date.now() - BOOT_AT_MS };
@@ -192,6 +201,7 @@ export function collectDiagnosticContext(): DiagnosticContext {
   const nav = navigator as NavigatorWithExtras;
   const perf = (typeof performance !== 'undefined' ? performance : undefined) as PerformanceWithMemory | undefined;
 
+  context.automation = detectAutomation(nav);
   // Path and referring site only: query strings and fragments carry ad-click
   // and campaign identifiers (fbclid, utm_*) that diagnostics do not need.
   context.pageUrl = window.location.pathname.slice(0, 500);

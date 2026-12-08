@@ -11,9 +11,12 @@
  *   verdict is kept for the tab session, so it survives device recovery and reloads.
  *
  * Both are logged and shown in the preview, never applied silently.
+ *
+ * Video frames that do go in are kept until the GPU has read them (`videoFrameGpuHold.ts`).
  */
 import { Logger } from '../../services/logger';
 import { supportsExternalTextures } from './externalTextureSupport';
+import { installVideoFrameGpuHold } from './videoFrameGpuHold';
 
 const log = Logger.create('GpuUploadGuard');
 
@@ -182,11 +185,17 @@ export function installGpuUploadGuard(device: GPUDevice): void {
   });
   void device.lost?.then(info => { noteGpuImportFailure(info?.message); });
 
+  const hold = typeof queue.submit === 'function' && typeof queue.onSubmittedWorkDone === 'function'
+    ? installVideoFrameGpuHold(queue) : null;
   const copyNative = queue.copyExternalImageToTexture.bind(queue);
   queue.copyExternalImageToTexture = (from, to, copySize) => {
     const geometry = sourceGeometry(from.source);
     const oversized = geometry.surface > maxDimension(device);
-    if (!oversized && !isSharedImportBlocked()) { copyNative(from, to, copySize); return; }
+    if (!oversized && !isSharedImportBlocked()) {
+      copyNative(from, to, copySize);
+      hold?.untilQueueDone(from.source);
+      return;
+    }
     const size = extent(copySize);
     const context = scratchContext(size.width, size.height, to.colorSpace ?? 'srgb');
     if (from.flipY) context.setTransform(1, 0, 0, -1, 0, size.height);
@@ -206,6 +215,8 @@ export function installGpuUploadGuard(device: GPUDevice): void {
     if (mustCopyVideo(device, descriptor.source as HTMLVideoElement | VideoFrame)) {
       throw new Error('This video frame cannot be imported by the GPU and must be copied');
     }
-    return importNative(descriptor);
+    const texture = importNative(descriptor);
+    hold?.untilSubmitted(descriptor.source);
+    return texture;
   };
 }
