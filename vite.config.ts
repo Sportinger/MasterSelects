@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'path'
 import { buildIdentity } from './tools/buildIdentity'
 import { compressOversizedSam2OrtWasm, ffmpegCoreAssets } from './tools/buildAssetPlugins.ts'
+import { chunkCycleGuard } from './tools/chunkCycleGuard.ts'
 import { isUnwatchedDevServerPath } from './tools/devServerWatch.ts'
 import { hostedDevChatProxy, localApiProxy, readDevVars, resolveDevChatProxyOrigin } from './tools/devApiProxy.ts'
 import {
@@ -251,6 +252,7 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [
+      chunkCycleGuard(),
       { name: 'masterselects-build-identity', generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'build-info.json', source: JSON.stringify(build) + '\n' });
       } },
@@ -333,6 +335,7 @@ export default defineConfig(({ command, mode }) => {
     worker: {
       // Runtime-host workers import split chunks, which requires the ES module format.
       format: 'es',
+      plugins: () => [chunkCycleGuard()],
     },
     build: {
       target: 'esnext',
