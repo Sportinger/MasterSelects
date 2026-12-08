@@ -84,6 +84,14 @@ jobs:
           grep -A1 '^name = "webpki-roots"$' tools/native-helper/Cargo.lock | grep -E '^version = "1\.' | grep -qvE '"1\.0\.[0-9]"$'
           cargo audit --file tools/native-helper/Cargo.lock --ignore RUSTSEC-2026-0381
 
+  # The helper replaces project files with Windows calls that no other job compiles.
+  native-helper-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path tools/native-helper/Cargo.toml --all-targets
+
   secret-scanning:
     runs-on: ubuntu-latest
     steps:
