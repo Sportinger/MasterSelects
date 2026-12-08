@@ -1,10 +1,12 @@
 import { Logger } from '../../../logger';
-import { createWriterHandover, type HandoverChannel, type HandoverMessage, type WriterHandover } from './writerHandover';
+import { createWriterHandover, HANDOVER_LOST_NOTICE, type HandoverChannel, type HandoverMessage, type WriterHandover } from './writerHandover';
 import type { RepositorySession } from '../RepositorySession';
 import { flushEditorRepository, getActiveRepositorySession, openEditorRepository, repositoryWorkspaceId, subscribeRepositoryLifecycle } from './editorRepositoryLifecycle';
+import { tabRecovery } from '../tabs/tabSeats';
 import { claimMovedProject, isOpenedElsewhere } from './movedProject';
 
 const log = Logger.create('WriterHandover');
+const FOLLOWERS_MS = 5000;
 const CHANNEL_NAME = 'ms.repository.writer-handover';
 const tabId: string = (import.meta.hot?.data?.writerHandoverTabId as string | undefined) ?? crypto.randomUUID();
 let handover: WriterHandover | null = null;
@@ -76,11 +78,14 @@ export function getEditorWriterHandover(): WriterHandover {
     channel: broadcastChannel(),
     getRepository() {
       const session = getActiveRepositorySession();
-      return session ? { repositoryId: session.descriptor.repositoryId, writable: session.opening.writable } : null;
+      return session ? { repositoryId: session.descriptor.repositoryId, writable: session.opening.writable, following: !!session.follower } : null;
     },
     async releaseWriter() {
       log.info('Another tab requested write access; saving and switching this tab to read-only');
+      const session = getActiveRepositorySession();
       await flushEditorRepository();
+      // The tabs that edit through this one hand in their last changes and become read-only first.
+      for (const until = Date.now() + FOLLOWERS_MS; session?.writerSeat?.followers && Date.now() < until;) await new Promise(resolve => setTimeout(resolve, 50));
       await reopenActiveProject(true);
     },
     reopenForWriting: () => reopenActiveProject(),
@@ -97,9 +102,10 @@ export function getEditorWriterHandover(): WriterHandover {
     warn: (message, data) => log.warn(message, data),
   });
   const unsubscribe = subscribeRepositoryLifecycle(() => created.refresh());
+  tabRecovery.lost = unsavedEdits => { void created.leaveEditing(unsavedEdits ? HANDOVER_LOST_NOTICE : undefined); };
   const stopWatching = watchSavedRevisions(created);
   handover = created;
-  cleanup = () => { unsubscribe(); stopWatching(); created.dispose(); if (handover === created) handover = null; cleanup = null; };
+  cleanup = () => { tabRecovery.lost = null; unsubscribe(); stopWatching(); created.dispose(); if (handover === created) handover = null; cleanup = null; };
   return created;
 }
 

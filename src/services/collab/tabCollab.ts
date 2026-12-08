@@ -7,7 +7,7 @@ import { Logger } from '../logger';
 import type { BlobReference, JsonValue, RecordReference } from '../project/repository/contracts';
 import type { RepositorySession, TabWorkspace } from '../project/repository/RepositorySession';
 import type { StorageRequest } from '../project/repository/storageWorkerProtocol';
-import type { TabHost, TabMethod, WriterSeat } from '../project/repository/tabs/tabSeats';
+import { tabRecovery, type TabHost, type TabMethod, type WriterSeat } from '../project/repository/tabs/tabSeats';
 import { adoptEditorStoredField, getEditorRepositoryWorkspace, queueEditorRepositoryView, watchEditorStoredFields } from '../project/repository/transaction/editorMutationRuntime';
 import { connectRelay, connectTabs, editorHooks, getActiveProject, heardPresence, noteShared, projectChanged, readSharing, runForTab, setActiveProject, start, untilNoOpenEdits } from './editorCollab';
 import { getCollabName } from './roomSocket';
@@ -164,6 +164,8 @@ function follow(session: RepositorySession): () => void {
       };
       return true;
     },
+    left: () => stopped,
+    lost() { tabRecovery.lost?.(mirror.client.ownEntries().length > 0); },
     promoted(next) { session.writerSeat = next; resume?.(); stopServing = serve(session, next); },
   });
   return show();

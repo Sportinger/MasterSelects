@@ -5,7 +5,7 @@ import {
 } from '../../src/services/project/repository/lifecycle/writerHandover';
 
 // Two tabs of one browser share a BroadcastChannel (no self-delivery) and one writer lock.
-interface Tab { id: string; writable: boolean; flushes: number; refuse: string | null; revision: string; reloads: number; handover: WriterHandover }
+interface Tab { following?: boolean; id: string; writable: boolean; flushes: number; refuse: string | null; revision: string; reloads: number; handover: WriterHandover }
 let lockHolder: string | null;
 let savedRevision: string;
 let bus: Set<{ tab: string; listener: (message: HandoverMessage) => void }>;
@@ -24,12 +24,12 @@ function openTab(id: string): Tab {
   if (!lockHolder) { lockHolder = id; tab.writable = true; }
   tab.handover = createWriterHandover({
     tabId: id, channel: channel(id),
-    getRepository: () => ({ repositoryId: 'repo', writable: tab.writable }),
+    getRepository: () => ({ repositoryId: 'repo', writable: tab.writable, following: tab.following }),
     async releaseWriter() {
       if (tab.refuse) throw new Error(tab.refuse);
       tab.flushes++;
       // Reopening read-only while the old worker still holds the lock, then retiring it.
-      tab.writable = false; lockHolder = null; tab.handover.refresh();
+      tab.writable = false; if (tab.following) tab.following = false; else lockHolder = null; tab.handover.refresh();
     },
     async reopenForWriting() {
       if (!lockHolder) lockHolder = id;
@@ -150,5 +150,16 @@ describe('writer handover between tabs', () => {
     await expect(broken.reloadLatest()).resolves.toBe(false);
     expect(broken.getSnapshot()).toMatchObject({ phase: 'failed' });
     expect(broken.getSnapshot().notice).toContain('disk gone');
+  });
+
+  it('makes tabs that edit through the writing tab read-only too, and only the writing tab answers', async () => {
+    const writer = openTab('a'), follower = openTab('b'), reader = openTab('c');
+    follower.writable = follower.following = true; follower.handover.refresh();
+    const answers: string[] = []; bus.add({ tab: 'spy', listener: message => { if (['releasing', 'released', 'refused', 'writer'].includes(message.type)) answers.push(message.type === 'writer' ? `writer ${message.tabId}` : message.type); } });
+    const takeover = reader.handover.requestTakeover(); await vi.advanceTimersByTimeAsync(0);
+    await expect(takeover).resolves.toBe(true); await vi.advanceTimersByTimeAsync(0);
+    expect([writer.writable, follower.writable, reader.writable]).toEqual([false, false, true]);
+    expect(follower.handover.getSnapshot()).toMatchObject({ phase: 'idle', notice: HANDOVER_MOVED_NOTICE });
+    expect(answers).not.toContain('writer b'); expect(answers.filter(answer => !answer.startsWith('writer'))).toEqual(['releasing', 'released']);
   });
 });
