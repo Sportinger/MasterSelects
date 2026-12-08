@@ -365,6 +365,9 @@ three tabs edit, switch, export, hang, reload and close at random, and all tabs,
 show the same clips. `--undo` adds undo and redo, then only equality is checked. `--dev <origin>` can also hold the lock
 of a verified kernel operation. `collabEditorRandom` does the same without a browser (`SEEDS=1000` for a long run).
 
+`node scripts/check-two-networks.mjs --url <preview> --accounts <file> --other <debugging port>` checks a deployment
+between two real networks: direct line, relay, lost room, offline edits, media, incomplete links and a removed person.
+
 If the editor cannot show an edit of someone else, it tries again, then shows the whole project anew, and finally says
 "New edits cannot be shown here". The edit is kept in all three cases. Test: `collabReshow.test.ts`.
 
