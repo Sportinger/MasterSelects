@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 import { beginColorEditGesture, runColorEditGesture, type ColorEditGesture } from '../color/colorEditGesture';
+import { usePreparedColorGrade } from '../color/usePreparedColorGrade';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { BezierHandle } from '../../../types/animationProperties';
 import type { Keyframe } from '../../../types/keyframes';
@@ -73,12 +74,9 @@ export function ColorCurvesPanel({ clipId }: ColorCurvesPanelProps) {
   const gestureRef = useRef<ColorEditGesture | null>(null);
   const touchDragRef = useRef<{ pointerId: number; id: string; mapping: CurveTouchMapping } | null>(null);
   const clip = useTimelineStore(state => state.clips.find(candidate => candidate.id === clipId));
-  const ensureColorCorrection = useTimelineStore(state => state.ensureColorCorrection);
   const updateColorNodeParam = useTimelineStore(state => state.updateColorNodeParam);
 
-  useEffect(() => {
-    ensureColorCorrection(clipId);
-  }, [clipId, ensureColorCorrection]);
+  usePreparedColorGrade(clipId);
 
   useEffect(() => {
     const host = graphHostRef.current;

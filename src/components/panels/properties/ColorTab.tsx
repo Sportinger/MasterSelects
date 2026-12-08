@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useDockStore } from '../../../stores/dockStore';
+import { usePreparedColorGrade } from '../color/usePreparedColorGrade';
 import { useTimelineStore } from '../../../stores/timeline';
 import {
   ensureColorCorrectionState,
@@ -21,14 +22,13 @@ interface ColorTabProps {
 export function ColorTab({ clipId }: ColorTabProps) {
   const [auxMode, setAuxMode] = useState<ColorAuxMode>('scopes');
   const clip = useTimelineStore(state => state.clips.find(candidate => candidate.id === clipId));
-  const ensureColorCorrection = useTimelineStore(state => state.ensureColorCorrection);
   const selectColorNode = useTimelineStore(state => state.selectColorNode);
   const activatePanelType = useDockStore(state => state.activatePanelType);
   const colorState = ensureColorCorrectionState(clip?.colorCorrection);
   const editableNodes = getEditableColorNodes(colorState);
   const selectedNode = editableNodes.find(node => node.id === colorState.ui.selectedNodeId)
     ?? editableNodes[0];
-  useEffect(() => { ensureColorCorrection(clipId); }, [clipId, ensureColorCorrection]);
+  usePreparedColorGrade(clipId);
   // The preview shows the selected node's window while this tab is open.
   const setWindowTarget = useColorWindowTarget(state => state.setClipId);
   const releaseWindowTarget = useColorWindowTarget(state => state.release);

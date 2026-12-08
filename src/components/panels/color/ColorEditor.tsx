@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePreparedColorGrade } from './usePreparedColorGrade';
 import { useTimelineStore } from '../../../stores/timeline';
 import { createParameterSourceEvaluator } from '../../../services/parameterSources/parameterSourceEvaluation';
 import { isParameterNodeDriven } from '../../../services/parameterSources/parameterSourceTargets';
@@ -68,7 +69,6 @@ export function ColorEditor({
   const clip = useTimelineStore(state => state.clips.find(c => c.id === clipId));
   const clipKeyframes = useTimelineStore(state => state.clipKeyframes);
   const {
-    ensureColorCorrection,
     setColorCorrectionEnabled,
     setColorViewMode,
     selectColorNode,
@@ -89,9 +89,7 @@ export function ColorEditor({
   const playheadPosition = useTimelineStore(state => state.playheadPosition);
   void rangeSettingsRevision;
 
-  useEffect(() => {
-    ensureColorCorrection(clipId);
-  }, [clipId, ensureColorCorrection]);
+  usePreparedColorGrade(clipId);
 
   // A gesture still open when the editor goes away (closed mid-drag) is committed, never left open.
   useEffect(() => () => {

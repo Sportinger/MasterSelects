@@ -295,6 +295,9 @@ lower handle for the height. Nodes with the same window, such as an inside/outsi
 one undo step (`src/components/preview/colorWindowOverlay/`). The overlay hides while the Masks panel edits
 clip masks.
 
+Opening a color panel gives a clip without a grade the neutral one. That is no Undo step and keeps Redo, and the panel
+also opens while the project takes no writes, for example in a read-only tab (`usePreparedColorGrade.ts`).
+
 Window values can be keyframed per clip (for example a mask that follows a performer). The preview
 outline shows the window where it is at the playhead, and dragging an animated window sets keyframes
 there instead of moving the static value. Keyframes live on the clip, so an animated window stays on
