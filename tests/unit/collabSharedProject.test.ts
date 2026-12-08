@@ -52,6 +52,30 @@ describe('editing a shared project through the transaction coordinator', () => {
   });
 });
 
+describe('a value someone replaced at the same moment', () => {
+  it.each([['a field', { color: 'red' }, { color: 'blue' }, 'color'], ['the place of a clip', { startTime: 40 }, { startTime: 30 }, 'startTime']])('tells only the first author and puts %s back on request', async (_name, first, second, field) => {
+    const { network, ann, ben } = await setup();
+    ben.disconnect();
+    ann.edit('Mine', new Draft(ann.entities).patch('c', first).changes); network.settle();
+    ben.edit('Theirs', new Draft(ben.entities).patch('c', second).changes); ben.connect(); network.settle();
+    const value = (editor: SharedEditor) => fieldOf(editor.shown, 'c', field), [notice] = ann.notices;
+    expect(value(ann)).toBe(Object.values(second)[0]); expect(ben.notices).toEqual([]); expect(ann.notices).toHaveLength(1);
+    if (notice?.kind !== 'overwritten') throw new Error('No notice about the replaced value');
+    ann.shared.restoreValues(notice.values, 'Use my value'); network.settle();
+    for (const editor of [ann, ben]) expect(value(editor)).toBe(Object.values(first)[0]);
+    await ann.coordinator.undo(); network.settle();
+    for (const editor of [ann, ben]) expect(value(editor)).toBe(Object.values(second)[0]);
+  });
+  it('says so when the clip is gone, and does not mistake a ripple for a replaced place', async () => {
+    const { network, ann, ben } = await setup();
+    ben.disconnect(); ann.edit('Ripple', new Draft(ann.entities).rippleDelete('a').changes); network.settle();
+    ben.edit('Move', new Draft(ben.entities).patch('c', { startTime: 30 }).changes); ben.connect(); network.settle();
+    expect(ann.notices).toEqual([]);
+    ann.shared.restoreValues([{ entity: 'clip/main/gone', path: ['color'], value: 'red', by: 'blue' }], 'Use my value');
+    expect(ann.notices).toEqual([{ kind: 'restore-failed', label: 'Use my value' }]);
+  });
+});
+
 describe('undo per person', () => {
   it('takes back the own last step and leaves newer work of others', async () => {
     const { network, ann, ben } = await setup();

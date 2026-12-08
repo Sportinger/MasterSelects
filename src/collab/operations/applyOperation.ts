@@ -1,6 +1,6 @@
 import type { EntityDTO, EntityKey, JsonValue } from '../../services/project/repository/contracts';
 import { canonicalJson } from '../../services/project/repository/segments/canonical';
-import { COLLAB_RULES_VERSION, type OperationBody, type OperationPath, type OperationStep, type PlaceStep, type RippleStep, type SeenValue } from '../protocol';
+import { COLLAB_RULES_VERSION, type OperationBody, type OperationPath, type OperationStep, type ClipTiming, type PlaceStep, type RippleStep, type SeenValue } from '../protocol';
 import { aggregateWrites, contentPrint, isObject, readAggregate, sameJson, type Aggregate, type EntityReader, type EntityWrite, type JsonObject } from './aggregate';
 import { insertionIndex, isIdentifiedList, itemId } from './identifiedList';
 import { resolvePlacement, resolveRipple, shiftCandidates } from './placement';
@@ -73,7 +73,7 @@ function readPath(root: JsonValue, path: OperationPath): { parent: boolean; valu
   return { parent: true, value };
 }
 /** Copy of `root` with the value at `path` replaced; undefined removes it. The parent must exist. */
-function writePath(root: JsonValue, path: OperationPath, value: JsonValue | undefined): JsonValue {
+export function writePath(root: JsonValue, path: OperationPath, value: JsonValue | undefined): JsonValue {
   const [segment, ...rest] = path;
   if (segment === undefined) return value ?? null;
   if (typeof segment === 'string') {
@@ -172,6 +172,15 @@ function keepsPlace(entities: EntityReader, step: PlaceStep, seen: NonNullable<P
     const clip = timingOf(topFields(entities, witness.clip) ?? undefined);
     return !!clip && Math.abs((witness.edge === 'start' ? clip.startTime : clip.startTime + clip.duration) - witness.time - shift) <= TIME_EPSILON;
   });
+}
+
+/** Two people moved or trimmed the same edge: the place someone else had chosen is gone. */
+function reportReplacedTiming(work: Workspace, step: PlaceStep, seen: ClipTiming, overwritten: OverwrittenValue[]): void {
+  const previous = timingOf(topFields(work.base, step.entity) ?? undefined), next = timingOf(topFields(work, step.entity) ?? undefined);
+  if (!previous || !next) return;
+  for (const field of TIMING_FIELDS) if (seen[field] !== step.value[field] && previous[field] !== seen[field] && previous[field] !== next[field]) {
+    overwritten.push({ entity: step.entity, path: [field], value: previous[field], by: next[field] });
+  }
 }
 
 /** Writes resolved clip times into `work` for one candidate shift; null when the result is impossible. */
@@ -275,6 +284,7 @@ export function applyOperation(entities: EntityReader, body: OperationBody): Ope
         for (const [key, aggregate] of originals) work.write(key, aggregate);
       }
       if (!settled) throw violation ?? new Rejection('invalid', []);
+      for (const step of steps) if (step.kind === 'place' && step.seen) reportReplacedTiming(work, step, step.seen, overwritten);
     }
     return { status: 'applied', writes: work.writes(), lost, overwritten };
   } catch (error) {

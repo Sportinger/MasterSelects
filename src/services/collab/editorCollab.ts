@@ -17,6 +17,7 @@ import { projectSharedChanges } from './editorProjection';
 import { describeNotice } from './noticeText';
 import { PeerLinks } from './peerLinks';
 import { createInvitation, openRoom, RoomSocket, type Invitation } from './roomSocket';
+import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type StoredOutbox } from './SharedProject';
 
 const log = Logger.create('EditorCollab');
@@ -25,7 +26,7 @@ const ROOM_JOURNAL = 'collab/room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WA
 interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
 
-let active: { session: RepositorySession; record: RoomRecord; room: RoomClient; stop(): void } | null = null;
+let active: { session: RepositorySession; record: RoomRecord; room: RoomClient; project: SharedProject; stop(): void } | null = null;
 
 /** Reads what a shared project needs while it opens; `start` then connects it with the installed editor. */
 export async function prepareSharedEditor(session: RepositorySession): Promise<{ session: RepositorySession; start(): () => void } | null> {
@@ -81,9 +82,11 @@ function start(session: RepositorySession, record: RoomRecord, position: SharedR
     active = null; if (waitTimer) clearInterval(waitTimer);
     links.dispose(); socket.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
-  active = { session, record, room, stop };
+  active = { session, record, room, project, stop };
   return stop;
 }
+
+export function restoreOwnValues(values: readonly OverwrittenValue[]): void { active?.project.restoreValues(values, 'Use my value'); }
 
 /** Opens a room for the current project; from then on it can be edited together. */
 export async function shareProject(): Promise<void> {

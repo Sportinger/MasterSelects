@@ -1,6 +1,6 @@
 import { CollabClient, containOperation, type CollabClientEvents, type OutboxEntry, type RetainedOperation } from '../../collab/client/CollabClient';
-import type { EntityReader } from '../../collab/operations/aggregate';
-import type { LostStep, OverwrittenValue, RejectionCode } from '../../collab/operations/applyOperation';
+import { aggregateWrites, readAggregate, type EntityReader } from '../../collab/operations/aggregate';
+import { writePath, type LostStep, type OverwrittenValue, type RejectionCode } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
 import { planUndo } from '../../collab/operations/undoOperation';
 import { COLLAB_RULES_VERSION, type OperationAuthor, type OperationBody, type SubmitRefusal } from '../../collab/protocol';
@@ -19,8 +19,13 @@ export type CollabNotice =
   | { kind: 'lost'; label: string; steps: LostStep[]; body: OperationBody }
   /** Someone replaced a value this person had just set; `value` is the own one, to bring back. */
   | { kind: 'overwritten'; label: string; by: OperationAuthor; values: OverwrittenValue[] }
+  /** What the own value belonged to was deleted meanwhile. */
+  | { kind: 'restore-failed'; label: string }
   | { kind: 'undo-kept'; label: string; steps: LostStep[] }
   | { kind: 'undo-blocked'; label: string; entities: EntityKey[] };
+
+/** A replaced field can be put back. What someone deleted comes back through their undo. */
+export const canRestore = (value: OverwrittenValue): boolean => typeof value.path.at(-1) === 'string';
 
 export interface SharedProjectHooks {
   /** Shows changed entities in the editor. Never called for what the person's own edit already shows. */
@@ -104,10 +109,9 @@ export class SharedProject implements SharedProjectBinding {
     const entity = this.client.replica.entities.get(key) ?? null, references = this.references.get(key);
     return entity && references && !entity.references.length ? { ...entity, references } : entity;
   }
-  commit(edit: { label: string; source: string; changes: readonly LogicalEntityChange[] }): void {
+  /** `reader`: the state the person saw, which can lack changes others made to the objects held during this edit. */
+  commit(edit: { label: string; source: string; changes: readonly LogicalEntityChange[] }, reader: EntityReader = this.coordinator.getEntities()): void {
     for (const change of edit.changes) if (change.after?.references.length) this.references.set(change.entityKey, [...change.after.references]);
-    // The state the person saw, which can lack changes others made to the objects held during this edit.
-    const reader: EntityReader = this.coordinator.getEntities();
     if (!this.mayEdit()) {
       this.hooks.notice({ kind: 'rejected', label: edit.label, code: 'role', entities: [], body: { rules: COLLAB_RULES_VERSION, label: edit.label, source: edit.source, createdAt: Date.now(), steps: [] } }); return;
     }
@@ -117,6 +121,19 @@ export class SharedProject implements SharedProjectBinding {
     const operationId = crypto.randomUUID(), outcome = this.client.submit(operationId, derived.body);
     if (outcome.status === 'applied') this.undoStack.edited(operationId, edit.source, outcome.writes);
     this.report(operationId, derived.body, outcome);
+  }
+  /** Puts back own values someone replaced. An ordinary edit: the timeline rules apply and it can be undone. */
+  restoreValues(values: readonly OverwrittenValue[], label: string): void {
+    const entities = this.client.replica.entities, changes: LogicalEntityChange[] = [];
+    for (const entity of new Set(values.map(value => value.entity))) {
+      const current = readAggregate(entities, entity), own = values.filter(value => value.entity === entity && canRestore(value));
+      if (!current || !own.length) continue;
+      changes.push(...aggregateWrites(entities, entity, { ...current, value: own.reduce((result, { path, value }) => writePath(result, path, value), current.value) }));
+    }
+    if (!changes.length) { this.hooks.notice({ kind: 'restore-failed', label }); return; }
+    const after = new Map(changes.map(change => [change.entityKey, change.after]));
+    this.commit({ label, source: 'user', changes }, { get: key => after.has(key) ? after.get(key) ?? undefined : entities.get(key) });
+    this.show(changes.map(change => change.entityKey));
   }
   /** Known once the room answered; until then edits wait in the outbox. */
   private mayEdit(): boolean { const role = this.client.member?.role; return role === undefined || role === 'edit' || role === 'manage'; }
@@ -176,7 +193,7 @@ export class SharedProject implements SharedProjectBinding {
   private setByMe(value: OverwrittenValue): boolean {
     const path = JSON.stringify(value.path);
     return this.recentOwn.some(({ body }) => body.steps.some(step => step.entity === value.entity
-      && (!value.path.length || ('path' in step && JSON.stringify(step.kind === 'insert' ? [...step.path, { id: step.id }] : step.path).startsWith(path.slice(0, -1))))));
+      && (step.kind === 'place' ? value.path.length === 1 && (step.value as unknown as Record<string, unknown>)[value.path[0] as string] === value.value : !value.path.length || ('path' in step && JSON.stringify(step.kind === 'insert' ? [...step.path, { id: step.id }] : step.path).startsWith(path.slice(0, -1))))));
   }
   private withReferences(write: LogicalEntityChange): LogicalEntityChange {
     const references = this.references.get(write.entityKey);

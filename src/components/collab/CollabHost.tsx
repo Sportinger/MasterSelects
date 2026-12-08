@@ -35,6 +35,7 @@ export function CollabHost({ onProjectOpened }: { onProjectOpened: () => void })
         <div className="collab-message" role="status" aria-live="polite">
           <span><strong>{message.text}</strong>{message.detail && <small>{message.detail}</small>}</span>
           {messages.length > 1 && <span className="collab-message-count">{messages.length - 1} more</span>}
+          {message.restore && <button type="button" className="collab-message-action" onClick={() => { const { restore } = message; dismissMessage(message.id); void import('../../services/collab/editorCollab').then(({ restoreOwnValues }) => restoreOwnValues(restore!)); }}>Use mine</button>}
           <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>
         </div>
       )}
