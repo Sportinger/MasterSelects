@@ -14,9 +14,10 @@ import { useTimelineStore } from '../../src/stores/timeline';
 
 const card = () => screen.queryByLabelText('New: edit together'), wait = (ms = 3000) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const signIn = (authenticated: boolean) => useAccountStore.setState({ session: { authenticated } as never, dialog: null });
-const post = vi.fn(async () => new Response('{}'));
+/** Only calls about sharing count: the logger sends its own in the background. */
+const post = vi.fn(async (_url: string, _init?: RequestInit) => new Response('{}'));
 beforeEach(() => {
-  vi.useFakeTimers(); localStorage.clear(); post.mockClear(); vi.stubGlobal('fetch', post); signIn(false);
+  vi.useFakeTimers(); localStorage.clear(); post.mockClear(); vi.stubGlobal('fetch', (url: string, init?: RequestInit) => url.startsWith('/api/collab/') ? post(url, init) : Promise.resolve(new Response('{}'))); signIn(false);
   useCollabStore.setState({ available: true, announced: null, roomId: null, dialog: null }); useTimelineStore.setState({ isPlaying: false, isExporting: false });
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
