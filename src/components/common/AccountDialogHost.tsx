@@ -7,6 +7,9 @@ import { BillingSuccessCelebration } from './BillingSuccessCelebration';
 import { PricingDialog } from './PricingDialog';
 import { getAndroidApp } from '../../services/android/androidApp';
 import './authBillingDialogs.css';
+// Backdrop, frame and header of these dialogs. The phone editor loads no other component that brings them.
+import './WelcomeOverlay.css';
+import './WhatsNewDialog.css';
 
 interface BillingSuccessState {
   planId: string | null;

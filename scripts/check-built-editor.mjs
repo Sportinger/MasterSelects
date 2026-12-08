@@ -104,6 +104,9 @@ async function checkPage(browser, origin, { path: pagePath, viewport, expected, 
     const started = await page.waitForFunction(`/could not be loaded/i.test(document.body.innerText) ? 'notice' : (${isReady})() ? 'ready' : false`,
       null, { timeout: START_TIMEOUT_MS, polling: 250 }).then(handle => handle.jsonValue(), () => 'timeout');
     if (started === 'ready') {
+      // Before the lazy chunks bring their styles: the sign-in and account dialogs can open on every page.
+      const covered = await page.evaluate(() => { const element = document.body.appendChild(document.createElement('div')); element.className = 'whats-new-backdrop'; const { position } = getComputedStyle(element); element.remove(); return position === 'fixed'; });
+      if (!covered) problems.add('the styles of the sign-in and account dialogs are missing');
       for (const failure of await page.evaluate(importChunks, { names: lazyChunks, timeout: CHUNK_TIMEOUT_MS })) problems.add(`lazily loaded chunk ${failure}`);
     } else {
       const text = (await page.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
