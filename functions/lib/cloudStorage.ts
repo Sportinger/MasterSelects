@@ -129,7 +129,11 @@ export async function enableCloudProject(db: AppD1Database, roomId: string, paye
   const existing = await readCloudProject(db, roomId);
   const row: CloudProjectRow = existing && existing.tier !== 'off'
     ? { ...existing, tier }
-    : { room_id: roomId, payer_user_id: payerUserId, tier, measured_day: day, day_max_bytes: size, previous_day_max_bytes: 0, paid_through: existing?.paid_through ?? null, unpaid_since: null, offered_to_member: null, operator_notified_at: null, enabled_at: stamp, updated_at: stamp };
+    : {
+      room_id: roomId, payer_user_id: payerUserId, tier, measured_day: day, day_max_bytes: size, previous_day_max_bytes: 0,
+      paid_through: existing?.paid_through ?? null, unpaid_since: null, offered_to_member: null, operator_notified_at: null,
+      enabled_at: stamp, updated_at: stamp,
+    };
   const month = monthKey(now);
   let outcome: CloudChargeResult = { status: 'already-charged', credits: 0, month, balance: 0 };
   if (row.paid_through !== month) {
