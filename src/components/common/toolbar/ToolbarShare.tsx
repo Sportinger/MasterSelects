@@ -15,7 +15,8 @@ export function ToolbarShare() {
   const helper = useSettingsStore(state => state.nativeHelperConnected) && features.includes('network') && NativeHelperClient.supportsLan();
   if (!available && !helper && !roomId) return null;
   return (
-    <button type="button" className="toolbar-save-status" data-phase={roomId && connection !== 'live' ? 'unsaved' : undefined} aria-haspopup="dialog" aria-label={roomId ? `People in this project: ${state}` : 'Share'}
+    <button type="button" className="toolbar-chip toolbar-share" data-phase={roomId && connection !== 'live' ? 'unsaved' : undefined}
+      aria-haspopup="dialog" aria-label={roomId ? `People in this project: ${state}` : 'Share'}
       title={roomId ? `${STATES[connection]}. ${waiting ? `${waiting} of your edits are saved here and will be sent.` : 'People in this project'}` : 'Edit this project together with others'}
       onClick={event => { if (event.detail > 0) event.currentTarget.blur(); setDialog('share'); }}>
       <IconUsers size={13} aria-hidden="true" />

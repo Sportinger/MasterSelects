@@ -137,6 +137,14 @@ editor workspace.
 - Submitting the chat starts a resumable background job: it prepares a single
   source video when available, runs a FlashBoard AI chat turn, and renders the
   current timeline. Hosted AI chat can require authentication and credits.
+- A failed chat job names its real reason in one sentence under the pill. A
+  visitor without a session reads "Sign in to use AI chat." with a Sign in
+  button; an account without hosted credits reads the plan sentence with a
+  Prices button. Other failures read "The AI task could not be completed:"
+  followed by the reason, with provider JSON unwrapped to its message. The
+  same reason goes to the `LandingChat` log and one diagnostic event that
+  carries the mode (`auto`, `direct`, `story`), never the prompt. The editor
+  chat uses the same sign-in sentence for guests.
 - While the job is active, the chat pill reports authoritative runtime phases
   instead of a static thinking state. Snapshot reads, transcript collection,
   footage preparation, planning, read-only inspection, edit operations,
