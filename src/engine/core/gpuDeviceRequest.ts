@@ -128,70 +128,113 @@ function requiredDeviceFeatures(adapter: GPUAdapter): GPUFeatureName[] {
   return features;
 }
 
-/**
- * A browser can refuse what its own adapter advertises. Give up only what it named:
- * lower the refused limit to the supported value, or drop the refused feature.
- */
-function withoutRefusedRequirement(
-  error: unknown, features: GPUFeatureName[], limits: DeviceLimits,
-): { features: GPUFeatureName[]; limits: DeviceLimits } | null {
+type RefusedRequirement = { feature: string } | { limit: number; supported: number };
+
+const featureKey = (name: string) => name.replace(/-/g, '').toLowerCase();
+
+/** What the browser named when it refused a requirement the adapter advertised, or null when it named nothing. */
+function refusedRequirement(error: unknown): RefusedRequirement | null {
   const message = error instanceof Error ? error.message : String(error);
   const limit = /Required limit \((\d+)\) is greater than the supported limit \((\d+)\)/i.exec(message);
   if (limit) {
     const [requested, supported] = [Number(limit[1]), Number(limit[2])];
-    if (supported >= requested || !Object.values(limits).includes(requested)) return null;
-    return { features, limits: Object.fromEntries(Object.entries(limits).map(([name, value]) => [name, value === requested ? supported : value])) };
+    return supported < requested ? { limit: requested, supported } : null;
   }
   const named = /(?:Unsupported feature:|Requested feature)\s+(?:FeatureName::)?([\w-]+)/i.exec(message)?.[1];
-  const normalized = named?.replace(/-/g, '').toLowerCase();
-  const kept = features.filter(feature => feature.replace(/-/g, '').toLowerCase() !== normalized);
-  return kept.length < features.length ? { features: kept, limits } : null;
+  return named ? { feature: featureKey(named) } : null;
 }
 
-const MAX_REFUSED_REQUIREMENTS = 6;
+/** Fetches a new adapter with the options of the first one; null when the browser has none. */
+export type FreshGpuAdapter = () => Promise<GPUAdapter | null>;
+
+export interface EditorDevice {
+  device: GPUDevice;
+  /** The adapter the device came from; a retry can use a different one than the caller passed. */
+  adapter: GPUAdapter;
+}
+
+type DeviceRequestStep = 'with limits' | 'no limits' | 'compatibility limits';
+
+// Six named refusals (as many as the editor can require) plus the two fallback steps.
+const MAX_DEVICE_REQUESTS = 8;
 
 /**
  * The editor's device: full limits and optional features first, then without the
  * requirements the browser refuses by name, then without limits, then a bare device.
- * Null when every rejected-but-not-pending request failed; timeouts and superseded
- * requests throw.
+ *
+ * Chromium/Dawn consumes an adapter with its first requestDevice, also a refused one,
+ * and an adapter that no longer matches what it advertises is stale (production
+ * a70cf2b1db26: it offered shader-f16 and 2 GiB buffers, the browser refused both and
+ * named its default limits as supported, and every device from that adapter was lost
+ * seconds later). So every further request asks `freshAdapter` for a new adapter,
+ * derives the requirements from what that adapter offers, and still leaves out what the
+ * browser refused before.
+ * Null when no device came about; timeouts and superseded requests throw.
  */
-export async function requestEditorDevice(adapter: GPUAdapter, generation: GPURequestGeneration): Promise<GPUDevice | null> {
+export async function requestEditorDevice(
+  adapter: GPUAdapter,
+  generation: GPURequestGeneration,
+  freshAdapter: FreshGpuAdapter,
+): Promise<EditorDevice | null> {
   log.info('Requesting GPU device...');
-  let requiredFeatures = requiredDeviceFeatures(adapter);
-  let requiredLimits = requiredDeviceLimits(adapter);
+  const refusedFeatures = new Set<string>();
+  const limitCaps = new Map<number, number>();
+  let step: DeviceRequestStep = 'with limits';
+  let current = adapter;
   const dispose = (device: GPUDevice) => device.destroy();
-  for (let refused = 0; ; refused++) {
+  for (let request = 0; request < MAX_DEVICE_REQUESTS; request++) {
+    if (request > 0) {
+      const next = await freshAdapter();
+      if (!next) {
+        log.warn('No fresh GPU adapter for the next device request', { request, step });
+        return null;
+      }
+      log.warn('Requested a fresh GPU adapter for the next device request', { request, step });
+      current = next;
+    }
+    const features = step === 'compatibility limits'
+      ? []
+      : requiredDeviceFeatures(current).filter(feature => !refusedFeatures.has(featureKey(feature)));
+    const limits = Object.fromEntries(Object.entries(requiredDeviceLimits(current))
+      .map(([name, value]) => [name, Math.min(value, limitCaps.get(value) ?? value)]));
+    const descriptor: GPUDeviceDescriptor | undefined = step === 'with limits'
+      ? { requiredFeatures: features, requiredLimits: limits }
+      : step === 'no limits' ? { requiredFeatures: features } : undefined;
     try {
-      return await withGpuRequestTimeout(
-        adapter.requestDevice({ requiredFeatures, requiredLimits }),
-        'requestDevice (with limits)', generation, dispose,
+      const device = await withGpuRequestTimeout(
+        descriptor ? current.requestDevice(descriptor) : current.requestDevice(),
+        `requestDevice (${step})`, generation, dispose,
       );
+      return { device, adapter: current };
     } catch (error) {
       if (isTerminalRequestError(error)) throw error;
-      const reduced = refused < MAX_REFUSED_REQUIREMENTS ? withoutRefusedRequirement(error, requiredFeatures, requiredLimits) : null;
-      if (!reduced) {
-        log.warn('Device request with limits failed, retrying without limits...', error);
-        break;
+      const refused = step === 'compatibility limits' ? null : refusedRequirement(error);
+      if (refused && 'feature' in refused && features.some(feature => featureKey(feature) === refused.feature)) {
+        log.warn('The browser refused a GPU requirement its own adapter advertises; retrying without it', error);
+        refusedFeatures.add(refused.feature);
+        continue;
       }
-      log.warn('The browser refused a GPU requirement its own adapter advertises; retrying without it', error);
-      requiredFeatures = reduced.features;
-      requiredLimits = reduced.limits;
+      if (refused && 'limit' in refused && step === 'with limits' && Object.values(limits).includes(refused.limit)) {
+        log.warn('The browser refused a GPU requirement its own adapter advertises; retrying without it', error);
+        limitCaps.set(refused.limit, refused.supported);
+        continue;
+      }
+      if (step === 'with limits') {
+        log.warn('Device request with limits failed, retrying without limits...', error);
+        step = 'no limits';
+      } else if (step === 'no limits') {
+        log.warn('Device request without limits failed', error);
+        // A compatibility-defaulting adapter can advertise the core capability
+        // but still reject it on a particular driver. Keep the final bare-device
+        // fallback so preview remains available with compatibility limits.
+        if (features.length === 0) return null;
+        log.warn('Retrying GPU device without optional core features...');
+        step = 'compatibility limits';
+      } else {
+        throw error;
+      }
     }
   }
-
-  log.warn('Retrying device request without requiredLimits...');
-  try {
-    return await withGpuRequestTimeout(adapter.requestDevice({ requiredFeatures }), 'requestDevice (no limits)', generation, dispose);
-  } catch (error) {
-    if (isTerminalRequestError(error)) throw error;
-    log.warn('Device request without limits failed', error);
-  }
-
-  // A compatibility-defaulting adapter can advertise the core capability
-  // but still reject it on a particular driver. Keep the final bare-device
-  // fallback so preview remains available with compatibility limits.
-  if (requiredFeatures.length === 0) return null;
-  log.warn('Retrying GPU device without optional core features...');
-  return withGpuRequestTimeout(adapter.requestDevice(), 'requestDevice (compatibility limits)', generation, dispose);
+  log.warn('GPU device requests exhausted', { requests: MAX_DEVICE_REQUESTS });
+  return null;
 }

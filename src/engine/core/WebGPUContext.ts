@@ -49,6 +49,14 @@ export class WebGPUContext {
   // Track recovery attempts to prevent infinite loops
   private recoveryAttempts = 0;
   private static readonly MAX_RECOVERY_ATTEMPTS = 3;
+  // A loss soon after the device came about usually means the GPU process is still
+  // restarting; asking again within milliseconds hits the same stale state.
+  private static readonly EARLY_LOSS_MS = 30_000;
+  private static readonly EARLY_RECOVERY_DELAYS_MS = [1_000, 3_000, 6_000];
+  private deviceCreatedAt = 0;
+  private recoveryDelaysMs: readonly number[] | null = null;
+  // The options of the adapter request that worked, for fresh adapters during device retries.
+  private adapterOptions: GPURequestAdapterOptions | GPURequestAdapterOptionsWithFeatureLevel | undefined;
 
   private readonly lossPolicy = new DeviceLossPolicy();
   private incidentLossMessage: string | null = null; // loss that started the current incident
@@ -112,8 +120,9 @@ export class WebGPUContext {
         // Try with power preference first, then fallback without it.
         // Safari on single-GPU Macs can fail with 'high-performance'.
         log.info(`Requesting adapter with powerPreference: ${this.currentPowerPreference}`);
+        this.adapterOptions = { powerPreference: this.currentPowerPreference };
         this.adapter = await requestGpuAdapter(
-          { powerPreference: this.currentPowerPreference },
+          this.adapterOptions,
           'requestAdapter (with powerPreference)',
           () => this.initializationGeneration,
         );
@@ -126,6 +135,7 @@ export class WebGPUContext {
       // When the requested adapter is unavailable, take the browser default.
       if (!this.adapter && !isAndroid) {
         log.warn('First adapter request failed, retrying without powerPreference...');
+        this.adapterOptions = undefined;
         this.adapter = await requestGpuAdapter(
           undefined,
           'requestAdapter (no preference)',
@@ -147,7 +157,13 @@ export class WebGPUContext {
         maxBufferSize: this.adapter.limits.maxBufferSize,
       });
 
-      this.device = await requestEditorDevice(this.adapter, () => this.initializationGeneration);
+      const options = this.adapterOptions;
+      const created = await requestEditorDevice(this.adapter, () => this.initializationGeneration, () => requestGpuAdapter(
+        options, 'requestAdapter (fresh, for a device retry)', () => this.initializationGeneration,
+      ));
+      if (created) this.adapter = created.adapter;
+      this.device = created?.device ?? null;
+      this.deviceCreatedAt = Date.now();
 
       if (!this.device) {
         this.initializationFailure = 'device_failed';
@@ -251,6 +267,7 @@ export class WebGPUContext {
         throw error;
       }
       if (adapter) {
+        this.adapterOptions = options;
         recordAndroidAdapterOutcome(path, 'ok', browser);
         if (path === 'compatibility') log.warn('Using WebGPU compatibility mode on Android');
         return adapter;
@@ -304,6 +321,16 @@ export class WebGPUContext {
     // here came from the browser and is recovered like any other loss.
     this.isRecovering = true;
     this.recoveryAttempts = 0;
+    const deviceAgeMs = Date.now() - this.deviceCreatedAt;
+    // A hidden page's loss is the browser reclaiming the GPU, not a restarting GPU process.
+    this.recoveryDelaysMs = decision.kind === 'unexpected' && deviceAgeMs < WebGPUContext.EARLY_LOSS_MS
+      ? WebGPUContext.EARLY_RECOVERY_DELAYS_MS
+      : null;
+    if (this.recoveryDelaysMs) {
+      log.warn('GPU device lost soon after it was created; waiting longer before each recovery attempt', {
+        deviceAgeMs, delaysMs: this.recoveryDelaysMs,
+      });
+    }
     if (decision.recover === 'now') void this.recoverDevice(recoveryGeneration);
     else whenPageVisible(() => {
       if (recoveryGeneration === this.initializationGeneration) void this.recoverDevice(recoveryGeneration);
@@ -328,7 +355,8 @@ export class WebGPUContext {
 
   private async recoverDevice(generation: number): Promise<void> {
     while (this.recoveryAttempts < WebGPUContext.MAX_RECOVERY_ATTEMPTS) {
-      await new Promise<void>(resolve => setTimeout(resolve, 100 * (this.recoveryAttempts + 1)));
+      const delayMs = this.recoveryDelaysMs?.[this.recoveryAttempts] ?? 100 * (this.recoveryAttempts + 1);
+      await new Promise<void>(resolve => setTimeout(resolve, delayMs));
       if (generation !== this.initializationGeneration) return;
       this.recoveryAttempts++;
       const success = await this.initialize();

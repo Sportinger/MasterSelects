@@ -123,11 +123,12 @@ it('gives up only the limit and feature the browser refuses by name', async () =
     }
     return { destroy() {} } as unknown as GPUDevice;
   });
-  await requestEditorDevice({
+  const adapter = () => ({
     features: new Set(['shader-f16', 'timestamp-query']),
     limits: { maxTextureDimension2D: 16384, maxStorageBufferBindingSize: 2147483644, maxBufferSize: 2147483648 },
     requestDevice,
-  } as unknown as GPUAdapter, () => 0);
+  } as unknown as GPUAdapter);
+  await requestEditorDevice(adapter(), () => 0, async () => adapter());
   expect(requestDevice).toHaveBeenLastCalledWith({
     requiredFeatures: ['timestamp-query'],
     requiredLimits: { maxTextureDimension2D: 16384, maxStorageBufferBindingSize: 1073741824, maxBufferSize: 2147483648 },
