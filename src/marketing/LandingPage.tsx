@@ -30,6 +30,8 @@ import { LandingReviewConversation } from './LandingReviewConversation';
 import type { LandingPageProps, LandingPromptPath } from './LandingPageProps';
 import { hasDraggedLandingFiles, resizeLandingChatInput } from './landingInputLayout';
 import { useLandingPromptDictation } from './useLandingPromptDictation';
+import { describeLandingChatFailure, reportLandingChatFailure, type LandingChatFailure } from './landingChatFailure';
+import { LandingChatFailureAction } from './LandingChatFailureAction';
 import './landing.css';
 
 export type { LandingProjectMediaItem } from './LandingProjectMediaStrip';
@@ -79,6 +81,7 @@ export function LandingPage({
   const [projectNameDraft, setProjectNameDraft] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [failure, setFailure] = useState<LandingChatFailure | null>(null);
   const [activityStatus, setActivityStatus] = useState<LandingBackgroundStatus | null>(null);
   const [isFileDragActive, setIsFileDragActive] = useState(false);
   const [isImportingDrop, setIsImportingDrop] = useState(false);
@@ -356,9 +359,10 @@ export function LandingPage({
         window.setTimeout(() => textareaRef.current?.focus(), 0);
         return;
       }
-      setAnnouncement(directEnabled
-        ? error instanceof Error ? error.message : String(error)
-        : 'The AI task could not be completed. Please try again.');
+      const described = describeLandingChatFailure(error);
+      reportLandingChatFailure(seedanceEnabled ? 'story' : directEnabled ? 'direct' : 'auto', error);
+      setFailure(described);
+      setAnnouncement(described.message);
       setActivityStatus({ label: 'Something went wrong' });
       textareaRef.current?.focus();
       completionStatusTimeoutRef.current = window.setTimeout(() => {
@@ -667,6 +671,7 @@ export function LandingPage({
           {announcement && (
             <p className="landing-import-announcement" aria-hidden="true">{announcement}</p>
           )}
+          {failure?.action && announcement === failure.message && <LandingChatFailureAction action={failure.action} />}
         </section>
 
         <LandingCreationResults

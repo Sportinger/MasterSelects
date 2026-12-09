@@ -1,4 +1,5 @@
 import { hasHostedAiSession, useAccountStore } from '../../stores/accountStore';
+import { HostedChatAccessError, type HostedChatAccessReason } from './hostedChatAccess';
 import { useMediaStore } from '../../stores/mediaStore';
 import {
   useFlashBoardStore,
@@ -95,9 +96,10 @@ export async function runFlashBoardBridgeChatTurn(
     : null;
 
   try {
-    const hostedAvailable = resolveHostedAvailability();
-    if (input.agentPath !== 'direct-codex' && !hostedAvailable) {
-      throw new Error('Free AI credits are unavailable. Choose a plan to continue.');
+    const accessBlocker = resolveHostedAccessBlocker();
+    const hostedAvailable = accessBlocker === null;
+    if (input.agentPath !== 'direct-codex' && accessBlocker) {
+      throw new HostedChatAccessError(accessBlocker);
     }
 
     const visualReferences = await prepareFlashBoardChatVisualReferences({
@@ -219,9 +221,11 @@ function resolveModel(requestedModel: string | undefined): string {
   return model;
 }
 
-function resolveHostedAvailability(): boolean {
+/** Why hosted chat cannot run now: no session means sign in, a session without hosted AI means a plan. */
+function resolveHostedAccessBlocker(): HostedChatAccessReason | null {
   const account = useAccountStore.getState();
-  return hasHostedAiSession(account.session) && account.hostedAIEnabled;
+  if (!hasHostedAiSession(account.session)) return 'sign-in';
+  return account.hostedAIEnabled ? null : 'plan';
 }
 
 function appendPendingMessages(
