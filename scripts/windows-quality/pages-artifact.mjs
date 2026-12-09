@@ -29,7 +29,7 @@ export async function inventory(root) {
 }
 export async function sourceInputs(root) {
   const files = [];
-  for (const dir of ['functions', 'src', 'migrations', 'content']) {
+  for (const dir of ['functions', 'src', 'migrations', 'tools/social-automation/content']) {
     for (const file of await inventory(path.join(root, dir))) files.push({ ...file, path: `${dir}/${file.path}` });
   }
   for (const name of ['wrangler.toml', 'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.functions.json']) {

@@ -32,7 +32,7 @@ function check(command) {
 const available = commands.map(check).every(Boolean);
 
 console.log('');
-console.log('WIT package: wit/masterselects/runtime.wit');
+console.log('WIT package: scripts/wasm/wit/masterselects/runtime.wit');
 console.log('Transpile target: npm exec --yes @bytecodealliance/jco -- transpile <component.wasm> --out-dir dist/wasm/masterselects-importer');
 console.log('Fixture fallback: src/runtime/wasm/fixtures/csvBinaryImporter.ts is testable without a Rust/Wasm toolchain.');
 

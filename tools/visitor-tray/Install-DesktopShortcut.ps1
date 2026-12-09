@@ -6,7 +6,7 @@ $desktopDir = [Environment]::GetFolderPath('Desktop')
 $shortcutPath = Join-Path $desktopDir $shortcutName
 $toolRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $launcherPath = (Resolve-Path (Join-Path $toolRoot 'start.vbs')).Path
-$iconPath = (Resolve-Path (Join-Path $toolRoot '..\..\masterselects.ico')).Path
+$iconPath = (Resolve-Path (Join-Path $toolRoot 'masterselects.ico')).Path
 
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)

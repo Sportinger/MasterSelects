@@ -343,6 +343,13 @@ this private repository.
 - `src/signals/`, `src/importers/` — Universal Signal foundation ("no unsupported files")
 - `src/hooks/`, `src/utils/`, `src/types/`, `src/workers/`, `src/shaders/`
 
+New files go into an existing folder (map in `README.md`, "What is where"):
+`tools/` holds small programs of their own, `scripts/` holds commands for build,
+test, deploy and maintenance. Add nothing new to the repository root without a
+reason. `fixtures/` and the `playwright.*.config.ts` files stay at the root on
+purpose: the Fassandra repair loop, the Windows quality campaign and the kernel
+repository expect them there, so moving them needs those tools changed first.
+
 Central files: `src/engine/WebGPUEngine.ts`,
 `src/engine/render/RenderDispatcher.ts`, `src/stores/timeline/index.ts`,
 `src/stores/mediaStore/index.ts`, `src/stores/historyStore/index.ts`,

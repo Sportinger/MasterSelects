@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const toolDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(toolDirectory, '..', '..');
-const socialRoot = path.join(repoRoot, 'content', 'social');
+const socialRoot = path.join(toolDirectory, 'content');
 const postsRoot = path.join(socialRoot, 'posts');
 const configPath = path.join(socialRoot, 'config.json');
 const backlogPath = path.join(socialRoot, 'backlog.json');

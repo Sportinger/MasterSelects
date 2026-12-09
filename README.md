@@ -83,6 +83,29 @@ and access boundaries. An optional [Native Helper](tools/native-helper/README.md
 adds project folders in Firefox, media downloads, and local AI runtimes. An
 [Android app](docs/Features/Android-App.md) packages the editor for invited testers.
 
+## What is where
+
+| Folder | What is in it |
+|---|---|
+| [`src/`](src) | The editor itself: UI, stores, WebGPU engine, effects and services |
+| [`tests/`](tests) | Unit tests (vitest) and browser journeys (`tests/playwright/`) |
+| [`docs/`](docs) | Feature docs (`docs/Features/`) and architecture notes |
+| [`docs-site/`](docs-site) | The documentation website, built from `docs/` |
+| [`functions/`](functions) | Cloudflare Pages Functions: login, credits and the other `/api` routes |
+| [`migrations/`](migrations) | SQL migrations of the D1 database |
+| [`workers/`](workers) | Separate Cloudflare Workers, such as the collaboration room |
+| [`public/`](public) | Files served as they are: icons, logos, instruments, Wasm and worker files |
+| [`about/`](about) | The `/about` page |
+| [`android/`](android) | The Android app around the editor |
+| [`scripts/`](scripts) | Commands for build, test, deploy and maintenance |
+| [`tools/`](tools) | Small programs of their own: Native Helper, dev bridge, FFmpeg builds, tray tools |
+| [`fixtures/`](fixtures) | Reference media and projects for tests; it stays at the top because outside test tools expect it there |
+| [`licenses/`](licenses) | License texts of included third-party code |
+
+The files at the top level are configuration for npm, TypeScript, Vite, vitest,
+ESLint and Cloudflare. The `playwright.*.config.ts` files stay there because
+Playwright and outside test tools look for them at the top level.
+
 ## Contribute
 
 I built MasterSelects because I wanted an editor I could shape around a project.

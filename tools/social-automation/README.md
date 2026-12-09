@@ -5,7 +5,7 @@ social accounts. The agent can inspect strategy, identify missing founder
 inputs, create one structured post package, validate platform variants, and
 prepare a dispatch manifest. It cannot silently publish.
 
-This is a maintainer tool. Its `content/social/` configuration, metrics, and
+This is a maintainer tool. Its `content/` configuration, metrics, and
 drafts are kept in the private development repository and are not included in
 public editor snapshots.
 
@@ -15,9 +15,9 @@ public editor snapshots.
 npm run social:status
 npm run social:brief:remote
 npm run social:new -- browser-proof-02 --campaign first-export-90d
-npm run social:validate -- content/social/posts/2026-08-28-browser-proof-01.json
-npm run social:preview -- content/social/posts/2026-08-28-browser-proof-01.json
-npm run social:dispatch -- content/social/posts/2026-08-28-browser-proof-01.json --dry-run
+npm run social:validate -- tools/social-automation/content/posts/2026-08-28-browser-proof-01.json
+npm run social:preview -- tools/social-automation/content/posts/2026-08-28-browser-proof-01.json
+npm run social:dispatch -- tools/social-automation/content/posts/2026-08-28-browser-proof-01.json --dry-run
 ```
 
 `social:status` is the daily control surface. It reports account/OAuth blockers
