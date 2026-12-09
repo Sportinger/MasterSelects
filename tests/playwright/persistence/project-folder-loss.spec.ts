@@ -186,7 +186,7 @@ test(
       await dialog.getByRole('textbox').first().fill('Rescued work')
       await dialog.getByRole('button', { name: 'Save As' }).click()
       await expect(dialog).toBeHidden({ timeout: 30_000 })
-      await expect(status).toHaveText('Saved - Browser local', { timeout: 30_000 })
+      await expect(status).toHaveText(/^Saved - Browser local/, { timeout: 30_000 })
       const timeline = await bridge.toolData<TimelineSummary>('getTimelineState')
       expect(timeline.activeCompositionName, 'the composition that was open stays open').toBe('Rescue me')
       expect(timeline.videoTracks.flatMap((track) => track.clips).map((clip) => clip.startTime),

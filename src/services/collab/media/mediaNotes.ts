@@ -8,10 +8,10 @@ const MB = 1024 * 1024;
 /** 3D models and other files without a preview version only travel as originals. Null: the file can be loaded now. */
 export function whyNotHere(
   media: Pick<MediaFile, 'modelSequence' | 'gaussianSplatSequence'>,
-  offer: Pick<MediaOffer, 'original' | 'size'>,
+  offer: Pick<MediaOffer, 'original' | 'size' | 'frames'>,
 ): MediaNote | null {
-  if (media.modelSequence || media.gaussianSplatSequence)
-    return { label: 'Not sent', detail: 'Numbered 3D sequences are not sent to other devices. Relink the files here.' };
+  if ((media.modelSequence || media.gaussianSplatSequence) && !offer.frames)
+    return { label: 'Not sent', detail: 'The device that has this 3D sequence uses an older version of MasterSelects. It has to reload the page before it can send the files. You can also relink them here.' };
   const size = offer.original?.size ?? offer.size ?? 0;
   if (!offer.original)
     return size > RELAY_FILE

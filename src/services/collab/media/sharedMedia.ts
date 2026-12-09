@@ -38,6 +38,16 @@ import { NEEDS_LINE, RELAY_USED_UP, waitingFor, whyNotHere } from './mediaNotes'
 import { answerMedia, mediaVersion, ownFile, type MediaOffer } from './mediaOffer';
 import { DIRECT_FILE, MOBILE_FILE } from './joinLoad';
 import { hasAllPieces, keepOffer, keepPicture, keepPiece, readOffer, readPiece, type KeptOffer } from './pieceCache';
+import {
+  download,
+  downloadedBytes,
+  newSubfolder,
+  originalFolder,
+  placeFile,
+  storedName,
+  type Downloaded,
+} from './originalDownload';
+import { frameName, framesIn, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
 import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
@@ -285,7 +295,7 @@ async function attach(media: MediaFile): Promise<boolean> {
     }),
     offer = (reply?.data as unknown as MediaOffer | undefined) ?? held;
   if (!offer) return showKept(media);
-  void keepOffer(media.id, { offer, from: makerName(media.id) });
+  await keepOffer(media.id, { offer, from: makerName(media.id) });
   if (offer.stream) {
     if (!(await showStream(media, offer))) return false;
     note(media.id, null);
@@ -297,6 +307,13 @@ async function attach(media: MediaFile): Promise<boolean> {
     showPicture(media, bytes);
     note(media.id, null);
     return true;
+  }
+  if (framesOf(media) && getActiveProject()?.session.follower) {
+    note(media.id, {
+      label: 'In another tab',
+      detail: 'Another tab of this browser loads this 3D sequence. Reload this tab when it is there.',
+    });
+    return false;
   }
   const why = whyNotHere(media, offer);
   if (why) {
@@ -319,13 +336,13 @@ async function attach(media: MediaFile): Promise<boolean> {
   }
 }
 /** `original`: takes the place of a preview. */
-function show(id: string, file: File, url?: string, original = false): void {
+function show(id: string, file: File, url?: string, original = false, frames?: Partial<MediaFile>): void {
   if (!original && !mediaNeedsRelinkNow(id)) return;
   url ??= URL.createObjectURL(file);
   // Only this device changes: no Undo step and no entry in anybody's history.
   runEditorOwnRevision('Show shared media', 'background', () => {
     useMediaStore.setState(state => ({
-      files: state.files.map(item => (item.id === id ? { ...item, file, url } : item)),
+      files: state.files.map(item => (item.id === id ? { ...item, ...frames, file, url } : item)),
     }));
     useTimelineStore.setState(state => ({
       clips: state.clips.map(clip =>
@@ -348,7 +365,12 @@ const mediaNeedsRelinkNow = (id: string): boolean => {
  * Links a received original on this device only. A normal relink would reset what everybody shares about the file,
  * such as its scene cuts and waveform.
  */
-async function link(id: string, file: File, handle?: FileSystemFileHandle): Promise<boolean> {
+async function link(
+  id: string,
+  file: File,
+  handle?: FileSystemFileHandle,
+  frames?: Partial<MediaFile>,
+): Promise<boolean> {
   const media = files().find(item => item.id === id),
     session = getActiveProject()?.session;
   if (!media) return false;
@@ -360,7 +382,7 @@ async function link(id: string, file: File, handle?: FileSystemFileHandle): Prom
       .storeHandle(`media_${id}`, handle)
       .catch(error => log.info(`The place of ${media.name} is looked up again next time`, error));
   }
-  show(id, file, url, true);
+  show(id, file, url, true, frames);
   note(id, null);
   return true;
 }
@@ -393,40 +415,27 @@ export function fetchOriginal(id: string): void {
   look();
 }
 /** A project in a folder keeps received originals beside it, where cleared browser data does not reach them. */
-async function keepInProjectFolder(
-  source: FileSystemFileHandle,
-  file: File,
-): Promise<{ file: File; handle: FileSystemFileHandle } | null> {
+async function sharedFolder(create = true): Promise<FileSystemDirectoryHandle | null> {
   const location = getActiveProject()?.session.location;
-  if (location?.kind !== 'fsa') return null;
-  const media = await location.handle.getDirectoryHandle('Shared media', { create: true }),
-    dot = source.name.lastIndexOf('.'),
-    stem = dot > 0 ? source.name.slice(0, dot) : source.name,
-    end = dot > 0 ? source.name.slice(dot) : '';
-  for (let number = 1; ; number++) {
-    const name = number === 1 ? source.name : `${stem} ${number}${end}`;
-    // Never over a file that is there: two originals can have the same name.
-    if (
-      await media.getFileHandle(name).then(
-        () => true,
-        error => {
-          if ((error as DOMException).name === 'NotFoundError') return false;
-          throw error;
-        },
-      )
-    )
-      continue;
-    const handle = await media.getFileHandle(name, { create: true });
-    try {
-      await file.stream().pipeTo(await handle.createWritable());
-      const copy = await handle.getFile();
-      if (copy.size === file.size) return { file: copy, handle };
-      throw new Error('The copy is incomplete');
-    } catch (error) {
-      await media.removeEntry(name).catch(() => {});
-      throw error;
-    }
+  return location?.kind === 'fsa' ? location.handle.getDirectoryHandle('Shared media', { create }) : null;
+}
+/** Links received frames of a 3D sequence on this device only. */
+async function linkFrames(
+  id: string,
+  frames: readonly { file: File; handle?: FileSystemFileHandle }[],
+): Promise<boolean> {
+  const media = files().find(item => item.id === id);
+  if (!media || framesOf(media)?.length !== frames.length) return false;
+  for (const [index, { handle }] of frames.entries()) {
+    if (!handle) continue;
+    fileSystemService.storeFileHandle(`${id}_frame_${index}`, handle);
+    await projectDB.storeHandle(`media_${id}_frame_${index}`, handle).catch(() => {});
   }
+  const patch = withFrameFiles(
+    media,
+    frames.map(({ file }) => file),
+  );
+  return link(id, frames[0]!.file, frames[0]!.handle, patch);
 }
 /** After cleared browser data the link to a received original is gone, but the file still lies beside the project. */
 async function findInProjectFolder({ id, fileSize, fileHash }: MediaFile): Promise<boolean> {
@@ -445,17 +454,29 @@ async function findInProjectFolder({ id, fileSize, fileHash }: MediaFile): Promi
   }
   return false;
 }
-const storedName = (name: string): string => name.replace(/[/\\:]/gu, '_'),
-  originalFolder = (version: string): string => version.replace(/[^\w-]/gu, '_');
+type Iterated = FileSystemDirectoryHandle & { values(): AsyncIterable<FileSystemHandle> };
+/** A received 3D sequence that is already here as a whole. */
+async function findSequenceHere(media: MediaFile): Promise<boolean> {
+  const offered = (await readOffer(media.id))?.offer;
+  if (!offered?.frames || getActiveProject()?.session.follower || isBrowserStorageFallbackActive()) return false;
+  const shared = await sharedFolder(false).catch(() => null);
+  for await (const folder of (shared as Partial<Iterated> | null)?.values?.() ?? []) {
+    if (folder.kind !== 'directory' || !folder.name.startsWith(storedName(media.name))) continue;
+    const frames = await framesIn(folder as FileSystemDirectoryHandle, offered.frames, ({ name }) => storedName(name));
+    const same = frames && (!media.fileHash || (await readMediaSourceFingerprint(frames[0]!.file)) === media.fileHash);
+    if (same) return linkFrames(media.id, frames);
+  }
+  const store = await originalFolder(sequenceVersion(media, offered)).catch(() => null);
+  const frames = store && (await framesIn(store, offered.frames, ({ name }, index) => frameName(index, name)));
+  return !!frames && linkFrames(media.id, frames);
+}
 /** A received original that is already on this device. Some browsers cannot remember the link to it. */
 async function findOriginalHere(media: MediaFile): Promise<boolean> {
+  if (framesOf(media)) return findSequenceHere(media);
   if (await findInProjectFolder(media)) return true;
   const offer = (await readOffer(media.id))?.offer;
   if (!offer?.original || isBrowserStorageFallbackActive()) return false;
-  const handle = await navigator.storage
-      ?.getDirectory()
-      .then(root => root.getDirectoryHandle('collab-originals'))
-      .then(all => all.getDirectoryHandle(originalFolder(offer.version)))
+  const handle = await originalFolder(offer.version)
       .then(folder => folder.getFileHandle(storedName(offer.original!.name)))
       .catch(() => null),
     file = await handle?.getFile();
@@ -479,17 +500,30 @@ async function bringOriginalsAlong(): Promise<void> {
     .then(root => root.getDirectoryHandle('collab-originals'))
     .catch(() => null);
   if (!originals) return;
-  for (const { id, name } of files()) {
-    const handle =
-      fileSystemService.getFileHandle(id) ?? (await projectDB.getStoredHandle(`media_${id}`).catch(() => null));
-    if (handle?.kind !== 'file' || !(await originals.resolve(handle).catch(() => null))) continue;
+  for (const media of files()) {
+    const { id, name } = media;
+    const sequence = framesOf(media);
+    const keys = sequence ? sequence.map((_, index) => `${id}_frame_${index}`) : [id];
+    const parts: FileSystemFileHandle[] = [];
+    for (const key of keys) {
+      const handle =
+        fileSystemService.getFileHandle(key) ?? (await projectDB.getStoredHandle(`media_${key}`).catch(() => null));
+      if (handle?.kind !== 'file' || !(await originals.resolve(handle).catch(() => null))) break;
+      parts.push(handle as FileSystemFileHandle);
+    }
+    if (parts.length !== keys.length) continue;
     if (getActiveProject()?.session !== session) return;
     try {
-      const kept = await keepInProjectFolder(
-        handle as FileSystemFileHandle,
-        await (handle as FileSystemFileHandle).getFile(),
-      );
-      if (kept && getActiveProject()?.session === session) await link(id, kept.file, kept.handle);
+      const shared = await sharedFolder();
+      if (!shared) return;
+      const target = sequence ? await newSubfolder(shared, storedName(name)) : shared;
+      const kept: { file: File; handle: FileSystemFileHandle }[] = [];
+      for (const [index, part] of parts.entries()) {
+        const wanted = sequence ? storedName(sequence[index]!.name) : part.name;
+        kept.push(await placeFile(target, wanted, { file: await part.getFile(), parts: [part] }));
+      }
+      if (getActiveProject()?.session !== session) return;
+      await (sequence ? linkFrames(id, kept) : link(id, kept[0]!.file, kept[0]!.handle));
     } catch (error) {
       log.warn(`The original of ${name} stays in browser storage`, error);
     }
@@ -527,88 +561,88 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
     );
     return false;
   }
-  await keepOffer(id, { offer, from: makerName(id) });
-  // Without private storage the file lives in memory, as long as this window.
+  const before = await readOffer(id);
+  const keep = { offer, from: makerName(id) };
+  await keepOffer(id, keep);
+  if (!media) return false;
+  const total = offer.original.size;
+  // A sequence comes frame by frame, every other file as a whole.
+  const wanted = (offer.frames ?? [offer.original]).map(({ name, size }, index, list) => ({
+    name,
+    size,
+    read: async (start: number, end: number) => {
+      const part = offer.frames
+        ? { frame: index, before: list.slice(0, index).reduce((sum, frame) => sum + frame.size, 0) }
+        : {};
+      const reply = await askAll(
+        { kind: 'original', media: id, start, end, size: total, ...part },
+        ({ bytes }) => !!bytes?.length,
+      );
+      return reply?.bytes;
+    },
+  }));
+  // Without private storage the files live in memory, as long as this window.
   if (isBrowserStorageFallbackActive()) {
-    const { name, size, type } = offer.original,
-      parts: Uint8Array<ArrayBuffer>[] = [];
-    for (let at = 0; at < size;) {
-      const bytes = (
-        await askAll(
-          { kind: 'original', media: id, start: at, end: Math.min(size, at + RANGE), size },
-          reply => !!reply.bytes?.length,
-        )
-      )?.bytes;
-      if (!bytes) return false;
-      parts.push(bytes);
-      at += bytes.length;
-    }
-    return link(id, new File(parts, name, { type }));
-  }
-  const { name, size } = offer.original,
-    folder = await (
-      await (await navigator.storage.getDirectory()).getDirectoryHandle('collab-originals', { create: true })
-    ).getDirectoryHandle(originalFolder(offer.version), { create: true });
-  const handle = await folder.getFileHandle(storedName(name), { create: true }),
-    worker = new Worker(new URL('../../../workers/originalDownload.worker.ts', import.meta.url), { type: 'module' });
-  const tell = (message: object): Promise<number> =>
-    new Promise((resolve, reject) => {
-      worker.onmessage = ({ data }: MessageEvent<{ size?: number; error?: string }>) => {
-        if (data.error) reject(new Error(data.error));
-        else resolve(data.size!);
-      };
-      worker.onerror = event => reject(new Error(event.message));
-      worker.postMessage(message);
-    });
-  try {
-    let at = await tell({ open: handle });
-    const space = await navigator.storage.estimate?.().catch(() => null);
-    if (space?.quota && space.quota - (space.usage ?? 0) < size - at + SPARE) {
-      const detail = `${name} needs ${Math.ceil((size - at) / MB)} MB, and the browser has only ${Math.max(0, Math.floor((space.quota - (space.usage ?? 0)) / MB))} MB left. Free some space on this device, or relink the file here.`;
-      if (isStandIn(media?.file)) explainPreview(id, 'No space', `You see a preview. ${detail}`);
-      else note(id, { label: 'No space', detail });
-      return false;
-    }
-    if (background) explainPreview(id, 'Preview', 'You see a preview while the original is loading.');
-    const ranges = new Map<number, Promise<MediaReply | null>>();
-    while (at < size) {
-      for (let ahead = 0; ahead < PARALLEL; ahead++) {
-        const start = at + ahead * RANGE;
-        if (start < size && !ranges.has(start))
-          ranges.set(
-            start,
-            askAll(
-              { kind: 'original', media: id, start, end: Math.min(size, start + RANGE), size },
-              reply => !!reply.bytes?.length,
-            ),
-          );
+    const received: { file: File }[] = [];
+    for (const { name, size, read } of wanted) {
+      const parts: Uint8Array<ArrayBuffer>[] = [];
+      for (let at = 0; at < size; at += parts.at(-1)!.length) {
+        const bytes = await read(at, Math.min(size, at + RANGE));
+        if (!bytes?.length) return false;
+        parts.push(bytes);
       }
-      const bytes = (await ranges.get(at)!)?.bytes;
-      ranges.delete(at);
-      if (!bytes) return false;
-      at = await tell({ bytes });
+      received.push({ file: new File(parts, name, { type: offer.original.type }) });
     }
-    await tell({ close: true });
-  } finally {
-    worker.terminate();
+    return offer.frames ? linkFrames(id, received) : link(id, received[0]!.file);
   }
-  const file = await handle.getFile();
-  if (file.size !== size) {
-    await folder.removeEntry(handle.name);
+  const target = before?.browserOnly ? null : await sharedFolder().catch(() => null);
+  const folder = await originalFolder(offer.frames ? sequenceVersion(media, offer) : offer.version, true);
+  const plans = wanted.map(({ name, size, read }, index) => ({
+    name,
+    read,
+    plan: { folder, name: offer.frames ? frameName(index, name) : name, size, inParts: !!target },
+  }));
+  let left = total;
+  for (const { plan } of plans) left -= await downloadedBytes(plan);
+  const space = await navigator.storage.estimate?.().catch(() => null);
+  if (left > 0 && space?.quota && space.quota - (space.usage ?? 0) < left + SPARE) {
+    const free = Math.max(0, Math.floor((space.quota - (space.usage ?? 0)) / MB));
+    const detail = `${media.name} needs ${Math.ceil(left / MB)} MB, and the browser has only ${free} MB left. Free some space on this device, or relink the file here.`;
+    if (isStandIn(media.file)) explainPreview(id, 'No space', `You see a preview. ${detail}`);
+    else note(id, { label: 'No space', detail });
     return false;
   }
+  if (background) explainPreview(id, 'Preview', 'You see a preview while the original is loading.');
+  const received: Downloaded[] = [];
+  for (const { plan, read } of plans) {
+    const done = await download(plan, read);
+    if (!done) return false;
+    received.push(done);
+  }
   const now = files().find(item => item.id === id),
-    mismatch = now && (await getMediaSourceMismatch(now, file));
+    mismatch = now && !offer.frames && (await getMediaSourceMismatch(now, received[0]!.file));
   if (mismatch) throw new Error(mismatch);
-  const kept = await keepInProjectFolder(handle, file).catch(error => {
-    log.warn(`${name} stays in browser storage`, error);
-    return null;
-  });
-  if (kept) await folder.removeEntry(handle.name).catch(() => {});
+  let kept = received.map(({ file, parts }) => ({ file, handle: parts[0]! }));
+  if (target) {
+    let own: FileSystemDirectoryHandle | null = null;
+    try {
+      const place = offer.frames ? (own = await newSubfolder(target, storedName(media.name))) : target;
+      const placed: typeof kept = [];
+      for (const [index, done] of received.entries())
+        placed.push(await placeFile(place, storedName(wanted[index]!.name), done, folder));
+      kept = placed;
+    } catch (error) {
+      if (own) await target.removeEntry(own.name, { recursive: true }).catch(() => {});
+      // The next copy stays in browser storage, instead of failing in the folder again.
+      await keepOffer(id, { ...keep, browserOnly: true });
+      if (offer.frames || received[0]!.parts.length > 1) throw error;
+      log.warn(`${media.name} stays in browser storage`, error);
+    }
+  }
   // A clip changes its source for a moment: not in the middle of playing or exporting.
   while (background && (timeline().isPlaying || timeline().isExporting))
     await new Promise(resolve => setTimeout(resolve, 1000));
-  return kept ? link(id, kept.file, kept.handle) : link(id, file, handle);
+  return offer.frames ? linkFrames(id, kept) : link(id, kept[0]!.file, kept[0]!.handle);
 }
 /** An export needs the real files. Says which ones cannot be had. */
 export async function loadOriginalsForExport(ids: Iterable<string>): Promise<void> {

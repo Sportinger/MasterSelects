@@ -312,7 +312,8 @@ async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trust
   // Automatic access trusts the exact saved location; explicit reconnects validate the replacement.
   const session = getEditorRepositorySession();
   const reference = embeddedOriginalReference(session, item);
-  if (session && reference) {
+  // The embedded original of a 3D sequence is only its first frame.
+  if (session && reference && !item.modelSequence && !item.gaussianSplatSequence) {
     const blob = await session.client.readBlob(reference);
     if (blob && blob.size === reference.length && current()) {
       // Another path may have opened it meanwhile; a new primary URL would revoke the one in use.
@@ -346,7 +347,10 @@ async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
     if (!hydrated) return entry;
     if (!entry.file) {
       return { ...entry, file: hydrated.file, url: hydrated.url,
-        hasFileHandle: hydrated.hasFileHandle, thumbnailUrl: entry.thumbnailUrl ?? hydrated.thumbnailUrl };
+        hasFileHandle: hydrated.hasFileHandle, thumbnailUrl: entry.thumbnailUrl ?? hydrated.thumbnailUrl,
+        // Without the files of its frames, a reopened 3D sequence would stand still.
+        ...(hydrated.modelSequence ? { modelSequence: hydrated.modelSequence } : {}),
+        ...(hydrated.gaussianSplatSequence ? { gaussianSplatSequence: hydrated.gaussianSplatSequence } : {}) };
     }
     // Already open: keep it, unless this open replaced (revoked) the primary URL the entry still holds.
     const currentUrl = entry.url && resolveCurrentPrimaryMediaObjectUrl(entry.id, entry.url);
