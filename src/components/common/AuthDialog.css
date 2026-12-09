@@ -1,0 +1,34 @@
+@layer overlays {
+  /* Sign in (AuthDialog): the parts the shared menu look (menuDialogs.css) does not cover. */
+  .auth-dialog-google-logo {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .auth-signin-sent {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    color: var(--blue-300);
+  }
+
+  .auth-signin-sent-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    color: var(--ms-menu-text);
+    font-size: 15px;
+  }
+
+  .auth-signin-sent-email {
+    color: var(--ms-menu-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .auth-signin-sent-actions {
+    flex-wrap: wrap;
+  }
+}
