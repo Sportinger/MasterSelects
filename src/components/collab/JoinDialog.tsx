@@ -3,12 +3,16 @@ import { getCollabName, readInvitation, setCollabName } from '../../services/col
 import { keepInvitation } from '../../services/collab/pendingInvitation';
 import { pickNewProjectParent, type NewProjectParent } from '../../services/project/core/ProjectCoreService';
 import { isFsaPickerAvailable } from '../../services/project/core/projectRootAccess';
+import { isBrowserStorageUnavailableError } from '../../services/project/core/browserStorageFailure';
+import { isBrowserStorageFallbackActive } from '../../services/project/core/browserStorageRoot';
 import { useAccountStore } from '../../stores/accountStore';
 import { useCollabStore } from '../../stores/collabStore';
 import { useEngineStore } from '../../stores/engineStore';
 import type { JoinLoad } from '../../services/collab/media/joinLoad';
 import { formatBytes } from './formatBytes';
 import { CollabDialog } from './CollabDialog';
+import { isInAppBrowser } from './inAppBrowser';
+import { OpenElsewhere } from './OpenElsewhere';
 
 /** Only some browsers, such as Chrome on Android, say which network they use. */
 const onMobileData = (): boolean => (navigator as Navigator & { connection?: { type?: string } }).connection?.type === 'cellular';
@@ -21,6 +25,7 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
   const noPicture = useEngineStore(state => state.engineInitFailed) || !navigator.gpu;
   const [name, setName] = useState(getCollabName), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const [place, setPlace] = useState<'browser' | 'folder'>('browser'), folder = useRef<NewProjectParent | null>(null);
+  const [noStorage, setNoStorage] = useState(false);
   const attempt = useRef<AbortController | null>(null);
   useEffect(() => () => attempt.current?.abort(), []);
   const [load, setLoad] = useState<JoinLoad | null>(null), decide = useRef<((folder: NewProjectParent | null) => void) | null>(null);
@@ -48,13 +53,23 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
       if (controller.signal.aborted) return;
       if (signedIn === false) { attempt.current = null; setBusy(false); return; }
     }
-    try { await (await import('../../services/collab/editorCollab')).joinProject(invitation, controller.signal, choose); attempt.current = null; onJoined(); }
-    catch (reason) { if (!controller.signal.aborted) { setError(reason instanceof Error ? reason.message : String(reason)); setLoad(null); setBusy(false); } }
+    try {
+      // Before anyone sees this person join: without a folder to choose, the copy needs browser storage.
+      if (!canPickFolder) await (await import('../../services/project/core/browserStorageRescue')).proveBrowserStorage();
+      if (controller.signal.aborted) return;
+      await (await import('../../services/collab/editorCollab')).joinProject(invitation, controller.signal, choose); attempt.current = null; onJoined();
+    } catch (reason) { if (!controller.signal.aborted) { if (isBrowserStorageUnavailableError(reason)) setNoStorage(true); setError(reason instanceof Error ? reason.message : String(reason)); setLoad(null); setBusy(false); } }
   };
   const invitation = readInvitation(link);
   if (!invitation) return (
     <CollabDialog title="Join a shared project" onClose={onClose}>
       <p className="collab-error" role="alert">This link is not complete. The part behind # is missing or cut off. Ask for the whole link and open it again.</p>
+    </CollabDialog>
+  );
+  if (noStorage) return (
+    <CollabDialog title="Join a shared project" onClose={onClose}>
+      <p className="collab-error" role="alert">{isInAppBrowser() ? 'This in-app browser cannot keep a project. Open the link in Chrome or Safari.' : 'This browser cannot keep a project here. Private windows, browsers inside apps and a full device can cause this. Open the link in a normal Chrome or Safari window.'}</p>
+      <OpenElsewhere link={link} />
     </CollabDialog>
   );
   const warning = noPicture && <p className="collab-error" role="note">This browser cannot show the picture, because WebGPU is not available here. The preview stays black; the timeline still works. For the picture, open the link in a current Chrome or Edge on a computer.</p>;
@@ -85,6 +100,10 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
         )}
         <button type="submit" autoFocus className="collab-primary" disabled={busy}>{busy ? 'Joining…' : 'Join'}</button>
       </form>
+      {place === 'browser' && isBrowserStorageFallbackActive() && !busy && <>
+        <p className="collab-error" role="note">Your copy is not kept on this device: it can be gone when you close this window. To keep it, open the link in a normal Chrome or Safari window.</p>
+        <OpenElsewhere link={link} />
+      </>}
       {error && <p className="collab-error" role="alert">{error}</p>}
     </CollabDialog>
   );

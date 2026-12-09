@@ -6,6 +6,7 @@ import type { FileStorageService } from './FileStorageService';
 import type { ProjectFile, ProjectMediaFile, ProjectComposition, ProjectFolder } from '../types';
 import { acquireProjectRoot, getProjectWriteSupportError, requestPersistentStorage, resolveProjectRootMode, listProjectFolderNames } from './projectRootAccess';
 import { directoryHandleExists, forgetLastProjectFolder, readProjectParent, rememberLastProject, rememberLastStoredProject, rememberProjectParent } from './projectDirectoryPersistence';
+import { withBrowserStorageRescue } from './browserStorageRescue';
 import { newProjectFolderPickerId, PROJECT_OPEN_PICKER_ID } from '../pickerMemory';
 import { addRecentFsaProject, addRecentOpfsProject, getRecentFsaProjectMediaFileIds, getRecentFsaProjectMediaSourceRootIds } from '../recentProjects';
 import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSourceRootAccess';
@@ -69,8 +70,11 @@ export class ProjectCoreService {
   }
   async createProject(name: string, preserveCurrent = false, composition?: NewProjectComposition): Promise<boolean> {
     this.assertWritableProjects();
-    const picked = await pickNewProjectParent({ throwOnFailure: true }); if (!picked) return false;
-    return this.createProjectInFolder(picked.root, name, preserveCurrent, composition, { folderPickerId: picked.folderPickerId });
+    const create = async () => {
+      const picked = await pickNewProjectParent({ throwOnFailure: true }); if (!picked) return false;
+      return this.createProjectInFolder(picked.root, name, preserveCurrent, composition, { folderPickerId: picked.folderPickerId });
+    };
+    return resolveProjectRootMode() === 'opfs' ? withBrowserStorageRescue('new project', create) : create();
   }
   /** `folderPickerId`: the project's own picker id the parent was just picked with (see pickNewProjectParent). */
   async createProjectInFolder(parent: FileSystemDirectoryHandle, name: string, preserveCurrent = false, composition?: NewProjectComposition, options: { folderPickerId?: string } = {}): Promise<boolean> {
@@ -104,7 +108,7 @@ export class ProjectCoreService {
   /** The own copy of a project others share: in a folder the person picked, or in browser storage. */
   async createSharedProject(path: string, folder: NewProjectParent | null, ...content: Parameters<typeof createSharedRepository> extends [unknown, ...infer Rest] ? Rest : never): Promise<boolean> {
     this.assertWritableProjects();
-    if (!folder) { requestPersistentStorage(); await createSharedRepository({ kind: 'opfs', path }, ...content); await this.adoptSession(); return true; }
+    if (!folder) { requestPersistentStorage(); await withBrowserStorageRescue('shared copy', () => createSharedRepository({ kind: 'opfs', path }, ...content)); await this.adoptSession(); return true; }
     await rememberProjectParent(folder.root);
     const handle = await folder.root.getDirectoryHandle(path, { create: true });
     await createSharedRepository({ kind: 'fsa', handle }, ...content); await this.adoptSession(handle, true, folder.folderPickerId); return true;
