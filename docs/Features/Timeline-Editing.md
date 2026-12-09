@@ -37,7 +37,7 @@ Drag the left or right edge. A video or sound clip ends where its file ends. Tex
 
 Both edges stop at the next clip. A move or trim that would put two clips on top of each other is not applied: the editor shows **Not applied** and names both clips.
 
-With a finger, touch the edge: about 10 px into the clip it trims, further in it moves the clip. On very short clips each edge keeps a third of the clip and the middle third moves it. Where the finger really touches decides: a finger next to the track divider or the yellow fade handle still moves or trims the clip (fades are set with the mouse, in the clip menu or the inspector).
+With a finger, touch the edge: about 10 px into the clip it trims, further in it moves the clip. On very short clips each edge keeps a third of the clip and the middle third moves it. Where the finger really touches decides: a finger next to the track divider or the yellow fade handle still moves or trims the clip (fades are set with the mouse, in the clip menu or the inspector). Move the finger promptly: one held almost still for about half a second opens the context menu instead, and the drag stops.
 
 On low tracks, such as in Audio Focus, the edge always trims. The yellow fade handle then sits a little inside the clip and shows a ramp cursor; fades can also be set in the clip menu and the inspector.
 
