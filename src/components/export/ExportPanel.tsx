@@ -318,7 +318,7 @@ export function ExportPanel() {
     gifTransparency,
     gifAlphaThreshold,
     gifBayerScale,
-    stackedAlpha,
+    includeAlpha, stackedAlpha,
     includeAudio,
     audioOnlyFormat,
     audioSampleRate,

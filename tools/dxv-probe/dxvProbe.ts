@@ -33,7 +33,8 @@ import {
   isDxvFourCC,
   parseDxvFrame,
 } from '../../src/services/dxv/core';
-import { DxvDxt1Encoder } from '../../src/services/dxv/core/encoder';
+import { encodeDxvDxt5Frame } from '../../src/services/dxv/core/compressDxt5';
+import { DxvDxt1Encoder, DxvDxt5Encoder } from '../../src/services/dxv/core/encoder';
 import { DXV_WRITE_FOURCC } from '../../src/services/dxv/core/formats';
 import { encodeTextureCpu } from '../../src/services/hap/dxtEncodeCpu';
 import { HapMovWriter } from '../../src/services/hap/hapMovMuxer';
@@ -149,6 +150,12 @@ async function checkRepack(file: string): Promise<void> {
   const name = file.split('/').slice(-2).join('/');
   movie.samples.forEach((sample, i) => {
     const textures = parseDxvFrame(sample, movie.width, movie.height);
+    if (textures.format === 'dxt5' && textures.versionMajor === 3) {
+      // No FFmpeg DXT5 encoder to match byte for byte: our packing must carry the same blocks.
+      const repacked = parseDxvFrame(encodeDxvDxt5Frame(textures.texture), movie.width, movie.height).texture;
+      check(`${name} frame ${i} DXT5 repack keeps the blocks`, equalBytes(repacked, textures.texture));
+      return;
+    }
     if (textures.format !== 'dxt1' || textures.compression !== 'dxv' || textures.versionMajor !== 3) return;
     // FFmpeg's encoder covers the frame padded to 16x16; the decoder only needs 4-row alignment.
     const paddedRows = Math.ceil(movie.height / 16) * 16;
@@ -169,7 +176,7 @@ async function checkWritten(file: string): Promise<void> {
 }
 
 /** A moving test picture: colour bars, a gradient and a square that moves per frame. */
-function testPicture(width: number, height: number, frame: number): Uint8Array {
+function testPicture(width: number, height: number, frame: number, alpha = false): Uint8Array {
   const rgba = new Uint8Array(width * height * 4);
   const bars = [[255, 255, 255], [255, 255, 0], [0, 255, 255], [0, 255, 0], [255, 0, 255], [255, 0, 0], [0, 0, 255]];
   for (let y = 0; y < height; y++) {
@@ -180,35 +187,45 @@ function testPicture(width: number, height: number, frame: number): Uint8Array {
         : [Math.round((x * 255) / (width - 1)), Math.round((y * 255) / (height - 1)), 128];
       const inSquare = Math.abs(x - (20 + frame * 7)) < 12 && Math.abs(y - height / 2) < 12;
       rgba.set(inSquare ? [0, 0, 0] : color, i);
-      rgba[i + 3] = 255;
+      // With alpha: a transparent quarter, a vertical alpha ramp, then opaque.
+      rgba[i + 3] = !alpha || x >= width / 2 ? 255 : x < width / 4 ? 0 : Math.round((y * 255) / (height - 1));
     }
   }
   return rgba;
 }
 
-async function writeExportMovie(dir: string, width: number, height: number): Promise<string> {
-  const frames = 3;
-  const encoder = new DxvDxt1Encoder(width, height);
-  const writer = new HapMovWriter({ videoFourCC: DXV_WRITE_FOURCC, depth: 24, compressorName: 'DXV 3', width, height, fps: 25 });
+async function writeExportMovie(dir: string, width: number, height: number, alpha = false, frames = 3, still = false): Promise<string> {
+  const encoder = alpha ? new DxvDxt5Encoder(width, height) : new DxvDxt1Encoder(width, height);
+  const writer = new HapMovWriter({ videoFourCC: DXV_WRITE_FOURCC, depth: alpha ? 32 : 24, compressorName: 'DXV 3', width, height, fps: 25 });
   for (let f = 0; f < frames; f++) {
-    writer.addVideoSample(encoder.encode(encodeTextureCpu('bc1', testPicture(width, height, f), width, height)));
+    const blocks = encodeTextureCpu(alpha ? 'bc3-premultiplied' : 'bc1', testPicture(width, height, still ? 0 : f, alpha), width, height);
+    writer.addVideoSample(encoder.encode(blocks));
   }
-  const file = join(dir, `ms-dxv-${width}x${height}.mov`);
+  const file = join(dir, `ms-dxv${alpha ? '-alpha' : ''}${still ? '-still' : ''}-${width}x${height}.mov`);
   writeFileSync(file, new Uint8Array(await writer.finalize().arrayBuffer()));
   return file;
 }
 
-async function checkWrittenAgainstPicture(file: string, width: number, height: number): Promise<void> {
+/** Mean difference to the source picture, compared premultiplied so transparent pixels count as black. */
+async function checkWrittenAgainstPicture(file: string, width: number, height: number, alpha = false): Promise<void> {
   const movie = await readMovie(file);
   for (let f = 0; f < movie.samples.length; f++) {
     const decoded = decodeDxvFrame(movie.samples[f], width, height).rgba;
-    const source = testPicture(width, height, f);
+    const source = testPicture(width, height, f, alpha);
     let sum = 0;
+    let alphaMax = 0;
     for (let i = 0; i < source.length; i += 4) {
-      for (let k = 0; k < 3; k++) sum += Math.abs(decoded[i + k] - source[i + k]);
+      for (let k = 0; k < 3; k++) sum += Math.abs((decoded[i + k] * decoded[i + 3] - source[i + k] * source[i + 3]) / 255);
+      alphaMax = Math.max(alphaMax, Math.abs(decoded[i + 3] - source[i + 3]));
     }
     const mean = sum / (width * height * 3);
     check(`${file} frame ${f}: close to the test picture`, mean < 6, `mean difference ${mean.toFixed(2)}`);
+    if (alpha) {
+      check(`${file} frame ${f}: alpha within 8 of the source`, alphaMax <= 8, `max alpha difference ${alphaMax}`);
+      check(`${file} frame ${f}: transparent quarter stays transparent black`, decoded[(2 * width + 1) * 4 + 3] === 0
+        && decoded[(2 * width + 1) * 4] === 0);
+      check(`${file} frame ${f}: opaque half stays opaque`, decoded[(2 * width + width - 2) * 4 + 3] === 255);
+    }
   }
 }
 
@@ -220,16 +237,24 @@ async function main(): Promise<void> {
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--written') written.push(args[++i]);
     else if (args[i] === '--write') writeDir = args[++i];
+    else if (args[i] === '--alpha-source' || args[i] === '--alpha-still') {
+      // A 1920x1080, 5 s DXT5 clip with alpha (moving or still), as editor input for export tests.
+      const file = await writeExportMovie(args[i + 1], 1920, 1080, true, 125, args[i] === '--alpha-still');
+      console.log(file);
+      return;
+    }
     else dirs.push(args[i]);
   }
   if (writeDir) {
     mkdirSync(writeDir, { recursive: true });
     // 336x186: height padded to 192; 330x186 needs the width padding FFmpeg 8.0.1 does not read yet.
-    for (const [width, height] of [[320, 180], [336, 186], [330, 186]]) {
-      const file = await writeExportMovie(writeDir, width, height);
-      console.log(file);
-      await checkWritten(file);
-      await checkWrittenAgainstPicture(file, width, height);
+    for (const alpha of [false, true]) {
+      for (const [width, height] of [[320, 180], [336, 186], [330, 186]]) {
+        const file = await writeExportMovie(writeDir, width, height, alpha);
+        console.log(file);
+        await checkWritten(file);
+        await checkWrittenAgainstPicture(file, width, height, alpha);
+      }
     }
   }
   if (dirs.length === 0 && written.length === 0 && !writeDir) dirs.push(join(homedir(), '.cache', 'ms-wk', 'dxv'));

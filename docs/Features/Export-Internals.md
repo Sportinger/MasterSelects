@@ -273,11 +273,14 @@ graphics stay below it.
 
 **DXV GPU** runs through the same texture export runner
 (`src/components/export/runners/textureExportRunner.ts`; HAP and DXV each
-contribute a small codec description). It writes DXV 3 DXT1 ("Normal
-Quality") without alpha: HAP's BC1 block encoder (WebGPU, CPU worker
-fallback) compresses each frame, `src/workers/dxvEncodeWorker.ts` pads the
-blocks to a 16 × 16 pixel grid and packs them like FFmpeg's `dxv` encoder,
-and the shared QuickTime writer stores them as `DXD3`. Details:
+contribute a small codec description). It writes DXV 3 "Normal Quality":
+DXT1 without alpha, or DXT5 when the Alpha Channel switch is on (the codec
+choice "with Alpha" sets it; no extra stored setting). HAP's block encoder
+(WebGPU, CPU worker fallback) compresses each frame as BC1 or as BC3 with
+premultiplied colour (`bc3-premultiplied`), `src/workers/dxvEncodeWorker.ts`
+pads the blocks to a 16 × 16 pixel grid and packs them (DXT1 like FFmpeg's
+`dxv` encoder), and the shared QuickTime writer stores them as `DXD3`
+(depth 24, with alpha 32). Details:
 [DXV video](./DXV.md#technical-details).
 
 ## FFmpeg Export

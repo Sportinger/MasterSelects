@@ -1,9 +1,10 @@
 // Round-robin worker pool for DXV frame packing during export. The GPU (or,
-// without WebGPU, the worker itself) produces BC1 blocks; workers pad them to
-// 16x16 and pack DXV 3 DXT1 frames. Session-owned runtime object, never
+// without WebGPU, the worker itself) produces BC blocks; workers pad them to
+// 16x16 and pack DXV 3 DXT1 or DXT5 frames. Session-owned runtime object, never
 // stored durably.
 
 import type {
+  DxvEncodeFormat,
   DxvEncodeWorkerRequest,
   DxvEncodeWorkerResponse,
 } from '../../../workers/dxvEncodeWorker';
@@ -20,7 +21,10 @@ export class DxvEncodeWorkerPool {
   private nextWorker = 0;
   private disposed = false;
 
-  constructor(workerCount?: number) {
+  private readonly format: DxvEncodeFormat;
+
+  constructor(format: DxvEncodeFormat, workerCount?: number) {
+    this.format = format;
     const hardware = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
     const count = Math.max(1, Math.min(4, workerCount ?? (hardware - 2)));
     for (let i = 0; i < count; i++) {
@@ -47,22 +51,22 @@ export class DxvEncodeWorkerPool {
     return this.workers.length;
   }
 
-  /** Pack BC1 blocks of the unpadded picture into a DXV frame. Transfers `blocks`. */
+  /** Pack BC blocks of the unpadded picture into a DXV frame. Transfers `blocks`. */
   packBlocks(blocks: Uint8Array, width: number, height: number): Promise<Uint8Array> {
     const buffer = blocks.byteOffset === 0 && blocks.byteLength === blocks.buffer.byteLength
       ? blocks.buffer
       : blocks.slice().buffer;
     return this.dispatch(
-      { id: 0, kind: 'pack', blocks: buffer as ArrayBuffer, width, height },
+      { id: 0, kind: 'pack', format: this.format, blocks: buffer as ArrayBuffer, width, height },
       [buffer as ArrayBuffer],
     );
   }
 
-  /** CPU fallback: BC1-compress RGBA pixels and pack them. */
+  /** CPU fallback: compress RGBA pixels (BC1, or premultiplied BC3) and pack them. */
   encodeAndPack(pixels: Uint8Array, width: number, height: number): Promise<Uint8Array> {
     const copy = pixels.slice();
     return this.dispatch(
-      { id: 0, kind: 'encode-pack', pixels: copy.buffer as ArrayBuffer, width, height },
+      { id: 0, kind: 'encode-pack', format: this.format, pixels: copy.buffer as ArrayBuffer, width, height },
       [copy.buffer as ArrayBuffer],
     );
   }

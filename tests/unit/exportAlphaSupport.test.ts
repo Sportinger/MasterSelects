@@ -18,7 +18,8 @@ describe('native export alpha support', () => {
     expect(supportsNativeVideoAlpha({ ...baseSelection, ffmpegCodec: 'ffv1' })).toBe(true);
     expect(supportsNativeVideoAlpha({ ...baseSelection, ffmpegCodec: 'dnxhd', dnxhrProfile: 'dnxhr_444' })).toBe(false);
     expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'hap', hapFormat: 'hap_alpha' })).toBe(true);
-    expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'dxv', hapFormat: 'hap_alpha' })).toBe(false);
+    // DXV: the alpha switch picks DXT5 (premultiplied) over DXT1, whatever the HAP choice.
+    expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'dxv', hapFormat: 'hap' })).toBe(true);
     expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'webcodecs', ffmpegCodec: 'utvideo' })).toBe(false);
   });
 

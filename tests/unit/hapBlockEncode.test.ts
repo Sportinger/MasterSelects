@@ -34,7 +34,9 @@ describe('HAP block encoder output', () => {
     ['bc1', '66df0fbc39d6d84d'],
     ['bc3', '74132ed48c84fdb3'],
     ['ycocg-bc3', '15faa801fae90acf'],
-  ] as [HapTextureEncodeFormat, string][])('%s blocks are pinned (same as hap-web)', (format, digest) => {
+    // MasterSelects' own format (DXV DXT5), not in hap-web.
+    ['bc3-premultiplied', 'bf9972716ef80614'],
+  ] as [HapTextureEncodeFormat, string][])('%s blocks are pinned (the first three as in hap-web)', (format, digest) => {
     const actual = createHash('sha256').update(encodeTextureCpu(format, pixels, W, H)).digest('hex').slice(0, 16);
     expect(actual, CHANGED).toBe(digest);
   });

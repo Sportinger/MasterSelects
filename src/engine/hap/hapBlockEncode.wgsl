@@ -4,7 +4,8 @@
 // single-channel endpoints. Integer arithmetic throughout, so the result is
 // byte-identical to the CPU encoder in services/hap/dxtEncodeCpu.ts.
 // Ported from hap-web (src/gpu-shaders.ts ENCODE_WGSL, MIT, same authors);
-// change it together with the CPU encoder.
+// change it together with the CPU encoder. encodeBc3Premultiplied (DXV DXT5)
+// is MasterSelects' own addition.
 // Output words are little-endian, matching tightly packed BC block bytes.
 
 struct Params {
@@ -276,6 +277,28 @@ fn encodeBc1(@builtin(global_invocation_id) gid: vec3u) {
 fn encodeBc3(@builtin(global_invocation_id) gid: vec3u) {
   if (!inRange(gid)) { return; }
   loadBlock(gid.x, gid.y);
+  let alpha = encodeChannel();
+  let color = encodeColor();
+  let base = (gid.y * params.blocksX + gid.x) * 4u;
+  outWords[base] = alpha.x;
+  outWords[base + 1u] = alpha.y;
+  outWords[base + 2u] = color.x;
+  outWords[base + 3u] = color.y;
+}
+
+// Colour times alpha, rounded: floor((c * a + 127) / 255), as the CPU encoder.
+fn premultiplyBlock() {
+  for (var i = 0u; i < 16u; i++) {
+    let a = px[i].a;
+    px[i] = vec4i((px[i].rgb * a + vec3i(127)) / 255, a);
+  }
+}
+
+@compute @workgroup_size(8, 8, 1)
+fn encodeBc3Premultiplied(@builtin(global_invocation_id) gid: vec3u) {
+  if (!inRange(gid)) { return; }
+  loadBlock(gid.x, gid.y);
+  premultiplyBlock();
   let alpha = encodeChannel();
   let color = encodeColor();
   let base = (gid.y * params.blocksX + gid.x) * 4u;

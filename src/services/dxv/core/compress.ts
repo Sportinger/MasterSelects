@@ -22,7 +22,7 @@ const LOOKBACK_WORDS = 0x20202;
  * with backward-shift deletion, cleared in O(1) by bumping a generation.
  * Holds the same entries as FFmpeg's FFHashtableContext in dxvenc.c.
  */
-class WordPositionMap {
+export class WordPositionMap {
   private readonly mask: number;
   private readonly keyA: Uint32Array;
   private readonly keyB: Uint32Array;

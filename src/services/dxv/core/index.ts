@@ -13,7 +13,8 @@ export {
 } from './codec';
 export { DxvDxt1Packer, encodeDxvDxt1Frame } from './compress';
 export { DxvDataError } from './decompress';
-export { DxvDxt1Encoder, dxvEncodedSize, padDxt1Blocks } from './encoder';
+export { DxvDxt5Packer, encodeDxvDxt5Frame } from './compressDxt5';
+export { DxvDxt1Encoder, DxvDxt5Encoder, dxvEncodedSize, padDxt1Blocks, padDxvBlocks } from './encoder';
 export {
   DXV_HEADER_LENGTH,
   buildDxvFrame,

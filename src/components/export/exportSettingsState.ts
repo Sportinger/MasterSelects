@@ -29,9 +29,15 @@ import type {
 import type { EncoderType } from './useExportState';
 import { buildSummaryBadges } from './exportSummaryState';
 
-/** The one DXV flavour the browser writes: DXV 3 DXT1 ("Normal Quality" in Resolume), no alpha. */
-export const DXV_EXPORT_CODEC_LABEL = 'DXV 3 Normal Quality';
-export const DXV_EXPORT_CODEC_NOTE = 'DXT1, no alpha. Checked against FFmpeg, not yet in Resolume itself.';
+/** The DXV flavours the browser writes: DXV 3 "Normal Quality" in Resolume, without (DXT1) or with alpha (DXT5). */
+export const DXV_EXPORT_VARIANTS = [
+  { alpha: false, name: 'Normal Quality', label: 'DXV 3 Normal Quality', note: 'DXT1, no alpha. Checked against FFmpeg, not yet in Resolume itself.' },
+  { alpha: true, name: 'With Alpha', label: 'DXV 3 Normal Quality with Alpha', note: 'DXT5, premultiplied alpha. Checked against FFmpeg, not yet in Resolume itself.' },
+] as const;
+
+export function dxvExportVariant(includeAlpha: boolean): (typeof DXV_EXPORT_VARIANTS)[number] {
+  return DXV_EXPORT_VARIANTS[includeAlpha ? 1 : 0];
+}
 
 export const IMAGE_FORMATS: Array<{
   id: ImageFormat;
@@ -93,6 +99,7 @@ export interface ExportSettingsStateInput {
   gifTransparency: boolean;
   gifAlphaThreshold: number;
   gifBayerScale: number;
+  includeAlpha: boolean;
   stackedAlpha: boolean;
   includeAudio: boolean;
   audioOnlyFormat: ExportAudioFormat;
@@ -179,7 +186,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     : isHapEncoder
       ? selectedHapFormat.name
       : isDxvEncoder
-        ? DXV_EXPORT_CODEC_LABEL
+        ? dxvExportVariant(input.includeAlpha).label
       : isWebCodecsEncoder
         ? FrameExporter.getVideoCodecs(input.containerFormat).find(({ id }) => id === input.videoCodec)?.label ?? input.videoCodec.toUpperCase()
         : ffmpegCodecInfo?.name ?? input.ffmpegCodec.toUpperCase();
@@ -392,11 +399,12 @@ function estimateOutputSize(
     const bytesPerFrame = pixels * (input.hapFormat === 'hap' ? 0.5 : 1) * 0.65;
     estimatedBitrate = bytesPerFrame * 8 * actualFps;
   } else if (input.encoder === 'dxv') {
-    // BC1 = 0.5 byte/px on the 16x16-padded grid; DXV packing typically keeps ~60%.
+    // BC1 = 0.5 byte/px (BC3 with alpha 1 byte/px) on the 16x16-padded grid; DXV packing typically keeps ~60%.
+    const bytesPerPixel = input.includeAlpha ? 1 : 0.5;
     const exportWidth = input.useCustomResolution ? input.customWidth : input.width;
     const exportHeight = input.useCustomResolution ? input.customHeight : input.height;
     const paddedPixels = Math.ceil(exportWidth / 16) * 16 * Math.ceil(exportHeight / 16) * 16;
-    estimatedBitrate = paddedPixels * 0.5 * 0.6 * 8 * actualFps;
+    estimatedBitrate = paddedPixels * bytesPerPixel * 0.6 * 8 * actualFps;
   } else if (input.encoder === 'webcodecs' || input.encoder === 'htmlvideo') {
     estimatedBitrate = input.bitrate;
   } else if (input.ffmpegRateControl === 'crf') {
@@ -460,7 +468,7 @@ function getMethodMeta(
     return {
       title: 'DXV GPU',
       badge: 'GPU',
-      description: 'Texture codec for Resolume (DXV 3 Normal Quality, no alpha). Checked against FFmpeg, not yet in Resolume itself.',
+      description: 'Texture codec for Resolume (DXV 3 Normal Quality, with or without alpha). Checked against FFmpeg, not yet in Resolume itself.',
     };
   }
 

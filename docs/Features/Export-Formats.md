@@ -19,7 +19,7 @@ Which file for which purpose. The **α** in the lists marks what can keep a tran
 | **.webm** | WebCodecs | websites; VP9 or AV1 |
 | **.mov** | FFmpeg | ProRes, DNxHR, Motion JPEG, UT Video: more editing, colour work |
 | **.mov** | HAP GPU | media servers, VJ software: HAP, HAP Alpha, HAP Q |
-| **.mov** | DXV GPU | Resolume: [DXV](./DXV.md) 3 Normal Quality, without transparency |
+| **.mov** | DXV GPU | Resolume: [DXV](./DXV.md) 3 Normal Quality, with or without alpha |
 | **.mkv**, **.avi** | FFmpeg | lossless archive: FFV1, UT Video; or Motion JPEG |
 | **.mxf** | FFmpeg | broadcast: DNxHR |
 | **.gif** | either | short loops without sound |

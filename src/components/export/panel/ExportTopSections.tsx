@@ -205,7 +205,7 @@ export function ExportWorkflowSection({
         >
           <span className="export-method-chip">GPU</span>
           <strong>DXV</strong>
-          <span>Texture codec for Resolume, normal quality without alpha.</span>
+          <span>Texture codec for Resolume, normal quality with or without alpha.</span>
         </button>
       </div>
       <div className="control-row export-legacy-control">

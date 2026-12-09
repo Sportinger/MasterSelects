@@ -10,7 +10,11 @@
 // mirrors this file step by step and must produce the same bytes: change both
 // together (tests/unit/hapBlockEncode.test.ts and the browser check compare them).
 
-export type HapTextureEncodeFormat = 'bc1' | 'bc3' | 'ycocg-bc3';
+/**
+ * 'bc3-premultiplied' is BC3 with colour multiplied by alpha first (DXV DXT5);
+ * the GPU encoder computes the same integers.
+ */
+export type HapTextureEncodeFormat = 'bc1' | 'bc3' | 'bc3-premultiplied' | 'ycocg-bc3';
 
 export function blockDimensions(width: number, height: number): {
   blocksX: number;
@@ -76,6 +80,16 @@ function gatherBlock(rgba: RgbaPixels, width: number, height: number, blockX: nu
       block[dst + 2] = rgba[src + 2];
       block[dst + 3] = rgba[src + 3];
     }
+  }
+}
+
+/** Colour times alpha, rounded: floor((c * a + 127) / 255), the integers the GPU encoder uses too. */
+function premultiplyBlock(): void {
+  for (let i = 0; i < 64; i += 4) {
+    const a = block[i + 3];
+    block[i] = Math.floor((block[i] * a + 127) / 255);
+    block[i + 1] = Math.floor((block[i + 1] * a + 127) / 255);
+    block[i + 2] = Math.floor((block[i + 2] * a + 127) / 255);
   }
 }
 
@@ -330,7 +344,8 @@ export function encodeTextureCpu(
       const offset = (by * blocksX + bx) * bytesPerBlock;
       if (format === 'bc1') {
         writeColorBlock(out, offset);
-      } else if (format === 'bc3') {
+      } else if (format === 'bc3' || format === 'bc3-premultiplied') {
+        if (format === 'bc3-premultiplied') premultiplyBlock();
         writeChannelBlock(3, out, offset);
         writeColorBlock(out, offset + 8);
       } else {

@@ -93,7 +93,7 @@ If an export cannot start, a red note under the button says why, for example whe
 | **HTMLVideo Precise** | a file that Fast cannot handle; slower |
 | **FFmpeg CPU** | ProRes, DNxHR and other files for further editing |
 | **HAP GPU** | media servers and VJ software |
-| **DXV GPU** | Resolume ([DXV](./DXV.md) Normal Quality, no transparency) |
+| **DXV GPU** | Resolume ([DXV](./DXV.md) Normal Quality, with or without alpha) |
 
 FFmpeg has to load first: click **Load FFmpeg Runtime**. The editor does not react while it encodes.
 

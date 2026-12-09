@@ -7,7 +7,7 @@ import {
   PRORES_PROFILES,
 } from '../../../engine/ffmpeg';
 import type { DnxhrProfile, FFmpegVideoCodec, HapFormat, ProResProfile } from '../../../engine/ffmpeg';
-import { DXV_EXPORT_CODEC_NOTE } from '../exportSettingsState';
+import { DXV_EXPORT_VARIANTS, dxvExportVariant } from '../exportSettingsState';
 import type {
   ExportBasicsActions,
   ExportBasicsDisplayState,
@@ -40,7 +40,19 @@ export function ExportVideoCodecCard({
             {mode.encoder === 'ffmpeg' ? 'FFmpeg palette' : 'Browser encoder'}
           </span>
         ) : mode.encoder === 'dxv'
-          ? <span className="export-chip export-chip-static">{display.currentCodecLabel}</span>
+          ? DXV_EXPORT_VARIANTS.map((variant) => (
+              <button
+                key={variant.name}
+                type="button"
+                className={`export-chip${video.includeAlpha === variant.alpha ? ' is-active' : ''}`}
+                onClick={() => {
+                  actions.setIncludeAlpha(variant.alpha);
+                  if (variant.alpha) actions.setStackedAlpha(false);
+                }}
+              >
+                {variant.name}
+              </button>
+            ))
           : mode.encoder === 'hap'
           ? HAP_FORMATS.map((format) => (
               <button
@@ -84,7 +96,7 @@ export function ExportVideoCodecCard({
       )}
 
       {mode.encoder === 'dxv' && !mode.isGifMode && (
-        <div className="export-inline-note">{DXV_EXPORT_CODEC_NOTE}</div>
+        <div className="export-inline-note">{dxvExportVariant(video.includeAlpha).note}</div>
       )}
 
       {(mode.encoder === 'ffmpeg' || mode.isGifMode) && display.ffmpegCodecInfo && (
