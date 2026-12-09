@@ -25,6 +25,8 @@ function readStatus(protectedStorage: StoragePersistence) {
   const mayBeCleared = session.location.kind === 'opfs' && protectedStorage === false;
   const local = temporary ? ' - Temporary storage' : session.location.kind !== 'opfs' ? ''
     : mayBeCleared ? ' - Browser local, may be cleared' : ' - Browser local';
+  if (session.previousVersion?.readOnly) return { phase: 'unsaved', label: 'Read-only' + local,
+    detail: 'An older version is open on this device only. Back to latest opens the newest version and connects to the others again.' };
   if (!session.opening.writable) return { phase: 'unsaved', label: 'Read-only' + local, detail: isOpenedElsewhere(session) ? MOVED_PROJECT_DETAIL : session.opening.ownershipReason
     ? 'This tab can browse history. ' + (session.opening.recovery.warnings.at(-1) ?? 'This project location cannot be written.')
     : 'This tab can browse history. Use Take over editing to edit here.' };

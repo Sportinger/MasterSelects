@@ -1,6 +1,6 @@
 # Splat Exploration
 
-<!-- effect-docs: basic page sha=9723b26b8f53, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
+<!-- effect-docs: basic page sha=7b041a80b8a3, written by scripts/effect-docs.mjs. Delete this line to write the page by hand (template B in Documentation-Site.md). -->
 
 Stylizes a Gaussian splat clip by layering the splat with stretched light streaks, drifting particles and a wireframe surface mesh.
 
@@ -18,4 +18,4 @@ Its controls are values of its node setup: the effect card shows the ones the se
 
 How effects are stored, rendered and exported: [Effect system](../Effect-System.md). Its building blocks: [Node Catalog](../Node-Catalog.md).
 
-Go deeper: [3D Layers: Splat Exploration nodes](../3D-Layers.md#splat-exploration-nodes)
+Go deeper: [Gaussian splats: Splat Exploration nodes](../Gaussian-Splat-Internals.md#splat-exploration-nodes)

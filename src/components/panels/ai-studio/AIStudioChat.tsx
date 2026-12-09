@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMenuDismiss } from '../../../hooks/useMenuDismiss';
 import {
   type DecisionPolicy,
   type FlashBoardChatAgentMode,
@@ -46,6 +47,11 @@ export function AIStudioChat() {
   const chatPromptRef = useRef('');
   const composerRef = useRef<HTMLDivElement | null>(null);
   const closePopover = useCallback(() => setActiveMenu(null), []);
+  const toggleMenu = useCallback((menu: NonNullable<ChatComposerMenu>) => {
+    setActiveMenu((current) => current === menu ? null : menu);
+  }, []);
+  // Escape closes the model or path menu and returns focus to its button.
+  useMenuDismiss(activeMenu !== null, closePopover, composerRef);
   const {
     hasHostedSession,
     hostedAIEnabled,
@@ -99,15 +105,6 @@ export function AIStudioChat() {
     input.style.height = '0px';
     input.style.height = `${Math.min(132, input.scrollHeight)}px`;
   }, [chatPrompt]);
-
-  useEffect(() => {
-    if (!activeMenu) return;
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (!composerRef.current?.contains(event.target as Node)) closePopover();
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
-  }, [activeMenu, closePopover]);
 
   useEffect(() => () => {
     if (copiedPromptBookResetRef.current !== null) {
@@ -182,7 +179,7 @@ export function AIStudioChat() {
                 aria-haspopup="menu"
                 className={activeMenu === 'model' ? 'active' : ''}
                 disabled={isChatting}
-                onClick={() => setActiveMenu((menu) => menu === 'model' ? null : 'model')}
+                onClick={() => toggleMenu('model')}
                 aria-label={`Model: ${agentModeLabel(chatAgentMode)}`}
                 title={`Model: ${agentModeLabel(chatAgentMode)}`}
               >
@@ -232,7 +229,7 @@ export function AIStudioChat() {
                   aria-expanded={activeMenu === 'route'}
                   aria-haspopup="menu"
                   disabled={isChatting}
-                  onClick={() => setActiveMenu((menu) => menu === 'route' ? null : 'route')}
+                  onClick={() => toggleMenu('route')}
                   title="Choose the path for the current prompt"
                   type="button"
                 >

@@ -6,7 +6,7 @@
 // existing view-dropdown styling for consistency with the View menu.
 
 import { Fragment, useCallback, useRef, useState } from 'react';
-import { useToolbarMenuDismiss } from './hooks/useToolbarMenuDismiss';
+import { useMenuDismiss } from '../../hooks/useMenuDismiss';
 import type { RulerLaneFormat } from '../../types';
 import { useTimelineStore } from '../../stores/timeline';
 import { selectRulerLanes, selectTimelineGridSubdivision } from '../../stores/timeline/selectors';
@@ -40,7 +40,7 @@ export function RulerLanesMenu() {
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setOpen(false), []);
-  useToolbarMenuDismiss(open, closeMenu, containerRef, triggerRef);
+  useMenuDismiss(open, closeMenu, containerRef, triggerRef);
 
   const toggleFormat = (format: RulerLaneFormat) => {
     const existing = lanes.find((lane) => lane.format === format);

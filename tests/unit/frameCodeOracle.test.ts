@@ -80,11 +80,11 @@ describe('Playwright Chrome flags per platform', () => {
   it('gives Linux ANGLE on Vulkan (WebGPU), XWayland for a window and no Vulkan surface when headless; others only the shared flags', async () => {
     const { chromeLaunchArgs } = await import('../playwright/config/runtimeProfile')
     const headed = chromeLaunchArgs('linux', false), headless = chromeLaunchArgs('linux', true)
-    for (const args of [headed, headless]) expect(args).toEqual(expect.arrayContaining(['--use-angle=vulkan', '--enable-unsafe-webgpu', '--force-color-profile=srgb']))
+    for (const args of [headed, headless]) expect(args).toEqual(expect.arrayContaining(['--use-angle=vulkan', '--enable-unsafe-webgpu', '--force-color-profile=srgb', '--mute-audio']))
     expect(headed).toContain('--ozone-platform=x11')
     expect(headed).not.toContain('--disable-vulkan-surface')
     expect(headless).toContain('--disable-vulkan-surface')
     expect(headless).not.toContain('--ozone-platform=x11')
-    expect(chromeLaunchArgs('win32', false)).toEqual(['--window-size=1920,1080', '--force-color-profile=srgb'])
+    expect(chromeLaunchArgs('win32', false)).toEqual(['--window-size=1920,1080', '--force-color-profile=srgb', '--mute-audio'])
   })
 })

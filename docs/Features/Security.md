@@ -123,6 +123,12 @@ The bridge also serves authenticated local-file endpoints:
 
 Authenticated bridge routes check a bearer token. Browser requests with an `Origin` header must use `localhost` or `127.0.0.1`; CORS headers are issued only for those origins. File routes require an existing absolute non-UNC path that resolves inside an allowed root. Default roots are the repository, optional project root, system temp directory, the generated test media cache (`MASTERSELECTS_TEST_MEDIA_DIR`, default `~/.cache/masterselects-test-media`), and the user's Desktop, Documents, Downloads, and Videos directories; `MASTERSELECTS_ALLOWED_FILE_ROOTS` can add roots.
 
+### Agent Access in the Page
+
+Production and development builds can expose `window.masterselects.agent` ([Agent access](./Agent-Access.md)). It is off by default and only a trusted user gesture in **Preferences > General** switches it on, per browser profile; a persistent marker with a **Close** button shows while it is open. It is a transport into the same policy gate as the development bridge, under the caller context `agentAccess`, and carries no tokens, cookies or keys.
+
+While it is on, any script running in the page can use it, including browser extensions with page access. Such a script could already reach the editor stores directly, so the door adds a stable contract rather than new reach. The trade-off is limited by the closed list: tools that spend credits, contact other services, read files by path, or drive the app's own controls (account, purchase, sharing, this switch) are refused for `agentAccess`, and projects open only inside folders the user granted in the folder picker.
+
 ### Native Helper
 
 The Native Helper binds its WebSocket server to `127.0.0.1:9876` by default and its HTTP server to `127.0.0.1:9877`. It generates a new token at startup unless launched with `--no-auth`:

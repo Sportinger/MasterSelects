@@ -5,6 +5,7 @@
  * view can rank failures instead of listing every occurrence. Chunk hashes,
  * line/column numbers, URLs, IDs, and numbers are normalized away first.
  */
+import { maskDiagnosticText } from './diagnosticNameMask';
 
 export type RuntimeFailureCode =
   | 'cancelled'
@@ -57,7 +58,7 @@ export function classifyRuntimeFailure(descriptor: RuntimeFailureDescriptor): Ru
   if (stage === 'resource_error') {
     return /\/assets\/[^\s]+\.(?:m?js|css)\b/i.test(message) ? 'chunk_load_failed' : 'resource_load_failed';
   }
-  if (stage === 'react_render' || stage === 'react_caught' || stage === 'react_recoverable') {
+  if (stage === 'react_render' || stage === 'react_caught' || stage === 'react_recoverable' || stage === 'react_root_screen') {
     return 'react_render_error';
   }
   if (name === 'aborterror' || /\baborted\b|\bcancell?ed\b/.test(message)) return 'cancelled';
@@ -92,7 +93,8 @@ export function classifyRuntimeFailure(descriptor: RuntimeFailureDescriptor): Ru
 }
 
 export function normalizeErrorMessage(message: string): string {
-  return message
+  // Names first: one failure stays one group whatever file it hit. A message without names is unchanged.
+  return maskDiagnosticText(message)
     .replace(/https?:\/\/[^\s)'"]+/gi, '<url>')
     .replace(/blob:[^\s)'"]+/gi, '<blob>')
     .replace(/data:[a-z0-9/+.-]+;base64,[a-z0-9+/=]+/gi, '<data>')

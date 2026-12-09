@@ -1,5 +1,6 @@
 import { useSettingsStore, type TranscriptionProvider } from '../../../stores/settingsStore';
 import { hasHostedAiSession, useAccountStore } from '../../../stores/accountStore';
+import { knownHostedCreditBalance, resolveTranscriptionProvider } from '../../../services/transcription/effectiveTranscriptionProvider';
 
 const providers: { id: TranscriptionProvider; label: string; description: string }[] = [
   { id: 'local', label: 'Local Whisper Base', description: 'Private browser transcription, no API key needed. Slower than cloud.' },
@@ -15,11 +16,10 @@ const providers: { id: TranscriptionProvider; label: string; description: string
 export function TranscriptionSettings() {
   const { transcriptionProvider, setTranscriptionProvider } = useSettingsStore();
   const isSignedIn = useAccountStore((state) => hasHostedAiSession(state.session));
-  const activeProvider = !isSignedIn
-    ? 'local'
-    : ['openai', 'deepgram', 'hybrid'].includes(transcriptionProvider)
-      ? transcriptionProvider
-      : 'openai';
+  // Show exactly the stored choice: Local Whisper stays selected (and local) with a session.
+  const activeProvider = transcriptionProvider;
+  const creditBalance = useAccountStore((state) => knownHostedCreditBalance(state));
+  const resolution = resolveTranscriptionProvider(transcriptionProvider, isSignedIn, creditBalance);
 
   return (
     <div className="settings-category-content">
@@ -66,6 +66,9 @@ export function TranscriptionSettings() {
             );
           })}
         </div>
+        {resolution.kind !== 'ready' && (
+          <p className="settings-hint settings-hint-warning" role="status">{resolution.reason}</p>
+        )}
         <p className="settings-hint">
           {isSignedIn
             ? 'OpenAI, Deepgram, and automatic Best Quality transcription use MasterSelects credits. Timeline clip menus show the active provider before transcription starts.'

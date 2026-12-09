@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 // The dashboard's own condition; Node 24 (package.json engines) runs the TypeScript file directly.
-import { automatedDiagnosticTrafficSql } from '../functions/lib/diagnosticTraffic.ts';
+import { automatedDiagnosticTrafficSql, reportOnlyCspDiagnosticSql } from '../functions/lib/diagnosticTraffic.ts';
 
 const STATUS_PATH = '/var/lib/masterselects-aws-control/status.json';
 const CATEGORY_MODULE = '/home/admin/masterselects-social/current/repair/issue-category.mjs';
@@ -136,10 +136,14 @@ async function openTelemetry() {
   return query;
 }
 
-async function queryTelemetry(query) {
+/** Rows the server wrote (functions/lib/serverFunctionDiagnostics.ts): no session or device, so they count as occurrences. */
+const SERVER_ROW_SQL = "COALESCE(component, '') = 'pages-function'";
+
+export async function queryTelemetry(query) {
   const [versions, messages] = await Promise.all([
     query(`SELECT fingerprint fp, app_version version, count(distinct session_id) sessions,
-      count(distinct CASE WHEN ${automatedDiagnosticTrafficSql} THEN session_id END) automated, max(occurred_at) last
+      count(distinct CASE WHEN ${automatedDiagnosticTrafficSql} THEN session_id END) automated, max(occurred_at) last,
+      max(${SERVER_ROW_SQL}) server, count(*) occurrences
       FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL GROUP BY 1,2`),
     query(`SELECT fingerprint fp, substr(max(message),1,160) message FROM app_diagnostic_events
       WHERE kind='client_runtime' AND fingerprint IS NOT NULL GROUP BY 1`),
@@ -147,9 +151,13 @@ async function queryTelemetry(query) {
   return { versions, messages: new Map(messages.map(row => [row.fp, row.message])) };
 }
 
-/** Counts per group inside the window. People are distinct devices; a report without a device id counts by session. */
-async function querySince(query, since) {
-  const from = "FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL";
+/**
+ * Counts per group inside the window. People are distinct devices; a report without a device id counts by session.
+ * Server rows have neither: they count as occurrences and never as people.
+ */
+export async function querySince(query, since, categorize = readCategories) {
+  // Report-only CSP observations are no runtime failures; the Stats view leaves them out the same way.
+  const from = `FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL AND NOT ${reportOnlyCspDiagnosticSql}`;
   const versions = await query(`SELECT app_version version, min(received_at) first ${from} GROUP BY 1`);
   const oldest = versions.map(row => row.first).sort()[0] ?? null;
   const matching = since.version ? versions.filter(row => versionNumber(row.version) >= versionNumber(since.version)) : [];
@@ -157,16 +165,18 @@ async function querySince(query, since) {
   if (!startedAt) return { startedAt, oldest, rows: [] };
   const literal = value => `'${String(value).replaceAll("'", "''")}'`;
   const inside = since.time ? `received_at >= ${literal(since.time)}` : `COALESCE(app_version IN (${matching.map(row => literal(row.version)).join(',')}), 0)`;
-  const person = 'COALESCE(device_id, session_id, id)';
+  const person = `CASE WHEN ${SERVER_ROW_SQL} THEN NULL ELSE COALESCE(device_id, session_id, id) END`;
   const rows = await query(`SELECT fp, count(distinct CASE WHEN inside AND NOT automated THEN person END) people,
     count(distinct CASE WHEN inside AND NOT automated THEN session_id END) sessions,
     count(distinct CASE WHEN inside AND automated THEN person END) automated,
+    sum(inside AND server) occurrences, max(server) server,
     sum(NOT inside) before, max(CASE WHEN inside THEN received_at END) last
-    FROM (SELECT fingerprint fp, ${person} person, session_id, received_at, ${inside} inside, ${automatedDiagnosticTrafficSql} automated ${from})
+    FROM (SELECT fingerprint fp, ${person} person, session_id, received_at, ${inside} inside, ${automatedDiagnosticTrafficSql} automated,
+      ${SERVER_ROW_SQL} server ${from})
     GROUP BY fp HAVING sum(inside) > 0`);
   // SQLite takes the bare columns from the row that holds the maximum: the latest report of the group.
   const details = await query(`SELECT fingerprint fp, message, stage, failure_code failureCode, max(received_at) latest ${from} GROUP BY 1`);
-  const categories = readCategories(details.filter(detail => rows.some(row => row.fp === detail.fp)));
+  const categories = categorize(details.filter(detail => rows.some(row => row.fp === detail.fp)));
   return { startedAt, oldest, rows: rows.map(row => ({ ...row, category: categories[row.fp] })) };
 }
 
@@ -188,9 +198,9 @@ export function buildSinceView(ledger, { startedAt, rows }, hide = []) {
   const all = rows.map((row) => {
     const group = groups.get(row.fp);
     const known = row.before > 0 || (group?.statusAt != null && group.statusAt < Date.parse(startedAt));
-    return { ...group, fingerprint: row.fp, category: row.category, known,
-      since: { people: row.people, sessions: row.sessions, automated: row.automated, last: row.last } };
-  }).sort((a, b) => b.since.people - a.since.people || b.since.last.localeCompare(a.since.last));
+    return { ...group, fingerprint: row.fp, category: row.category, known, server: Boolean(row.server),
+      since: { people: row.people, sessions: row.sessions, automated: row.automated, occurrences: row.occurrences ?? 0, last: row.last } };
+  }).sort((a, b) => b.since.people - a.since.people || b.since.occurrences - a.since.occurrences || b.since.last.localeCompare(a.since.last));
   const hiddenBy = group => (hide.includes('ignored') && group.state === STATES.IGNORED)
     || (hide.includes('environment') && group.category !== 'product');
   const shown = all.filter(group => !hiddenBy(group));
@@ -205,12 +215,15 @@ function printSince(since, window, view) {
   }
   console.log(`Reports ${since.version ? `from ${label} (first one ${window.startedAt})` : label}. new: ${view.fresh.length} | known before: ${view.known.length} | hidden: ${view.hidden}`);
   if (since.time && window.oldest > since.time) console.log(`The telemetry only goes back to ${window.oldest}.`);
-  for (const [title, rows] of [['new', view.fresh], ['known before', view.known]]) {
-    if (rows.length === 0) continue;
-    console.log(`\n== ${title} (${rows.length})`);
-    for (const row of rows) {
-      const { people, sessions, automated, last } = row.since;
-      console.log(`${row.fingerprint.slice(0, 12)} | ${people} people in ${sessions} sessions${automated ? ` + ${automated} automated` : ''} | ${last.slice(0, 16)} | ${row.state}, ${row.category} | ${(row.message ?? '').slice(0, 110)}`);
+  for (const [title, all] of [['new', view.fresh], ['known before', view.known]]) {
+    for (const [suffix, rows] of [['', all.filter(row => !row.server)], [', server functions', all.filter(row => row.server)]]) {
+      if (rows.length === 0) continue;
+      console.log(`\n== ${title}${suffix} (${rows.length})`);
+      for (const row of rows) {
+        const { people, sessions, automated, occurrences, last } = row.since;
+        const reach = row.server ? `${occurrences} occurrences` : `${people} people in ${sessions} sessions${automated ? ` + ${automated} automated` : ''}`;
+        console.log(`${row.fingerprint.slice(0, 12)} | ${reach} | ${last.slice(0, 16)} | ${row.state}, ${row.category} | ${(row.message ?? '').slice(0, 110)}`);
+      }
     }
   }
 }
@@ -219,8 +232,12 @@ export function buildLedger({ versions, messages, statuses, loopStatuses, releas
   const fixes = new Map();
   const groups = new Map();
   for (const row of versions) {
-    const group = groups.get(row.fp) ?? { fingerprint: row.fp, versions: [] };
-    group.versions.push({ version: row.version, people: row.sessions - row.automated, automated: row.automated, last: row.last });
+    const group = groups.get(row.fp) ?? { fingerprint: row.fp, versions: [], server: false };
+    // A server group has no people: its occurrences decide whether it was seen (classifyGroup reads `people`).
+    const server = Boolean(row.server);
+    group.server ||= server;
+    group.versions.push({ version: row.version, people: server ? row.occurrences : row.sessions - row.automated,
+      automated: server ? 0 : row.automated, last: row.last });
     groups.set(row.fp, group);
   }
   return [...groups.values()].map((group) => {
@@ -229,6 +246,7 @@ export function buildLedger({ versions, messages, statuses, loopStatuses, releas
     const newest = group.versions.reduce((best, entry) => versionNumber(entry.version) > versionNumber(best.version) ? entry : best);
     return {
       fingerprint: group.fingerprint,
+      server: group.server,
       state: classifyGroup(status, group.versions, fix),
       people: group.versions.reduce((sum, entry) => sum + entry.people, 0),
       automated: group.versions.reduce((sum, entry) => sum + entry.automated, 0),
@@ -267,12 +285,16 @@ async function main() {
   const count = state => ledger.filter(group => group.state === state).length;
   console.log(`${ledger.length} error groups. ${Object.values(STATES).map(state => `${state}: ${count(state)}`).join(' | ')}`);
   for (const state of options.all ? Object.values(STATES) : ATTENTION) {
-    const rows = ledger.filter(group => group.state === state).sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || b.people - a.people);
-    if (rows.length === 0) continue;
-    console.log(`\n== ${state} (${rows.length})`);
-    for (const row of rows) {
-      const fix = row.revision ? ` ${row.revision.slice(0, 9)}${row.fixedIn ? ` in ${row.fixedIn}` : ''}` : '';
-      console.log(`${row.fingerprint.slice(0, 12)} | ${row.people} people${row.peopleSinceFix === null ? '' : ` (${row.peopleSinceFix} since the fix)`}${row.automated ? ` + ${row.automated} automated` : ''} | ${row.lastSeen.slice(0, 10)} on ${row.lastVersion}${fix} | ${row.message.slice(0, 110)}`);
+    const inState = ledger.filter(group => group.state === state).sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || b.people - a.people);
+    // Server groups count occurrences, not people: listed apart so their numbers are not read as affected users.
+    for (const [suffix, rows] of [['', inState.filter(row => !row.server)], [', server functions', inState.filter(row => row.server)]]) {
+      if (rows.length === 0) continue;
+      console.log(`\n== ${state}${suffix} (${rows.length})`);
+      for (const row of rows) {
+        const fix = row.revision ? ` ${row.revision.slice(0, 9)}${row.fixedIn ? ` in ${row.fixedIn}` : ''}` : '';
+        const unit = row.server ? 'occurrences' : 'people';
+        console.log(`${row.fingerprint.slice(0, 12)} | ${row.people} ${unit}${row.peopleSinceFix === null ? '' : ` (${row.peopleSinceFix} since the fix)`}${row.automated ? ` + ${row.automated} automated` : ''} | ${row.lastSeen.slice(0, 10)} on ${row.lastVersion}${fix} | ${row.message.slice(0, 110)}`);
+      }
     }
   }
   console.log('\nMark a group: ssh fassandra.de node /home/admin/masterselects-social/current/repair/status-cli.mjs set <fingerprint> fixed|ignored --by <agent> [--revision <commit>] --note "<tests and platforms>"');

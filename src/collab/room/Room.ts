@@ -1,16 +1,46 @@
 import type { CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
 import { Sequencer, type SequencerConnection, type SequencerStore } from '../sequencer/Sequencer';
-import { ROLE_RANK, ROOM_HOST, type OrderPosition, type RoomClientMessage, type RoomIdentity, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
+import {
+  ROLE_RANK,
+  ROOM_HOST,
+  type OrderPosition,
+  type RoomClientMessage,
+  type RoomIdentity,
+  type RoomMode,
+  type RoomPeer,
+  type RoomServerMessage,
+} from './roomProtocol';
 
 /** Time for a reload or a short network gap before another device takes over. */
 export const HOST_GRACE_MS = 5000;
 export const ROOM_LIMITS = { signalChars: 64 * 1024, stateChunks: 4096 } as const;
 /** `host` orders the edits, `term` is the one it opened. `vacantSince`: when the last host left. */
-export interface RoomRecord { mode: RoomMode; host: string | null; term: string | null; vacantSince: number | null; /** The host that left. */ left?: string | null }
-export interface RoomStorage { read(): RoomRecord | null; save(record: RoomRecord): void }
-export interface RoomConnection { send(message: RoomServerMessage): void; close(reason: string): void; /** Survives hibernation of the room. */ remember?(session: RoomSession): void }
-export interface RoomSession { identity: RoomIdentity; deviceId: string | null; position: OrderPosition; /** The invitation of this connection created the membership. */ admitted?: true }
-interface Link extends RoomSession { connection: RoomConnection; order: SequencerConnection }
+export interface RoomRecord {
+  mode: RoomMode;
+  host: string | null;
+  term: string | null;
+  vacantSince: number | null;
+  /** The host that left. */ left?: string | null;
+}
+export interface RoomStorage {
+  read(): RoomRecord | null;
+  save(record: RoomRecord): void;
+}
+export interface RoomConnection {
+  send(message: RoomServerMessage): void;
+  close(reason: string): void;
+  /** Survives hibernation of the room. */ remember?(session: RoomSession): void;
+}
+export interface RoomSession {
+  identity: RoomIdentity;
+  deviceId: string | null;
+  position: OrderPosition;
+  /** The invitation of this connection created the membership. */ admitted?: true;
+}
+interface Link extends RoomSession {
+  connection: RoomConnection;
+  order: SequencerConnection;
+}
 
 /**
  * Where the participants of one shared project meet. It keeps members and invitations, passes connection data
@@ -23,10 +53,20 @@ export class Room {
   private readonly store: SequencerStore;
   private readonly now: () => number;
   private readonly wake: (at: number) => void;
-  private incoming: { from: string; id: string; rules: number; lineage: OrderLineage; chunks: Map<number, SnapshotChunk> } | null = null;
+  private incoming: {
+    from: string;
+    id: string;
+    rules: number;
+    lineage: OrderLineage;
+    chunks: Map<number, SnapshotChunk>;
+  } | null = null;
   /** `wake` must call `elect` at the given time. */
   constructor(storage: RoomStorage, store: SequencerStore, wake: (at: number) => void, now: () => number = Date.now) {
-    this.storage = storage; this.store = store; this.wake = wake; this.now = now; this.sequencer = new Sequencer(store, now);
+    this.storage = storage;
+    this.store = store;
+    this.wake = wake;
+    this.now = now;
+    this.sequencer = new Sequencer(store, now);
   }
   /** The person who shares the project opens the room and manages it. */
   create(owner: RoomIdentity): boolean {
@@ -40,37 +80,51 @@ export class Room {
   /** False when the person is no member and has no valid invitation. */
   connect(connection: RoomConnection, identity: RoomIdentity, secretHash: string | null): boolean {
     if (!this.storage.read()) return false;
-    const { memberId, name, kind, guest } = identity, person = { memberId, name, kind, ...(guest ? { guest } : {}) };
+    const { memberId, name, kind, guest } = identity,
+      person = { memberId, name, kind, ...(guest ? { guest } : {}) };
     if (identity.formerly) this.adopt(identity, identity.formerly);
     const known = this.sequencer.member(memberId);
     if (secretHash) this.sequencer.redeem(person, secretHash, identity.edits);
     const member = this.sequencer.member(memberId);
     if (!member || (guest && !identity.edits && ROLE_RANK[member.role] > ROLE_RANK.comment)) return false;
     if (member.name !== name) this.store.saveMember({ ...member, name });
-    this.restore(connection, { identity, deviceId: null, position: { term: null, sequence: 0 }, ...(known ? {} : { admitted: true as const }) });
+    this.restore(connection, {
+      identity,
+      deviceId: null,
+      position: { term: null, sequence: 0 },
+      ...(known ? {} : { admitted: true as const }),
+    });
     return true;
   }
   /** A guest signed in: the account takes over the place, so the project on that device stays connected. */
   private adopt({ memberId, name, kind }: RoomIdentity, formerly: string): void {
-    const guest = this.sequencer.member(formerly), member = this.sequencer.member(memberId);
+    const guest = this.sequencer.member(formerly),
+      member = this.sequencer.member(memberId);
     if (!guest?.guest) return;
     this.store.transact(() => {
-      if (!member || ROLE_RANK[member.role] < ROLE_RANK[guest.role]) this.store.saveMember({ ...member, memberId, name, kind, role: guest.role });
+      if (!member || ROLE_RANK[member.role] < ROLE_RANK[guest.role])
+        this.store.saveMember({ ...member, memberId, name, kind, role: guest.role });
       this.store.removeMember(formerly);
     });
-    for (const link of [...this.links.values()]) if (link.identity.memberId === formerly) this.refuse(link, 'membership');
+    for (const link of [...this.links.values()])
+      if (link.identity.memberId === formerly) this.refuse(link, 'membership');
   }
   /** Brings a connection back that outlived the room object. */
   restore(connection: RoomConnection, session: RoomSession): void {
-    const order: SequencerConnection = { send: (message: CollabServerMessage) => connection.send({ type: 'order', message }), close: reason => connection.close(reason) };
+    const order: SequencerConnection = {
+      send: (message: CollabServerMessage) => connection.send({ type: 'order', message }),
+      close: reason => connection.close(reason),
+    };
     this.links.set(connection, { ...session, connection, order });
-    if (session.deviceId && this.storage.read()?.mode === 'room') this.sequencer.connect(order, session.identity.memberId, session.deviceId);
+    if (session.deviceId && this.storage.read()?.mode === 'room')
+      this.sequencer.connect(order, session.identity.memberId, session.deviceId);
     connection.remember?.(session);
   }
   disconnect(connection: RoomConnection): void {
     const link = this.links.get(connection);
     if (!link) return;
-    this.links.delete(connection); this.sequencer.disconnect(link.order);
+    this.links.delete(connection);
+    this.sequencer.disconnect(link.order);
     if (!link.deviceId || this.link(link.deviceId)) return;
     if (this.record.host === link.deviceId) this.vacate();
     this.announce();
@@ -80,54 +134,118 @@ export class Room {
     const link = this.links.get(connection);
     if (!link) return;
     const member = this.sequencer.member(link.identity.memberId);
-    if (!member) { this.refuse(link, 'membership'); return; }
-    if (message.type === 'join') { this.join(link, message); return; }
+    if (!member) {
+      this.refuse(link, 'membership');
+      return;
+    }
+    if (message.type === 'join') {
+      this.join(link, message);
+      return;
+    }
     if (message.type === 'withdraw') {
       // The same person may have joined in another tab meanwhile.
-      if (!link.admitted || [...this.links.values()].some(other => other !== link && other.identity.memberId === member.memberId)) return;
-      this.store.removeMember(member.memberId); this.refuse(link, 'membership'); return;
+      if (
+        !link.admitted ||
+        [...this.links.values()].some(other => other !== link && other.identity.memberId === member.memberId)
+      )
+        return;
+      this.store.removeMember(member.memberId);
+      this.refuse(link, 'membership');
+      return;
     }
-    if (!link.deviceId) { this.refuse(link, 'device'); return; }
+    if (!link.deviceId) {
+      this.refuse(link, 'device');
+      return;
+    }
     switch (message.type) {
-      case 'position': link.position = message.position; this.remember(link); this.elect(); break;
+      case 'position':
+        link.position = message.position;
+        this.remember(link);
+        this.elect();
+        break;
       case 'hosting':
         if (this.record.host !== link.deviceId) break;
-        link.position = { ...link.position, term: message.term }; this.remember(link);
-        this.storage.save({ ...this.record, term: message.term }); break;
+        link.position = { ...link.position, term: message.term };
+        this.remember(link);
+        this.storage.save({ ...this.record, term: message.term });
+        break;
       case 'signal':
-        if (JSON.stringify(message.data).length <= ROOM_LIMITS.signalChars) this.link(message.to)?.connection.send({ type: 'signal', from: link.deviceId, memberId: member.memberId, data: message.data });
+        if (JSON.stringify(message.data).length <= ROOM_LIMITS.signalChars)
+          this.link(message.to)?.connection.send({
+            type: 'signal',
+            from: link.deviceId,
+            memberId: member.memberId,
+            data: message.data,
+          });
         break;
       case 'manage':
         if (member.role !== 'manage') break;
         this.sequencer.manage(message.message);
-        for (const other of [...this.links.values()]) if (!this.sequencer.member(other.identity.memberId)) this.refuse(other, 'membership');
-        this.announce(); break;
-      case 'mode': if (member.role === 'manage') this.setMode(link, message.mode); break;
-      case 'state': if (link.deviceId === this.record.host) this.takeState(link.deviceId, message); break;
-      case 'order': if (this.record.host === ROOM_HOST) this.sequencer.receive(link.order, message.message); break;
+        for (const other of [...this.links.values()])
+          if (!this.sequencer.member(other.identity.memberId)) this.refuse(other, 'membership');
+        this.announce();
+        break;
+      case 'mode':
+        if (member.role === 'manage') this.setMode(link, message.mode);
+        break;
+      case 'state':
+        if (link.deviceId === this.record.host) this.takeState(link.deviceId, message);
+        break;
+      case 'order':
+        if (this.record.host === ROOM_HOST) this.sequencer.receive(link.order, message.message);
+        break;
     }
   }
 
-  private get record(): RoomRecord { return this.storage.read()!; }
-  private link(deviceId: string): Link | undefined { return [...this.links.values()].find(link => link.deviceId === deviceId); }
-  private remember(link: Link): void { link.connection.remember?.({ identity: link.identity, deviceId: link.deviceId, position: link.position, ...(link.admitted ? { admitted: link.admitted } : {}) }); }
+  private get record(): RoomRecord {
+    return this.storage.read()!;
+  }
+  private link(deviceId: string): Link | undefined {
+    return [...this.links.values()].find(link => link.deviceId === deviceId);
+  }
+  private remember(link: Link): void {
+    link.connection.remember?.({
+      identity: link.identity,
+      deviceId: link.deviceId,
+      position: link.position,
+      ...(link.admitted ? { admitted: link.admitted } : {}),
+    });
+  }
   private join(link: Link, message: Extract<RoomClientMessage, { type: 'join' }>): void {
     const other = this.link(message.deviceId);
     if (other && other !== link) {
-      if (other.identity.memberId !== link.identity.memberId) { this.refuse(link, 'device'); return; }
-      this.links.delete(other.connection); this.sequencer.disconnect(other.order); other.connection.close('replaced');
+      if (other.identity.memberId !== link.identity.memberId) {
+        this.refuse(link, 'device');
+        return;
+      }
+      this.links.delete(other.connection);
+      this.sequencer.disconnect(other.order);
+      other.connection.close('replaced');
     }
-    link.deviceId = message.deviceId; link.position = message.position; this.remember(link);
+    link.deviceId = message.deviceId;
+    link.position = message.position;
+    this.remember(link);
     const { record } = this;
     if (record.mode === 'room') this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);
-    else if (message.hosting && this.mayHost(link) && message.hosting === record.term && (record.host === null || record.host === link.deviceId)) this.storage.save({ ...record, host: link.deviceId, vacantSince: null });
+    else if (
+      message.hosting &&
+      this.mayHost(link) &&
+      message.hosting === record.term &&
+      (record.host === null || record.host === link.deviceId)
+    )
+      this.storage.save({ ...record, host: link.deviceId, vacantSince: null });
     else if (record.host === link.deviceId) this.vacate(); // it started again and no longer holds the order
     this.announce();
     // The device everybody is waiting for is back: nobody else could know more.
     this.elect(message.position.term === record.term && this.record.left === link.deviceId);
   }
   private vacate(): void {
-    this.storage.save({ ...this.record, host: null, left: this.record.host ?? this.record.left, vacantSince: this.now() });
+    this.storage.save({
+      ...this.record,
+      host: null,
+      left: this.record.host ?? this.record.left,
+      vacantSince: this.now(),
+    });
     for (const link of this.links.values()) if (link.deviceId) link.connection.send({ type: 'position-wanted' });
     this.wake(this.now() + HOST_GRACE_MS);
   }
@@ -141,37 +259,57 @@ export class Room {
     if (!record || record.mode !== 'device' || record.host !== null) return;
     if (!now && record.vacantSince !== null && this.now() < record.vacantSince + HOST_GRACE_MS) return;
     // Someone who is still joining has no project state to continue from.
-    const [next] = [...this.links.values()].filter(link => this.mayHost(link) && link.position.term !== null).toSorted((a, b) =>
-      Number(b.position.term === record.term) - Number(a.position.term === record.term) || b.position.sequence - a.position.sequence);
+    const [next] = [...this.links.values()]
+      .filter(link => this.mayHost(link) && link.position.term !== null)
+      .toSorted(
+        (a, b) =>
+          Number(b.position.term === record.term) - Number(a.position.term === record.term) ||
+          b.position.sequence - a.position.sequence,
+      );
     if (!next) return;
-    this.storage.save({ ...record, host: next.deviceId, vacantSince: null }); this.announce();
+    this.storage.save({ ...record, host: next.deviceId, vacantSince: null });
+    this.announce();
   }
 
   private setMode(link: Link, mode: RoomMode): void {
     if (mode === this.record.mode) return;
     if (mode === 'device') {
       for (const other of this.links.values()) this.sequencer.disconnect(other.order);
-      this.storage.save({ ...this.record, mode, host: null, vacantSince: null }); this.vacate(); this.announce(); return;
+      this.storage.save({ ...this.record, mode, host: null, vacantSince: null });
+      this.vacate();
+      this.announce();
+      return;
     }
     const host = this.record.host === null ? undefined : this.link(this.record.host);
     if (!link.identity.cloud || !host) link.connection.send({ type: 'refused', code: 'cloud' });
     else host.connection.send({ type: 'state-wanted' });
-    if (link.identity.cloud && host) this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], chunks: new Map() };
+    if (link.identity.cloud && host)
+      this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], chunks: new Map() };
   }
   private takeState(from: string, { rules, lineage, chunk }: Extract<RoomClientMessage, { type: 'state' }>): void {
     if (this.incoming?.from !== from || chunk.count > ROOM_LIMITS.stateChunks) return; // only after a manager asked for it
-    if (this.incoming.id !== chunk.snapshotId) this.incoming = { from, id: chunk.snapshotId, rules, lineage, chunks: new Map() };
+    if (this.incoming.id !== chunk.snapshotId)
+      this.incoming = { from, id: chunk.snapshotId, rules, lineage, chunks: new Map() };
     this.incoming.chunks.set(chunk.index, chunk);
     if (this.incoming.chunks.size < chunk.count) return;
-    const chunks = [...this.incoming.chunks.values()].toSorted((a, b) => a.index - b.index); this.incoming = null;
+    const chunks = [...this.incoming.chunks.values()].toSorted((a, b) => a.index - b.index);
+    this.incoming = null;
     this.sequencer.takeOver(rules, lineage, this.sequencer.members(), chunks);
-    this.storage.save({ mode: 'room', host: ROOM_HOST, term: this.store.room()!.lineage.at(-1)!.term, vacantSince: null });
-    for (const link of this.links.values()) if (link.deviceId) this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);
+    this.storage.save({
+      mode: 'room',
+      host: ROOM_HOST,
+      term: this.store.room()!.lineage.at(-1)!.term,
+      vacantSince: null,
+    });
+    for (const link of this.links.values())
+      if (link.deviceId) this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);
     this.announce();
   }
 
   private announce(): void {
-    const { mode, host } = this.record, members = this.sequencer.members(), online = [...this.links.values()].filter(link => link.deviceId);
+    const { mode, host } = this.record,
+      members = this.sequencer.members(),
+      online = [...this.links.values()].filter(link => link.deviceId);
     const peers: RoomPeer[] = online.map(link => ({ deviceId: link.deviceId!, memberId: link.identity.memberId }));
     for (const link of online) {
       const member = members.find(candidate => candidate.memberId === link.identity.memberId);
@@ -181,6 +319,8 @@ export class Room {
     }
   }
   private refuse(link: Link, code: 'membership' | 'device'): void {
-    link.connection.send({ type: 'refused', code }); this.disconnect(link.connection); link.connection.close(code);
+    link.connection.send({ type: 'refused', code });
+    this.disconnect(link.connection);
+    link.connection.close(code);
   }
 }

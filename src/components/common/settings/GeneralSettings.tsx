@@ -10,6 +10,7 @@ import {
 import { requestShortcutDisplayPreview } from '../shortcutDisplayPreview';
 import { OutputSettings } from './OutputSettings';
 import { AIFeaturesSettings } from './AIFeaturesSettings';
+import { AgentAccessSettings } from './AgentAccessSettings';
 import { ProductAnalyticsSettings } from './ProductAnalyticsSettings';
 import { ScrubCacheSettings } from './ScrubCacheSettings';
 import { UndurableMediaCopySetting } from './UndurableMediaCopySetting';
@@ -217,6 +218,8 @@ export function GeneralSettings() {
 
       {/* AI Features */}
       <AIFeaturesSettings embedded />
+
+      <AgentAccessSettings />
     </div>
   );
 }

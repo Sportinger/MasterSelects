@@ -23,8 +23,7 @@ export class SplatBranchSortCache {
       this.entries.delete(first);
     }
     const ids = indices ?? compactCropIndices(source, sourceCount, sampling, []);
-    const scene = { ...base, workerSorter: null, workerSortedBindGroup: null, activeWorkerSortedBindGroup: null,
-      framesSinceSort: 0 } as SplatSceneGpuResources;
+    const scene = { ...base, workerSorter: null, workerSortedBindGroup: null, activeWorkerSortedBindGroup: null } as SplatSceneGpuResources;
     try {
       scene.workerSorter = new SplatOrderSorter(device, cacheId, source, ids.length, ids);
       scene.workerSortedBindGroup = createSplatDataBindGroup(device, layout, base.splatBuffer, scene.workerSorter.orderBuffer, 'splat-branch-worker');

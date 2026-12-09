@@ -1,4 +1,5 @@
 import type { ToolResult } from '../types';
+import type { CallerContext } from '../policy';
 import { validateFilePath } from '../../security/fileAccessBroker';
 
 let opening = false;
@@ -21,7 +22,7 @@ async function openWorkspaceProject(directory: string, projectFileService: Proje
 }
 
 /** Explicit dev operation; project changes are never part of a timeline undo batch. */
-export async function handleOpenLocalProject(args: Record<string, unknown>): Promise<ToolResult> {
+export async function handleOpenLocalProject(args: Record<string, unknown>, callerContext?: CallerContext): Promise<ToolResult> {
   if (opening) return { success: false, error: 'Another project is currently opening.' };
   const directory = typeof args.directory === 'string' ? args.directory.trim().replace(/\\/g, '/').replace(/\/+$/, '') : '';
   if (/\.msproj$/i.test(directory)) return { success: false, error: 'Supply the project folder, not the .msproj file.' };
@@ -29,6 +30,10 @@ export async function handleOpenLocalProject(args: Record<string, unknown>): Pro
   const viaWorkspace = await import('../../workspaceRoots')
     .then((module) => module.isWorkspacePath(directory))
     .catch(() => false);
+  if (!viaWorkspace && callerContext === 'agentAccess') {
+    // Agent access reads no files by path: only folders the user granted in the folder picker.
+    return { success: false, error: 'Agent access opens projects only inside a folder you granted. Call grantWorkspaceRoot for a parent folder first.' };
+  }
   if (!viaWorkspace) {
     const validation = validateFilePath(directory);
     if (!validation.allowed) return { success: false, error: `Project folder access denied: ${validation.reason}` };
