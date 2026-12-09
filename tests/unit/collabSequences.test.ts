@@ -3,6 +3,7 @@ import { answerMedia, type MediaOffer } from '../../src/services/collab/media/me
 import { newSubfolder, placeFile } from '../../src/services/collab/media/originalDownload';
 import { withFrameFiles } from '../../src/services/collab/media/sequenceFrames';
 import { createInitialRestoredMediaSource } from '../../src/stores/timeline/serialization/loadStateMediaClipData';
+import { useTimelineStore } from '../../src/stores/timeline';
 import { useMediaStore, type MediaFile } from '../../src/stores/mediaStore';
 
 vi.unmock('../../src/stores/mediaStore');
@@ -145,4 +146,53 @@ it('keeps the saved settings of a 3D clip whose file is not here yet', () => {
   expect(
     createInitialRestoredMediaSource({ sourceType: 'gaussian-splat', ...splat } as never, {} as never, none),
   ).toMatchObject(splat);
+});
+it('saves a 3D clip unchanged that was opened before its file and then moved', async () => {
+  const media = { id: 'late', name: 'church', type: 'model', parentId: null, createdAt: 0 };
+  const splat = { id: 'late-splat', name: 'garden', type: 'gaussian-splat', parentId: null, createdAt: 0 };
+  useMediaStore.setState({ files: [media, splat] as unknown as MediaFile[] });
+  const common = { trackId: 'v', startTime: 0, duration: 5, inPoint: 0, outPoint: 5, effects: [], is3D: true };
+  const kept = {
+    model: {
+      modelSequence: { fps: 30, frameCount: 1, frames: [{ name: '0.glb' }] },
+      modelPrimitiveIndex: 2,
+      modelMaterialSettings: { roughness: 1 },
+    },
+    splat: {
+      gaussianSplatSequence: { fps: 30, frameCount: 1, frames: [{ name: '0.ply' }] },
+      gaussianSplatSettings: { render: { splatScale: 2 } },
+    },
+  };
+  const clips = [
+    { ...common, id: 'model', name: 'church', mediaFileId: 'late', sourceType: 'model', ...kept.model },
+    {
+      ...common,
+      id: 'splat',
+      name: 'garden',
+      startTime: 6,
+      mediaFileId: 'late-splat',
+      sourceType: 'gaussian-splat',
+      ...kept.splat,
+    },
+  ];
+  const tracks = [{ id: 'v', name: 'Video 1', type: 'video', height: 60, muted: false, visible: true, solo: false }];
+  await useTimelineStore
+    .getState()
+    .loadState({
+      tracks,
+      clips,
+      playheadPosition: 0,
+      duration: 60,
+      zoom: 50,
+      scrollX: 0,
+      inPoint: null,
+      outPoint: null,
+      loopPlayback: false,
+    } as never);
+  useTimelineStore.setState(state => ({
+    clips: state.clips.map(clip => ({ ...clip, startTime: clip.startTime + 20 })),
+  }));
+  const saved = useTimelineStore.getState().getSerializableState().clips;
+  expect(saved.find(clip => clip.id === 'model')).toMatchObject({ startTime: 20, ...kept.model });
+  expect(saved.find(clip => clip.id === 'splat')).toMatchObject({ startTime: 26, ...kept.splat });
 });

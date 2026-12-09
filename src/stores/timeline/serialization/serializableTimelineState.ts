@@ -170,6 +170,7 @@ function createSerializableClip(
     is3D: clip.is3D || undefined,
     threeDEffectorsEnabled: dataOnlySource?.threeDEffectorsEnabled,
     meshType: clip.meshType ?? dataOnlySource?.meshType,
+    modelSequence: dataOnlySource?.type === 'model' ? dataOnlySource.modelSequence : undefined,
     modelPrimitiveIndex: dataOnlySource?.type === 'model' ? dataOnlySource.modelPrimitiveIndex : undefined,
     modelMaterialSettings: dataOnlySource?.type === 'model' ? dataOnlySource.modelMaterialSettings : undefined,
     cameraSettings: dataOnlySource?.type === 'camera' ? dataOnlySource.cameraSettings : undefined,
