@@ -436,16 +436,14 @@ injected runtime asset interface. The editor adapter owns store lookups and
 render requests; a device-local registry accepts uploaded bitmaps and mesh data
 without importing the editor host. This allows the same GPU simulation and
 renderer to run in a Worker with a transferred OffscreenCanvas. The editor's
-shared 3D path still runs on the main thread until worker-host routing, scene
-transport, audio evaluation and runtime diagnostics are connected.
+shared 3D path runs on the main thread by default; the Worker host is an opt-in
+for local development (`?renderHost=worker-gpu-only`, see below).
 
 `FlockSimulationRuntime` now owns the same persistent GPU sessions, source-time
 mapping, keyframe invalidation, checkpoints and precompute in either execution
 realm. Its injected host provides render notifications, status delivery, assets
 and audio analysis access. The main-thread registry is an adapter; a worker can
-use the runtime without importing timeline/media stores. This removes duplicate
-simulation orchestration from the migration, but does not yet switch the editor
-preview to the worker host.
+use the runtime without importing timeline/media stores.
 
 The native scene's `FlockPass` also receives its runtime from its scene owner.
 Its collection, simulation preparation and opaque/transparent drawing run in
@@ -456,7 +454,7 @@ still defaults to the main-thread adapter.
 `NativeSceneRenderer` supplies live host callbacks for simulation, playback state
 and media fingerprints; worker owners can supply equivalent snapshots. A real
 Worker check renders Flock together with native mesh geometry and verifies their
-shared depth. This boundary does not yet route editor compositions to the Worker.
+shared depth.
 
 The existing Worker GPU frame stack accepts a versioned native-scene payload for
 Flock, primitive meshes and light layers. Its target owns persistent scene and simulation state
@@ -489,8 +487,8 @@ Presented Worker frames return Flock simulation steps, memory, timings, checkpoi
 and device limits. The active composition's inspector reads this Worker status;
 nested occurrences remain separate under render-host diagnostics (`flockStatus`).
 Changing composition or detaching a target cannot expose a stale Main status as
-Worker progress. Precompute, particle sampling and cache mutation still await
-Worker command routing; requests do not operate on the dormant Main backend.
+Worker progress. Precompute, Cancel and Clear cache are routed to the Worker (see below);
+particle sampling is not.
 `getStats.flockGpu` selects measurements from the active scene renderer and labels
 them with `source: worker` or `source: main`. Worker frame results include their
 device's latest completed GPU timing samples and point counts. `capturedAt` is the
@@ -525,8 +523,7 @@ completed steps and a computing status. The host requests a fresh frame from the
 current editor state; expired frame resources are never reused. A newer seek or
 replaced target suppresses continuation of the old request. Errors without
 completed progress stop instead of triggering an unbounded retry loop.
-Other 3D layer kinds, scene effectors, gizmos and complete
-cache control routing remain outstanding; this is not yet the full Worker migration.
+Other 3D layer kinds, scene effectors and gizmos are not supported in the Worker host.
 
 Local development starts with the main renderer, like production.
 `?renderHost=worker-gpu-only` opts in to the strict Worker host for that page load.
@@ -585,8 +582,8 @@ discretization backs tests and the low-count fallback. The grid is capped at
 collision. A typical graph is Grid Emitter -> Curl Flow + Home Pull + Drag ->
 Simulation (min speed 0) -> Points in Image color mode.
 
-Flock clips render only in the main-thread render host (like all shared-scene
-3D today). Color, masks and 2D clip effects are not offered for flock clips;
+Flock clips render in the main-thread render host, except in the opt-in Worker host
+for local development. Color, masks and 2D clip effects are not offered for flock clips;
 use nested compositions for image-space treatment.
 
 ---

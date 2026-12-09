@@ -190,10 +190,9 @@ under `public/wasm/brush/`.
 
 Training requires WebGPU and the `subgroups` adapter feature. The status bar
 shows the selected adapter and disables training when the capability is
-missing. Brush training is currently also disabled on mobile and AMD browser
-adapters because the present WebAssembly backend can trigger an unrecoverable
-WebGPU/WASM failure that takes down the editor tab; rough preview and existing
-splat import remain available on those devices.
+missing; rough preview and existing splat import remain available then. Training
+needs a lot of GPU memory and heats the device. On mobile devices the panel
+preselects the **Mobile** preset, which limits both.
 
 | Preset | Iterations | Max input resolution | Frames used | Frame cap | Splat cap | Scene cache |
 |---|---:|---:|---|---:|---:|---:|
@@ -236,8 +235,8 @@ it does not create a separate camera clip or run dense reconstruction. See
   Brush training are browser-local. The browser solver is an efficient sparse
   SfM implementation, not a full COLMAP bundle-adjustment replacement.
 - Mobile can extract frames, validate ZIP datasets, create rough previews, and
-  render imported splats. In-browser Brush training is currently gated off;
-  the Mobile preset remains available for future compatible backends.
+  render imported splats. Brush training is available there when the GPU has
+  `subgroups`.
 
 ## Verification
 
