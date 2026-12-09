@@ -590,7 +590,7 @@ use nested compositions for image-space treatment.
 
 ## Audio modulation
 
-**Audio Level** reads the [source loudness](Audio.md#source-loudness) of a timeline
+**Audio Level** reads the [source loudness](Audio-Internals.md#source-loudness) of a timeline
 audio clip, mapped from flock source time through both clips' timeline placement.
 A missing analysis starts on its own. Until it is ready the node outputs the floor
 value and reports that; the finished analysis resimulates the clip.

@@ -44,4 +44,4 @@ The first time, the top camera stays in the picture wherever it has film, and th
 
 ## Technical details
 
-[Multicam internals](./Timeline-Edit-Internals.md#multicam) · [Sound sync](./Audio.md#multicam-and-analysis)
+[Multicam internals](./Timeline-Edit-Internals.md#multicam) · [Sound sync](./Audio-Processing-Internals.md#multicam-and-analysis)
