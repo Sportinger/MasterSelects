@@ -38,6 +38,7 @@ import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
 import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation, guestSecret } from './roomSocket';
 import { TransferMeter } from './media/transferMeter';
 import { joinLoad, type JoinLoad } from './media/joinLoad';
+import { keepPendingProjectVersion } from './keepVersion';
 import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
@@ -169,9 +170,14 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     messages: [...idle.messages, ...(session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [])] }; });
   const unsealed = !record.key && !record.lan, closed = unsealed || record.lan !== undefined && !hasCollabFeature('network');
   if (unsealed) setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'This project is no longer connected to others', detail: 'It was shared before sharing was encrypted. To work together again, share a duplicate of it.' }] }));
+  let keepChecked = false;
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
-    status: status => { if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state); },
+    status: status => {
+      if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
+      // "Keep this version": sent once the room has caught up, measured from the newest state everyone has.
+      if (status.state === 'live' && !keepChecked) { keepChecked = true; void keepPendingProjectVersion(session, project); }
+    },
     presence: heardPresence,
   });
   setState({ waiting: project.client.pending.length });
