@@ -1,4 +1,5 @@
-import type { EntityWrite } from '../../collab/operations/aggregate';
+import { rootKey, type EntityWrite } from '../../collab/operations/aggregate';
+import { canonicalJson } from '../project/repository/segments/canonical';
 import type { UndoableOperation } from '../../collab/operations/undoOperation';
 import { isAgentRequestRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 
@@ -13,12 +14,33 @@ export class UndoStack {
   get canUndo(): boolean { return this.undo.length > 0; }
   get canRedo(): boolean { return this.redo.length > 0; }
   edited(operationId: string, source: string, writes: readonly EntityWrite[], overlaps: readonly string[]): void {
-    if (isSystemRevisionSource(source)) return;
+    if (isSystemRevisionSource(source)) { this.absorb(writes); return; }
     const last = this.undo.at(-1);
     if (last && isAgentRequestRevisionSource(source) && last.source === source) last.operations.push({ operationId, writes, overlaps });
     else this.undo.push({ source, operations: [{ operationId, writes, overlaps }] });
     if (this.undo.length > MAX_STEPS) this.undo.shift();
     this.redo = [];
+  }
+  /**
+   * A background result of this device (media load, waveform, proxy) that writes to what an own step wrote finishes that
+   * step: it becomes the step's latest value, so undo still recognizes the value as its own and takes the step back
+   * whole, the late result with it. Without this, the guard sees a changed clip and keeps the whole paste.
+   */
+  private absorb(writes: readonly EntityWrite[]): void {
+    for (const write of writes) {
+      const root = rootKey(write.entityKey);
+      for (const step of this.undo.toReversed()) {
+        const operation = step.operations.toReversed().find(candidate => candidate.writes.some(own => rootKey(own.entityKey) === root));
+        if (!operation) continue;
+        const index = operation.writes.findIndex(own => own.entityKey === write.entityKey);
+        const own = index >= 0 ? operation.writes[index]! : null;
+        // Only a result that continues from the own value: a value someone else set in between stays theirs.
+        if (own && canonicalJson(own.after) !== canonicalJson(write.before)) break;
+        const next = own ? { ...own, after: write.after } : { entityKey: write.entityKey, before: write.before, after: write.after };
+        operation.writes = index >= 0 ? operation.writes.with(index, next) : [...operation.writes, next];
+        break;
+      }
+    }
   }
   /** The shared order gave an operation its final effect, which can differ from the first local one. */
   confirmed(operationId: string, writes: readonly EntityWrite[]): void {

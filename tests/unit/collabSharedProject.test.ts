@@ -87,6 +87,15 @@ describe('undo per person', () => {
     await ann.coordinator.redoRevision(); network.settle();
     expect(await contentHash(ben.entities)).toBe(before);
   });
+  it('takes back a paste whose late media load wrote to the pasted clip in the background', async () => {
+    const { network, ann, ben } = await setup();
+    ann.edit('Paste', new Draft(ann.entities).add(clipValue('x', 'v1', 20, 5)).changes); network.settle();
+    ann.edit('Load media', new Draft(ann.entities).patch('x', { name: 'loaded' }).changes, 'background'); network.settle();
+    ben.edit('Colour', new Draft(ben.entities).patch('b', { color: 'blue' }).changes); network.settle();
+    await ann.coordinator.undo(); network.settle();
+    for (const editor of [ann, ben]) { expect(clipsOf(editor.shown).map(idOf)).not.toContain('x'); expect(fieldOf(editor.shown, 'b', 'color')).toBe('blue'); }
+    expect(ann.notices).toEqual([]);
+  });
   it('does not take back a value someone else replaced, and says so once', async () => {
     const { network, ann, ben } = await setup();
     ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); network.settle();
