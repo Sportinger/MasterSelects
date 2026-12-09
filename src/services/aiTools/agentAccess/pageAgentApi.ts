@@ -45,9 +45,39 @@ export interface AgentAccessApi {
   info(): Promise<AgentAccessResult>;
   list(options?: { schemas?: boolean }): Promise<AgentAccessResult>;
   schema(name: string): Promise<AgentAccessResult>;
-  call(name: string, args?: Record<string, unknown>): Promise<AgentAccessResult>;
-  captureFrame(args?: Record<string, unknown>): Promise<AgentAccessResult>;
-  getFramesAtTimes(args: Record<string, unknown>): Promise<AgentAccessResult>;
+  call(name: string, args?: Record<string, unknown>, options?: AgentAccessCallOptions): Promise<AgentAccessResult>;
+  captureFrame(args?: Record<string, unknown>, options?: AgentAccessCallOptions): Promise<AgentAccessResult>;
+  getFramesAtTimes(args: Record<string, unknown>, options?: AgentAccessCallOptions): Promise<AgentAccessResult>;
+}
+
+export interface AgentAccessCallOptions {
+  /** How long the caller waits for the result, 1 s to 30 min. Default 2 min. */
+  timeoutMs?: number;
+}
+
+export const AGENT_ACCESS_DEFAULT_TIMEOUT_MS = 120_000;
+
+function callTimeoutMs(options: AgentAccessCallOptions | undefined): number {
+  const requested = options?.timeoutMs;
+  if (typeof requested !== 'number' || !Number.isFinite(requested)) return AGENT_ACCESS_DEFAULT_TIMEOUT_MS;
+  return Math.max(1_000, Math.min(1_800_000, Math.round(requested)));
+}
+
+function timeoutError(toolName: string, timeoutMs: number): string {
+  const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden'
+    ? ' The editor tab is hidden, and the browser slows hidden tabs down.'
+    : '';
+  return `Tool "${toolName}" did not answer within ${Math.round(timeoutMs / 1000)} s and may still be running.${hidden} `
+    + 'Check the state (getTimelineState) before you repeat it, or pass { timeoutMs } as the third argument for longer work.';
+}
+
+/** Never leaves the caller waiting: the result, or an error once the time limit has passed. */
+function withinTimeLimit(work: Promise<unknown>, toolName: string, timeoutMs: number): Promise<unknown> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<AgentAccessResult>((resolve) => {
+    timer = setTimeout(() => resolve({ success: false, error: timeoutError(toolName, timeoutMs) }), timeoutMs);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
 }
 
 function versionInfo(): Record<string, unknown> {
@@ -149,7 +179,7 @@ async function schema(name: string): Promise<AgentAccessResult> {
   return { success: true, data: { ...versionInfo(), ...summarize(definition, true) } };
 }
 
-async function call(name: string, args: Record<string, unknown> = {}): Promise<AgentAccessResult> {
+async function call(name: string, args: Record<string, unknown> = {}, options?: AgentAccessCallOptions): Promise<AgentAccessResult> {
   if (!isAgentAccessEnabled()) return { success: false, error: SWITCHED_OFF };
   if (typeof name !== 'string' || !name.trim()) return { success: false, error: 'call(name, args) needs a tool name.' };
   if (!isPlainObject(args)) return { success: false, error: 'call(name, args) needs args as a plain object, for example {}.' };
@@ -159,7 +189,7 @@ async function call(name: string, args: Record<string, unknown> = {}): Promise<A
   noteAgentAccessCall(toolName);
   try {
     // Unknown and closed tools go through as well: the policy gate refuses them and the audit records the attempt.
-    const result: unknown = await executeAITool(toolName, args, 'agentAccess');
+    const result: unknown = await withinTimeLimit(executeAITool(toolName, args, 'agentAccess'), toolName, callTimeoutMs(options));
     if (!isToolResult(result)) {
       return { success: false, error: `Tool "${toolName}" returned no result.`, ...(warnings.length > 0 ? { warnings } : {}) };
     }
@@ -186,8 +216,8 @@ export const agentAccessApi: AgentAccessApi = Object.freeze({
   list,
   schema,
   call,
-  captureFrame: (args: Record<string, unknown> = {}) => call('captureFrame', args),
-  getFramesAtTimes: (args: Record<string, unknown>) => call('getFramesAtTimes', args),
+  captureFrame: (args: Record<string, unknown> = {}, options?: AgentAccessCallOptions) => call('captureFrame', args, options),
+  getFramesAtTimes: (args: Record<string, unknown>, options?: AgentAccessCallOptions) => call('getFramesAtTimes', args, options),
 });
 
 type AgentAccessHost = typeof globalThis & { masterselects?: { agent?: AgentAccessApi } };

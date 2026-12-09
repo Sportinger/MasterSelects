@@ -44,7 +44,11 @@ const frames = await agent.getFramesAtTimes({ times: [0, 1, 2] });
 | `info()` | version of the app and of the interface, number of open and closed tools |
 | `list(options)` | every open tool with its description, and every closed tool with the reason |
 | `schema(name)` | one tool with its parameters |
-| `call(name, args)` | the tool's result; `warnings` names arguments the tool does not know |
+| `call(name, args, options)` | the tool's result; `warnings` names arguments the tool does not know |
+
+Every call answers within two minutes: a tool that takes longer comes back as an error saying it may still be running. Pass `{ timeoutMs }` as the third argument (up to 30 minutes) for longer work.
+
+The editor tab can stay in the background. The browser pauses drawing there, so `captureFrame` and `getFramesAtTimes` render their frames directly and add `hiddenTab: true` to the result; hidden tabs also run timers more slowly, so captures take a few seconds longer.
 
 The page also sends a `masterselects:agent-access` event with `detail.enabled` whenever the interface appears or goes away.
 
