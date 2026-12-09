@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.6.8",
+    "description": "Starting the editor is more robust when the browser refuses the first graphics request: every further attempt asks for a fresh graphics adapter, and a loss right after the start waits longer before trying again. This addresses editors that lost the GPU within seconds of loading, mostly on Windows. When the graphics cannot be recovered, the notice in the preview now has a Reload editor button; it reloads only after saving has finished. The Preview documentation is new: a short illustrated start page and one page per topic. The repository has a What is where map in the README, and three small top-level folders moved to where they belong.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.6.7",
     "description": "Timeline: both clip edges stop at the neighbor instead of growing over it; when a clip overwrites another, its linked sound stays on its track; Alt+drag moves only the clip you grab; an edit that would make clips overlap is not applied and says so, also for the AI agent and on the phone. Media panel: Ctrl or Cmd+click on a selected file takes it out of the selection again. On low tracks the edit bar inside a clip folds into a small counter so it no longer covers the clip. Product analytics now count how often projects are shared and joined and how often the chat is used, as numbers only, without room, names, file names or text; the setting and Do Not Track apply as before.",
     "section": "Release"
