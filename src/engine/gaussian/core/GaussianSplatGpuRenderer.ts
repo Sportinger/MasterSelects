@@ -249,6 +249,7 @@ export class GaussianSplatGpuRenderer {
   releaseSortView(viewKey: string): void {
     this.drawStreams.releaseView(viewKey, (streamKey) => this.sortPass.release(streamKey));
     for (const scene of this.sceneCache.values()) scene.workerSorter?.releaseView(viewKey);
+    for (const lod of this.lodScenes.values()) lod.releaseView(viewKey);
   }
 
   /** Release GPU resources for a clip */
@@ -379,7 +380,8 @@ export class GaussianSplatGpuRenderer {
       }
 
       if (maxSplats > 0) activeSplatCount = Math.min(activeSplatCount, maxSplats);
-      const lod = this.lodScenes.get(clipId)?.prepare(camera.viewMatrix, worldMatrix, options?.graphBranch, clipLocalTime, maxSplats);
+      const lod = this.lodScenes.get(clipId)?.prepare(camera.viewMatrix, worldMatrix, options?.graphBranch, clipLocalTime, maxSplats,
+        options?.sortViewKey);
       const graph = this.graphPass.execute(this.device, commandEncoder, this.splatDataBindGroupLayout!, clipId,
         scene, activeSplatBuffer, activeSplatCount, activeSplatBuffer === scene.splatBuffer ? this.meshPass.getSource(clipId) : undefined,
         options?.graphBranch, clipLocalTime, worldMatrix, camera, precise, lod);
