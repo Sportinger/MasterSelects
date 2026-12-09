@@ -113,12 +113,12 @@ const cases: UndoCase[] = [
   { action: 'remove a composition bake region', prepare: () => T().addCompositionVideoBakeRegion(1, 2), run: () => T().removeCompositionVideoBakeRegion(T().videoBakeRegions[0]!.id) },
   { action: 'set a motion parent', run: () => T().setClipParent('w', 'v') },
   { action: 'ripple delete', run: () => T().rippleDeleteSelection(['w']) },
-  { action: 'grade the whole camera', red: true, run: () => gradeWholeCamera('v') },
-  { action: 'grade clips separately', red: true, prepare: () => gradeWholeCamera('v'), run: () => releaseCameraGrade('v') },
-  { action: 'use the remote grade', red: true, run: () => setClipColorGradeMode('w', 'remote') },
-  { action: 'copy the local grade to remote', red: true, run: () => copyLocalColorGradeToRemote('v') },
-  { action: 'copy the remote grade to local', red: true, prepare: () => { setClipColorGradeMode('w', 'remote'); T().addColorNode('v'); copyLocalColorGradeToRemote('v'); }, run: () => copyRemoteColorGradeToLocal('w') },
-  { action: 'set full data levels', red: true, run: () => setMediaDataLevels('m1', 'full') },
+  { action: 'grade the whole camera', run: () => gradeWholeCamera('v') },
+  { action: 'grade clips separately', prepare: () => gradeWholeCamera('v'), run: () => releaseCameraGrade('v') },
+  { action: 'use the remote grade', run: () => setClipColorGradeMode('w', 'remote') },
+  { action: 'copy the local grade to remote', run: () => copyLocalColorGradeToRemote('v') },
+  { action: 'copy the remote grade to local', prepare: () => { setClipColorGradeMode('w', 'remote'); T().addColorNode('v'); copyLocalColorGradeToRemote('v'); }, run: () => copyRemoteColorGradeToLocal('w') },
+  { action: 'set full data levels', run: () => setMediaDataLevels('m1', 'full') },
 ];
 
 describe('one Undo step per user action in a repository session', () => {
