@@ -30,8 +30,10 @@ export interface RoomRecord {
   cloud?: boolean;
   /** Not paid for too long (functions/lib/cloudEnforcement.ts): read-only, it serves its state and takes nothing new. */
   locked?: boolean;
-  /** Switched off while the room kept the project: it drops it once a device reports having all of it. */
+  /** Switched off while the room kept the project: watching whether a device reports having all of it. */
   discardWhenSynced?: boolean;
+  /** A device has everything the switched-off room keeps: the server may remove it sooner (after telling the operator). */
+  synced?: boolean;
 }
 export interface RoomStorage {
   read(): RoomRecord | null;
@@ -229,21 +231,26 @@ export class Room {
     if (!cloud && record.mode === 'room') {
       this.toDevices();
       this.storage.save({ ...this.record, discardWhenSynced: true });
-    } else if (cloud && record.discardWhenSynced) this.storage.save({ ...this.record, discardWhenSynced: false });
+    } else if (cloud && record.discardWhenSynced) this.storage.save({ ...this.record, discardWhenSynced: false, synced: false });
     return true;
   }
-  /** Whether the room still keeps project content (a state or operations). */
-  hasContent(): boolean {
+  /**
+   * Whether the room still keeps project content (a state or operations), and whether a device has all of it. The
+   * room never drops it by itself: the server removes it only after the operator was told (cloudEnforcement.ts).
+   */
+  contentState(): { content: boolean; synced: boolean } {
     const room = this.store.room();
-    return !!room && (room.snapshot !== null || room.head > room.floor);
+    return { content: !!room && (room.snapshot !== null || room.head > room.floor), synced: this.storage.read()?.synced === true };
   }
-  /** A device reported its place: once one has everything the switched-off room kept, the room drops it. */
+  hasContent(): boolean {
+    return this.contentState().content;
+  }
+  /** A device reported its place: once one has everything the switched-off room kept, the room notes it. */
   private discardIfSynced(position: OrderPosition): void {
     const record = this.record, room = this.store.room();
-    if (!record.discardWhenSynced || record.mode !== 'device' || !room) return;
+    if (!record.discardWhenSynced || record.synced || record.mode !== 'device' || !room) return;
     if (position.term !== room.lineage.at(-1)?.term || position.sequence < room.head) return;
-    this.sequencer.discardContent();
-    this.storage.save({ ...this.record, discardWhenSynced: false });
+    this.storage.save({ ...this.record, synced: true });
   }
   /** Read-only while the cloud storage is not paid (only the server says so); devices stay connected and are told. */
   setLocked(locked: boolean): boolean {
@@ -261,7 +268,7 @@ export class Room {
     if (!record) return false;
     if (record.mode === 'room') this.toDevices();
     this.sequencer.discardContent();
-    this.storage.save({ ...this.record, cloud: false, locked: false, discardWhenSynced: false });
+    this.storage.save({ ...this.record, cloud: false, locked: false, discardWhenSynced: false, synced: false });
     this.announce();
     return true;
   }

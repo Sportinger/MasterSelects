@@ -94,7 +94,7 @@ describe('Keep in the cloud, in the dialog', () => {
     const alert = screen.getAllByRole('alert')[0]!.textContent!;
     expect(alert).toContain('Read-only in the cloud since 31 January 2027'); expect(alert).toContain('deleted on 1 April 2027 unless it is paid');
     expect(screen.getByRole('region').textContent).toContain('months that stayed unpaid are not charged');
-    expect(screen.getByRole('region').textContent).toContain('otherwise a little over 30 days after switching off');
+    expect(screen.getByRole('region').textContent).toContain('a day or two after a device here has all of it, otherwise a little over 30 days after switching off');
     fireEvent.click(screen.getByRole('button', { name: 'Back to the devices (keep editing between the devices)' })); await flush();
     expect(room.setRoomMode).toHaveBeenCalledWith('device');
     answers.push({ status: 200, body: { ok: true, charged: 80, view: { ...locked, standing: 'paid', lockedAt: null, deleteOn: null, payNow: null } } });

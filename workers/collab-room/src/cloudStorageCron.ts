@@ -45,7 +45,7 @@ async function runTarget(target: CloudStorageTarget, features: string | undefine
   console.log(`Cloud storage (${target}): daily run`, { month: day.billing.month, measured: day.measured, unmeasured: day.unmeasured,
     charged: day.billing.results.length - failed.length, unpaid: failed, deletionUpcoming: upcoming.length, deletable: deletable.length, held: held.length });
   const enforcement = await runCloudEnforcement({ db, parts: readEnforcement(enforce), target, room: async (roomId, question) => (await askRoom(env, roomId, question)).ok,
-    hasContent: async roomId => { const answer = await askRoom(env, roomId, 'has-content'); return answer.ok ? (await answer.json() as { content?: boolean }).content ?? null : null; },
+    hasContent: async roomId => { const answer = await askRoom(env, roomId, 'has-content'); return answer.ok ? await answer.json() as { content: boolean; synced: boolean } : null; },
     operator: telegramChannel(env), mail: resendChannel(env) }, now);
   return { ...day, enforcement };
 }

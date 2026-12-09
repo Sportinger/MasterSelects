@@ -88,8 +88,8 @@ export interface EnforcementContext {
   parts: Set<EnforcementPart>;
   /** Asks the room (its Durable Object): `cloud-lock`, `cloud-unlock`, `cloud-delete`. True when it did it. */
   room(roomId: string, question: 'cloud-lock' | 'cloud-unlock' | 'cloud-delete'): Promise<boolean>;
-  /** Whether a switched-off room still keeps project content; null when it cannot say. */
-  hasContent(roomId: string): Promise<boolean | null>;
+  /** Whether a switched-off room still keeps project content, and whether a device has all of it; null when it cannot say. */
+  hasContent(roomId: string): Promise<{ content: boolean; synced: boolean } | null>;
   operator: Channel<string> | null;
   mail: Channel<{ to: string; subject: string; text: string }> | null;
   /** `production` or `preview`, named in the operator messages. */
@@ -182,15 +182,17 @@ export async function runCloudEnforcement(context: EnforcementContext, now: Date
 }
 
 /**
- * A room switched off before any device confirmed having all of it keeps the project (Room.discardIfSynced). After
- * LEFT_CONTENT_DAYS it is removed by the same rule as a deletion: operator told and confirmed, 24 h later, not held.
+ * A switched-off room keeps the project; it only notes when a device has all of it (Room.discardIfSynced). It is
+ * removed by the same rule as a deletion (operator told and confirmed, 24 h later, not held): from the next run once a
+ * device has everything, otherwise LEFT_CONTENT_DAYS after switching off.
  */
 async function removeLeftContent(context: EnforcementContext, run: EnforcementRun, now: Date): Promise<void> {
   const { db, parts } = context, stamp = now.toISOString(), due = new Date(now.getTime() - LEFT_CONTENT_DAYS * DAY).toISOString();
   let done = 0;
-  for (const row of await rows(db, `tier = 'off' AND left_content_at IS NOT NULL AND left_content_at <= '${due}'`)) {
-    const content = await context.hasContent(row.room_id).catch(() => null);
-    if (content === false) { await db.prepare('UPDATE cloud_projects SET left_content_at = NULL, updated_at = ? WHERE room_id = ?').bind(stamp, row.room_id).run(); continue; }
+  for (const row of await rows(db, "tier = 'off' AND left_content_at IS NOT NULL")) {
+    const state = await context.hasContent(row.room_id).catch(() => null);
+    if (state && !state.content) { await db.prepare('UPDATE cloud_projects SET left_content_at = NULL, updated_at = ? WHERE room_id = ?').bind(stamp, row.room_id).run(); continue; }
+    if (!state?.synced && row.left_content_at! > due) continue;
     const facts = { target: context.target, room: row.room_id, size: sizeText(chargedBytes(row)), unpaidSince: dateText(row.left_content_at)!,
       deleteOn: dateText(new Date(Math.max(now.getTime(), Date.parse(row.left_content_at!) + LEFT_CONTENT_DAYS * DAY) + ENFORCEMENT_LIMITS.hoursAfterNotice * HOUR).toISOString())!, daysLeft: 1 };
     if (!row.operator_notified_at) {

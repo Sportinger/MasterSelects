@@ -126,9 +126,9 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
                 Stop keeping it in the cloud (this month is not refunded)
               </button>
               <p className="collab-cloud-off-note">
-                The cloud copy is removed as soon as a device here has all of it{view.leftContentDays
-                  ? `, otherwise a little over ${view.leftContentDays} days after switching off`
-                  : '; until then it stays in the cloud, without charge'}.
+                {view.leftContentDays
+                  ? `The cloud copy is removed a day or two after a device here has all of it, otherwise a little over ${view.leftContentDays} days after switching off.`
+                  : 'The cloud copy stays in the cloud for now, without charge.'}
               </p>
             </>
           )}

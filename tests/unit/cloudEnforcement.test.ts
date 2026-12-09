@@ -10,11 +10,11 @@ const at = (iso: string) => new Date(iso);
 type Row = { locked_at: string | null; deleted_at: string | null; operator_notified_at: string | null; tier: string; left_content_at: string | null };
 
 describe('enforcing the cloud storage deadlines', () => {
-  let db: AppD1Database, sqlite: DatabaseSync, asked: string[], sent: string[], confirm: boolean, content: boolean;
+  let db: AppD1Database, sqlite: DatabaseSync, asked: string[], sent: string[], confirm: boolean, content: boolean, synced: boolean;
   const context = (parts: string, more: Partial<EnforcementContext> = {}): EnforcementContext => ({
     db, parts: readEnforcement(parts), target: 'production',
     room: async (roomId, question) => { asked.push(`${question} ${roomId}`); return true; },
-    hasContent: async () => content,
+    hasContent: async () => ({ content, synced }),
     operator: { send: async text => { sent.push(text); return confirm; } }, mail: null, ...more,
   });
   const row = async () => await readCloudProject(db, 'room-1') as unknown as Row;
@@ -24,7 +24,7 @@ describe('enforcing the cloud storage deadlines', () => {
     await runCloudStorageBilling({ COLLAB_FEATURES: 'cloud', DB: db }, at('2027-01-01T03:00:00Z'));
   };
   beforeEach(() => {
-    ({ db, sqlite } = d1()); addUsers(sqlite, 'ann'); asked = []; sent = []; confirm = true; content = true;
+    ({ db, sqlite } = d1()); addUsers(sqlite, 'ann'); asked = []; sent = []; confirm = true; content = true; synced = false;
     vi.spyOn(console, 'log').mockImplementation(() => {}); vi.spyOn(console, 'warn').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {});
     return () => vi.restoreAllMocks();
   });
@@ -82,6 +82,11 @@ describe('enforcing the cloud storage deadlines', () => {
     content = false; sent.length = 0;
     await runCloudEnforcement(context('notify,delete'), at('2027-02-05T03:00:00Z'));
     expect(sent).toEqual([]); expect((await row()).left_content_at).toBeNull();
+    // A device has everything: removed sooner, but still only after a confirmed message.
+    sqlite.prepare("UPDATE cloud_projects SET left_content_at = '2027-02-10T10:00:00.000Z', operator_notified_at = NULL WHERE room_id = 'room-1'").run();
+    content = true; synced = true; asked.length = 0;
+    await runCloudEnforcement(context('notify,delete'), at('2027-02-11T03:00:00Z')); expect(sent.at(-1)).toMatch(/switched off/); expect(asked).toEqual([]);
+    expect((await runCloudEnforcement(context('notify,delete'), at('2027-02-12T04:00:00Z'))).deleted).toEqual(['room-1']);
   });
 
   it('mails the paying person once per notice, only while mail is on', async () => {

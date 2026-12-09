@@ -354,10 +354,11 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   - `mail`: each notice once per room, kind and due day (`cloud_notices`), to the paying person only: the server does
     not know the other members' addresses. Texts: `functions/lib/cloudStorageMailTexts.ts`; they mention read-only and
     deletion only while those parts are on. Needs `RESEND_API_KEY` and `AUTH_EMAIL_FROM` on the worker.
-- **Switching off:** the room goes back to the devices by itself (`cloud-off`), with or without a browser. It drops
-  the project as soon as a device reports having all of it (`discardIfSynced`); otherwise it keeps it, and the daily run
-  removes what is left `LEFT_CONTENT_DAYS` (30) after switching off, by the same rule as a deletion (`left_content_at`,
-  `has-content`). The dialog says which applies on this server.
+- **Switching off:** the room goes back to the devices by itself (`cloud-off`), with or without a browser. It keeps
+  the project and only notes when a device reports having all of it (`discardIfSynced`, `synced`); it never drops it
+  itself. The daily run removes it by the same rule as a deletion (operator told and confirmed, 24 h later, not held):
+  from the next run once a device has everything, otherwise `LEFT_CONTENT_DAYS` (30) after switching off
+  (`left_content_at`, `has-content`). Without `notify` and `delete` it stays, unbilled. The dialog says which applies.
 - **Size limit:** the cloud room takes at most 32 MB of project text (`CLOUD_ROOM_STATE_PARTS`, 128 parts of 256K
   characters; about 14,000 clips with ten keyframes each). The dialog checks the size before anything is uploaded and
   offers no switch for a larger project; the room refuses a larger state with `cloud-too-large` before storing any of

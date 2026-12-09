@@ -67,7 +67,7 @@ export class CollabRoom {
     if (question === 'cloud-on' || question === 'cloud-off') return done(this.room.setCloud(question === 'cloud-on'));
     if (question === 'cloud-lock' || question === 'cloud-unlock') return done(this.room.setLocked(question === 'cloud-lock'));
     if (question === 'cloud-delete') return done(this.room.deleteCloud());
-    if (question === 'has-content') return Response.json({ content: this.room.hasContent() });
+    if (question === 'has-content') return Response.json(this.room.contentState());
     return new Response('Unknown question', { status: 400 });
   }
   webSocketMessage(socket: RoomSocket, data: string | ArrayBuffer): void {
