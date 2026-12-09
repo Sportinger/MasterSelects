@@ -838,10 +838,21 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -6px;
-  bottom: -6px;
+  /* Over the clips only a thin band, so the edges of low clips next to the divider stay trimmable. */
+  top: -2px;
+  bottom: -2px;
   z-index: 1;
   cursor: ns-resize;
+}
+
+/* Over the track headers the divider keeps its full grab area. */
+.timeline-split-divider-hitbox::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: var(--track-header-width, 210px);
+  top: -4px;
+  bottom: -4px;
 }
 
 .timeline-split-divider.dragging .timeline-split-divider-line,

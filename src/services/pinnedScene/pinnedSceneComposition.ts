@@ -53,6 +53,8 @@ export function createSceneControlClips(rigId: string, composition: Pick<Composi
       outPoint: clip.outPoint,
       ...applyCommonRestoredClipFields(clip),
       parentClipId: clip.parentClipId ? generateNestedClipId(rigId, clip.parentClipId) : undefined,
+      linkedClipId: clip.linkedClipId ? generateNestedClipId(rigId, clip.linkedClipId) : undefined,
+      linkedGroupId: clip.linkedGroupId ? `${rigId}:${clip.linkedGroupId}` : undefined,
       source,
       is3D: true,
       isLoading: false,

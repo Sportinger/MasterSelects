@@ -72,14 +72,62 @@ describe('timeline clip drag gestures', () => {
     drag.unmount();
   });
 
-  it.each([false, true])('keeps the original time when changing layers (snapping=%s)', snappingEnabled => {
-    const drag = mountDrag({ snappingEnabled });
+  it('moves freely in time on another track, on the frame grid', () => {
+    const drag = mountDrag();
+    drag.pointerDown();
+    drag.release(265, 110, 'video-2');
+    expect(drag.applyOperation).toHaveBeenCalledOnce();
+    expect(drag.applyOperation).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'move-clips', moves: [{ clipId: 'lead', startTime: 2.4, trackId: 'video-2' }],
+    }), expect.anything());
+    drag.unmount();
+  });
+
+  it('with snapping on, the old time position catches a clip moved to another track', () => {
+    const drag = mountDrag({ snappingEnabled: true });
+    drag.pointerDown();
+    drag.release(237, 110, 'video-2');
+    expect(drag.applyOperation).toHaveBeenCalledWith(expect.objectContaining({
+      moves: [{ clipId: 'lead', startTime: 2, trackId: 'video-2' }],
+    }), expect.anything());
+    drag.unmount();
+  });
+
+  it('with snapping off, the old time position does not catch it', () => {
+    const drag = mountDrag({ snappingEnabled: false });
+    drag.pointerDown();
+    drag.release(237, 110, 'video-2');
+    expect(drag.applyOperation).toHaveBeenCalledWith(expect.objectContaining({
+      moves: [{ clipId: 'lead', startTime: 2.12, trackId: 'video-2' }],
+    }), expect.anything());
+    drag.unmount();
+  });
+
+  it('snaps to an edge on the target track like on its own track', () => {
+    const drag = mountDrag({ snappingEnabled: true });
     drag.getSnappedPosition.mockReturnValue({ startTime: 2.48, snapped: true, snapEdgeTime: 2.48 });
     drag.pointerDown();
     drag.release(265, 110, 'video-2');
     expect(drag.applyOperation).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'move-clips', moves: [{ clipId: 'lead', startTime: 2, trackId: 'video-2' }],
+      moves: [{ clipId: 'lead', startTime: 2.48, trackId: 'video-2' }],
     }), expect.anything());
+    drag.unmount();
+  });
+
+  it('linked sound moves along by the same time on its own track', () => {
+    const clips: TimelineClip[] = [
+      createMockClip({ id: 'lead', trackId: 'video-1', startTime: 2, duration: 2, linkedClipId: 'lead-audio', source: { type: 'video' } }),
+      createMockClip({ id: 'lead-audio', trackId: 'audio-1', startTime: 2, duration: 2, linkedClipId: 'lead', source: { type: 'audio' } }),
+    ];
+    const drag = mountDrag({ clips });
+    drag.pointerDown();
+    drag.release(265, 110, 'video-2');
+    expect(drag.applyOperation).toHaveBeenCalledOnce();
+    const operation = (drag.applyOperation.mock.calls[0] as unknown[])[0] as { moves: Array<{ clipId: string; startTime: number; trackId: string }> };
+    expect(operation.moves).toEqual(expect.arrayContaining([
+      { clipId: 'lead', startTime: 2.4, trackId: 'video-2' },
+      expect.objectContaining({ clipId: 'lead-audio', startTime: 2.4, trackId: 'audio-1' }),
+    ]));
     drag.unmount();
   });
 
@@ -90,24 +138,27 @@ describe('timeline clip drag gestures', () => {
     ];
     const drag = mountDrag({ clips, selectedClipIds: new Set(['lead', 'follower']) });
     drag.pointerDown();
-    drag.release(225, 110, 'video-2');
+    drag.release(265, 110, 'video-2');
+    expect(drag.applyOperation).toHaveBeenCalledOnce();
     expect(drag.applyOperation).toHaveBeenCalledWith(expect.objectContaining({
       type: 'move-clips', moves: [
-        { clipId: 'lead', startTime: 2, trackId: 'video-2' },
-        { clipId: 'follower', startTime: 5, trackId: 'video-3' },
+        { clipId: 'lead', startTime: 2.4, trackId: 'video-2' },
+        { clipId: 'follower', startTime: 5.4, trackId: 'video-3' },
       ],
     }), expect.anything());
     drag.unmount();
   });
 
-  it('does not shift time to squeeze a vertical move into an occupied layer', () => {
+  it('an occupied place on another track resists like on its own track (no silent jump back)', () => {
     const drag = mountDrag();
     drag.resistance.mockImplementation((_id, startTime, trackId) => ({
       startTime: trackId === 'video-2' ? 3 : startTime, forcingOverlap: false,
     }));
     drag.pointerDown();
     drag.release(265, 110, 'video-2');
-    expect(drag.applyOperation).not.toHaveBeenCalled();
+    expect(drag.applyOperation).toHaveBeenCalledWith(expect.objectContaining({
+      moves: [{ clipId: 'lead', startTime: 3, trackId: 'video-2' }],
+    }), expect.anything());
     drag.unmount();
   });
 });

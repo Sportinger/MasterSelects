@@ -11,6 +11,7 @@ import {
 } from '../../../services/flashboard/FlashBoardChatService';
 import { buildFlashBoardChatRequestPrompt } from '../../../services/flashboard/FlashBoardChatHistory';
 import { directModelProfileForAgentMode, resolveDirectModelProfile } from '../../../services/flashboard/FlashBoardDirectModelProfile';
+import { HostedChatAccessError } from '../../../services/flashboard/hostedChatAccess';
 import type { FlashBoardChatMessage } from './FlashBoardChatOutput';
 
 export { buildFlashBoardChatRequestPrompt } from '../../../services/flashboard/FlashBoardChatHistory';
@@ -157,8 +158,9 @@ export function buildFlashBoardChatSendPlan({
     return {
       action: 'error',
       dialogTarget: !hasHostedSession ? 'auth' : 'pricing',
+      // Without a session the visitor has to sign in; "credits unavailable" sent guests to the wrong place.
       errorMessage: !hasHostedSession
-        ? 'Free AI credits are unavailable. Choose a plan to continue.'
+        ? new HostedChatAccessError('sign-in').message
         : !hostedAIEnabled
           ? 'Enable hosted credits to use AI chat.'
           : 'Hosted AI is currently unavailable.',
