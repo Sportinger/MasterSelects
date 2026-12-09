@@ -63,3 +63,63 @@ describe('timeline clip touch double tap', () => {
     row.remove();
   });
 });
+
+// Chrome's touch adjustment delivers a finger's pointerdown to a small control nearby (a fade handle in the
+// corner, live 2026-12-09); the point the finger really touches decides (timelineTouchTarget.ts).
+describe('timeline clip touch target', () => {
+  function setup() {
+    vi.useFakeTimers();
+    const row = document.createElement('div');
+    const shell = document.createElement('div');
+    shell.className = 'clip-interaction-shell';
+    const fade = document.createElement('div');
+    fade.setAttribute('data-shell-fade-edge', 'left');
+    const trim = document.createElement('div');
+    trim.setAttribute('data-shell-trim-edge', 'left');
+    shell.append(fade, trim);
+    row.appendChild(shell);
+    document.body.appendChild(row);
+    const original = document.elementFromPoint;
+    const onClipMouseDown = vi.fn();
+    const { result, unmount } = renderHook(() => useTimelineTrackClipTouchRowEvent({
+      handleTimelineToolPointerClick: vi.fn(() => false),
+      hitTestClipAtClientX: vi.fn(() => 'clip'),
+      onClipDoubleClick: vi.fn(),
+      onClipMouseDown,
+      setHoveredClipId: vi.fn(),
+    }));
+    const down = (target: Element) => {
+      const event = { pointerType: 'touch', button: 0, pointerId: 3, clientX: 30, clientY: 20, target, currentTarget: row,
+        preventDefault: vi.fn(), stopPropagation: vi.fn() };
+      act(() => result.current(event as unknown as ReactPointerEvent<HTMLDivElement>));
+      return event;
+    };
+    return { row, fade, trim, onClipMouseDown, down, done: () => { unmount(); document.elementFromPoint = original; } };
+  }
+
+  it('moves the clip when the touch was moved onto a fade handle it does not touch, and keeps the tap off the handle', () => {
+    const t = setup();
+    document.elementFromPoint = () => t.row;
+    const event = t.down(t.fade);
+    expect(t.onClipMouseDown).toHaveBeenCalledTimes(1);
+    expect(event.preventDefault).toHaveBeenCalled();
+    t.done();
+  });
+
+  it('a finger really on the fade handle acts on the clip (the handle follows the mouse only)', () => {
+    const t = setup();
+    document.elementFromPoint = () => t.fade;
+    t.down(t.fade);
+    expect(t.onClipMouseDown).toHaveBeenCalledTimes(1);
+    t.done();
+  });
+
+  it('leaves a touch that really lies on a trim handle to the handle', () => {
+    const t = setup();
+    document.elementFromPoint = () => t.trim;
+    t.down(t.row);
+    expect(t.onClipMouseDown).not.toHaveBeenCalled();
+    t.done();
+  });
+});
+

@@ -5,6 +5,7 @@ import type {
 } from 'react';
 import { getTrimHandleArrowDirections } from '../utils/trimHandleDirections';
 import { TRIM_TOUCH_SLOP_PX, trimEdgeInwardReachPx } from '../utils/timelineNarrowClip';
+import { touchIsOnControl } from '../utils/timelineTouchTarget';
 import type {
   ClipInteractionShellCommandContext,
   ClipInteractionShellCommands,
@@ -60,6 +61,8 @@ export function ClipTrimHandles({ context, commands }: ClipTrimHandlesProps) {
             }}
             onPointerDown={(event: ReactPointerEvent<HTMLElement>) => {
               if (event.pointerType === 'mouse' || event.button !== 0) return;
+              // A touch moved onto the handle from further inside the clip belongs to the row (move or trim by reach).
+              if (!touchIsOnControl(event, event.currentTarget)) return;
               event.stopPropagation();
               commands?.onTrimStart?.(event, context, edge);
             }}
