@@ -175,6 +175,11 @@ async function uploadArtifacts(context: UploadContext, skipped: string[]): Promi
   }
 }
 
+/** What may go up changed (the cloud or the originals were switched on here): look now, not at the next round. */
+export function wakeCloudUpload(): void {
+  wake?.();
+}
+
 let round = 0;
 /** One pass over the project: previews of every own file, analyses, then originals if they are switched on. */
 export async function uploadCloudMediaNow(): Promise<number> {
@@ -246,14 +251,21 @@ export function startCloudUpload(): () => void {
   } catch {
     /* Not paused. */
   }
+  // Asked again while a pass runs (originals switched on meanwhile): one more pass right after it, not in 5 minutes.
+  let asked = false;
   const run = (): void => {
-    if (stopped || running) return;
+    if (stopped) return;
+    if (running) {
+      asked = true;
+      return;
+    }
     if (timer) clearTimeout(timer);
     running = true;
+    asked = false;
     void uploadCloudMediaNow()
       .then(again => {
         running = false;
-        if (!stopped) timer = setTimeout(run, again);
+        if (!stopped) timer = setTimeout(run, asked ? 0 : again);
       });
   };
   wake = run;

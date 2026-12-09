@@ -31,16 +31,19 @@ vi.mock('../../src/stores/mediaStore', async () => {
 });
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
-const { pauseCloudUpload, uploadCloudMediaNow, useCloudUpload } = await import('../../src/services/collab/media/cloudUpload');
+const { pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
+  '../../src/services/collab/media/cloudUpload'
+);
 const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab/media/cloudSource');
 
 /** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
 const opened = new Map<string, Map<number, Uint8Array>>();
-let refused: string | null = null, puts = 0, originals = false;
+let refused: string | null = null, puts = 0, originals = false, lists = 0;
 vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
   const url = new URL(input, 'https://editor.test'), name = url.searchParams.get('name');
   if ((init.method ?? 'GET') === 'GET' && !name) {
+    lists++;
     const objects = [
       ...[...stored].map(([key, value]) => ({ name: key, kind: value.kind, bytes: value.bytes.length })),
       ...[...opened].map(([key, parts]) => ({ name: key, kind: 'original', bytes: 0, parts: [...parts.keys()] })),
@@ -151,6 +154,23 @@ describe('uploading the media of a shared project', () => {
     expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' });
     expect(asked.filter(kind => kind.startsWith('piece'))).toEqual(['piece 0', 'piece 1', 'piece 2']);
   });
+
+  it('looks again at once when woken (cloud or originals switched on), also while a pass runs', async () => {
+    lists = 0;
+    const stop = startCloudUpload();
+    try {
+      // The first pass starts after the idle time; wakening during it asks for one more right after.
+      wakeCloudUpload();
+      await vi.waitFor(() => expect(lists).toBe(1), { timeout: 5000 });
+      wakeCloudUpload();
+      await vi.waitFor(() => expect(lists).toBe(2), { timeout: 5000 });
+      await vi.waitFor(() => expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' }), { timeout: 5000 });
+      wakeCloudUpload();
+      await vi.waitFor(() => expect(lists).toBe(3), { timeout: 5000 });
+    } finally {
+      stop();
+    }
+  }, 20_000);
 
   it('says why the cloud takes nothing, and stays quiet for people who do not upload', async () => {
     refused = 'credits_short';

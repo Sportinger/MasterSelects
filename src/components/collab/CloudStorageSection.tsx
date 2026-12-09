@@ -60,6 +60,10 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
       if (result.view) setView(result.view);
       setAccepted(false);
       if (!result.ok) { setMessage(result.message); return; }
+      // Media go up as soon as the room is in the cloud or originals are switched on (part cloud-media).
+      if (result.view.media && (next.action === 'enable' || next.action === 'accept' || next.action === 'originals')) {
+        void import('../../services/collab/media/cloudUpload').then(({ wakeCloudUpload }) => wakeCloudUpload());
+      }
       after?.(result.view.tier !== 'off');
     } finally { setBusy(false); }
   };
