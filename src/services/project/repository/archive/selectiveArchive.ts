@@ -48,6 +48,7 @@ export async function prepareArchive(source: RepositoryBackend, sourceDescriptor
   await freezeViews(source, target, sourceDescriptor.repositoryId, descriptor.repositoryId, options.workspace, options.signal);
   await writeJson(target, 'project.msrepo.json', descriptor, options.signal);
   let bindingHead: RecordReference | null = null;
+  const streamed = options.streamOriginals;
   const knownSources = new Set<string>();
   const onRecord = async (record: RepositoryRecord): Promise<void> => {
     if (record.kind === 'journal' && options.journals === 'none') throw new RepositoryError('conflict', 'Selected content depends on a journal excluded by the export selection');
@@ -57,7 +58,8 @@ export async function prepareArchive(source: RepositoryBackend, sourceDescriptor
       // Durable source identity file avoids retaining a project-sized source registry.
       const path = `.masterselects/transport/sources/${external.identity.hash.slice(7)}-${encodeURIComponent(external.sourceId)}.json`;
       if (knownSources.has(key) || await target.stat(path)) continue;
-      await storeBlob(target, owner, external.identity, external.chunks, options.signal);
+      if (streamed && external.open) streamed.addExternal(external.identity, external.open);
+      else await storeBlob(target, owner, external.identity, external.chunks, options.signal);
       await writeJson(target, path, { sourceId: external.sourceId, ...external.identity }, options.signal);
       bindingHead = await transplant.add({ kind: 'metadata', schemaVersion: 1,
         payload: { type: 'source-binding', sourceId: external.sourceId, identity: external.identity, previous: bindingHead } as unknown as JsonValue,
@@ -65,7 +67,8 @@ export async function prepareArchive(source: RepositoryBackend, sourceDescriptor
       knownSources.add(key); if (knownSources.size > 128) knownSources.delete(knownSources.values().next().value!);
     }
   };
-  const transplant = new RecordTransplant(source, target, descriptor, owner, { signal: options.signal, onRecord });
+  const transplant = new RecordTransplant(source, target, descriptor, owner, { signal: options.signal, onRecord,
+    deferBlob: streamed ? blob => streamed.deferStored(blob, source, options.signal) : undefined });
   const heads: Record<string, RecordReference> = {};
   let selectedRevisionId: string | null = null;
   const checkpoints: RecordReference[] = [];
@@ -162,13 +165,16 @@ export async function prepareArchive(source: RepositoryBackend, sourceDescriptor
     payload: { type: 'fork-anchor', sourceRepositoryId: sourceDescriptor.repositoryId, sourceCommit: pin, lineageId: descriptor.lineageId } as unknown as JsonValue, references: [], blobs: [] });
   heads.import = anchor;
   const targetCommit = await transplant.finish(heads, checkpoints);
-  await recoverRepository(target, descriptor, options.signal);
+  // Streamed originals reach the archive after this check; their bytes are verified while they are written.
+  await recoverRepository(target, descriptor, options.signal, undefined, undefined,
+    streamed ? { segments: new Map(), blobs: streamed.proofKeys() } : undefined);
   const manifest: RepositoryArchiveManifest = { format: 'masterselects-repository-archive', formatVersion: 1, repository: descriptor,
     sourceRepositoryId: sourceDescriptor.repositoryId, sourceCommit: pin, targetCommit,
     history: { kind: selection.kind, name: 'name' in selection ? selection.name : undefined, roots: Object.keys(heads).filter(key => key === 'content' || key.startsWith('branch:')) },
     journals: Array.isArray(options.journals) ? 'selected' : options.journals, workspace: options.workspace, media: options.media,
-    selfContained: options.media === 'self-contained', sourceBindingsHead: bindingHead,
-    ...(options.projectName?.trim() ? { projectName: options.projectName.trim().slice(0, 256) } : {}) };
+    selfContained: options.media === 'self-contained' && !options.missingOriginals?.length, sourceBindingsHead: bindingHead,
+    ...(options.projectName?.trim() ? { projectName: options.projectName.trim().slice(0, 256) } : {}),
+    ...(options.missingOriginals?.length ? { missingOriginals: options.missingOriginals.slice(0, 1000) } : {}) };
   // The manifest describes a transport (an exported .msproj); it is written only into export staging,
   // never into a duplicated project folder (Save As, Save permanently, imports).
   return manifest;

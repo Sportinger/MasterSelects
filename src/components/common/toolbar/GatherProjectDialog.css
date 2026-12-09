@@ -1,0 +1,94 @@
+@layer overlays {
+  .gather-mode {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .gather-mode > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gather-mode strong {
+    font-size: 15px;
+  }
+
+  .gather-missing {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .gather-missing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    margin: 0;
+    padding: 10px 14px;
+    overflow: auto;
+    border: 1px solid var(--ms-menu-line);
+    border-radius: 12px;
+    list-style: none;
+  }
+
+  .gather-missing-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+  }
+
+  .gather-option {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--ms-menu-text);
+    font-size: 14px;
+  }
+
+  .gather-option input {
+    accent-color: var(--accent);
+  }
+
+  .gather-option input:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .gather-option input:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  .gather-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gather-progress-bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .gather-progress-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+
+  .gather-actions {
+    justify-content: flex-end;
+  }
+
+  .ms-menu-dialog .ms-menu-link:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}

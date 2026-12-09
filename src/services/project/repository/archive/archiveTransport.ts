@@ -2,7 +2,8 @@ import type { CommitReference, RepositoryBackend, RepositoryDescriptor, Reposito
 import { RepositoryError } from '../contracts';
 import { recoverRepository } from '../persistence/recovery';
 import { prepareArchive, readArchiveManifest, writeArchiveManifest } from './selectiveArchive';
-import { extractZip, writeZip, type ArchiveSink } from './streamZip';
+import { extractZip, type ArchiveSink } from './streamZip';
+import { writeZip64, type SizedArchiveEntry, type ZipSink } from './zip64Writer';
 import { readFileChunks, safePath } from './streamIO';
 import { StreamHash } from '../segments/streamHash';
 import { fileDigest } from './streamIO';
@@ -11,19 +12,35 @@ import type { ArchiveOptions, RepositoryArchiveManifest } from './archiveManifes
 const exportedPath = (path: string) => path === 'project.msrepo.json' || path === 'archive-manifest.json'
   || /^\.masterselects\/(segments|artifacts|commits|views)\//.test(path);
 
+/**
+ * Writes the archive as a streamed ZIP (ZIP64 where needed). The manifest comes first, so a reader finds
+ * it at offset 0 however large the archive is. With `options.streamOriginals`, large originals go from
+ * their source straight into the archive after the staged repository files.
+ */
 export async function exportRepositoryArchive(source: RepositoryBackend, descriptor: RepositoryDescriptor, pin: CommitReference,
-  staging: RepositoryBackend, owner: RepositoryOwner, options: ArchiveOptions, sink: ArchiveSink): Promise<RepositoryArchiveManifest> {
+  staging: RepositoryBackend, owner: RepositoryOwner, options: ArchiveOptions, sink: ArchiveSink | ZipSink): Promise<RepositoryArchiveManifest> {
   const manifest = await prepareArchive(source, descriptor, pin, staging, owner, options);
   await writeArchiveManifest(staging, manifest, options.signal);
-  async function* entries() {
+  const zipSink: ZipSink = typeof sink === 'function' ? { write: sink } : sink;
+  const staged = new Set<string>();
+  const stagedEntry = async (path: string): Promise<SizedArchiveEntry> => {
+    const stat = await staging.stat(path);
+    if (!stat) throw new RepositoryError('io', `Missing transport file: ${path}`);
+    staged.add(path);
+    return { path, length: stat.length, open: () => readFileChunks(staging, path, options.signal) };
+  };
+  async function* entries(): AsyncGenerator<SizedArchiveEntry> {
+    yield await stagedEntry('archive-manifest.json');
+    yield await stagedEntry('project.msrepo.json');
     let cursor: string | undefined;
     do {
       const page = await staging.list('', cursor, 128, options.signal);
-      for (const path of page.paths) if (exportedPath(path)) yield { path, chunks: readFileChunks(staging, path, options.signal) };
+      for (const path of page.paths) if (exportedPath(path) && !staged.has(path)) yield await stagedEntry(path);
       cursor = page.nextCursor ?? undefined;
     } while (cursor);
+    if (options.streamOriginals) yield* options.streamOriginals.entries(staged);
   }
-  await writeZip(entries(), sink, options.signal); return manifest;
+  await writeZip64(entries(), zipSink, options.signal); return manifest;
 }
 
 /** ZIP restore consumes only authoritative archive paths and verifies the complete dependency closure. */

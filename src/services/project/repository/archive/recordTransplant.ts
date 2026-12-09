@@ -1,4 +1,4 @@
-import { RepositoryError, type CommitManifest, type CommitReference, type JsonValue, type RecordReference, type RepositoryBackend, type RepositoryDescriptor, type RepositoryOwner, type RepositoryRecord } from '../contracts';
+import { RepositoryError, type BlobReference, type CommitManifest, type CommitReference, type JsonValue, type RecordReference, type RepositoryBackend, type RepositoryDescriptor, type RepositoryOwner, type RepositoryRecord } from '../contracts';
 import { canonicalBytes, hashBytes, hashRecord } from '../segments/canonical';
 import { SegmentBuilder, readRecord, segmentPath } from '../segments/recordSegment';
 import { blobPath, verifyBlob } from '../persistence/blobStorage';
@@ -7,7 +7,11 @@ import { commitPath, oneChunk } from '../persistence/publication';
 import { copyImmutable, readJson, writeJson } from './streamIO';
 
 interface Frame { reference: RecordReference; child: number; parent: string | null; }
-export interface TransplantOptions { transportId?: string; signal?: AbortSignal; onRecord?: (record: RepositoryRecord) => Promise<void>; }
+export interface TransplantOptions {
+  transportId?: string; signal?: AbortSignal; onRecord?: (record: RepositoryRecord) => Promise<void>;
+  /** True when the caller writes this blob itself later (a streamed export), so it is not copied now. */
+  deferBlob?: (blob: BlobReference) => boolean;
+}
 
 /**
  * DFS frames are disk-backed and one segment is buffered. Translations are persisted as one batch per
@@ -107,6 +111,7 @@ export class RecordTransplant {
         return value;
       };
       for (const blob of record.blobs) {
+        if (this.options.deferBlob?.(blob)) continue;
         await verifyBlob(this.source, blob, this.options.signal);
         await copyImmutable(this.source, this.target, blobPath(blob.hash), blob, this.options.signal);
       }
