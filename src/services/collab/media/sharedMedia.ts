@@ -356,6 +356,7 @@ function show(id: string, file: File, url?: string, original = false, frames?: P
   void updateTimelineClips(id, file, {
     generateThumbnails: false,
     invalidateCaches: false,
+    sameSource: true,
     source: 'background',
   }).catch(error => log.warn('A clip could not use the shared media', error));
 }

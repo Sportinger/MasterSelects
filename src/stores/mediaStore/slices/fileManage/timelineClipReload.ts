@@ -34,6 +34,12 @@ export type UpdateTimelineClipsOptions = {
   fileHash?: string;
   /** Revision source; a system source such as 'background' makes no Undo step. */
   source?: string;
+  /**
+   * The same content again (shared media shown, a linked original connected, the project copy of a file): the clips
+   * keep their waveform and analysis references. Without it the file counts as a new source and they are cleared,
+   * also when the caller invalidated the caches itself (reloadFile).
+   */
+  sameSource?: boolean;
 };
 
 export async function updateTimelineClips(
@@ -43,9 +49,9 @@ export async function updateTimelineClips(
 ): Promise<void> {
   const generateThumbnails = options.generateThumbnails !== false;
   const shouldInvalidateCaches = options.invalidateCaches !== false;
-  // The same file again (shared media shown, a linked original connected) keeps its waveform and analysis:
-  // clearing them wrote a change to every clip of it, which in a shared project lands on other people's clips.
-  const audioPatchOf = (clip: TimelineClip) => (shouldInvalidateCaches ? createSourceReplacementClipAudioPatch(clip) : {});
+  // The same file again keeps its waveform and analysis: clearing them wrote a change to every clip of it, which in
+  // a shared project lands on other people's clips. A new source (reloadFile, relink) still clears stale references.
+  const audioPatchOf = (clip: TimelineClip) => (options.sameSource ? {} : createSourceReplacementClipAudioPatch(clip));
   const originalTimeline = useTimelineStore.getState(), timelineSessionId = originalTimeline.timelineSessionId;
   const binding = captureEditorAsyncMutation('Reload timeline source', () => useTimelineStore.getState().timelineSessionId === timelineSessionId && useMediaStore.getState().files.find(entry => entry.id === mediaFileId)?.file === file, { source: options.source });
   const timelineStore = new Proxy(originalTimeline, { get(target, key, receiver) {
