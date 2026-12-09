@@ -6,6 +6,7 @@ import { encodeCompositionClip, encodeCompositionTrack, TRACK_AUDIO_WORKSPACE_FI
 import { entityKey } from '../../domains/jsonBoundary';
 import { changedItems, type DomainMutationPlan } from '../domainMutationAdapter';
 import { decodeOwnedAggregate, emptyPlan, existingAggregate, membership } from './aggregatePlan';
+import { keepForeignFields } from './foreignFields';
 import { encodedPatch } from './projectPatchCodec';
 
 export interface TimelineAdapterContext { entities: ReadonlyMap<string, EntityDTO>; activeComposition: Composition | undefined; }
@@ -96,5 +97,5 @@ export function prepareTimelineMutation(before: TimelineStore, patch: Partial<Ti
       plan.views.push({ key: `timeline/${owner.id}/${key}`, value: value instanceof Set ? [...value] : value });
     }
   }
-  return plan;
+  return keepForeignFields(plan);
 }

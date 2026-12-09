@@ -15,6 +15,7 @@ import type { EntityDTO, JsonValue } from '../../src/services/project/repository
 import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
 import { convertCompositions } from '../../src/services/project/projectCompositionSerialization';
 import { encodeProjectDomains } from '../../src/services/project/repository/domains/projectDomains';
+import { splitNestedDomain } from '../../src/services/project/repository/domains/nestedOwnership';
 import { entityKey } from '../../src/services/project/repository/domains/jsonBoundary';
 import { createSerializableTimelineState } from '../../src/stores/timeline/serialization/serializableTimelineState';
 import { ProjectTransactionCoordinator, type CoordinatorStorage } from '../../src/services/project/repository/transaction/ProjectTransactionCoordinator';
@@ -75,6 +76,26 @@ beforeEach(() => {
 afterEach(() => { shared.close(); cleanup?.(); cleanup = undefined; withRepositoryHydration(() => { useTimelineStore.setState(initialTimeline); useMediaStore.setState(initialMedia); }); });
 
 describe('changes of other members in the open editor', () => {
+  it('keeps fields of a newer editor when it edits the same track or clip', () => {
+    const track = entityKey('track', 'main', 'video-1'), saved = () => readAggregate(coordinator.getEntities(), track)?.value as Record<string, JsonValue>;
+    remote({ [track]: value => ({ ...value, future: { level: 1 } }), [key('a')]: value => ({ ...value, future: 'x', transform: { ...(value.transform as object), future: 2 } }) });
+    const pending = shared.client.pending.length;
+    timeline().renameTrack('video-1', 'New name');
+    useTimelineStore.setState({ clips: timeline().clips.map(item => item.id === 'a' ? { ...item, name: 'New clip name' } : item) });
+    expect(saved()).toMatchObject({ name: 'New name', future: { level: 1 } });
+    expect(savedClip('a')).toMatchObject({ name: 'New clip name', future: 'x', transform: { future: 2 } });
+    expect(shared.client.pending.slice(pending).flatMap(entry => entry.body.steps).map(step => 'path' in step && step.path)).toEqual([['name'], ['name']]);
+    expectSavedEqualsShown();
+    remote({ [track]: ({ future: _, ...value }) => value });
+    timeline().renameTrack('video-1', 'Third name');
+    expect(saved()).not.toHaveProperty('future');
+  });
+  it('saves a nested field of a newer editor that the store carries along, and stops on it during development', () => {
+    const encode = () => splitNestedDomain({ transform: { future: 1 } }, 'ProjectClip').content;
+    expect(encode).toThrow('Unclassified nested DTO field');
+    vi.stubEnv('PROD', true);
+    try { expect(encode()).toEqual({ transform: { future: 1 } }); } finally { vi.unstubAllEnvs(); }
+  });
   it('moves a clip without touching its loaded source, other clips or the playhead', () => {
     const { source } = clip('a'), b = clip('b'); withRepositoryHydration(() => useTimelineStore.setState({ playheadPosition: 3, isPlaying: true }));
     remote({ [key('a')]: value => ({ ...value, startTime: 10 }) });

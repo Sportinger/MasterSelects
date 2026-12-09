@@ -37,6 +37,8 @@ export function splitNestedDomain(value: JsonValue, typeName: string, onUnknownF
       if (!field) {
         if (name.startsWith('$') || 'dictionary' in schema || !schema.fields) result[name] = walk(child, schema.dictionary, childPath);
         else if (onUnknownField) onUnknownField(`${typeName}${childPath}`);
+        // From a newer editor: it stays as it is. During development it is a new field someone forgot to classify.
+        else if (import.meta.env?.PROD) result[name] = child;
         else throw new TypeError(`Unclassified nested DTO field: ${typeName}${childPath}`);
       } else if (field.class === 'content' || field.class === 'mixed' || field.class === 'container') {
         result[name] = walk(child, field.node, childPath);
