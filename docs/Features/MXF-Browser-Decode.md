@@ -39,6 +39,11 @@ Goal: import, preview, scrub, and export MXF files entirely in the browser throu
   while paused (`videoSyncNestedCodecProvider.ts`). The nested sync used to skip every clip without
   an HTML `<video>` element, so the transition showed nothing after a reload and, once its decoders
   existed, kept their last frame from another moment (the crossfade "jumped").
+  The nested sync decides by codec, as the top level does: a HAP, ProRes or HEVC clip can still own
+  a lazy `<video>` element that never decodes a frame, and that element used to send it down the
+  HTML path, so HAP inside a nested composition stayed black (also two levels deep). If no decoder can
+  start, the clip logs `Nested clip "<name>" has no decoder for its codec and stays empty` once
+  (`VideoSyncNested`) instead of staying silently black (`videoSyncNestedHapPreview.test.ts`).
 - **Codec provider backends.** Every codec backend is a descriptor in
   `src/services/mediaRuntime/codec/codecProviderDescriptors.ts` on top of
   `CodecFrameProviderBase` (latest-wins queue, epochs, prefetch, exact seek). Playback, thumbnails,

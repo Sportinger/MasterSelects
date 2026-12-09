@@ -7,6 +7,7 @@ import {
   ensureRuntimeFrameProvider,
   getRuntimeFrameProvider,
   getScrubRuntimeSource,
+  isProviderBackedRuntimeSource,
   updateRuntimePlaybackTime,
 } from '../mediaRuntime/runtimePlayback';
 import type { RuntimeFrameProvider } from '../mediaRuntime/types';
@@ -121,7 +122,10 @@ export class VideoSyncNestedCompositionCoordinator {
 
     for (const nestedClip of compClip.nestedClips) {
       const nestedVideo = this.deps.getClipHtmlVideoElement(nestedClip);
-      if (!nestedVideo) {
+      // Codec-provider media (HAP, ProRes, HEVC, MXF) is decoded only by its provider, as at the top
+      // level. Such a clip can still own a lazy HTML element that cannot decode it; deciding by the
+      // element sent HAP down the HTML path and its decoder never started (black nested preview).
+      if (!nestedVideo || isProviderBackedRuntimeSource(nestedClip.source)) {
         syncNestedCodecProviderClip({ nestedClip, compositionTime: compTime, compositionRate: compRate, ctx,
           shouldSeekPaused: (provider, time) => this.deps.shouldSeekPausedWebCodecsProvider(provider, time) });
         continue;
