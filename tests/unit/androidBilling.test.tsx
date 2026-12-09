@@ -24,7 +24,7 @@ describe('Android beta purchases', () => {
     expect(screen.queryByRole('button', { name: 'Get more credits' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Billing' })).toBeNull();
     expect(screen.getByText(/Purchases are not available in this Android beta/, { selector: '.ms-menu-note' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Pricing' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Plans' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
   });
   it('does not send checkout or billing-portal requests even if called directly', async () => {
@@ -39,7 +39,7 @@ describe('Android beta purchases', () => {
   it('handles a restored pricing dialog without rendering checkout', () => {
     useAccountStore.setState({ dialog: 'pricing' });
     render(<AccountDialogHost />);
-    expect(screen.queryByRole('heading', { name: 'Pricing' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Plans' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
   });
 });

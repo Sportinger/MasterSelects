@@ -61,7 +61,7 @@ describe('AccountDialogHost', () => {
 
     act(() => notifyBillingUpgradeRequired());
 
-    expect(screen.getByRole('heading', { name: 'Pricing' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Plans' })).toBeInTheDocument();
   });
 
   it('offers sign in instead of sign out for a guest account', () => {

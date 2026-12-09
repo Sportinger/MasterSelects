@@ -102,18 +102,40 @@ describe('PricingDialog', () => {
     }));
   });
 
+  it('shows four plans with the credits big and Pro highlighted', () => {
+    render(<PricingDialog onClose={vi.fn()} />);
+    const dialog = screen.getByRole('dialog', { name: 'Plans' });
+    const cards = dialog.querySelectorAll('article');
+
+    expect(cards).toHaveLength(4);
+    expect([...dialog.querySelectorAll('.pricing-plan-credits')].map((node) => node.textContent))
+      .toEqual(['400', '4,500', '13,500', '27,000']);
+    expect(within(cards[0] as HTMLElement).getByText('credits, once')).toBeInTheDocument();
+    expect(within(cards[0] as HTMLElement).getByText('0 €')).toBeInTheDocument();
+    expect(cards[1]).toHaveTextContent('4,90 € / month');
+    expect(cards[2]).toHaveClass('is-featured');
+    expect(within(cards[2] as HTMLElement).getByText('Popular')).toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent(/images|minutes of video/i);
+
+    fireEvent.click(within(cards[2] as HTMLElement).getByRole('button', { name: 'Choose Pro' }));
+    expect(cards[2]).toHaveClass('pricing-plan-selected');
+    expect(within(cards[2] as HTMLElement).getByRole('button', { name: 'Selected' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('offers the statutory cancellation button next to the checkout', () => {
     render(<PricingDialog onClose={vi.fn()} />);
     const link = screen.getByRole('link', { name: /Cancel contracts here|Verträge hier kündigen/ });
     expect(link.getAttribute('href')).toMatch(/\/(cancel|kuendigen)$/);
   });
 
-  it('shows the Cloud AI price list below the plans', () => {
+  it('keeps the Cloud AI price list one click away behind All prices', () => {
     render(<PricingDialog onClose={vi.fn()} />);
 
+    expect(screen.queryByLabelText('Cloud AI prices')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'All prices' }));
     const priceList = screen.getByLabelText('Cloud AI prices');
 
-    expect(within(priceList).getByText('Price list')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide prices' })).toHaveAttribute('aria-expanded', 'true');
     expect(within(priceList).getByText('Kling 3.0 Standard')).toBeInTheDocument();
     expect(within(priceList).getByText('84 cr / sec')).toBeInTheDocument();
     expect(within(priceList).getByText('48 cr / image')).toBeInTheDocument();

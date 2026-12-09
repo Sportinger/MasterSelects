@@ -33,6 +33,11 @@
     max-width: 94vw;
   }
 
+  .welcome-overlay.ms-menu-dialog.is-plans {
+    width: min(1100px, 94vw);
+    max-width: 94vw;
+  }
+
   /* Only takes the first focus, so that Tab starts in the dialog. */
   .welcome-overlay.ms-menu-dialog:focus {
     outline: none;
@@ -247,6 +252,12 @@
     border-color: var(--credit-gold-border);
     background: var(--credit-gold-dim);
     color: var(--credit-gold);
+  }
+
+  .ms-menu-pill.is-blue {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--blue-300);
   }
 
   /* Inputs and buttons are round */

@@ -27,10 +27,21 @@ Click the gold credits pill or your initial to open **Account**. It shows your n
 - **Usage** lists your recent AI runs and what they cost.
 - **Sign out** sits at the bottom. A guest sees **Sign in** there instead.
 
+## Plans
+
+**Get more credits** in Account opens **Plans**. Four cards show, big and in gold, how many credits each plan gives: Free 400 once, Starter 4,500, Pro 13,500 and Studio 27,000 a month. The price sits below. Pro is highlighted.
+
+1. Click **Choose** on a card. The card turns blue and the button below the cards names what happens, for example **Upgrade to Pro**.
+2. For a paid plan, tick the three statements about the Terms and the withdrawal right. Only then the button works and takes you to Stripe.
+3. Signed out, the button says **Sign up** and opens the sign-in window first.
+
+**All prices** shows what each AI model costs in credits and euros. **Cancel contracts here** (in German **Verträge hier kündigen**) is always at the bottom.
+
 ## Technical details
 
 - The toolbar corner is `src/components/common/toolbar/ToolbarAccount.tsx`; the credits pill is the [Live Credit Burn Meter](./Credit-Burn-Meter.md). Guests with welcome credits see the pill next to **Sign in** ([Guest Hosted AI Access](./Guest-Hosted-AI-Access.md)).
 - The sign-in window is `src/components/common/AuthDialog.tsx`. It shows step 2 when the server answers that the email was sent (`notice` in the account store) and no error is shown. The sign-in flow itself (`accountStore.login`) is unchanged.
 - The shared look is `src/components/common/menuDialogs.css` with the header `MenuDialogHeader.tsx`. The windows stay dark in the light theme; credits use the `--credit-gold` tokens from `src/styles/tokens.css`.
 - In the Android app the window offers **Open email sign-in link** instead of Google.
+- The plans window is `src/components/common/PricingDialog.tsx`; plan data comes from `src/services/billingPlans.ts`, the model prices from `src/services/cloudAiPricing.ts`. The consent block and the cancellation link (`CheckoutLegalConsent.tsx`) are unchanged.
 - The account window is `src/components/common/AccountDialog.tsx`. In the Android app it shows no purchase buttons, only a short note; gift codes and usage stay.
