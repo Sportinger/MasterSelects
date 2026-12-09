@@ -34,6 +34,7 @@ describe('Keep in the cloud, in the dialog', () => {
   it('shows the costs first and switches on only after they are accepted, then moves the room into the cloud', async () => {
     await show(base);
     const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    expect(section.textContent).toContain('Only the project itself is kept there, not videos, sound or other media files');
     expect(section.textContent).toContain('About 80 credits a month at 2.0 GB (40 credits per GB, at least 20).');
     expect(section.textContent).toContain('Switching on now charges 44 credits for the rest of this month.');
     expect(section.textContent).toContain('Your credits: 1000, enough for 12 months.');
