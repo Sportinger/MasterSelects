@@ -88,6 +88,7 @@ export const buildTimelineTrackShellKeyframeStateByClipId = ({
 
 export const buildTimelineTrackShellSpecialStateByClipId = ({
   allTrackClips,
+  audioEditMarkersVisible,
   audioDisplayMode,
   audioRegionGainPreview,
   audioRegionSelection,
@@ -105,11 +106,13 @@ export const buildTimelineTrackShellSpecialStateByClipId = ({
   | 'videoBakeRegionSelection'
 > & {
   allTrackClips: readonly TimelineTrackShellClip[];
+  audioEditMarkersVisible: boolean;
   hoveredClipId: string | null;
 }): Map<string, TimelineTrackShellSpecialState> => {
   const stateByClipId = new Map<string, TimelineTrackShellSpecialState>();
   allTrackClips.forEach((clip) => {
-    const audioRegionActive = audioRegionSelection?.clipId === clip.id || audioRegionGainPreview?.clipId === clip.id;
+    const audioRegionActive = audioRegionSelection?.clipId === clip.id || audioRegionGainPreview?.clipId === clip.id ||
+      (audioEditMarkersVisible && (clip.audioState?.editStack ?? []).length > 0);
     const spectralRegionActive = audioSpectralRegionSelection?.clipId === clip.id || (
       audioDisplayMode === 'spectral' &&
       (clip.audioState?.spectralLayers ?? []).some((layer) => layer.enabled !== false && layer.duration > 0)

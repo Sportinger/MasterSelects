@@ -13,10 +13,11 @@ interface ClipAudioRegionSelectionOverlayProps {
   moving: boolean;
   resizing: boolean;
   gainControl: AudioRegionGainControlOverlay | null;
-  onSelectionMouseDown?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onSelectionPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
   onContextMenu?: (e: React.MouseEvent) => void;
-  onEdgeMouseDown?: (edge: 'left' | 'right') => (e: React.MouseEvent<HTMLSpanElement>) => void;
-  onGainMouseDown?: (mode: AudioRegionGainHandleMode) => (e: React.MouseEvent<HTMLButtonElement | HTMLDivElement>) => void;
+  onEdgePointerDown?: (edge: 'left' | 'right') => (e: React.PointerEvent<HTMLSpanElement>) => void;
+  onGainPointerDown?: (mode: AudioRegionGainHandleMode) => (e: React.PointerEvent<HTMLButtonElement | HTMLDivElement>) => void;
   onResetGain?: () => void;
   interactive?: boolean;
 }
@@ -27,10 +28,11 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
   moving,
   resizing,
   gainControl,
-  onSelectionMouseDown,
+  onSelectionPointerDown,
   onContextMenu,
-  onEdgeMouseDown,
-  onGainMouseDown,
+  onKeyDown,
+  onEdgePointerDown,
+  onGainPointerDown,
   onResetGain,
   interactive = true,
 }: ClipAudioRegionSelectionOverlayProps) {
@@ -41,18 +43,26 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
         left: overlay.left,
         width: overlay.width,
       }}
-      onMouseDown={interactive ? onSelectionMouseDown : undefined}
+      onPointerDown={interactive ? onSelectionPointerDown : undefined}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       onContextMenu={interactive ? onContextMenu : undefined}
+      onKeyDown={interactive ? onKeyDown : undefined}
+      role="group"
+      tabIndex={0}
+      aria-label="Marked audio region"
       title="Drag to move the selected audio region; drag edges to resize"
     >
       <span
         className="clip-audio-region-edge left"
-        onMouseDown={interactive ? onEdgeMouseDown?.('left') : undefined}
+        onPointerDown={interactive ? onEdgePointerDown?.('left') : undefined}
         title="Drag to resize the selected audio region start"
       />
       <span
         className="clip-audio-region-edge right"
-        onMouseDown={interactive ? onEdgeMouseDown?.('right') : undefined}
+        onPointerDown={interactive ? onEdgePointerDown?.('right') : undefined}
         title="Drag to resize the selected audio region end"
       />
       {gainControl && (
@@ -62,7 +72,7 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
         >
           <div
             className="clip-audio-region-gain-line"
-            onMouseDown={interactive ? onGainMouseDown?.('gain') : undefined}
+            onPointerDown={interactive ? onGainPointerDown?.('gain') : undefined}
             onDoubleClick={interactive ? (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -74,14 +84,14 @@ export const ClipAudioRegionSelectionOverlay = memo(function ClipAudioRegionSele
             type="button"
             className="clip-audio-region-fade-handle fade-in"
             style={{ left: gainControl.fadeInPx }}
-            onMouseDown={interactive ? onGainMouseDown?.('fade-in') : undefined}
+            onPointerDown={interactive ? onGainPointerDown?.('fade-in') : undefined}
             title={`Fade in gain change: ${gainControl.fadeInSeconds.toFixed(2)}s`}
           />
           <button
             type="button"
             className="clip-audio-region-fade-handle fade-out"
             style={{ right: gainControl.fadeOutPx }}
-            onMouseDown={interactive ? onGainMouseDown?.('fade-out') : undefined}
+            onPointerDown={interactive ? onGainPointerDown?.('fade-out') : undefined}
             title={`Fade out gain change: ${gainControl.fadeOutSeconds.toFixed(2)}s`}
           />
           <span className="clip-audio-region-gain-value">

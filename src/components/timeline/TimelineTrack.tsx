@@ -19,6 +19,7 @@ import { TimelineTrackResizeHandle } from './components/TimelineTrackResizeHandl
 import { useClipInteractionShellKeyframeGroupMove } from './hooks/useClipInteractionShellKeyframeGroupMove';
 import { useClipInteractionShellModuleCommandDispatcher } from './hooks/useClipInteractionShellModuleCommandDispatcher';
 import { useTimelineTrackClipRowEvents } from './hooks/useTimelineTrackClipRowEvents';
+import { useTimelineTrackRegionMarking } from './hooks/useTimelineTrackRegionMarking';
 import { useTimelineTrackSelectTool } from './hooks/useTimelineTrackSelectTool';
 import { useTimelineTrackInteractionShellState } from './hooks/useTimelineTrackInteractionShellState';
 import { useTimelineTrackPointerTools } from './hooks/useTimelineTrackPointerTools';
@@ -389,13 +390,20 @@ function TimelineTrackComponent({
     [canvasClips, clipRenameId, track.id],
   );
   const trackSelectTool = useTimelineTrackSelectTool({ activeTimelineToolId, trackId: track.id, pixelToTime });
+  const regionMarking = useTimelineTrackRegionMarking({
+    track,
+    allTrackClips,
+    timelineClipGeometryById,
+    hitTestClipAtClientX,
+    onClipDoubleClick,
+  });
   const clipRowEvents = useTimelineTrackClipRowEvents({
     clearPointerToolPreview,
     handleTimelineToolPointerClick,
     handleTimelineToolPointerMove,
     hitTestClipAtClientX,
     onClipContextMenu,
-    onClipDoubleClick,
+    onClipDoubleClick: regionMarking.handleClipDoubleClick,
     onClipMouseDown,
     onEmptyContextMenu,
     onEmptyMouseDown,
@@ -479,7 +487,11 @@ function TimelineTrackComponent({
         className="track-clip-row"
         style={{ height: baseHeight }}
         {...clipRowEvents}
-        onMouseDownCapture={trackSelectTool.onMouseDownCapture}
+        {...regionMarking.rowCapture}
+        onMouseDownCapture={(event) => {
+          regionMarking.rowCapture.onMouseDownCapture(event);
+          trackSelectTool.onMouseDownCapture(event);
+        }}
       >
         <TimelineTrackGridCanvas
           height={baseHeight}

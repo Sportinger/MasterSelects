@@ -4,7 +4,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useTimelinePickWhipContext } from '../TimelinePickWhipContext';
 import type { TimelineTrackProps } from '../types';
-import type { ClipInteractionShellSpectralImageMediaRef } from '../interactionShell';
+import { buildSpectralImageMediaRefs, findSelectedSpectralImage } from '../utils/spectralImageMediaRefs';
 import { buildTimelineTrackClipShellActiveModules } from '../utils/timelineTrackShellActiveModules';
 import {
   buildTimelineTrackClipShellMountState,
@@ -67,6 +67,7 @@ export function useTimelineTrackInteractionShellState({
   getClipFadeVisualState,
 }: UseTimelineTrackInteractionShellStateArgs) {
   const { audioFocusMode, showAudioRegionEditMarkers } = useTimelineStore(useShallow((state) => ({ audioFocusMode: state.audioFocusMode, showAudioRegionEditMarkers: state.showAudioRegionEditMarkers })));
+  const audioEditMarkersVisible = audioFocusMode && showAudioRegionEditMarkers;
   const hasAudioRegionClipboard = useTimelineStore((state) => state.audioRegionClipboard !== null);
   const mediaFilesState = useMediaStore((state) => state.files);
   const selectedMediaIdsState = useMediaStore((state) => state.selectedIds);
@@ -83,25 +84,11 @@ export function useTimelineTrackInteractionShellState({
     () => (Array.isArray(selectedMediaIdsState) ? selectedMediaIdsState : []),
     [selectedMediaIdsState],
   );
-  const spectralImageMediaRefs = useMemo<readonly ClipInteractionShellSpectralImageMediaRef[]>(() => (
-    mediaFiles
-      .filter((file) => file.type === 'image')
-      .map((file) => ({
-        id: file.id,
-        name: file.name,
-        type: file.type,
-        url: file.url,
-        thumbnailUrl: file.thumbnailUrl,
-      }))
-  ), [mediaFiles]);
-  const selectedSpectralImageFile = useMemo(() => {
-    const imageRefsById = new Map(spectralImageMediaRefs.map((file) => [file.id, file] as const));
-    for (const id of selectedMediaIds) {
-      const file = imageRefsById.get(id);
-      if (file?.type === 'image') return file;
-    }
-    return null;
-  }, [selectedMediaIds, spectralImageMediaRefs]);
+  const spectralImageMediaRefs = useMemo(() => buildSpectralImageMediaRefs(mediaFiles), [mediaFiles]);
+  const selectedSpectralImageFile = useMemo(
+    () => findSelectedSpectralImage(spectralImageMediaRefs, selectedMediaIds),
+    [selectedMediaIds, spectralImageMediaRefs],
+  );
 
   const keyframeStateByClipId = useMemo(() => buildTimelineTrackShellKeyframeStateByClipId({
     allTrackClips,
@@ -112,6 +99,7 @@ export function useTimelineTrackInteractionShellState({
 
   const specialStateByClipId = useMemo(() => buildTimelineTrackShellSpecialStateByClipId({
     allTrackClips,
+    audioEditMarkersVisible,
     audioDisplayMode,
     audioRegionGainPreview,
     audioRegionSelection,
@@ -121,6 +109,7 @@ export function useTimelineTrackInteractionShellState({
     videoBakeRegionSelection,
   }), [
     allTrackClips,
+    audioEditMarkersVisible,
     audioDisplayMode,
     audioRegionGainPreview,
     audioRegionSelection,

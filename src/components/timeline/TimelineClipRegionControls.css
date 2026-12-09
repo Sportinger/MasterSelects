@@ -1,9 +1,6 @@
 @layer features {
 /* Active shell modules */
-.clip-interaction-shell .shell-stem-module,
-.clip-interaction-shell .shell-audio-region-module,
-.clip-interaction-shell .shell-video-bake-module,
-.clip-interaction-shell .shell-spectral-region-module {
+.clip-interaction-shell .shell-stem-module {
   pointer-events: auto;
 }
 
@@ -11,27 +8,13 @@
   display: none;
 }
 
+/* Only the controls take the pointer. The rest of the clip stays free to drag and mark. */
 .shell-audio-region-module,
 .shell-video-bake-module,
 .shell-spectral-region-module {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.clip-audio-region-hitarea {
-  position: absolute;
-  inset: 0;
-  z-index: 12;
-  cursor: inherit;
-}
-
-.clip-audio-region-hitarea:active {
-  cursor: crosshair;
-}
-
-.shell-spectral-region-module .clip-spectral-region-hitarea {
-  pointer-events: auto;
 }
 
 .clip-audio-region-selection {
@@ -47,6 +30,15 @@
   border-radius: 2px;
   box-shadow: inset 0 0 0 1px rgba(8, 16, 24, 0.35), 0 0 9px rgba(82, 190, 255, 0.16);
   cursor: grab;
+}
+
+.clip-audio-region-selection:focus {
+  outline: none;
+}
+
+.clip-audio-region-selection:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .clip-audio-region-selection.snapped {
@@ -73,7 +65,7 @@
   bottom: 0;
   z-index: 17;
   min-width: 3px;
-  pointer-events: auto;
+  pointer-events: none;
   border: 1px solid rgba(45, 212, 191, 0.78);
   border-radius: 2px;
   background:
@@ -162,10 +154,6 @@
   padding: 0;
   color: rgba(254, 226, 226, 0.95);
   border-color: rgba(248, 113, 113, 0.42);
-}
-
-.clip-spectral-region-hitarea {
-  cursor: inherit;
 }
 
 .clip-spectral-region-selection {

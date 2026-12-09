@@ -82,6 +82,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 - `M` adds a marker at the playhead.
 - `Ctrl+G` groups the selected track headers (or the tracks of the selected clips) into a [track group](./Track-Groups.md).
 - `Ctrl+Shift+G` dissolves the selected track group, or takes the selected tracks out of their group.
+- `Alt+R` marks a region in the selected clip: sound in Audio Focus with Detailed or Spectral Audio, a bake region in Video Focus. In and Out limit it.
 
 ### Selection
 

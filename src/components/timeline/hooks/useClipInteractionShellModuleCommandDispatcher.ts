@@ -106,14 +106,6 @@ export function useClipInteractionShellModuleCommandDispatcher() {
       return;
     }
     if (slot === 'spectral-region') {
-      if (command.type === 'spectral-region:set-selection') {
-        timelineState.setAudioSpectralRegionSelection(command.selection);
-        return;
-      }
-      if (command.type === 'spectral-region:clear-selection') {
-        timelineState.clearAudioSpectralRegionSelection();
-        return;
-      }
       if (command.type === 'spectral-region:apply-edit') {
         timelineState.applySpectralRegionEdit(command.editType);
         return;
