@@ -38,7 +38,7 @@ optical corrections.
 
 The panel also accepts a few specialized asset types that flow into the timeline as 3D clips:
 
-- `model` files: OBJ, glTF/GLB
+- `model` files: OBJ, FBX, glTF/GLB
 - `gaussian-splat` files: PLY, compressed PLY, SPLAT, KSPLAT, SPZ, SOG, LCC, and SOG-style ZIP payloads
 
 Lottie and Rive imports are treated as first-class media items. `.json` files are accepted when their contents match Lottie structure.
@@ -205,7 +205,7 @@ Image and video-capable media items show a cursor-following preview tooltip only
 - A compact four-action launcher is available at the bottom right of the Media Panel without changing the current Classic, Icons, or Board view: **Chat**, **Generate**, **Studio**, and **Downloads**
 - Expanding the pill opens only the compact FlashBoard prompt composer: prompt field, model controls, ordered reference media cards, multi-shot controls, and the generate button
 - **Studio** opens the additional docked [AI Studio](./AI-Studio.md); it does not replace or change the compact **Generate** flow
-- Chat mode has exactly two prompt paths, `Auto` and `Story`. Auto defaults to resumable `Codex Direct` in development and production, with `Fast` (the same Direct workflow on DeepSeek V4.1 Flash) as the other visible model choice; Story uses the same Chat button to start or reopen the docked preproduction workflow
+- Chat mode has exactly two prompt paths, `Auto` and `Story`. Auto runs the resumable Direct workflow with the models `Fast`, `Medium` and `Slow` (the default); Story uses the same Chat button to start or reopen the docked preproduction workflow
 - The Story run is not duplicated inside Media: Media retains the single prompt input and chat history, while direction, treatment, sources, master looks, keyframes, progress, and review stay in Story
 - Image, video, and audio files can be referenced from Classic, Icons, or Board view by right-clicking and choosing **Reference in AI Prompt**; the same menu changes to **Unreference from AI Prompt** when all selected media are already linked
 - Dragging a media-panel image, video, or audio item onto the expanded prompt composer appends it to the ordered reference strip without moving it between folders
@@ -273,7 +273,7 @@ Deleting imported media files from the Media Panel performs a project-wide clean
 1. **+ Add → Composition**
 2. The Composition Settings dialog opens before an empty composition is created.
 3. Width, height, frame rate, and duration can be confirmed or customized.
-4. Starts with two Video tracks and one Audio track.
+4. Starts with one Video track and one Audio track.
 
 Creating a composition from a media file is the exception: it uses the exact
 source dimensions and timing immediately, so no redundant settings dialog is
@@ -366,7 +366,7 @@ Duplicate (context menu or `Ctrl+D`), copy/paste, and the AI tool
 
 ### Project-Based Proxy System
 Proxies require an open project (via `projectFileService`). For large video files:
-1. Right-click video -> Generate Proxy
+1. Right-click video -> Regenerate -> Proxy
 2. Proxy frames are generated and stored in the project folder
 
 ### How It Works
@@ -438,13 +438,10 @@ Click the label dot in the list view to open the color picker. When multiple ite
 Right-click on items or empty space for context options. On touch devices, either long-press or double-tap opens the menu above the finger when viewport space permits. The first tap on a menu action is accepted immediately, and a press anywhere outside the menu closes it. Safari keeps these gestures active after project hydration and a page refresh without requiring a layout switch first.
 
 ### Always Available
-- Import Media...
-- New Composition
-- New Folder
-- New Text
-- New Solid
-- **3D** submenu: Mesh (Cube, Sphere, Plane, Cylinder, Torus, Cone), 3D Text, Camera, Light, 3D Effector, Gaussian Splat
-- Live Input..., Motion Null, Adjustment Layer, Math Scene, Motion Shape
+- **Add** submenu: the same entries as the [Add menu](#add-menu)
+- **Import Media...**
+- **Paste** (after copying Media Panel items)
+- **Annotation** (Board view)
 
 ### Single/Multi Selection
 - **Reference in AI Prompt** / **Unreference from AI Prompt** for selected image, video, and audio files
@@ -454,12 +451,14 @@ Right-click on items or empty space for context options. On touch devices, eithe
 - **Create Comp** (single video, audio, image, 3D model, splat, composition or supported live input; opens a new composition and places the source at time 0 on the matching track)
 - **Extract First Frame** / **Extract Last Frame** (single video selection, imports the extracted PNG beside the source media)
 - **Move to Folder** submenu (shows available folders + "Root")
-- **Delete** (shows count for multi-selection)
+- **Edit as Image** (single image selection, opens it as an [image document](./Image-Mode.md))
+- **Copy Prompt** (single generated media)
+- **Copy**, **Duplicate** and **Delete** (show the count for multi-selection)
 
 ### Video Files (single selection)
 - **Extract First Frame** / **Extract Last Frame** imports a PNG still from the selected source video into the same Media Panel folder and selects it after import
-- **Regenerate** submenu: Proxy / Stop Proxy Generation (X%), Scene Cuts, Thumbnails, and (when audio is available) WAV Audio Proxy, Waveform, and Spectral
-- **Media Source** submenu: Auto / Original / attached Linked Source or Linked Proxy, plus the global **Use MS Proxies** toggle
+- **Regenerate** submenu: Proxy / Stop Proxy Generation (X%), Scene Cuts, Thumbnails, Video Analysis, and (when audio is available) Transcript, WAV Audio Proxy, Waveform, and Spectral
+- **Media Source** submenu: Auto / Original / attached Linked Source or Linked Proxy, **Link proxy file…**, plus the global **Use MS Proxies** toggle
 - **Show in Explorer** submenu:
   - Raw (downloads file if no native path)
   - Proxy (disabled if no proxy)
@@ -481,6 +480,7 @@ The media list displays items in a table with the following columns:
 | Column | Description | Example |
 |--------|-------------|---------|
 | **Name** | File name with AE-style file type icon | Video.mp4 |
+| **Status** | Status badges (below) | P, T, A |
 | **Label** | Colored dot indicator (clickable) | colored circle |
 | **Duration** | Clip length (m:ss) | 4:02 |
 | **Resolution** | Width x Height, or splat count / sequence total for gaussian splats | 1920x1080, 3f / 12.4M splats |
@@ -509,14 +509,20 @@ The media list displays items in a table with the following columns:
 - Width saved in localStorage (`media-panel-name-width`)
 
 ### Status Badges (in Name column)
+
+The list view shows the badges in the **Status** column.
+
 | Badge | Meaning |
 |-------|---------|
 | **P** (blue) | Proxy ready |
 | **P** (filling) + % | Proxy generating |
+| **P!** | Proxy generation failed - right-click to retry |
+| **W** | Waveform ready |
 | **T** (green) | Fully transcribed - click to open transcript |
 | **T** (filling) | Partially transcribed - shows coverage % |
 | **A** (orange) | Fully analyzed - click to open analysis |
 | **A** (filling) | Partially analyzed - shows coverage % |
+| **A** / **A!** (tooltip *WAV audio proxy*) | WAV audio proxy ready / failed |
 
 Clicking transcript or analysis badges selects the corresponding clip in the timeline and opens the clip properties panel.
 
@@ -730,9 +736,9 @@ Helper modules in `helpers/`:
 | Test File | Tests | Coverage |
 |-----------|-------|----------|
 | [`fileManageSlice.test.ts`](../../tests/stores/mediaStore/fileManageSlice.test.ts) | 121 | Files, folders, solids, text items, selection, labels |
-| [`compositionSlice.test.ts`](../../tests/stores/mediaStore/compositionSlice.test.ts) | 113 | Compositions |
+| [`compositionSlice.test.ts`](../../tests/stores/mediaStore/compositionSlice.test.ts) | 115 | Compositions |
 
-Run tests: `npx vitest run`
+Run tests: `npx vitest run tests/stores/mediaStore/fileManageSlice.test.ts tests/stores/mediaStore/compositionSlice.test.ts`
 
 ---
 

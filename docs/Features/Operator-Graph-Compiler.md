@@ -36,9 +36,9 @@ This is the initial image-effect migration. Other effect families and the persis
 
 Analog Signal Lab also stores its editable chain in `effect.operatorGraph`. Its canonical path is Frame → PAL Encode → RF Channel → VHS Transport → Receiver Analyze → PAL Decode → Display Resolve → Image Output. The existing effect parameter IDs remain the bindings for numeric controls, decoder mode and tape speed, so the same project values feed graph preview, playback and export. Disconnecting a required stage leaves the saved graph visibly incomplete and pauses that effect until repaired. The graph is validated and compiled once per structure (layout and folders do not count); new parameter values, from keyframes, MIDI or Live Notes, are only bound into the compiled stages and the Display Resolve program's uniform slots, so a live-driven effect does not recompile per value (`prepareAnalogSignalStructure` / `bindAnalogSignalStructure` in `analogSignalGraph.ts`).
 
-Brightness, Contrast, Saturation, Vibrance, Exposure, Levels, Hue Shift and Temperature use the same canonical image graph owner. Since the 2026-10 rebuild their default graphs (`colorEffectGraphs.ts`) are a bound, range-clamped parameter (`<param>-clamped`, from the parameter's `renderMin`/`renderMax`) feeding one shared recipe block: Brightness Curve, Contrast Curve, Exposure (Stops) and White Balance (both between sRGB to Linear and Linear to sRGB), Saturation (Gamut-Safe, also used by Vibrance) and Hue Rotate (OkLCh); formulas in [Effect system](./Effect-System.md#editable-color-effect-graphs). Alpha travels directly from split to combine. Graphs saved before the rebuild keep their original DAGs (`legacyColorEffectGraphs.ts`: `clamp(rgb + amount)`, `clamp((rgb - 0.5) * amount + 0.5)`, Rec.601 luma mix, encoded `exp2` exposure, affine temperature offsets, HSV hue) and render exactly as before; the shared Luma Saturation and Contrast Around Midgray blocks are extracted from them. Each original parameter ID, default and keyframe binding remains authoritative. The worker software path evaluates these graphs on the CPU (`imageOperatorEvaluation.ts`, with CPU references of the sRGB transfer and OkLCh conversions in `imageColorSpaceSemantics.ts`).
+Brightness, Contrast, Saturation, Vibrance, Exposure, Levels, Hue Shift and Temperature use the same canonical image graph owner. Since the 2026-10 rebuild their default graphs (`colorEffectGraphs.ts`) are a bound, range-clamped parameter (`<param>-clamped`, from the parameter's `renderMin`/`renderMax`) feeding one shared recipe block: Brightness Curve, Contrast Curve, Exposure (Stops) and White Balance (both between sRGB to Linear and Linear to sRGB), Saturation (Gamut-Safe, also used by Vibrance) and Hue Rotate (OkLCh); formulas in [Effect system](./Effect-System.md#editable-color-effect-graphs). Alpha travels directly from split to combine. Graphs saved before the rebuild keep their original DAGs (`legacyColorEffectGraphs.ts`: `clamp(rgb + amount)`, `clamp((rgb - 0.5) * amount + 0.5)`, Rec.601 luma mix, encoded `exp2` exposure, affine temperature offsets, HSV hue) and render exactly as before; the shared Saturation and Contrast blocks are extracted from them. Each original parameter ID, default and keyframe binding remains authoritative. The worker software path evaluates these graphs on the CPU (`imageOperatorEvaluation.ts`, with CPU references of the sRGB transfer and OkLCh conversions in `imageColorSpaceSemantics.ts`).
 
-Threshold and Posterize are canonical pointwise graphs too. Threshold computes Rec.709 luminance and uses a strict greater-than comparison, so a value equal to the level remains black. Posterize evaluates `floor(rgb * max(levels, 2)) / (max(levels, 2) - 1)` without a final clamp; consequently white can remain above `1.0` until the render target conversion. Both retain source alpha and their original parameter bindings.
+Threshold and Posterize are canonical pointwise graphs too. Threshold computes Rec.709 luminance and uses a strict greater-than comparison, so a value equal to the level remains black. Posterize evaluates `floor(rgb * max(levels, 2)) / (max(levels, 2) - 1)` and limits the result to 0–1. With Softness above 0 both replace the hard edge with a smooth ramp, and Posterize's Brightness Only steps the brightest channel instead of each one. Both retain source alpha and their original parameter bindings.
 
 Vignette is a canonical contextual image graph. Its normalized fragment-coordinate source is distinct from texture-transform UV: the graph measures the pixel distance from the centre (every corner at 1, Roundness blending from the frame's shape to a circle), computes a smooth edge factor with a minimum 1.5 px feather, and multiplies only RGB while preserving alpha. Its Amount, Size, Softness and Roundness bindings keep their keyframes; Roundness is 0–1 since 2026-10-21, and Vignettes saved earlier keep their UV-ellipse graph (see [Effect system](./Effect-System.md#editable-color-effect-graphs)). Because the graph requires fragment context, Vignette remains on the existing fullscreen effect path rather than the pixel-only inline stack.
 
@@ -51,15 +51,16 @@ Static thumbnails without composition context use explicit time `0`.
 
 Their graphs reuse scalar/vector math, normalized UV, Rec.709 luminance and RGB
 composition. The added reusable operations are timeline time, scalar sine, Vec2
-addition and Vec2 dot product. Grain exposes its hash as ordinary math nodes,
+addition and Vec2 dot product. Grain draws its noise with Random (Cell) nodes,
 including an explicit Seed parameter (default `0`); it is not a noise black box.
-Both preserve alpha and remain one fullscreen pass. Existing parameter IDs,
-bounds and defaults remain unchanged.
+Film Grain blends three turned layers of smooth noise, measured in pixels of a
+1080p frame, with optional color grain; Scanlines fades lines that would alias.
+Both preserve alpha and remain one fullscreen pass.
 
 This intentionally replaces the previous wall-clock animation of these two
 effects with deterministic timeline animation, including legacy effects loaded
-without a graph. A paused frame no longer changes with elapsed wall time. Seed
-`0` retains the original Grain formula when evaluated at the same supplied time;
+without a graph. A paused frame no longer changes with elapsed wall time. Effects
+saved before 2026-10-21 keep their earlier graph and look (`stylizeRecipes.ts`);
 the old browser-clock epoch cannot be reproduced during export or project reload.
 
 ## Sampling image expressions
@@ -82,9 +83,16 @@ reads them lexically. Results are unchanged; Acuarela's two 7 x 7 washes now tak
 3 ms per 1080p frame together, where one wash with its noise fields per tap took about 9 ms.
 
 Image resolution is an explicit runtime context value, independent of parameter
-storage and pipeline keys. Pixelate builds a cell-center coordinate from pixel
-size and resolution; Mirror uses typed boolean controls and component selection;
-RGB Split samples offset red and blue while keeping green and alpha at the center.
-Their original parameter IDs, ranges and defaults remain authoritative. All three
-stay on the existing fullscreen path; invalid or cyclic graphs remain errors
-instead of silently restoring the legacy shader.
+storage and pipeline keys. All three recipes read a premultiplied rgba16float copy of
+the frame, cached in its own pass, and unpremultiply the result, so transparent pixels
+do not bleed into visible ones (`cellGridRecipes.ts`, `mirrorRecipes.ts`):
+
+- **Pixelate** averages each cell in two more cached passes, first its row, then its
+  column. Cells are measured in pixels of a 1080p frame and anchored at the frame centre.
+- **Mirror** folds the offset from its centre along the on-screen angle.
+- **RGB Split** reads red and blue at opposite offsets, or scaled about the frame centre
+  in Lens mode, and green at the pixel. Alpha is the largest of the three reads.
+
+Frame Edges sets what Mirror and RGB Split read outside the frame: mirrored, clamped or
+transparent. Invalid or cyclic graphs remain errors instead of silently restoring the
+legacy shader.

@@ -101,7 +101,7 @@ itself into squares.
 
 To change the order, drag a card by its **☰** handle to a new place. **Pixel Particle
 Disintegrate** always works last: effects below it have no effect. A colour grade from the Color
-tab also appears in the list, as **Color**.
+tab also appears in the list, as **Color**; its arrow buttons move it earlier or later.
 
 ## Animate a setting
 
@@ -110,8 +110,8 @@ change the value: the effect now changes over time. Everything about keys, easin
 [Keyframes](./Keyframes.md).
 
 To give other clips the same effects, right-click the clip in the timeline and choose
-**Copy Effects**, then right-click the other clips and choose **Paste Effects**. Their keyframes
-come along.
+**Effects → Copy Video Effects**, then right-click the other clips and choose **Effects → Paste Video
+Effects** (on clips other than video: **Copy Effects** and **Paste Effects**). Their keyframes come along.
 
 ## Let a setting follow something else
 
@@ -134,8 +134,8 @@ under their names. A control you changed keeps its value and keyframes when the 
 same control, also under another name (Halftone's **Ink** is Riso's **Dark Ink**), brought into the
 new look's range, also on a way back through a look where it happens to be the default. A control
 you left alone (still at the default of the look you set it in) opens at the new look's default. A
-control that does something else in the new look (Halftone's **Scale** is a cell size, CRT Screen's
-**Mask Density** a stripe width, Drift Lines' **Drift** a distance) starts at its default; **Undo**
+control that does something else in the new look (Riso's **Registration** is an ink slip, Contour Map's
+**Band Density** a number of bands, Drift Lines' **Drift** a distance) starts at its default; **Undo**
 brings back the old value and keyframes. A control only the old look has keeps its value and
 keyframes for a switch back. A control a node drives stays driven. Edits to the node graph belong to
 the old look and are reset. The row under the menu names each of these changes that touches

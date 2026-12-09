@@ -1,13 +1,13 @@
 # AI Depth Map
 
-Select a video clip and open **Properties > Tracking > AI Depth Map**.
+Select a video clip and open **Properties > Tracking > Depth map**.
 
 - **Download depth model** loads Depth Anything V2 Small directly from Hugging
   Face (99,060,839 bytes, FP32). The pinned model is SHA-256 verified and stored in
   a dedicated browser Cache Storage cache. A corrupt cached file is discarded.
   Cache failures leave the model usable for the session. No video is uploaded.
-- **Estimate current frame** shows relative inverse depth: white is near, black
-  is far. **Start live depth** follows the playhead until stopped or the panel
+- **Estimate frame** shows relative inverse depth: white is near, black
+  is far. **Live preview** follows the playhead until stopped or the panel
   closes. The source timestamp and inference time are displayed; this is an
   asynchronous analysis preview, not guaranteed full-framerate playback.
 - **Fast** uses a 280-pixel long edge; **Detailed** uses 518. Input dimensions are
@@ -15,13 +15,13 @@ Select a video clip and open **Properties > Tracking > AI Depth Map**.
 - Range smoothing stabilizes the 2nd/98th percentile display range; it does not
   smear moving geometry. Seeking backwards, large jumps and range discontinuities
   reset history. Polarity can be inverted.
-- **Bake depth video to Media** deterministically analyzes the chosen source
+- **Bake depth video > Bake to Media** deterministically analyzes the chosen source
   range at 10, 15 or 30 fps, then imports a silent grayscale H.264 MP4. The range
   is bounded to 120 seconds. The map starts at output time zero corresponding to
   **Source start**. It excludes clip transforms, effects, speed changes and audio;
   apply matching timing/transforms when aligning it with an edited clip. Once
   baked, it uses ordinary media playback, project storage and export, without ML.
-- **Stop depth** cancels decoding/download/inference and keeps previously imported
+- **Stop** (**Stop bake** during a bake) cancels decoding/download/inference and keeps previously imported
   results. **Unload model** releases the worker/GPU while retaining the download;
   **Clear model cache** also removes its downloaded weights.
 

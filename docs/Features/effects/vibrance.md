@@ -247,7 +247,7 @@ Skin Protection asks two questions: is the hue that of skin, and is the pixel li
 
 ### Saturation (Gamut-Safe)
 
-The same block as in [Saturation](./saturation.md#saturation-gamut-safe-the-mix), with the **Mix Amount** in place of the Amount: it mixes from grey to colour and stops every pixel at the strongest version the screen can show. The block is also in **right-click → Reusable Nodes**.
+The same block as in [Saturation](./saturation.md#saturation-gamut-safe-the-mix), with the **Mix Amount** in place of the Amount: it mixes from grey to colour and stops every pixel at the strongest version the screen can show. The block is also in **right-click → Node Groups**.
 
 ## Technical details
 

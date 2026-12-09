@@ -58,7 +58,7 @@ Downloads always run through the local Native Helper. Server-side fetching was e
 ### YouTube Search Compatibility
 
 - AI tools can search YouTube and keep results in the legacy in-memory `youtubeStore` for the current session
-- Discover can show direct YouTube Data API results when the user has configured a YouTube API key
+- Discover shows YouTube results through the connected Native Helper, without an API key
 - Choosing a Discover result places its URL into the same Native Helper format chooser used by the Media panel
 - Instagram and TikTok keyword searches open on their signed-in sites; the user pastes the selected result URL back into Discover
 
@@ -171,7 +171,7 @@ For Native Helper-backed project persistence, completed downloads are fetched fr
 
 - The helper is required for the actual download path
 - Non-YouTube metadata lookup also depends on the helper
-- YouTube AI search requires a configured YouTube Data API key; the visible download flow accepts pasted HTTP(S) URLs
+- YouTube AI search requires a connected Native Helper or a configured YouTube Data API key; the visible download flow accepts pasted HTTP(S) URLs
 - Duplicate detection is filename/title based inside the File System Access project download folders; it is not a remote content hash
 
 ---

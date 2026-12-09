@@ -10,7 +10,7 @@ and word highlighting.
 
 ## Sources and timing
 
-- `Auto - active transcript` follows the top-most transcript-bearing video or
+- `Auto` follows the top-most transcript-bearing video or
   audio clip at the current timeline frame. A caption can also pin one source.
 - `createCaptionClip` in automatic mode needs a transcript-bearing clip at its
   start time, or, when the call gives an explicit duration, anywhere inside that

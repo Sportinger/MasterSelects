@@ -20,6 +20,12 @@ Effects that make a picture look as if it came through an old TV, a worn tape or
 | a digital signal breaking up in bursts | [Glitch](./effects/glitch.md) |
 | grid cells jumping sideways | [Glitch Grid](./effects/glitch-grid.md) |
 | soft waves pushing the picture sideways | [Ribbon Scan](./effects/ribbon-scan.md) |
+| an object breaking into blocks, whole parts missing | [Block Dissolve](./effects/block-dissolve.md) |
+| a flat two-colour silhouette on a block grid | [Block Silhouette](./effects/block-silhouette.md) |
+| measurement boxes, coordinates and data text over the object | [Data HUD](./effects/data-hud.md) |
+| light tones running into long sorted drips | [Pixel Sort Bands](./effects/pixel-sort-bands.md) |
+| drifting clouds of colour blocks that clear away | [Block Cloud](./effects/block-cloud.md) |
+| the picture flowing along its contours, like a datamosh | [Flow Mosh](./effects/flow-mosh.md) |
 | raw leftover memory shown as pixels | [Memory Leak](./effects/memory-leak.md) |
 
 Related looks in other groups: [Film Prism](./effects/film-prism.md), [Holo](./effects/holo.md), [Crystal Glass](./effects/crystal.md) and [Glass Dispersion](./effects/glass-dispersion.md) under Lens & Distort, [Pixel Sort](./effects/pixel-sort.md) under Pixel & Mosaic and [Wave Lines](./effects/wave-lines.md) under Lines & Engraving.

@@ -28,11 +28,16 @@ MasterSelects ships with 6 presets:
 | Action | MasterSelects / Beginner | Premiere Pro | DaVinci Resolve | Final Cut Pro | After Effects |
 |--------|--------------------------|--------------|-----------------|---------------|---------------|
 | Loop | `Shift+L` | `Ctrl+L` | `Ctrl+/` | `Ctrl+L` | none |
+| Reverse / pause / forward | `J` / `K` / `L` | `J` / `K` / `L` | `J` / `K` / `L` | `J` / `K` / `L` | none |
+| Select tool | `V` | `V` | `A` | `A` | `V` |
 | Cut tool | `C` | `C` | `B` | `B` | none |
 | Split at playhead | `Shift+C` | `Ctrl+K` | `Ctrl+B` | `Ctrl+B` | `Ctrl+Shift+D` |
+| Set In / Out | `I` / `O` | `I` / `O` | `I` / `O` | `I` / `O` | `B` / `N` |
 | Clear In/Out | `X` | `Ctrl+Shift+X` | `Alt+X` | `Alt+X` | none |
 | Frame step | `Left/Right` | `Left/Right` | `Left/Right` | `Left/Right` | `PageUp/PageDown` or `Ctrl+Left/Right` |
 | Add marker | `M` | `M` | `M` | `M` | `Numpad*` or `Shift+8` |
+| Delete | `Delete` or `Backspace` | `Delete` or `Backspace` | `Delete` or `Backspace` | `Delete` or `Backspace` | `Delete` |
+| Next / previous blend mode | `+` / `-` | `+` / `-` | `+` / `-` | `+` / `-` | `Shift+=` / `Shift+-` |
 | New project | `Ctrl+N` | `Ctrl+Alt+N` | none | `Ctrl+N` | `Ctrl+Alt+N` |
 | Open project | `Ctrl+O` | `Ctrl+O` | none | `Ctrl+O` | `Ctrl+O` |
 | Save | `Ctrl+S` | `Ctrl+S` | `Ctrl+S` | none | `Ctrl+S` |
@@ -61,7 +66,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 ### Navigation
 
 - `Shift+Scroll` pans horizontally.
-- `Ctrl+Scroll` or `Alt+Scroll` zooms the timeline around the playhead.
+- `Ctrl+Scroll` or `Alt+Scroll` zooms the timeline around the mouse pointer; **Preferences -> General -> Timeline -> Zoom Anchor** can switch it to the playhead.
 - `Ctrl+Shift+Scroll` or `Cmd+Shift+Scroll` toggles slot-grid view.
 - `Left` and `Right` arrows step one frame at a time.
 
@@ -89,9 +94,8 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 
 - Click a diamond to select a keyframe.
 - `Shift+Click` adds or removes keyframes from the selection.
-- `Shift+drag` moves keyframes more slowly.
+- `Shift+drag` snaps a timeline diamond to other keyframes of the clip; in the curve editor it keeps the movement to one axis.
 - Right-click a keyframe to change easing.
-- Right-click a Bezier handle to reset it to its default position.
 
 ### Blend Modes
 
@@ -123,7 +127,7 @@ Tool keys act on the surface clicked last, the Preview canvas or the Timeline (s
 - `T` selects the canvas Text tool while a Tools panel is open and the canvas is the target; otherwise it stays the Timeline trim group.
 - `R`, `E` and `P` start a rectangle, ellipse or pen mask on the selected layer from the Tools panel, as they do in the Masks tab.
 - Canvas tool keys only work while a Tools panel is open, so layouts without one keep their earlier key behavior apart from `H` and `Z`.
-- `1`, `2`, `3`, and `4` highlight the matching slot in the multi-preview panel.
+- `1`, `2`, `3`, and `4` highlight the matching slot in the multi-preview panel, or switch cameras while [Multicam](./Timeline.md#multicam) cut mode is on.
 
 ### Panels
 

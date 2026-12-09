@@ -69,7 +69,7 @@ List and Nodes preserve the active version and selected node. There is no branch
 
 ### Properties Panel Integration
 
-`src/components/panels/properties/index.tsx` registers the `color` tab and lazy-loads `src/components/panels/properties/ColorTab.tsx`. It is available for supported visual clips, and hidden for audio, camera, light, splat-effector, and motion-adjustment clips.
+`src/components/panels/properties/index.tsx` registers the `color` tab and lazy-loads `src/components/panels/properties/ColorTab.tsx`. It is available for supported visual clips, and hidden for audio, camera, light, and splat-effector clips. Adjustment layers have it too; there it grades the composite below.
 
 Supported clips keep the inner Color tab in every theme. The hidden Resolve
 theme presents it as **Image** and also provides the dockable **Color Controls**
@@ -117,13 +117,13 @@ or narrower.
 
 ### Color Tab Layout
 
-The toolbar provides List/Nodes switching, grade bypass, reset all color keyframes, Add Primary, Add Wheels, Reset, and Disconnect for a selected edge. The list shows editable nodes with enable, reset, and delete controls; the selected node's inspector provides its parameter controls.
+The toolbar provides List/Nodes switching, grade bypass, a button that sets keyframes for all color parameters at the playhead, Add Primary, Add Wheels, and Reset. The list shows editable nodes with enable, reset, and delete controls; the selected node's inspector provides its parameter controls.
 
 ### Node View
 
-The Color layout opens the node graph automatically. New color state starts as `Input -> Primary -> Output`; Input and Output are fixed anchors and **Original Size** restores the default view with them at the far left and right. Grade cards use the selected clip thumbnail at its native aspect inside a 16:9 preview region, straight connection lines, green image ports, and blue key/matte ports. Blue is the key/alpha signal, not an extra RGB image channel.
+The Color layout opens the node graph automatically. New color state starts as `Input -> Primary -> Output`; Input and Output are fixed anchors. Image ports carry the picture, key ports the key/matte (alpha) signal, not an extra RGB image channel.
 
-In the workspace, middle-button drag pans the canvas and its grid, left-button drag on empty space performs marquee selection, and the wheel scrolls vertically at a reduced rate. Node dragging and panning update the DOM once per animation frame and commit persistent state only when the gesture ends. Right-clicking the canvas exposes Resolve-style reset, Add Node, Add Source/Alpha Output, zoom, display, and cleanup actions; right-clicking a connection exposes **Delete Edge**. The Properties tab retains its compact, locked presentation.
+The view uses the same canvas as the Node Workspace, so zooming, selecting and cabling work as described in [Canvas navigation](./Node-Workspace.md#canvas-navigation): the wheel zooms around the pointer and a right-button drag draws a selection marquee. **Add color node…** above the canvas, or a right-click, adds Primaries, Color Wheels, mixers, Splitter, Combiner, External Source and Alpha Output; right-clicking a node also offers **Delete Node**. Right-clicking a connection removes it. Each action is one undo step, and an action that fails says why above the canvas.
 
 ### List View
 
@@ -197,13 +197,8 @@ src/components/panels/color/
   ColorNodeList.tsx
   PrimaryColorControls.tsx
   WheelColorControls.tsx
-  ColorGraphView.tsx
-  ColorGraphContextMenu.tsx
+  ColorNodeCanvas.tsx
   ColorVersionRow.tsx
-  useColorGraphCanvasInteraction.ts
-  useColorGraphNodeDrag.ts
-  useInitialColorGraphLayout.ts
-  colorGraph.css
   colorTab.css
 src/components/panels/color-workspace/
   ColorWorkspaceTopBar.tsx

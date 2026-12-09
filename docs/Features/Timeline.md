@@ -103,7 +103,7 @@ header's buttons keep their normal behavior, and locked tracks do not move.
 - **MIDI identity:** MIDI tracks with no custom label color resolve to
   `MIDI_TRACK_COLOR` (`#3a4050`), which must stay in sync with the `--midi-color`
   token in `src/styles/tokens.css`. The token also drives the MIDI **track-header**
-  tint (`TimelineHeader` `isMidiDefaultTint` + `.track-header.midi.midi-default-tint`
+  tint (`TimelineHeader` `defaultTintClass` + `.track-header.midi.midi-default-tint`
   in `TimelineTracks.css`). Keep header and clip in sync from these two anchors.
 - **Pitfall (issue #259 / #228 fallout):** clip **bodies** are painted by the
   **canvas** renderer (`TimelineClipCanvas`) using the color from
@@ -181,8 +181,8 @@ header's buttons keep their normal behavior, and locked tracks do not move.
 - **Masks are in layer space:** mask points are 0–1 across the solid's own picture (`x = px / w`, `y = py / h` for solid pixel `(px, py)`), and the mask moves, scales and rotates with the layer. The mask texture itself is rasterised at the composition size and stretched over the layer.
 
 ### Motion Shape
-- Rectangle and ellipse shape clips are timeline clips with JSON motion definitions.
-- Video track-header context menus can add Motion Rectangle or Motion Ellipse clips at the current playhead position.
+- Rectangle, ellipse, polygon, star and path shape clips are timeline clips with JSON motion definitions.
+- Right-click empty space on a video track → **Add Layer** adds Rectangle, Ellipse, Polygon or Star clips; the Media panel add menu creates them too.
 - Solid clip context menus expose Convert Solid to Motion Shape.
 - The Motion tab exposes primitive, size, radius, fill, and stroke controls.
 - Motion shape replicator controls can enable a grid, edit X/Y counts, edit X/Y spacing, and keyframe the per-instance fade.
@@ -216,9 +216,9 @@ Timeline snapping starts disabled unless a previous choice was saved. Hold `Shif
 |--------|------------------|
 | Move | Drag a clip or a multi-selection with a mouse, or hold briefly and drag with touch. |
 | Trim | Drag clip edges with a mouse or touch. Coarse pointers receive enlarged edge hit targets. |
-| Cut tool | `C` toggles Blade mode through the timeline tool palette; click clips to split them. |
+| Cut tool | `C` selects the Blade tool through the timeline tool palette; click clips to split them. |
 | Split at playhead | `Shift+C` in MasterSelects, preset-specific alternatives elsewhere. |
-| Split all at playhead | Available in the Cut flyout; runs through the shared timeline edit operation kernel. |
+| Split All Tracks at Playhead | Available in the Cut flyout; runs through the shared timeline edit operation kernel. |
 | Blade all tracks | Available in the Cut flyout as a mode; splits every unlocked visible clip crossing the click time. |
 | Trim start/end to playhead | Available in the Cut flyout; trims selected clips through the operation kernel and keeps linked audio aligned. |
 | Ripple delete | Available in the Cut flyout and clip context menu; deletes selected clips and closes the affected track gap through the operation kernel. |
@@ -263,7 +263,7 @@ Timeline snapping starts disabled unless a previous choice was saved. Hold `Shif
 - Root groups are Selection, Cut, Trim, Placement, and Navigation/Marking.
 - Clicking a root button activates the last enabled child tool for that group.
 - UX press-drag-release (issue #256): the whole root button is one target — there is no chevron/edge hit-zone. A short click just activates the group's current tool. Pressing and holding past `HOLD_TO_OPEN_MS` (200ms, pointer still down) opens the unclipped portal flyout; the pointer is captured so the user can slide off the small button onto the items and release over the desired tool to select it in one continuous gesture. Releasing back on the root button activates the current tool (a hold-and-release without choosing never swallows the click); releasing over empty space cancels. Right-click and the keyboard (`ArrowDown`) open a sticky, click-to-pick flyout instead (no held pointer to drag with).
-- Enabled tools are Select, Track Select Forward/Backward/Forward All Tracks, Range Selection, Blade, Blade All Tracks, Split at Playhead, Split All at Playhead, Trim Start/End to Playhead, Ripple Trim Start/End to Playhead, Ripple Delete, Delete Gap, Edge Trim, Ripple Trim, Rolling Edit, Slip, Slide, Rate Stretch, Position/Overwrite, Hand/Pan, Zoom, Marker, In Point, Out Point, and Pen/Keyframe.
+- Enabled tools are Select, Track Select Forward/Backward/Forward All Tracks, Range Selection, Blade, Blade All Tracks, Glue, Split at Playhead, Split All Tracks at Playhead, Trim Start/End to Playhead, Ripple Trim Start/End to Playhead, Ripple Delete, Delete Gap, Edge Trim, Ripple Trim, Rolling Edit, Slip, Slide, Rate Stretch, Position/Overwrite, Hand/Pan, Zoom, Marker, In Point, Out Point, Pen/Keyframe, and MIDI Pencil.
 - Trimming one of several selected clips moves the same edge of the other selected clips only where it lines up with the grabbed edge (within half a frame); they follow live while dragging. To give a whole cut a longer start: select everything (Track Select Forward All Tracks or Ctrl+A), move it right if there is no room, then drag the start edge of the first clips left; only the clips that begin there grow, each as far as its source allows.
 - Track Select Forward, Track Select Backward, and Track Select Forward All Tracks are enabled selection subtools; they select from the clicked time through the `select-clips-from-time` operation. A press anywhere on the row counts, also in a gap or on a clip's trim/fade handle at a cut (`useTimelineTrackSelectTool`, capture phase, so those handles do not start a trim while the tool is active). No key is assigned by default: **A** cycles through the selection tools (Shift+A backwards), and each tool can get its own key under Settings → Shortcuts.
 - Range Selection is an enabled selection mode. Dragging on timeline space stores a timeline range with the affected unlocked visible track IDs and leaves a persistent range overlay for later lift/extract/copy commands.
@@ -273,7 +273,7 @@ Timeline snapping starts disabled unless a previous choice was saved. Hold `Shif
 - Tool selection is treated as non-mutating and remains available during export; mutating commands are blocked while export is active.
 
 ### Cut Tool
-- `C` toggles Blade mode in the default preset.
+- `C` selects the Blade tool in the default preset.
 - `Escape` exits cut mode.
 - `Shift+C` performs a direct split at the playhead without entering cut mode.
 - Blade hover/click is handled by the timeline tool pointer dispatcher, which writes shared preview state and commits through `applyTimelineEditOperation`.
@@ -342,10 +342,9 @@ Timeline snapping starts disabled unless a previous choice was saved. Hold `Shif
 - Audio EQ lanes sort `volume` and the band parameters first.
 
 ### Curve Editor
-- Double-click a property row to open the curve editor.
-- Only one curve editor can be open at a time.
-- The curve editor shows Bezier curves, auto-scales the value axis, and supports `Shift+wheel` resizing.
-- Selected keyframes expose in/out handles; right-click on a handle resets it to the default 1/3-distance handle.
+- Double-click a property row to open it in Graph mode.
+- The curve editor shows Bezier curves, auto-scales the value axis, and scales the curve height with `Shift+wheel` over the Graph list.
+- Selected keyframes expose in/out handles.
 
 ---
 
@@ -421,7 +420,7 @@ Each track header exposes:
 - Lock for both track types; locked tracks block timeline edits such as move, trim, split, delete, keyframe edits, and dropping new clips.
 - Track rename on double-click.
 - Track expansion to reveal keyframe lanes.
-- Right-click opens a track-header context menu with `Add Video Track`, `Add Audio Track`, `Duplicate Track`, and `Delete`.
+- Right-click opens a track-header context menu with `Add Video Track`, `Add Audio Track`, `Add MIDI Track`, `Add Score Track`, `Duplicate Track`, the [track group](./Track-Groups.md) commands, `Track Color`, and `Delete`.
 
 Soloing multiple tracks is supported. Non-solo tracks dim visually when any solo state is active.
 
@@ -431,7 +430,7 @@ Audio and MIDI tracks share one audible solo group: soloing a MIDI track silence
 
 ### Track Header Context Menu
 
-- Math Scene and Motion Shape presets are created from the Media panel add/context menu and then dragged to video tracks.
+- The header menu adds tracks, not clips. Math Scene and Motion Shape clips come from **Add Layer** (right-click empty track space) or from the Media panel add/context menu, dragged to a video track.
 - `Duplicate Track` currently creates a new empty track of the same type.
 - `Delete` is blocked for the last remaining track of that type.
 - Deleting a populated track shows the affected clip count in the menu label/tooltip.
@@ -453,7 +452,7 @@ The toolbar and wheel gestures drive playback and navigation:
 - Markers can be turned into `Stop Marker`s that automatically pause playback when crossed.
 - Marker MIDI bindings support `Jump To Marker`, `Play From Marker`, and `Jump To Marker And Stop`.
 - Left/Right arrows step frame by frame at the composition frame rate, from the frame shown at the playhead to the start of the neighbouring frame (shared with the Preview transport's Previous/Next frame).
-- The ruler is a stack of independent **ruler lanes** (Time / Timecode / Frames / Bars+Beats) toggled from the **Rulers** checklist next to the View dropdown; each lane keeps a fixed format and only its tick density adapts to zoom (no frame↔time crossfade). Bars+Beats is projected through a per-composition TempoMap. Clicking a lane marks it active (highlighted). See [Timeline Rulers](./Timeline-Rulers.md).
+- The ruler is a stack of independent **ruler lanes** (Time / Timecode / Frames / Bars+Beats / Tempo) toggled from the **Rulers** checklist next to the View dropdown; each lane keeps a fixed format and only its tick density adapts to zoom (no frame↔time crossfade). Bars+Beats is projected through a per-composition TempoMap. Clicking a lane marks it active (highlighted). See [Timeline Rulers](./Timeline-Rulers.md).
 - The timeline **body** lane grid (behind clips, distinct from the ruler) still uses the active composition frame rate at deep zoom: the base time grid crossfades out while frame-accurate grid lines fade in with zoom.
 - Unselected clips keep persistent white edge brackets: each vertical edge has short top and bottom caps that fade inward, so adjacent clips form a visible `][` cut marker without obscuring thumbnails or waveforms. Selected clips retain the complete white outline.
 - **Clip colors:** right-click a clip → **Label Color** colors that clip and the other selected clips themselves, independent of their media files, so two clips of one file (or two adjustment layers) can carry different colors; **None** removes it. The clip color overrides the track color of the clip body in both timeline painters, is saved with the project (`labelColor` on the clip) and undoes in one step. The media panel's label color stays a property of the media file.

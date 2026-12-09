@@ -89,7 +89,7 @@ Pick one in the **Preset** row of the effect card. It sets Amount in one undo st
 <figcaption>Saturation opened in the Nodes tab (the Constants folder left out). 1 — Parameters: Amount, kept within its range. 2 — Saturation (Gamut-Safe): mixes between grey and colour, never past the edge.</figcaption>
 </figure>
 
-Saturation works in three steps ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** holds Amount, a Clamp keeps each colour channel of the picture between 0 and 1, and the block **Saturation (Gamut-Safe)** does the work. **Split RGB + Alpha** takes the transparency aside first and **Combine RGB + Alpha** puts it back untouched. Click a folder's header to open it; the sections below show what is inside. The same block is in **right-click → Reusable Nodes**, and [Vibrance](./vibrance.md) uses it too.
+Saturation works in three steps ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** holds Amount, a Clamp keeps each colour channel of the picture between 0 and 1, and the block **Saturation (Gamut-Safe)** does the work. **Split RGB + Alpha** takes the transparency aside first and **Combine RGB + Alpha** puts it back untouched. Click a folder's header to open it; the sections below show what is inside. The same block is in **right-click → Node Groups**, and [Vibrance](./vibrance.md) uses it too.
 
 ### Parameters
 

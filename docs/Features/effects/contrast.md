@@ -87,7 +87,7 @@ Pick one in the **Preset** row of the effect card. It sets Amount in one undo st
 <figcaption>Contrast opened in the Nodes tab (the Constants folder left out). 1 — Parameters: Amount, kept within its range. 2 — Contrast Curve: fades the picture below 1, adds punch above.</figcaption>
 </figure>
 
-Contrast works in two stages ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** keeps Amount within its range, and **Contrast Curve** does the work. It is a shared block from Reusable Nodes, so the same curve can be dropped into any graph. Inside it, one half fades the picture below 1 and the other bends it into an S above 1; only one of them acts at a time, the other passes the picture on unchanged. **Split RGB + Alpha** takes the transparency aside first and **Combine RGB + Alpha** puts it back untouched. Click a folder's header to open it; the sections below show what is inside.
+Contrast works in two stages ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** keeps Amount within its range, and **Contrast Curve** does the work. It is a shared block from Node Groups, so the same curve can be dropped into any graph. Inside it, one half fades the picture below 1 and the other bends it into an S above 1; only one of them acts at a time, the other passes the picture on unchanged. **Split RGB + Alpha** takes the transparency aside first and **Combine RGB + Alpha** puts it back untouched. Click a folder's header to open it; the sections below show what is inside.
 
 ### Parameters
 

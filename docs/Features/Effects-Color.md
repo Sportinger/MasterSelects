@@ -55,7 +55,7 @@ Every colour effect is a small node graph of the same shape:
 Black stays black and white stays white unless you ask for it, and colours keep their shade when you
 push them. The blocks **Brightness Curve**, **Contrast Curve**, **Exposure (Stops)**, **White
 Balance**, **Saturation (Gamut-Safe)** and **Hue Rotate (OkLCh)** are also in **right-click →
-Reusable Nodes** (category Color & Mask), so you can drop them into any other image effect graph.
+Node Groups** (category Color & Mask), so you can drop them into any other image effect graph.
 How to open a graph: [The node setup](./Effects.md#the-node-setup).
 
 ## Technical details

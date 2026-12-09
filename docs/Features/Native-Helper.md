@@ -2,7 +2,7 @@
 
 # Native Helper
 
-The Native Helper is a local companion application that provides Firefox project persistence, external AI control, yt-dlp-based downloads, and isolated local-AI runtimes.
+The Native Helper is a local companion application that provides Firefox project persistence, yt-dlp-based downloads, and isolated local-AI runtimes.
 
 ## Overview
 
@@ -10,8 +10,7 @@ The Native Helper is a lightweight Rust binary that runs locally and communicate
 
 1. **Downloads**: YouTube, TikTok, Instagram, Twitter/X, and other platforms via yt-dlp
 2. **File System Access**: Read/write files, create directories, folder picker -- primarily used for Firefox project persistence (since Firefox lacks the File System Access API)
-3. **AI Bridge**: Forward AI tool calls from local agents to the running MasterSelects editor session
-4. **Local AI Providers**: Provision and supervise isolated MatAnyone2 and MuScriptor Python sidecars
+3. **Local AI Providers**: Provision and supervise isolated MatAnyone2 and MuScriptor Python sidecars
 
 The browser client can discover the auth token automatically from `GET /startup-token` on the local HTTP server, then authenticate over WebSocket/HTTP as needed.
 
@@ -129,6 +128,7 @@ The helper communicates via WebSocket (port 9876) with JSON commands:
 | `download_youtube` | Download video via yt-dlp |
 | `download` | Generic download via yt-dlp (all platforms) |
 | `list_formats` | List available formats for a video URL |
+| `search_videos` | Search YouTube through yt-dlp without an API key |
 | `get_file` | Get a file from local filesystem |
 | `locate` | Locate a file by name in common directories |
 | `write_file` | Write data to a file (text or base64) |
@@ -139,6 +139,10 @@ The helper communicates via WebSocket (port 9876) with JSON commands:
 | `rename` | Rename or move a file/directory |
 | `grant_path` | Register an absolute project path as an allowed root |
 | `pick_folder` | Open native OS folder picker dialog |
+| `repository` | Project repository storage and writer ownership |
+| `rtmp_start`, `rtmp_stop` | Publish a live stream to an RTMP destination |
+| `lan` | Local network line of a shared project |
+| `optix` | Development-only OptiX rendering (see [Tests](#tests)) |
 | `mat_anyone_*` | GPU-only MatAnyone2 setup, model download, inference, cancel, uninstall (NVIDIA CUDA required; no CPU fallback) |
 | `muscriptor_*` | MuScriptor status, setup, gated model download, start/stop, transcribe, cancel, uninstall |
 
@@ -155,10 +159,12 @@ An HTTP server runs on port 9877 (WebSocket port + 1).
 
 ### Security
 
-- **Localhost only** -- Binds to 127.0.0.1
+- **Localhost for HTTP and WebSocket** -- Both servers bind to 127.0.0.1
+- **UDP port for projects shared in the local network** -- When an editor tab opens a room for the local network, the helper opens one UDP port (WebSocket port + 2, 9878 by default) on all IPv4 interfaces, so it is reachable from every network the computer is connected to. Devices connect by WebRTC with the credentials from the invitation, and the editor must admit them within 8 seconds. About 30 seconds after the tab's connection ends, the port closes if no other room is open. Sharing in the local network is not switched on yet on masterselects.com.
 - **Origin validation** -- Only accepts connections from allowed origins
 - **Auth token** -- Token-based authentication for HTTP and WebSocket bridge operations
-- **Scoped external access** -- Network access is used only for requested downloads such as yt-dlp, pinned provider source, and model weights; inference stays local
+- **Outgoing connections** -- YouTube search and requested downloads such as yt-dlp media, pinned provider source, and model weights; inference stays local. On Windows the tray app asks GitHub for a newer helper version about three seconds after it starts.
+- **RTMP streaming** -- `rtmp_start` sends picture, sound and the stream key to the server address it is given, which the editor takes from **RTMP URL** in the Go Live panel (prefilled with Twitch). Only `rtmp://` addresses are accepted, so this connection is not encrypted.
 - **Allowed origins** -- WebSocket connections accept localhost and Cloudflare Pages origins; defaults include MasterSelects production, staging, HTTP localhost, and HTTPS local/LAN development origins. Add preview origins with `--allowed-origins` when HTTP CORS requires them.
 - **Sidecar path policy** -- Local-AI inputs and outputs are checked against project/granted roots or the exact provider temp root before subprocess access
 - **Transient model credentials** -- Gated HuggingFace tokens are passed only to the model-download subprocess and are excluded from command logging

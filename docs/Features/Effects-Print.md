@@ -30,7 +30,7 @@ grow where it is dark, dither patterns decide pixel by pixel between a few tones
   **Registration** sets how far their two inks slip apart.
 - **Amount** mixes back towards the original: 1 is the full print.
 
-Halftone, Dithering, Riso, Riso Glow and Paper Print share one pattern engine with most
+All of them share one pattern engine with most
 [Lines](./Effects-Lines.md) and [Textile](./Effects-Textile.md) looks: the **Style** menu in their card
 switches between these looks. A control you changed keeps its value and keyframes when the new look
 has the same control; the others open at the new look's defaults. Riso's and Riso Glow's
@@ -39,5 +39,5 @@ has the same control; the others open at the new look's defaults. Riso's and Ris
 
 ## Technical details
 
-Mark sizes are measured in pixels. Riso Glow and Tone Geometry move over time, so playback
+Mark sizes are measured in pixels of a 1080p frame (Dither Studio: output pixels). Riso Glow and Tone Geometry move over time, so playback
 shows more than a still. How the looks are built: [Effect system](./Effect-System.md).

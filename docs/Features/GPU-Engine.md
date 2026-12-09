@@ -112,20 +112,6 @@ drops the Logger's clock prefix so a logged failure keeps one stable message.
 Targeted coverage: `webgpuContext.test.ts`, `contextRecoveryWiring.test.ts`,
 and `outputCanvasRecovery.test.ts` under `tests/unit/`.
 
-### Boot Health And GPU Hazard Recovery
-
-Risky GPU startup records a release-scoped boot attempt in `bootHealth.ts`.
-Three interrupted attempts inside 24 hours activate a GPU hazard for that
-release and route canvas policy through the existing software fallback. An
-attempt becomes healthy only after the active render mode proves a readable
-frame; worker submission alone is not treated as pixel proof.
-
-Device loss records the same hazard signal. The visible warning offers a
-manual **Retry GPU** action that clears the safety state and reloads the app.
-Clean `pagehide` completion and a three-second settled startup prevent normal
-reloads from being counted as crashes. Runtime owners and the engine singleton
-remain HMR-safe.
-
 ### Pipelines The Driver Cannot Build
 
 A render or compute pipeline can fail in validation, in the driver compiler
@@ -334,7 +320,7 @@ This is why preview can stay stable during seeks while a fresh frame is pending.
 ### Current Behavior
 
 - `initExportCanvas()` creates an OffscreenCanvas with WebGPU context.
-- `createVideoFrameFromExport()` waits for `device.queue.onSubmittedWorkDone()` before constructing a `VideoFrame`.
+- `createVideoFrameFromExport()` constructs the `VideoFrame` right after the render, without waiting for the queue; WebCodecs owns the GPU synchronization. After one failed capture the rest of the export uses the fallback.
 - If the zero-copy path cannot be created, export falls back to `readPixels()`.
 - `cleanupExportCanvas()` clears the canvas and stacked-alpha state after export.
 

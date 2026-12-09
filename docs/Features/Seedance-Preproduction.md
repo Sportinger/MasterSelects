@@ -13,7 +13,7 @@ Story contains direction selection, treatment and scene map, source review, mast
 ## Workflow
 
 1. Store project documents and media-derived source context.
-2. Choose one of five production directions.
+2. Choose a production direction.
 3. Review the kernel-produced story as a scene production map.
 4. Let the kernel decide whether a human source-reference review is needed.
 5. When required, search Wikimedia Commons and deselect unsuitable factual references.

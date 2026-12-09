@@ -24,8 +24,7 @@ generators. The adapter (`components/pianoRoll/pianoRollGrid.ts`) bridges the
 piano roll's clip-local x-axis to absolute musical time. The piano-roll ruler
 uses an independent horizontal zoom, so only spacing differs; the numbers match
 by construction. Its Bars lane also draws a third, faintest tick tier at the
-active grid division, so the ruler shows what the grid below snaps to. See
-`docs/completed/features/MIDI-Tracks-Plan.md`.
+active grid division, so the ruler shows what the grid below snaps to.
 
 ---
 
@@ -64,8 +63,8 @@ Cubase Ruler Tracks; Ardour "Representing Time"; Pro Tools tempo maps.
   `components/RulerAnnotationPortals.tsx`): drag a bar to move it, drag its
   handles to trim (frame-quantized), double-click or Enter/Space to open the
   reader popover, arrow keys nudge the focused bar or handle by one frame
-  (Shift: ten). The ruler context menu adds **Add annotation**, and on a bar
-  **Link to clip** / **Detach from clip**. The **Annotation Bars** entry in the
+  (Shift: ten). The ruler context menu adds **Add Annotation**, and on a bar
+  **Link Annotation to Clip** / **Convert to Composition Annotation**. The **Annotation Bars** entry in the
   timeline view menu hides them. See [Annotations](./Annotations.md).
 - `src/components/timeline/utils/timelineGrid.ts` keeps the legacy zoom-driven
   `createTimelineGridPlan()` for the non-musical body grid, while fixed-format

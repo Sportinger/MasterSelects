@@ -13,7 +13,7 @@ FlashBoard is not a separate model backend. It is a composer/runtime layer on to
 
 The Media Panel generator tray offers four collapsed launch actions: `Chat`, `Generate`, `Studio`, and `Downloads`. `Generate` opens the original compact media-generation prompt, while `Studio` opens the separate dock panel for parallel generation workspaces. Chat has exactly two product paths: `Auto` and `Story`. Inside Auto, the `Model` menu exposes only `Fast`, `Medium` and `Slow`. All three connect to the isolated Codex app-server through authenticated same-origin relays and differ only in model; Slow is the default. Logic is no longer exposed or requested by the product UI, and stale persisted Logic selections resolve to Direct.
 
-The action pill has the `Auto` and `Story` prompt-path menu. `Auto` sends the prompt through the selected Fast or Codex Direct model choice. Direct keeps one resumable thread and active run across `/chat`, FlashBoard, and AI Studio; Fast keeps planning, execution, result review, retries, and refinement inside one kernel-owned turn. `Story` starts or reopens the preproduction workflow from the same Chat button, automatically activates the docked Story panel, and keeps the active run there. Story is a workflow surface rather than a mirrored chat: it has no second prompt input or copied chat history. The generator tray exposes media generation only as signed-in hosted Cloud entries. `Generate` remains the action that queues media generation.
+The action pill has the `Auto` and `Story` prompt-path menu. `Auto` sends the prompt through the Direct workflow with the selected model (Fast, Medium or Slow). Direct keeps one resumable thread and active run across `/chat`, FlashBoard, and AI Studio. `Story` starts or reopens the preproduction workflow from the same Chat button, automatically activates the docked Story panel, and keeps the active run there. Story is a workflow surface rather than a mirrored chat: it has no second prompt input or copied chat history. The generator tray exposes media generation only as signed-in hosted Cloud entries. `Generate` remains the action that queues media generation.
 
 ---
 
@@ -69,11 +69,11 @@ Generation nodes can include:
 
 The composer uses the hosted Cloud catalog from `FlashBoardModelCatalog`:
 
-- Kling, Seedance 2.0, Seedance 2.0 Fast, Veo 3.1, Runway, and Topaz Video Upscale video entries
-- Nano Banana 2/Pro, GPT Image 2 and GPT Image 2 Edit, Flux 2 Pro and Flux 2 Pro Edit, Seedream 5 Lite and Seedream 5 Lite Edit, Flux Kontext Pro/Max, Recraft utilities, and Topaz Image Upscale image entries
+- Kling, Seedance 2.5, Seedance 2.0, Seedance 2.0 Fast, Veo 3.1, Runway, and Topaz Video Upscale video entries
+- Nano Banana 2/Pro, [GPT Image 2.5](./AI-Studio.md#gpt-image-25), GPT Image 2 and GPT Image 2 Edit, Flux 2 Pro and Flux 2 Pro Edit, Seedream 5 Lite and Seedream 5 Lite Edit, Flux Kontext Pro/Max, Recraft utilities, and Topaz Image Upscale image entries
 - ElevenLabs text-to-speech, Suno music, and Suno Sounds audio entries
 
-Seedance 2.0 entries support exact IN/OUT frame inputs only.
+Seedance 2.0 entries support exact IN/OUT frame inputs only. Seedance 2.5 accepts either IN/OUT frames or multimodal image, video and audio references.
 
 The compact composer exposes the richer FlashBoard catalog.
 
@@ -105,7 +105,7 @@ Suno controls follow the provider request matrix. The composer shows the availab
 - the duration slider is available only for custom `V5_5` music and clamps whole seconds to Kie.ai's documented 10–360 second range
 - the small Magic Wand lives inside the active dark input: inside lyrics/song description for vocal modes and inside style for instrumental mode
 
-Image generation is handled alongside video generation. The code path resolves previewable reference images from media files, including thumbnails for video sources or a captured frame when needed. The compact composer accepts Media Panel image, video, and audio references through right-click or drag-and-drop; supported hosted routes resolve and upload those inputs server-side. Seedance 2.0 standard exposes 480p, 720p, and 1080p; Seedance 2.0 Fast exposes 480p and 720p. Seedance uses the IN and OUT frame slots for its exact first/last-frame mode.
+Image generation is handled alongside video generation. The code path resolves previewable reference images from media files, including thumbnails for video sources or a captured frame when needed. The compact composer accepts Media Panel image, video, and audio references through right-click or drag-and-drop; supported hosted routes resolve and upload those inputs server-side. Seedance 2.0 standard exposes 480p, 720p, and 1080p; Seedance 2.5 and Seedance 2.0 Fast expose 480p and 720p. Seedance uses the IN and OUT frame slots for its exact first/last-frame mode.
 
 The composer wand has Seedance-specific prompt-refiner guidance. When Seedance is selected it asks the refiner to write concise cinematic motion, camera, continuity, and final-state instructions while preserving explicit reference labels.
 
@@ -152,7 +152,7 @@ Hosted Suno music uses the Cloudflare `KIEAI_API_KEY` secret and is charged as M
 - Suno music depends on Kie.ai's polling API. Kie.ai commonly returns multiple variations but does not contractually guarantee an exact count, so FlashBoard accepts and imports an arbitrary number of returned tracks.
 - Suno covers and streaming URLs are treated as optional provider data. Completed playback prefers the imported project-local audio before falling back to provider URLs.
 - Feature support is provider-specific in the catalog.
-- Reference behavior remains model-specific: Nano Banana accepts image references, Kling accepts image/video references, and Seedance currently accepts exact IN/OUT frame inputs only.
+- Reference behavior remains model-specific: Nano Banana accepts image references, Kling accepts image/video references, Seedance 2.5 accepts image/video/audio references, and Seedance 2.0 currently accepts exact IN/OUT frame inputs only.
 
 ---
 

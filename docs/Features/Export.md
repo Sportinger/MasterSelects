@@ -48,12 +48,12 @@ FCPXML is a container choice of its own, under **Timeline**.
 From top to bottom:
 
 1. **Presets**: the **Preset** list holds the project's saved export settings; choosing one loads it. **Save** stores the current settings under a name, **Update** overwrites the selected preset. For a video export whose range holds storyboard scenes, a **Storyboard output** row follows (not while a batch is queued): **Normal video** (blocked while a scene has no accepted media) or **Animatic (slates + stills)**, which renders empty scenes as labelled slates.
-2. **Output**: **Same as composition** keeps resolution and frame rate in step with the active composition: open another composition and the export takes its size and frame rate. It is on in a new project. **Name** is the file name, **Container** chooses the deliverable, grouped as Video, Image, Audio and Timeline (`.fcpxml`), and **Method** chooses how a video is encoded.
+2. **Output**: **Same as composition** keeps resolution and frame rate in step with the active composition: open another composition and the export takes its size and frame rate. It is on in a new project. **Name** is the file name, **Container** chooses the deliverable, grouped as Video, Image, Audio and Timeline (`.fcpxml`), and **Method** chooses how a video is encoded. While others work on a shared project, **Render on** lets one of their computers render a video export; that person is asked first (**Allow** or **Not now**), and the finished file comes to you ([Working together](./guides/working-together.md#export)).
 3. **Video** (**Image** for a still or image sequence, **GIF** for an animated GIF): the switch in its header turns the picture off for an audio-only export. Below it: codec, resolution, frame rate, rate control and bitrate, and under **Alpha** the **Alpha Channel** and **Stacked Alpha** options. Animated GIF shows its palette controls here.
 4. **Audio**: the switch in its header turns sound off for a silent video. Below it: codec, sample rate, bitrate for compressed audio and **Normalize** under Processing. MP4 uses AAC; where the browser cannot encode AAC (Chrome on Linux, as in the picture), it falls back to Opus and the codec reads **OPUS (fallback)**. On Linux a banner also says so ([Linux: H.265 and AAC](#linux-h265-and-aac)).
 5. **Range & Summary** (closed at first): **Range** is **Full timeline** or **In / Out markers**, followed by the timecode, duration, frame count, output size and the estimated file size.
 6. **Render Quality** (closed at first, for video and images): how 3D scenes are rendered ([Render Quality](#render-quality)).
-7. The green **Export** button, with the estimated size beside its label.
+7. The green **Export** button, with the estimated size beside its label. On a phone you swipe it instead of pressing it.
 
 Two more sections appear above the Export button only when needed: **Batch Export** when you drag video, audio or image items from the Media panel onto it (it lists them as a queue; **All same** shares one set of settings between them), and **Glyph Artifacts** (closed at first) when the selected clip has a Glyph effect; it exports the effect's cell grid as files ([Glyph Artifact Export](#glyph-artifact-export)).
 
@@ -154,7 +154,7 @@ counted as completed samples. Diagnostics include the render quality and render 
 
 ## WebCodecs And HTMLVideo Export
 
-`FrameExporter` is used for both the WebCodecs and HTMLVideo export buttons.
+`FrameExporter` is used for both the WebCodecs and HTMLVideo export methods.
 
 Canvas-backed sources such as text, solids, Lottie, and Rive are re-rendered for every export frame before capture, so the exported frame matches the current timeline time instead of reusing a stale first-frame texture. Motion shape clips are built as `motion` layer sources and rendered by the WebGPU motion renderer at export frame time before compositing.
 
@@ -210,7 +210,7 @@ Canvas-backed sources such as text, solids, Lottie, and Rive are re-rendered for
   with "Try PRECISE mode" and make the person start over. The Playwright journeys in
   `tests/playwright/export/fast/` check Fast export frame by frame (codecs, range, 1080p60, A/V
   sync, B-frame, HEVC, long-GOP, VFR, rotated, alpha and audio sources).
-- Decode, buffer, and unsupported-file failures remain in the selected workflow. Errors are logged and surfaced; Fast mode does not automatically switch to HTMLVideo.
+- Decode and buffer failures remain in the selected workflow. Errors are logged and surfaced; only a source that MP4Box cannot read switches the export to PRECISE mode.
 
 ### Precise Mode
 
@@ -362,8 +362,8 @@ Image export can render a single composited frame at the current playhead positi
 ### Current Behavior
 
 - A visual clip's **Export Current Frame** context-menu command renders the whole active composition at its full resolution, independent of preview quality. Its JPG has a black background, without preview overlays. Use the export panel's PNG or WebP format for transparency.
-- Timeline `Frame` mode does not use the In/Out range. It renders only the current playhead frame. Direct source batch export instead encodes the complete source image.
-- `Sequence` mode uses the normal export range, respects `Use In/Out`, renders at the selected frame rate, and writes numbered image files into a user-selected folder when the browser supports File System Access.
+- Timeline `Current frame` mode does not use the In/Out range. It renders only the current playhead frame. Direct source batch export instead encodes the complete source image.
+- `Image sequence` mode uses the normal export range, including `In / Out markers`, renders at the selected frame rate, and writes numbered image files into a user-selected folder when the browser supports File System Access.
 - Browsers without folder write access fall back to a ZIP download.
 - Custom resolution still applies before the image is written.
 - PNG and BMP are exported losslessly.
@@ -372,8 +372,8 @@ Image export can render a single composited frame at the current playhead positi
 
 ### Glyph Artifact Export
 
-When the current frame contains a supported glyph/cell treatment, the Advanced
-panel can export the exact cell result independently of the normal raster
+When the selected clip has a Glyph effect, the **Glyph Artifacts** section of the
+Export panel can export the exact cell result independently of the normal raster
 deliverable:
 
 - **TXT** writes the character grid as plain UTF-8 text.
@@ -453,13 +453,14 @@ FCPXML export is available through the container chooser as `.fcpxml`.
 ### What It Exports
 
 - Timeline structure
-- Clip timing and track layout
-- Basic audio placement
+- Clip timing
+- Basic audio placement, with lanes for audio
 
 ### What It Does Not Export
 
 - Compositions are skipped
 - Text clips are skipped
+- Video track layout: the video clips of all tracks go into one spine without lanes, so overlapping clips do not keep their tracks
 - The XML points back to media by file reference, so it is an interchange file, not a self-contained rendered deliverable
 
 ### Limitation

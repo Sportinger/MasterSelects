@@ -10,8 +10,8 @@ Two read-only tools provide more detail:
 
 `getNodeDefinitions` returns compact definitions by default: ports as `id:type` (`!` required, `*` repeated) and parameters as `id:type [min..max] {options} =default`, with a `legend` field; `detail: "full"` returns the complete JSON contracts. The Direct instructions ask the agent to request every needed ID in one call, because each extra model step rereads the whole conversation.
 
-- `searchNodeCatalog({ query?, kind?, context?, inputType?, outputType?, offset?, limit? })` returns compact summaries, a total count and `nextOffset`. The default page has 12 entries, with at most 30. Exact IDs and names rank first; all whitespace-separated search terms must match.
-- `getNodeDefinitions({ ids })` reads up to eight exact IDs together, returning underlying type IDs, ports, parameter defaults, ranges, choices and declared animation support. Unknown IDs appear in `missingIds`.
+- `searchNodeCatalog({ query?, kind?, context?, inputType?, outputType?, offset?, limit? })` returns compact summaries, a total count and `nextOffset`. The default page has 12 entries; `limit` sets another size. Exact IDs and names rank first; all whitespace-separated search terms must match.
+- `getNodeDefinitions({ ids })` reads any number of exact IDs together, returning underlying type IDs, ports, parameter defaults, ranges, choices and declared animation support. Unknown IDs appear in `missingIds`.
 
 Catalog IDs distinguish parameter-control versions from image operators with the same underlying ID. For example, `control:values.number` and `values.number` retain their own parameter contracts. Effect entries carry an `effect:` prefix (their `typeId` is the plain registry ID); `addEffect`, directly and inside a node stream, accepts either form. Built-in clip stages have source-dependent contracts; their empty static port/parameter lists do not imply that they have no editable controls. Fixed anchors and internal render primitives are marked explicitly. Signal filters are discovery aids, not proof that a connection is valid for a particular graph owner. Normal domain validation still applies when editing.
 
@@ -29,7 +29,7 @@ The fenced text protocol is optional: Codex Direct can also call the atomic edit
 
 Each subsequent `tool` record has a consecutive `seq` starting at 1, a unique `ref` (optional; defaults to `s<seq>`), an allowed `tool` and `args`. The browser supplies the pinned `clipId`. Earlier scalar tool results can be referenced with `{"$ref":"alias","field":"effectId"}` or `nodeId`. `{"op":"end","lastSeq":N}` and a closing fence terminate the stream. Partial lines never execute, and ordinary prose/code fences do not trigger graph changes.
 
-Supported operations are visual-effect add/update/remove, effect keyframes (`addKeyframe { effectId, param, keys: [{ time, value, easing? }] }` animates one effect parameter or exposed `<nodeId>_value` as one undoable sequence; `effectId` may reference an effect created earlier in the block), Flock node add/update/remove/connect/disconnect, `createImageNodeGraph` and `editOperatorGraph`, using deterministic handlers, policy, audit and undo boundaries. Color and parameter-source graph authoring are not yet supported by this stream. The Fast/kernel route still uses its normal operation plans. Malformed or disallowed operation records and failed steps are skipped: later records still run, and each skipped step is reported to the model with its next tool result. A missing `ref` defaults to `s<seq>`, and `seq`/`lastSeq` written as numeric strings are accepted. Lost clip ownership or cancellation stops later work; completed steps remain visible and undoable. A reload does not replay streamed mutations. Limits are 128 operations, 64 KiB per line and 1 MiB per block.
+Supported operations are visual-effect add/update/remove, effect keyframes (`addKeyframe { effectId, param, keys: [{ time, value, easing? }] }` animates one effect parameter or exposed `<nodeId>_value` as one undoable sequence; `effectId` may reference an effect created earlier in the block), Flock node add/update/remove/connect/disconnect, `createImageNodeGraph` and `editOperatorGraph`, using deterministic handlers, policy, audit and undo boundaries. Color and parameter-source graph authoring are not yet supported by this stream. The Fast/kernel route still uses its normal operation plans. Malformed or disallowed operation records and failed steps are skipped: later records still run, and each skipped step is reported to the model with its next tool result. A missing `ref` defaults to `s<seq>`, and `seq`/`lastSeq` written as numeric strings are accepted. Lost clip ownership or cancellation stops later work; completed steps remain visible and undoable. A reload does not replay streamed mutations.
 
 `createImageNodeGraph({ clipId, name? })` creates a neutral source-to-output graph using the existing image-effect runtime. `editOperatorGraph` adds/removes/moves registered operators, sets parameters, connects/disconnects ports and configures local numeric sliders. Each call is one atomic edit, also usable in node-code records. The same tool edits existing effect-owned graphs. Incomplete intermediate wiring is explicitly reported and execution pauses until repaired. Native domains retain their existing owner restrictions.
 
@@ -61,13 +61,13 @@ selected node's inspector or the appropriate domain's Add menu.
 
 ## Ownership and reuse
 
-The parameter-control menu includes **Audio envelope** (`control.audio-envelope`).
+The parameter-control menu includes **Audio Envelope** (`control.audio-envelope`).
 It reads mixed RMS, momentary LUFS or short-term LUFS from existing analysis;
 it does not use live FFT or the playback AudioContext. The selected clip ID,
 time basis, interpolation and dB normalization are stored in the control graph.
 Slit Scan exposes Delay, Map mix and Noise amount as scalar targets. Use Remap
 to convert the normalized audio value into a desired delay range. Audio source
-and export integration have unit coverage; live end-to-end verification is pending.
+and export integration have unit coverage.
 
 Timing and rig controls in the same menu: **Smooth Noise** (`control.noise`),
 **Envelope** (`control.envelope`) and **Marker Trigger** (`control.marker-trigger`)
@@ -88,8 +88,8 @@ Image effects expose six reusable motion operators through **Add node**:
 | Optical Flow | Reference image, target image, signed target-minus-reference interval. Outputs RG velocity in UV/second, B confidence, A validity. |
 | Source Motion | Source-video UV, delay, analysis interval (0–1 graph seconds), declared lookback and Time factor. Explicit source times, independent of playback history; requires a video clip. |
 | Temporal Deformation | Motion field, delay gradient in seconds/output-pixel and resolution. Outputs maximum/minimum stretch, confidence and signed Jacobian determinant. |
-| Motion Field Consistency | Confidence-weighted neighboring motion vectors; disagreement reduces confidence before measuring deformation. Radius is a fraction of the longest image edge. |
-| Directional Smoothing | Image, pixel-space direction, radius and strength mask; nine weighted taps, preserving pixels at zero strength. |
+| Motion Confidence | Confidence-weighted neighboring motion vectors; disagreement reduces confidence before measuring deformation. Radius is a fraction of the longest image edge. |
+| Directional Smooth | Image, pixel-space direction, radius and strength mask; nine weighted taps, preserving pixels at zero strength. |
 | Mask Overlay | Image, scalar mask, RGB color and opacity. Preserves alpha; normally renders in exports as well. |
 
 Optical Flow uses bounded low-resolution image passes. Source Motion uses shared
@@ -101,18 +101,16 @@ are sampled at each output pixel's source time. The original local estimator
 remains the default for existing consumers. Slit Scan enables DIS for its stretch
 mask and disables the red overlay during export. These estimates can fail at
 occlusions, weak texture or large motion; they do not reconstruct missing frames.
-Earlier local-estimator probes do not validate DIS. Build/test execution is paused;
-live DIS quality and performance have not yet been verified.
 
 The catalog includes the 15 Fisheye processing groups, the shared coordinate
 compositions, the colour recipe blocks of the colour effects and the HSV-based Hue
 Shift composition of older saved graphs. To insert one,
 select an image effect or an internal node and use
-**right-click → Reusable Nodes**, or the inspector's **Add node** selector.
+**right-click → Node Groups**, or the inspector's **Add node** selector.
 Each entry exposes its typed boundary and can be expanded after insertion.
 
-The Sampling category adds Texel Offset, Gaussian Weight, and Normalize Weighted
-RGBA as versioned compositions of existing operators. Their boundary inputs are
+The Sampling & Filter category adds Texel Offset, Gaussian Weight, and Normalize by
+Weight as versioned compositions of existing operators. Their boundary inputs are
 explicit: pixel offset/resolution, offset/sigma, and accumulated RGBA/total weight.
 They have no hidden bindings to an effect's Radius or Samples controls. Gaussian
 weight requires nonzero sigma; normalization requires nonzero total weight.
@@ -124,7 +122,7 @@ name. When a definition's ports change, `OperatorCompositionBody.legacyInputs`
 (`extractImageComposition({ legacyInputs })`) lists the earlier input ports and the
 inner endpoints they fed. Expansion routes such a port to exactly those endpoints
 and leaves them out of the current ports for that instance, so the saved wiring is
-reproduced instead of failing. Soft Bright Pass declares `sample-energy-value`
+reproduced instead of failing. Bright Pass declares `sample-energy-value`
 (the alpha-weighted sample of the earlier alpha-aware Glow recipe, feeding
 `bright-sample.a`); Glow graphs saved in that period failed to load with
 "Unknown composition input: sample-energy-value" and now open and upgrade. A port
@@ -140,11 +138,11 @@ effect-owned ramp, so it can be added to every general image graph, including
 graphs created with `createImageNodeGraph`. Its outputs are the atlas image,
 glyph count, columns and rows.
 
-**Glyph Sample** draws one glyph from any connected atlas: it takes the atlas and
+**Sample Glyph** draws one glyph from any connected atlas: it takes the atlas and
 its columns/rows, a glyph **Index** (0 = first character, rounded to the nearest
 glyph) and a **Local UV** in 0–1 (top-left origin), and returns the glyph coverage.
 The atlas row is derived from the glyph centre, so computed integer indices stay
-exact on the GPU. Typical use: cell ID → index math → Glyph Sample → mix a text
+exact on the GPU. Typical use: cell ID → index math → Sample Glyph → mix a text
 color over the background. Compute image effects (Voronoi, Pixel Sort, Quadtree
 Zoom, Contour) and Analog Signal Lab do not offer Text Atlas.
 
@@ -154,17 +152,17 @@ Further reusable processing recipes are available in the same menu:
 | --- | --- | --- |
 | Sampling | Bounded Sample Count | Explicit count, minimum and maximum; integer truncation remains with the reducer. |
 | Sampling | Pair Tap Offsets; Merge Pair Weights | Sequence index, pairs per side and texel stride give the near/far texel offsets, a centre gate and the side; two kernel weights then merge into one linear-filtered tap (exact for any weights). Used by Box and Gaussian Blur. |
-| Coordinates | Scale From Center | Direction, scalar scale and center; no hidden UV or resolution source. |
+| Coordinates | Scale UV | Direction, scalar scale and center; no hidden UV or resolution source. |
 | Color | Brightness Curve; Contrast Curve | 0–1 RGB and the amount (odds curve with gain `2^(2.5·Brightness)`, black and white stay fixed; Contrast from 1 up an S-curve with slope Contrast at mid-grey that keeps black and white, below 1 an even fade toward mid-grey, `0.5 + (x − 0.5)·Contrast`, plain grey at 0 and below). Used by Brightness and Contrast. |
 | Color | Exposure (Stops); White Balance | RGB and stops, or Temperature and Tint (per unit red up and blue down 0.6 stops each; Tint green down 0.5, red and blue up 0.25); the light math runs between sRGB to Linear and Linear to sRGB, not clamped. Used by Exposure and Temperature. |
 | Color | Saturation (Gamut-Safe); Hue Rotate (OkLCh) | 0–1 RGB and amount (≥ 0) mixed with Rec.709 luma up to the gamut edge; or RGB and a shift in turns rotated in OkLCh, not clamped. Used by Saturation, Vibrance and Hue Shift. |
-| Color | Luma Saturation; Contrast Around Midgray | RGB processing only; clamping and alpha remain with the caller. Saturation uses Rec.601 luminance. Kept for colour effects saved before 2026-10. |
-| Color | Soft Bright Pass; Sobel Magnitude | Explicit threshold edges and image, or eight neighboring luminance values; no hidden sampling pass. |
-| Glyph | Glyph Cell Grid; Tone to Glyph Index; Glyph Atlas Alpha | Explicit UV/resolution/cell size, tone/invert/count, and atlas image/dimensions/index/local UV/clamp bounds. Atlas loading stays outside the recipes. |
-| Feedback | Decay & Max RGBA | Componentwise `max(current, previous * decay)`; both images and decay are inputs. The block is stateless and never advances history. |
-| Coordinates | Radial UV Curvature | Normalized UV, curvature coefficient and amount; no implicit clamping or image sampling. |
-| Color | RGB Stripe Mask | Horizontal UV, image width in pixels, stripe width and low/high channel levels; stripe width is bounded to at least one pixel. |
-| Signal | Sine Gain | `base + amplitude * sin(phase)` in that operand order; phase is in radians and time stays external. |
+| Color | Saturation; Contrast | RGB processing only; clamping and alpha remain with the caller. Saturation uses Rec.601 luminance. Kept for colour effects saved before 2026-10. |
+| Color | Bright Pass; Edge Strength (Taps) | Explicit threshold edges and image, or eight neighboring luminance values; no hidden sampling pass. |
+| Glyph | Cell Grid; Tone to Glyph; Atlas Alpha | Explicit UV/resolution/cell size, tone/invert/count, and atlas image/dimensions/index/local UV/clamp bounds. Atlas loading stays outside the recipes. |
+| Feedback | Decay Trail | Componentwise `max(current, previous * decay)`; both images and decay are inputs. The block is stateless and never advances history. |
+| Coordinates | Radial Curvature | Normalized UV, curvature coefficient and amount; no implicit clamping or image sampling. |
+| Color | Phosphor Stripes | Horizontal UV, image width in pixels, stripe width and low/high channel levels; stripe width is bounded to at least one pixel. |
+| Signal | Sine Wave | `base + amplitude * sin(phase)` in that operand order; phase is in radians and time stays external. |
 | Sampling | Clamped Image Sample | Image, UV and explicit minimum/maximum UV; samples RGBA through the existing image sampler. |
 
 These versioned definitions extract existing primitive regions rather than adding
@@ -174,7 +172,7 @@ block exposes its ordinary nodes; editing its interior detaches that instance.
 Supplying an atlas or previous frame still requires a compatible resource-owning
 effect; inserting a processing block does not enable unsupported resources.
 
-CRT Screen reuses Sine Gain twice, for its scanlines and flicker. Glitch can reuse
+The original CRT Screen graph uses Sine Wave twice, for its scanlines and flicker. Glitch can reuse
 the same Clamped Image Sample as CRT wherever its exact clamp/sample boundary
 matches. The recipe extractor can keep selected literal controls as public
 inputs, so curvature and mask levels are not hidden effect-specific bindings.
@@ -285,7 +283,7 @@ first (what `addableEffectOperators` offers for an Image, 3D, Splat or Audio gra
 then grouped by category: Inputs, Values & Time, Math, Logic & Switch, Vector &
 Convert, Color & Mask, Coordinates & Lens, Sampling & Filter, Time & Motion, Patterns
 & Fields, Text & Glyph, Analog Signal, Geometry, Splat Transform, Splat Attributes,
-Crop & Fade, Shading, Forces & Simulation, Tracking & Depth, Output & Render. Node
+Crop & Fade, Shading, Particles, Forces & Physics, Tracking & Depth, Output & Render. Node
 cards show a short form of the same category ("Math", "Color Group").
 
 - **Visibility**: menus list every addable node, including effect building parts
@@ -305,7 +303,7 @@ cards show a short form of the same category ("Math", "Color Group").
   Controls, Color Grade, Clip, Clip effects, Audio effects and Flock complete the list.
 
 Effects are grouped by look in `src/effects/effectCatalogGroups.ts` (Color & Tone,
-Blur & Sharpen, Light & Stylize, Lens & Distort, Pixel & Mosaic, Print & Halftone,
+Blur & Sharpen, Light & Stylize, Generate, Lens & Distort, Pixel & Mosaic, Print & Halftone,
 Lines & Engraving, Textile & Craft, Text & Glyph, Analog & Glitch, Keying, Time,
 Tracking & Overlays, 3D & Particles); the registry `category` stays internal.
 Looks of one engine are styles of each other: the Effects tab shows a **Style**

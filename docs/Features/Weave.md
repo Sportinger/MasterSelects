@@ -21,12 +21,9 @@ Node contracts are listed in the [Node Catalog](./Node-Catalog.md#curve-graphs-w
 
 ## Saved graph compatibility
 
-Weave graphs support up to 1,024 nodes and 4,096 connections. Reusable groups
-expand against these geometry limits rather than the smaller image graph budget.
-Large saved graphs reopen with their authored nodes, wiring, layout and parameters
-intact. Graphs exceeding a domain limit report their node/connection counts and
-supported limits instead of a generic invalid-graph error. Per-field instruction
-limits remain independent at 640 instructions; raising the saved graph limit does not raise them.
+Weave graphs have no node or connection limit. Large saved graphs reopen with their
+authored nodes, wiring, layout and parameters intact. One compiled field is limited
+to 640 instructions, independently of the graph size.
 The compiler reuses identical pure expressions within a field, preserving separate
 animated parameter and clock identities. Remaining field-budget failures identify
 the affected node/input and instruction count.
@@ -148,7 +145,7 @@ varies the text scale; roughly one in four cards emphasizes a changing word.
 **Brief Bold Flashes** adds occasional 180 ms heading pulses. **Changing Readouts**
 periodically scrambles selected headings and status words for up to 240 ms, then
 resolves a new word. Other cards remain steady; X/Y/Z slots retain their actual values. **Window Echoes**
-occasionally duplicates a visible window 3–10 times along camera depth for 1–3 seconds,
+occasionally duplicates a visible window 6–20 times along camera depth for 2.4–4.8 seconds,
 with faded parallel outlines and text. Leader lines and target rings are not duplicated.
 The effect is deterministic and omits episodes when the visible lifetime is too short;
 no duplicate draw instances are issued when no echo is active. **Marker Line Weight**
@@ -401,7 +398,8 @@ Rod Simulation → Yarn Profile draws two ropes locking together. Pulling furthe
 than the knot allows stretches the ropes, sooner with higher friction, because the
 knot jams earlier. **Pull Motion** chooses the existing eased pull or a constant-speed pull for a steady succession of releases.
 **Out and back** repeatedly eases selected pins outward and home, with a full cycle
-of twice Pull Time starting at each pin's Pull Start. This moves the fixture;
+of twice Pull Time plus **Pull Hold** (at full extension) and **Pull Pause** (at home),
+starting at each pin's Pull Start. This moves the fixture;
 the rod state, velocities and contacts keep advancing forward without replaying
 the simulation backwards.
 
@@ -562,7 +560,7 @@ and both render hosts:
 
 **Shadows.** Fibers shadow each other through deep opacity maps from the
 shadowing light (the key light without light clips, otherwise the point or panel
-light brightest at the layer if its clip has **Casts Shadows** on). With a scene
+light brightest at the layer if its clip has **Shadows** on). With a scene
 light, shadows are also exchanged with meshes: lit meshes receive the strands'
 shadow, and opaque meshes between the light and the strands shadow them. One strand
 layer passes its shadow to meshes. Unlit planes (video and image layers) do not
@@ -768,7 +766,7 @@ until it can carry them, rather than silently dropping the effects.
 ### Window glitch wave
 
 **Window Glitch Wave** (0–1, off by default, keyframeable/node-driven) affects only
-readout windows and their echo copies. A one-second screen-space wave starts at
+readout windows and their echo copies. A three-second screen-space wave starts at
 the top-right and reaches the bottom-left at 12, 24, 36… seconds of composition
 time. Each card's disturbance decays over its own deterministic 1–2-second
 recovery, with RGB splitting, displaced text groups/outlines, brief glyph errors,

@@ -13,11 +13,12 @@ effects, and the `EffectsPipeline` runs them in stack order: one fullscreen pass
 pointwise effect alone on a clip inline in the composite shader, compute and particle effects in
 their own runtimes. Preview and export share this path.
 
-Color numeric channels, Hue Shift's Shift and Gaussian Blur's Radius share
+Color numeric channels, Transform, Hue Shift's Shift, Gaussian Blur's Radius, Slit Scan's
+Delay, Map mix and Noise amount, Stick Figure and parameters of effect graphs share
 [parameter sources](./Node-Workspace.md#procedural-parameter-sources): local
-values/keyframes or connected Constant, Time, LFO, Math and Remap nodes. The
+values/keyframes or connected Value, Time, Oscillator, Math and Remap nodes. The
 normal compact effect inspector retains its design and shows the effective value
-and source. Other effects and structural settings are not implicitly enabled.
+and source. Structural settings are not implicitly enabled.
 
 - 37 blend modes are implemented in `src/shaders/composite.wgsl`.
 - The registry in `src/effects/` holds fullscreen
@@ -167,8 +168,9 @@ The production editor UI is `src/components/panels/properties/EffectsTab.tsx`.
 The add-effect control opens a searchable, categorized catalog instead of a
 plain dropdown. Visible tiles are rendered from the current user frame and use
 a deterministic color/initials placeholder until their GPU result is ready.
-For motion-adjustment clips, the production tab limits the picker to
-Brightness, Contrast, Saturation, Invert, and Gaussian Blur.
+For motion-adjustment clips, the picker leaves out the effects that need a source
+clip of their own or cut pixels out, and names them below the grid
+(`adjustmentEffectCatalog.ts`).
 
 The applied-effects view has a **Video / Audio** switch at the top. Visual clips
 default to Video; audio-only clips open Audio directly. The Audio view reuses the
@@ -184,9 +186,9 @@ controls, and compact numeric inspector sections for each correction node, with
 sliders, reset and keyframe actions. The special wheels/curves layout stays in
 the dedicated Color tab. An Open Nodes action opens the same grade. Disabled
 grades remain listed for re-enabling.
-This is the existing built-in color stage before the image-effect stack, not a
-second grade or a new draggable GPU effect. Its storage and render order remain
-unchanged. The current Color panel's wheels edit the selected Corrector/Wheels
+This is the existing built-in color stage, not a second grade. It runs before the
+image effects unless its arrow buttons (**Move Color earlier / later**) place it
+further down the stack (`colorCorrection.stackIndex`). The current Color panel's wheels edit the selected Corrector/Wheels
 node; choosing the wheels tool does not create a separate Wheels node.
 Corrector and Wheels node inspectors share the complete runtime parameter set,
 including Lift/Gamma/Gain/Offset R/G/B/Y. They display animated values at the
@@ -197,16 +199,17 @@ grades that have not stored their default values yet.
 
 - `color` (9): Brightness, Contrast, Saturation, Vibrance, Hue Shift, Temperature, Exposure, Levels, Invert
 - `blur` (5): Box Blur, Gaussian Blur, Radial Blur, Zoom Blur, Motion Blur
-- `distort` (11): Pixelate, Kaleidoscope, Mirror, RGB Split, Twirl, Wave, Bulge & Pinch, Fisheye Lens, Lens Correction, Guided Perspective, AI Edge Fill. The **Lens & Distort** menu shows these (Pixelate sits under Pixel & Mosaic) plus Crystal, Glass Dispersion, Film Prism and Holo; see [Lens & Distort](./Effects-Distort.md) and, for Pixelate, [Pixel & Mosaic](./Effects-Pixel.md)
+- `distort` (12): Transform, Pixelate, Kaleidoscope, Mirror, RGB Split, Twirl, Wave, Bulge & Pinch, Fisheye Lens, Lens Correction, Guided Perspective, AI Edge Fill. The **Lens & Distort** menu shows these (Pixelate sits under Pixel & Mosaic) plus Crystal Glass, Glass Dispersion, Film Prism and Holo; see [Lens & Distort](./Effects-Distort.md) and, for Pixelate, [Pixel & Mosaic](./Effects-Pixel.md)
 - `stylize` (13): Vignette, Grain, Sharpen, Posterize, Glow, Sheen, Edge Detect, Scanlines, Threshold, Acuarela, Rom1, Voxel Relief, Pixel Particle Disintegrate; for Acuarela, Rom1, Sheen, Voxel Relief and Pixel Particle Disintegrate see their pages: [Acuarela](./effects/acuarela.md), [Rom1](./effects/rom1.md), [Sheen](./effects/sheen.md), [Voxel Relief](./effects/voxel-relief.md) and [Pixel Particle Disintegrate](./effects/pixel-particle-disintegrate.md)
 - `keying` (1): Chroma Key
 - `generate` (6, see [Generate Effects](./Effects-Generate.md)): **Color Wheel** (an HSV wheel filling the layer or drawn as an anti-aliased disc), **Perspective Grid** (a scrolling vanishing-point floor grid with filtered lines whose width is set in 1080p pixels at the front edge), **Stick Figure** (a posable stick figure whose joints are keyframeable and node-drivable; best on a Blank Clip, see [Node Workspace](./Node-Workspace.md#stick-figures-and-rig-nodes)), **Flocking** (a node-graph swarm drawn in 3D above any clip; see [Flock Clips](./Flock-Clips.md#flocking-is-an-effect)), **Weave** (curve-node yarn and fabric in 3D; see [Weave](./Weave.md)) and Memory Leak
 - `halftone` (13): dithering, halftone, Riso, print, poster, stitch, and animated mosaic treatments
-- `analog` (10): CRT Screen, Glitch, Film Prism, Analog Signal Lab, Crystal Glass, Glass Dispersion, Holo, Ribbon Scan, Wave Lines and compute Pixel Sort (user guide: [Analog & Glitch](./Effects-Analog.md))
+- `analog` (16): CRT Screen, Glitch, Block Dissolve, Block Silhouette, Data HUD, Pixel Sort Bands, Block Cloud, Flow Mosh, Film Prism, Analog Signal Lab, Crystal Glass, Glass Dispersion, Holo, Ribbon Scan, Wave Lines and compute Pixel Sort (user guide: [Analog & Glitch](./Effects-Analog.md))
 - `pixel` (2): Blockify and Block Mosaic; see [Pixel & Mosaic](./Effects-Pixel.md)
 - `glyph` (18): ASCII, word/number/symbol matrices, code, collage, brand, and stitch treatments
-- `geometry` (11): compute Voronoi, Quadtree, and Contour plus engraving, textile, outline, and brick treatments
-- `tracking` (8): subject, motion/HUD/CCTV, kinetic trace, rain, stardust, and hand-particle treatments
+- `geometry` (14): compute Voronoi, Quadtree, and Contour plus engraving, textile, outline, and brick treatments, Contour Type, 3D Morph, Projector and Splat Exploration
+- `tracking` (9): Face Cables plus subject, motion/HUD/CCTV, Motion Trails, rain, stardust, and hand-particle treatments
+- `time` (2): Slit Scan and Time Stack
 
 ### Live Catalog Previews And Looks Foundation
 
@@ -297,7 +300,7 @@ effect.{effectId}.{paramName}
 
 `EffectsTab` reads interpolated values from the timeline store and writes animated numbers back through `setPropertyValue`.
 
-The clip context menu supports Copy Effects and Paste Effects. This copies the full effect stack plus matching `effect.*` keyframes and pastes them onto the selected clip set.
+The clip context menu's **Effects** submenu supports Copy Effects and Paste Effects (Copy Video Effects and Paste Video Effects on video clips). This copies the full effect stack plus matching `effect.*` keyframes and pastes them onto the selected clip set.
 
 ## Pipelines and runtimes
 
@@ -575,7 +578,7 @@ others: `effectStyles.ts` ignores them and starts them at their defaults when sw
   Blocks and Bars join without seams at fractional cell sizes (1920×1200, 2.39:1, a keyed Cell Size,
   Retro Matrix's scroll). Saved node setups keep the smaller type and the .001–.999 read (the Atlas
   Alpha block takes its old Tiny / Almost One inputs as `legacyInputs`), so saved Blocks or Bars can still
-  show thin seams there. The atlas cache keeps at most `GLYPH_ATLAS_CACHE_LIMIT` (24) atlases per device,
+  show thin seams there. The atlas cache keeps `GLYPH_ATLAS_CACHE_LIMIT` atlases per device (16, raised up to 64; see above),
   least recently used first out (typing a Custom Ramp builds one per keystroke); dropped atlases are left
   to the browser, not destroyed, since a bind group may still hold them.
 - **Ramps** (`src/effects/_shared/asciiRamps.ts`): the menu shows names (Standard … Symbols) and has
@@ -1116,13 +1119,13 @@ compositions extracted from them (Bounded Sample Count, Scale UV).
 The organization/reuse pass also covers Glow, Edge Detect, Sharpen, Vignette, Film
 Grain, Scanlines, Wave, Twirl, Bulge, Pixelate, Mirror, RGB Split, Blockify, Block
 Mosaic, the basic color effects and all ASCII/Glyph variants. The earlier Glow
-exposes Soft Bright Pass, the earlier Edge Detect exposes Sobel Magnitude, and
+exposes Bright Pass, the earlier Edge Detect exposes Edge Strength (Taps), and
 Saturation/Vibrance share Saturation (Gamut-Safe). Stylize graphs saved with their
-earlier recipe keep that recipe's folders. Glyph Cell Grid,
-Tone to Glyph Index and Glyph Atlas Alpha share compatible glyph computations.
-ASCII Ghost's Decay & Max RGBA accepts its current and previous frames explicitly;
+earlier recipe keep that recipe's folders. Cell Grid,
+Tone to Glyph and Atlas Alpha share compatible glyph computations.
+ASCII Ghost's Decay Trail accepts its current and previous frames explicitly;
 the existing history resource, reset policy and clock remain unchanged. These
-blocks are insertable from Reusable Nodes and expandable into their primitives.
+blocks are insertable from Node Groups and expandable into their primitives.
 Saved custom layouts/groups are not automatically replaced by presentation stages.
 
 **Sharpen** (contract `src/effects/stylize/sharpen/sharpenModel.ts`, since
@@ -1179,7 +1182,7 @@ per pass, in taps), so an animated Width changes smoothly; Edge Detects saved wi
 out to ⌈2σ⌉, at most ±8 px (their lines jump a step whenever 2σ passes a whole pixel, and wide
 lines come out thinner in large frames), open with the current folders, and their card offers
 the current recipe. Edge Detects saved earlier
-keep the eight-tap Sobel at render resolution (alpha always one); its Sobel Magnitude
+keep the eight-tap Sobel at render resolution (alpha always one); its Edge Strength (Taps)
 stays available as a reusable block.
 
 **Glow** (contract `src/effects/stylize/glow/glowBloom.ts`, since 2026-10-21) is a
@@ -1391,7 +1394,7 @@ export, using the frame stack's preview/export particle-quality setting.
 
 #### Precise face control net
 
-Select a video clip and use **Properties → Tracking → Track face precisely**.
+Select a video clip and use **Properties → Tracking → Face tracking → Track face**.
 This single-face pass decodes every source frame in the clip's trimmed source
 range with an independent decoder, retaining original timestamps and durations
 (including variable frame rates). **Detection: Independent frames** (default)
@@ -1399,7 +1402,7 @@ uses MediaPipe Face Landmarker in IMAGE mode, avoiding the VIDEO graph's tempora
 landmark filtering for fast expressions. **Smooth video** retains the previous
 VIDEO mode when temporal steadiness is preferred; independent detection can jitter
 more. The current track's mode is shown separately from the next-pass selection.
-Switching modes requires **Retrack face precisely**, then **Bake cables** to update
+Switching modes requires **Retrack face**, then **Bake cables** to update
 existing cable motion; existing stabilization keyframes are not overwritten.
 Both modes store all 478 points, 52 expression
 coefficients, and the facial transformation matrix when a face is detected.
@@ -1407,11 +1410,11 @@ Inference runs locally on the CPU and yields between frames; analysis images
 are bounded to 1280 pixels on the longest side. The limit is 18,000 source
 frames per pass; larger ranges fail visibly instead of being downsampled.
 
-The **Show face control net** checkbox enables a preview-only inspection layer
+The **Show control net** checkbox enables a preview-only inspection layer
 on the selected clip: pink lips, cyan eyes, white irises, amber brows, green
 outline, and all points. It follows the clip's ordinary 2D transform and source
 timing. Source-frame lookup never borrows a future detection or holds a missing
-face. Optional **Extra smoothing** reduces small jitter using adjacent detected
+face. Optional **Smoothing** (off at 0) reduces small jitter using adjacent detected
 frames, preserves larger motions, and never bridges a missing detection.
 This is a model estimate: occlusion and extreme expressions may still produce
 incorrect points even when a face is detected; no per-point confidence is implied.
@@ -1430,10 +1433,10 @@ analysis; its own cache entry is saved without running inference again.
 **Stabilize face** and **Stabilize lips** bake ordinary position X/Y and rotation
 Z keyframes at the composition frame rate. Face mode levels the outer eye
 corners and anchors the nose; lip mode levels the mouth corners and anchors
-their midpoint. **Lock tracked center to image center** holds that anchor in
+their midpoint. **Lock center** holds that anchor in
 the center; disabling it preserves the anchor's original translation while
 leveling rotation. Scale is retained, so mouth opening and facial expressions
-are not normalized away. The current Extra smoothing setting is baked in.
+are not normalized away. The current Smoothing setting is baked in.
 
 Baking replaces those three keyframe channels in one undo batch, preserves
 other animation, and persists/renders through the normal project and export
@@ -1652,19 +1655,19 @@ aliasing; it does not remove geometric gaps or create missing temporal samples.
 Delay, Map mix and Noise amount can be driven through the shared parameter-source
 graph (constants, LFOs, keyframe sources, Remap and Clamp). Disabling the source
 binding restores the authored parameter; source values must remain within the
-parameter's runtime range. **Nodes > + Control > Audio envelope** reads an existing
+parameter's runtime range. **Nodes > + Control > Audio Envelope** reads an existing
 RMS or loudness analysis for a selected audio/video clip. Timeline seconds follow
 that source's placement, trim and speed; Source seconds require an explicit time
 input. Linear/nearest sampling and floor/ceiling normalization are deterministic.
 Missing analysis is reported as unavailable. Export snapshots copy the analysis
-and source placement; full live audio/export verification remains pending.
+and source placement.
 
 Time fields support input/external Luma, Alpha, RGB and HSV channels, deterministic
 smooth/cell noise and independent clip masks. Shaping and an optional noise
 combination feed the existing bands and protection stages. External sources also
 offer **Bake and use as time map** through the shared [Depth controls](Depth-Estimation.md#slit-scan-time-maps).
 Depth source alignment validates provenance and coverage; freely aligned external
-videos retain the timeline offset. End-to-end validation of these additions is pending.
+videos retain the timeline offset.
 
 **Source motion** is also available as a time-field source. It samples a fixed
 1/30-source-second pair at analysis delay zero, independently of Scan smoothing.
@@ -1755,7 +1758,7 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   frame along the optical flow for a continuous smear; older saved effects without
   this setting already rendered with Blend),
   shared-source Hybrid export processing, 1920 samples,
-  zero scan smoothing, a 0.25 deformation threshold, Full size and Adaptive preview quality.
+  zero scan smoothing, a 2× stretch threshold, Full size and Adaptive preview quality.
   The sample count is limited by the source's longer dimension in the inspector.
   Full size follows timeline Proxy mode for GPU cache: it uses the actual full JPEG proxy
   dimensions when enabled, otherwise original resolution. The composition/output
@@ -1791,8 +1794,6 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   delay wiring; old time-gradient bindings remain available to custom consumers.
   Motion estimates remain approximate, particularly at occlusions or weak texture.
   This filter blends existing pixels; it does not synthesize intermediate frames.
-  Build, targeted regression execution and live DIS quality/performance checks
-  are currently paused at the user's request. No measured speedup is claimed.
 - **History memory** appears for resident GPU history: 640 MiB, 1 GiB, 2 GiB or
   4 GiB. This is the history allocation budget, not a measurement of free device
   memory; the rest of the editor and decoder need additional memory. Allocation
@@ -1846,8 +1847,7 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   memory ceiling with that render. Presentation snapshots own complete effect images,
   independent of cache slots being recycled, and use a separate bounded GPU cache
   (up to four images / 64 MiB, with one oversized image allowed).
-  Initial decoding is still required. Performance
-  has not yet been benchmarked.
+  Initial decoding is still required.
 - **Export processing** (Sampling): `Shared source frames (Hybrid)` is the default
   block renderer for full-size Hybrid exports (including resident-mode fallback) of the standard linear scan,
   including arbitrary scan angles. Block size follows the remaining GPU memory
@@ -1929,7 +1929,9 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   frames and resident frames. Higher sample counts do not invent missing video
   frames: at 24 fps, a 2.5-second window has only about 60 distinct source frames.
 - **Source-frame cache**: historical samples use an absolute clip-time grid,
-  with **Samples** selectable from 2 to 256 (default 32). Higher counts retain
+  with **Samples** from 2 to 256. The default of 1920 is meant for GPU history and
+  Hybrid, which allow as many samples as the source's longer side has pixels, at most
+  8192; the source-frame cache uses 256 of them. Higher counts retain
   the same source-PTS reuse, including duplicate grid samples of one decoded frame.
   The 640 MiB budget and GPU array-layer limit still apply; 256 is available at
   small preview sizes, while full-size sources may require fewer samples.
@@ -1987,8 +1989,8 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   current time and white for the maximum delay; white in the protection preview
   means full protection. Both previews expose the actual graph signals.
 
-The requested output time determines up to 64 source samples across the delay
-window. Seeking reconstructs that window rather than starting the effect again.
+The requested output time determines the source samples across the delay window
+(**Samples**, see above). Seeking reconstructs that window rather than starting the effect again.
 At clip boundaries the first or last available source frame holds. During
 preparation, resident GPU preview holds the last complete image and shows loading progress; export
 waits for the complete requested window. A large seek can require an initial load.
@@ -2102,7 +2104,7 @@ the recipe's Line Count parameter is given the frozen original on load
 Density (`scale`) and the unused Angle and colours are `deprecated`, so each
 instance shows exactly the controls its graph reads.
 
-The four reusable compositions Radial UV Curvature, RGB Stripe Mask, Sine Gain and
+The four reusable compositions Radial Curvature, Phosphor Stripes, Sine Wave and
 Clamped Image Sample are still extracted from the original CRT graph and keep their
 definitions.
 
@@ -2205,7 +2207,7 @@ undisplaced pixel.
 
 ### Two-tone-pattern engine
 
-The 25 looks of the `two-tone-pattern` engine (`effectEngineMembers('two-tone-pattern')` in
+The 28 looks of the `two-tone-pattern` engine (`effectEngineMembers('two-tone-pattern')` in
 `src/effects/effectCatalogGroups.ts`, built with `createCatalogEffect`) share three rules since the
 2026-10-22 engine pass. `tests/unit/patternEngineLooks.test.ts` checks them for every look.
 
@@ -2521,16 +2523,12 @@ field, applies a complex-equivalent terrestrial channel, passes the recovered
 signal through an optional VHS transport, measures horizontal sync and color
 burst per line, decodes PAL, and resolves an optional CRT display stage.
 
-PAL Encode averages the source over each sample's footprint (21 half-sample taps,
-two sub-rows), low-passes luma by Luma Bandwidth (Gaussian σ 1.0 to 0.55 samples)
-and chroma to about 1.3 MHz, and traps luma in the subcarrier band with a
-[1 2 3 2 1] / 9 kernel over whole samples, except for the Y/C Crosstalk share. PAL
-Decode separates chroma as the composite minus its 3-sample mean (exactly zero for
-flat areas), demodulates it with the burst-locked phase and low-passes U/V with a
-Gaussian window (σ 2.6 to 1.1 samples, about 0.7 to 1.6 MHz, by Chroma Bandwidth). Flat colours therefore
+PAL Decode separates chroma as the composite minus its 3-sample mean (exactly zero for
+flat areas) and demodulates it with the burst-locked phase. Flat colours therefore
 decode without colour from luma, Chroma Level 0 stays monochrome, and only fine
 stripes near 4.43 MHz show cross-colour, in proportion to Y/C Crosstalk. PAL Encode
-reads Luma Bandwidth and Y/C Crosstalk from the PAL Decode it feeds.
+reads Luma Bandwidth and Y/C Crosstalk from the PAL Decode it feeds. The filters and
+their cutoffs are described with the realtime path below.
 
 VHS Transport models colour-under recording: it separates luma and chroma around
 the jittered tape position with taps on whole samples (a fractional read would
@@ -2716,7 +2714,7 @@ crop or 3D tilt, with an 8-million-float budget and a 18,001-frame limit per bak
 Tracking caches remain local; an already baked effect plays without the cache,
 but new bakes require the precise tracking data.
 
-Face Cables also exposes **Lock start/end to landmark**, **Show attachment rings**,
+Face Cables also exposes **Lock start**, **Lock end**, **Show rings**,
 **Segments**, **Stiffness**, **Viscosity**, and **Appearance** per cable. Free ends
 start at the chosen landmark and then simulate independently; releasing both
 ends lets the entire rope fall. Free ropes skip the pre-roll used to settle pinned
@@ -2728,9 +2726,9 @@ can hide rings separately without releasing attachments. All changes apply on
 existing bake budget still applies. The source video remains a 2D layer, without face collision or depth occlusion. Version-1 bakes remain readable; new variable-resolution
 bakes use version 2 with per-cable offsets.
 
-**Wind toward camera** adds a uniform force along the simulated Z axis: positive
+**Wind → Toward camera** adds a uniform force along the simulated Z axis: positive
 values push free segments toward the viewer; negative values push them back;
-zero disables the force. **Wind gusts** varies that force deterministically over
+zero disables the force. **Gusts** varies that force deterministically over
 time. Anchors remain on the tracked image plane, while distance and bending
 constraints operate in XYZ. Viscosity damps all three axes. A fixed virtual
 camera projects displaced points and their thickness back onto the video, in
@@ -3309,7 +3307,7 @@ Notes for developers on Pixelate, Blockify, Block Mosaic, Quadtree Zoom and Voro
 
 ## Notes
 
-- The empty `time` and `transition` categories are present in the type system without changing the registry shape.
+- The empty `transition` category is present in the type system without changing the registry shape.
 
 ## Related Docs
 

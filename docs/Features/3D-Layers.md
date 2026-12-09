@@ -15,7 +15,7 @@ MasterSelects authorable 3D content resolves through one shared scene contract.
 | OBJ / FBX / glTF / GLB model import | Model clips are always 3D and render as shared-scene objects. |
 | Primitive mesh clips | Cube, sphere, plane, cylinder, torus, cone, and 3D text render through the native shared scene. |
 | Scene camera clips | Timeline camera clips drive preview and export scene navigation. |
-| Scene light clips | Point, panel, and environment lights are timeline clips that light native 3D meshes. The shadow toggle is stored and shadow strength is keyframeable; shadow-map rendering is unavailable. |
+| Scene light clips | Point, panel, and environment lights are timeline clips that light native 3D meshes. Their shadows fall from strands and face cables; raster meshes do not cast shadows onto each other. |
 | Gaussian splat clips | They render as normal shared-scene objects under the native WebGPU path. |
 | Splat effector clips | They deform scene-driven splats directly and apply object-level motion to native meshes and 3D text; 3D planes are excluded. |
 
@@ -34,8 +34,8 @@ source coordinates, clip transform and active scene camera:
   Disconnected forces contribute nothing; bypassing them also removes their contribution.
 - Mesh: Splats to Mesh → Mesh, with a separately connected Wireframe Material.
 
-**Reusable Nodes → Space** offers versioned Splat Cleanup, Splat Rays, Particle System
-and Mesh Overlay compositions. Each has typed public ports and an expandable body.
+The right-click menu's **Node Groups** offers the versioned compositions **Cleanup**, **Rays**
+and **Mesh Overlay** (Output & Render) and **Particle System** (Particles). Each has typed public ports and an expandable body.
 Instances share definitions; editing an interior detaches only that instance into a
 local group. Existing bound flat recipes are organized without changing their controls.
 The effect opens with Original Splats, Rays, Particles and Mesh Overlay groups; Open
@@ -276,7 +276,7 @@ drawn as a plane. Without such a model, or outside the projector clip, models ke
 
 ### Primitive Meshes and 3D Text
 
-Create primitive mesh clips from the Media Panel via `+ Add > 3D > Mesh` or the context menu. Create 3D text via `+ Add > 3D > 3D Text`:
+Create primitive mesh clips and 3D text on the timeline: right-click empty space on a video track and choose `Add Layer > 3D`:
 
 | Primitive | Geometry | Notes |
 |---|---|---|
@@ -451,17 +451,17 @@ Camera rotation keyframes interpolate through the shortest angular path so timel
 
 ### Scene Lights
 
-Light clips can be created from the Media Panel via `+ Add > 3D > Light` and dragged to the timeline.
+Create a light clip on the timeline: right-click empty space on a video track and choose `Add Layer > 3D > Light`.
 
 - Light clips are always 3D scene controller clips and do not render visible geometry in the final frame.
 - Supported light types are `Point`, `Panel`, and `Environment`.
 - Point and panel lights affect native primitive meshes, 3D text, and imported OBJ/FBX/glTF/GLB meshes in the shared native mesh shader.
 - Environment lights contribute ambient scene light instead of having a position.
-- Environment lights can reference an image media item as an environment map. The current implementation samples the image's average color and applies it as ambient light; it is not full image-based lighting.
+- Environment lights can reference an image media item as an environment map. The map lights raster meshes and strands by its diffuse irradiance (spherical harmonics), so light arrives from the map's bright side; choosing a map also sets the light color to the image's average color.
 - The Light tab exposes type, color, environment map, intensity, diameter, shadow toggle, and shadow strength.
 - Intensity, diameter, color, and shadow strength are keyframeable.
 - The Transform tab controls the light position and rotation; panel lights emit along their local negative Z direction.
-- The shadow toggle is persisted and shadow strength is keyframeable; real shadow-map rendering is unavailable.
+- In raster, shadows fall only where strands or face cables are involved: strands shadow themselves and lit meshes, meshes shadow strands, but meshes do not shadow each other. The path tracer shadows every light.
 
 ### Render Engine
 
@@ -535,7 +535,7 @@ Splat effector clips are timeline clips that affect scene-driven 3D objects. Nat
 
 | Clip type | Visible tabs |
 |---|---|
-| Regular 2D clip | Transform, Color, Effects, Masks, Analysis |
+| Regular 2D clip | Transform, Color, Effects, Masks, Analysis, Tracking |
 | Camera clip | Transform |
 | Light clip | Transform, Light |
 | Imported model clip | Transform, 3D, Color, Effects, Masks, Analysis |
@@ -610,8 +610,7 @@ The Transform tab is context-sensitive:
 ## Limitations
 
 - Composition-level camera settings are available alongside camera clips.
-- Environment maps currently drive ambient color only; full image-based lighting, reflections, and HDR sampling are not implemented.
-- Higher-order spherical harmonics are preserved during import, but the current native shader still renders the DC color path only.
+- Raster environment maps give diffuse light only, without reflections; OpenEXR maps are not supported.
 
 Splat branch groups expose a **Bypass** control in both compact and expanded views.
 It mutes the branch's Gaussian Surface or Mesh output, so upstream particle work is

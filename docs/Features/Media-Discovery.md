@@ -39,9 +39,9 @@ Video and Audio expose a Web downloads section with YouTube, Instagram,
 TikTok, and Other URL pills. The section reuses the Media Downloads composer,
 format resolver, queue, and Native Helper connection state.
 
-- YouTube keyword search first uses the connected Native Helper's local media-search capability. A configured YouTube Data API key under Settings > Integrations remains the fallback. Choosing a result places its watch URL into the local format chooser.
-- Without a YouTube key, the panel opens the matching YouTube search in a new
-  tab so the user can copy a result URL.
+- YouTube keyword search uses the connected Native Helper's local media-search capability. Choosing a result places its watch URL into the local format chooser.
+- Without a connected helper, or with one too old to search, the panel says so
+  and offers **Open Native Helper**.
 - Instagram and TikTok searches open on their respective signed-in websites.
   The chosen post URL is then pasted into the local format chooser.
 - Other URL accepts any HTTP(S) source supported by the user's installed
