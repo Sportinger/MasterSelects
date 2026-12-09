@@ -257,7 +257,8 @@ without internet may have a wrong clock. Someone who has or had a link can still
   the sign-in mail opens. Joining or closing the dialog removes it.
 - A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
 - Joining has two steps: name, then the size of the project and where to keep the copy. The numbers come from the media list in the shared state, which the device receives before it stores anything: files, megabytes that come at once (images estimated) and the most that previews need if everything is played once. Files that are not sent are not counted. Closing the dialog in the second step sends `withdraw`: the room ends the membership if this connection's invitation created it and the person is not connected elsewhere. Closing the whole tab does not.
-- Whoever joins chooses where the own copy is kept: in this browser, or, where the browser can pick folders, in a folder. A folder copy survives cleared browser data: originals received from others go to `Shared media` in the project folder, and the room record holds the guest's secret, so the same guest comes back. A browser copy says after joining that clearing the website data removes it.
+- Whoever joins chooses where the own copy is kept: in this browser, or, where the browser can pick folders, in a folder. A folder copy survives cleared browser data: originals received from others go to `Shared media` in the project folder, and the room record holds the guest's secret, so the same guest comes back. A file in `Shared media` with the size and fingerprint of a missing original is linked again before others are asked. A browser copy says after joining that clearing the website data removes it.
+- **Move to a folder** under People moves a copy from browser storage into a folder and keeps the room, the device and everything not sent yet (`moveProjectToFolder.ts`). The tab is read-only while the files are copied. The browser copy goes only after the folder is open for editing and verified. Received originals follow into `Shared media`; their browser files stay, because another project can use them.
 - Save As, Duplicate, Save permanently and folder backups of a shared project are independent projects without the room; these dialogs say so.
 - A failed attempt names the missing part: the server or nobody with the project (after 20 seconds), or the line to the
   other computer (after 60 seconds).
@@ -290,6 +291,15 @@ transaction coordinator (`contentEdit.ts`), so it is a normal operation for ever
 
 The list of open edits is personal and not project content: `editReviewStore` keeps up to 300 entries per room in
 the browser's local storage. More than three messages at once collapse into one that opens the list.
+
+### Chat
+
+Needs `chat` in `COLLAB_FEATURES`. Messages are not part of the project. They travel as `signal` messages through the room
+to single devices, sealed with the room key, and only to editors whose presence says `chat` (`src/services/collab/chat.ts`).
+The audience is fixed when a message is written, so people who join later do not see it. The sender repeats a message until
+each device of the audience confirms it, also after a reload. Every device keeps the last 200 messages per room in
+`localStorage` and forgets rooms after 30 days without chat; all tabs of a browser share that list. Private messages reach only the devices
+of both people, but the room key is shared: whoever runs the room and also has a link could read them. Review pages have no chat.
 
 ### Comments and the live picture
 

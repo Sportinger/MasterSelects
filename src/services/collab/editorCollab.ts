@@ -5,6 +5,7 @@ import type { DialRoom } from './roomLine';
 import { useMediaStore } from '../../stores/mediaStore';
 import { isStandIn } from '../mediaRuntime/remoteFile';
 import { isBrowserStorageFallbackActive } from '../project/core/browserStorageRoot';
+import { connectChat, hearChat, isChatSignal, sendChat } from './chat';
 import { mediaNeedsRelink } from '../project/relinkMedia';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../routing/phoneEntry';
 import { RemotePicture } from './stage/remotePicture';
@@ -63,6 +64,7 @@ interface ActiveProject {
   session: RepositorySession; project: SharedProject<ProjectClient>;
   /** Null in a project that is not shared and only open in several tabs. */ record: RoomRecord | null; room: RoomClient | null;
   media?: MediaExchange;
+  /** Passes something small to one device through the room, sealed like the edits. */ signal?(to: string, data: JsonValue): void;
   remotePicture?: RemotePicture;
   /** How others in the network reach the room on this computer. */ lanAccess?(): LanAccess | null;
   /** Closes the room to the network or opens it again. */ pauseLan?(paused: boolean): void;
@@ -72,6 +74,7 @@ interface ActiveProject {
 }
 let active: ActiveProject | null = null;
 export const getActiveProject = (): ActiveProject | null => active;
+connectChat(getActiveProject);
 export function setActiveProject(next: ActiveProject | null): void { active = next; useCollabStore.setState({ together: next !== null }); }
 
 /** Reads what a shared project needs while it opens; `start` then connects it with the installed editor. */
@@ -171,8 +174,9 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     presence: heardPresence,
   });
   setState({ waiting: project.client.pending.length });
-  let links!: PeerLinks, media!: MediaExchange, pictures!: PictureLinks, stages!: StageHost, stageView!: PictureLinks;
+  let links!: PeerLinks, media!: MediaExchange, pictures!: PictureLinks, stages!: StageHost, stageView!: PictureLinks, signalTo!: (to: string, data: JsonValue) => void;
   const room: RoomClient = new RoomClient(project.client, (events, signal) => {
+    signalTo = signal;
     const used = (bytes: number): boolean => room.relayUsed(bytes);
     links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used });
     media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used }, new TransferMeter(transfers => setState({ transfers })));
@@ -186,7 +190,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
       return (role === 'edit' || role === 'manage') && !isPhoneSizedTouchDevice(readPhoneEntryEnvironment()) && missing.some(id => { const media = files.find(item => item.id === id); return !!media && !mediaNeedsRelink(media) && !isStandIn(media.file); });
     }, () => { showRendering('picture', stages.running().map(device => ({ device }))); showWatchers(); });
     stageView = new PictureLinks(signal, null, { sends: 'stage-host', hears: 'stage-view' });
-    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) { if (hasCollabFeature('review')) pictures.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-host')) { if (hasCollabFeature('picture')) stages.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-view')) { if (hasCollabFeature('picture')) stageView.signal(from, data); } else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
+    return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (isChatSignal(data)) hearChat(from, data); else if (PictureLinks.isSignal(data)) { if (hasCollabFeature('review')) pictures.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-host')) { if (hasCollabFeature('picture')) stages.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-view')) { if (hasCollabFeature('picture')) stageView.signal(from, data); } else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
       configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); stages.configure(servers); stageView.configure(servers); } };
   }, {
     ...sealFor(record.key, record.deviceId),
@@ -220,7 +224,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     links.dispose(); media.dispose(); pictures.dispose(); remotePicture.dispose(); stages.dispose(); stageView.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
   const remotePicture = new RemotePicture(stageView);
-  setActiveProject({ session, record, room, project, media, remotePicture, stop, moveTo, stopStage: device => stages.gone(device), ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
+  setActiveProject({ session, record, room, project, media, signal: signalTo, remotePicture, stop, moveTo, stopStage: device => stages.gone(device), ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
     lanRoom.setPaused(paused);
     // Direct lines would outlive the room.
     if (paused) { links.closeAll(); media.hangUp(); stages.dispose(); for (const device of stageView.connected()) stageView.gone(device); for (const device of pictures.connected()) pictures.gone(device); }
@@ -278,6 +282,7 @@ export function runForTab([command, value]: unknown[]): Promise<unknown> {
     case 'share': return shareProject(value as 'internet' | 'network' | undefined);
     case 'media': return import('./media/sharedMedia').then(({ askForTab }) => askForTab(value as MediaAsk));
     case 'ask': return import('./stage/sharedExport').then(({ askDevice }) => { const { device, ask } = value as { device: string; ask: MediaAsk }; return askDevice(device, ask); });
+    case 'chat': { const { to, text } = value as { to: string; text: string }; return sendChat(to, text); }
     case 'invite': return inviteToProject(value as CollabRole);
     case 'manage': manageRoom(value as ManageMessage); break;
     case 'pause': pauseLan(value as boolean); break;

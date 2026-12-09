@@ -5,6 +5,11 @@ import { getActiveProject } from '../../services/collab/editorCollab';
 import { otherDevices } from '../../services/collab/stage/renderDevice';
 import { getCollabName, setCollabName } from '../../services/collab/roomSocket';
 import { NativeHelperClient } from '../../services/nativeHelper/NativeHelperClient';
+import { isFsaPickerAvailable } from '../../services/project/core/projectRootAccess';
+import { pickNewProjectParent } from '../../services/project/core/ProjectCoreService';
+import { isInBrowserStorage } from '../../services/project/permanentSave/moveProjectToFolder';
+import { projectFileService } from '../../services/project/ProjectFileService';
+import { getActiveRepositorySession } from '../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { useAccountStore } from '../../stores/accountStore';
 import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
 import { CollabDialog } from './CollabDialog';
@@ -23,10 +28,19 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     setBusy(true); setError(null);
     try { await action(); } catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); } finally { setBusy(false); }
   };
+  const [moving, setMoving] = useState<string | null>(null), [moved, setMoved] = useState<string | null>(null);
+  // Joining puts the copy into the browser unless a folder is chosen; cleared website data would remove it.
+  const move = () => run(async () => {
+    const folder = await pickNewProjectParent({ throwOnFailure: true });
+    if (!folder) return;
+    setMoving('Moving your copy…');
+    try { setMoved(await projectFileService.moveToFolder(folder, files => setMoving(`Moving your copy… ${files} files`))); } finally { setMoving(null); }
+  });
   const lan = lanRoom !== null, helper = features.includes('network') && NativeHelperClient.supportsLan();
   const later = ALL_FEATURES.filter(feature => !features.includes(feature)).map(feature => COLLAB_FEATURES[feature]);
   const inWork = later.length > 0 && <p className="collab-later"><small>In the works: {later.join(', ')}.</small></p>;
   const invited = ROLES.filter(option => features.includes('review') || option === 'edit' || option === 'manage');
+  if (moving) return <CollabDialog title="Move to a folder" onClose={() => {}}><p role="status">{moving}</p><p>Keep this tab open. You are connected again afterwards.</p></CollabDialog>;
   if (!roomId) return (
     <CollabDialog title="Edit together" onClose={onClose}>
       {available && helper && (
@@ -84,6 +98,9 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       {manages && room.members.length > 1 && <p><small>Removing someone or lowering their access also ends the open links that would let them back in.</small></p>}
+      {moved ? <p role="status">Your copy is now in the folder “{moved}”.</p> : isFsaPickerAvailable() && isInBrowserStorage(getActiveRepositorySession()) && (
+        <div className="collab-network"><span>Your copy is kept in this browser.</span><button type="button" className="collab-primary" disabled={busy} onClick={() => { void move(); }}>Move to a folder</button></div>
+      )}
       {devices.length > 0 && (
         <label className="collab-picture">Preview picture
           <select value={pictureFrom ?? ''} onChange={event => useCollabStore.setState({ pictureFrom: event.target.value || null })}>

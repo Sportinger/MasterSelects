@@ -22,6 +22,7 @@ export interface PresenceState {
   /** The person this one follows, who then also sends the layout. */ following: string | null;
   layout: DockLayout | null;
   /** Assistants that work in this tab. */ agents?: PresenceAgent[];
+  /** This editor understands chat messages. */ chat?: boolean;
   cue?: ShowCue;
   /** This computer shows the output of a show. `cue`: the last one it followed; `incomplete`: files without the original. */ output?: { cue: number; incomplete: number };
   /** Being drawn on the picture of `sketchOn` right now. */ sketch?: Stroke[]; sketchOn?: string | null;

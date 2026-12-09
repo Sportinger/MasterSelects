@@ -29,8 +29,8 @@ function broadcastChannel(): HandoverChannel {
   };
 }
 
-/** Reopens the active project in place; the storage worker acquires the writer lock if it is free. */
-async function reopenActiveProject(handingOver = false): Promise<boolean> {
+/** Reopens the active project in place; the storage worker acquires the writer lock if it is free. `handingOver`: read-only, and the lock is free afterwards. */
+export async function reopenActiveProject(handingOver = false): Promise<boolean> {
   const session = getActiveRepositorySession();
   if (!session) throw new Error('No project is open in this tab.');
   const { prepareRepositoryOpen } = await import('./repositoryLocations');

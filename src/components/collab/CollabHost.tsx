@@ -42,7 +42,7 @@ export function CollabHost({ onProjectOpened, quiet }: { onProjectOpened: () => 
   useEffect(() => {
     if (!connected) return;
     let stop: (() => void) | null = null, ended = false;
-    void Promise.all([import('../../services/collab/presence'), import('../../services/collab/media/sharedMedia')]).then(([{ startPresence }, { startSharedMedia }]) => { if (ended) return; const ends = [startPresence(), startSharedMedia()]; stop = () => ends.forEach(end => end()); });
+    void Promise.all([import('../../services/collab/presence'), import('../../services/collab/media/sharedMedia'), import('../../services/collab/chat')]).then(([{ startPresence }, { startSharedMedia }, { startChat }]) => { if (ended) return; const ends = [startPresence(), startSharedMedia(), startChat()]; stop = () => ends.forEach(end => end()); });
     return () => { ended = true; stop?.(); };
   }, [connected]);
   const roomId = useCollabStore(state => state.roomId), openReview = useEditReviewStore(state => state.open);

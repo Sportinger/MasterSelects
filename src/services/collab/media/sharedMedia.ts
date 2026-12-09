@@ -4,11 +4,14 @@ import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { updateTimelineClips } from '../../../stores/mediaStore/slices/fileManageSlice';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { ArtifactManifest } from '../../../artifacts/types';
+import { fileSystemService } from '../../fileSystemService';
 import { Logger } from '../../logger';
+import { projectDB } from '../../projectDB';
 import { runEditorOwnRevision } from '../../project/repository/transaction/editorMutationRuntime';
 import { RemoteFile, isStandIn, markStandIn, prepareRemoteFiles, type RemoteBytes } from '../../mediaRuntime/remoteFile';
 import { isBrowserStorageFallbackActive } from '../../project/core/browserStorageRoot';
 import { createRenderablePrimaryMediaObjectUrl } from '../../project/mediaObjectUrlManager';
+import { readMediaSourceFingerprint } from '../../project/mediaSourceValidation';
 import { applyRelinkMatch, mediaNeedsRelink } from '../../project/relinkMedia';
 import { connectMissingArtifacts } from '../../project/repository/artifacts/missingArtifacts';
 import type { RepositorySession } from '../../project/repository/RepositorySession';
@@ -21,6 +24,7 @@ import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024, MB = 1024 * 1024;
+const files = (): MediaFile[] => useMediaStore.getState().files;
 const told = new Set<string>(), tried = new Map<string, number>(), makers = new Map<string, string>();
 let tabFiles: { session: RepositorySession; files: TabFiles } | null = null, busy = 0, artifactsAsked = new Map<string, number>();
 
@@ -95,6 +99,7 @@ function relayUsedUp(): boolean {
 async function attach(media: MediaFile): Promise<boolean> {
   const here = media.modelSequence || media.gaussianSplatSequence ? null : await tabFiles?.files.ask(media.id);
   if (here) { show(media.id, here, await createRenderablePrimaryMediaObjectUrl(media.id, here, { revokeExisting: false })); return true; }
+  if (!media.modelSequence && !media.gaussianSplatSequence && await findInProjectFolder(media).catch(error => { log.warn(`Shared media could not be searched for ${media.name}`, error); return false; })) return true;
   // Only tabs of this browser work on the project: nobody else can have the file.
   if (!useCollabStore.getState().roomId) return false;
   // A device that has the file but may not send it over this line still explains why it is missing.
@@ -139,8 +144,43 @@ async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Pr
     catch (error) { await media.removeEntry(name).catch(() => {}); throw error; }
   }
 }
+/** After cleared browser data the link to a received original is gone, but the file still lies beside the project. */
+async function findInProjectFolder({ id, fileSize, fileHash }: MediaFile): Promise<boolean> {
+  const session = getActiveProject()?.session, location = session?.location;
+  if (location?.kind !== 'fsa' || session!.follower || !fileSize || !fileHash) return false;
+  const folder = await location.handle.getDirectoryHandle('Shared media').catch(() => null);
+  if (!folder) return false;
+  for await (const handle of (folder as FileSystemDirectoryHandle & { values(): AsyncIterable<FileSystemHandle> }).values()) {
+    if (handle.kind !== 'file') continue;
+    const file = await (handle as FileSystemFileHandle).getFile();
+    if (file.size !== fileSize || await readMediaSourceFingerprint(file) !== fileHash.toLowerCase()) continue;
+    return getActiveProject()?.session === session && applyRelinkMatch(id, { kind: 'single', candidate: { name: handle.name, file, handle: handle as FileSystemFileHandle } });
+  }
+  return false;
+}
+/**
+ * After a project moved into a folder: originals it received before still lie in browser storage. The browser's
+ * file stays, because another project here can use the same one.
+ */
+async function bringOriginalsAlong(): Promise<void> {
+  const session = getActiveProject()?.session, location = session?.location;
+  if (location?.kind !== 'fsa' || session!.follower) return;
+  const originals = await navigator.storage?.getDirectory().then(root => root.getDirectoryHandle('collab-originals')).catch(() => null);
+  if (!originals) return;
+  for (const { id, name } of files()) {
+    const handle = fileSystemService.getFileHandle(id) ?? await projectDB.getStoredHandle(`media_${id}`).catch(() => null);
+    if (handle?.kind !== 'file' || !await originals.resolve(handle).catch(() => null)) continue;
+    if (getActiveProject()?.session !== session) return;
+    try {
+      const kept = await keepInProjectFolder(handle as FileSystemFileHandle, await (handle as FileSystemFileHandle).getFile());
+      if (kept && getActiveProject()?.session === session) await applyRelinkMatch(id, { kind: 'single', candidate: { name: handle.name, ...kept } });
+    } catch (error) { log.warn(`The original of ${name} stays in browser storage`, error); }
+  }
+}
 /** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
 async function loadOriginal(id: string): Promise<boolean> {
+  const media = files().find(item => item.id === id);
+  if (media && await findInProjectFolder(media).catch(() => false)) return true;
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
   if (!offer?.original) return false;
   // Without private storage the file lives in memory, as long as this window.
@@ -198,7 +238,7 @@ function look(): void {
   if (!getActiveProject()) return;
   connectTabFiles();
   const now = Date.now(), clips = new Set(useTimelineStore.getState().clips.map(clip => clip.source?.mediaFileId));
-  const wanted = useMediaStore.getState().files.filter(media => mediaNeedsRelink(media) && !media.isImporting && now - (tried.get(media.id) ?? 0) > AGAIN_MS).toSorted((a, b) => Number(clips.has(b.id)) - Number(clips.has(a.id)));
+  const wanted = files().filter(media => mediaNeedsRelink(media) && !media.isImporting && now - (tried.get(media.id) ?? 0) > AGAIN_MS).toSorted((a, b) => Number(clips.has(b.id)) - Number(clips.has(a.id)));
   for (const media of wanted.slice(0, Math.max(0, PARALLEL - busy))) {
     tried.set(media.id, Infinity); busy++;
     void attach(media).catch(error => { log.info(`No media for ${media.name} yet`, error); return false; }).then(() => { busy--; tried.set(media.id, Date.now()); });
@@ -208,6 +248,7 @@ function look(): void {
 export function startSharedMedia(): () => void {
   const timer = setInterval(look, LOOK_MS);
   connectTabFiles();
+  void bringOriginalsAlong();
   connectMissingArtifacts(async id => {
     if (Date.now() - (artifactsAsked.get(id) ?? 0) < AGAIN_MS * 3) return null;
     artifactsAsked.set(id, Date.now());
