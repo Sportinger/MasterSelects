@@ -4,7 +4,7 @@ import type { RenderDeps } from '../../src/engine/render/RenderDispatcher';
 import type { RenderOutputRouter } from '../../src/engine/render/contracts';
 import type { RenderSurfaceFrameContext } from '../../src/services/render/renderHostTypes';
 import { DispatcherTelemetry } from '../../src/engine/render/dispatcher/dispatcherTelemetry';
-import { MISSING_RASTER_FOLLOW_UP_FRAMES, PreviewCompositeHold } from '../../src/engine/render/dispatcher/previewCompositeHold';
+import { MISSING_RASTER_FOLLOW_UP_FRAMES, PAUSED_SEEK_HOLD_WARN_MS, PreviewCompositeHold } from '../../src/engine/render/dispatcher/previewCompositeHold';
 
 function context(time = 10, changes: Partial<RenderSurfaceFrameContext> = {}): RenderSurfaceFrameContext {
   return { compositionId: 'comp', timelineTimeSeconds: time,
@@ -185,5 +185,66 @@ describe('paused preview holds never stand in another clip', () => {
     hold.requestFrameForMissingRasters([layer], [{ layer }], false);
     hold.requestFrameForMissingRasters([video()], [], false);
     expect(requestRender).not.toHaveBeenCalled();
+  });
+});
+
+describe('a paused seek keeps the last frame of the same video clips', () => {
+  // ekki's repro: paused, the playhead jumps 2.3 s inside one clip; the decoder needs ~1 s.
+  const seek = { isPlaying: false, frameTimelineTime: 12.3, frameContext: context(12.3), lastPreviewTimelineTimeSeconds: 10,
+    layers: [video({ source: { ...video().source!, mediaTime: 12.3 } })] };
+
+  it('holds the previous picture however far the jump is, and reports it as a paused-seek hold', () => {
+    const { hold, input, clear, routeCompositeFrame, record } = harness();
+    expect(hold.renderEmpty({ ...input, ...seek })).toBe(true);
+    expect(clear).not.toHaveBeenCalled();
+    expect(routeCompositeFrame).toHaveBeenCalledOnce();
+    expect(record).toHaveBeenCalledWith('paused-seek-hold', undefined, expect.objectContaining({ clipId: 'clip' }));
+    expect(hold.getPausedSeekHoldStatus()).toMatchObject({ clipIds: ['clip'], targetTimelineTime: 12.3, timedOut: false });
+  });
+
+  it('ends the hold status once the target frame is drawn', () => {
+    const { hold, input, view } = harness();
+    hold.renderEmpty({ ...input, ...seek });
+    hold.recordComposite(view, [video()], context(12.3));
+    expect(hold.getPausedSeekHoldStatus()).toBeNull();
+  });
+
+  it('keeps the picture after the decoder timeout, warns once and marks the status timed out', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const { hold, input } = harness();
+    expect(hold.renderEmpty({ ...input, ...seek })).toBe(true);
+    now.mockReturnValue(1000 + PAUSED_SEEK_HOLD_WARN_MS);
+    expect(hold.renderEmpty({ ...input, ...seek })).toBe(true);
+    expect(hold.renderEmpty({ ...input, ...seek })).toBe(true);
+    expect(hold.getPausedSeekHoldStatus()).toMatchObject({ timedOut: true, heldMs: PAUSED_SEEK_HOLD_WARN_MS });
+    expect(warn.mock.calls.filter(call => call.join(' ').includes('Paused seek'))).toHaveLength(1);
+    now.mockRestore();
+    warn.mockRestore();
+  });
+
+  it('never stands in a different clip, even of the same media', () => {
+    const { hold, input, clear } = harness();
+    expect(hold.renderEmpty({ ...input, ...seek, layers: [video({ id: 'layer-b', sourceClipId: 'clip-b',
+      source: { ...video().source!, mediaTime: 12.3 } })] })).toBe(false);
+    expect(clear).toHaveBeenCalledOnce();
+    expect(hold.getPausedSeekHoldStatus()).toBeNull();
+  });
+
+  it('leaves export and playback unchanged', () => {
+    const exported = harness();
+    expect(exported.hold.renderEmpty({ ...exported.input, ...seek, isExporting: true })).toBe(false);
+    const playing = harness();
+    expect(playing.hold.renderEmpty({ ...playing.input, ...seek, isPlaying: true,
+      frameContext: context(12.3, { frameHistory: { eventRevision: 4, ownerRevision: 9, discontinuity: 'seek' } }) })).toBe(false);
+    expect(playing.record).not.toHaveBeenCalledWith('paused-seek-hold', undefined, expect.anything());
+  });
+
+  it('keeps rasters on their own rule', () => {
+    const layer = text('clip-a', document.createElement('canvas'));
+    const { hold, input, record } = harness([layer], context(2));
+    hold.renderEmpty({ ...input, ...seek, layers: [layer] });
+    expect(record).not.toHaveBeenCalledWith('paused-seek-hold', undefined, expect.anything());
+    expect(hold.getPausedSeekHoldStatus()).toBeNull();
   });
 });

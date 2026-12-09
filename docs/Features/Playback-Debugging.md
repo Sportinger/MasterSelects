@@ -144,6 +144,17 @@ before or after it:
   `vf_seek_done` and the next `vf_preview_frame` points at a dropped render request.
 - Background: [Frame-exact paused preview](./Preview-Frame-Internals.md#frame-exact-paused-preview).
 
+### Paused Preview Goes Black After A Jump
+
+- A jump inside the same clip keeps the previous picture; `previewPathCounts` shows
+  `paused-seek-hold` while the decoder searches the target frame. `getRenderDispatcherDebugSnapshot()`
+  carries `pausedSeekHold` (clips, `heldMs`, `timedOut`) and `timelineTimeSeconds` of the drawn frame.
+- Black after a jump onto another clip is intended until that clip has its frame: the previous
+  clip's picture is never a stand-in.
+- A warning `Paused seek: the decoder has not delivered the target frame` after 4 s points at the
+  decoder or the media element, not at the preview.
+- `captureFrame` returns `frameReady`; `ready: false` names the missing clips and why.
+
 ### Drift During Playback
 
 - Check `driftSeconds`, handoff events, and active anomaly flags.

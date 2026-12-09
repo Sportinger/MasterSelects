@@ -562,6 +562,22 @@ Scratch recovery follows the same domain serialization rules as named projects.
 A repository with no write ownership remains explicitly read-only. Local
 navigation in that session must not be reported as a new repository commit.
 
+### Full storage
+
+- **Storage full.** A save that fails with `QuotaExceededError` (repository
+  error code `quota`, also across the storage worker) reads **Storage full** in
+  the toolbar, not *Save failed* with the browser's raw message. The tooltip
+  says that the latest changes are not saved but still in the tab, what frees
+  space (disk, unneeded browser projects) and that Save As puts the project
+  into a folder (for a folder project: on another disk). A click saves again.
+- **Warning before it fails.** For browser-local projects the toolbar reads
+  `navigator.storage.estimate()` with the protection check (after 3 s, then
+  every 30 s). Below 1 GB left it reads **Saved - storage almost full** with
+  the space left, and a click opens Save As. The warning is logged once per
+  halving of the free space (`StorageSpace`). Folder projects are not warned
+  this way: the estimate measures the browser's storage, not the folder's disk.
+  Code: `src/services/project/permanentSave/storageSpace.ts`.
+
 ## What gets saved
 
 | Category | Examples | Restored by content undo? |

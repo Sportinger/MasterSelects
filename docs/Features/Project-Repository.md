@@ -219,6 +219,17 @@ can hold the crash too. With no older revision the screen says so.
   back. The toolbar says so and adds *newer version available* when the stored project has
   moved on since the step back. **Back to latest** removes the mark and opens the project
   as everybody has it.
+- **Keep this version (shared project):** makes the older version the newest one for
+  everyone. The press stores a request (`ms.repository.keep-version`: repository id and the
+  older revision), removes the mark and reloads. The project opens writable at its newest
+  version; once the room has caught up (`live`), `services/collab/keepVersion.ts` reads the
+  older revision's entities and `SharedProject.restoreVersion` sends the difference as one
+  ordinary shared edit, *Keep older version (N steps back)*. It is measured from the newest
+  state everyone has, so newer work of others is set back too; the timeline rules apply and
+  Ctrl+Z takes it back for everyone. Comments and the proofs and results derived from sources
+  stay as they are. The request is cleared before it is sent, so a failure is said once and a
+  reload never sends it twice. Someone who may only comment is told that they cannot keep a
+  version.
 
 ## Content, workspace and journals
 

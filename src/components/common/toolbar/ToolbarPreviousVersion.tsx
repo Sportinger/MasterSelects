@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { OpenPreviousVersion } from '../../../services/project/repository/RepositorySession';
 import {
+  keepPreviousProjectVersion,
   openPreviousProjectVersion,
   readOpenPreviousVersion,
   returnToLatestProjectVersion,
@@ -15,7 +16,7 @@ function describe(open: OpenPreviousVersion): { text: string; detail: string } {
       detail:
         'You are looking at an older version of this shared project. The others keep working on the newest one, and sharing is paused here. ' +
         (open.newerAvailable ? 'A newer version is available. ' : '') +
-        'Back to latest opens the newest version again.',
+        'Keep this version makes it the newest one for everyone, as one edit that Undo takes back. Back to latest opens the newest version again.',
     };
   }
   return {
@@ -59,6 +60,17 @@ export function ToolbarPreviousVersion() {
       >
         Older
       </button>
+      {open.readOnly && (
+        <button
+          type="button"
+          className="toolbar-write-access-button"
+          title="Make this version the newest one for everyone. It is sent as one edit; Undo takes it back."
+          onPointerUp={event => event.currentTarget.blur()}
+          onClick={() => keepPreviousProjectVersion()}
+        >
+          Keep this version
+        </button>
+      )}
       <button
         type="button"
         className="toolbar-write-access-button"

@@ -2,9 +2,12 @@ import { hexToRgb01 } from '../../../../types/light';
 import type { SceneLightLayer } from '../../../scene/types';
 import { MAX_MESH_LIGHTS, MESH_UNIFORM_SIZE } from './constants';
 import { packEnvironmentIrradiance } from '../../sceneRenderer/environmentIrradiance';
+import type { MeshSurfaceResponse } from './materials';
 
 /** Float offset of the environment irradiance in the mesh uniforms (after the four lights). */
 const IRRADIANCE_OFFSET = 96;
+/** Float offset of the surface response (eye, roughness/metallic, emission) after the irradiance. */
+const SURFACE_OFFSET = 112;
 
 function normalizeVector(x: number, y: number, z: number): readonly [number, number, number] {
   const length = Math.hypot(x, y, z);
@@ -13,6 +16,7 @@ function normalizeVector(x: number, y: number, z: number): readonly [number, num
 
 interface MeshMaterialUniformOptions {
   textureEnabled?: boolean;
+  surface?: MeshSurfaceResponse;
   uvScaleX?: number;
   uvScaleY?: number;
   uvOffsetX?: number;
@@ -77,6 +81,23 @@ function writeMeshLights(data: Float32Array, lights: readonly SceneLightLayer[])
   data[47] = 1;
 }
 
+/**
+ * Surface response for the raster: with roughness or metallic set (and a known eye) the shader adds a
+ * GGX highlight and tints reflections by the base color for metals; emission is added unlit.
+ */
+function writeMeshSurface(data: Float32Array, surface: MeshSurfaceResponse | undefined, eye: { x: number; y: number; z: number } | undefined): void {
+  if (!surface) return;
+  const specular = surface.explicit && eye !== undefined;
+  data[SURFACE_OFFSET] = eye?.x ?? 0;
+  data[SURFACE_OFFSET + 1] = eye?.y ?? 0;
+  data[SURFACE_OFFSET + 2] = eye?.z ?? 0;
+  data[SURFACE_OFFSET + 3] = specular ? 1 : 0;
+  data[SURFACE_OFFSET + 4] = Math.min(1, Math.max(0, surface.roughness));
+  data[SURFACE_OFFSET + 5] = Math.min(1, Math.max(0, surface.metallic));
+  data[SURFACE_OFFSET + 6] = Math.min(1, Math.max(0, surface.emissionFromTexture));
+  data.set(surface.emission.map(value => Math.max(0, value)), SURFACE_OFFSET + 8);
+}
+
 export function buildMeshUniformData(
   mvp: Float32Array,
   world: Float32Array,
@@ -85,6 +106,7 @@ export function buildMeshUniformData(
   unlit: boolean,
   material: MeshMaterialUniformOptions = {},
   lights: readonly SceneLightLayer[] = [],
+  eye?: { x: number; y: number; z: number },
 ): Float32Array {
   const data = new Float32Array(MESH_UNIFORM_SIZE / 4);
   data.set(mvp, 0);
@@ -100,5 +122,6 @@ export function buildMeshUniformData(
   data[42] = Number.isFinite(material.uvOffsetX) ? material.uvOffsetX! : 0;
   data[43] = Number.isFinite(material.uvOffsetY) ? material.uvOffsetY! : 0;
   writeMeshLights(data, lights);
+  writeMeshSurface(data, material.surface, eye);
   return data;
 }
