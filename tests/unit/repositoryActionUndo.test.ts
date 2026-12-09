@@ -28,6 +28,7 @@ vi.mock('../../src/engine/export', () => ({ FrameExporter: { checkCodecSupport: 
 vi.mock('../../src/services/project/repository/artifacts/queueSourceIdentity', () => ({ queueSourceIdentity: vi.fn(() => new Promise(() => {})) }));
 
 import { useTimelineStore, DEFAULT_TRANSFORM } from '../../src/stores/timeline';
+import { createSubcompositionFromClipIds } from '../../src/services/timelineSubcomposition';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { ProjectTransactionCoordinator, type CoordinatorStorage, type LogicalRevision } from '../../src/services/project/repository/transaction/ProjectTransactionCoordinator';
 import { installEditorRepositorySession } from '../../src/services/project/repository/transaction/editorMutationRuntime';
@@ -108,13 +109,14 @@ const effectsOf = (id: string) => T().clips.find(candidate => candidate.id === i
 /** What a user sees of the project: clips with their timing, effects, links, grades and audio state, and the media files' settings. */
 function shown(): string {
   const clips = T().clips.map(item => ({ ...item, mask: (item.masks ?? []).length, masks: undefined, runtime: undefined }))
-    .map(({ id, trackId, startTime, duration, effects, linkedClipId, linkedGroupId, colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, compositionId, isComposition }) =>
+    .map(({ id, trackId, startTime, duration, effects, linkedClipId, linkedGroupId, colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, compositionId, isComposition, reversed }) =>
       ({ id, trackId, startTime, duration, compositionId, isComposition, effects: effects?.map(effect => [effect.type, effect.enabled, effect.params]), linkedClipId, linkedGroupId,
-        colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId }))
+        colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, reversed: reversed === true }))
     .toSorted((first, second) => first.id.localeCompare(second.id));
   const files = useMediaStore.getState().files.map(({ id, dataLevels, remoteColorGrade }) => ({ id, dataLevels, remoteColorGrade }));
   const folders = useMediaStore.getState().folders.map(({ id, name }) => ({ id, name }));
-  return canonicalJson({ clips, tracks: T().tracks.map(({ id, type }) => ({ id, type })), regions: T().videoBakeRegions, files, folders });
+  const compositions = useMediaStore.getState().compositions.map(({ id, name }) => ({ id, name }));
+  return canonicalJson({ clips, tracks: T().tracks.map(({ id, type }) => ({ id, type })), regions: T().videoBakeRegions, files, folders, compositions });
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -152,6 +154,11 @@ const cases: UndoCase[] = [
   { action: 'sync via audio', prepare: () => { syncTarget.start = 10; }, run: () => T().syncClipsViaAudio(['v', 'w'], 'v') },
   { action: 'sync via audio onto covered clips (they move to a free track)', prepare: () => { syncTarget.start = 2; },
     run: async () => { await T().syncClipsViaAudio(['v', 'w'], 'v'); expect(T().tracks.length).toBeGreaterThan(2); } },
+  { action: 'create a subcomposition (the composition comes and goes with it)', run: async () => { expect((await createSubcompositionFromClipIds(['v', 'w'])).success).toBe(true); } },
+  { action: 'reverse a clip', run: () => T().toggleClipReverse('v') },
+  { action: 'split at the playhead', prepare: () => T().selectClip('v'), run: () => T().splitClipAtPlayhead() },
+  { action: 'delete the gap before a clip', run: () => T().deleteGapAtTime?.(6) },
+  { action: 'duplicate a composition', run: () => useMediaStore.getState().duplicateComposition('scene') },
 ];
 
 

@@ -73,10 +73,11 @@ result arrives in phases after awaits runs them through `runEditorAsyncAction`
 (`transaction/editorTransactionBinding.ts`): the phases form one revision that opens with the first
 phase and commits when the action ends, edits made meanwhile keep their own, and importing the rendered
 media is one of the phases (bake audio edits, remove silence, soften transients, room tone, sync via
-audio). Loading results stay background writes (`runLate`). Baking a video region writes only runtime
+audio, create a subcomposition: the new composition, the removed clips and the composition clip). Loading results stay background writes (`runLate`). Baking a video region writes only runtime
 status and creates no Undo step. `tests/unit/repositoryActionUndo.test.ts` runs every listed action in a
 repository session and checks: no write outside the action, exactly one new revision, one Ctrl+Z restores
-the project.
+the project (clips, tracks, media and the composition list), and redo brings it back. It also covers reverse,
+split at the playhead, delete a gap and duplicate a composition.
 
 Consecutive revisions from one AI assistant request (source `agent-request:<id>`) form a single
 Undo/Redo step, however many tool calls the request makes; a user revision in between splits the
