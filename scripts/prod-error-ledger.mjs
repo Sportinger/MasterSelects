@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 // The dashboard's own condition; Node 24 (package.json engines) runs the TypeScript file directly.
-import { automatedDiagnosticTrafficSql } from '../functions/lib/diagnosticTraffic.ts';
+import { automatedDiagnosticTrafficSql, reportOnlyCspDiagnosticSql } from '../functions/lib/diagnosticTraffic.ts';
 
 const STATUS_PATH = '/var/lib/masterselects-aws-control/status.json';
 const CATEGORY_MODULE = '/home/admin/masterselects-social/current/repair/issue-category.mjs';
@@ -149,7 +149,8 @@ async function queryTelemetry(query) {
 
 /** Counts per group inside the window. People are distinct devices; a report without a device id counts by session. */
 async function querySince(query, since) {
-  const from = "FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL";
+  // Report-only CSP observations are no runtime failures; the Stats view leaves them out the same way.
+  const from = `FROM app_diagnostic_events WHERE kind='client_runtime' AND fingerprint IS NOT NULL AND NOT ${reportOnlyCspDiagnosticSql}`;
   const versions = await query(`SELECT app_version version, min(received_at) first ${from} GROUP BY 1`);
   const oldest = versions.map(row => row.first).sort()[0] ?? null;
   const matching = since.version ? versions.filter(row => versionNumber(row.version) >= versionNumber(since.version)) : [];

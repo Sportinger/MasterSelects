@@ -36,6 +36,10 @@ const PLATFORMS = new Set(['windows', 'macos', 'linux', 'ios', 'android', 'other
 const DEVICE_CLASSES = new Set(['desktop', 'tablet', 'mobile']);
 const BROWSERS = new Set(['chrome', 'edge', 'firefox', 'safari', 'other']);
 const OUTCOMES = new Set(['started', 'succeeded', 'failed', 'cancelled']);
+/** The values this route accepts per constrained column; a schema test checks them against the table's CHECKs. */
+export const DIAGNOSTIC_ACCEPTED_VALUES = {
+  browser: BROWSERS, device_class: DEVICE_CLASSES, outcome: OUTCOMES, platform: PLATFORMS,
+} as const;
 const AI_STAGES = new Set(['provider_processing', 'provider_result', 'download', 'import']);
 
 interface DiagnosticEventInput {
