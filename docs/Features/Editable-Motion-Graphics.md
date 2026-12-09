@@ -15,25 +15,17 @@ A request such as:
 > Manager. Fly it in from the right with a short overshoot, keep it readable,
 > then fade it out.
 
-can take either editor-chat path:
+goes through the Direct workflow of the editor chat, whichever model (Fast, Medium or
+Slow) is selected. The agent composes the registered title, Motion, keyframe and review
+tools, such as `createEditableTitleStack`, `manageEditableHook` and `refineEditableHook`.
 
-- **Codex Direct** may compose the registered title, Motion, keyframe, and
-  review tools itself.
-- **Fast** exposes the private `createEditableMotionGraphic` capability. The
-  kernel validates the design request and compiles it to the editor-owned
-  operation boundary.
-
-The Fast vertical slice currently compiles one lower third into this ordered
-program:
+The editor also publishes three operations for such a graphic:
 
 1. `timeline.hook.preview.v1` reads the revision-bound timeline preflight.
 2. `timeline.hook.commit.v1` creates the complete editable graphic.
-3. `timeline.visual.capture-grid.v1` captures six ordered review moments
-   covering before, entrance, settle/overshoot, hold, exit, and after.
+3. `timeline.visual.capture-grid.v1` captures ordered review moments as one grid.
 
-The editor revalidates and executes every public operation. Private prompts,
-design heuristics, and intent compilation remain in the sibling kernel; they
-are not added to the browser bundle.
+The editor revalidates and executes every public operation.
 
 ## Native timeline result
 
@@ -69,15 +61,14 @@ the handler itself does not compensate partial writes, so callers outside the
 tool batch (direct handler use) must undo themselves.
 
 Temporal review is required because a single still cannot prove an entrance
-or exit. The private capability computes six bounded timeline times and asks
-the actual editor renderer for one grid. The provider can inspect that result
-and continue with bounded refinement when necessary.
+or exit. The capture grid shows several timeline times from the actual editor
+renderer in one picture, so the agent can inspect the result and refine it.
 
 ## Current boundary and next work
 
 This is the first functional vertical slice of the larger native production
 compiler. `timeline.hook.preview.v1` is currently a revision-bound preflight,
-not a shadow-rendered preview of the proposed layers. Therefore the six-frame
+not a shadow-rendered preview of the proposed layers. Therefore the
 visual review happens after the atomic commit.
 
 The next architecture work is a truthful non-mutating preview executor with a
@@ -89,17 +80,10 @@ planning, assembly, graphics, finishing, review) is also still separate work.
 
 The feature is covered by focused tests for:
 
-- strict private capability arguments and plan compilation;
-- ordered six-frame review timing;
 - invalid timing and readable-hold rejection;
 - native position/opacity keyframe authoring;
 - public operation-contract digest parity; and
 - one-step undo of the complete editor result.
-
-The first live end-to-end acceptance used FlashBoard Fast against a 1920x1080
-composition. The kernel created four native clips with 28 keyframes, retained
-a 4.5-second readable hold, captured all six temporal review frames, and
-created no rendered media item.
 
 ## Relevant source
 
@@ -110,7 +94,6 @@ created no rendered media item.
 - `src/services/timelineSubcomposition.ts` (`createSubcompositionFromClipIds`)
 - `src/services/aiTools/definitions/text.ts`
 - `src/services/kernelClient/wp1Spike/publicOperationContracts.ts`
-- sibling kernel: `src/agentRuntime/operationFamilies/editableMotionGraphic.ts`
 
 
 ## Tracked terrain graphics
