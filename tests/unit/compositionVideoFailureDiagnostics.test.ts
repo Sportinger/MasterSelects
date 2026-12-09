@@ -30,7 +30,7 @@ it.each([1, 2, 3, 4, null])('captures browser error %s before cleanup clears the
   };
   const file = new File(['bad'], 'broken.mp4', { type: 'video/mp4' });
   await loadVideoSource(sources, { id: 'clip', name: file.name, duration: 1 } as SerializableClip, file, () => true);
-  expect(mocks.error).toHaveBeenCalledWith('Failed to load video: broken.mp4', {
+  expect(mocks.error).toHaveBeenCalledWith('Failed to load video file "broken.mp4"', {
     mediaErrorCode: code, readyState: 1, networkState: 3, fileSize: 3, mimeType: 'video/mp4',
   });
   expect(video.error).toBeNull();

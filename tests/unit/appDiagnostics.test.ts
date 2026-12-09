@@ -185,7 +185,8 @@ describe('app diagnostics route', () => {
     expect(row[COLUMN.repeatCount]).toBe(4);
     expect(row[COLUMN.pagePath]).toBe('/editor');
     expect(row[COLUMN.sessionId]).toBe('session:9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7e6f');
-    expect(row[COLUMN.deviceId]).toBe('device:4c5f6f4e-1d3a-4d8f-9c2c-1a2b3c4d5e6f');
+    // An older cached build still sends a device id; the server no longer stores it.
+    expect(row[COLUMN.deviceId]).toBeNull();
     expect(row[COLUMN.userAgent]).toContain('Firefox/142.0');
     expect(row[COLUMN.country]).toBe('DE');
     const context = JSON.parse(String(row[COLUMN.contextJson])) as { breadcrumbs: unknown[]; context: { viewport: unknown } };
@@ -315,3 +316,23 @@ describe('runtime device classification', () => {
     }, 412)).toEqual({ browser: 'chrome', deviceClass: 'mobile', platform: 'android' });
   });
 });
+
+// Older cached builds send names unmasked; the route masks them with the same rules before storing.
+describe('app diagnostics route without names', () => {
+  it('masks file names in message, stack, breadcrumbs and context sent by an older client', async () => {
+    const inserted: unknown[][] = [];
+    await onRequest(makeContext({ body: { events: [validRuntimeEvent({
+      breadcrumbs: [{ level: 'WARN', message: '[Import] {"fileName":"Anna 3.mov"} Raw/Anna 3.mov', source: 'console', t: '2026-09-02T10:00:00.000Z' }],
+      context: { extra: { clipName: 'Anna', mediaFileId: 'm-1' }, pageUrl: '/editor' },
+      message: "Export failed: 'Anna 3.mov' has no video track",
+      stack: "Error: Export failed: 'Anna 3.mov' has no video track\n    at run (https://www.masterselects.com/assets/index-D_85E1W0.js:1:2)",
+    })] } }, inserted));
+    const row = inserted[0] ?? [];
+    expect(row[COLUMN.message]).toBe("Export failed: '<file>.mov' has no video track");
+    expect(row[COLUMN.stack]).toContain("'<file>.mov'");
+    expect(row[COLUMN.stack]).toContain('/assets/index-D_85E1W0.js');
+    expect(String(row[COLUMN.contextJson])).not.toContain('Anna');
+    expect(String(row[COLUMN.contextJson])).toContain('m-1');
+  });
+});
+

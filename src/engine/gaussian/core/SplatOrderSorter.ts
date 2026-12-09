@@ -24,25 +24,44 @@ function hasMatrixChanged(a: Float32Array, b: Float32Array): boolean {
   return false;
 }
 
+/** View key of the editor's main output; other render targets (edit views, extra previews) pass their own. */
+export const DEFAULT_SPLAT_SORT_VIEW = 'main';
+
+/**
+ * Sort state of one view of a scene. Every render target that shows the scene sorts for its own
+ * camera into its own order buffer, so a front edit view never draws the order of the perspective
+ * view (or the other way round) on a frame where both render the same clip.
+ */
+class SortChannel {
+  readonly lastSubmittedMatrix = new Float32Array(16);
+  readonly latestRequestedMatrix = new Float32Array(16);
+  readonly pendingOrderMatrix = new Float32Array(16);
+  pendingOrder: Uint32Array | null = null;
+  pendingCount = 0;
+  pendingRequestedCount = 0;
+  lastSubmittedCount = 0;
+  latestRequestedCount = 0;
+  activeRequestId = 0;
+  isSorting = false;
+  sortedOnce = false;
+  readonly orderBuffer: GPUBuffer;
+
+  constructor(orderBuffer: GPUBuffer) {
+    this.orderBuffer = orderBuffer;
+  }
+}
+
 export class SplatOrderSorter {
   private readonly worker: Worker;
+  private readonly device: GPUDevice;
   private readonly viewWorldMatrix = new Float32Array(16);
-  private readonly lastSubmittedMatrix = new Float32Array(16);
-  private readonly latestRequestedMatrix = new Float32Array(16);
-  private readonly pendingOrderMatrix = new Float32Array(16);
   private readonly clipId: string;
-  private pendingOrder: Uint32Array | null = null;
-  private pendingCount = 0;
-  private pendingRequestedCount = 0;
-  private lastSubmittedCount = 0;
-  private latestRequestedCount = 0;
-  private activeRequestId = 0;
+  private readonly splatCount: number;
+  private readonly channels = new Map<string, SortChannel>();
+  /** In-flight worker requests and the view each belongs to. */
+  private readonly requestViews = new Map<number, string>();
   private nextRequestId = 1;
-  private isSorting = false;
   private initialized = false;
-  private sortedOnce = false;
-
-  readonly orderBuffer: GPUBuffer;
 
   constructor(
     device: GPUDevice,
@@ -51,8 +70,10 @@ export class SplatOrderSorter {
     splatCount: number,
     sourceIndices?: Uint32Array,
   ) {
+    this.device = device;
     this.clipId = clipId;
-    this.orderBuffer = this.createInitialOrderBuffer(device, clipId, splatCount);
+    this.splatCount = splatCount;
+    this.channel(DEFAULT_SPLAT_SORT_VIEW);
     this.worker = new Worker(new URL('./splatOrderSortWorker.ts', import.meta.url), {
       type: 'module',
       name: `splat-order-sorter-${clipId}`,
@@ -72,57 +93,126 @@ export class SplatOrderSorter {
     this.initialized = true;
   }
 
-  get hasSortedOrder(): boolean {
-    return this.sortedOnce;
+  /** Order buffer of the main view. */
+  get orderBuffer(): GPUBuffer {
+    return this.channel(DEFAULT_SPLAT_SORT_VIEW).orderBuffer;
   }
 
-  requestSort(viewMatrix: Float32Array, worldMatrix: Float32Array, requestedCount: number): void {
+  get hasSortedOrder(): boolean {
+    return this.hasSortedOrderFor(DEFAULT_SPLAT_SORT_VIEW);
+  }
+
+  hasSortedOrderFor(viewKey: string): boolean {
+    return this.channels.get(viewKey)?.sortedOnce ?? false;
+  }
+
+  /** Order buffer that `viewKey`'s sorts are written to (created on first use). */
+  orderBufferFor(viewKey: string): GPUBuffer {
+    return this.channel(viewKey).orderBuffer;
+  }
+
+  requestSort(
+    viewMatrix: Float32Array,
+    worldMatrix: Float32Array,
+    requestedCount: number,
+    viewKey: string = DEFAULT_SPLAT_SORT_VIEW,
+  ): void {
     if (!this.initialized || requestedCount <= 1) {
       return;
     }
 
+    const channel = this.channel(viewKey);
     multiplyMat4ColumnMajor(viewMatrix, worldMatrix, this.viewWorldMatrix);
-    this.latestRequestedMatrix.set(this.viewWorldMatrix);
-    this.latestRequestedCount = requestedCount;
+    channel.latestRequestedMatrix.set(this.viewWorldMatrix);
+    channel.latestRequestedCount = requestedCount;
 
-    if (this.pendingOrder) {
-      const pendingIsCurrent = this.pendingRequestedCount === requestedCount &&
-        !hasMatrixChanged(this.latestRequestedMatrix, this.pendingOrderMatrix);
+    if (channel.pendingOrder) {
+      const pendingIsCurrent = channel.pendingRequestedCount === requestedCount &&
+        !hasMatrixChanged(channel.latestRequestedMatrix, channel.pendingOrderMatrix);
       if (pendingIsCurrent) {
         return;
       }
-      this.recyclePendingOrder();
+      this.recyclePendingOrder(channel);
     }
 
-    if (this.isSorting) {
+    if (channel.isSorting) {
       return;
     }
 
     if (
-      this.lastSubmittedCount === requestedCount &&
-      this.sortedOnce &&
-      !hasMatrixChanged(this.viewWorldMatrix, this.lastSubmittedMatrix)
+      channel.lastSubmittedCount === requestedCount &&
+      channel.sortedOnce &&
+      !hasMatrixChanged(this.viewWorldMatrix, channel.lastSubmittedMatrix)
     ) {
       return;
     }
 
-    this.submitLatestRequest();
+    this.submitLatestRequest(viewKey, channel);
   }
 
-  private submitLatestRequest(): void {
-    this.lastSubmittedMatrix.set(this.latestRequestedMatrix);
-    this.lastSubmittedCount = this.latestRequestedCount;
-    this.isSorting = true;
-    this.activeRequestId = this.nextRequestId;
+  applyPending(queue: GPUQueue, viewKey: string = DEFAULT_SPLAT_SORT_VIEW): number {
+    const channel = this.channels.get(viewKey);
+    if (!channel?.pendingOrder) {
+      return -1;
+    }
+
+    const order = channel.pendingOrder;
+    const count = channel.pendingCount;
+    if (count > 0) {
+      queue.writeBuffer(channel.orderBuffer, 0, order.buffer as ArrayBuffer, order.byteOffset, count * 4);
+    }
+    this.recycleOrder(order);
+    channel.pendingOrder = null;
+    channel.pendingCount = 0;
+    channel.pendingRequestedCount = 0;
+    channel.sortedOnce = true;
+    return count;
+  }
+
+  /** Drop a view's sort channel (its render target went away). The main view is kept. */
+  releaseView(viewKey: string): void {
+    if (viewKey === DEFAULT_SPLAT_SORT_VIEW) return;
+    const channel = this.channels.get(viewKey);
+    if (!channel) return;
+    this.recyclePendingOrder(channel);
+    this.channels.delete(viewKey);
+    channel.orderBuffer.destroy();
+  }
+
+  destroy(): void {
+    this.worker.removeEventListener('message', this.handleWorkerMessage);
+    this.worker.removeEventListener('error', this.handleWorkerError);
+    this.worker.terminate();
+    for (const channel of this.channels.values()) channel.orderBuffer.destroy();
+    this.channels.clear();
+    this.requestViews.clear();
+  }
+
+  private channel(viewKey: string): SortChannel {
+    let channel = this.channels.get(viewKey);
+    if (!channel) {
+      const label = viewKey === DEFAULT_SPLAT_SORT_VIEW ? this.clipId : `${this.clipId}:${viewKey}`;
+      channel = new SortChannel(this.createInitialOrderBuffer(this.device, label, this.splatCount));
+      this.channels.set(viewKey, channel);
+    }
+    return channel;
+  }
+
+  private submitLatestRequest(viewKey: string, channel: SortChannel): void {
+    channel.lastSubmittedMatrix.set(channel.latestRequestedMatrix);
+    channel.lastSubmittedCount = channel.latestRequestedCount;
+    channel.isSorting = true;
+    channel.activeRequestId = this.nextRequestId;
+    this.requestViews.set(this.nextRequestId, viewKey);
     this.nextRequestId += 1;
 
-    const matrixForWorker = this.latestRequestedMatrix.slice();
+    const matrixForWorker = channel.latestRequestedMatrix.slice();
     this.worker.postMessage(
       {
         type: 'sort',
-        requestId: this.activeRequestId,
+        requestId: channel.activeRequestId,
         viewWorldMatrix: matrixForWorker.buffer,
-        requestedCount: this.latestRequestedCount,
+        requestedCount: channel.latestRequestedCount,
       },
       [matrixForWorker.buffer],
     );
@@ -133,40 +223,15 @@ export class SplatOrderSorter {
     this.worker.postMessage({ type: 'reuseOrder', order: sourceBuffer }, [sourceBuffer]);
   }
 
-  private recyclePendingOrder(): void {
-    if (!this.pendingOrder) return;
-    this.recycleOrder(this.pendingOrder);
-    this.pendingOrder = null;
-    this.pendingCount = 0;
-    this.pendingRequestedCount = 0;
+  private recyclePendingOrder(channel: SortChannel): void {
+    if (!channel.pendingOrder) return;
+    this.recycleOrder(channel.pendingOrder);
+    channel.pendingOrder = null;
+    channel.pendingCount = 0;
+    channel.pendingRequestedCount = 0;
   }
 
-  applyPending(queue: GPUQueue): number {
-    if (!this.pendingOrder) {
-      return -1;
-    }
-
-    const order = this.pendingOrder;
-    const count = this.pendingCount;
-    if (count > 0) {
-      queue.writeBuffer(this.orderBuffer, 0, order.buffer as ArrayBuffer, order.byteOffset, count * 4);
-    }
-    this.recycleOrder(order);
-    this.pendingOrder = null;
-    this.pendingCount = 0;
-    this.pendingRequestedCount = 0;
-    this.sortedOnce = true;
-    return count;
-  }
-
-  destroy(): void {
-    this.worker.removeEventListener('message', this.handleWorkerMessage);
-    this.worker.removeEventListener('error', this.handleWorkerError);
-    this.worker.terminate();
-    this.orderBuffer.destroy();
-  }
-
-  private createInitialOrderBuffer(device: GPUDevice, clipId: string, splatCount: number): GPUBuffer {
+  private createInitialOrderBuffer(device: GPUDevice, label: string, splatCount: number): GPUBuffer {
     const initialOrder = new Uint32Array(splatCount);
     for (let i = 0; i < splatCount; i += 1) {
       initialOrder[i] = i;
@@ -176,7 +241,7 @@ export class SplatOrderSorter {
       size: Math.max(4, splatCount * 4),
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       mappedAtCreation: true,
-      label: `splat-worker-order-${clipId}`,
+      label: `splat-worker-order-${label}`,
     });
     new Uint32Array(buffer.getMappedRange()).set(initialOrder);
     buffer.unmap();
@@ -190,30 +255,35 @@ export class SplatOrderSorter {
     }
 
     const order = new Uint32Array(message.order);
-    if (message.requestId !== this.activeRequestId) {
+    const viewKey = this.requestViews.get(message.requestId);
+    this.requestViews.delete(message.requestId);
+    const channel = viewKey === undefined ? undefined : this.channels.get(viewKey);
+    if (!channel || message.requestId !== channel.activeRequestId) {
       this.recycleOrder(order);
       return;
     }
 
-    this.isSorting = false;
-    const resultIsStale = this.latestRequestedCount !== this.lastSubmittedCount ||
-      hasMatrixChanged(this.latestRequestedMatrix, this.lastSubmittedMatrix);
+    channel.isSorting = false;
+    const resultIsStale = channel.latestRequestedCount !== channel.lastSubmittedCount ||
+      hasMatrixChanged(channel.latestRequestedMatrix, channel.lastSubmittedMatrix);
     if (resultIsStale) {
       this.recycleOrder(order);
-      this.submitLatestRequest();
+      this.submitLatestRequest(viewKey!, channel);
       log.debug('Discarded stale worker sort result', {
         clipId: this.clipId,
+        viewKey,
         requestId: message.requestId,
       });
       return;
     }
 
-    this.pendingOrder = order;
-    this.pendingCount = message.count;
-    this.pendingRequestedCount = this.lastSubmittedCount;
-    this.pendingOrderMatrix.set(this.lastSubmittedMatrix);
+    channel.pendingOrder = order;
+    channel.pendingCount = message.count;
+    channel.pendingRequestedCount = channel.lastSubmittedCount;
+    channel.pendingOrderMatrix.set(channel.lastSubmittedMatrix);
     log.debug('Worker sort completed', {
       clipId: this.clipId,
+      viewKey,
       requestId: message.requestId,
       count: message.count,
       sortTimeMs: message.sortTimeMs.toFixed(1),
@@ -221,7 +291,8 @@ export class SplatOrderSorter {
   };
 
   private readonly handleWorkerError = (event: ErrorEvent): void => {
-    this.isSorting = false;
+    for (const channel of this.channels.values()) channel.isSorting = false;
+    this.requestViews.clear();
     log.warn('Worker sort failed', {
       clipId: this.clipId,
       message: event.message,

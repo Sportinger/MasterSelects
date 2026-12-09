@@ -104,6 +104,7 @@ export interface HostedAgentServiceBillingClaims {
 export class HostedAgentK0BillingError extends Error {
   readonly code:
     | 'billing_conflict'
+    | 'binding_rejected'
     | 'insufficient_credits'
     | 'invalid_claims'
     | 'iteration_limit'
@@ -113,6 +114,7 @@ export class HostedAgentK0BillingError extends Error {
   constructor(
     code:
       | 'billing_conflict'
+      | 'binding_rejected'
       | 'insufficient_credits'
       | 'invalid_claims'
       | 'iteration_limit'
@@ -218,6 +220,28 @@ function fastV2BindingMatches(input: {
     && binding.budget_policy_version === input.edge.budgetPolicyVersion;
 }
 
+/** Profiles the bindings table stores (CHECK in its migration); anything else would be skipped by INSERT OR IGNORE. */
+const FAST_V2_STORED_EXECUTION_PROFILES: readonly string[] = ['fast', 'verified'];
+
+function fastV2BindingRejection(input: {
+  browserRequest: HostedAgentFastV2StartRequest;
+  edge: HostedAgentFastV2EdgePins;
+}): string | null {
+  if (!FAST_V2_STORED_EXECUTION_PROFILES.includes(input.edge.executionProfile)) {
+    return `execution profile '${String(input.edge.executionProfile).slice(0, 40)}' is not one the server stores (${FAST_V2_STORED_EXECUTION_PROFILES.join(', ')})`;
+  }
+  const revision = input.browserRequest.compactSnapshot.timelineRevision;
+  if (!Number.isSafeInteger(revision) || revision < 0) {
+    return `snapshot timeline revision ${String(revision).slice(0, 40)} is not a whole number of at least 0`;
+  }
+  return null;
+}
+
+/**
+ * Binds a Fast V2 turn to its request once. INSERT OR IGNORE keeps the first binding of a retried turn;
+ * a row the schema refuses is skipped the same way, so the two cases are told apart: nothing stored is
+ * `binding_rejected` (checked up front where possible), a different stored binding is `billing_conflict`.
+ */
 export async function bindHostedAgentFastV2Turn(
   db: AppD1Database,
   input: {
@@ -226,6 +250,10 @@ export async function bindHostedAgentFastV2Turn(
     edge: HostedAgentFastV2EdgePins;
   },
 ): Promise<HostedAgentFastV2BindingRow> {
+  const rejection = fastV2BindingRejection(input);
+  if (rejection) {
+    throw new HostedAgentK0BillingError('binding_rejected', `The Fast V2 turn cannot be stored: ${rejection}.`);
+  }
   await db.prepare(
     `INSERT OR IGNORE INTO hosted_agent_fast_v2_bindings (
        turn_id, browser_request_digest, editor_build_id,
@@ -250,7 +278,14 @@ export async function bindHostedAgentFastV2Turn(
     input.edge.budgetPolicyVersion,
   ).run();
   const binding = await getHostedAgentFastV2Binding(db, input.browserRequest.turnId);
-  if (!binding || !fastV2BindingMatches(input, binding)) {
+  if (!binding) {
+    console.error('[hosted-agent] Fast V2 binding was not stored although none existed for the turn');
+    throw new HostedAgentK0BillingError(
+      'binding_rejected',
+      'The Fast V2 turn binding was not stored: the database refused the row.',
+    );
+  }
+  if (!fastV2BindingMatches(input, binding)) {
     throw new HostedAgentK0BillingError(
       'billing_conflict',
       'The Fast V2 turn binding conflicts with an existing request.',

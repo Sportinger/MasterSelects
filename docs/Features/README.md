@@ -188,7 +188,9 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Move layers in the picture](./Preview-Edit.md) | Edit mode: select, move, scale and snap layers, tools, touch and 3D camera |
 | [Overlays, rulers and guides](./Preview-Overlays.md) | Handles, grids, safe areas, rulers and guides, per mode and per preview |
 | [More previews and screens](./Preview-Screens.md) | Several previews, Multi Preview, output windows and the Source Monitor |
-| [Keyframes](./Keyframes.md) | Animated properties, shared keyframe nodes, effect params, masks, fades, easing, and visibility rules |
+| [Keyframes](./Keyframes.md) | Animate any value: the keyframe diamond, keys on the timeline, copy and paste, speed ramps |
+| [Curves and easing](./Keyframes-Curves.md) | Ease In and Out, Motion Curves, Graph mode with Bezier handles, the Curves panel, rotation path, hold |
+| [Keyframes internals](./Keyframes-Internals.md) | Property paths, recording, AI tools, copy and paste rules, speed integration, dense rows, curve editing performance |
 | [Masks](./Masks.md) | Overlay mask editing, whole-path keyframes, feathering, and stored modes |
 | [Text Clips](./Text-Clips.md) | Canvas-backed text rendering, typography controls, and timeline text items |
 | [Dynamic Captions](./Captions.md) | Transcript-driven text clips, cut-aware grouping, strict line paging, highlights, direct word correction, and preview/export parity |
@@ -251,7 +253,12 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [3D Layers](./3D-Layers.md) | Shared-scene path, native Gaussian splats, cameras, and splat effectors |
+| [3D layers](./3D-Layers.md) | Put clips into space: planes, models, 3D text, camera, lights and Gaussian splats in one scene |
+| [Pictures, models and text in 3D](./3D-Objects.md) | Clips on planes, imported models, shapes and 3D text, the handles in the preview, the projector track |
+| [Camera and lights](./3D-Camera-Lights.md) | Fly the camera, look from outside in Edit, Camera Shake, Physical Camera, point, panel and environment lights |
+| [Gaussian splats](./Gaussian-Splats.md) | 3D scans of soft dots: import, the Gaussian tab, 3D Effector, Splat Exploration, very large scans |
+| [3D internals](./3D-Internals.md) | Shared native scene, composition planes and source regions, projector, model import, gizmo, camera navigation, lights, export, key files |
+| [Gaussian splats: inside](./Gaussian-Splat-Internals.md) | Splat Exploration graph and operators, splat rendering, streamed LOD packages, effectors, budgets |
 | [Flock Clips](./Flock-Clips.md) | GPU particle swarms defined by an editable node graph: presets, Properties/Node Workspace editing, source-time keyframes, deterministic seek, precompute cache, links/trails/glyphs, and export |
 | [Weave](./Weave.md) | Curve-node fabric, knots and threading, fiber rendering (Hashed, 4x Coverage, Analytic), shadows and cloth |
 | [Path Tracing](./Path-Tracing.md) | Path traced 3D scene: fiber BVH, hair BSDF, ReSTIR, radiance cache, SVGF and upscaler preview, OIDN, export Render Quality, physical camera |
@@ -263,7 +270,13 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [AI chat](./AI-Integration.md) | Hosted kernel chat, public editor-tool boundary, segmentation, transcription, and bridge behavior |
+| [AI chat](./AI-Integration.md) | Tell the editor what to do: the Chat screen, the chat in AI Studio, Direkt, Auto and Story, Fast, Medium and Slow |
+| [What the agent can do](./AI-Agent-Tools.md) | Requests in your own words, what the agent can reach, how it checks its result and when it asks |
+| [Agent access](./Agent-Access.md) | Let a coding agent in your browser read and edit the open project through `window.masterselects.agent` |
+| [Transcription](./Transcription.md) | Speech to timed words: the four services, language, credits and working with the transcript |
+| [Roto and segmentation](./Roto-And-Segmentation.md) | Cut out a person or object: Browser Roto with SAM 2, tracking and clip masks, and soft mattes with MatAnyone2 |
+| [AI chat internals](./AI-Integration-Internals.md) | Hosted kernel chat, editor tools, visual feedback, bridge, scene description, configuration and safety |
+| [Roto, transcription and MIDI: inside](./AI-Segmentation-Internals.md) | SAM 2, MatAnyone2, MuScriptor and the transcription providers in detail |
 | [Generate media](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
 | [FlashBoard](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with the chat models Fast, Medium and Slow |
 | [Story Workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |
@@ -272,8 +285,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Face Analysis](./Face-Analysis.md) | Browser-local face detection and anonymous identity grouping with YuNet and SFace, without uploading frames |
 
 <!-- planned:
-| [Transcription](./Transcription.md) | Transcribe clips and edit the transcript |
-| [Roto and segmentation](./Roto-And-Segmentation.md) | Cut out subjects with SAM 2 and MatAnyone2 |
 | [Account, credits and plans](./Account-And-Credits.md) | Sign-in, guest access, credits, plans and claim links |
 -->
 
@@ -282,7 +293,11 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Editor and panels](./UI-Panels.md) | Menus, the panels and how to add them, built-in layouts, properties tabs, settings, and touch support |
+| [The editor window](./UI-Panels.md) | Menus, panels and the workspace bar at a glance |
+| [Layouts and panels](./UI-Layouts.md) | The ready-made layouts, moving and undocking panels, the + menu, saving layouts, the Tools strip |
+| [The Properties panel](./Properties-Panel.md) | The tabs for each kind of clip, the Transform tab, solids, cameras and analysis |
+| [Menus and settings](./Menus-Settings.md) | File, Edit, View, Output and Info, saving, help and the Settings pages |
+| [Editor window internals](./UI-Panels-Internals.md) | Dock system, every panel in detail, Properties tabs, layouts and persistence, MIDI control, settings, touch devices |
 | [Keyboard Shortcuts](./Keyboard-Shortcuts.md) | Current shortcut registry, playback controls, and preset behavior |
 | [Android App](./Android-App.md) | Bundled offline editor, Android file import and export, build/signing instructions, and device limits |
 | [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split; tools a phone cannot use stay greyed out |

@@ -1,7 +1,8 @@
 // AI Tool Policy Types
 
 export type RiskLevel = 'low' | 'medium' | 'high';
-export type CallerContext = 'chat' | 'devBridge' | 'console' | 'internal' | 'kernel';
+/** `agentAccess` is the in-page agent door (`window.masterselects.agent`); its surface is decided in agentAccessPolicy.ts. */
+export type CallerContext = 'chat' | 'devBridge' | 'console' | 'internal' | 'kernel' | 'agentAccess';
 export type AIToolExecutionMode = 'normal' | 'plan' | 'read-only';
 
 export interface ToolAccessOptions {

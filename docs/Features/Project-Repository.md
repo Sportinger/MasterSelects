@@ -197,6 +197,29 @@ Asynchronous results retain their original repository, session and source
 identity; finishing an old job cannot attach its result to a newly opened
 project.
 
+### Open previous version
+
+A saved state that makes the editor crash on every open (the root error screen comes back
+after each Reload) can be left with **Open previous version** on that screen
+(`src/services/project/repository/lifecycle/previousVersion.ts`). The press stores a mark in
+this browser (`ms.repository.previous-version`: repository id, the newest revision when the
+first step was asked for, steps back) and reloads. On open, `RepositorySession` walks that
+many parent revisions back from the marked newest one and loads that projection instead
+(`persistence/previousVersionPin.ts`), so the crashing state is never rendered. Every
+further press goes one revision further back, background revisions included, because those
+can hold the crash too. With no older revision the screen says so.
+
+- **Project on this device only:** it works like a stored Undo. The workspace position moves
+  to the older revision and the redo preferences lead back to the newer ones, which stay in
+  the history. **Back to latest** in the toolbar opens the newest marked revision again;
+  Redo goes forward step by step. Editing continues from the older version as a new branch,
+  and the toolbar note and the mark end with the first edit.
+- **Shared project:** the older version is shown on this device only. It opens read-only,
+  the room is not connected and the stored position does not move, so nobody else is thrown
+  back. The toolbar says so and adds *newer version available* when the stored project has
+  moved on since the step back. **Back to latest** removes the mark and opens the project
+  as everybody has it.
+
 ## Content, workspace and journals
 
 | Data | Storage and undo behavior |

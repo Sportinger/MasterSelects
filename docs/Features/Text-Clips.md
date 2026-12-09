@@ -57,7 +57,7 @@ A selection hint shows how many editable text clips are affected; non-text clips
 and locked tracks are excluded, and export locks disable editing.
 
 Animated numeric values use each clip's local playhead time and its existing
-keyframe/recording behavior. Numeric and area-bounds stopwatch actions also apply
+keyframe/recording behavior. Numeric and area-bounds keyframe diamonds also apply
 to the selection. Group edits undo together; a numeric drag remains one undo step.
 The node inspector keeps its explicit single-clip scope.
 
@@ -81,7 +81,7 @@ speed readouts need one clip instead of many static ones.
 Unknown `{...}` text stays literal. The Content section shows:
 
 - **Value**: a keyframeable number (`text.value`) with slider, numeric field
-  and stopwatch; animate it like any other property for a counting number.
+  and keyframe diamond; animate it like any other property for a counting number.
 - **Follow**: optionally drive Value from another clip's numeric property at
   the same timeline time (`valueLink: { clipId, property }`), e.g. a video's
   `speed` to show its speed ramp live, or `opacity` / `position.x`. When a link
