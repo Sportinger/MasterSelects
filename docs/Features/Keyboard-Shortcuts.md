@@ -121,7 +121,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 
 ### Tools
 
-Tool keys act on the surface clicked last, the Preview canvas or the Timeline (see [UI Panels](./UI-Panels.md#tools-panel)):
+Tool keys act on the surface clicked last, the Preview canvas or the Timeline (see [The Tools strip](./UI-Layouts.md#the-tools-strip)):
 
 - `V` selects Move on the canvas, or the Select tool in the Timeline.
 - `H` selects the Hand tool and `Z` the Zoom tool of the target surface (new default bindings).

@@ -172,6 +172,10 @@
   opacity: 0.8;
 }
 
+.settings-hint-warning {
+  color: var(--warning);
+}
+
 /* Settings row */
 .settings-row {
   display: flex;

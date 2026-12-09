@@ -21,9 +21,16 @@ export const automatedDiagnosticTrafficSql = `(
 
 export const nonAutomatedDiagnosticTrafficSql = `NOT ${automatedDiagnosticTrafficSql}`;
 
+/** Report-only CSP observations: stored for security review, not runtime failures. Recognized by the
+ * stored disposition (also on historic rows) and by failure code csp_report_only (rows since the CHECK fix).
+ * scripts/prod-error-ledger.mjs reads the same condition.
+ */
+export const reportOnlyCspDiagnosticSql = `(COALESCE(component, '') = 'csp-report'
+    AND (COALESCE(json_extract(${contextJsonSql}, '$.disposition'), '') = 'report'
+      OR COALESCE(failure_code, '') = 'csp_report_only'))`;
+
 /** Report-only CSP observations are not runtime failures, including historic rows
  * that were stored with outcome=failed. Preserve the records for security audits.
  */
 export const productFailureDiagnosticTrafficSql = `${nonAutomatedDiagnosticTrafficSql}
-  AND NOT (COALESCE(component, '') = 'csp-report'
-    AND COALESCE(json_extract(${contextJsonSql}, '$.disposition'), '') = 'report')`;
+  AND NOT ${reportOnlyCspDiagnosticSql}`;

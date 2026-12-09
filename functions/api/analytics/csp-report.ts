@@ -194,14 +194,16 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       deviceClass: classifyDiagnosticDeviceClass(userAgentText),
       deviceId: null,
       errorName: report.effectiveDirective,
-      failureCode: 'csp_violation',
+      // The table allows only started|succeeded|failed|cancelled: report-only violations are 'failed'
+      // with their own failure code (writing 'reported' was rejected by the CHECK and lost every batch).
+      failureCode: report.disposition === 'report' ? 'csp_report_only' : 'csp_violation',
       fingerprint: await fingerprintReport(report),
       id: `csp-report:${crypto.randomUUID()}`,
       kind: 'client_runtime',
       message: `${report.effectiveDirective} ${report.disposition === 'enforce' ? 'blocked' : report.disposition === 'report' ? 'report-only violation for' : 'violation reported for'} ${report.blockedUri}`.slice(0, MAX_TEXT_LENGTH),
       model: null,
       occurredAt: receivedAt,
-      outcome: report.disposition === 'enforce' ? 'failed' : 'reported',
+      outcome: 'failed',
       outputType: null,
       pagePath,
       platform: classifyDiagnosticPlatform(userAgentText),

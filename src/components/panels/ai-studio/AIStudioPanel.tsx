@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -12,6 +13,7 @@ import {
 } from '../../../services/flashboard/FlashBoardDirectChatRun';
 import { resetDirectCodexSession } from '../../../services/flashboard/FlashBoardDirectCodexTransport';
 import { useFlashBoardStore } from '../../../stores/flashboardStore';
+import { useMenuDismiss } from '../../../hooks/useMenuDismiss';
 import { AIStudioChat } from './AIStudioChat';
 import { AIStudioMetaballStage } from './AIStudioMetaballStage';
 import { AIStudioReferenceSurface } from './AIStudioReferenceSurface';
@@ -50,14 +52,9 @@ export function AIStudioPanel() {
   const runningConversationRefSet = new Set(runningConversationRefs);
   const anyChatRunning = runningConversationRefs.length > 0;
 
-  useEffect(() => {
-    if (!createMenuOpen) return undefined;
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (!createMenuRef.current?.contains(event.target as Node)) setCreateMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
-  }, [createMenuOpen]);
+  const closeCreateMenu = useCallback(() => setCreateMenuOpen(false), []);
+  // Escape closes the new-tab menu and returns focus to its + button.
+  useMenuDismiss(createMenuOpen, closeCreateMenu, createMenuRef);
 
   useEffect(() => {
     if (!contextMenu) return undefined;

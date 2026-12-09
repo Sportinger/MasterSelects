@@ -123,17 +123,25 @@ fn getWorldScale(worldLinear: mat3x3f) -> vec3f {
   );
 }
 
+// Orthographic projections (the 3D edit views) keep w = 1: there is no perspective divide.
+fn isOrthographicProjection() -> bool {
+  return camera.projection[2][3] == 0.0 && camera.projection[3][3] == 1.0;
+}
+
 // Project 3D covariance to 2D screen-space covariance via Jacobian
 fn projectCovariance(
   cov3d: mat3x3f,
   meanCam: vec3f,
   focal: vec2f,
+  orthographic: bool,
 ) -> vec3f {
   let safeZ = select(-0.0001, meanCam.z, abs(meanCam.z) > 0.0001);
-  let jx = focal.x / safeZ;
-  let jy = focal.y / safeZ;
-  let j2x = -jx / safeZ * meanCam.x;
-  let j2y = -jy / safeZ * meanCam.y;
+  // Perspective: pixel = focal * xy / z, so the Jacobian scales with 1/z and has depth terms.
+  // Orthographic: pixel = focal * xy, a constant Jacobian without depth terms.
+  let jx = select(focal.x / safeZ, focal.x, orthographic);
+  let jy = select(focal.y / safeZ, focal.y, orthographic);
+  let j2x = select(-jx / safeZ * meanCam.x, 0.0, orthographic);
+  let j2y = select(-jy / safeZ * meanCam.y, 0.0, orthographic);
 
   // PlayCanvas/SuperSplat layout: derivative terms live in the third row
   // of the column-major matrix, then projection is transpose(T) * cov * T.
@@ -250,6 +258,10 @@ fn vs_main(
   // Reject splats that are behind the eye or so close that their support overlaps
   // the near plane heavily; those produce gigantic projected billboards and smear
   // over the full frame when flying through the cloud.
+  // An orthographic edit view has no eye to fly through and sits at an arbitrary distance, so
+  // neither test applies there: the splat's Near/Far are distances from the camera view's eye.
+  // Its own projection still clips depth to the view's near and far planes.
+  let orthographic = isOrthographicProjection();
   let viewDepth = -meanCam.z;
   let worldScale = getWorldScale(worldLinear);
   let supportScale = scale * worldScale;
@@ -257,7 +269,7 @@ fn vs_main(
   let minRenderableDepth = max(0.05, supportRadius3d);
   let nearDepth = max(minRenderableDepth, camera.clipPlanes.x);
   let farDepth = max(nearDepth, camera.clipPlanes.y);
-  if (viewDepth <= nearDepth || viewDepth >= farDepth) {
+  if (!orthographic && (viewDepth <= nearDepth || viewDepth >= farDepth)) {
     return discardVertex();
   }
 
@@ -268,7 +280,7 @@ fn vs_main(
   );
 
   // Project covariance to 2D
-  let cov2d = projectCovariance(covWorld, meanCam, focal);
+  let cov2d = projectCovariance(covWorld, meanCam, focal, orthographic);
   let diagonal1 = cov2d.x;
   let offDiagonal = cov2d.y;
   let diagonal2 = cov2d.z;

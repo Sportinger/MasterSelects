@@ -2,6 +2,20 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.7.2",
+    "description": "Privacy: error reports no longer carry a device id, only an id that ends with the tab; file, folder, clip, composition and project names and paths are removed before sending and again on the server; error reports now follow the privacy switch, Do Not Track and Global Privacy Control. The privacy policy has a new section on error reports, and the legal texts are offered in German and English. Projects: Save As works again for a project whose folder was removed while it was open. When the editor cannot draw, an error screen with Reload and Copy details replaces the empty page, and Open previous version opens the project one step earlier without deleting anything newer; in a shared project that older version opens read-only on this device. 3D: Gaussian splats show in the Front, Side and Top edit views at the right place and size, and each view keeps its own depth order. Transcription: Local Whisper stays local with a guest or account session, the button is named after the chosen service, and a hosted run without credits says why in place. AI chat: Codex Direct waits longer for a slow connection and fails at once with a clear message when it is not available; menus and popovers in AI Studio close on Escape. Server errors are answered and recorded instead of vanishing. Documentation: new pages for the AI chat, 3D layers, keyframes and panels.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "feature",
+    "title": "MasterSelects 3.7.1",
+    "description": "Agent access: a new switch under Edit > Settings > General lets an AI agent that drives your browser use the editor's tools on this site through window.masterselects.agent (list, schema, call, captureFrame, getFramesAtTimes). It is off by default, can only be switched on by a real click, and shows a bar with the number of calls and a Close button while it is on. Tools that spend credits, reach other services, read files by path or operate the app's own controls stay closed; every call is recorded and every change is one undo step. The undo and redo tools now wait for the project and say when nothing was undone instead of reporting success. Removing a clip or a track also removes its keyframes. Material settings of a 3D model passed to updateClip take effect, and a MIDI instrument set with synth fields becomes a synth.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.7.0",
     "description": "Shared projects: undoing an action that created a track, such as a paste onto an occupied track or Add track, removes the track from the tracks list too; in 3.6.9 this left the project unopenable for everyone in it. A project damaged that way opens again: the entry of the missing track is left out on open and a notice says what was repaired; clips are not changed. Undo of a paste in a shared project takes back the pasted clips, also when their data finished loading late, and showing shared media no longer clears other people's waveform references. Undo in browser projects: Remove silence, baking audio edits, the camera color grade and replacing a clip's source with a composition are each one undo step with a working Redo. Remove silence no longer overwrites edits made while it was analysing. Linked sound keeps its shorter length after Remove silence or a bake on load, Undo and Redo. A clip whose source is replaced by a shorter composition ends with the composition instead of being shortened later by Redo or reload.",
     "section": "Release"

@@ -11,7 +11,11 @@ export function whyNotHere(
   offer: Pick<MediaOffer, 'original' | 'size' | 'frames'>,
 ): MediaNote | null {
   if ((media.modelSequence || media.gaussianSplatSequence) && !offer.frames)
-    return { label: 'Not sent', detail: 'The device that has this 3D sequence uses an older version of MasterSelects. It has to reload the page before it can send the files. You can also relink them here.' };
+    return {
+      label: 'Not sent',
+      detail:
+        'The device that has this 3D sequence uses an older version of MasterSelects. It has to reload the page before it can send the files. You can also relink them here.',
+    };
   const size = offer.original?.size ?? offer.size ?? 0;
   if (!offer.original)
     return size > RELAY_FILE

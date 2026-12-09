@@ -1,6 +1,10 @@
 import { effectiveWordTiming } from '../../../transcription/effectiveWordTiming';
 import type { ToolResult } from '../../types';
 import { Logger } from '../../../logger';
+import { agentTranscriptionProviderName } from '../../../transcription/effectiveTranscriptionProvider';
+import { blockedAgentTranscriptionError, resolveAgentTranscription } from '../../../transcription/agentTranscriptionPlan';
+import { useSettingsStore } from '../../../../stores/settingsStore';
+import { useAccountStore } from '../../../../stores/accountStore';
 import { waitForCompositionReady, type MediaStore } from './runtime';
 import { isUserVisibleComposition } from '../../../../stores/mediaStore/compositionVisibility';
 import { useMediaStore } from '../../../../stores/mediaStore';
@@ -298,20 +302,26 @@ export async function handleStartMediaTranscription(
   }
 
   const { queueMediaFileTranscription } = await import('../../../clipTranscriber');
-  const status = queueMediaFileTranscription(mediaFileId, 'auto', { provider: 'hybrid' });
+  // Best Quality by default; a user who chose Local Whisper stays local. A blocked
+  // hosted run is reported here instead of being queued and failing later.
+  const plan = resolveAgentTranscription(useSettingsStore.getState().transcriptionProvider, useAccountStore.getState());
+  if (plan.kind !== 'ready') return { success: false, error: blockedAgentTranscriptionError(plan) };
+  const provider = plan.provider;
+  const status = queueMediaFileTranscription(mediaFileId, 'auto', { provider });
   if (waitForCompletion) {
     return waitForMediaTranscript(mediaFileId, timeoutMs, signal);
   }
+  const serviceName = provider === 'local' ? 'Local Whisper (the user chose it; no sound leaves the browser)' : 'Best Quality';
   return {
     success: true,
     data: {
       mediaFileId,
       mediaName: file.name,
-      provider: 'best-quality',
+      provider: agentTranscriptionProviderName(provider),
       status,
       message: status === 'started'
-        ? 'Best Quality transcription started directly on the media source. Poll getMediaItems until transcriptStatus is ready or error.'
-        : 'Best Quality transcription was queued behind the active source. Poll getMediaItems until transcriptStatus is ready or error.',
+        ? `${serviceName} transcription started directly on the media source. Poll getMediaItems until transcriptStatus is ready or error.`
+        : `${serviceName} transcription was queued behind the active source. Poll getMediaItems until transcriptStatus is ready or error.`,
     },
   };
 }

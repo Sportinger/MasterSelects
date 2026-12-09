@@ -45,9 +45,11 @@ export function resolveRuntimeProfile(
  * window runs through XWayland like the owner's own Chrome, because Chrome's
  * native Wayland window does not get Vulkan. `--force-color-profile=srgb` keeps
  * pixel reads independent of the monitor profile on every platform.
+ * `--mute-audio` on every platform: test clips must never reach the speakers;
+ * audio checks measure inside the page (AnalyserNode, OfflineAudioContext).
  */
 export function chromeLaunchArgs(platform: NodeJS.Platform, headless: boolean): string[] {
-  const args = ['--window-size=1920,1080', '--force-color-profile=srgb']
+  const args = ['--window-size=1920,1080', '--force-color-profile=srgb', '--mute-audio']
   if (platform !== 'linux') return args
   args.push('--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE',
     '--enable-unsafe-webgpu', '--ignore-gpu-blocklist')

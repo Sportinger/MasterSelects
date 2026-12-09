@@ -1,6 +1,10 @@
 import type { useTimelineStore } from '../../../stores/timeline';
 import { selectClipAndOpenTab } from '../aiFeedback';
 import type { ToolResult } from '../types';
+import { agentTranscriptionProviderName } from '../../transcription/effectiveTranscriptionProvider';
+import { blockedAgentTranscriptionError, resolveAgentTranscription } from '../../transcription/agentTranscriptionPlan';
+import { useSettingsStore } from '../../../stores/settingsStore';
+import { useAccountStore } from '../../../stores/accountStore';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
 
@@ -127,7 +131,12 @@ export async function handleStartClipTranscription(
   }
 
   const { transcribeClip } = await import('../../clipTranscriber');
-  void transcribeClip(clipId, 'auto', { provider: 'hybrid' }); // Best Quality; runs in background
+  // Best Quality by default; a user who chose Local Whisper stays local. A blocked
+  // hosted run is reported here instead of being claimed as started.
+  const plan = resolveAgentTranscription(useSettingsStore.getState().transcriptionProvider, useAccountStore.getState());
+  if (plan.kind !== 'ready') return { success: false, error: blockedAgentTranscriptionError(plan) };
+  const provider = plan.provider;
+  void transcribeClip(clipId, 'auto', { provider }); // runs in background
 
   return {
     success: true,
@@ -135,8 +144,10 @@ export async function handleStartClipTranscription(
       clipId,
       clipName: clip.name,
       status: 'started',
-      provider: 'best-quality',
-      message: 'Best Quality transcription started (Deepgram words/timings + OpenAI speaker separation). Poll getClipTranscript until transcriptStatus is ready or error before starting another transcription.',
+      provider: agentTranscriptionProviderName(provider),
+      message: provider === 'local'
+        ? 'Local Whisper transcription started on this device (the user chose Local Whisper; no sound leaves the browser). Poll getClipTranscript until transcriptStatus is ready or error before starting another transcription.'
+        : 'Best Quality transcription started (Deepgram words/timings + OpenAI speaker separation). Poll getClipTranscript until transcriptStatus is ready or error before starting another transcription.',
     },
   };
 }

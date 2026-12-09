@@ -24,6 +24,25 @@ function collectLinkedIds(clips: TimelineClip[], clipIds: Iterable<string>): Set
   return ids;
 }
 
+/**
+ * Keyframes are stored per clip id beside the clips, so a removed clip has to take its entry along:
+ * what stays behind is never shown or saved, but it travels through every undo snapshot.
+ * Returns undefined when none of the removed clips had keyframes.
+ */
+export function withoutRemovedClipKeyframes(
+  clipKeyframes: ReadonlyMap<string, readonly Keyframe[]> | undefined,
+  removedClipIds: Iterable<string>,
+): Map<string, Keyframe[]> | undefined {
+  if (!clipKeyframes) return undefined;
+  let next: Map<string, Keyframe[]> | undefined;
+  for (const clipId of removedClipIds) {
+    if (!clipKeyframes.has(clipId)) continue;
+    next ??= new Map(clipKeyframes as ReadonlyMap<string, Keyframe[]>);
+    next.delete(clipId);
+  }
+  return next;
+}
+
 function isTrackLocked(tracks: TimelineTrack[], trackId: string): boolean {
   // Own lock or a locked track group.
   return isTimelineTrackLocked(tracks, trackId);
@@ -138,6 +157,9 @@ export function applyDeleteClipsOperation(
         ? clip
         : { ...clip, linkedClipId, parentClipId };
     });
+
+  nextClipKeyframes = withoutRemovedClipKeyframes(nextClipKeyframes ?? parentPreservation?.clipKeyframes, idsToDelete)
+    ?? nextClipKeyframes;
 
   return {
     clips: nextClips,

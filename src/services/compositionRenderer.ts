@@ -368,7 +368,7 @@ class CompositionRendererService {
         log.debug(`evaluateAtTime clip: ${sc.id}, type=${sc.sourceType}, mediaFileId=${sc.mediaFileId || 'NONE'}`);
       }
     } else {
-      log.warn(`evaluateAtTime: comp ${composition.name} has NO timelineData!`);
+      log.warn(`evaluateAtTime: composition "${composition.name}" has NO timelineData!`);
       return [];
     }
 

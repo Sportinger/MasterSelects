@@ -87,7 +87,7 @@ export function loadVideoSource(
     // HTMLVideoElement cannot open them, so nested compositions with such clips used to render black.
     const providerPlan = selectRuntimeFrameProviderPlan({ videoCodecId, turboResEnabled: flags.turboResProRes });
     if (providerPlan.backend === 'unsupported') {
-      log.warn(`Composition video cannot be decoded: ${file.name}`, { clipId: clip.id, codec: describeUnsupportedProviderPlan(providerPlan) });
+      log.warn(`Composition video cannot be decoded: file "${file.name}"`, { clipId: clip.id, codec: describeUnsupportedProviderPlan(providerPlan) });
       resolve();
       return;
     }
@@ -101,7 +101,7 @@ export function loadVideoSource(
         mediaFileId: clip.mediaFileId,
       });
       if (!runtimeSource?.runtimeSourceId) {
-        log.warn(`Composition video has no decoder runtime: ${file.name}`, { clipId: clip.id, backend: providerPlan.backend });
+        log.warn(`Composition video has no decoder runtime: file "${file.name}"`, { clipId: clip.id, backend: providerPlan.backend });
         resolve();
         return;
       }
@@ -225,7 +225,7 @@ export function loadVideoSource(
       finish();
     };
     const onError = () => {
-      log.error(`Failed to load video: ${file.name}`, {
+      log.error(`Failed to load video file "${file.name}"`, {
         mediaErrorCode: video.error?.code ?? null,
         readyState: video.readyState,
         networkState: video.networkState,
@@ -337,7 +337,7 @@ export function loadImageSource(
         const retrySource = isSourcesCurrent(sources) ? createImageRetrySource(imageSource) : null;
         if (retrySource && !cleanedUp) {
           // A stored blob URL can be revoked while its File is still readable: retry once from the File.
-          log.warn(`Image URL failed for ${imageSource.name}; retrying from the source file`);
+          log.warn(`Image URL failed for file "${imageSource.name}"; retrying from the source file`);
           cleanedUp = true;
           handle?.cancel();
           if (sources.pendingSourceDisposers.get(pendingKey) === cleanupPendingSource) {
@@ -413,6 +413,6 @@ export async function loadVectorAnimationSource(
     sources.clipSources.set(clip.id, entry);
     reportCompositionSource(sources.compositionId, entry);
   } catch (error) {
-    log.error(`Failed to load vector animation: ${file.name}`, error);
+    log.error(`Failed to load vector animation file "${file.name}"`, error);
   }
 }
