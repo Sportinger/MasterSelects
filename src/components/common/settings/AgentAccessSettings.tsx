@@ -1,0 +1,41 @@
+import { useSyncExternalStore, type ChangeEvent } from 'react';
+import {
+  disableAgentAccess,
+  enableAgentAccess,
+  getAgentAccessSnapshot,
+  subscribeAgentAccess,
+} from '../../../services/aiTools/agentAccess/agentAccessState';
+
+export function AgentAccessSettings() {
+  const access = useSyncExternalStore(subscribeAgentAccess, getAgentAccessSnapshot, getAgentAccessSnapshot);
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    // The browser's own click or key event travels along: a click made by a script does not switch it on.
+    if (event.target.checked) enableAgentAccess(event.nativeEvent);
+    else disableAgentAccess();
+  };
+
+  return (
+    <div className="settings-group">
+      <div className="settings-group-title">Agent access</div>
+      <label className="settings-row">
+        <span className="settings-label">Let agents use the editor tools in this browser</span>
+        <input
+          checked={access.enabled}
+          className="settings-checkbox"
+          data-testid="agent-access-switch"
+          onChange={handleChange}
+          type="checkbox"
+        />
+      </label>
+      <p className="settings-hint">
+        For a coding agent that controls this browser: it reads and edits the open project through
+        window.masterselects.agent. While this is on, every script in this page, browser extensions
+        included, can do the same, and a marker stays on screen. Tools that spend credits, reach your
+        account or sharing, send data to other services or read files by path stay closed. Off by
+        default; the choice is kept for this browser profile.
+        {access.enabled && !access.persisted ? ' This browser does not store it, so it ends when the page reloads.' : ''}
+      </p>
+    </div>
+  );
+}
