@@ -95,6 +95,48 @@ describe('Direct socket unavailable', () => {
   });
 });
 
+describe('Direct socket that opens late', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('a socket that opens after 10 s is used, not cut off by the open timeout', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('DEV', true);
+    const sent: string[] = [];
+    let socket: EventTarget & { readyState: number } | undefined;
+    class SlowSocket extends EventTarget {
+      static readonly CONNECTING = 0;
+      static readonly OPEN = 1;
+      static readonly CLOSING = 2;
+      static readonly CLOSED = 3;
+      readyState = 0;
+      constructor(readonly url: string) {
+        super();
+        socket = this;
+        setTimeout(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); }, 10_000);
+      }
+      send(message: string): void { sent.push(message); }
+      close(): void { this.readyState = 3; }
+    }
+    vi.stubGlobal('WebSocket', SlowSocket);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ session: { authenticated: true } }), { status: 200 })));
+    const result = sendDirectCodexChat(request);
+    const settled = result.then(() => 'resolved', (error: Error) => error.message);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(sent.map(message => JSON.parse(message).method)).toEqual(['initialize']);
+    await vi.advanceTimersByTimeAsync(DIRECT_CODEX_OPEN_TIMEOUT_MS * 2);
+    expect(socket?.readyState).toBe(1);
+    socket!.readyState = 3;
+    socket!.dispatchEvent(new Event('close'));
+    const message = await settled;
+    expect(message).not.toBe(DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE);
+    expect(message).toMatch(/disconnected before completion/);
+  });
+});
+
 describe('Direct reload snapshot Undo group', () => {
   it('keeps the request group id so a resume joins the original Undo step', () => {
     saveDirectCodexReloadSnapshot({

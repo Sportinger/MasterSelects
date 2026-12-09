@@ -198,8 +198,15 @@ In development Vite proxies `/api/direct-codex/ws` to the kernel only when
 `.dev.vars`). A plain Vite without it logs `Codex Direct is off` at startup and refuses
 the socket at once, so the chat answers "Codex Direct is unavailable. Start MasterSelects
 with npm run dev:full." right away instead of thinking. As a second guard the browser
-gives up on a socket that has not opened after 15 seconds
-(`DIRECT_CODEX_OPEN_TIMEOUT_MS`) with the same message.
+gives up on a socket that has not opened after 30 seconds
+(`DIRECT_CODEX_OPEN_TIMEOUT_MS`) with the same message; a socket that opens later than
+usual (tested with 10 seconds) is used normally.
+
+The Pages middleware passes the relay's WebSocket upgrade (101) through unchanged. It
+used to rebuild it to attach a newly minted guest cookie, which throws for status 101
+and showed up as Cloudflare error 1101; the editor already gets that cookie from
+`/api/me` before it opens the socket, and the middleware logs when a cookie could not
+be attached.
 
 ## Public source boundary
 

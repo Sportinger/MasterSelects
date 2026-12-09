@@ -6,8 +6,11 @@
 export const DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE =
   'Codex Direct is unavailable. Start MasterSelects with npm run dev:full.';
 
-/** A socket that has not opened by then is treated as unreachable (the dev relay answers at once). */
-export const DIRECT_CODEX_OPEN_TIMEOUT_MS = 15_000;
+/**
+ * A socket that has not opened by then is treated as unreachable. Only a backstop: refusals (dev without
+ * token, relay 401/403/503) arrive at once; the margin leaves room for a cold production kernel.
+ */
+export const DIRECT_CODEX_OPEN_TIMEOUT_MS = 30_000;
 
 export const DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE =
   'The assistant service cannot be reached right now. Editing by hand keeps working; try again in a moment.';
