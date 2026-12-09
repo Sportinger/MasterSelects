@@ -8,6 +8,7 @@ import type {
 
 import type { TimelineTrackProps } from '../types';
 import { isTimelineActiveTarget } from '../utils/timelineActiveTargets';
+import type { ClipTrimEdge } from '../utils/timelineNarrowClip';
 
 interface TimelineTrackClipTouchRowEventArgs {
   handleTimelineToolPointerClick: (
@@ -19,6 +20,13 @@ interface TimelineTrackClipTouchRowEventArgs {
   onClipMouseDown: TimelineTrackProps['onClipMouseDown'];
   onTouchPointerHandled?: (clientX: number, clientY: number) => void;
   setHoveredClipId: Dispatch<SetStateAction<string | null>>;
+  touchTrim?: ClipTouchTrim;
+}
+
+/** Trim from the row: which edge a finger or pen at this point trims (null moves the clip), and the trim start. */
+export interface ClipTouchTrim {
+  edgeAt: (clientX: number, rowEl: HTMLElement, clipId: string, pointerType: string) => ClipTrimEdge | null;
+  start: TimelineTrackProps['onTrimStart'];
 }
 
 interface CompletedClipTouchTap {
@@ -54,6 +62,7 @@ export function useTimelineTrackClipTouchRowEvent({
   onClipMouseDown,
   onTouchPointerHandled,
   setHoveredClipId,
+  touchTrim,
 }: TimelineTrackClipTouchRowEventArgs) {
   const previousTapRef = useRef<CompletedClipTouchTap | null>(null);
   const cancelTapTrackingRef = useRef<(() => void) | null>(null);
@@ -127,6 +136,14 @@ export function useTimelineTrackClipTouchRowEvent({
     cancelTapTrackingRef.current = cleanup;
 
     if (handleTimelineToolPointerClick(event, clipId)) return;
+    // A finger has no hover, so the edge handles may not be mounted yet: decide trim or move here, at the
+    // touch itself, by the same reach the handles use (see trimEdgeAtClipOffset).
+    const edge = touchTrim?.edgeAt(event.clientX, event.currentTarget, clipId, event.pointerType);
+    if (touchTrim && edge) {
+      event.stopPropagation();
+      touchTrim.start(event as unknown as ReactMouseEvent, clipId, edge);
+      return;
+    }
     onClipMouseDown(event, clipId);
   }, [
     handleTimelineToolPointerClick,
@@ -135,5 +152,6 @@ export function useTimelineTrackClipTouchRowEvent({
     onClipMouseDown,
     onTouchPointerHandled,
     setHoveredClipId,
+    touchTrim,
   ]);
 }

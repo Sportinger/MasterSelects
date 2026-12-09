@@ -61,3 +61,28 @@ export function keepFadeHandlesOffLowClipEdges(
     rightFadeHandleX: Math.min(clip.left + clip.width - edgeZone - clip.fadeHandleSize, fadeHandleX.right),
   };
 }
+
+export type ClipTrimEdge = 'left' | 'right';
+
+/**
+ * How far an edge's trim target reaches into the clip: half the handle plus a finger's slop, but never more
+ * than a third of the clip, so on very short clips the middle third stays a move target and each edge keeps
+ * its own third (2026-12-09). The same reach is used by the row's touch pointerdown and by the shell's slop.
+ */
+export function trimEdgeInwardReachPx(clipWidthPx: number, trimHandleWidthPx: number, touchSlopPx: number): number {
+  return Math.max(0, Math.min(trimHandleWidthPx / 2 + touchSlopPx, clipWidthPx / 3));
+}
+
+/** The edge a pointer at `offsetPx` from the clip's left side trims, or null when it moves the clip. */
+export function trimEdgeAtClipOffset(
+  offsetPx: number,
+  clipWidthPx: number,
+  trimHandleWidthPx: number,
+  touchSlopPx: number,
+): ClipTrimEdge | null {
+  const reach = trimEdgeInwardReachPx(clipWidthPx, trimHandleWidthPx, touchSlopPx);
+  if (offsetPx < reach) return 'left';
+  if (offsetPx > clipWidthPx - reach) return 'right';
+  return null;
+}
+

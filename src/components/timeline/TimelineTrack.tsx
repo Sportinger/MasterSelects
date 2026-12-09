@@ -37,7 +37,7 @@ import {
   buildTimelineTrackHostGeometrySnapshot,
   buildTimelineTrackRangeShellRect,
 } from './utils/timelineTrackGeometryAdapter';
-import { trimEdgeTouchSlopPx } from './utils/timelineNarrowClip';
+import { narrowClipTrimHandleWidth, trimEdgeAtClipOffset, trimEdgeTouchSlopPx, TRIM_TOUCH_SLOP_PX } from './utils/timelineNarrowClip';
 import {
   type TimelinePaintFadeVisuals,
 } from '../../timeline';
@@ -322,7 +322,8 @@ function TimelineTrackComponent({
     clipStemSeparationJobs,
     activeTimelineToolId,
     clipRenameId,
-    hoveredClipId,
+    // A finger has no hover: on a touch screen the selected clip of this track keeps its edit handles.
+    hoveredClipId: hoveredClipId ?? (trimEdgeTouchSlopPx() > 0 ? allTrackClips.find((clip) => selectedClipIds.has(clip.id))?.id ?? null : null),
     getClipFadeVisualState,
   });
   const geometryPreviewClips = useMemo(
@@ -411,6 +412,13 @@ function TimelineTrackComponent({
     pixelToTime,
     setHoveredClipId,
     trackId: track.id,
+    touchTrim: track.locked ? undefined : { start: onTrimStart, edgeAt: (clientX, rowEl, clipId, pointerType) => {
+      const body = timelineClipGeometryById.get(clipId)?.bodyRect;
+      if (!body) return null;
+      const handleWidth = narrowClipTrimHandleWidth(body.width, CLIP_SHELL_HANDLE_WIDTH_PX);
+      const offset = clientX - rowEl.getBoundingClientRect().left - body.x;
+      return trimEdgeAtClipOffset(offset, body.width, handleWidth, pointerType === 'touch' ? TRIM_TOUCH_SLOP_PX : 0);
+    } },
   });
   useEffect(() => {
     return () => {

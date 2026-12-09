@@ -1,8 +1,10 @@
 import type {
+  CSSProperties,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
 import { getTrimHandleArrowDirections } from '../utils/trimHandleDirections';
+import { TRIM_TOUCH_SLOP_PX, trimEdgeInwardReachPx } from '../utils/timelineNarrowClip';
 import type {
   ClipInteractionShellCommandContext,
   ClipInteractionShellCommands,
@@ -73,13 +75,16 @@ export function ClipTrimHandles({ context, commands }: ClipTrimHandlesProps) {
 function toShellHandleStyle(
   rect: ClipInteractionShellRect,
   clipRect: ClipInteractionShellRect,
-) {
+): CSSProperties {
+  // A finger's target reaches TRIM_TOUCH_SLOP_PX into the clip, but on short clips at most a third of it.
+  const inwardSlop = Math.max(0, trimEdgeInwardReachPx(clipRect.width, rect.width, TRIM_TOUCH_SLOP_PX) - rect.width / 2);
   return {
+    '--trim-touch-inner': `${inwardSlop}px`,
     left: rect.x - clipRect.x,
     top: rect.y - clipRect.y,
     right: 'auto',
     bottom: 'auto',
     width: rect.width,
     height: rect.height,
-  };
+  } as CSSProperties;
 }

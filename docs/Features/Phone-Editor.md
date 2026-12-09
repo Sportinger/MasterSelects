@@ -81,7 +81,7 @@ tap empty space (or the clip again) to deselect.
   **Continue without it**: the switch goes on and the unfinished files are reported to pick again. Android does not ask when a tab is swiped away or discarded;
   the project notes a running copy, and on reopen **Copy into project interrupted** names the files to
   pick again.
-- **Trim:** select a clip and drag the handles at its ends; the preview shows the new first or last
+- **Trim:** select a clip and drag the handles at its ends (on a short clip the middle third still moves it); the preview shows the new first or last
   frame.
 - **Split:** with the playhead inside the selected clip, **Split** cuts it there.
 - **Move and reorder:** long-press a clip and drag it. **Reorder** in the clip tools reminds you.

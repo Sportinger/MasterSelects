@@ -356,12 +356,21 @@
     touch-action: none;
   }
 
-  /* A finger's trim target; TRIM_TOUCH_SLOP_PX in utils/timelineNarrowClip.ts mirrors the 10 px. */
+  /* A finger's trim target; TRIM_TOUCH_SLOP_PX in utils/timelineNarrowClip.ts mirrors the 10 px. Into the
+     clip it reaches --trim-touch-inner (capped at a third of a short clip, see trimEdgeInwardReachPx). */
   .clip-interaction-shell .shell-trim-handle::before {
     content: "";
     position: absolute;
     display: block;
     inset: 0 -10px;
+  }
+
+  .clip-interaction-shell .shell-trim-handle.left::before {
+    right: calc(-1 * var(--trim-touch-inner, 10px));
+  }
+
+  .clip-interaction-shell .shell-trim-handle.right::before {
+    left: calc(-1 * var(--trim-touch-inner, 10px));
   }
 }
 
