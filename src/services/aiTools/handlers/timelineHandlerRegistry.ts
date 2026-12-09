@@ -5,6 +5,8 @@ import type { ToolResult } from '../types';
 import { compositionRuleHandlers } from './compositionRules';
 import { handleAddActionClip, handleCreateRig, handleListRigs, handleSetActionTarget, handleValidateChoreography } from './rig';
 import { handleCreateMidiClip, handleCreateSolidClip, handleUpdateSolidClip } from './generatedClips';
+import { handleDescribeClip, handleSetClipProperties, handleSetKeyframes } from './clipProperties';
+import { handleCreateClip } from './createClip';
 import { handleCaptureAppScreenshot } from '../appScreenshot';
 import {
   handleGetTimelineRangeSelection,
@@ -201,6 +203,10 @@ export const timelineHandlers: Readonly<Record<string, TimelineHandler>> = {
   deleteTrack: handleDeleteTrack,
   setTrackVisibility: handleSetTrackVisibility,
   setTrackMuted: handleSetTrackMuted,
+  describeClip: handleDescribeClip,
+  setClipProperties: handleSetClipProperties,
+  setKeyframes: handleSetKeyframes,
+  createClip: handleCreateClip,
   createTrackGroup: handleCreateTrackGroup,
   setTrackGroupCollapsed: handleSetTrackGroupCollapsed,
   moveTracksToGroup: handleMoveTracksToGroup,
