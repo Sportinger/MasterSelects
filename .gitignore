@@ -186,3 +186,6 @@ __pycache__/
 # Voice recordings for tutorial recipes stay local (scripts/tutorials/README.md)
 /scripts/tutorials/audio/*
 !/scripts/tutorials/audio/.gitkeep
+
+# Probe bundles (tools/*-probe, built with esbuild)
+tools/*-probe/.build/

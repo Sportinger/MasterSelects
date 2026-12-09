@@ -116,7 +116,10 @@ export function MediaGridItem({
             >Slot</span>
           ) : null}
           {importProgress !== null && (
-            <span className="media-grid-import-badge">{importProgress}%</span>
+            <span
+              className="media-grid-import-badge"
+              title={mediaFile?.importWaitingOn?.length ? `Still waiting on ${mediaFile.importWaitingOn.join(', ')}` : undefined}
+            >{mediaFile?.importWaitingOn?.length ? `${importProgress}% …` : `${importProgress}%`}</span>
           )}
           {importProgress === null && waveformProgress !== null && (
             <span className="media-grid-waveform-badge" title={`Generating waveform: ${waveformProgress}%`}>

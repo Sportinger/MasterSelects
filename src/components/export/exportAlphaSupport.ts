@@ -14,6 +14,9 @@ export function supportsNativeVideoAlpha(selection: NativeAlphaSelection): boole
     return selection.hapFormat === 'hap_alpha';
   }
 
+  // DXV: alpha switches between DXT1 and DXT5 (premultiplied).
+  if (selection.encoder === 'dxv') return true;
+
   if (selection.encoder !== 'ffmpeg') {
     return false;
   }

@@ -4,6 +4,7 @@ import type { Keyframe } from '../../../types/keyframes';
 import { SHARED_WIND_FIELDS, sharedWindValues, type SharedWindField } from '../../../services/faceCables/cableWind';
 import { ResolveInspectorRow, ResolveInspectorSection } from './resolveInspector/ResolveInspectorPrimitives';
 import { ResolveInspectorNumberRow } from './resolveInspector/ResolveInspectorNumberRow';
+import { KeyframeDiamondIcon } from './KeyframeDiamondIcon';
 
 const EMPTY_KEYS: Keyframe[] = [];
 export function FaceCableEnvironmentControls({ clipId, effectId, busy, onChange }: {
@@ -42,7 +43,7 @@ export function FaceCableEnvironmentControls({ clipId, effectId, busy, onChange 
         onChange={value => animated ? addKey(key, value) : update({ [key]: value })}
         keyframeToggle={<button type="button" className={`keyframe-toggle ${animated ? 'has-keyframes' : ''}`} disabled={busy || !params.sharedWind}
           aria-label={`Add shared wind keyframe: ${spec.label}`} onClick={() => addKey(key, values[key])}>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 14 8 8 14 2 8Z" fill="none" stroke="currentColor" /></svg>
+          <KeyframeDiamondIcon />
         </button>} />;
     })}
     <ResolveInspectorRow label="Face contact"><label className="face-cable-checks">

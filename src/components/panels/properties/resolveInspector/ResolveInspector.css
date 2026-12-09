@@ -423,21 +423,6 @@
     color: var(--text-muted);
   }
 
-  .resolve-inspector-row-actions .keyframe-toggle svg,
-  .resolve-inspector-header-actions .keyframe-toggle svg {
-    display: none;
-  }
-
-  .resolve-inspector-row-actions .keyframe-toggle::before,
-  .resolve-inspector-header-actions .keyframe-toggle::before {
-    box-sizing: border-box;
-    width: 5px;
-    height: 5px;
-    border: 1px solid currentColor;
-    content: '';
-    transform: rotate(45deg);
-  }
-
   .resolve-inspector-row-actions .keyframe-toggle:hover,
   .resolve-inspector-header-actions .keyframe-toggle:hover {
     color: var(--text-primary);
@@ -448,11 +433,6 @@
   .resolve-inspector-header-actions .keyframe-toggle.recording,
   .resolve-inspector-header-actions .keyframe-toggle.has-keyframes {
     color: #d4d4d6;
-  }
-
-  .resolve-inspector-row-actions .keyframe-toggle.recording::before,
-  .resolve-inspector-header-actions .keyframe-toggle.recording::before {
-    background: currentColor;
   }
 
   .resolve-inspector-flip-controls {

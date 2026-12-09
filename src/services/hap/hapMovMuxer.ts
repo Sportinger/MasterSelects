@@ -1,4 +1,4 @@
-// Minimal QuickTime (.mov) muxer for HAP video plus optional PCM audio.
+// Minimal QuickTime (.mov) muxer for HAP (and DXV) video plus optional PCM audio.
 // HAP movies are structurally simple: one video track whose samples are all
 // sync samples at a constant frame duration, optionally one 'sowt' 16-bit PCM
 // sound track. Video samples are kept as individual Blobs so the browser can
@@ -111,6 +111,8 @@ export interface HapMovWriterOptions {
   fps: number;
   /** 24 for opaque flavors, 32 for alpha-carrying flavors. */
   depth?: number;
+  /** Compressor name of the sample description (default 'Hap'). */
+  compressorName?: string;
 }
 
 /** Collects encoded HAP samples and finalizes a QuickTime movie Blob. */
@@ -344,7 +346,7 @@ export class HapMovWriter {
     w.u32(0x00480000); w.u32(0x00480000);
     w.u32(0);
     w.u16(1);
-    w.pascalString32('Hap');
+    w.pascalString32(this.options.compressorName ?? 'Hap');
     w.u16(this.options.depth ?? 24);
     w.i16(-1);
     w.endAtom();

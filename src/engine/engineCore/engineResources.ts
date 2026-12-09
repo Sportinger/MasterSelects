@@ -23,6 +23,7 @@ import { LayerCollector } from '../render/LayerCollector';
 import { NestedCompRenderer } from '../render/NestedCompRenderer';
 import { RenderLoop, type RenderLoopCallbacks } from '../render/RenderLoop';
 import type { PerformanceStats } from '../stats/PerformanceStats';
+import { measureExternalTextureAlpha } from '../texture/externalTextureAlpha';
 import { MaskTextureManager } from '../texture/MaskTextureManager';
 import { TextureManager } from '../texture/TextureManager';
 
@@ -81,6 +82,8 @@ export async function createEngineResources(
   deps: EngineResourceFactoryDeps,
 ): Promise<{ resources: EngineResourceSet; renderLoop: RenderLoop }> {
   const { device } = deps;
+  // Pipelines that sample video frames need to know how this device delivers their alpha.
+  await measureExternalTextureAlpha(device);
 
   // Initialize managers
   const textureManager = new TextureManager(device);

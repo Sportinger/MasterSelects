@@ -535,48 +535,49 @@ input[type="checkbox"] {
 }
 
 /* ========== KEYFRAME TOGGLE ========== */
+/* One look everywhere, as in the Transform section: the diamond comes from KeyframeDiamondIcon,
+   muted until the property is animated, filled while recording. */
 .keyframe-toggle {
   width: 18px;
   height: 18px;
-  padding: 2px;
+  padding: 0;
   background: transparent;
-  border: 1px solid var(--border-color);
+  border: 0;
   border-radius: 3px;
   cursor: pointer;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .keyframe-toggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  color: var(--text-primary);
 }
 
-.keyframe-toggle.has-keyframes {
-  color: var(--amber-600);
-  border-color: var(--amber-600);
-}
-
-.keyframe-toggle.has-keyframes:hover {
-  color: var(--warning-light);
-  border-color: var(--warning-light);
+.keyframe-toggle.has-keyframes,
+.keyframe-toggle.recording {
+  color: #d4d4d6;
 }
 
 .keyframe-toggle.recording {
-  background: transparent;
-  color: var(--amber-600);
-  border-color: var(--amber-600);
   animation: keyframe-recording-activate 700ms ease-out;
 }
 
-.keyframe-toggle.recording:hover {
-  background: transparent;
-  color: var(--warning-light);
-  border-color: var(--warning-light);
+.keyframe-toggle.recording .keyframe-diamond-icon path {
+  fill: currentColor;
+}
+
+.keyframe-toggle:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.keyframe-toggle:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .keyframe-toggle.recording-feedback {

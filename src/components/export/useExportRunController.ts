@@ -2,6 +2,7 @@ import { useExportRunAnalytics } from './useExportRunAnalytics';
 import { withTimelineLinkedMedia } from '../../services/project/repository/transaction/editorLinkedMediaConnection';
 import { useCallback, useRef } from 'react';
 import { ExportSubmissionGate } from './ExportSubmissionGate';
+import { NOTHING_TO_EXPORT_MESSAGE } from './exportStartFailure';
 import { Logger } from '../../services/logger';
 import { downloadBlob } from '../../engine/export';
 import { clearExportFileTarget, isExportSavedToFile } from '../../engine/export/exportFileTarget';
@@ -21,6 +22,8 @@ import { runAudioOnlyExport } from './runners/audioOnlyExportRunner';
 import { runFcpxmlExport } from './runners/fcpxmlExportRunner';
 import { runFfmpegDirectExport } from './runners/ffmpegDirectExportRunner';
 import { runHapExport } from './runners/hapExportRunner';
+import { runDxvExport } from './runners/dxvExportRunner';
+import type { TextureExportRunnerInput } from './runners/textureExportRunner';
 import { runBrowserGifExport } from './runners/gifExportRunner';
 import { runImageSequenceExport } from './runners/imageSequenceExportRunner';
 import type { RunnerImageFormatOption } from './runners/runnerUtils';
@@ -228,8 +231,8 @@ export function useExportRunController({
     } else if (encoder === 'webcodecs' || encoder === 'htmlvideo') {
       exporter?.cancel();
       setExporter(null);
-    } else if (encoder === 'hap') {
-      // Browser-native HAP export never touches the FFmpeg bridge.
+    } else if (encoder === 'hap' || encoder === 'dxv') {
+      // Browser-native texture exports (HAP, DXV) never touch the FFmpeg bridge.
       ffmpegFrameRendererRef.current?.cancel();
       ffmpegAudioPipelineRef.current?.cancel();
     } else {
@@ -297,8 +300,9 @@ export function useExportRunController({
     }
   }, [activeCompositionId, clearAnalyticsRun, createStoryboardFrameDecorator, customFps, customHeight, customWidth, encoder, endExport, filename, fps, getCurrentExportRange, gifAlphaThreshold, gifBayerScale, gifColors, gifDither, gifLoop, gifLoopCount, gifOptimize, gifPaletteMode, gifTransparency, height, isExporting, setError, setExportProgress, setIsExporting, setProgress, startAnalyticsRun, startExport, useCustomFps, useCustomResolution, width]);
 
-  const handleHapExport = useCallback(async () => {
+  const handleTextureExport = useCallback(async (codec: 'hap' | 'dxv') => {
     if (isExporting) return;
+    const codecLabel = codec === 'dxv' ? 'DXV' : 'HAP';
 
     setIsExporting(true);
     setError(null);
@@ -311,7 +315,7 @@ export function useExportRunController({
     const exportFps = useCustomFps ? customFps : fps;
     const analyticsRun = startAnalyticsRun({
       container: 'mov',
-      encoder: 'hap',
+      encoder: codec,
       endTime,
       fps: exportFps,
       height: actualHeight,
@@ -323,10 +327,10 @@ export function useExportRunController({
     startExport(startTime, endTime);
 
     try {
-      const result = await withTimelineLinkedMedia(runHapExport, {
+      const runnerInput: TextureExportRunnerInput = {
         width: actualWidth, height: actualHeight, fps: exportFps, startTime, endTime,
         exportMode: 'precise',
-        filename, hapFormat, includeAlpha: preserveNativeAlpha,
+        filename, includeAlpha: preserveNativeAlpha,
         includeAudio, audioSampleRate, audioBitrate, normalizeAudio,
         frameRendererRef: ffmpegFrameRendererRef, audioPipelineRef: ffmpegAudioPipelineRef,
         renderSessionRef: exportRenderSessionRef,
@@ -336,7 +340,10 @@ export function useExportRunController({
           frameDecorator: createStoryboardFrameDecorator(options.width, options.height),
         }),
         onProgress: setProgress, onTimelineProgress: setExportProgress,
-      });
+      };
+      const result = codec === 'dxv'
+        ? await withTimelineLinkedMedia(runDxvExport, runnerInput)
+        : await withTimelineLinkedMedia(runHapExport, { ...runnerInput, hapFormat });
 
       if (result) {
         analyticsRun.trace?.stage('download');
@@ -346,16 +353,45 @@ export function useExportRunController({
         cancelExportAnalytics(analyticsRun);
       }
     } catch (e) {
-      log.error('HAP export failed', e);
+      log.error(`${codecLabel} export failed`, e);
       failExportAnalytics(analyticsRun, e);
-      setError(e instanceof Error ? e.message : 'HAP export failed');
+      setError(e instanceof Error ? e.message : `${codecLabel} export failed`);
     } finally {
       clearAnalyticsRun(analyticsRun);
       setIsExporting(false);
       setExportPhase('idle');
       endExport();
     }
-  }, [activeCompositionId, audioBitrate, audioSampleRate, clearAnalyticsRun, createStoryboardFrameDecorator, customFps, customHeight, customWidth, endExport, filename, fps, getCurrentExportRange, hapFormat, height, includeAudio, isExporting, normalizeAudio, preserveNativeAlpha, setError, setExportPhase, setExportProgress, setIsExporting, setProgress, startAnalyticsRun, startExport, useCustomFps, useCustomResolution, width]);
+  }, [
+    activeCompositionId,
+    audioBitrate,
+    audioSampleRate,
+    clearAnalyticsRun,
+    createStoryboardFrameDecorator,
+    customFps,
+    customHeight,
+    customWidth,
+    endExport,
+    filename,
+    fps,
+    getCurrentExportRange,
+    hapFormat,
+    height,
+    includeAudio,
+    isExporting,
+    normalizeAudio,
+    preserveNativeAlpha,
+    setError,
+    setExportPhase,
+    setExportProgress,
+    setIsExporting,
+    setProgress,
+    startAnalyticsRun,
+    startExport,
+    useCustomFps,
+    useCustomResolution,
+    width,
+  ]);
 
   const handleFFmpegExport = useCallback(async () => {
     if (isExporting) return;
@@ -651,6 +687,7 @@ export function useExportRunController({
       if (includeAudio) {
         return handleExportAudioOnly();
       }
+      setError(NOTHING_TO_EXPORT_MESSAGE);
       return;
     }
 
@@ -660,12 +697,31 @@ export function useExportRunController({
       return handleWebCodecsExport();
     }
 
-    if (encoder === 'hap') {
-      return handleHapExport();
+    if (encoder === 'hap' || encoder === 'dxv') {
+      return handleTextureExport(encoder);
     }
 
     return handleFFmpegExport();
-  }, [encoder, ensureStoryboardVideoExportAllowed, handleBrowserGifExport, handleExportAudioOnly, handleExportFCPXML, handleFFmpegExport, handleHapExport, handleRenderFrame, handleRenderImageSequence, handleWebCodecsExport, includeAudio, isGifMode, isImageMode, isImageSequenceMode, isWebCodecsEncoder, isXmlMode, videoEnabled]);
+  }, [
+    encoder,
+    ensureStoryboardVideoExportAllowed,
+    handleBrowserGifExport,
+    handleExportAudioOnly,
+    handleExportFCPXML,
+    handleFFmpegExport,
+    handleTextureExport,
+    handleRenderFrame,
+    handleRenderImageSequence,
+    handleWebCodecsExport,
+    includeAudio,
+    isGifMode,
+    isImageMode,
+    isImageSequenceMode,
+    isWebCodecsEncoder,
+    isXmlMode,
+    setError,
+    videoEnabled,
+  ]);
 
   return {
     handleCancel,

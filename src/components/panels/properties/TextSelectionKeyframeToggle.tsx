@@ -5,6 +5,7 @@ import { isParameterNodeDriven } from '../../../services/parameterSources/parame
 import { TextSelectionContext } from './TextSelectionContext';
 import { editTextSelection, getTextEditTargets, sampleTextNumber } from './textSelectionEditing';
 import { KeyframeToggle } from './shared';
+import { KeyframeDiamondIcon } from './KeyframeDiamondIcon';
 
 export function TextSelectionKeyframeToggle({ clipId, parameter, value }: {
   clipId: string; parameter: TextNumericParameter; value: number;
@@ -34,8 +35,6 @@ export function TextSelectionKeyframeToggle({ clipId, parameter, value }: {
     title="Add keyframes to selected text clips (right-click to disable)"
     onClick={event => { event.stopPropagation(); apply(false); if (event.detail > 0) event.currentTarget.blur(); }}
     onContextMenu={event => { event.preventDefault(); event.stopPropagation(); apply(true); }}>
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="13" r="7" /><path d="M12 13V9M12 2v3M9 3h6" />
-    </svg>
+    <KeyframeDiamondIcon />
   </button>;
 }

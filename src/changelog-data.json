@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-09",
+    "type": "new",
+    "title": "MasterSelects 3.7.6",
+    "description": "DXV: MasterSelects now opens Resolume's DXV movies (all DXV 3 kinds and DXV 2, decoded on the graphics card) and writes DXV 3 from the Export panel, with alpha as well. Video with alpha (HAP Alpha and other frame sources) is no longer darkened twice in the preview and over the transparency grid, and exports with alpha (HAP Alpha, ProRes 4444, PNG, GIF) store the colour of transparent pixels correctly. The Export panel says why an export did not start. Keyframes: every Add keyframe switch shows the same keyframe diamond. Import: a media import that waits on one step says so in the media panel after 15 seconds, continues without a thumbnail when only the thumbnail is slow, and fails with a clear reason instead of waiting forever."
+  },
+  {
+    "date": "2026-12-09",
     "type": "fix",
     "title": "MasterSelects 3.7.5",
     "description": "Timeline: a clip dragged to another track now moves freely in time as well, with the same snapping and resistance as on its own track; its old position is a snap point with a guide line, and linked sound and a multi-selection move along. Before, a clip kept its time when it changed tracks. Agent access: getFramesAtTimes waits until every video layer shows the asked moment and names the frames that were not ready in time."

@@ -7,6 +7,7 @@ export const flags = {
   useFullWebCodecsPlayback: false,  // Default HTML Video; persisted toggle in settingsStore syncs on rehydrate
   disableHtmlPreviewFallback: false,  // Synced with useFullWebCodecsPlayback via settingsStore
   turboResProRes: true,
+  dxvGpuDecode: true,  // DXV: BC blocks decoded by WebGPU in the decode worker (first frame checked against the CPU decode)
   mxfBrowserDecode: import.meta.env.DEV,  // Browser-local MXF demux/decode (docs/Features/MXF-Browser-Decode.md); dev-only until rollout
   useLiveSlotTrigger: true,  // Slot Grid click triggers live layers (crossfade, own clock) without an editor switch
   useWarmSlotDecks: true,  // Prepare every filled slot of the grid as a live rig for instant triggering

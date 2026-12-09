@@ -415,11 +415,6 @@
   margin-bottom: 2px;
 }
 
-.resolve-color-wheel > header .keyframe-toggle.recording,
-.resolve-color-wheel > header .keyframe-toggle.has-keyframes {
-  color: var(--accent, #38bdf8);
-}
-
 .resolve-color-wheel > header button:focus:not(:focus-visible) {
   outline: none;
 }
