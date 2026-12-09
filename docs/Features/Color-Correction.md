@@ -121,9 +121,9 @@ The toolbar provides List/Nodes switching, grade bypass, a button that sets keyf
 
 ### Node View
 
-The Color layout opens the node graph automatically. New color state starts as `Input -> Primary -> Output`; Input and Output are fixed anchors and **Original Size** restores the default view with them at the far left and right. Grade cards use the selected clip thumbnail at its native aspect inside a 16:9 preview region, straight connection lines, green image ports, and blue key/matte ports. Blue is the key/alpha signal, not an extra RGB image channel.
+The Color layout opens the node graph automatically. New color state starts as `Input -> Primary -> Output`; Input and Output are fixed anchors. Image ports carry the picture, key ports the key/matte (alpha) signal, not an extra RGB image channel.
 
-In the workspace, middle-button drag pans the canvas and its grid, left-button drag on empty space performs marquee selection, and the wheel scrolls vertically at a reduced rate. Node dragging and panning update the DOM once per animation frame and commit persistent state only when the gesture ends. Right-clicking the canvas exposes Resolve-style reset, Add Node, Add Source/Alpha Output, zoom, display, and cleanup actions; right-clicking a connection exposes **Delete Edge**. The Properties tab retains its compact, locked presentation.
+The view uses the same canvas as the Node Workspace, so zooming, selecting and cabling work as described in [Canvas navigation](./Node-Workspace.md#canvas-navigation): the wheel zooms around the pointer and a right-button drag draws a selection marquee. **Add color node…** above the canvas, or a right-click, adds Primaries, Color Wheels, mixers, Splitter, Combiner, External Source and Alpha Output; right-clicking a node also offers **Delete Node**. Right-clicking a connection removes it. Each action is one undo step, and an action that fails says why above the canvas.
 
 ### List View
 

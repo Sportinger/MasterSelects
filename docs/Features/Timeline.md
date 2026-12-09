@@ -344,7 +344,7 @@ Timeline snapping starts disabled unless a previous choice was saved. Hold `Shif
 ### Curve Editor
 - Double-click a property row to open it in Graph mode.
 - The curve editor shows Bezier curves, auto-scales the value axis, and scales the curve height with `Shift+wheel` over the Graph list.
-- Selected keyframes expose in/out handles; right-click on a handle resets it to the default 1/3-distance handle.
+- Selected keyframes expose in/out handles.
 
 ---
 
