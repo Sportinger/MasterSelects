@@ -26,6 +26,7 @@ import { RulerLanesMenu } from './RulerLanesMenu';
 import { MetronomeButton } from './MetronomeButton';
 import { TimelineToolPalette } from './tools/TimelineToolPalette';
 import { TimelineSnappingButton } from './components/TimelineSnappingButton';
+import { useToolbarMenuDismiss } from './hooks/useToolbarMenuDismiss';
 import { AudioExportPipeline } from '../../engine/audio/AudioExportPipeline';
 import { audioRecordingService } from '../../services/audio/AudioRecordingService';
 import { withShortcutHint } from '../../services/shortcutRegistry';
@@ -161,30 +162,12 @@ function TimelineControlsComponent({
 
   useEffect(() => audioRecordingService.subscribe(setRecordingState), []);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (viewDropdownRef.current && !viewDropdownRef.current.contains(e.target as Node)) {
-        setViewDropdownOpen(false);
-      }
-    };
-    if (viewDropdownOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [viewDropdownOpen]);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (masterDropdownRef.current && !masterDropdownRef.current.contains(e.target as Node)) {
-        setMasterDropdownOpen(false);
-      }
-    };
-    if (masterDropdownOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [masterDropdownOpen]);
+  const viewTriggerRef = useRef<HTMLButtonElement>(null);
+  const masterTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeViewDropdown = useCallback(() => setViewDropdownOpen(false), []);
+  const closeMasterDropdown = useCallback(() => setMasterDropdownOpen(false), []);
+  useToolbarMenuDismiss(viewDropdownOpen, closeViewDropdown, viewDropdownRef, viewTriggerRef);
+  useToolbarMenuDismiss(masterDropdownOpen, closeMasterDropdown, masterDropdownRef, masterTriggerRef);
 
   const handleStaticPreflight = useCallback(() => {
     runAudioExportPreflight(inPoint ?? 0, outPoint ?? duration);
@@ -333,6 +316,8 @@ function TimelineControlsComponent({
         <>
       {!compactTimelineToolbar && <div className="timeline-master-audio" ref={masterDropdownRef}>
         <button
+          ref={masterTriggerRef}
+          aria-expanded={masterDropdownOpen}
           className={`btn btn-sm ${masterPropertiesSelected || masterDropdownOpen || masterEffectCount > 0 || masterAudio.limiterEnabled ? 'btn-active' : ''} ${preflightIssueCount > 0 ? 'audio-preflight-alert' : ''}`}
           onClick={() => {
             useTimelineStore.getState().selectMasterProperties();
@@ -469,6 +454,7 @@ function TimelineControlsComponent({
         <MetronomeButton />
         <div className="view-dropdown" ref={viewDropdownRef}>
           <button
+            ref={viewTriggerRef}
             className={`btn btn-sm ${viewDropdownOpen ? 'btn-active' : ''}`}
             onClick={() => setViewDropdownOpen(!viewDropdownOpen)}
             title="View options"

@@ -5,7 +5,8 @@
 // an ordered checklist: checking adds a lane, unchecking removes it. Reuses the
 // existing view-dropdown styling for consistency with the View menu.
 
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useRef, useState } from 'react';
+import { useToolbarMenuDismiss } from './hooks/useToolbarMenuDismiss';
 import type { RulerLaneFormat } from '../../types';
 import { useTimelineStore } from '../../stores/timeline';
 import { selectRulerLanes, selectTimelineGridSubdivision } from '../../stores/timeline/selectors';
@@ -37,16 +38,9 @@ export function RulerLanesMenu() {
   const [gridOpen, setGridOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open]);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useToolbarMenuDismiss(open, closeMenu, containerRef, triggerRef);
 
   const toggleFormat = (format: RulerLaneFormat) => {
     const existing = lanes.find((lane) => lane.format === format);
@@ -60,6 +54,7 @@ export function RulerLanesMenu() {
   return (
     <div className="view-dropdown ruler-lanes-menu" ref={containerRef}>
       <button
+        ref={triggerRef}
         className={`btn btn-sm ${open ? 'btn-active' : ''}`}
         onClick={() => setOpen((previous) => !previous)}
         title="Ruler lanes"
