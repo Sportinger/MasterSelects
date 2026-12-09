@@ -7,7 +7,7 @@ export const CLOUD_MIGRATIONS = ['0030_cloud_projects', '0032_cloud_enforcement'
 /** `cloud`: the cloud migrations this database has, all by default; fewer to test a database that is behind. */
 export function d1(cloud: readonly string[] = CLOUD_MIGRATIONS): { db: AppD1Database; sqlite: DatabaseSync } {
   const sqlite = new DatabaseSync(':memory:');
-  for (const name of ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', ...cloud]) {
+  for (const name of ['0001_users_and_auth', '0002_billing_and_subscriptions', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', ...cloud]) {
     sqlite.exec(readFileSync(new URL(`../../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   }
   const db = {
@@ -32,3 +32,7 @@ export const addUsers = (sqlite: DatabaseSync, ...users: string[]) => { for (con
 export const grantCredits = (sqlite: DatabaseSync, user: string, amount: number) => sqlite.prepare(
   "INSERT INTO credit_ledger (id, user_id, entry_type, amount, balance_after, source, source_id) VALUES (?, ?, 'grant', ?, 0, 'test', ?)",
 ).run(crypto.randomUUID(), user, amount, crypto.randomUUID());
+/** A running paid plan for `user` (functions/lib/cloudPlan.ts): what keeping originals in the cloud needs. */
+export const givePlan = (sqlite: DatabaseSync, user: string, plan = { plan_id: 'pro', status: 'active', current_period_end: null as string | null }) => sqlite.prepare(
+  'INSERT INTO subscriptions (id, user_id, stripe_subscription_id, plan_id, status, current_period_end) VALUES (?, ?, ?, ?, ?, ?)',
+).run(crypto.randomUUID(), user, `sub_${crypto.randomUUID()}`, plan.plan_id, plan.status, plan.current_period_end);

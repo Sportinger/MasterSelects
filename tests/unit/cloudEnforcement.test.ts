@@ -20,7 +20,7 @@ describe('enforcing the cloud storage deadlines', () => {
   const row = async () => await readCloudProject(db, 'room-1') as unknown as Row;
   /** Unpaid since 1 January: read-only from 31 January, deletion due on 1 April. */
   const unpaid = async () => {
-    grantCredits(sqlite, 'ann', 80); await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-01T10:00:00Z'));
+    grantCredits(sqlite, 'ann', 120); await enableCloudProject(db, 'room-1', 'ann', 'edit', 2 * GB, at('2026-12-01T10:00:00Z'));
     await runCloudStorageBilling({ COLLAB_FEATURES: 'cloud', DB: db }, at('2027-01-01T03:00:00Z'));
   };
   beforeEach(() => {
@@ -41,7 +41,7 @@ describe('enforcing the cloud storage deadlines', () => {
     expect((await runCloudEnforcement(context('lock'), at('2027-01-31T03:00:00Z'))).locked).toEqual(['room-1']);
     expect(asked).toEqual(['cloud-lock room-1']); expect((await row()).locked_at).toBe('2027-01-31T03:00:00.000Z');
     grantCredits(sqlite, 'ann', 500);
-    expect(await chargeCloudProjectNow(db, 'room-1', at('2027-02-02T10:00:00Z'))).toMatchObject({ status: 'charged', month: '2027-02', credits: 80 });
+    expect(await chargeCloudProjectNow(db, 'room-1', at('2027-02-02T10:00:00Z'))).toMatchObject({ status: 'charged', month: '2027-02', credits: 120 });
     expect((await runCloudEnforcement(context('lock'), at('2027-02-03T03:00:00Z'))).unlocked).toEqual(['room-1']);
     expect((await row()).locked_at).toBeNull();
   });

@@ -6,6 +6,7 @@ import {
   type CloudMediaObject,
   type CloudMediaRefusal,
 } from '../../src/collab/media/cloudFormat';
+import { hasCloudPlan, planNeeded } from './cloudPlan';
 import { chargedBytes, GB, monthlyCredits, readCloudProject, storedMediaBytes, type CloudProjectRow } from './cloudStorage';
 
 export { storedMediaBytes };
@@ -112,7 +113,7 @@ export async function listCloudMedia(db: AppD1Database, roomId: string): Promise
 
 /**
  * Whether `bytes` more of `kind` may go up now. Refused when the project is not in the cloud, originals are not
- * switched on, the room is read-only for lack of payment, the room would pass its limit, or the payer's credits
+ * switched on, this kind needs a plan the payer does not have, the room is read-only for lack of payment, the room would pass its limit, or the payer's credits
  * would not carry one month at the new size.
  */
 export async function uploadRefusal(
@@ -125,6 +126,7 @@ export async function uploadRefusal(
   const row = (await readCloudProject(db, roomId)) as (CloudProjectRow & { locked_at?: string | null }) | null;
   if (!row || row.tier === 'off') return 'not_in_cloud';
   if (kind === 'original' && row.tier !== 'originals') return 'originals_off';
+  if (planNeeded(kind) && !(await hasCloudPlan(db, row.payer_user_id, new Date()))) return 'plan_required';
   if (row.locked_at) return 'read_only';
   const media = await storedMediaBytes(db, roomId);
   const total = Math.max(chargedBytes(row), media) + bytes;

@@ -68,7 +68,7 @@ describe('removing the media of a cloud project: originals first, the rest 30 da
   });
 
   it('deletes an unpaid room only after its originals, and the rest of its media 30 days after them', async () => {
-    grantCredits(sqlite, 'ann', 80);
+    grantCredits(sqlite, 'ann', 120);
     await enableCloudProject(db, 'room-1', 'ann', 'originals', 2 * GB, at('2026-12-01T10:00:00Z'));
     await runCloudStorageBilling({ COLLAB_FEATURES: 'cloud', DB: db }, at('2027-01-01T03:00:00Z'));
     store(ORIGINAL, 'original', 3 * GB); store(PREVIEW, 'preview', 20 * MB); store('a'.repeat(43), 'artifact', 1 * MB);

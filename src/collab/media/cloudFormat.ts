@@ -47,7 +47,8 @@ export interface CloudMediaObject {
 export interface CloudMediaList {
   objects: CloudMediaObject[];
   /** Whether this person may upload now, and what, with the reason when not. */
-  upload: { kinds: CloudMediaKind[]; refused: CloudMediaRefusal | null };
+  /** `originals`: why originals cannot go up although the project keeps them (only `plan_required`). */
+  upload: { kinds: CloudMediaKind[]; refused: CloudMediaRefusal | null; originals?: CloudMediaRefusal };
 }
 /** Why the cloud did not take a file. Every one of them is said in the dialog, never swallowed. */
 export type CloudMediaRefusal =
@@ -56,6 +57,7 @@ export type CloudMediaRefusal =
   | 'read_only'
   | 'room_full'
   | 'credits_short'
+  | 'plan_required'
   | 'too_large'
   | 'role'
   | 'account_required';
