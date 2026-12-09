@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CollabHost } from '../../src/components/collab/CollabHost';
 import { createRoomKey } from '../../src/collab/room/seal';
-import * as editorCollab from '../../src/services/collab/editorCollab';
+import * as joining from '../../src/services/collab/joinProject';
 import type { RoomGreeting } from '../../src/services/collab/roomLine';
 import { RoomSocket } from '../../src/services/collab/roomSocket';
 import { keepInvitation, keptInvitation } from '../../src/services/collab/pendingInvitation';
@@ -59,7 +59,7 @@ it.each([false, true])('says before joining that this browser shows no picture (
 it('shows how much will be loaded before anything is stored, then asks for the folder right after the click', async () => {
   useAccountStore.setState({ session: session(true) });
   const root = { kind: 'directory', name: 'Films' }, picker = vi.fn(async (): Promise<unknown> => { throw new DOMException('', 'AbortError'); }); vi.stubGlobal('showDirectoryPicker', picker); vi.stubGlobal('showSaveFilePicker', picker);
-  const places: unknown[] = [], join = vi.spyOn(editorCollab, 'joinProject').mockImplementation(async (_invitation, _signal, choose) => { places.push((await choose!({ files: 12, now: 25 * 1024 * 1024, about: false, playing: 340 * 1024 * 1024 }))?.root); throw new Error('Disk full'); });
+  const places: unknown[] = [], join = vi.spyOn(joining, 'joinProject').mockImplementation(async (_invitation, _signal, choose) => { places.push((await choose!({ files: 12, now: 25 * 1024 * 1024, about: false, playing: 340 * 1024 * 1024 }))?.root); throw new Error('Disk full'); });
   try {
     host(); act(() => useCollabStore.getState().setDialog('join', link));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ben' } });
@@ -91,11 +91,11 @@ it.each([
 ])('names %s as the missing part', async (_part, message, text, after = 20_100) => {
   vi.useFakeTimers(); answer = message;
   vi.stubGlobal('RTCPeerConnection', class { createDataChannel() { return {}; } createOffer() { return new Promise(() => {}); } close() {} });
-  const failed = expect(editorCollab.joinProject({ roomId, secret, key })).rejects.toThrow(text);
+  const failed = expect(joining.joinProject({ roomId, secret, key })).rejects.toThrow(text);
   await vi.advanceTimersByTimeAsync(after as number); await failed;
 });
 it('says in plain words that an in-app browser cannot keep a project, and puts the invitation back for its menu', async () => {
-  const here = `${window.location.origin}/m?join#join=${roomId}.${secret}.${key}`, copy = vi.fn(async () => {}), join = vi.spyOn(editorCollab, 'joinProject');
+  const here = `${window.location.origin}/m?join#join=${roomId}.${secret}.${key}`, copy = vi.fn(async () => {}), join = vi.spyOn(joining, 'joinProject');
   vi.stubGlobal('navigator', { clipboard: { writeText: copy }, gpu: {}, platform: 'Linux', maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) Chrome/140 Telegram-Android/12' });
   storage.prove.mockRejectedValueOnce(new DOMException('The operation failed for an unknown transient reason (e.g. out of memory).', 'UnknownError')); useAccountStore.setState({ session: session(true) });
   host(); act(() => useCollabStore.getState().setDialog('join', here));

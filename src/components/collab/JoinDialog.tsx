@@ -57,7 +57,7 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
       // Before anyone sees this person join: without a folder to choose, the copy needs browser storage.
       if (!canPickFolder) await (await import('../../services/project/core/browserStorageRescue')).proveBrowserStorage();
       if (controller.signal.aborted) return;
-      await (await import('../../services/collab/editorCollab')).joinProject(invitation, controller.signal, choose); attempt.current = null; onJoined();
+      await (await import('../../services/collab/joinProject')).joinProject(invitation, controller.signal, choose); attempt.current = null; onJoined();
     } catch (reason) { if (!controller.signal.aborted) { if (isBrowserStorageUnavailableError(reason)) setNoStorage(true); setError(reason instanceof Error ? reason.message : String(reason)); setLoad(null); setBusy(false); } }
   };
   const invitation = readInvitation(link);
