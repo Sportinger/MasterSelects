@@ -85,7 +85,7 @@ Reads the markers of the timeline, all of them or only those with a certain labe
 
 ### Audio Envelope
 
-Turns the loudness of an audio clip into a number from 0 to 1. **Silence level** (−60 dB) becomes 0, **Full level** (0 dB) becomes 1. **Level** chooses RMS, Momentary or Short-term loudness. It needs a saved loudness analysis and does not listen live.
+Turns the loudness of an audio clip into a number from 0 to 1. **Silence level** (−60 dB) becomes 0, **Full level** (0 dB) becomes 1. **Level** chooses RMS, Momentary or Short-term loudness. Choose the clip under **Audio source**; its loudness is analyzed once on its own and saved with the project. It follows the trim and speed of the clip, but not its volume or audio effects. If the analysis fails, the node says why; **Analyze loudness** tries again.
 
 ### Ballistic
 
@@ -110,7 +110,7 @@ The source icon beside a setting also offers **Fixed (keep keys)**: the keyframe
 ## Limits
 
 - Controls work inside one clip. A cable to another clip is not possible; markers, audio clips and figures are chosen in the inspector instead.
-- **Audio Envelope** can report "Audio source or loudness analysis is unavailable" even after the analysis has run. For a pulse on the beat, use [markers](./guides/node-ideas.md#a-pulse-on-the-beat).
+- **Audio Envelope** does not analyze files over 1 GB on its own; press **Analyze loudness**.
 - A blur radius cannot go below 0. It is measured in pixels of a 1080p frame.
 - Quality settings cannot be driven.
 - If a control fails, a driven effect setting reports the error and stops the export. A driven Transform setting keeps its keyframes instead; its node button turns red and names the error.

@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { TimelineClip } from '../../../../types/timeline';
 import { useTimelineStore } from '../../../../stores/timeline';
 import { createParameterSourceEvaluator } from '../../../../services/parameterSources/parameterSourceEvaluation';
 import { parameterSourceTargets } from '../../../../services/parameterSources/parameterSourceTargets';
+import { analyzeAudioParameterSource, audioParameterLoudness } from '../../../../services/parameterSources/audioParameterRuntime';
+import { subscribeSourceLoudness } from '../../../../services/audio/sourceLoudness';
+import { nodeValueText } from '../../../../services/nodePreview/nodeValueFormat';
 import { getControlOperator } from '../../../../services/parameterSources/controlOperators';
 import { connectControlNodes, disconnectControlEdge, setControlNodeValue, setParameterSourceBinding } from '../../../../services/parameterSources/parameterSourceActions';
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
@@ -14,7 +17,12 @@ import { ResolveInspectorNumberRow } from '../../properties/resolveInspector/Res
 import '../../properties/ParameterSourceControls.css';
 
 const endpointValue = (nodeId: string, portId: string) => `${nodeId}|${portId}`;
-const formatOutput = (value: number) => String(Math.round(value * 10000) / 10000);
+
+/** What the chosen source's loudness analysis is doing; a string so the row re-renders when it changes. */
+function useAudioLoudnessStatus(audioClipId: string): string {
+  const read = () => audioClipId ? audioParameterLoudness(audioClipId).status : '';
+  return useSyncExternalStore(subscribeSourceLoudness, read, read);
+}
 
 export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nodeId: string }) {
   const audioClips = useTimelineStore(state => state.clips);
@@ -25,6 +33,8 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
   const [message, setMessage] = useState('');
   const [chosenOutput, setChosenOutput] = useState('');
   const graph = clip.nodeGraph?.parameterSources?.graph, node = graph?.nodes.find(item => item.id === nodeId);
+  const audioClipId = node?.operator === 'control.audio-envelope' ? String(node.constants?.audioClipId ?? '') : '';
+  const loudnessStatus = useAudioLoudnessStatus(audioClipId);
   if (!graph || !node) return null;
   const definition = getControlOperator(node.operator);
   if (!definition) return <p role="alert">Unsupported control operator: {node.operator}</p>;
@@ -36,7 +46,7 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
   try {
     const evaluator = createParameterSourceEvaluator(clip, keys ?? [], time);
     for (const port of definition.outputs) outputs.push({ id: port.id, label: multiOutput ? port.label : 'Output',
-      text: formatOutput(evaluator.evaluateNode({ nodeId, portId: port.id })) });
+      text: nodeValueText(evaluator.evaluateNode({ nodeId, portId: port.id })) });
   } catch (error) { outputError = error instanceof Error ? error.message : String(error); }
   const safely = (action: () => void) => { try { action(); setMessage(''); } catch (error) { setMessage(error instanceof Error ? error.message : String(error)); } };
   const inputIds = new Set(definition.inputs.map(input => input.id));
@@ -61,10 +71,13 @@ export function ControlNodeInspector({ clip, nodeId }: { clip: TimelineClip; nod
       {outputError
         ? <ResolveInspectorRow label="Output"><output>Unavailable</output></ResolveInspectorRow>
         : outputs.map(output => <ResolveInspectorRow key={output.id} label={output.label}><output>{output.text}</output></ResolveInspectorRow>)}
+      {(loudnessStatus === 'busy' || loudnessStatus === 'failed') && <ResolveInspectorRow label="Loudness">
+        <button type="button" disabled={loudnessStatus === 'busy'} onClick={() => void analyzeAudioParameterSource(audioClipId)}>
+          {loudnessStatus === 'busy' ? 'Analyzing…' : 'Analyze loudness'}</button></ResolveInspectorRow>}
       {definition.parameters.filter(param => !inputIds.has(param.id)).map(param => {
         if (param.type === 'select') {
           const options = param.id === 'audioClipId'
-            ? [{ value: '', label: 'Choose analyzed audio source' }, ...audioClips.filter(item => item.source?.type === 'audio' || item.source?.type === 'video').map(item => ({ value: item.id, label: item.name }))]
+            ? [{ value: '', label: 'Choose audio source' }, ...audioClips.filter(item => item.source?.type === 'audio' || item.source?.type === 'video').map(item => ({ value: item.id, label: item.name }))]
             : param.id === 'property' ? [{ value: '', label: 'Choose stored curve' }, ...targets.map(target => ({ value: target.path, label: `${target.group} / ${target.label}` }))]
             : node.operator === 'control.marker-trigger' && param.id === 'label'
               ? [{ value: '', label: 'Any marker' }, ...markerLabels.map(label => ({ value: label, label }))]

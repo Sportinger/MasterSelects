@@ -62,7 +62,8 @@ selected node's inspector or the appropriate domain's Add menu.
 ## Ownership and reuse
 
 The parameter-control menu includes **Audio Envelope** (`control.audio-envelope`).
-It reads mixed RMS, momentary LUFS or short-term LUFS from existing analysis;
+It reads mixed RMS, momentary LUFS or short-term LUFS from the media file's
+[source loudness](Audio.md#source-loudness), which is analyzed automatically when missing;
 it does not use live FFT or the playback AudioContext. The selected clip ID,
 time basis, interpolation and dB normalization are stored in the control graph.
 Slit Scan exposes Delay, Map mix and Noise amount as scalar targets. Use Remap

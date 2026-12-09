@@ -10,6 +10,7 @@ import {
   primeTimelineLoudnessEnvelopeCache,
   readTimelineLoudnessEnvelope,
 } from '../../../services/audio/timelineLoudnessEnvelopeCache';
+import { shareSourceLoudness } from '../../../services/audio/sourceLoudness';
 import { createCurrentAudioArtifactStore } from '../../../services/audio/timelineWaveformPyramidCache';
 import { isPreparedClipAudioAnalysisInputStale } from '../../../services/audio/ClipAudioAnalysisOrchestrator';
 import { clipAudioAnalysisJobService } from '../../../services/audio/ClipAudioAnalysisJobService';
@@ -119,6 +120,7 @@ export async function generateLoudnessForClipAction(
     await clipAudioAnalysisJobService.run({ clipId, kind: 'loudness-envelope' }, async ({ signal }) => {
       const prepared = await prepareAnalysisInput(context, clipId, state.needsProcessed, signal, 'No audio source found for loudness');
       if (!prepared) return;
+      const isComposition = get().clips.find(c => c.id === clipId)?.isComposition === true;
 
       const store = createCurrentAudioArtifactStore();
       const generator = new LoudnessEnvelopeGenerator({ artifactStore: store });
@@ -136,6 +138,10 @@ export async function generateLoudnessForClipAction(
       });
       const envelope = await readTimelineLoudnessEnvelope(generated.manifest, store);
       primeTimelineLoudnessEnvelopeCache([generated.artifact.id, generated.artifact.manifestRef.artifactId, generated.analysisRef.artifactId], envelope);
+      // Audio Envelope and flock Audio Level read the source loudness from the media file.
+      if (!prepared.processed && !isComposition) {
+        shareSourceLoudness(prepared.mediaFileId, generated.artifact.manifestRef.artifactId, envelope.duration);
+      }
 
       const currentClip = get().clips.find(c => c.id === clipId);
       if (!currentClip || isPreparedClipAudioAnalysisInputStale(prepared, currentClip)) {

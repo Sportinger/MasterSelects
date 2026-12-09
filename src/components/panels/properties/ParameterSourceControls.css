@@ -2,6 +2,12 @@
   .parameter-source-control, .parameter-source-inspector { container-type: inline-size; min-width: 0; width: 100%; }
   .parameter-source-status { display: flex; justify-content: flex-end; gap: 8px; padding: 0 4px 4px; }
   .parameter-source-status button { font: inherit; font-size: 10px; color: var(--text-secondary); background: none; border: 0; cursor: pointer; }
+  /* Action buttons look like the selects beside them. */
+  .parameter-source-inspector button:not([class]) {
+    height: 24px; max-width: 100%; padding: 0 8px; border: 1px solid var(--separator-color); border-radius: 1px;
+    background: var(--input-bg); color: var(--text-primary); font: inherit; cursor: pointer;
+  }
+  .parameter-source-inspector button:not([class]):disabled { opacity: 0.5; cursor: default; }
   .parameter-source-error { color: var(--text-error, #e88); font-size: 11px; overflow-wrap: anywhere; }
   :is(.parameter-source-control, .parameter-source-inspector) :is(button, input) { -webkit-tap-highlight-color: transparent; }
   :is(.parameter-source-control, .parameter-source-inspector) :is(button, input):focus:not(:focus-visible) { outline: none; box-shadow: none; }

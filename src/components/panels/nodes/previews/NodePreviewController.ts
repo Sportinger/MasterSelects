@@ -14,6 +14,7 @@ import { nodePreviewTextureTap } from '../../../../services/nodePreview/NodePrev
 import { isTextPreview, previewTextStore } from '../../../../services/nodePreview/previewTextStore';
 import { nodeScalarSampleTap } from '../../../../services/nodePreview/NodeScalarSampleTap';
 import { scalarPreviewSamples } from '../../../../services/nodePreview/scalarPreviewSamples';
+import { subscribeSourceLoudness } from '../../../../services/audio/sourceLoudness';
 import { playbackStaticNodes } from './playbackStaticPreviews';
 
 // Fold state, placement and viewer toggles are graph presentation. Writing them
@@ -73,6 +74,7 @@ export class NodePreviewController {
   private resolved = new Map<string, { content: string; tier: number }>();
   private unsubscribe: () => void;
   private unsubscribeTracking: () => void;
+  private unsubscribeLoudness: () => void;
   private unsubscribeValues: () => void;
   private sink: Sink;
   private host: HTMLElement;
@@ -119,6 +121,7 @@ export class NodePreviewController {
       if (state.playheadPosition !== previous.playheadPosition || state.isPlaying !== previous.isPlaying || state.clips !== previous.clips || state.clipKeyframes !== previous.clipKeyframes) this.wake();
     });
     this.unsubscribeTracking = useLandmarkTrackingStore.subscribe(() => { this.revision++; this.wake(); });
+    this.unsubscribeLoudness = subscribeSourceLoudness(() => { this.revision++; this.wake(); });
     this.unsubscribeValues = scalarPreviewSamples.subscribe(() => { this.scheduler.invalidateValues(); this.wake(); });
   }
   scene(clipId: string, nodes: NodeGraphNode[], selected: string | null, expanded?: NodeGraphNode[], edges: readonly NodeGraphEdge[] = []) {
@@ -221,5 +224,5 @@ export class NodePreviewController {
       this.timer = setTimeout(() => this.tick(), delay);
     }
   }
-  dispose() { this.sink.onPreviewsEvicted = undefined; this.disposed = true; clearTimeout(this.timer); this.unsubscribe(); this.unsubscribeTracking(); this.unsubscribeValues(); this.scheduler.dispose(); this.artifacts.dispose(); nodePreviewTextureTap.cancelClip(this.clipId); nodeScalarSampleTap.cancelClip(this.clipId); scalarPreviewSamples.cancelClip(this.clipId); previewTextStore.retain(this, new Set()); }
+  dispose() { this.sink.onPreviewsEvicted = undefined; this.disposed = true; clearTimeout(this.timer); this.unsubscribe(); this.unsubscribeTracking(); this.unsubscribeLoudness(); this.unsubscribeValues(); this.scheduler.dispose(); this.artifacts.dispose(); nodePreviewTextureTap.cancelClip(this.clipId); nodeScalarSampleTap.cancelClip(this.clipId); scalarPreviewSamples.cancelClip(this.clipId); previewTextStore.retain(this, new Set()); }
 }

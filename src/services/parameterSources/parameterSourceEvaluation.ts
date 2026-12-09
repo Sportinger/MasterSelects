@@ -8,7 +8,7 @@ import { parameterSourceTargets, type ParameterSourceClip } from './parameterSou
 import { parameterSourceTime } from './parameterSourceTime';
 import { evaluateAudioParameter, frozenAudioParameterContext, type AudioParameterContext } from './audioParameterContext';
 import type { AudioEnvelopeSampling } from './audioEnvelopeSampling';
-import { liveAudioParameterContext } from './audioParameterRuntime';
+import { audioParameterLoudness, liveAudioParameterContext } from './audioParameterRuntime';
 import { ballisticState, envelopeValue, markerTriggerValue, smoothNoise, solveTwoBoneIk, type MarkerTriggerMode } from './controlSignalMath';
 import { gaitPose, SKELETON_JOINTS, SKELETON_LENGTH_KEYS, skeletonFromParams, solveSkeletonLimb, type SkeletonGait,
   type SkeletonJoint, type SkeletonLimb } from '../rig/skeletonRig';
@@ -311,14 +311,18 @@ export function createParameterSourceEvaluator(clip: ParameterSourceClip, keyfra
       }
       case 'control.keyframes': return { value: sampleCurve(String(node.constants?.property ?? '')) };
       case 'control.audio-envelope': {
-        const context = frozenAudioParameterContext(state!.graph) ?? audioContext ?? liveAudioParameterContext(state!.graph);
-        if (!context) throw new ParameterSourceError('Audio analysis context is unavailable.', nodeId);
+        const pinned = frozenAudioParameterContext(state!.graph) ?? audioContext;
+        const context = pinned ?? liveAudioParameterContext(state!.graph), audioClipId = String(node.constants?.audioClipId ?? '');
+        if (!pinned && !context.has(audioClipId)) {
+          const loudness = audioParameterLoudness(audioClipId);
+          if (loudness.status !== 'ready') throw new ParameterSourceError(loudness.message, nodeId);
+        }
         const linked = program!.inputs.get(`${nodeId}\0time`);
         if (!linked && node.constants?.basis === 'source' && node.constants?.time === 'timeline') {
           throw new ParameterSourceError('Connect explicit source seconds to the Audio envelope time input.', nodeId);
         }
         const time = linked ? evaluateNode(linked) : node.constants?.time === 'timeline' ? clock.timelineTime : input('time');
-        return { value: evaluateAudioParameter(context, String(node.constants?.audioClipId ?? ''), time,
+        return { value: evaluateAudioParameter(context, audioClipId, time,
           String(node.constants?.basis ?? 'timeline') as 'timeline' | 'source', {
             metric: String(node.constants?.metric ?? 'rms-dbfs') as AudioEnvelopeSampling['metric'],
             interpolation: String(node.constants?.interpolation ?? 'linear') as AudioEnvelopeSampling['interpolation'],

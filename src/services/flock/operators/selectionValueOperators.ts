@@ -197,7 +197,7 @@ export const VALUE_OPERATORS: FlockOperatorDescriptor[] = [
     version: 1,
     label: 'Audio Level',
     category: 'values',
-    description: 'Reads an existing audio analysis (loudness) at source time. Missing analysis reports unavailable.',
+    description: 'Reads the loudness of an audio clip at source time. A missing analysis is started automatically.',
     phase: 'value',
     inputs: [],
     outputs: scalarOutput,

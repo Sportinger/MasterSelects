@@ -8,6 +8,14 @@ export interface AudioEnvelopeSampling {
   ceilingDb: number;
 }
 
+/** LoudnessEnvelopeGenerator stores its one mono-mix curve per metric as channel 0; a curve set with
+ * further channels is per channel and has a mix only if one is stored without a channel. */
+function mixedCurve(envelope: TimelineLoudnessEnvelope, metric: AudioEnvelopeSampling['metric']) {
+  const curves = envelope.curves.filter(curve => curve.metric === metric);
+  return curves.find(curve => curve.channelIndex === undefined)
+    ?? (curves.length === 1 && curves[0].channelIndex === 0 ? curves[0] : undefined);
+}
+
 /** Analysis points describe forward windows beginning at n * hop samples.
  * Source time is explicit; this function never observes a playback clock.
  */
@@ -18,7 +26,7 @@ export function sampleAudioEnvelope(envelope: TimelineLoudnessEnvelope, options:
     throw new Error('Invalid audio envelope time or normalization range.');
   }
   if (interpolation !== 'linear' && interpolation !== 'nearest') throw new Error('Unknown audio envelope interpolation.');
-  const curve = envelope.curves.find(curve => curve.metric === metric && curve.channelIndex === undefined);
+  const curve = mixedCurve(envelope, metric);
   if (!curve) throw new Error(`Audio analysis has no mixed ${metric} curve.`);
   if (!Number.isFinite(curve.hopDuration) || curve.hopDuration <= 0 || !Number.isInteger(curve.pointCount)
     || curve.pointCount < 1 || curve.values.length !== curve.pointCount) throw new Error('Malformed audio envelope curve.');
