@@ -132,6 +132,11 @@ export async function runCloudEnforcement(context: EnforcementContext, now: Date
   const { db, parts } = context, stamp = now.toISOString();
   const run: EnforcementRun = { locked: [], unlocked: [], notified: [], deleted: [], kept: [], mailed: [] };
   const keepHere = (roomId: string, step: EnforcementPart, reason: string) => keep(run, context, roomId, step, reason);
+  // A database without migration 0032 has nothing to enforce yet; measuring and charging ran before and stay valid.
+  if (!(await hasEnforcementColumns(db))) {
+    console.error(`Cloud storage (${context.target}): enforcement skipped, the database lacks migration 0032`);
+    return run;
+  }
 
   // 1. Read-only after the grace period; lifted by a payment, or when the switch is off.
   for (const row of await rows(db, "tier != 'off'")) {
@@ -275,6 +280,12 @@ function keep(run: EnforcementRun, context: EnforcementContext, roomId: string, 
   console.warn(`Cloud storage (${context.target}): ${step} kept for ${roomId}: ${reason}`);
 }
 const keepMail = (run: EnforcementRun, context: EnforcementContext, roomId: string, reason: string) => keep(run, context, roomId, 'mail', reason);
+
+async function hasEnforcementColumns(db: AppD1Database): Promise<boolean> {
+  return db.prepare('SELECT locked_at, operator_hold, deleted_at, left_content_at FROM cloud_projects LIMIT 1').all()
+    .then(() => db.prepare('SELECT 1 FROM cloud_notices LIMIT 1').all())
+    .then(() => true, () => false);
+}
 
 /** The operator asks to keep a room (or lets it go again): it is never deleted while held. */
 export async function holdCloudProject(db: AppD1Database, roomId: string, hold: boolean, now: Date): Promise<boolean> {

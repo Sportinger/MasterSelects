@@ -324,7 +324,8 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   `cloud-storage` and source id `<room>:<YYYY-MM>`, so a month is charged once. Without enough credits the room gets
   `unpaid_since` and is charged on a later day once credits are back. Months the job missed are not charged afterwards.
 - **Growing within a paid month** (migration `0033`, `topUpCloudProject`): the room remembers the size its month is
-  paid for (`paid_bytes`). When the daily run measures more, it charges the difference for the rest of the month,
+  paid for (`paid_bytes`, valid only for `paid_bytes_month`; a month charged without noting it starts from the size
+  measured then, so nothing is charged twice). When the daily run measures more, it charges the difference for the rest of the month,
   prorated by days like switching on, with source id `<room>:<YYYY-MM>:grew:<YYYY-MM-DD>`, so at most once a room and
   day. Without enough credits the room is unpaid from then on, like a month that could not be paid; "Pay now" then
   charges the open difference. Before originals are switched on the dialog says what they will add this month.
@@ -343,6 +344,8 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   since, deletion date; no names or content). Paying again charges the current month only; months that stayed unpaid
   are not charged afterwards, and the dialog says so. The paying person can pay at once ("Pay now",
   `chargeCloudProjectNow`, POST action `pay`), which lifts a lock immediately.
+- **Older databases:** measuring and charging need only `0030`. Without `0032` the run skips enforcement, without
+  `0033` it counts no media and notes no paid size; each says so in the log, and the run does not fail.
 - **Enforcement** (`functions/lib/cloudEnforcement.ts`, migration `0032`; after the daily charge): each step has its own
   part in `CLOUD_ENFORCE` (room worker: `CLOUD_ENFORCE` for production, `PREVIEW_CLOUD_ENFORCE` for the preview; the
   Pages project the same value, so the dialog names only dates that are enforced). All parts are off; `delete` stays

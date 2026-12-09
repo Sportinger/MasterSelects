@@ -49,8 +49,9 @@ export interface CloudProjectRow {
   operator_notified_at: string | null;
   enabled_at: string;
   updated_at: string;
-  /** The size the current month is paid for (migration 0033); null before. */
+  /** The size the month `paid_bytes_month` is paid for (migration 0033); null before. */
   paid_bytes?: number | null;
+  paid_bytes_month?: string | null;
 }
 
 /** The switch: the part `cloud` of COLLAB_FEATURES of this deployment. */
@@ -118,13 +119,13 @@ async function chargeMonth(db: AppD1Database, row: CloudProjectRow, credits: num
   }
   await db.prepare('UPDATE cloud_projects SET paid_through = ?, unpaid_since = NULL, operator_notified_at = NULL, updated_at = ? WHERE room_id = ?')
     .bind(month, now.toISOString(), row.room_id).run();
-  await recordPaidBytes(db, row.room_id, chargedBytes(row));
+  await recordPaidBytes(db, row.room_id, chargedBytes(row), month);
   return { status: spent.charged ? 'charged' : 'already-charged', credits: spent.entry ? -spent.entry.amount : credits, month, balance: spent.balance };
 }
 
 /** Remembers the size this month is paid for. Without migration 0033 nothing grows mid-month, and the log says so. */
-async function recordPaidBytes(db: AppD1Database, roomId: string, bytes: number): Promise<void> {
-  await db.prepare('UPDATE cloud_projects SET paid_bytes = ? WHERE room_id = ?').bind(Math.max(0, Math.round(bytes)), roomId).run()
+async function recordPaidBytes(db: AppD1Database, roomId: string, bytes: number, month: string): Promise<void> {
+  await db.prepare('UPDATE cloud_projects SET paid_bytes = ?, paid_bytes_month = ? WHERE room_id = ?').bind(Math.max(0, Math.round(bytes)), month, roomId).run()
     .catch(error => console.error('Cloud storage: the paid size was not recorded (migration 0033?)', roomId, error));
 }
 
@@ -139,9 +140,10 @@ export async function topUpCloudProject(db: AppD1Database, roomId: string, now: 
   // Tried again every day while it stays unpaid, like a month that could not be paid.
   if (!row || row.tier === 'off' || row.paid_through !== month) return null;
   const size = chargedBytes(row);
-  if (row.paid_bytes === null || row.paid_bytes === undefined) {
-    // Paid before the size was recorded: from now on growth is charged.
-    await recordPaidBytes(db, roomId, size);
+  if (row.paid_bytes === null || row.paid_bytes === undefined || row.paid_bytes_month !== month) {
+    // This month was paid without its size being noted (before migration 0033, or by an older version of the Pages
+    // code that charges without noting it): the size now counts as paid, and from now on growth is charged.
+    await recordPaidBytes(db, roomId, size, month);
     return null;
   }
   const credits = remainingMonthCredits(size, now, terms) - remainingMonthCredits(row.paid_bytes, now, terms);
@@ -160,7 +162,7 @@ export async function topUpCloudProject(db: AppD1Database, roomId: string, now: 
   }
   await db.prepare('UPDATE cloud_projects SET unpaid_since = NULL, operator_notified_at = NULL, updated_at = ? WHERE room_id = ?')
     .bind(now.toISOString(), roomId).run();
-  await recordPaidBytes(db, roomId, size);
+  await recordPaidBytes(db, roomId, size, month);
   return { status: spent.charged ? 'charged' : 'already-charged', credits: spent.entry ? -spent.entry.amount : credits, month, balance: spent.balance };
 }
 
@@ -207,7 +209,7 @@ export async function enableCloudProject(db: AppD1Database, roomId: string, paye
       day_max_bytes = excluded.day_max_bytes, previous_day_max_bytes = excluded.previous_day_max_bytes, paid_through = excluded.paid_through,
       unpaid_since = NULL, operator_notified_at = NULL, enabled_at = excluded.enabled_at, updated_at = excluded.updated_at`)
     .bind(roomId, row.payer_user_id, tier, row.measured_day, row.day_max_bytes, row.previous_day_max_bytes, row.paid_through, row.enabled_at, stamp).run();
-  if (outcome.status === 'charged') await recordPaidBytes(db, roomId, chargedBytes(row));
+  if (outcome.status === 'charged') await recordPaidBytes(db, roomId, chargedBytes(row), monthKey(now));
   return outcome;
 }
 

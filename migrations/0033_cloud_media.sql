@@ -34,4 +34,7 @@ ALTER TABLE cloud_projects ADD COLUMN originals_deleted_at TEXT;
 
 -- The size the current month is paid for. When a room grows within a paid month (originals coming in), the daily run
 -- charges the difference for the rest of the month, once per room and day (functions/lib/cloudStorage.ts, topUp).
+-- paid_bytes counts only for the month in paid_bytes_month: a month charged without noting its size (by an older version
+-- of the Pages code) starts from the size measured then, so nothing is charged twice.
 ALTER TABLE cloud_projects ADD COLUMN paid_bytes INTEGER;
+ALTER TABLE cloud_projects ADD COLUMN paid_bytes_month TEXT;
