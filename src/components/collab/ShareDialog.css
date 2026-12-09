@@ -1,0 +1,385 @@
+@layer overlays {
+  /* The sharing window in the account-menu look (menuDialogs.css): invite in three steps, people, cloud tiers. */
+  .collab-dialog.ms-share {
+    font-size: 13px;
+  }
+
+  .collab-dialog.ms-share > .ms-menu-body > .collab-guide {
+    align-self: flex-start;
+    color: var(--ms-menu-muted);
+    font-size: 12px;
+  }
+
+  .ms-share p {
+    margin: 0;
+  }
+
+  .ms-share-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .ms-share-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .ms-share-invite,
+  .ms-share-people,
+  .ms-share-device {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ms-share-invite .ms-menu-steps,
+  .ms-share-invite .ms-share-section-head {
+    margin: 0;
+  }
+
+  /* Choices as round pills: access for an invitation, where to share. */
+  .ms-share-access {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ms-share-choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ms-menu-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .ms-share-choice[data-checked='true'] {
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--ms-menu-text);
+    font-weight: 650;
+  }
+
+  .ms-share-choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ms-share-choice:has(input:focus-visible) {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  .ms-share-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ms-share .collab-code {
+    align-self: center;
+    width: 220px;
+    max-width: 100%;
+    border-radius: 12px;
+  }
+
+  /* People */
+  .ms-share-people-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ms-share-people-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+  }
+
+  .ms-share-avatar {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--person);
+    color: #10141a;
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  .ms-share-avatar .collab-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid #17181b;
+  }
+
+  .ms-share-people-list .collab-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ms-share-people-list .collab-name small {
+    color: var(--ms-menu-dim);
+    font-size: 11px;
+  }
+
+  .ms-share-select {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    color: var(--ms-menu-text);
+    font: inherit;
+  }
+
+  .ms-share-select:focus {
+    outline: none;
+  }
+
+  .ms-share-select:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  /* One line with a sentence and a button: network room, browser copy, preview picture, payment handover. */
+  .ms-share-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .ms-share-line .ms-menu-sub {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 200px;
+  }
+
+  /* Cloud: three tiers as cards */
+  .ms-share-cloud {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ms-share-cloud .ms-share-section-head {
+    margin: 0;
+  }
+
+  .ms-share-tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ms-share-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+  }
+
+  .ms-share-tier.is-active {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .ms-share-tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .ms-share-tier-price {
+    margin-top: 6px;
+  }
+
+  .ms-share-tier-credits {
+    color: var(--credit-gold);
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .ms-share-tier-action {
+    align-self: flex-start;
+    height: 34px;
+    margin-top: 8px;
+    padding: 0 14px;
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .ms-share-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ms-share-confirm-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ms-share .collab-cloud-accept {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .ms-share .collab-cloud-accept input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .ms-share .collab-cloud-accept input:focus {
+    outline: none;
+  }
+
+  .ms-share .collab-cloud-accept input:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  /* Usage: storage, credits, traffic */
+  .ms-share-usage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--ms-menu-line);
+    border-radius: 14px;
+  }
+
+  .ms-share-usage-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    color: var(--ms-menu-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ms-share-usage-cell svg {
+    vertical-align: -2px;
+  }
+
+  .ms-share-gold {
+    color: var(--credit-gold);
+  }
+
+  /* This device: upload line and pause switches */
+  .ms-share-switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    color: var(--ms-menu-muted);
+  }
+
+  .ms-share-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px 0 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ms-menu-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ms-share-switch-track {
+    position: relative;
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    transition: background 0.15s ease;
+  }
+
+  .ms-share-switch-track::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    content: '';
+    transition: transform 0.15s ease;
+  }
+
+  .ms-share-switch[aria-checked='true'] .ms-share-switch-track {
+    background: var(--accent);
+  }
+
+  .ms-share-switch[aria-checked='true'] .ms-share-switch-track::after {
+    transform: translateX(12px);
+  }
+
+  .ms-share-switch-state {
+    color: var(--ms-menu-dim);
+    font-size: 12px;
+  }
+
+  .ms-share .collab-cloud-skipped {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .ms-share .collab-guide:focus {
+    outline: none;
+  }
+
+  .ms-share .collab-guide:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+}

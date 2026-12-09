@@ -3,7 +3,7 @@
 Several people edit one project at the same time, each on their own computer. You see every change as it happens.
 
 1. Click **Share** at the top of the editor and share the project.
-2. Choose **Create link** and send the link.
+2. Choose **Copy link** and send the link.
 3. The others open it, type a name and join. They need no account to edit.
 
 Sharing is free. Each person gets a copy of the project, and the copies stay in sync.
@@ -34,7 +34,7 @@ You need a MasterSelects account to share. The people you invite do not.
 
 1. Open the project and click **Share**.
 2. Type the name the others will see and choose **Share project**.
-3. Pick what the link allows and choose **Create link**. The link is copied; paste it into a mail or a chat.
+3. The window shows three steps: pick what the link allows, choose **Copy link**, then paste the link into a mail or a chat.
 
 <figure class="docs-shot docs-shot--detail">
 
@@ -71,7 +71,7 @@ You need a MasterSelects account to share. The people you invite do not.
 </svg>
 </div>
 
-<figcaption>1 — Can edit: what people with the link may do. 2 — Create link: makes the link and copies it. 3 — Link: paste it into a mail or a chat.</figcaption>
+<figcaption>1 — Can edit: what people with the link may do. 2 — Copy link (formerly Create link): makes the link and copies it. 3 — Link: paste it into a mail or a chat.</figcaption>
 </figure>
 
 | The link says | People with it can |
@@ -469,7 +469,7 @@ often cannot keep a project. The join dialog then says so and offers **Copy link
 
 | I want to… | Do this |
 |---|---|
-| invite someone | **Share**, then **Create link** |
+| invite someone | **Share**, then **Copy link** |
 | let someone only watch | pick **Can view** before you create the link |
 | write to someone | click their circle |
 | see what someone is doing | **▾** next to the circles, then the name or **Follow** |

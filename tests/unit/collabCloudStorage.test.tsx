@@ -13,6 +13,7 @@ vi.mock('../../src/stores/mediaStore', async () => {
 import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
 import { cloudRoomRefusal } from '../../src/services/collab/cloudRoomRefusal';
 import { useCloudUpload } from '../../src/services/collab/media/cloudUpload';
+import { pauseDownloads, useDownloadPause } from '../../src/services/collab/media/downloadPause';
 
 const base: CloudView = {
   tier: 'off', manages: true, payer: null, offeredToYou: false, offeredTo: null, bytes: 2 * 1024 ** 3, creditsPerMonth: 80, creditsThisMonth: 44,
@@ -41,6 +42,12 @@ describe('Keep in the cloud, in the dialog', () => {
   it('shows the costs first and switches on only after they are accepted, then moves the room into the cloud', async () => {
     await show(base);
     const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    const cards = screen.getByRole('list', { name: 'Cloud options' });
+    expect(cards.querySelector('[aria-current="true"]')?.textContent).toContain('Between devices');
+    expect(cards.textContent).toContain('Free');
+    expect(cards.textContent).toContain('80 credits a month');
+    expect(screen.queryByRole('button', { name: 'Keep in the cloud' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose' }));
     expect(section.textContent).toContain('Only the project itself is kept there, not videos, sound or other media files');
     expect(section.textContent).toContain('About 80 credits a month at 2.0 GB (40 credits per GB, at least 20).');
     expect(section.textContent).toContain('Switching on now charges 44 credits for the rest of this month.');
@@ -52,7 +59,8 @@ describe('Keep in the cloud, in the dialog', () => {
     fireEvent.click(button); await flush();
     expect(posted).toEqual([{ action: 'enable', tier: 'edit', creditsPerMonth: 80 }]);
     expect(room.setRoomMode).toHaveBeenCalledWith('room');
-    expect(screen.getByRole('region').textContent).toContain('Kept in the cloud, 80 credits a month, paid by you through 2026-12.');
+    expect(screen.getByRole('region', { name: 'Keep in the cloud' }).textContent).toContain('Kept in the cloud, 80 credits a month, paid by you through 2026-12.');
+    expect(screen.getByRole('list', { name: 'Cloud options' }).querySelector('[aria-current="true"]')?.textContent).toContain('Project in the cloud');
   });
 
   it('says before any upload that a project is too large for the cloud, and offers no switch', async () => {
@@ -60,11 +68,13 @@ describe('Keep in the cloud, in the dialog', () => {
     await show(base); await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
     expect(screen.getByRole('alert').textContent).toContain('This project is too large to keep in the cloud: it has more than 32 MB of project data.');
     expect(screen.queryByRole('button', { name: 'Keep in the cloud' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Choose' })).toBeNull();
     expect(screen.queryByLabelText('I accept these costs')).toBeNull();
   });
 
   it('shows new costs and says so when they changed, without switching on', async () => {
     await show(base);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose' }));
     fireEvent.click(screen.getByLabelText('I accept these costs'));
     answers.push({ status: 409, body: { error: 'cost_changed', view: { ...base, creditsPerMonth: 120, months: 8 } } });
     fireEvent.click(screen.getByRole('button', { name: 'Keep in the cloud' })); await flush();
@@ -137,12 +147,17 @@ describe('Keep in the cloud, in the dialog', () => {
     useCloudUpload.setState({ paused: false, status: { state: 'uploading', what: 'Previews', file: 'Interview.mp4', done: 12, total: 40, files: 3, filesDone: 1 } });
     await show(on);
     const section = screen.getByRole('region', { name: 'Keep in the cloud' });
-    expect(section.textContent).toContain('Media in the cloud: 300 MB.');
+    expect(section.textContent).toContain('Project and media');
     expect(screen.getByRole('status').textContent).toBe(
       'Uploading previews of Interview.mp4: 12 of 40 (file 2 of 3). This goes on only while this tab is open.');
-    fireEvent.click(screen.getByRole('button', { name: 'Stop uploading from this device' }));
+    const upload = screen.getByRole('switch', { name: /Upload from this device/ });
+    expect(upload.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(upload);
     expect(useCloudUpload.getState().paused).toBe(true);
-    expect(screen.getByRole('button', { name: 'Continue uploading from this device' })).toBeTruthy();
+    expect(upload.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(screen.getByRole('switch', { name: /Download originals here/ }));
+    expect(useDownloadPause.getState().paused).toBe(true);
+    act(() => { pauseDownloads(false); });
     act(() => { useCloudUpload.setState({ status: { state: 'refused', message: 'The project reached the size limit of the cloud.' } }); });
     expect(screen.getByRole('alert').textContent).toBe('The project reached the size limit of the cloud.');
   });
@@ -153,6 +168,7 @@ describe('Keep in the cloud, in the dialog', () => {
     useCloudUpload.setState({ paused: false, status: { state: 'off' } });
     await show(on);
     const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    fireEvent.click(screen.getByRole('button', { name: 'Choose' }));
     expect(section.textContent).toContain('The originals of this project have 2.0 GB. With them it costs about 120 credits a month (now 40).');
     expect(section.textContent).toContain('Your credits: 1000, enough for 8 months.');
     const keep = screen.getByRole('button', { name: 'Keep the originals in the cloud' }) as HTMLButtonElement;
@@ -164,6 +180,25 @@ describe('Keep in the cloud, in the dialog', () => {
     expect(posted).toEqual([{ action: 'originals', on: true, rights: true }]);
     expect(section.textContent).toContain('Originals are kept in the cloud too.');
   });
+});
+
+it('shows what the project uses: storage by kind, credits per month, and traffic marked as free', async () => {
+  const usage = { storage: { project: 3 * 1024 ** 2, previews: 40 * 1024 ** 2, originals: 0 }, credits: { thisMonth: 20, lastMonth: 18 },
+    traffic: [{ month: '2026-12', up: 5 * 1024 ** 2, down: 0 }, { month: '2026-11', up: 0, down: 2 * 1024 ** 3 }], trafficCharged: false as const };
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...base, tier: 'edit', payer: 'you', standing: 'paid', usage }), { status: 200 })));
+  render(<CloudStorageSection roomId="room-1" me="ann" managers={managers} />);
+  await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+  const panel = screen.getByRole('region', { name: 'Usage' });
+  expect(panel.textContent).toContain('Project 3.0 MB');
+  expect(panel.textContent).toContain('Previews 40 MB');
+  expect(panel.textContent).toContain('Originals 0 MB');
+  expect(panel.textContent).toContain('This month 20');
+  expect(panel.textContent).toContain('Last month 18');
+  expect(panel.textContent).toMatch(/This month\s+up 5\.0 MB\s+down 0 MB/);
+  expect(panel.textContent).toMatch(/Last month\s+up 0 MB\s+down 2\.0 GB/);
+  expect(panel.textContent).toContain('No charge');
+  cleanup();
+  vi.unstubAllGlobals();
 });
 
 it('tells a refused move into the cloud where to switch Keep in the cloud on, only where the server offers it', () => {

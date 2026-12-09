@@ -4,7 +4,7 @@
    * MasterSelects wordmark with a small kicker, round buttons, blue for actions, gold for credits.
    * The frame stays dark in every theme, so the gold and the wordmark use their dark-theme values here.
    */
-  .welcome-overlay.ms-menu-dialog {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog {
     --credit-gold: var(--gold-300);
     --credit-gold-dim: color-mix(in srgb, var(--gold-300) 14%, transparent);
     --credit-gold-border: color-mix(in srgb, var(--gold-300) 42%, transparent);
@@ -28,18 +28,18 @@
     text-align: left;
   }
 
-  .welcome-overlay.ms-menu-dialog.is-wide {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-wide {
     width: min(840px, 94vw);
     max-width: 94vw;
   }
 
-  .welcome-overlay.ms-menu-dialog.is-plans {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-plans {
     width: min(1100px, 94vw);
     max-width: 94vw;
   }
 
   /* Only takes the first focus, so that Tab starts in the dialog. */
-  .welcome-overlay.ms-menu-dialog:focus {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog:focus {
     outline: none;
   }
 
@@ -69,21 +69,21 @@
     padding: 24px 26px 6px;
   }
 
-  .welcome-overlay.ms-menu-dialog .changelog-brand {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand {
     font-size: 27px;
     font-weight: 800;
     letter-spacing: -0.045em;
   }
 
-  .welcome-overlay.ms-menu-dialog .changelog-brand-master {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-master {
     color: #ffffff;
   }
 
-  .welcome-overlay.ms-menu-dialog .changelog-brand-selects {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-selects {
     color: #b4b8be;
   }
 
-  .welcome-overlay.ms-menu-dialog .changelog-header-title {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-title {
     margin-top: 4px;
     color: var(--ms-menu-muted);
     font-size: 11px;
@@ -91,7 +91,7 @@
     letter-spacing: 0.16em;
   }
 
-  .welcome-overlay.ms-menu-dialog .changelog-header-button {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button {
     min-width: 0;
     height: 38px;
     border-color: rgba(255, 255, 255, 0.12);
@@ -101,7 +101,7 @@
     font-weight: 600;
   }
 
-  .welcome-overlay.ms-menu-dialog .changelog-header-button:hover {
+  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button:hover {
     border-color: rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.09);
   }
