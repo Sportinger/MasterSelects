@@ -9,7 +9,11 @@ interface RoomSocket { send(data: string): void; close(code: number, reason: str
 interface RoomEnv extends RelayEnv { COLLAB_RELAY_USAGE?: { idFromName(name: string): object; get(id: object): { fetch(url: string, init?: RequestInit): Promise<Response> } } }
 interface RoomObjectState {
   id: { toString(): string };
-  storage: { sql: { exec(query: string, ...values: (string | number)[]): { toArray(): Record<string, unknown>[] }; readonly databaseSize?: number }; transactionSync<T>(action: () => T): T; setAlarm(at: number): Promise<void> };
+  storage: {
+    sql: { exec(query: string, ...values: (string | number)[]): { toArray(): Record<string, unknown>[] }; readonly databaseSize?: number };
+    transactionSync<T>(action: () => T): T;
+    setAlarm(at: number): Promise<void>;
+  };
   acceptWebSocket(socket: RoomSocket): void; getWebSockets(): RoomSocket[];
 }
 declare const WebSocketPair: new () => { 0: RoomSocket; 1: RoomSocket };

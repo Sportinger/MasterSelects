@@ -83,7 +83,10 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
         </>
       ) : (
         <>
-          <p><strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}{view.paidThrough ? ` through ${view.paidThrough}` : ''}.</p>
+          <p>
+            <strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
+            {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
+          </p>
           {view.standing && STANDING[view.standing] && <p className="collab-error" role="alert">{STANDING[view.standing]}</p>}
           {view.offeredToYou && (
             <div className="collab-cloud-offer">
@@ -93,7 +96,10 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
             </div>
           )}
           {view.payer === 'you' && others.length > 0 && (offeredTo ? (
-            <p>Offered to {offeredTo}; you pay until they accept. <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button></p>
+            <p>
+              Offered to {offeredTo}; you pay until they accept.{' '}
+              <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button>
+            </p>
           ) : (
             <label className="collab-cloud-handover">Hand the payment to
               <select value="" disabled={busy} onChange={event => { if (event.target.value) void change({ action: 'offer', memberId: event.target.value }); }}>
