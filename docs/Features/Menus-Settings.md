@@ -27,13 +27,15 @@ You do not have to save: every change is written a moment after you make it. **S
 
 ### Where your project is saved
 
-The middle of the top bar always shows the open project's name, the folders above it where they are known, and small signs for where it lives: a folder, this browser, the cloud. Point at it, or at **Saved** on the right, and a small window lists every place: **Folder on this device**, **This browser** and **Cloud**, each with its state (Saved, Saving…, No access to the folder, Not connected) and when it was last saved. A place that does not hold this project says **Not here**, so you also see where it is not.
+The middle of the top bar always shows the open project's name in bold after the folders that hold it, as far as they are known (the project folder counts as one, also when it has the project's name), and small signs for where it lives: a folder, this browser, the cloud. Point at it, or at **Saved** on the right, and a small window lists every place: **Folder on this device**, **This browser** and **Cloud**, each with its state (Saved, Saving…, No access to the folder, Not connected) and when it was last saved. A place that does not hold this project says **Not here**, so you also see where it is not.
 
 How many folders you see depends on how the project was opened:
 
-- **A folder you picked:** the browser only tells MasterSelects the folder's name, never its full path. If you created the project inside your projects folder, that folder shows too: two levels.
-- **Through the MasterSelects helper on this computer:** the real path is known; the last three folders show.
+- **A folder you picked:** the browser only tells MasterSelects the folder's name, never its full path. Click the small folder-plus sign next to the name (**Choose parent folder**, also in the window under the folder row) and pick a folder above the project once: from then on the names from that folder down show, up to three levels. MasterSelects keeps the folder only when it really holds the project; otherwise it says "This folder does not contain the project." and keeps nothing. You can keep several such folders; the one closest to the project wins. **Forget parent folder** removes it again; nothing on disk changes. A folder you created projects in counts as such a folder already.
+- **When the MasterSelects helper runs on this computer:** it finds the real path of a picked folder too, and the last three folders show. For this, the tab that writes the project puts a small marker file into the project folder, asks the helper where it is, and deletes it right away (a leftover one is removed the next time the project opens). The helper looks in Downloads, Documents, Videos and its project folder, four levels deep; elsewhere the folder-plus sign stays. The path is kept in this browser only, never in the project.
 - **In this browser:** there is no folder; the bar shows the name and the browser sign.
+
+A chosen parent folder also helps with access: when the browser asks again for a project folder (after a restart, when opening a recent project), it asks once for the parent folder instead, and that answer covers every project inside it. If you refuse, it asks for the project folder as before, and **Allow access** and **Save As** work as they did.
 
 Click **Saved** while it says Saved, or click the project name, and the window stays open; **Save now** sits at its bottom. When **Saved** shows a problem (Save failed, Access paused, Project files missing), its click still does the rescue (try again, allow access, Save As) as before.
 
@@ -61,6 +63,6 @@ Click **Saved** while it says Saved, or click the project name, and the window s
 
 ## Technical details
 
-Where the project is saved: `src/services/project/saveLocations.ts` (folder levels, last save time from the newest history entry) and `src/components/common/toolbar/ToolbarSaveLocations.tsx`, `ToolbarProjectPath.tsx`. A picked folder's parent is shown only when `FileSystemDirectoryHandle.resolve()` confirms it holds the project.
+Where the project is saved: `src/services/project/saveLocations.ts` (folder levels, last save time from the newest history entry) and `src/components/common/toolbar/ToolbarSaveLocations.tsx`, `ToolbarProjectPath.tsx`. Parent folders: `src/services/project/core/projectParents.ts` keeps their handles in the browser database (keys `projectsFolder` and `projectParent:<id>`, never in project data), accepts one only when `FileSystemDirectoryHandle.resolve()` confirms it holds the project, picks the longest match, and `allowProjectFolder()` asks the parent first (once per session) and fetches the project folder again through the resolved names; `folderAccessResume.ts`, `ProjectCoreService.requestPendingPermission()` and `recentProjectOpening.ts` use it. The helper path: `src/services/project/projectPathFromHelper.ts` (marker file, helper `locate`, only for the writing tab; kept in localStorage per repository and location). Tests: `projectParents`, `projectPathFromHelper`, `saveLocations`, `toolbarProjectPath`.
 
 [Menu Bar](./UI-Panels-Internals.md#menu-bar) · [Settings Dialog](./UI-Panels-Internals.md#settings-dialog) · [Resolution Settings](./UI-Panels-Internals.md#resolution-settings) · [MIDI Control](./UI-Panels-Internals.md#midi-control)

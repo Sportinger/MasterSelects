@@ -116,6 +116,51 @@
     line-height: 1.4;
   }
 
+  .save-locations-parent {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .save-locations-parent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .save-locations-notice {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .save-locations-notice.is-error {
+    color: #ffb4b4;
+  }
+
+  .save-locations-small {
+    padding: 3px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.9);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .save-locations-small:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .save-locations-small:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .save-locations-small:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
   .save-locations-close,
   .save-locations-action {
     border-radius: 999px;

@@ -5,7 +5,7 @@
 import type { RepositoryLocation } from './repository/storageWorkerProtocol';
 import type { MetadataPage, RevisionMetadata } from './repository/contracts';
 import type { RepositorySession } from './repository/RepositorySession';
-import { readProjectParent } from './core/projectDirectoryPersistence';
+import { findProjectParent } from './core/projectParents';
 import { Logger } from '../logger';
 
 const log = Logger.create('SaveLocations');
@@ -21,7 +21,15 @@ export interface ProjectPlace {
   /** Known folder levels, outermost first, the project folder last; at most MAX_PATH_LEVELS. Empty in the browser. */
   segments: string[];
   /** How the levels are known, for the tooltip and the docs. */
-  source: 'native-path' | 'picked-folder' | 'picked-folder-in-parent' | 'browser' | 'browser-temporary' | 'browser-recovery';
+  source: 'native-path' | 'helper-path' | 'picked-folder' | 'picked-folder-in-parent' | 'browser' | 'browser-temporary' | 'browser-recovery';
+  /** The remembered parent folder the levels come from (its key in the browser database), so it can be forgotten. */
+  parentKey?: string;
+}
+
+/** The levels above a picked project folder, from a remembered parent folder that contains it. */
+export interface ParentLevels {
+  segments: string[];
+  key: string;
 }
 
 /** Splits a native path ("/home/me/Videos/Show" or "C:\\Videos\\Show") into its last levels. */
@@ -35,39 +43,42 @@ export function lastPathSegments(path: string, levels = MAX_PATH_LEVELS): string
  */
 export function projectPlaceOf(
   location: RepositoryLocation,
-  options: { parentSegments?: string[] | null; temporary?: boolean } = {},
+  options: { parent?: ParentLevels | null; helperPath?: string | null; temporary?: boolean } = {},
 ): ProjectPlace {
   if (location.kind === 'native') {
     return { kind: 'folder', segments: lastPathSegments(location.path), source: 'native-path' };
   }
   if (location.kind === 'fsa') {
-    const inParent = options.parentSegments && options.parentSegments.length > 1;
-    return inParent
-      ? { kind: 'folder', segments: options.parentSegments!.slice(-MAX_PATH_LEVELS), source: 'picked-folder-in-parent' }
+    // The real path, found by the helper on this computer, says more than names from a chosen parent folder.
+    if (options.helperPath) return { kind: 'folder', segments: lastPathSegments(options.helperPath), source: 'helper-path' };
+    const parent = options.parent && options.parent.segments.length > 1 ? options.parent : null;
+    return parent
+      ? { kind: 'folder', segments: parent.segments.slice(-MAX_PATH_LEVELS), source: 'picked-folder-in-parent', parentKey: parent.key }
       : { kind: 'folder', segments: [location.handle.name], source: 'picked-folder' };
   }
   if (location.path.startsWith('repository-scratch/')) return { kind: 'browser', segments: [], source: 'browser-recovery' };
   return { kind: 'browser', segments: [], source: options.temporary ? 'browser-temporary' : 'browser' };
 }
 
-type ResolvableHandle = FileSystemDirectoryHandle & {
-  resolve?: (possibleDescendant: FileSystemHandle) => Promise<string[] | null>;
-};
-
 /**
- * The remembered projects folder and the levels down to the project folder, only when the browser confirms that
- * the project folder lies inside it. Null when there is no such folder or the browser cannot tell.
+ * The remembered parent folder that names the most levels above the project folder, only when the browser confirms
+ * that the project folder lies inside it. Null when there is no such folder or the browser cannot tell.
  */
-export async function readParentSegments(project: FileSystemDirectoryHandle): Promise<string[] | null> {
+export async function readParentSegments(project: FileSystemDirectoryHandle): Promise<ParentLevels | null> {
   try {
-    const parent = await readProjectParent() as ResolvableHandle | null;
-    if (!parent || parent.kind !== 'directory' || typeof parent.resolve !== 'function') return null;
-    const inside = await parent.resolve(project);
-    return inside && inside.length > 0 ? [parent.name, ...inside] : null;
+    const match = await findProjectParent(project);
+    return match ? { segments: [match.handle.name, ...match.inside], key: match.key } : null;
   } catch (error) {
-    log.debug('Could not tell whether the projects folder holds the open project', error);
+    log.debug('Could not tell whether a remembered parent folder holds the open project', error);
     return null;
   }
+}
+
+/** Whether "Choose parent folder" can name more levels: a picked folder with fewer than MAX_PATH_LEVELS known. */
+export function canChooseParent(place: ProjectPlace | null): boolean {
+  const picker = typeof (globalThis as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
+  const real = place?.source === 'native-path' || place?.source === 'helper-path';
+  return picker && place?.kind === 'folder' && !real && place.segments.length < MAX_PATH_LEVELS;
 }
 
 /** When the newest saved version of the project was written, from its history; null when it cannot be read. */
