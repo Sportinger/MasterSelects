@@ -47,6 +47,24 @@ function isRasterSource(layer: Layer): boolean {
 /** Follow-up frames for a raster that was not ready; ~1 s at display rate, then the preview reports it. */
 export const MISSING_RASTER_FOLLOW_UP_FRAMES = 60;
 
+/** A plain video source whose decoder wakes the preview once the target frame arrives. */
+function isDirectVideo(layer: Layer): boolean {
+  const source = layer.source!;
+  return source.type === 'video' && !source.nestedComposition && !layer.transitionRender
+    && !!(source.runtimeSourceId || source.mediaFileId || source.webCodecsPlayer || source.videoElement || source.nativeDecoder);
+}
+
+/** After this long a paused seek still shows the previous frame; the preview warns once and keeps it. */
+export const PAUSED_SEEK_HOLD_WARN_MS = 4000;
+
+/** The preview shows an older frame of the same clips while a paused seek decodes its target. */
+export interface PausedSeekHoldStatus {
+  clipIds: string[];
+  targetTimelineTime: number;
+  heldMs: number;
+  timedOut: boolean;
+}
+
 function captureOwner(layers: Layer[], context?: RenderSurfaceFrameContext): CompositeOwner | null {
   const history = context?.frameHistory;
   if (!context || !history || !Number.isFinite(context.timelineTimeSeconds)
@@ -60,11 +78,7 @@ function captureOwner(layers: Layer[], context?: RenderSurfaceFrameContext): Com
     identities: captureIdentities(visible),
     // Nested/transition sources can change their visible owner inside a stable wrapper.
     // Keep their existing short hold; only directly owned video extends through a long tick.
-    canBridgePlaybackGap: visible.length > 0 && visible.every(layer => {
-      const source = layer.source!;
-      return source.type === 'video' && !source.nestedComposition && !layer.transitionRender
-        && !!(source.runtimeSourceId || source.mediaFileId || source.webCodecsPlayer || source.videoElement || source.nativeDecoder);
-    }),
+    canBridgePlaybackGap: visible.length > 0 && visible.every(isDirectVideo),
   };
 }
 
@@ -89,6 +103,7 @@ export class PreviewCompositeHold {
   private shown: { compositionId?: string; identities: unknown[][] } | null = null;
   private missingRasterFrames = 0;
   private missingRasterReported = false;
+  private pausedSeek: { target: number; since: number; clipIds: string[]; warned: boolean } | null = null;
   private readonly deps: RenderDeps;
   private readonly outputRouter: RenderOutputRouter;
   private readonly telemetry: DispatcherTelemetry;
@@ -110,12 +125,44 @@ export class PreviewCompositeHold {
     this.view = view;
     this.owner = presentedComplete ? captureOwner(layers, context) : null;
     this.shown = { compositionId: context?.compositionId, identities: captureIdentities(layers.filter(isCollectableLayer)) };
+    this.pausedSeek = null;
   }
 
   clear(): void {
     this.view = null;
     this.owner = null;
     this.shown = null;
+    this.pausedSeek = null;
+  }
+
+  /** Set while the preview holds an older frame for a paused seek; frame tools report it as not ready. */
+  getPausedSeekHoldStatus(now = performance.now()): PausedSeekHoldStatus | null {
+    const hold = this.pausedSeek;
+    if (!hold) return null;
+    const heldMs = Math.round(now - hold.since);
+    return { clipIds: hold.clipIds, targetTimelineTime: hold.target, heldMs, timedOut: heldMs >= PAUSED_SEEK_HOLD_WARN_MS };
+  }
+
+  /**
+   * A paused jump inside the same video clips keeps the last picture until the decoder has the
+   * target frame, however far the jump is: black is never a better answer than the old frame.
+   * Other clips, rasters and wrappers keep the short rule, and playback and export never get here.
+   */
+  private holdPausedSeek(input: EmptyPreviewInput, sameSources: boolean): boolean {
+    if (input.isPlaying || input.isDragging || input.isExporting || !sameSources || !input.lastRenderHadContent) return false;
+    const visible = input.layers.filter(isCollectableLayer);
+    if (visible.length === 0 || !visible.every(isDirectVideo)) return false;
+    const now = performance.now();
+    if (!this.pausedSeek || this.pausedSeek.target !== input.frameTimelineTime) {
+      this.pausedSeek = { target: input.frameTimelineTime, since: now, warned: false,
+        clipIds: visible.map(layer => layer.sourceClipId ?? layer.id) };
+    } else if (!this.pausedSeek.warned && now - this.pausedSeek.since >= PAUSED_SEEK_HOLD_WARN_MS) {
+      this.pausedSeek.warned = true;
+      log.warn('Paused seek: the decoder has not delivered the target frame; the preview still shows the previous one', {
+        clipIds: this.pausedSeek.clipIds, targetTimelineTime: input.frameTimelineTime, heldMs: Math.round(now - this.pausedSeek.since),
+      });
+    }
+    return true;
   }
 
   /**
@@ -194,6 +241,7 @@ export class PreviewCompositeHold {
     const canHoldScrub = !isExporting && (isDragging || (isScrubSettling && sameSources)) && lastRenderHadContent;
     const canHoldPaused = !isPlaying && !isDragging && !isScrubSettling && !isExporting && sameSources
       && this.telemetry.shouldHoldLastFrameOnEmptyPlayback(lastRenderHadContent, fallback.targetTimeMs);
+    const canHoldPausedSeek = !canHoldScrub && !canHoldPaused && this.holdPausedSeek(input, sameSources);
     if (!isPlaying && !isDragging && !isExporting && lastRenderHadContent && !sameSources && this.view) {
       log.debug('Not holding the previous preview frame: it shows other clips', { clipId: fallback.clipId });
     }
@@ -202,7 +250,7 @@ export class PreviewCompositeHold {
     const legacyPlaybackHold = continuousTime && (lastPreviewTimelineTimeSeconds !== null
       || this.telemetry.shouldHoldLastFrameOnEmptyPlayback(lastRenderHadContent, fallback.targetTimeMs));
     const shouldHold = this.telemetry.hasVisiblePreviewInputLayer(layers)
-      && (this.canHoldPlayback(input, legacyPlaybackHold) || canHoldScrub || canHoldPaused);
+      && (this.canHoldPlayback(input, legacyPlaybackHold) || canHoldScrub || canHoldPaused || canHoldPausedSeek);
     if (shouldHold) {
       const heldCompositeRendered = this.renderHeld(input.device);
       log.debug('Holding last frame during empty preview frame', {
@@ -211,7 +259,8 @@ export class PreviewCompositeHold {
           ? Math.abs(fallback.targetTimeMs - displayedTimeMs) : undefined,
       });
       this.recordMainPreviewFrame(isDragging || isScrubSettling ? 'empty-hold'
-        : isPlaying ? 'playback-stall-hold' : 'paused-empty-hold', undefined, { ...fallback, displayedTimeMs });
+        : isPlaying ? 'playback-stall-hold' : canHoldPausedSeek ? 'paused-seek-hold' : 'paused-empty-hold',
+      undefined, { ...fallback, displayedTimeMs });
     } else {
       this.clear();
       input.renderEmptyFrame();

@@ -44,7 +44,33 @@ const frames = await agent.getFramesAtTimes({ times: [0, 1, 2] });
 | `info()` | version of the app and of the interface, number of open and closed tools |
 | `list(options)` | every open tool with its description, and every closed tool with the reason |
 | `schema(name)` | one tool with its parameters |
-| `call(name, args)` | the tool's result; `warnings` names arguments the tool does not know |
+| `call(name, args, options)` | the tool's result; `warnings` names arguments the tool does not know |
+
+### Build and change clips
+
+Four tools work the same way for every clip type: camera, light, model, shape, solid, text and video.
+
+```js
+const light = await agent.call('createClip', {
+  type: 'light', startTime: 0, duration: 4, properties: { 'light.intensity': 3, 'light.color': '#ffd2a0' },
+});
+const { data } = await agent.call('describeClip', { clipId: light.data.clipId, group: 'Light' });
+await agent.call('setClipProperties', { clipId: light.data.clipId, values: { 'light.kind': 'panel', opacity: 0.8 } });
+await agent.call('setKeyframes', { clipId: light.data.clipId, property: 'light.intensity', keyframes: [[0, 0], [1.5, 4, 'ease-out']] });
+```
+
+| Tool | What it does |
+|---|---|
+| `describeClip` | Lists every property of the clip with its unit, range, current value, keyframe count and whether you can set or animate it. |
+| `setClipProperties` | Sets several properties in one undo step. One unknown path or wrong value fails the whole call, names similar paths and changes nothing. |
+| `setKeyframes` | Replaces the whole animation of one property in one undo step; `[]` removes it. |
+| `createClip` | Creates the clip and sets its `properties` in one undo step. If a property is refused, the new clip does not stay. |
+
+A property that another tool owns (speed, colour correction, masks) says which tool to use instead. A value that has keyframes still changes, and the result warns that the keyframes decide it during playback.
+
+Every call answers within two minutes: a tool that takes longer comes back as an error saying it may still be running. Pass `{ timeoutMs }` as the third argument (up to 30 minutes) for longer work.
+
+The editor tab can stay in the background. The browser pauses drawing there, so `captureFrame` and `getFramesAtTimes` render their frames directly and add `hiddenTab: true` to the result; hidden tabs also run timers more slowly, so captures take a few seconds longer.
 
 The page also sends a `masterselects:agent-access` event with `detail.enabled` whenever the interface appears or goes away.
 
@@ -54,16 +80,18 @@ The page also sends a `masterselects:agent-access` event with `detail.enabled` w
 |---|---|
 | Credits and hosted AI | AI node prompts, transcription |
 | Other services | YouTube search, video downloads |
-| Files by path | `importLocalFiles`, `listLocalFiles` |
 | Controls of the app itself | clicking or filling any control, account requests, app screenshots |
 | Development harnesses | test fixtures and render probes of the development bridge |
 
 `list()` names each closed tool with its reason. Projects open only inside a folder you granted with the folder picker (`grantWorkspaceRoot`); you confirm that grant with a click in the editor.
 
+`listLocalFiles` and `importLocalFiles` read files by path only through the [Native Helper](./Native-Helper.md), which limits them to its allowed folders (Desktop, Documents, Downloads, Videos and project folders). Without a connected helper they answer with an error; agent access never uses the development bridge's file routes.
+
 ## Limits
 
 - While agent access is on, every script in the page can use it, browser extensions included. Switch it on in a browser profile you use for agent work, and close it when the agent is done.
-- The interface gives no access to sign-in tokens, cookies or keys, and it reads no files by path. Media comes in through the Media panel or a granted folder.
+- The interface gives no access to sign-in tokens, cookies or keys. Files by path come only through the Native Helper's allowed folders.
+- The switch is not a barrier against a script that already runs in the page: such a script can set the stored choice itself. The marker in the menu bar is the safeguard, so close agent access when you see it and did not switch it on.
 - A frame captured right after a jump in a long 4K video can be black for a moment while the video layer decodes. Check the picture, or capture again.
 
 ## Technical details

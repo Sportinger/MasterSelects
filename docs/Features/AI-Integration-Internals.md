@@ -166,7 +166,7 @@ Hosted AI behavior:
 
 ### Tool Registry (parity-gated)
 
-The exported registry holds 256 tool definitions. Hosted chat uses
+The exported registry holds 260 tool definitions. Hosted chat uses
 the policy-eligible definitions, prioritized and capped at 128; the dev bridge
 can additionally reach explicitly registered diagnostics-only tools.
 `tests/unit/aiToolRegistryParity.test.ts` checks coverage; non-chat asymmetries are explicit.
@@ -183,6 +183,7 @@ The exported tool groups are:
 - Transform
 - Effects
 - Keyframes
+- Clip properties for every clip type: `describeClip`, `setClipProperties`, `setKeyframes` and `createClip` (see [Agent access](./Agent-Access.md#build-and-change-clips)). They are not in the kernel's pinned catalog yet, so the kernel does not call them; the dev bridge and agent access do.
 - Playback
 - Transitions
 - Masks

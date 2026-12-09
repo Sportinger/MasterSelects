@@ -170,9 +170,20 @@ async function fetchLocalFileBlobInRanges(
   });
 }
 
+function noLocalFileBackendMessage(callerContext: CallerContext): string {
+  return callerContext === 'agentAccess'
+    ? 'Agent access reads local files only through the Native Helper. Start the Native Helper and connect it in the editor.'
+    : 'No local file backend available. Start the dev bridge or connect the Native Helper.';
+}
+
 function getLocalFileBackend(callerContext: CallerContext): LocalFileBackend | null {
   const devBridgeAvailable = hasDevBridgeToken();
   const nativeHelperAvailable = NativeHelperClient.isConnected();
+
+  // Agent access reads by path only through the Native Helper and its allowed folders.
+  if (callerContext === 'agentAccess') {
+    return nativeHelperAvailable ? 'nativeHelper' : null;
+  }
 
   if (callerContext === 'devBridge' && devBridgeAvailable) {
     return 'devBridge';
@@ -222,7 +233,7 @@ export async function fetchLocalFileBlob(filePath: string, callerContext: Caller
     return new Blob([buffer], { type: guessMimeTypeFromPath(normalizedPath) });
   }
 
-  throw new Error('No local file backend available. Start the dev bridge or connect the Native Helper.');
+  throw new Error(noLocalFileBackendMessage(callerContext));
 }
 
 export async function listLocalDirectory(directory: string, extensions: string | undefined, callerContext: CallerContext): Promise<Array<{
@@ -267,5 +278,5 @@ export async function listLocalDirectory(directory: string, extensions: string |
       }));
   }
 
-  throw new Error('No local file backend available. Start the dev bridge or connect the Native Helper.');
+  throw new Error(noLocalFileBackendMessage(callerContext));
 }
