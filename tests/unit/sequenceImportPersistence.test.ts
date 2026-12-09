@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+// Static imports: vi.mock calls are hoisted above them, and loading the helpers' module graph
+// (the project repository lifecycle alone takes seconds) counts as import time, not test time.
+import { processGaussianSplatSequenceImport } from '../../src/stores/mediaStore/helpers/gaussianSplatSequenceImport';
+import { processModelSequenceImport } from '../../src/stores/mediaStore/helpers/modelSequenceImport';
 
 const mocks = vi.hoisted(() => ({
   settingsState: {
@@ -90,7 +94,6 @@ describe('sequence import persistence', () => {
   });
 
   it('copies gaussian splat sequences into project RAW when imported without handles', async () => {
-    const { processGaussianSplatSequenceImport } = await import('../../src/stores/mediaStore/helpers/gaussianSplatSequenceImport');
     const frameA = new File(['a'], 'scan000000.ply', { type: 'application/octet-stream' });
     const frameB = new File(['b'], 'scan000001.ply', { type: 'application/octet-stream' });
 
@@ -135,7 +138,6 @@ describe('sequence import persistence', () => {
   });
 
   it('copies model sequences into project RAW when imported without handles', async () => {
-    const { processModelSequenceImport } = await import('../../src/stores/mediaStore/helpers/modelSequenceImport');
     const frameA = new File(['a'], 'hero000000.glb', { type: 'model/gltf-binary' });
     const frameB = new File(['b'], 'hero000001.glb', { type: 'model/gltf-binary' });
 
@@ -175,7 +177,6 @@ describe('sequence import persistence', () => {
   });
 
   it('copies model sequences into project RAW even when source handles exist', async () => {
-    const { processModelSequenceImport } = await import('../../src/stores/mediaStore/helpers/modelSequenceImport');
     const frameA = new File(['a'], 'hero000000.glb', { type: 'model/gltf-binary' });
     const frameB = new File(['b'], 'hero000001.glb', { type: 'model/gltf-binary' });
     const handleA = { name: frameA.name } as FileSystemFileHandle;
