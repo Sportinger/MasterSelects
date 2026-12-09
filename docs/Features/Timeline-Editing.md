@@ -27,6 +27,7 @@ After a page reload, your composition and your selection come back.
 Drag a clip. On a touch screen, hold it briefly first.
 
 - **Sound stays in sync:** linked sound moves along. To move a clip alone, hold **Alt** and drag.
+- **Another track:** drag the clip up or down and left or right at the same time; it lands wherever you let go. With snapping on, its old time position catches it like a clip edge, so it is easy to move it straight up or down.
 - **Several clips** keep their distance, also when you drag them to other tracks.
 - **Snapping** is off at first. Hold **Shift** to snap while you drag, or switch it on with the magnet. **Alt** turns it off for a moment.
 - **Onto another clip:** the dragged clip overwrites the part it covers. Its own sound stays on its track when there is room; otherwise it moves to a free audio track.
