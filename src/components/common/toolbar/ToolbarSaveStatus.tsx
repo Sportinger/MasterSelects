@@ -73,7 +73,7 @@ export function ToolbarSaveStatus({ onSave, onSaveAs, onExportArchive }: { onSav
     return () => { clearInterval(timer); clearTimeout(first); clearInterval(checks); };
   }, []);
   return (
-    <button className="toolbar-save-status" data-phase={status.phase} type="button"
+    <button className="toolbar-chip toolbar-save-status" data-phase={status.phase} type="button"
       title={status.detail} disabled={status.phase === 'saving' || status.label.startsWith('Read-only')}
       onPointerUp={event => event.currentTarget.blur()} onClick={'reallow' in status ? () => { void resumeFolderAccess(); } : 'saveAs' in status ? onSaveAs : 'exportArchive' in status ? onExportArchive : onSave}>
       <span aria-hidden="true" className="toolbar-save-status-dot" />

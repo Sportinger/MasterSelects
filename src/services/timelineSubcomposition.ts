@@ -1,5 +1,5 @@
 import type { CompositionTimelineData, SerializableClip, TimelineClip, TimelineTrack } from '../types';
-import { captureEditorTransactionBinding } from './project/repository/transaction/editorTransactionBinding';
+import { runEditorAsyncAction, type EditorActionPhase } from './project/repository/transaction/editorTransactionBinding';
 import type { Composition } from '../stores/mediaStore/types';
 import { useMediaStore } from '../stores/mediaStore';
 import { useTimelineStore } from '../stores/timeline';
@@ -118,13 +118,23 @@ function buildNestedTimelineData(
   };
 }
 
-export async function createSubcompositionFromClipIds(
+/**
+ * One Undo step: the new composition, the removed clips, the composition clip with its sound and the selection
+ * (it was six revisions, 2026-12-09). The composition clip is inserted after an await, so the writes run as phases
+ * of one async action; inside an open transaction (an assistant tool) they join that one.
+ */
+export function createSubcompositionFromClipIds(
   clipIds: readonly string[],
   options: CreateSubcompositionOptions = {},
 ): Promise<CreateSubcompositionResult> {
-  // The composition clip is inserted after an await; the rest of the edit joins the caller's transaction (a user
-  // gesture, an assistant tool) explicitly, or one revision of its own when that closed meanwhile.
-  const transaction = captureEditorTransactionBinding('Create subcomposition', { fallbackSource: 'timeline' });
+  return runEditorAsyncAction('Create subcomposition', 'timeline', phase => createSubcomposition(clipIds, options, phase));
+}
+
+async function createSubcomposition(
+  clipIds: readonly string[],
+  options: CreateSubcompositionOptions,
+  phase: EditorActionPhase,
+): Promise<CreateSubcompositionResult> {
   const timelineStore = useTimelineStore.getState();
   const mediaStore = useMediaStore.getState();
   const { clips, tracks } = timelineStore;
@@ -164,34 +174,37 @@ export async function createSubcompositionFromClipIds(
     options.name,
     new Set(mediaStore.compositions.map(comp => comp.name)),
   );
-  const subcomposition = mediaStore.createComposition(compName, {
-    parentId: activeComposition?.parentId ?? null,
-    width: activeComposition?.width,
-    height: activeComposition?.height,
-    frameRate: activeComposition?.frameRate,
-    duration: selectionDuration,
-    backgroundColor: activeComposition?.backgroundColor,
-    timelineData,
-  });
+  const { subcomposition, insertionTrackId, beforeIds, beforeTrackIds, timelineBeforeInsert } = phase(() => {
+    const subcomposition = mediaStore.createComposition(compName, {
+      parentId: activeComposition?.parentId ?? null,
+      width: activeComposition?.width,
+      height: activeComposition?.height,
+      frameRate: activeComposition?.frameRate,
+      duration: selectionDuration,
+      backgroundColor: activeComposition?.backgroundColor,
+      timelineData,
+    });
 
-  let insertionTrackId = selectInsertionTrack(tracks, selectedClips);
-  if (!insertionTrackId) {
-    insertionTrackId = timelineStore.addTrack('video');
-  }
-
-  const selectedIdList = [...selectedIds];
-  for (const clipId of selectedIdList) {
-    const currentTimelineStore = useTimelineStore.getState();
-    if (currentTimelineStore.clips.some(clip => clip.id === clipId)) {
-      currentTimelineStore.removeClip(clipId);
+    let insertionTrackId = selectInsertionTrack(tracks, selectedClips);
+    if (!insertionTrackId) {
+      insertionTrackId = timelineStore.addTrack('video');
     }
-  }
 
-  const timelineBeforeInsert = useTimelineStore.getState();
-  const beforeIds = new Set(timelineBeforeInsert.clips.map(clip => clip.id));
-  const beforeTrackIds = new Set(timelineBeforeInsert.tracks.map(track => track.id));
-  await timelineBeforeInsert.addCompClip(insertionTrackId, subcomposition, selectionStart);
-  return transaction.run(() => finishSubcompositionInsert(subcomposition, beforeIds, beforeTrackIds, options, selectedClips.length, selectionDuration));
+    const selectedIdList = [...selectedIds];
+    for (const clipId of selectedIdList) {
+      const currentTimelineStore = useTimelineStore.getState();
+      if (currentTimelineStore.clips.some(clip => clip.id === clipId)) {
+        currentTimelineStore.removeClip(clipId);
+      }
+    }
+
+    const timelineBeforeInsert = useTimelineStore.getState();
+    const beforeIds = new Set(timelineBeforeInsert.clips.map(clip => clip.id));
+    const beforeTrackIds = new Set(timelineBeforeInsert.tracks.map(track => track.id));
+    return { subcomposition, insertionTrackId, beforeIds, beforeTrackIds, timelineBeforeInsert };
+  });
+  await phase(() => timelineBeforeInsert.addCompClip(insertionTrackId, subcomposition, selectionStart));
+  return phase(() => finishSubcompositionInsert(subcomposition, beforeIds, beforeTrackIds, options, selectedClips.length, selectionDuration));
 }
 
 /** The synchronous commit after the composition clip was inserted. */

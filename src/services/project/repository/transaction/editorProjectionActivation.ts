@@ -27,6 +27,7 @@ import { readEditorProjectionJournals, readInitialEditorFlashBoard, restoreEdito
 import { scheduleLinkedMediaConnection, startScheduledLinkedMediaConnection } from './editorLinkedMediaConnection';
 import { navigateEditorComposition } from './editorCompositionNavigation';
 import { decodeEntities, installProjectDomains, workspaceForDecode } from './editorDomainProjection';
+import { keepTrackViewFields } from '../domains/trackViewFields';
 
 export function createEditorRepositoryActivation(): CoordinatorActivation {
   return { canActivate() {
@@ -115,7 +116,11 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
     if (signal.aborted || !isStillInstalled()) throw new RepositoryError('cancelled', 'Project session changed during runtime staging');
     swapped = true;
     withRepositoryHydration(() => {
-      mediaStore.setState(nextMedia); timelineStore.setState(staged!.state);
+      mediaStore.setState(nextMedia);
+      // Undo, Redo and remote edits leave view state alone: tracks of the composition on screen keep their height.
+      const sameComposition = !initialOpen && activeCompositionId === mediaBefore.activeCompositionId;
+      const stagedTracks = staged!.state.tracks;
+      timelineStore.setState(sameComposition && stagedTracks ? { ...staged!.state, tracks: keepTrackViewFields(stagedTracks, timelineBefore.tracks) } : staged!.state);
       if (initialOpen) {
         const restoreView: Record<string, unknown> = { playheadPosition: 0, zoom: 50, scrollX: 0, ...(activeCompositionId ? project.uiState?.compositionViewState?.[activeCompositionId] : {}) };
         for (const field of TIMELINE_VIEW_FIELDS) {
