@@ -1,5 +1,6 @@
 import { readEnforcement, resendChannel, runCloudEnforcement, telegramChannel, type EnforcementRun, type MailSecrets, type OperatorSecrets } from '../../../functions/lib/cloudEnforcement';
 import { isCloudStorageEnabled, runCloudStorageDay, type CloudStorageDay } from '../../../functions/lib/cloudStorage';
+import type { CloudMediaBucket } from '../../../functions/lib/cloudMedia';
 import type { AppD1Database, AppDurableObjectNamespace } from '../../../functions/lib/env';
 
 /**
@@ -17,6 +18,9 @@ export interface CloudStorageCronEnv extends OperatorSecrets, MailSecrets {
   PREVIEW_COLLAB_FEATURES?: string;
   PREVIEW_DB?: AppD1Database;
   PREVIEW_CLOUD_ENFORCE?: string;
+  /** Media buckets (R2, functions/lib/cloudMedia.ts) of production and preview, to remove media after the deadlines. */
+  MEDIA?: CloudMediaBucket;
+  PREVIEW_MEDIA?: CloudMediaBucket;
 }
 export type CloudStorageTarget = 'production' | 'preview';
 export type CloudStorageCronResult = (CloudStorageDay & { enforcement: EnforcementRun }) | { skipped: 'disabled' | 'no-database' };
@@ -36,6 +40,7 @@ async function runTarget(
   db: AppD1Database | undefined,
   env: CloudStorageCronEnv,
   now: Date,
+  media: CloudMediaBucket | undefined,
 ): Promise<CloudStorageCronResult> {
   if (!isCloudStorageEnabled({ COLLAB_FEATURES: features })) {
     console.log(`Cloud storage (${target}): off, the part cloud is not switched on for this database`);
@@ -62,7 +67,7 @@ async function runTarget(
   });
   const enforcement = await runCloudEnforcement({ db, parts: readEnforcement(enforce), target, room: async (roomId, question) => (await askRoom(env, roomId, question)).ok,
     hasContent: async roomId => { const answer = await askRoom(env, roomId, 'has-content'); return answer.ok ? await answer.json() as { content: boolean; synced: boolean } : null; },
-    operator: telegramChannel(env), mail: resendChannel(env) }, now);
+    operator: telegramChannel(env), mail: resendChannel(env), media: media ?? null }, now);
   return { ...day, enforcement };
 }
 
@@ -73,14 +78,14 @@ async function runTarget(
  */
 export async function runCloudStorageCron(scheduledTime: number, env: CloudStorageCronEnv): Promise<Record<CloudStorageTarget, CloudStorageCronResult>> {
   const now = new Date(scheduledTime);
-  const targets: Array<[CloudStorageTarget, string | undefined, string | undefined, AppD1Database | undefined]> = [
-    ['production', env.COLLAB_FEATURES, env.CLOUD_ENFORCE, env.DB],
-    ['preview', env.PREVIEW_COLLAB_FEATURES, env.PREVIEW_CLOUD_ENFORCE, env.PREVIEW_DB],
+  const targets: Array<[CloudStorageTarget, string | undefined, string | undefined, AppD1Database | undefined, CloudMediaBucket | undefined]> = [
+    ['production', env.COLLAB_FEATURES, env.CLOUD_ENFORCE, env.DB, env.MEDIA],
+    ['preview', env.PREVIEW_COLLAB_FEATURES, env.PREVIEW_CLOUD_ENFORCE, env.PREVIEW_DB, env.PREVIEW_MEDIA],
   ];
   const results = {} as Record<CloudStorageTarget, CloudStorageCronResult>;
   const errors: unknown[] = [];
-  for (const [target, features, enforce, db] of targets) {
-    try { results[target] = await runTarget(target, features, enforce, db, env, now); }
+  for (const [target, features, enforce, db, media] of targets) {
+    try { results[target] = await runTarget(target, features, enforce, db, env, now, media); }
     catch (error) { console.error(`Cloud storage (${target}): the daily run failed`, error); errors.push(error); }
   }
   if (errors.length) throw errors[0];

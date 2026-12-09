@@ -41,6 +41,20 @@ binding = "PREVIEW_DB"
 database_name = "masterselects-preview"
 database_id = "68479789-056a-474a-90d1-1527adf967dd"
 
+# Media of shared projects in the cloud (functions/lib/cloudMedia.ts): the daily run removes them after the deadlines,
+# originals first (functions/lib/cloudMediaEnforcement.ts). Switched on once both buckets exist (EU jurisdiction);
+# a binding to a missing bucket would break the deploy, so it stays a comment until then. Without it nothing is removed
+# and the run says so.
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "masterselects-collab-media"
+# jurisdiction = "eu"
+#
+# [[r2_buckets]]
+# binding = "PREVIEW_MEDIA"
+# bucket_name = "masterselects-collab-media-preview"
+# jurisdiction = "eu"
+
 # The daily cloud storage run (scheduled() in src/index.ts), 03:17 UTC.
 [triggers]
 crons = ["17 3 * * *"]

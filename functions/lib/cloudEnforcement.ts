@@ -14,6 +14,8 @@ import {
   type OperatorDeletionItem,
 } from './cloudStorage';
 import { cloudMailText, operatorText, type CloudMailFacts, type CloudMailKind } from './cloudStorageMailTexts';
+import type { CloudMediaBucket } from './cloudMedia';
+import { mediaHoldsRoomDeletion, runMediaEnforcement } from './cloudMediaEnforcement';
 import type { AppD1Database } from './env';
 
 /**
@@ -95,6 +97,8 @@ export interface EnforcementContext {
   /** `production` or `preview`, named in the operator messages. */
   target: string;
   link?: string;
+  /** The media bucket of this database (functions/lib/cloudMediaEnforcement.ts); null or absent without a binding. */
+  media?: CloudMediaBucket | null;
 }
 export interface EnforcementRun {
   locked: string[]; unlocked: string[]; notified: string[]; deleted: string[];
@@ -106,7 +110,14 @@ export interface EnforcementRun {
 const dateText = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : null;
 const sizeText = (bytes: number) => bytes >= GB ? `${(bytes / GB).toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`;
 const rows = async (db: AppD1Database, where: string) => (await db.prepare(`SELECT * FROM cloud_projects WHERE ${where} ORDER BY room_id`).all<CloudProjectRow & EnforcementColumns>()).results ?? [];
-interface EnforcementColumns { locked_at: string | null; operator_hold: number; deleted_at: string | null; left_content_at: string | null }
+interface EnforcementColumns {
+  locked_at: string | null;
+  operator_hold: number;
+  deleted_at: string | null;
+  left_content_at: string | null;
+  /** Migration 0033; absent before it. */
+  originals_deleted_at?: string | null;
+}
 /** Days a switched-off room may keep a project no device confirmed having, before it is removed (after the operator was told). */
 export const LEFT_CONTENT_DAYS = 30;
 
@@ -138,6 +149,15 @@ export async function runCloudEnforcement(context: EnforcementContext, now: Date
     }
   }
 
+  // 1b. Media: the originals first, the rest at least 30 days later, each after a confirmed message to the operator.
+  await runMediaEnforcement(
+    { db, parts, operator: context.operator, bucket: context.media ?? null, target: context.target, limit: ENFORCEMENT_LIMITS.deletionsPerRun },
+    run,
+    now,
+    keepHere,
+    terms,
+  );
+
   // 2. The operator hears of every room before its deletion. Only a confirmed message is recorded.
   const report = await operatorDeletionReport(db, now, terms);
   const facts = (item: OperatorDeletionItem) => ({ target: context.target, room: item.roomId, size: sizeText(item.bytes),
@@ -158,6 +178,8 @@ export async function runCloudEnforcement(context: EnforcementContext, now: Date
     let done = 0, limitTold = false;
     for (const row of candidates) {
       if (row.operator_hold) { keepHere(row.room_id, 'delete', 'held by the operator'); continue; }
+      const media = await mediaHoldsRoomDeletion(db, { room_id: row.room_id, originals_deleted_at: row.originals_deleted_at ?? null }, now);
+      if (media) { keepHere(row.room_id, 'delete', media); continue; }
       if (now.getTime() - Date.parse(row.operator_notified_at!) < ENFORCEMENT_LIMITS.hoursAfterNotice * HOUR) { keepHere(row.room_id, 'delete', 'told less than 24 h ago'); continue; }
       if (done >= ENFORCEMENT_LIMITS.deletionsPerRun) {
         keepHere(row.room_id, 'delete', 'the limit of one run is reached');

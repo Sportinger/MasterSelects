@@ -116,6 +116,11 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       const told = await tellRoom(false);
       await env.DB.prepare('UPDATE cloud_projects SET left_content_at = ?, operator_notified_at = NULL WHERE room_id = ?').bind(now.toISOString(), roomId).run()
         .catch(error => console.error('Cloud storage: the switched-off room is not marked for clean-up (migration 0032?)', roomId, error));
+      // Originals in the cloud go first, also when the project comes back later without them.
+      if (current.tier === 'originals') {
+        await env.DB.prepare('UPDATE cloud_projects SET originals_off_at = ? WHERE room_id = ?').bind(now.toISOString(), roomId).run()
+          .catch(error => console.error('Cloud storage: the originals are not marked for removal (migration 0033?)', roomId, error));
+      }
       return json({ ok: true, roomTold: told, view: await view() });
     }
     case 'originals': {
