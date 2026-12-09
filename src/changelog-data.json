@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "fix",
+    "title": "MasterSelects 3.5.6",
+    "description": "Working together: the pointer of a person who is in another composition or variant no longer shows in your timeline and preview. Save as, Duplicate and Save permanently say for a shared project that the copy is separate and no longer follows the others. An editor now keeps project fields it does not know yet when it changes a clip, track, composition or media item, so that a setting made in a newer version is not lost when someone with an older tab edits the same item.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "improve",
     "title": "MasterSelects 3.5.5",
     "description": "A new illustrated guide, Working together, explains sharing step by step: creating a link, joining with or without an account, seeing where the others are, what happens with media, working offline, variants, review links, the phone and the picture from another computer. The link How it works in the sharing message, the share dialog and the join dialog now opens this guide.",

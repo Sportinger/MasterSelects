@@ -7,6 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import './ProjectNameDialog.css';
+import { SharedCopyNote } from '../collab/SharedCopyNote';
 import { validateProjectName } from './projectNameValidation';
 import { isFsaPickerAvailable } from '../../services/project/core/projectRootAccess';
 import { canHostNativeHelper } from '../../services/project/core/browserStorageFailure';
@@ -212,6 +213,7 @@ export function ProjectNameDialog({
           <p id={descriptionId} className="project-name-dialog-description">
             {copy.description}
           </p>
+          {mode === 'saveAs' && <SharedCopyNote className="project-name-dialog-description" />}
 
           {mode === 'new' && hasUnsavedChanges && (
             <div className="project-name-dialog-warning" role="note">

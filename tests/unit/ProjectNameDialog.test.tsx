@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ProjectNameDialog } from '../../src/components/common/ProjectNameDialog';
+import { useCollabStore } from '../../src/stores/collabStore';
 import { validateProjectName } from '../../src/components/common/projectNameValidation';
 
 describe('ProjectNameDialog', () => {
@@ -24,6 +25,14 @@ describe('ProjectNameDialog', () => {
     } finally {
       userAgent.mockRestore();
     }
+  });
+
+  it.each([['saveAs', 'room', true], ['saveAs', null, false], ['rename', 'room', false]] as const)('says that a copy of a shared project is separate (%s, room %s)', (mode, roomId, said) => {
+    useCollabStore.setState({ roomId });
+    try {
+      render(<ProjectNameDialog mode={mode} initialName="Film" onClose={vi.fn()} onSubmit={vi.fn().mockResolvedValue(null)} />);
+      expect(screen.queryAllByText(/The copy is separate/)).toHaveLength(said ? 1 : 0);
+    } finally { useCollabStore.setState({ roomId: null }); }
   });
 
   it('focuses and selects the default name while explaining that spaces are allowed', () => {

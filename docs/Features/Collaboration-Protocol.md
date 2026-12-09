@@ -54,7 +54,8 @@ you deal with it.
 ## Seeing each other
 
 [How to use it](./guides/working-together.md#see-where-the-others-are). Selections, pointers and playheads appear in every
-panel you both have open. Clips and values move on your screen while the other person still drags them.
+panel you both have open. In the timeline and the preview you see them only while you are both in the same composition
+or variant. Clips and values move on your screen while the other person still drags them.
 
 ## Watching and commenting
 
@@ -251,7 +252,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
 - Joining has two steps: name, then the size of the project and where to keep the copy. The numbers come from the media list in the shared state, which the device receives before it stores anything: files, megabytes that come at once (images estimated) and the most that previews need if everything is played once. Files that are not sent are not counted. Closing the dialog in the second step sends `withdraw`: the room ends the membership if this connection's invitation created it and the person is not connected elsewhere. Closing the whole tab does not.
 - Whoever joins chooses where the own copy is kept: in this browser, or, where the browser can pick folders, in a folder. A folder copy survives cleared browser data: originals received from others go to `Shared media` in the project folder, and the room record holds the guest's secret, so the same guest comes back. A browser copy says after joining that clearing the website data removes it.
-- Save As and folder backups of a shared project are independent projects without the room.
+- Save As, Duplicate, Save permanently and folder backups of a shared project are independent projects without the room; these dialogs say so.
 - A failed attempt names the missing part: the server or nobody with the project (after 20 seconds), or the line to the
   other computer (after 60 seconds).
 - The server admits only editors that encrypt (subprotocol `masterselects-collab-2`). A project shared in a room from
@@ -265,6 +266,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - Roles: `view`, `comment`, `edit`, `manage`. Guests without an account get `comment` at most, or `edit` where the server switches on `guests`. They never manage the room and never order the edits: while nobody with an account has the project open, a guest keeps editing alone and the edits are sent later. When a guest signs in in the same browser, the account takes over the place.
 - Removing someone or lowering their role also ends all open links that would give the access back.
 - A link works for 30 days and 100 people. The room stores only the hash of its secret. Account ids and e-mail addresses are never shown to others.
+- An editor keeps fields it does not know (written by a newer version) when it edits the same clip, track, composition or media item (`foreignFields.ts`). Editors up to 3.5.5 remove them with such an edit. A clip split or copied in the older editor can lose them on the new clip.
 - Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged.
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.

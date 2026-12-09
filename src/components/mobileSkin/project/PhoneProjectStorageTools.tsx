@@ -9,6 +9,7 @@ import { Logger } from '../../../services/logger';
 import { projectFileService } from '../../../services/project/ProjectFileService';
 import { canMoveTemporaryProjects } from '../../../services/project/permanentSave/permanentSaveOptions';
 import { usePermanentSaveStatus } from '../../common/toolbar/usePermanentSaveStatus';
+import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import { PhoneStatusLine, usePhoneStatus } from '../library/phoneListUi';
 import { movePhoneTemporaryProjects, PHONE_FOLDER_BACKUP_REASON, phoneCanPickFolders } from './phoneProjectStorage';
 import { PHONE_PROJECT_STORAGE_TEST_IDS as IDS } from './phoneProjectTestIds';
@@ -82,6 +83,7 @@ export function PhoneProjectStorageTools({ projectOpen }: { projectOpen: boolean
         onClick={() => void backup()}>
         {busy === 'backup' ? 'Saving to the folder…' : pickFolders ? 'Save to a folder' : 'Save to a folder · needs a folder picker'}
       </button>
+      <SharedCopyNote className="phone-lib__note" />
       <p className="phone-lib__note">Phone projects live in this browser. Save to a folder writes a complete copy with its media into a folder you pick (picking it again adds only what changed); Export .msproj above makes one file to share.</p>
     </div>
   );

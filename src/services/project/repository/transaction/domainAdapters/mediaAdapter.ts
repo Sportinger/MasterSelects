@@ -9,6 +9,7 @@ import { signalAssetItemToProjectMetadata } from '../../../../../stores/mediaSto
 import { isStandIn } from '../../../../mediaRuntime/remoteFile';
 import { changedItems, type DomainMutationPlan } from '../domainMutationAdapter';
 import { assertListKnown, emptyPlan, existingAggregate, ensureRootField, membership, reference, replaceAggregate } from './aggregatePlan';
+import { keepForeignFields } from './foreignFields';
 import { encodedPatch } from './projectPatchCodec';
 import { granularizeStructuredPlan } from './structuredDomain';
 import { splitNestedDomain } from '../../domains/nestedOwnership';
@@ -116,5 +117,5 @@ export function prepareMediaMutation(before: MediaState, patch: Partial<MediaSta
   for (const field of ['activeCompositionId', 'openCompositionIds', 'selectedIds', 'expandedFolderIds', 'previewCompositionId', 'sourceMonitorFileId'] as const) {
     if (before[field] !== next[field]) plan.views.push({ key: `media/${field}`, value: next[field] });
   }
-  return plan;
+  return keepForeignFields(plan);
 }
