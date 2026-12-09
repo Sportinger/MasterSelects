@@ -86,8 +86,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 ### Selection
 
 - Click selects a single clip.
-- `Ctrl+Click` / `Cmd+Click` adds or removes a clip from the selection.
-- `Shift+Click` toggles only the clicked clip.
+- `Shift+Click` adds or removes only the clicked clip, without its linked partner.
 - Normal click on a linked video clip selects the linked audio clip too.
 - `Alt+drag` moves linked clips independently.
 

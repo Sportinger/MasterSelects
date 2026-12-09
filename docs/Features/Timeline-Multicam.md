@@ -14,16 +14,16 @@ You filmed a show with several cameras. Line them up by their sound, then cut li
 ## 1. Sync
 
 1. Put each camera on its own video track. The top track is camera 1.
-2. Select the clips and choose **Sync via Audio** in the right-click menu.
+2. Click the first clip, **Shift**+click the others, and choose **Sync via Audio** in the right-click menu.
 
 The clips line up and stay linked. Long recordings work too.
 
 ## 2. Cut
 
-1. Switch on **Multicam** in the Multi Preview.
+1. Open the **Multi Preview**: click **+** in a tab bar, then **Editing**. Switch on **Multicam** there.
 2. Press play and cut with **1** to **4**.
 
-The first time, only the top camera stays in the picture, and the other tracks are cleared. Nothing is lost: a key brings the other camera back at the right moment.
+The first time, the top camera stays in the picture wherever it has film, and the other tracks are cleared there. Nothing is lost: a key brings the other camera back at the right moment.
 
 | When | A number key… |
 |---|---|

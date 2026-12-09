@@ -38,7 +38,7 @@ The zoom follows the pointer. **Settings → General → Timeline → Zoom Ancho
 
 **M** sets a marker at the playhead. Right-click it to jump or play from there.
 
-- **Stop Marker:** playback pauses when it gets there. Good for shows.
+- **Stop Marker:** right-click the marker and choose **Enable Stop Marker**. Playback pauses when it gets there. Good for shows.
 - **MIDI:** tie a key of your controller to a marker: jump, play from there, or jump and stop.
 
 ## Rulers
