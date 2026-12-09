@@ -8,8 +8,12 @@ import { ReviewerAccessRevokedError } from './lib/reviewerAccess';
 
 const VISIT_RETENTION_TTL_SECONDS = 180 * 24 * 60 * 60;
 
+function isUpgradeResponse(response: Response): boolean {
+  return response.status === 101 || Boolean((response as { webSocket?: unknown }).webSocket);
+}
+
 function withHeaders(response: Response, request: Request): Response {
-  if (response.status === 101 || (response as { webSocket?: unknown }).webSocket) return response;
+  if (isUpgradeResponse(response)) return response;
 
   const headers = new Headers(response.headers);
   const { pathname } = new URL(request.url);
@@ -247,7 +251,11 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       // `null` means no guest identity may be minted for this request (no
       // attributable address, or the per-address budget is exhausted); the
       // route then answers as it does for any anonymous caller.
-      const guest = await ensureGuestAccess(context.env, context.request);
+      // A WebSocket upgrade cannot carry a new cookie back (a 101 response cannot be rebuilt), so a
+      // guest minted here would be orphaned and drain the address's mint budget. Upgrades only use an
+      // existing guest cookie; the editor gets one from /api/me before it opens a socket.
+      const isUpgradeRequest = context.request.headers.get('Upgrade')?.toLowerCase() === 'websocket';
+      const guest = await ensureGuestAccess(context.env, context.request, { mint: !isUpgradeRequest });
       context.data.guestUser = guest?.user ?? null;
       guestSetCookie = guest?.setCookie ?? null;
     } catch {
@@ -266,7 +274,14 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   }
 
   const response = await context.next();
-  const responseWithGuestCookie = guestSetCookie
+  // A WebSocket upgrade (101) cannot be rebuilt: the Response constructor throws for status 101,
+  // which surfaced as Cloudflare error 1101 on /api/direct-codex/ws. Upgrades mint no guest (above);
+  // should a cookie still be pending, the upgrade goes out unchanged and the slip is logged.
+  const isUpgrade = isUpgradeResponse(response);
+  if (guestSetCookie && isUpgrade) {
+    console.error(`[middleware] guest cookie minted for the WebSocket upgrade of ${pathname} and dropped`);
+  }
+  const responseWithGuestCookie = guestSetCookie && !isUpgrade
     ? new Response(response.body, {
         headers: (() => {
           const headers = new Headers(response.headers);

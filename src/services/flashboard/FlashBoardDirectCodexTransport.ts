@@ -44,7 +44,7 @@ import {
   startOrResumeDirectCodexThread,
 } from './FlashBoardDirectCodexThreadSession';
 import { resolveDirectModelProfile } from './FlashBoardDirectModelProfile';
-import { directCodexUnavailableMessage } from './FlashBoardDirectCodexAvailability';
+import { DIRECT_CODEX_OPEN_TIMEOUT_MS, directCodexUnavailableMessage } from './FlashBoardDirectCodexAvailability';
 import { getActiveAgentRequestId, runAgentRequestWrites } from '../aiTools/agentTransaction';
 import { Logger } from '../logger';
 
@@ -618,6 +618,14 @@ async function runDirectCodexChat(
   });
 
   const opened = new Promise<void>((resolve, reject) => {
+    // An upgrade that nobody answers keeps the socket CONNECTING forever; the chat must not think for minutes.
+    const openTimer = setTimeout(() => {
+      if (socket.readyState !== WebSocket.CONNECTING) return;
+      failUnavailable(`did not open within ${DIRECT_CODEX_OPEN_TIMEOUT_MS / 1000} s`);
+      reject(new Error(directCodexUnavailableMessage()));
+      socket.close();
+    }, DIRECT_CODEX_OPEN_TIMEOUT_MS);
+    for (const type of ['open', 'close'] as const) socket.addEventListener(type, () => clearTimeout(openTimer), { once: true });
     socket.addEventListener('open', () => resolve(), { once: true });
     socket.addEventListener('error', () => reject(new Error(directCodexUnavailableMessage())), { once: true });
     socket.addEventListener('close', () => reject(new Error(directCodexUnavailableMessage())), { once: true });
