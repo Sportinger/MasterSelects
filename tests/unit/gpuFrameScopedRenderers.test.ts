@@ -207,7 +207,7 @@ describe('GaussianSplatGpuRenderer GPU sort streams', () => {
     const splatBuffer = buffer(`${label}-data`);
     const identityIndexBuffer = buffer(`${label}-identity`);
     return {
-      splatBuffer, identityIndexBuffer, splatCount, framesSinceSort: 0,
+      splatBuffer, identityIndexBuffer, splatCount,
       bindGroup: { entries: [{ binding: 0, resource: { buffer: splatBuffer } }, { binding: 1, resource: { buffer: identityIndexBuffer } }] },
       workerSorter: null, workerSortedBindGroup: null, activeWorkerSortedBindGroup: null,
     };
@@ -323,6 +323,21 @@ describe('GaussianSplatGpuRenderer GPU sort streams', () => {
     expect(released.toSorted()).toEqual(keys.toSorted());
     expect(streams.get('b')).toBe(other);
     expect(streams.get('a', 'left')).not.toBe(left);
+  });
+
+  it('keeps a separate stream per view and releases only the closed view', () => {
+    const streams = new SplatDrawStreams();
+    const main = streams.get('a');
+    const front = streams.get('a', undefined, 'edit-front');
+    const frontBranch = streams.get('a', 'left', 'edit-front');
+    expect(main.key).toBe('a');
+    expect(new Set([main.key, front.key, frontBranch.key]).size).toBe(3);
+    expect(front.viewKey).toBe('edit-front');
+
+    const released: string[] = [];
+    streams.releaseView('edit-front', (key) => released.push(key));
+    expect(released.toSorted()).toEqual([front.key, frontBranch.key].toSorted());
+    expect(streams.get('a')).toBe(main);
   });
 
   it('releases streams that stop being drawn, e.g. a deleted graph branch', () => {

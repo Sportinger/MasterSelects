@@ -87,7 +87,6 @@ function makeScene(bindGroup: unknown) {
     splatCount: 1,
     identityIndexBuffer: { label: 'identity-index-buffer' },
     bindGroup,
-    framesSinceSort: 0,
     sortedBindGroup: null,
     workerSorter: null,
     workerSortedBindGroup: null,
@@ -210,7 +209,7 @@ describe('GaussianSplatGpuRenderer camera uniforms', () => {
     const workerOrderBuffer = { label: 'worker-order-buffer' };
     const workerSorter = {
       orderBuffer: workerOrderBuffer,
-      hasSortedOrder: true,
+      hasSortedOrderFor: vi.fn(() => true),
       requestSort: vi.fn(),
       applyPending: vi.fn(() => 1),
     };
@@ -329,7 +328,7 @@ describe('GaussianSplatGpuRenderer camera uniforms', () => {
       ],
     });
     expect(workerSorter.requestSort).toHaveBeenCalled();
-    expect(workerSorter.applyPending).toHaveBeenCalledWith(device.queue);
+    expect(workerSorter.applyPending).toHaveBeenCalledWith(device.queue, 'main');
 
     const splatDataBindGroup = renderPasses[0]?.setBindGroup.mock.calls.find(
       ([slot]) => slot === 0,

@@ -487,6 +487,16 @@ Gaussian splat clips are imported through the SuperSplat-compatible `@playcanvas
   0.075 px² (PlayCanvas' 0.3 in its doubled focal units), splats are dropped only when their
   half-extent stays under about one pixel, and both the worker and the GPU sorter order splats by
   radial camera distance, so rotating the camera does not reorder splats at the screen edges.
+- Splats show in the orthographic edit views (Front, Side, Top) at the same place and size as
+  the planes and meshes around them: there the shader projects each splat with a constant
+  Jacobian (no depth terms), both sorters order by view depth instead of radial distance, and
+  the clip's Near/Far cutoffs do not apply, because they measure distance from the camera
+  view's eye; the Gaussian tab says so below Near Plane and Far Plane. The edit view's own near
+  and far planes still clip.
+- Every view that shows a splat (the main output, each edit view, extra previews) keeps its own
+  depth order, cull count and sort cadence. Before, all views shared one order per clip, so a
+  view could draw the order sorted for another camera: in the 3D workspace the perspective view
+  showed a garden scan's grass over its flowers. Closing a view frees its order buffers.
 - View-dependent color: spherical harmonics bands 1-3 (`f_rest_*`, e.g. from `.ply`, `.sog`,
   `.spz`) are kept at load time in a compact layout (per-splat float scale plus one byte per
   coefficient, about 52 bytes per splat for all three bands) and evaluated in the vertex shader
