@@ -232,6 +232,14 @@ function commit(clip: TimelineClip, working: TimelineClip, planned: PlannedWrite
 }
 
 export async function handleSetClipProperties(args: Record<string, unknown>): Promise<ToolResult> {
+  return setClipPropertiesNow(args);
+}
+
+/**
+ * The synchronous core of setClipProperties, for callers that write after an await and must run it inside
+ * their tool transaction (createClip).
+ */
+export function setClipPropertiesNow(args: Record<string, unknown>): ToolResult {
   const timeline = useTimelineStore.getState();
   const clip = timeline.clips.find((candidate) => candidate.id === args.clipId);
   if (!clip) return { success: false, error: `Clip not found: ${String(args.clipId)}` };

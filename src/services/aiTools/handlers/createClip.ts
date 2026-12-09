@@ -10,7 +10,8 @@ import { handleCreateTextClip } from './text';
 import { handleCreateSolidClip } from './generatedClips';
 import { handleCreateMotionShapeClip } from './motionDesign';
 import { handleAddClipSegment, findOverlappingClip } from './clips/addSegment';
-import { describeClipKind, handleSetClipProperties } from './clipProperties';
+import { describeClipKind, setClipPropertiesNow } from './clipProperties';
+import { captureToolTransaction } from '../toolTransaction';
 
 export const CREATE_CLIP_TYPES = ['camera', 'light', 'model', 'shape', 'solid', 'text', 'video'] as const;
 type CreateClipType = typeof CREATE_CLIP_TYPES[number];
@@ -116,6 +117,9 @@ export async function handleCreateClip(args: Record<string, unknown>): Promise<T
     return { success: false, error: 'properties must map property paths to values, as describeClip lists them.' };
   }
   const start = startArg ?? useTimelineStore.getState().playheadPosition;
+  // Writes after the creator's await must join this tool's transaction, or the project repository refuses them
+  // (the new clip belongs to the tool's open transaction) and a refused property could not roll the clip back.
+  const transaction = captureToolTransaction('createClip');
 
   const created = type === 'camera' || type === 'light' || type === 'model'
     ? await createSceneObject(type, args, start, durationArg ?? DEFAULT_DURATION)
@@ -123,11 +127,12 @@ export async function handleCreateClip(args: Record<string, unknown>): Promise<T
   if ('error' in created) return { success: false, error: created.error };
 
   if (typeof args.name === 'string' && args.name.trim()) {
-    useTimelineStore.getState().updateClip(created.clipId, { name: args.name.trim() });
+    const name = args.name.trim();
+    transaction.run(() => useTimelineStore.getState().updateClip(created.clipId, { name }));
   }
   let changed: unknown;
   if (properties && Object.keys(properties).length > 0) {
-    const set = await handleSetClipProperties({ clipId: created.clipId, values: properties });
+    const set = transaction.run(() => setClipPropertiesNow({ clipId: created.clipId, values: properties }));
     if (!set.success) {
       return { success: false, error: `The ${type} clip was not kept: ${set.error}`, data: set.data };
     }
