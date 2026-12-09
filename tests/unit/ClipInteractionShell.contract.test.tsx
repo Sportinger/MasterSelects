@@ -832,11 +832,19 @@ describe('ClipInteractionShell contract', () => {
       const rendered = render(<ClipInteractionShell {...props} />);
       unmount = rendered.unmount;
       const { container } = rendered;
+      const folded = container.querySelector<HTMLElement>('.clip-audio-edit-stack');
+
+      // A 48 px clip is too low for the full bar: it folds into its count so the clip stays visible.
+      expect(folded?.classList.contains('compact')).toBe(true);
+      expect(folded?.querySelector('button[title*="Boost"]')).toBeNull();
+      expect(folded?.textContent).not.toMatch(/Bake|Clear/);
+      const count = folded?.querySelector<HTMLElement>('button.clip-audio-edit-stack-count');
+      expect(count?.textContent).toBe('1/1');
+      fireEvent.click(count as HTMLElement);
+
       const stack = container.querySelector<HTMLElement>('.clip-audio-edit-stack');
       const operationButton = stack?.querySelector<HTMLElement>('button[title*="Boost"]');
-
-      expect(stack).toBeTruthy();
-      expect(stack?.querySelector('.clip-audio-edit-stack-count')?.textContent).toBe('1/1');
+      expect(stack?.textContent).toMatch(/Bake.*Unbake.*Clear/);
       expect(operationButton).toBeTruthy();
 
       fireEvent.click(operationButton as HTMLElement);
@@ -853,6 +861,40 @@ describe('ClipInteractionShell contract', () => {
     } finally {
       unmount?.();
     }
+  });
+
+  it('shows the full audio edit bar at once on a tall clip', () => {
+    const base = createShellProps();
+    const props = createShellProps({
+      clip: {
+        ...base.clip,
+        name: 'clip.wav',
+        source: { type: 'audio' },
+        audioState: {
+          editStack: [
+            { id: 'gain-op', type: 'gain', enabled: true, timeRange: { start: 0.5, end: 1.5 }, params: { label: 'Boost', gainDb: 3 }, createdAt: 1 },
+          ],
+        },
+      },
+      geometry: { ...base.geometry, clip: rect({ x: 40, y: 8, width: 160, height: 72 }) },
+      mountState: { clipId: 'clip-a', shouldMount: true, reasons: ['audio-region-active'], hasActiveAudioRegion: true },
+      activeModules: {
+        audioRegion: {
+          slot: 'audio-region',
+          enabled: true,
+          selection: { clipId: 'clip-a', trackId: 'track-video', startTime: 2, endTime: 4, sourceInPoint: 1, sourceOutPoint: 3 },
+          mode: 'select',
+          audioFocusMode: true,
+        },
+      },
+      commands: { onModuleCommand: vi.fn() },
+    });
+    const { container, unmount } = render(<ClipInteractionShell {...props} />);
+    const stack = container.querySelector<HTMLElement>('.clip-audio-edit-stack');
+    expect(stack?.classList.contains('compact')).toBe(false);
+    expect(stack?.querySelector('button[title*="Boost"]')).toBeTruthy();
+    expect(stack?.textContent).toMatch(/Bake.*Unbake.*Clear/);
+    unmount();
   });
 
   it('selects existing audio edit operation overlays from the shell', () => {

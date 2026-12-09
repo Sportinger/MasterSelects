@@ -656,6 +656,7 @@ function ClipAudioRegionControlsActive({
         <ClipAudioEditStackControls
           operations={operations}
           activeCount={activeAudioEditCount}
+          clipHeight={context.geometry.clip.height}
           audioBakePending={audioBakePending}
           canUnbakeAudioEditStack={canUnbakeAudioEditStack}
           onMouseDown={handleAudioEditStackMouseDown}

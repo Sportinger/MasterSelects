@@ -33,6 +33,8 @@ Nothing is written to your file. All changes of a clip are listed under **Audio 
 
 **Bake** writes them into a new WAV in the **Baked Audio** folder. **Unbake** goes back, as long as the original is still in the project.
 
+The same buttons sit in the clip while a piece is marked. On a low track they fold into a small count such as **1/2**, so the clip stays visible. Click it to unfold them.
+
 ## Waveforms
 
 The **View** menu offers **Compact**, **Detailed** and **Spectral Audio**. **Audio Region Markers** hides the marks, not the edits.
