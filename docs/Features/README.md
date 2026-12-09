@@ -264,6 +264,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | Document | Description |
 |---|---|
 | [AI chat](./AI-Integration.md) | Hosted kernel chat, public editor-tool boundary, segmentation, transcription, and bridge behavior |
+| [Agent access](./Agent-Access.md) | Let a coding agent in your browser read and edit the open project through `window.masterselects.agent` |
 | [Generate media](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
 | [FlashBoard](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with the chat models Fast, Medium and Slow |
 | [Story Workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |

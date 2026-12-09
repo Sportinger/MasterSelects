@@ -6,6 +6,7 @@ import { getStemSeparationService } from './services/audio/stemSeparation';
 import { startEditorAgentTimelinePersistence } from './services/agentTimeline/runtime/persistence/editorPersistenceBootstrap';
 import { ensureMetronomeScheduler } from './services/audio/metronomeScheduler';
 import { pruneExportSpills } from './engine/export/exportDiskSpill';
+import { startAgentAccess } from './services/aiTools/agentAccess/pageAgentApi';
 
 // Runtime diagnostics and the error reporter are installed by
 // `src/bootDiagnostics.ts` (first import of main.tsx), before this chunk loads.
@@ -65,6 +66,10 @@ if (import.meta.env.DEV) {
   // bring their own model and harness; production builds do not expose it.
   void import('./services/aiTools/bridge');
 }
+
+// Agent access: `window.masterselects.agent` exists in every build, but only while the user has switched it
+// on in Preferences (off by default). It runs the same tools under the caller `agentAccess`.
+startAgentAccess();
 
 // A finished long export stays on disk until its download is done; free that space some time after start.
 window.setTimeout(() => { void pruneExportSpills(); }, 30_000);
