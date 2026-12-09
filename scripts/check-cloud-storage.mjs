@@ -36,6 +36,8 @@ async function person(name, login) {
   const context = await chromium.launchPersistentContext(profiles[name], { channel: 'chrome', headless: true, viewport: { width: 1400, height: 850 },
     args: ['--mute-audio', '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] });
   open.add(context);
+  // A test run must not show up in the deployment's analytics, logs or diagnostics.
+  await context.route(/\/api\/(analytics|logs|visits)(\/|\?|$)/, route => route.fulfill({ status: 204, body: '' }));
   const page = context.pages()[0] ?? await context.newPage(), who = { name, page, context, room: null };
   page.on('websocket', socket => { const id = /\/api\/collab\/rooms\/([^/?]+)/.exec(socket.url())?.[1]; if (id) who.room = id; });
   page.on('pageerror', error => console.log(`      ${name} pageerror ${String(error).slice(0, 160)}`));
