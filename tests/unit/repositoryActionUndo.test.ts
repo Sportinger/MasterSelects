@@ -7,10 +7,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.unmock('../../src/stores/mediaStore');
 vi.unmock('../../src/services/fileSystemService');
 vi.mock('../../src/stores/mediaStore/init', () => ({ triggerTimelineSave: vi.fn(), establishTimelineCompositionSaveBaseline: vi.fn() }));
+const syncTarget = vi.hoisted(() => ({ start: 10 }));
 vi.mock('../../src/services/audioSync', async original => ({ ...await original<object>(), audioSync: { syncTimelineClipsViaAudio: vi.fn(async () => ({
   masterClipId: 'a', masterAudioClipId: 'a', failures: [], alignments: [
     { clipId: 'a', audioClipId: 'a', offsetSeconds: 0, targetStartTime: 0, peakRatio: 1, confidence: 'high', method: 'cross-correlation' },
-    { clipId: 'b', audioClipId: 'b', offsetSeconds: 2, targetStartTime: 10, peakRatio: 1, confidence: 'high', method: 'cross-correlation' }] })) } }));
+    { clipId: 'b', audioClipId: 'b', offsetSeconds: 2, targetStartTime: syncTarget.start, peakRatio: 1, confidence: 'high', method: 'cross-correlation' }] })) } }));
 const diagnostics = vi.hoisted(() => ({ report: vi.fn() }));
 vi.mock('../../src/services/diagnostics/diagnosticReporter', async original => ({ ...await original<object>(), reportRuntimeError: diagnostics.report }));
 // Baking audio: render and decode are browser work; the import path, its store writes and the clip change stay real.
@@ -112,7 +113,7 @@ function shown(): string {
     .toSorted((first, second) => first.id.localeCompare(second.id));
   const files = useMediaStore.getState().files.map(({ id, dataLevels, remoteColorGrade }) => ({ id, dataLevels, remoteColorGrade }));
   const folders = useMediaStore.getState().folders.map(({ id, name }) => ({ id, name }));
-  return canonicalJson({ clips, regions: T().videoBakeRegions, files, folders });
+  return canonicalJson({ clips, tracks: T().tracks.map(({ id, type }) => ({ id, type })), regions: T().videoBakeRegions, files, folders });
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -147,7 +148,9 @@ const cases: UndoCase[] = [
     prepare: () => T().applyDetectedSilenceRemoval('a', { ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }] }),
     run: async () => { expect(await T().bakeClipAudioEditStack('a')).toBeTruthy(); } },
   { action: 'replace a clip source with a composition', run: async () => { expect(await T().replaceClipSourceWithComposition('w', 'scene')).toBe(true); } },
-  { action: 'sync via audio', run: () => T().syncClipsViaAudio(['v', 'w'], 'v') },
+  { action: 'sync via audio', prepare: () => { syncTarget.start = 10; }, run: () => T().syncClipsViaAudio(['v', 'w'], 'v') },
+  { action: 'sync via audio onto covered clips (they move to a free track)', prepare: () => { syncTarget.start = 2; },
+    run: async () => { await T().syncClipsViaAudio(['v', 'w'], 'v'); expect(T().tracks.length).toBeGreaterThan(2); } },
 ];
 
 
