@@ -130,7 +130,7 @@ export function createTimelineClipCanvasChromeOverlays(input: {
     // body preview MUST NOT also get a type-icon pictogram overlay on top of it:
     // the icon is redundant clutter that hurts legibility. Extend this set when a
     // new clip type gains a body preview; do not add chrome over the preview.
-    // See docs/Features/Timeline.md ("never perturb the clip previsualization").
+    // See docs/Features/Timeline-Internals.md ("never perturb the clip previsualization").
     const hasBodyPreview =
       iconType === 'midi' ||
       iconType === 'audio' ||

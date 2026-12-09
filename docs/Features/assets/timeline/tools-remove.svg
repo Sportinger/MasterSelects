@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 370" width="820" height="370" role="img" aria-label="Four ways to remove material, each with a row before and a row after" font-family="system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd54a"/></marker></defs>
+<rect width="820" height="370" rx="14" fill="#15171a"/>
+<text x="24" y="40" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Delete</text>
+<text x="24" y="81" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="80" y="58" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="58" width="100" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="230.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="280" y="58" width="110" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="335.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="24" y="133" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="80" y="110" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="110" width="100" height="34" rx="4" fill="none" stroke="#4a4f57" stroke-opacity="1" stroke-width="2" stroke-dasharray="6 5" opacity="1"/>
+<rect x="280" y="110" width="110" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="335.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="426" y="40" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Ripple Delete</text>
+<text x="426" y="81" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="482" y="58" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="58" width="100" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="632.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="682" y="58" width="110" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="737.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="426" y="133" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="482" y="110" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="110" width="110" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="637.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<line x1="782" y1="127" x2="702" y2="127" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+<text x="24" y="218" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Lift Range</text>
+<text x="24" y="259" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="80" y="236" width="150" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="155.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="230" y="236" width="160" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="310.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<text x="24" y="311" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="80" y="288" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="288" width="110" height="34" rx="4" fill="none" stroke="#4a4f57" stroke-opacity="1" stroke-width="2" stroke-dasharray="6 5" opacity="1"/>
+<rect x="290" y="288" width="100" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="340.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<text x="426" y="218" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Extract Range</text>
+<text x="426" y="259" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="482" y="236" width="150" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="557.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="632" y="236" width="160" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="712.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<text x="426" y="311" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="482" y="288" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="288" width="100" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="632.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<line x1="782" y1="305" x2="692" y2="305" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+</svg>

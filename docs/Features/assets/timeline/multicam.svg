@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 290" width="820" height="290" role="img" aria-label="Three camera tracks; at every moment exactly one camera has a clip. The sound runs through." font-family="system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd54a"/></marker></defs>
+<rect width="820" height="290" rx="14" fill="#15171a"/>
+<text x="24" y="50" font-size="18" fill="#e8eaed" font-weight="600" text-anchor="start">1 Wide</text>
+<rect x="120" y="22" width="676" height="42" rx="4" fill="#2a2e34" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<rect x="124" y="24" width="128" height="38" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="188.0" y="49.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Wide</text>
+<rect x="554" y="24" width="118" height="38" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="613.0" y="49.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Wide</text>
+<text x="24" y="104" font-size="18" fill="#e8eaed" font-weight="600" text-anchor="start">2 Close</text>
+<rect x="120" y="76" width="676" height="42" rx="4" fill="#2a2e34" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<rect x="254" y="78" width="168" height="38" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="338.0" y="103.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Close</text>
+<text x="24" y="158" font-size="18" fill="#e8eaed" font-weight="600" text-anchor="start">3 Side</text>
+<rect x="120" y="130" width="676" height="42" rx="4" fill="#2a2e34" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<rect x="424" y="132" width="128" height="38" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="488.0" y="157.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Side</text>
+<rect x="674" y="132" width="108" height="38" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="728.0" y="157.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Side</text>
+<text x="24" y="212" font-size="18" fill="#e8eaed" font-weight="600" text-anchor="start">Sound</text>
+<rect x="120" y="184" width="676" height="42" rx="4" fill="#2f6b55" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<polyline points="124,213 131,200 138,207 145,206 152,201 159,212 166,212 173,201 180,206 187,207 194,200 201,213 208,211 215,202 222,205 229,208 236,199 243,197 250,210 257,203 264,204 271,209 278,198 285,198 292,209 299,204 306,203 313,210 320,197 327,199 334,208 341,205 348,202 355,211 362,213 369,200 376,207 383,206 390,201 397,212 404,212 411,201 418,206 425,207 432,200 439,213 446,211 453,202 460,205 467,208 474,199 481,197 488,210 495,203 502,204 509,209 516,198 523,198 530,209 537,204 544,203 551,210 558,197 565,199 572,208 579,205 586,202 593,211 600,213 607,200 614,207 621,206 628,201 635,212 642,212 649,201 656,206 663,207 670,200 677,213 684,211 691,202 698,205 705,208 712,199 719,197 726,210 733,203 740,204 747,209 754,198 761,198 768,209 775,204 782,203" fill="none" stroke="#9fe0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="410" y="266" font-size="16" fill="#bdc1c6" font-weight="400" text-anchor="middle">Key 1, 2 or 3 switches the camera. The sound stays in one piece.</text>
+</svg>

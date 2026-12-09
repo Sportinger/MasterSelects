@@ -56,10 +56,10 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | Document | Description |
 |---|---|
 | [Welcome](../../docs-site/src/content/docs/getting-started/welcome.md) | What MasterSelects is and where to start |
+| [Your first edit](./guides/your-first-edit.md) | Create a project, import, put clips on the timeline, trim, split and export |
 | [Overview](./README.md) | What the editor can do, with a link to each feature page |
 
 <!-- planned:
-| [Your first edit](./guides/your-first-edit.md) | Create a project, import, put clips on the timeline, trim, split and export |
 | [The editor at a glance](./guides/editor-at-a-glance.md) | The main areas of the editor and what each one is for |
 | [System requirements and browsers](./guides/system-requirements.md) | WebGPU, Chrome/Edge/Firefox preview, Linux, iPad and Android |
 -->
@@ -69,6 +69,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | Document | Description |
 |---|---|
 | [Using effects](./Effects.md) | Add, adjust, compare, reorder and animate effects; parameter sources, styles, presets and the node setup |
+| [Editing ideas](./guides/editing-ideas.md) | Three things to try on the timeline: sound first, a held moment and cuts on the beat |
 | [Build your first node graph](./guides/first-node-graph.md) | Two effects, one control and one cable, step by step |
 | [Node ideas](./guides/node-ideas.md) | Three small graphs to rebuild: a look, a pulse on the beat and a walking figure |
 | [Working together](./guides/working-together.md) | Share a project with a link, edit it together, work offline, try variants and get feedback |
@@ -171,7 +172,16 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Timeline](./Timeline.md) | Tracks, clips, nested comps, markers, selection, and editing flow |
+| [Timeline](./Timeline.md) | What the timeline is, the three basic moves, ideas and the way to every other page |
+| [Select, move and copy clips](./Timeline-Editing.md) | Selection, moving, trimming, snapping, copy and paste |
+| [Timeline tools](./Timeline-Tools.md) | Trim, cut and placement tools, each with a before and after picture |
+| [Tracks](./Timeline-Tracks.md) | Headers, order, height, colours, keyframe lanes and the pick whip |
+| [Clip types](./Timeline-Clips.md) | What you can put on a track and what is special about it |
+| [Freeze, loop and warp](./Timeline-Speed.md) | Hold a frame, repeat a shot or bend its time |
+| [Edit sound on the timeline](./Timeline-Audio-Regions.md) | Change the level or add an effect on one piece of a sound clip |
+| [Play, zoom and mark](./Timeline-Navigation.md) | Playback keys, zoom, markers, rulers and the compact toolbar |
+| [Compositions and transitions](./Timeline-Compositions.md) | Many layers in one clip, and blends between clips |
+| [Multicam](./Timeline-Multicam.md) | Sync cameras by sound and cut with the number keys |
 | [Track groups](./Track-Groups.md) | Fold tracks into named, nestable groups with shared eye, mute, solo and lock |
 | [Preview and playback](./Preview.md) | Main preview, source monitor, output windows, RAM preview, and target routing |
 | [Keyframes](./Keyframes.md) | Animated properties, shared keyframe nodes, effect params, masks, fades, easing, and visibility rules |
@@ -184,10 +194,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Image Mode](./Image-Mode.md) | Image documents as still compositions, Image workspace layout, Layers panel, entry points, and current limitations |
 | [Notebook](./Documents.md) | Project notes, scene and label marks, linked passages, document import with original views, and screenplay layout and export |
 | [Annotations](./Annotations.md) | Timed notes on compositions and source media: Annotations panel, ruler bars with drag/trim/keyboard nudge, clip linking, reader popover, project persistence |
-
-<!-- planned:
-| [Timeline tools](./Timeline-Tools.md) | Ripple, roll, slip, slide, range and placement, with diagrams |
--->
 
 ### Media and Projects
 <!-- docs-sidebar: collapsed -->
@@ -304,6 +310,9 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Node groups](./Node-Groups.md) | The bundled node groups and how the effects use them |
 | [Node Catalog](./Node-Catalog.md) | Registered building blocks, typed contracts, implementation ownership and reuse boundaries |
 | [Inspector Performance](./Inspector-Performance.md) | Worker-prepared image graph controls, bounded drag updates, and shared undo transactions |
+| [Timeline internals](./Timeline-Internals.md) | Store, components, canvas drawing, large compositions and playback |
+| [Timeline edits: inside](./Timeline-Edit-Internals.md) | Clip types, edit operations, tools, multicam and parenting |
+| [Freeze, loop and warp: inside](./Timeline-Retiming-Internals.md) | The contracts of the three retiming modes |
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |
 | [Transition Compositions](./Transition-Compositions.md) | Mapped-v3 transition source layout, templates, parity, and explicit legacy upgrades |
 | [Audio architecture](./Audio-Workstation.md) | Audio architecture, timeline detail mode, docked mixer, artifact refs, and analysis efficiency |
@@ -324,7 +333,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Documentation Website](./Documentation-Site.md) | The /docs site: page sync, sidebar, page templates, media rules, build and hosting |
 
 <!-- planned:
-| [Timeline internals](./Timeline-Internals.md) | Timeline store, clip actions and rendering internals |
 | [Media panel internals](./Media-Internals.md) | Import pipeline, media store and relinking internals |
 -->
 

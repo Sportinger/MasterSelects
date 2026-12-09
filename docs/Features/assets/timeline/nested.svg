@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 250" width="820" height="250" role="img" aria-label="A composition called Title with three layers appears as one clip in the main composition" font-family="system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd54a"/></marker></defs>
+<rect width="820" height="250" rx="14" fill="#15171a"/>
+<text x="26" y="38" font-size="18" fill="#e8eaed" font-weight="700" text-anchor="start">Main composition</text>
+<rect x="26" y="54" width="180" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="116.0" y="77.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Scene 1</text>
+<rect x="208" y="54" width="180" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="298.0" y="77.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Title</text>
+<rect x="390" y="54" width="200" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="490.0" y="77.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Scene 2</text>
+<text x="60" y="186" font-size="18" fill="#e8eaed" font-weight="700" text-anchor="start">Inside</text>
+<text x="60" y="210" font-size="18" fill="#e8eaed" font-weight="700" text-anchor="start">&quot;Title&quot;</text>
+<rect x="206" y="148" width="390" height="90" rx="4" fill="#24282e" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<rect x="216" y="154" width="370" height="24" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="401.0" y="172.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Text</text>
+<rect x="216" y="181" width="370" height="24" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="401.0" y="199.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Shape</text>
+<rect x="216" y="208" width="370" height="24" rx="4" fill="#4a4f57" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="401.0" y="226.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">Background</text>
+<polyline points="208,90 206,148" fill="none" stroke="#c9952f" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<polyline points="388,90 596,148" fill="none" stroke="#c9952f" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="620" y="186" font-size="16" fill="#bdc1c6" font-weight="400" text-anchor="start">Double-click</text>
+<text x="620" y="208" font-size="16" fill="#bdc1c6" font-weight="400" text-anchor="start">to go inside</text>
+</svg>
