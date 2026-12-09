@@ -46,7 +46,8 @@ it, so the history store's `captureSnapshot` has nothing to do in a repository s
 outside every action, transaction and background write (after an await, from a timer, or a direct
 `setState` from a service) would become its own revision `Modify <domain>`, and Ctrl+Z would take back
 only that fragment. The runtime logs such a write once per caller with its fields (`EditorMutation`,
-`transaction/editorUnscopedWrites.ts`). A service command with several writes runs as one named action
+`transaction/editorUnscopedWrites.ts`); production builds also send it once per caller as a diagnostic
+event (`editor_unscoped_write`: domain, field names and code location, never values). A service command with several writes runs as one named action
 (`runEditorAction`: color grade commands, data levels, the editable terrain HUD). An async action whose
 result arrives in phases after awaits runs them through `runEditorAsyncAction`
 (`transaction/editorTransactionBinding.ts`): the phases form one revision that opens with the first
