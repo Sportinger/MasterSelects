@@ -1,4 +1,4 @@
-import type { TimelineClip } from '../../../types';
+import type { TimelineClip } from '../../../types/timeline';
 import type { Keyframe, TimelineStore } from '../types';
 import { endBatch, startBatch } from '../../historyStore';
 import { addNewClips } from '../helpers/newClipPlacement';

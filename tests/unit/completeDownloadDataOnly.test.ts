@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TimelineClip, TimelineTrack } from '../../src/types';
+import type { TimelineClip, TimelineTrack } from '../../src/types/timeline';
 import { completeDownload } from '../../src/stores/timeline/clip/completeDownload';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { thumbnailCacheService } from '../../src/services/thumbnailCacheService';
