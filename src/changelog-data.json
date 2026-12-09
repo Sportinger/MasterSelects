@@ -2,6 +2,12 @@
   {
     "date": "2026-12-10",
     "type": "improvement",
+    "title": "MasterSelects 3.7.9",
+    "description": "New look for signing in, the account and the plans: a clear Sign in button at the top right, sign-in in three steps, credits in gold, and plans that show the credits you get in large numbers."
+  },
+  {
+    "date": "2026-12-10",
+    "type": "improvement",
     "title": "MasterSelects 3.7.8",
     "description": "Cloud storage of shared projects: when a project grows within a month that is already paid, the rest of that month is charged for the new size, and the dialog says so. Keeping the media and the originals of a shared project in the cloud is being tested and is not open to everyone yet."
   },
