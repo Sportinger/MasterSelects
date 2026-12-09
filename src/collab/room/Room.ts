@@ -28,6 +28,10 @@ export interface RoomRecord {
   /** The host that left. */ left?: string | null;
   /** The cloud storage of this room is paid (functions/lib/cloudStorage.ts): managers may move it into the cloud. */
   cloud?: boolean;
+  /** Not paid for too long (functions/lib/cloudEnforcement.ts): read-only, it serves its state and takes nothing new. */
+  locked?: boolean;
+  /** Switched off while the room kept the project: it drops it once a device reports having all of it. */
+  discardWhenSynced?: boolean;
 }
 export interface RoomStorage {
   read(): RoomRecord | null;
@@ -81,7 +85,7 @@ export class Room {
     this.store = store;
     this.wake = wake;
     this.now = now;
-    this.sequencer = new Sequencer(store, now, pace);
+    this.sequencer = new Sequencer(store, now, pace, () => this.storage.read()?.locked === true);
   }
   /** The person who shares the project opens the room and manages it. */
   create(owner: RoomIdentity): boolean {
@@ -176,6 +180,7 @@ export class Room {
       case 'position':
         link.position = message.position;
         this.remember(link);
+        this.discardIfSynced(message.position);
         this.elect();
         break;
       case 'hosting':
@@ -220,6 +225,44 @@ export class Room {
     const record = this.storage.read();
     if (!record) return false;
     if (record.cloud !== cloud) this.storage.save({ ...record, cloud });
+    // Switched off: the room itself goes back to the devices, whether or not a browser is open to ask for it.
+    if (!cloud && record.mode === 'room') {
+      this.toDevices();
+      this.storage.save({ ...this.record, discardWhenSynced: true });
+    } else if (cloud && record.discardWhenSynced) this.storage.save({ ...this.record, discardWhenSynced: false });
+    return true;
+  }
+  /** Whether the room still keeps project content (a state or operations). */
+  hasContent(): boolean {
+    const room = this.store.room();
+    return !!room && (room.snapshot !== null || room.head > room.floor);
+  }
+  /** A device reported its place: once one has everything the switched-off room kept, the room drops it. */
+  private discardIfSynced(position: OrderPosition): void {
+    const record = this.record, room = this.store.room();
+    if (!record.discardWhenSynced || record.mode !== 'device' || !room) return;
+    if (position.term !== room.lineage.at(-1)?.term || position.sequence < room.head) return;
+    this.sequencer.discardContent();
+    this.storage.save({ ...this.record, discardWhenSynced: false });
+  }
+  /** Read-only while the cloud storage is not paid (only the server says so); devices stay connected and are told. */
+  setLocked(locked: boolean): boolean {
+    const record = this.storage.read();
+    if (!record) return false;
+    if ((record.locked === true) !== locked) {
+      this.storage.save({ ...record, locked });
+      this.announce();
+    }
+    return true;
+  }
+  /** Deletes the project content kept in the cloud: back to the devices first, members and invitations stay. */
+  deleteCloud(): boolean {
+    const record = this.storage.read();
+    if (!record) return false;
+    if (record.mode === 'room') this.toDevices();
+    this.sequencer.discardContent();
+    this.storage.save({ ...this.record, cloud: false, locked: false, discardWhenSynced: false });
+    this.announce();
     return true;
   }
   /** The access of a member, for the server's own checks (who may switch cloud storage). */
@@ -251,6 +294,7 @@ export class Room {
     link.deviceId = message.deviceId;
     link.position = message.position;
     this.remember(link);
+    this.discardIfSynced(message.position);
     const { record } = this;
     if (record.mode === 'room') this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);
     else if (
@@ -300,18 +344,22 @@ export class Room {
   private setMode(link: Link, mode: RoomMode): void {
     if (mode === this.record.mode) return;
     if (mode === 'device') {
-      for (const other of this.links.values()) this.sequencer.disconnect(other.order);
-      this.storage.save({ ...this.record, mode, host: null, vacantSince: null });
-      this.vacate();
-      this.announce();
+      this.toDevices();
       return;
     }
     const host = this.record.host === null ? undefined : this.link(this.record.host);
-    const allowed = link.identity.cloud === true || this.record.cloud === true;
+    const allowed = (link.identity.cloud === true || this.record.cloud === true) && this.record.locked !== true;
     if (!allowed || !host) link.connection.send({ type: 'refused', code: 'cloud' });
     else host.connection.send({ type: 'state-wanted' });
     if (allowed && host)
       this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], count: 0, received: new Set() };
+  }
+  /** The order goes back to the devices; the one that knows most takes it after the grace time. */
+  private toDevices(): void {
+    for (const other of this.links.values()) this.sequencer.disconnect(other.order);
+    this.storage.save({ ...this.record, mode: 'device', host: null, vacantSince: null });
+    this.vacate();
+    this.announce();
   }
   private takeState(from: string, { rules, lineage, chunk }: Extract<RoomClientMessage, { type: 'state' }>): void {
     if (this.incoming?.from !== from) return; // only after a manager asked for it
@@ -345,14 +393,14 @@ export class Room {
   }
 
   private announce(): void {
-    const { mode, host } = this.record,
+    const { mode, host, locked } = this.record,
       members = this.sequencer.members(),
       online = [...this.links.values()].filter(link => link.deviceId);
     const peers: RoomPeer[] = online.map(link => ({ deviceId: link.deviceId!, memberId: link.identity.memberId }));
     for (const link of online) {
       const member = members.find(candidate => candidate.memberId === link.identity.memberId);
       if (!member) continue;
-      link.connection.send({ type: 'room', mode, host, member, members, peers });
+      link.connection.send({ type: 'room', mode, host, member, members, peers, ...(locked ? { locked: true as const } : {}) });
       if (member.role === 'manage') link.connection.send({ type: 'invites', invites: this.sequencer.openInvites() });
     }
   }

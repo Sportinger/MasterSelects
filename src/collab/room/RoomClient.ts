@@ -55,6 +55,8 @@ export interface RoomView {
   peers: RoomPeer[];
   invites: Omit<CollabInvite, 'secretHash'>[];
   relay: RelayState;
+  /** The cloud room is read-only until its storage is paid. */
+  locked: boolean;
 }
 export interface RoomClientEvents {
   changed?(view: RoomView): void;
@@ -88,6 +90,7 @@ export class RoomClient {
     peers: [],
     invites: [],
     relay: 'unavailable',
+    locked: false,
   };
   private iceExpiresAt: number | null = null;
   constructor(
@@ -164,7 +167,7 @@ export class RoomClient {
     switch (message.type) {
       case 'room': {
         const { mode, host, members, peers } = message;
-        this.show({ online: true, mode, host, members, peers });
+        this.show({ online: true, mode, host, members, peers, locked: message.locked === true });
         this.hosted?.sequencer.syncMembers(members);
         // Without a named successor the direct lines stay: the old one may only have lost the room.
         if (host !== null) this.follow(host);

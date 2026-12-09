@@ -43,7 +43,10 @@ export type RoomClientMessage =
   /** Bytes this device sent and received through the relay since the last report. */
   | { type: 'relay-used'; bytes: number };
 export type RoomServerMessage =
-  | { type: 'room'; mode: RoomMode; host: string | null; member: CollabMember; members: CollabMember[]; peers: RoomPeer[] }
+  | {
+      type: 'room'; mode: RoomMode; host: string | null; member: CollabMember; members: CollabMember[]; peers: RoomPeer[];
+      /** Read-only in the cloud because its storage is not paid: edits are refused with `locked`. */ locked?: true;
+    }
   /** Nobody orders right now: answer with the own position. */
   | { type: 'position-wanted' }
   | { type: 'state-wanted' }

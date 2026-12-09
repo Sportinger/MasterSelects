@@ -83,10 +83,13 @@ export class Sequencer {
    * buffers (the cloud room has 128 MB). Without it the parts go out at once.
    */
   private readonly pace: ((next: () => void) => void) | undefined;
-  constructor(store: SequencerStore, now: () => number = Date.now, pace?: (next: () => void) => void) {
+  /** True while the room takes nothing new: every operation is refused with `locked`, no snapshot is stored. */
+  private readonly locked: () => boolean;
+  constructor(store: SequencerStore, now: () => number = Date.now, pace?: (next: () => void) => void, locked: () => boolean = () => false) {
     this.store = store;
     this.now = now;
     this.pace = pace;
+    this.locked = locked;
   }
 
   /** Creates the room once; its creator manages it. */
@@ -151,6 +154,18 @@ export class Sequencer {
       });
     });
     return true;
+  }
+  /**
+   * Drops the project content this room keeps (snapshots and operations); members, invitations and the order's
+   * numbers stay, so the room goes on as a room between devices and can take a state again later.
+   */
+  discardContent(): void {
+    this.store.transact(() => {
+      const room = this.store.room();
+      this.store.dropSnapshotsExcept([]);
+      this.store.dropThrough(Number.MAX_SAFE_INTEGER);
+      if (room) this.store.saveRoom({ ...room, floor: room.head, snapshot: null });
+    });
   }
   members(): CollabMember[] {
     return this.store.members();
@@ -233,7 +248,7 @@ export class Sequencer {
           );
         break;
       case 'snapshot-put':
-        if (ROLE_RANK[member.role] >= ROLE_RANK.edit) this.putSnapshot(room, message.chunk);
+        if (ROLE_RANK[member.role] >= ROLE_RANK.edit && !this.locked()) this.putSnapshot(room, message.chunk);
         break;
       case 'snapshot-get':
         this.sendSnapshot(session, room);
@@ -360,6 +375,7 @@ export class Sequencer {
   }
   private refusal(member: CollabMember, operation: SubmittedOperation): SubmitRefusal | null {
     if (operation.scope !== 'edit' && operation.scope !== 'comment') return 'protocol';
+    if (this.locked()) return 'locked';
     if (ROLE_RANK[member.role] < ROLE_RANK[operation.scope]) return 'role';
     return operation.payload.length > SEQUENCER_LIMITS.payloadChars ? 'size' : null;
   }
