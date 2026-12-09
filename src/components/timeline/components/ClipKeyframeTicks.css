@@ -69,4 +69,10 @@
 .timeline-canvas-dom-overlay .clip-interaction-shell .keyframe-tick {
   pointer-events: auto;
 }
+
+/* On low clips a tick on the clip edge stays visible but lets the trim edge take the pointer. */
+.keyframe-tick.yields-to-edge,
+.timeline-canvas-dom-overlay .clip-interaction-shell .keyframe-tick.yields-to-edge {
+  pointer-events: none;
+}
 }
