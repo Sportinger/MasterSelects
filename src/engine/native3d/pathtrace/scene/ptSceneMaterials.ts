@@ -1,6 +1,5 @@
 import type { ScenePlaneLayer, SceneStrandLayer } from '../../../scene/types';
 import type { GeometryFiberMaterial } from '../../../../services/operators/geometry/geometryProgram';
-import { mergeModelMaterialSettings } from '../../../../types/modelMaterial';
 import type { PathTraceMeshPrimitive, SceneNativeMeshLayer } from '../../passes/MeshPass';
 import { parseHexColor } from '../../passes/strandLook';
 import { PT_MAX_MATERIALS } from '../contracts/ptLayouts';
@@ -64,18 +63,14 @@ const opacityOf = (layer: { opacity: number }) => Math.max(0, Math.min(1, layer.
 /** Mesh primitive material: raster color and unlit state, PBR fields from the scene graph or the model material. */
 export function meshSurfaceMaterial(layer: SceneNativeMeshLayer, primitive: PathTraceMeshPrimitive, textureLayer: number): SurfaceMaterialParams {
   const plan = layer.kind === 'primitive' ? layer.surfacePlan : undefined;
-  const settings = layer.kind === 'model' ? mergeModelMaterialSettings(layer.modelMaterialSettings) : undefined;
-  const emissionColor = settings?.emissionColor ? parseHexColor(settings.emissionColor) : [1, 1, 1];
-  const strength = settings?.emissionStrength ?? 0;
-  const roughness = plan?.roughness ?? settings?.roughness ?? 1;
-  const metallic = plan?.metallic ?? settings?.metallic ?? 0;
+  const surface = primitive.material.surface;
   return {
     ...DEFAULT_SURFACE_MATERIAL,
     baseColor: [primitive.material.color[0], primitive.material.color[1], primitive.material.color[2]],
     opacity: primitive.material.color[3] * opacityOf(layer) * (plan?.opacity ?? 1),
-    roughness, metallic,
-    emission: plan?.emission ?? (strength > 0 ? emissionColor.map(c => c * strength) as [number, number, number] : [0, 0, 0]),
-    emissionFromTexture: (plan?.emissionFromTexture ?? 0) > 0,
+    roughness: surface.roughness, metallic: surface.metallic,
+    emission: [...surface.emission],
+    emissionFromTexture: surface.emissionFromTexture > 0,
     textureLayer: primitive.material.textureEnabled ? textureLayer : -1,
     unlit: primitive.material.unlit,
   };
