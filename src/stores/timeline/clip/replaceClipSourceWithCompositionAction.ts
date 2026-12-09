@@ -12,6 +12,7 @@ import {
 } from '../nestedCompositionLoader';
 import { findCompositionInsertionCycle } from '../compositionCycleGuard';
 import { captureSnapshot } from '../../historyStore';
+import { captureEditorTransactionBinding } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import type { Composition } from '../../mediaStore';
 import { getTimelineCompositionReplacementContext } from '../../../services/timeline/timelineMediaReplacementAccess';
 import type { TimelineClip } from '../../../types/timeline';
@@ -69,6 +70,21 @@ function clearOldNestedKeyframes(
       }),
     ),
   };
+}
+
+/**
+ * A composition source is only as long as the composition. Loading a project fits every composition clip's trim range
+ * into its source (loadTimelineHydration), so a replacement that kept a longer media trim would change on every load,
+ * Undo and Redo. Fit it here, keeping the in point where it still lies inside the composition.
+ */
+export function fitTimingToCompositionSource(clip: TimelineClip, compositionDuration: number): Pick<TimelineClip, 'inPoint' | 'outPoint' | 'duration'> {
+  const span = clip.outPoint - clip.inPoint;
+  if (clip.inPoint >= 0 && clip.outPoint <= compositionDuration && span > 0) return { inPoint: clip.inPoint, outPoint: clip.outPoint, duration: clip.duration };
+  const inPoint = clip.inPoint >= 0 && clip.inPoint < compositionDuration ? clip.inPoint : 0;
+  const clamped = Math.min(clip.outPoint, compositionDuration);
+  const outPoint = clamped > inPoint ? clamped : compositionDuration;
+  const timelinePerSource = span > 0 ? clip.duration / span : 1;
+  return { inPoint, outPoint, duration: (outPoint - inPoint) * timelinePerSource };
 }
 
 function createCompositionVideoClip(
@@ -197,6 +213,9 @@ export async function replaceClipSourceWithCompositionAction(
   if (clip.isComposition && clip.compositionId === compositionId) {
     return true;
   }
+  // The replacement below is the user's Undo step; the nested clips loaded after the await are its late result.
+  const transaction = captureEditorTransactionBinding('Replace clip source with composition', { fallbackSource: 'timeline' });
+  const setLate: typeof context.set = (patch) => transaction.runLate(() => context.set(patch));
 
   const parentCompositionId = mediaContext.activeCompositionId;
   if (parentCompositionId) {
@@ -253,6 +272,13 @@ export async function replaceClipSourceWithCompositionAction(
     ...createCompositionVideoClip(clip, composition, compositionDuration),
     linkedClipId: nextAudioClip.id,
   };
+  const fitted = fitTimingToCompositionSource(clip, compositionDuration);
+  if (fitted.duration !== clip.duration) {
+    log.info('Replacement composition is shorter than the clip; the clip now ends with the composition', {
+      clipId, compositionId, clipDuration: clip.duration, compositionDuration, duration: fitted.duration });
+  }
+  Object.assign(nextVideoClip, fitted);
+  Object.assign(nextAudioClip, fitTimingToCompositionSource(nextAudioClip, compositionDuration));
   const nestedContentHash = createNestedContentHash(composition.timelineData, mediaContext.compositions);
   nextVideoClip.nestedContentHash = nestedContentHash;
   nextAudioClip.nestedContentHash = nestedContentHash;
@@ -284,7 +310,7 @@ export async function replaceClipSourceWithCompositionAction(
         compClipId: clip.id,
         composition,
         get: context.get,
-        set: context.set,
+        set: setLate,
         isCurrentTimelineSession,
       });
     } catch (error) {
@@ -300,7 +326,7 @@ export async function replaceClipSourceWithCompositionAction(
     releaseStaleNestedCompositionClips(nestedClips);
     return false;
   }
-  context.set({
+  setLate({
     clips: context.get().clips.map(candidate => (
       candidate.id === clip.id && candidate.compositionId === compositionId
         ? { ...candidate, nestedClips, isLoading: false }
@@ -316,7 +342,7 @@ export async function replaceClipSourceWithCompositionAction(
       nestedClips,
       thumbnailsEnabled: true,
       get: context.get,
-      set: context.set,
+      set: setLate,
       isCurrentTimelineSession,
       delayMs: 500,
       logLabel: 'Set clip segments for replaced composition source',

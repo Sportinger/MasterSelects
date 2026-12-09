@@ -4,7 +4,7 @@ import { CollabCluster, contentHash } from '../helpers/collab/collabCluster';
 import { SharedEditor } from '../helpers/collab/sharedEditor';
 import { SimulatedNetwork, seededRandom } from '../helpers/collab/simulatedNetwork';
 import { readAggregate } from '../../src/collab/operations/aggregate';
-import { CLIPS, Draft, brokenRules, clipValue, clipsOf, fieldOf, idOf, layout, timelineProject } from '../helpers/collab/timelineFixture';
+import { CLIPS, TRACKS, Draft, trackKey, brokenRules, clipValue, clipsOf, fieldOf, idOf, layout, timelineProject } from '../helpers/collab/timelineFixture';
 
 const clips = [['a', 'v1', 0, 5], ['b', 'v1', 5, 5], ['c', 'v1', 10, 5]] as const;
 async function setup(seed = 1, options = { minDelay: 1, maxDelay: 2 }) {
@@ -86,6 +86,21 @@ describe('undo per person', () => {
     for (const editor of [ann, ben]) { expect(fieldOf(editor.shown, 'a', 'color')).toBe('none'); expect(fieldOf(editor.shown, 'b', 'color')).toBe('blue'); }
     await ann.coordinator.redoRevision(); network.settle();
     expect(await contentHash(ben.entities)).toBe(before);
+  });
+  it('takes back a paste whose late media load wrote to the pasted clip in the background', async () => {
+    const { network, ann, ben } = await setup();
+    // The media loads before the sequencer confirms the paste (as in the browser), and once more after it.
+    ann.edit('Paste', new Draft(ann.entities).addTrack('v2', 'video').add(clipValue('x', 'v2', 2, 5)).changes);
+    ann.edit('Load media', new Draft(ann.entities).patch('x', { name: 'loaded' }).changes, 'background'); network.settle();
+    ann.edit('Load waveform', new Draft(ann.entities).patch('x', { name: 'waveform' }).changes, 'background'); network.settle();
+    ben.edit('Colour', new Draft(ben.entities).patch('b', { color: 'blue' }).changes); network.settle();
+    await ann.coordinator.undo(); network.settle();
+    for (const editor of [ann, ben]) {
+      expect(clipsOf(editor.shown).map(idOf)).not.toContain('x'); expect(fieldOf(editor.shown, 'b', 'color')).toBe('blue');
+      expect(JSON.stringify(readAggregate(editor.shown, TRACKS)?.value)).not.toContain('v2');
+      expect(editor.shown.get(trackKey('v2'))).toBeUndefined();
+    }
+    expect(ann.notices).toEqual([]);
   });
   it('does not take back a value someone else replaced, and says so once', async () => {
     const { network, ann, ben } = await setup();

@@ -19,6 +19,7 @@ import {
 } from '../../../services/audio/intelligence/audioEditDetectionArtifacts';
 import { Logger } from '../../../services/logger';
 import { captureSnapshot } from '../../historyStore';
+import { runEditorAsyncAction } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { clearProcessedAudioAnalysisRefs } from '../helpers/audioAnalysisStateHelpers';
 import { createAudioEditOperationId, isAudioClip } from './audioEditHelpers';
 
@@ -83,7 +84,7 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
     return detectSilenceWithAudioArtifacts(clip, options);
   },
 
-  applyDetectedSilenceRemoval: async (clipId, options = {}) => {
+  applyDetectedSilenceRemoval: (clipId, options = {}) => runEditorAsyncAction('Remove detected silence', 'timeline', async phase => {
     const { clips, tracks } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -136,44 +137,46 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
     const rippleShift = options.rippleTimeline ? clip.duration - compactedDuration : 0;
     const oldClipEnd = clip.startTime + clip.duration;
 
-    captureSnapshot('Remove detected silence');
-    _set({
-      clips: clips.map(currentClip => {
-        if (currentClip.id === clipId) {
-          const audioState = currentClip.audioState ?? {};
-          return clearProcessedAudioAnalysisRefs({
-            ...currentClip,
-            duration: compactedDuration,
-            audioState: {
-              ...audioState,
-              editStack: [
-                ...(audioState.editStack ?? []),
-                ...operations,
-              ],
-            },
-          });
-        }
+    return phase(() => {
+      captureSnapshot('Remove detected silence');
+      _set({
+        clips: get().clips.map(currentClip => {
+          if (currentClip.id === clipId) {
+            const audioState = currentClip.audioState ?? {};
+            return clearProcessedAudioAnalysisRefs({
+              ...currentClip,
+              duration: compactedDuration,
+              audioState: {
+                ...audioState,
+                editStack: [
+                  ...(audioState.editStack ?? []),
+                  ...operations,
+                ],
+              },
+            });
+          }
 
-        if (
-          rippleShift > 0 &&
-          currentClip.trackId === clip.trackId &&
-          currentClip.startTime >= oldClipEnd - 0.0005
-        ) {
-          return {
-            ...currentClip,
-            startTime: Math.max(0, currentClip.startTime - rippleShift),
-          };
-        }
+          if (
+            rippleShift > 0 &&
+            currentClip.trackId === clip.trackId &&
+            currentClip.startTime >= oldClipEnd - 0.0005
+          ) {
+            return {
+              ...currentClip,
+              startTime: Math.max(0, currentClip.startTime - rippleShift),
+            };
+          }
 
-        return currentClip;
-      }),
+          return currentClip;
+        }),
+      });
+      get().updateDuration();
+      get().invalidateCache();
+      return operationIds;
     });
-    get().updateDuration();
-    get().invalidateCache();
-    return operationIds;
-  },
+  }),
 
-  applyRoomToneFill: async (clipId, options: ApplyRoomToneFillOptions = {}) => {
+  applyRoomToneFill: (clipId, options: ApplyRoomToneFillOptions = {}) => runEditorAsyncAction('Room tone fill', 'timeline', async phase => {
     const { clips, tracks, audioRegionSelection } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -251,24 +254,26 @@ export const createAudioDetectionActions: SliceCreator<DetectedAudioEditActions>
       createdAt: Date.now(),
     };
 
-    captureSnapshot('Room tone fill');
-    _set({
-      clips: clips.map(currentClip => {
-        if (currentClip.id !== clipId) return currentClip;
-        const audioState = currentClip.audioState ?? {};
-        return clearProcessedAudioAnalysisRefs({
-          ...currentClip,
-          audioState: {
-            ...audioState,
-            editStack: [
-              ...(audioState.editStack ?? []),
-              operation,
-            ],
-          },
-        });
-      }),
+    return phase(() => {
+      captureSnapshot('Room tone fill');
+      _set({
+        clips: get().clips.map(currentClip => {
+          if (currentClip.id !== clipId) return currentClip;
+          const audioState = currentClip.audioState ?? {};
+          return clearProcessedAudioAnalysisRefs({
+            ...currentClip,
+            audioState: {
+              ...audioState,
+              editStack: [
+                ...(audioState.editStack ?? []),
+                operation,
+              ],
+            },
+          });
+        }),
+      });
+      get().invalidateCache();
+      return operation.id;
     });
-    get().invalidateCache();
-    return operation.id;
-  },
+  }),
 });

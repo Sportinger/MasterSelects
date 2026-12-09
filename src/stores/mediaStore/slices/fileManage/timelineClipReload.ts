@@ -43,6 +43,9 @@ export async function updateTimelineClips(
 ): Promise<void> {
   const generateThumbnails = options.generateThumbnails !== false;
   const shouldInvalidateCaches = options.invalidateCaches !== false;
+  // The same file again (shared media shown, a linked original connected) keeps its waveform and analysis:
+  // clearing them wrote a change to every clip of it, which in a shared project lands on other people's clips.
+  const audioPatchOf = (clip: TimelineClip) => (shouldInvalidateCaches ? createSourceReplacementClipAudioPatch(clip) : {});
   const originalTimeline = useTimelineStore.getState(), timelineSessionId = originalTimeline.timelineSessionId;
   const binding = captureEditorAsyncMutation('Reload timeline source', () => useTimelineStore.getState().timelineSessionId === timelineSessionId && useMediaStore.getState().files.find(entry => entry.id === mediaFileId)?.file === file, { source: options.source });
   const timelineStore = new Proxy(originalTimeline, { get(target, key, receiver) {
@@ -94,7 +97,7 @@ export async function updateTimelineClips(
       const naturalDuration = clip.source?.naturalDuration || mediaFile?.duration || clip.duration;
       const sourceUrl = getSharedFileUrl();
       const updates = {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,
@@ -128,7 +131,7 @@ export async function updateTimelineClips(
         continue;
       }
       const updates = {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,
@@ -145,7 +148,7 @@ export async function updateTimelineClips(
       const imageUrl = getSharedFileUrl();
       const naturalDuration = clip.source?.naturalDuration || mediaFile?.duration || clip.duration;
       timelineStore.updateClip(clip.id, {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,
@@ -165,7 +168,7 @@ export async function updateTimelineClips(
 
         if (!binding.isCurrent()) return;
         timelineStore.updateClip(clip.id, {
-          ...createSourceReplacementClipAudioPatch(clip),
+          ...audioPatchOf(clip),
           file,
           needsReload: false,
           isLoading: false,
@@ -193,7 +196,7 @@ export async function updateTimelineClips(
       const sequenceModelUrl = getModelSequenceFrameUrl(modelSequence, 0);
       const modelUrl = sequenceModelUrl ?? (mediaFile?.url || blobUrlManager.create(clip.id, file, 'model'));
       timelineStore.updateClip(clip.id, {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,
@@ -207,7 +210,7 @@ export async function updateTimelineClips(
       // Gaussian avatar - create blob URL for the renderer
       const gaussianAvatarUrl = mediaFile?.url || blobUrlManager.create(clip.id, file, 'model');
       timelineStore.updateClip(clip.id, {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,
@@ -226,7 +229,7 @@ export async function updateTimelineClips(
       const firstFrame = gaussianSplatSequence?.frames[0];
       const gaussianSplatUrl = firstFrame?.splatUrl ?? (mediaFile?.url || blobUrlManager.create(clip.id, file, 'file'));
       timelineStore.updateClip(clip.id, {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,
@@ -247,7 +250,7 @@ export async function updateTimelineClips(
     } else {
       // Unknown type - just update the file reference
       timelineStore.updateClip(clip.id, {
-        ...createSourceReplacementClipAudioPatch(clip),
+        ...audioPatchOf(clip),
         file,
         needsReload: false,
         isLoading: false,

@@ -1,5 +1,6 @@
 import { useMediaStore } from '../../stores/mediaStore';
 import { captureSnapshot } from '../../stores/historyStore';
+import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
 import { useTimelineStore } from '../../stores/timeline';
 import {
   applyRemoteColorGrade,
@@ -43,6 +44,9 @@ export function synchronizeActiveRemoteClips(
 }
 
 export function setClipColorGradeMode(clipId: string, mode: ColorGradeMode): boolean {
+  return runEditorAction('timeline', mode === 'remote' ? 'Use remote grades' : 'Use local grades', () => setClipColorGradeModeNow(clipId, mode));
+}
+function setClipColorGradeModeNow(clipId: string, mode: ColorGradeMode): boolean {
   const timeline = useTimelineStore.getState();
   const clip = timeline.clips.find(candidate => candidate.id === clipId);
   if (!clip || (clip.colorGradeMode ?? 'local') === mode) return false;
@@ -91,6 +95,9 @@ export function setClipColorGradeMode(clipId: string, mode: ColorGradeMode): boo
 }
 
 export function copyLocalColorGradeToRemote(clipId: string): boolean {
+  return runEditorAction('timeline', 'Copy local grade to remote', () => copyLocalColorGradeToRemoteNow(clipId));
+}
+function copyLocalColorGradeToRemoteNow(clipId: string): boolean {
   const clip = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
   const mediaFileId = clip ? getColorGradeSourceId(clip) : undefined;
   if (!clip || !mediaFileId || !useMediaStore.getState().files.some(file => file.id === mediaFileId)) {
@@ -110,6 +117,9 @@ export function copyLocalColorGradeToRemote(clipId: string): boolean {
 }
 
 export function copyRemoteColorGradeToLocal(clipId: string): boolean {
+  return runEditorAction('timeline', 'Copy remote grade to local', () => copyRemoteColorGradeToLocalNow(clipId));
+}
+function copyRemoteColorGradeToLocalNow(clipId: string): boolean {
   const clip = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
   const mediaFileId = clip ? getColorGradeSourceId(clip) : undefined;
   const remoteGrade = mediaFileId

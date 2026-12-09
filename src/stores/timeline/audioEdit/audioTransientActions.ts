@@ -11,6 +11,7 @@ import {
 import { getClipAudioSourceRange } from '../../../services/audio/audioRepairSuggestionOperations';
 import { Logger } from '../../../services/logger';
 import { captureSnapshot } from '../../historyStore';
+import { runEditorAsyncAction } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { clearProcessedAudioAnalysisRefs } from '../helpers/audioAnalysisStateHelpers';
 import { createAudioEditOperationId, isAudioClip } from './audioEditHelpers';
 
@@ -72,7 +73,7 @@ export const createAudioTransientActions: SliceCreator<TransientAudioEditActions
     return detectClipTransientRangesForAudio(clip, options);
   },
 
-  applyDetectedTransientSoftening: async (clipId, options = {}) => {
+  applyDetectedTransientSoftening: (clipId, options = {}) => runEditorAsyncAction('Soften detected transients', 'timeline', async phase => {
     const { clips, tracks } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -122,24 +123,26 @@ export const createAudioTransientActions: SliceCreator<TransientAudioEditActions
     }));
     const operationIds = operations.map(operation => operation.id);
 
-    captureSnapshot('Soften detected transients');
-    set({
-      clips: clips.map(currentClip => {
-        if (currentClip.id !== clipId) return currentClip;
-        const audioState = currentClip.audioState ?? {};
-        return clearProcessedAudioAnalysisRefs({
-          ...currentClip,
-          audioState: {
-            ...audioState,
-            editStack: [
-              ...(audioState.editStack ?? []),
-              ...operations,
-            ],
-          },
-        });
-      }),
+    return phase(() => {
+      captureSnapshot('Soften detected transients');
+      set({
+        clips: get().clips.map(currentClip => {
+          if (currentClip.id !== clipId) return currentClip;
+          const audioState = currentClip.audioState ?? {};
+          return clearProcessedAudioAnalysisRefs({
+            ...currentClip,
+            audioState: {
+              ...audioState,
+              editStack: [
+                ...(audioState.editStack ?? []),
+                ...operations,
+              ],
+            },
+          });
+        }),
+      });
+      get().invalidateCache();
+      return operationIds;
     });
-    get().invalidateCache();
-    return operationIds;
-  },
+  }),
 });

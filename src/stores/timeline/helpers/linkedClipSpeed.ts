@@ -118,6 +118,18 @@ export function synchronizeAllFollowingAudioSpeedKeyframes(
   return next;
 }
 
+/**
+ * A linked sound whose length comes from its own audio edits: silence removed with the timeline compacted, or a bake
+ * that rendered such edits. It follows the video's speed, but its own duration is no mismatch to repair; forcing the
+ * video's duration onto it would undo the removed silence on every load, Undo and Redo.
+ */
+export function linkedAudioOwnsItsDuration(audio: TimelineClip): boolean {
+  const state = audio.audioState;
+  if (state?.bakeHistory?.length) return true;
+  return state?.editStack?.some(operation => operation.enabled !== false && operation.type === 'delete-silence'
+    && operation.params?.compactTimeline === true) === true;
+}
+
 export function normalizeFollowingAudioSpeedState(
   clips: readonly TimelineClip[],
   keyframes: ReadonlyMap<string, readonly Keyframe[]>,
@@ -140,7 +152,8 @@ export function normalizeFollowingAudioSpeedState(
     const speedKeyframesMatch = JSON.stringify(
       audioSpeedKeyframes.filter(keyframe => keyframe.property === 'speed'),
     ) === JSON.stringify(expectedSpeedKeyframes);
-    const timingMatches = pair.audio.speed === pair.video.speed && pair.audio.duration === pair.video.duration;
+    const timingMatches = pair.audio.speed === pair.video.speed
+      && (pair.audio.duration === pair.video.duration || linkedAudioOwnsItsDuration(pair.audio));
     if (speedKeyframesMatch && timingMatches) continue;
 
     nextClips = nextClips.map(candidate => candidate.id === pair.audio.id

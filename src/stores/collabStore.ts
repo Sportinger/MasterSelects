@@ -6,7 +6,7 @@ import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
 export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
-export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string }
+export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string; /** About the open project, not the room: stays when sharing starts or stops. */ project?: boolean }
 /** This computer works for another device. `percent`: of an export. */
 export interface Rendering { device: string; name: string; kind: 'picture' | 'export'; percent: number | null }
 /** Someone wants this computer to work for them. */
@@ -65,6 +65,8 @@ interface CollabStore {
   dismissMessage: (id: string) => void;
 }
 export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, mediaNotes: {}, ownMissing: [], transfers: [], renderQuestions: [], rendering: [], messages: [] } satisfies Partial<CollabStore>;
+/** The idle state, keeping notes about the open project (a repair on open happens just before sharing starts). */
+export const collabIdle = (state: { messages: CollabMessage[] }) => ({ ...COLLAB_IDLE, messages: state.messages.filter(message => message.project) });
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 const FEATURES_KEY = 'ms.collab.features';
