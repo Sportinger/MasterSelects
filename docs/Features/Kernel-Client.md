@@ -223,11 +223,13 @@ available choice (Slow, then Medium, then Fast; `flashBoardDirectModelFallback.t
 the failed one for the session in every chat surface, and starts the answer with one
 sentence such as "Slow is not available on this server, so Medium answered." A guest
 session or a visitor without an account is never moved to another (possibly paid) model by
-itself. If nothing moves on, that sentence names what to use instead
-(`tests/unit/flashboardDirectModelFallback.test.ts`). The start page's Direct prompt always
-asks Slow and follows the same rule; its failure shows once, as the error message in the
-conversation, and the advice points to the editor chat, where the choices are
-(`tests/unit/flashBoardChatBridgeRunner.test.tsx`).
+itself: it gets "Slow is not available on this server right now. Sign in to use another
+model." as a `HostedChatAccessError`, so the chat and the start page show their Sign in
+action. For a signed-in account with nothing left to move on to, the sentence names what to
+use instead (`tests/unit/flashboardDirectModelFallback.test.ts`). The start page's Direct
+prompt always asks Slow and follows the same rule; its failure shows once, as the error
+message in the conversation, and counts only the transport's one diagnostic
+(`tests/unit/flashBoardChatBridgeRunner.test.tsx`, `tests/unit/landingChatFailure.test.tsx`).
 
 ## Public source boundary
 

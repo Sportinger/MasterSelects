@@ -7,6 +7,7 @@ import type { FlashBoardChatRequest, FlashBoardExecutedToolCall } from '../../sr
 import { useFlashBoardStore } from '../../src/stores/flashboardStore';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { DirectModelUnavailableError } from '../../src/services/flashboard/FlashBoardDirectModelAvailability';
+import { HostedChatAccessError } from '../../src/services/flashboard/hostedChatAccess';
 import { resetFlashBoardChatAgentAvailabilityForTests } from '../../src/components/panels/flashboard/FlashBoardChatAgentAvailability';
 
 const mocks = vi.hoisted(() => ({ send: vi.fn(), hasSession: true, session: {} as Record<string, unknown> }));
@@ -154,13 +155,13 @@ describe('start page Direct when the server cannot run Slow', () => {
     expect(useFlashBoardStore.getState().chatMessages.filter(message => message.isError)).toEqual([]);
   });
 
-  it('a guest is not moved on: one readable sentence in the conversation, no raw JSON, one request', async () => {
+  it('a guest is not moved on: one sign-in sentence in the conversation, no raw JSON, one request', async () => {
     mocks.session = { authenticated: false, guest: true };
     await expect(runFlashBoardBridgeChatTurn({
       agentPath: 'direct-codex', conversationRef: 'landing', directModelFallback: { advice }, prompt: 'Schneide.',
-    })).rejects.toThrow(`Slow is not available on this server right now. ${advice}`);
+    })).rejects.toThrow(new HostedChatAccessError('sign-in', 'Slow is not available on this server right now. Sign in to use another model.'));
     expect(mocks.send).toHaveBeenCalledOnce();
     const errors = useFlashBoardStore.getState().chatMessages.filter(message => message.isError);
-    expect(errors.map(message => message.text)).toEqual([`Slow is not available on this server right now. ${advice}`]);
+    expect(errors.map(message => message.text)).toEqual(['Slow is not available on this server right now. Sign in to use another model.']);
   });
 });

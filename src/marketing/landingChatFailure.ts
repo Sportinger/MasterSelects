@@ -4,6 +4,7 @@
 import { Logger } from '../services/logger';
 import { reportRuntimeError } from '../services/diagnostics/diagnosticReporter';
 import { isHostedChatAccessError } from '../services/flashboard/hostedChatAccess';
+import { isDirectModelUnavailableError } from '../services/flashboard/FlashBoardDirectModelAvailability';
 
 const log = Logger.create('LandingChat');
 const MAX_REASON_LENGTH = 240;
@@ -35,6 +36,8 @@ export function describeLandingChatFailure(error: unknown): LandingChatFailure {
   if (isHostedChatAccessError(error)) {
     return { message: error.message, action: error.reason === 'sign-in' ? 'sign-in' : 'pricing' };
   }
+  // Already one readable sentence with what to do instead.
+  if (isDirectModelUnavailableError(error)) return { message: error.message };
   const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
   const reason = readableReason(raw);
   return { message: reason ? `The AI task could not be completed: ${reason}` : 'The AI task could not be completed.' };
@@ -52,6 +55,11 @@ export function reportLandingChatFailure(mode: LandingChatMode, error: unknown):
       message: error.message,
       stage: 'landing_chat_access',
     });
+    return;
+  }
+  if (isDirectModelUnavailableError(error)) {
+    // The Direct transport already counted it once (DirectModelUnavailable); a second event would double it.
+    log.warn('AI task: the Direct model is not available on this server', { mode, profile: error.profileId });
     return;
   }
   // Logger errors reach the diagnostic reporter on their own (stage logger_error), so this is the event.

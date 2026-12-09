@@ -211,7 +211,8 @@ export function useFlashBoardChatController({
   } = chatOptionsState;
   const canUseHostedChat = Boolean(chatProvider === 'kie' && hasHostedSession && hostedAIEnabled);
   const directFallbackSignedIn = useAccountStore((state) => isDirectFallbackAccountSignedIn(state.session));
-  const showChatCloudActions = Boolean(chatError && !hasHostedSession && /sign in/i.test(chatError));
+  // A guest session may also be asked to sign in (another Direct model needs an account).
+  const showChatCloudActions = Boolean(chatError && !directFallbackSignedIn && /sign in/i.test(chatError));
 
   useEffect(() => {
     // A read-only project rejects every write; the draft stays in local state there.

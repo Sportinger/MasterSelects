@@ -24,9 +24,10 @@ export class DirectModelUnavailableError extends Error {
   readonly profileId: DirectModelProfileId;
   readonly model: string;
 
-  constructor(profileId: DirectModelProfileId) {
+  /** `message` replaces the default sentence, e.g. with what to use instead; it is still this case. */
+  constructor(profileId: DirectModelProfileId, message?: string) {
     const profile = resolveDirectModelProfile(profileId);
-    super(`${profile.label} (${profile.model}) is not available for the Codex account on this server.`);
+    super(message ?? `${profile.label} (${profile.model}) is not available for the Codex account on this server.`);
     this.name = 'DirectModelUnavailableError';
     this.profileId = profileId;
     this.model = profile.model;

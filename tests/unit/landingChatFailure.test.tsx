@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '../../src/marketing/LandingPage';
 import { describeLandingChatFailure, reportLandingChatFailure } from '../../src/marketing/landingChatFailure';
 import { HostedChatAccessError } from '../../src/services/flashboard/hostedChatAccess';
+import { DirectModelUnavailableError } from '../../src/services/flashboard/FlashBoardDirectModelAvailability';
 import { Logger } from '../../src/services/logger';
 import { useAccountStore } from '../../src/stores/accountStore';
 
@@ -64,5 +65,38 @@ describe('start page Auto failure', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(openAuthDialog).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(diagnostics.reportRuntimeError.mock.calls)).not.toContain('secret prompt');
+  });
+});
+
+// Direct asks Slow. When the server account lacks it, a guest is not moved to another model (cost) but asked
+// to sign in; the sentence stands once, as the error message in the conversation, with the Sign in button.
+describe('start page Direct when Slow is not available for a guest', () => {
+  const sentence = 'Slow is not available on this server right now. Sign in to use another model.';
+
+  it('shows the sentence once (in the conversation), keeps the screen-reader status and offers Sign in', async () => {
+    const openAuthDialog = vi.fn();
+    useAccountStore.setState({ openAuthDialog });
+    const onOpenDirectChat = vi.fn().mockRejectedValue(new HostedChatAccessError('sign-in', sentence));
+    render(<LandingPage onOpenDirectChat={onOpenDirectChat} selectedProjectId="project-1" directMessages={[
+      { id: 'u', role: 'user', text: 'Schneide.', createdAt: 1 },
+      { id: 'a', role: 'assistant', text: sentence, isError: true, createdAt: 2 },
+    ] as never} />);
+
+    fireEvent.change(screen.getByLabelText('Message for AI Chat'), { target: { value: 'Schneide.' } });
+    fireEvent.submit(screen.getByLabelText('Message for AI Chat').closest('form')!);
+
+    await waitFor(() => expect(document.getElementById('landing-chat-status')).toHaveTextContent(sentence));
+    expect(screen.getAllByText(sentence)).toHaveLength(2); // the conversation and the visually hidden status
+    expect(document.querySelector('.landing-import-announcement')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(openAuthDialog).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts a model the server lacks only once: the transport already reported it', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = new DirectModelUnavailableError('codex', 'Slow is not available on this server right now. Choose another model in the chat of the editor.');
+    expect(describeLandingChatFailure(error)).toEqual({ message: error.message });
+    reportLandingChatFailure('direct', error);
+    expect(diagnostics.reportRuntimeError).not.toHaveBeenCalled();
   });
 });

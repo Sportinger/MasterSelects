@@ -22,6 +22,7 @@ import {
   sendWithDirectModelFallback,
 } from '../../src/components/panels/flashboard/flashBoardDirectModelFallback';
 import type { FlashBoardChatAgentMode } from '../../src/services/flashboard/FlashBoardChatService';
+import { HostedChatAccessError } from '../../src/services/flashboard/hostedChatAccess';
 
 /** What production 3.7.1 answered a guest on Slow, as the app-server forwards it. */
 const PRODUCTION_ERROR = JSON.stringify({
@@ -183,19 +184,23 @@ describe('moving on to the next available choice', () => {
     expect(send.mock.calls.map(([mode]) => mode)).toEqual(['direct', 'direct-medium', 'standard']);
   });
 
-  it('a guest or a visitor without an account is never moved to another (possibly paid) model', async () => {
+  it('a guest or a visitor without an account is never moved to another (possibly paid) model; it is asked to sign in', async () => {
     const send = vi.fn(async () => { throw missing('codex'); });
-    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, signedIn: false, send }))
-      .rejects.toThrow('Slow is not available on this server right now. Use Fast or Medium.');
+    const failure = await sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, signedIn: false, send })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(HostedChatAccessError);
+    expect(failure).toMatchObject({ reason: 'sign-in', message: 'Slow is not available on this server right now. Sign in to use another model.' });
     expect(send).toHaveBeenCalledOnce();
     expect(Object.keys(getFlashBoardChatAgentUnavailability())).toEqual(['direct']);
   });
 
-  it('where the choices are not shown (start page) the sentence ends with the given advice', async () => {
-    await expect(sendWithDirectModelFallback({
+  it('a signed-in account where the choices are not shown (start page): the sentence ends with the given advice', async () => {
+    const failure = await sendWithDirectModelFallback({
       advice: 'Choose another model in the chat of the editor.',
-      agentMode: 'direct', canMoveOn: () => true, signedIn: false, send: async () => { throw missing('codex'); },
-    })).rejects.toThrow(/^Slow is not available on this server right now\. Choose another model in the chat of the editor\.$/);
+      agentMode: 'direct', canMoveOn: () => false, signedIn: true, send: async () => { throw missing('codex'); },
+    }).catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(DirectModelUnavailableError);
+    expect((failure as Error).message).toBe('Slow is not available on this server right now. Choose another model in the chat of the editor.');
   });
 
   it('a guest session (welcome credits) does not count as signed in', () => {

@@ -11,8 +11,9 @@ const MESSAGES: Record<HostedChatAccessReason, string> = {
 export class HostedChatAccessError extends Error {
   readonly reason: HostedChatAccessReason;
 
-  constructor(reason: HostedChatAccessReason) {
-    super(MESSAGES[reason]);
+  /** `message` names a more specific case (e.g. a Direct model only an account may replace). */
+  constructor(reason: HostedChatAccessReason, message: string = MESSAGES[reason]) {
+    super(message);
     this.name = 'HostedChatAccessError';
     this.reason = reason;
   }
