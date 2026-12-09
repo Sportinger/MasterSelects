@@ -331,13 +331,18 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   rooms whose deletion comes within 30 days, rooms that may be deleted, and rooms held because the operator was not
   told. A room may only be deleted after the operator channel stored a successful message (`recordOperatorNotified`);
   a payment clears that again.
-- **Size (measured 9.12. against the real Durable Object in Miniflare, unsealed):** a project of 5,000 clips with
-  10 keyframes each is 11 MB of state; it moves into the cloud in 0.4 s and a new device gets it in 0.6 s. 20,000
-  clips (45 MB) take 1.4 s and 2.8 s, 50,000 clips (112 MB) 7 s and 13 s; every state arrived unchanged. The room
-  needs about three times the state in memory while it takes the state over (5,000 clips: +41 MB, 20,000: +143 MB).
-  Cloudflare gives a Durable Object 128 MB, so states above roughly 30 MB (about 13,000 such clips; sealed states are
-  about a third larger) are expected to fail there; locally nothing enforces that limit. The room has no size check
-  yet. Measured with the setup of `collabRoomWorker.test.ts` and generated projects (not part of the suite).
+- **Size limit:** the cloud room takes at most 32 MB of project text (`CLOUD_ROOM_STATE_PARTS`, 128 parts of 256K
+  characters; about 14,000 clips with ten keyframes each). The dialog checks the size before anything is uploaded and
+  offers no switch for a larger project; the room refuses a larger state with `cloud-too-large` before storing any of
+  it, and the devices go on as before. The room stores each incoming part right away and adopts the state once all
+  parts are there (`storeIncomingChunk`, `adoptSnapshot`), and it sends a state to a joining device four parts at a
+  time (`pace`), so neither direction holds the whole state in memory.
+- **Measured (9.12., real Durable Object in Miniflare, unsealed, without the limit):** moving in raises the room's
+  memory by 6 to 9 MB at any size (before: about three times the state); a device joining from the cloud adds 29 MB at
+  45 MB of state and 91 MB at 112 MB (before: 82 and 181 MB). Moving in takes 2 to 6 s at 45 MB, joining 3 s; every
+  state arrived unchanged. Not provable locally: the 128 MB limit of a Cloudflare Durable Object and how its SQLite
+  cache counts towards it, and the speed of a real network; workerd enforces no limit, so the numbers are the process
+  memory of the local room.
 - **Not built yet:** the operator channel and mail, notices in the editor outside the dialog, locking and deletion,
   R2 and joining from the cloud.
 - Tests: `cloudStorageBilling.test.ts` (real migrations in SQLite, real `spendCredits`, test clock),

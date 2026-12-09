@@ -41,7 +41,7 @@ export class CollabRoom {
     this.room = new Room({
       read: () => { const [row] = sql.exec('SELECT value FROM directory WHERE id = 1').toArray(); return row ? JSON.parse(row.value as string) as RoomRecord : null; },
       save: record => { sql.exec('INSERT OR REPLACE INTO directory VALUES (1, ?)', JSON.stringify(record)); },
-    }, store, at => { void state.storage.setAlarm(at); });
+    }, store, at => { void state.storage.setAlarm(at); }, Date.now, next => { setTimeout(next, 0); });
     for (const socket of state.getWebSockets()) { const session = socket.deserializeAttachment() as RoomSession | null; if (session) this.room.restore(this.connection(socket), session); }
   }
   async fetch(request: Request): Promise<Response> {

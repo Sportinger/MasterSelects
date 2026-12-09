@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CloudView } from '../../src/collab/cloudView';
 
-const room = vi.hoisted(() => ({ setRoomMode: vi.fn() }));
+const room = vi.hoisted(() => ({ setRoomMode: vi.fn(), cloudStateParts: vi.fn((): number | null => 9) }));
 vi.mock('../../src/services/collab/editorCollab', () => room);
 import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
 import { cloudRoomRefusal } from '../../src/services/collab/cloudRoomRefusal';
@@ -16,7 +16,7 @@ const managers = [{ memberId: 'ann', name: 'Ann', kind: 'person' as const, role:
 describe('Keep in the cloud, in the dialog', () => {
   let answers: Array<{ status: number; body: unknown }>, posted: unknown[];
   beforeEach(() => {
-    answers = []; posted = []; room.setRoomMode.mockReset();
+    answers = []; posted = []; room.setRoomMode.mockReset(); room.cloudStateParts.mockReturnValue(9);
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
       if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)));
       const next = answers.shift()!;
@@ -45,6 +45,14 @@ describe('Keep in the cloud, in the dialog', () => {
     expect(posted).toEqual([{ action: 'enable', tier: 'edit', creditsPerMonth: 80 }]);
     expect(room.setRoomMode).toHaveBeenCalledWith('room');
     expect(screen.getByRole('region').textContent).toContain('Kept in the cloud, 80 credits a month, paid by you through 2026-12.');
+  });
+
+  it('says before any upload that a project is too large for the cloud, and offers no switch', async () => {
+    room.cloudStateParts.mockReturnValue(129);
+    await show(base); await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+    expect(screen.getByRole('alert').textContent).toContain('This project is too large to keep in the cloud: it has more than 32 MB of project data.');
+    expect(screen.queryByRole('button', { name: 'Keep in the cloud' })).toBeNull();
+    expect(screen.queryByLabelText('I accept these costs')).toBeNull();
   });
 
   it('shows new costs and says so when they changed, without switching on', async () => {
@@ -98,4 +106,5 @@ it('tells a refused move into the cloud where to switch Keep in the cloud on, on
     detail: 'Someone who manages it can switch on Keep in the cloud in People in this project.',
   });
   expect(cloudRoomRefusal(false)).toEqual({ text: 'The always-on cloud room is not available for this project.' });
+  expect(cloudRoomRefusal(true, true)).toEqual({ text: 'This project is too large for the always-on cloud room.', detail: 'It stays shared between the devices as before. Nothing was uploaded.' });
 });

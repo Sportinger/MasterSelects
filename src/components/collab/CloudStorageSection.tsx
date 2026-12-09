@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CollabMember } from '../../collab/protocol';
+import { CLOUD_ROOM_STATE_PARTS } from '../../collab/room/roomProtocol';
 import { changeCloud, fetchCloudView, type CloudChange, type CloudView } from '../../services/collab/cloudStorage';
 import { formatBytes } from './formatBytes';
 
@@ -33,7 +34,10 @@ const STANDING: Partial<Record<NonNullable<CloudView['standing']>, string>> = {
 export function CloudStorageSection({ roomId, managers, me }: { roomId: string; managers: CollabMember[]; me: string | null }) {
   const [view, setView] = useState<CloudView | null>(null), [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState<string | null>(null);
+  const [parts, setParts] = useState<number | null>(null);
   useEffect(() => { let live = true; void fetchCloudView(roomId).then(next => { if (live) setView(next); }); return () => { live = false; }; }, [roomId]);
+  // The size is known before anything is uploaded: a project the cloud room cannot take is never offered.
+  useEffect(() => { let live = true; void collab().then(({ cloudStateParts }) => { if (live) setParts(cloudStateParts()); }); return () => { live = false; }; }, [roomId]);
   if (!view || (!view.manages && view.tier === 'off')) return null;
   const change = async (next: CloudChange, after?: (on: boolean) => void) => {
     setBusy(true); setMessage(null);
@@ -60,8 +64,17 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
       {view.tier === 'off' ? (
         <>
           <p><strong>Keep in the cloud.</strong> The project stays reachable when nobody has it open, encrypted like now.</p>
-          <Costs view={view} thisMonth />
-          {accept('Keep in the cloud', () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
+          {parts !== null && parts > CLOUD_ROOM_STATE_PARTS ? (
+            <p className="collab-error" role="alert">
+              This project is too large to keep in the cloud: it has more than {CLOUD_ROOM_STATE_PARTS / 4} MB of project data.
+              It stays shared between the devices as before.
+            </p>
+          ) : (
+            <>
+              <Costs view={view} thisMonth />
+              {accept('Keep in the cloud', () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
+            </>
+          )}
         </>
       ) : (
         <>
