@@ -255,6 +255,8 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
         get().selectedClipIds,
       );
       if (result.changedClipIds.length === 0) return resultFromWarnings(operationId, result.warnings);
+      const rippleRefusal = refuseNewClipOverlap(operationId, options.source, previousClips, result.clips, get().tracks);
+      if (rippleRefusal) return rippleRefusal;
       const prunedTransitions = pruneInvalidClipTransitions(result.clips);
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
