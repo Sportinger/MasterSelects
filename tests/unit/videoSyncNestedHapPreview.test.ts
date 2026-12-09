@@ -13,7 +13,8 @@ vi.mock('../../src/services/mediaRuntime/runtimePlayback', () => ({
   isProviderBackedRuntimeSource: (source: { codec?: string } | null) => source?.codec === 'hap',
   updateRuntimePlaybackTime: vi.fn(),
 }));
-vi.mock('../../src/services/layerBuilder/videoSyncNestedCodecProvider', () => ({
+vi.mock('../../src/services/layerBuilder/videoSyncNestedCodecProvider', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/services/layerBuilder/videoSyncNestedCodecProvider')>()),
   syncNestedCodecProviderClip: runtime.codecSync,
 }));
 

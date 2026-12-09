@@ -16,6 +16,15 @@ const log = Logger.create('VideoSyncNested');
 const warnedClipIds = new Set<string>();
 
 /**
+ * Codec-provider media (HAP, ProRes, HEVC, MXF) is decoded only by its provider, as at the top level.
+ * Such a clip can still own a lazy HTML element that cannot decode it; deciding by the element sent
+ * HAP down the HTML path and its decoder never started (black nested preview).
+ */
+export function usesNestedCodecProvider(nestedClip: TimelineClip): boolean {
+  return isProviderBackedRuntimeSource(nestedClip.source);
+}
+
+/**
  * Nested clips decoded by a codec provider (HAP, MXF, HEVC, ProRes) cannot be decoded by an HTML video
  * element (some still own one that never shows a frame), so the element-based nested sync failed them: inside a nested composition or a transition composition
  * their decoder was never moved and kept showing whatever frame it last had (a crossfade between
