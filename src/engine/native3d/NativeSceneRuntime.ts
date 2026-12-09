@@ -206,6 +206,7 @@ export class NativeSceneRuntime {
     this.faceCablePass.releaseTarget(targetKey);
     this.projectorPass.releaseTarget(targetKey);
     this.curveWake?.releaseTarget(targetKey);
+    getGaussianSplatGpuRenderer().releaseSortView(targetKey);
   }
 
   getGizmoOverlayView(targetKey: string = 'main'): GPUTextureView | null {
@@ -576,6 +577,7 @@ export class NativeSceneRuntime {
           maxSplats: renderSettings.maxSplats,
           particleSettings: layer.gaussianSplatSettings?.particle,
           graphBranch: layer.splatGraphBranch,
+          sortViewKey: targetKey,
           // Paused preview uses the same worker depth-order cadence as playback.
           // The GPU "precise" path remains reserved for export.
           precise: layer.preciseSplatSorting === true,
@@ -614,6 +616,7 @@ export class NativeSceneRuntime {
           maxSplats: renderSettings.maxSplats,
           particleSettings: layer.gaussianSplatSettings?.particle,
           graphBranch: layer.splatGraphBranch,
+          sortViewKey: targetKey,
           precise: false,
           sortFrequency: 0,
           temporalSettings: layer.gaussianSplatSettings?.temporal,

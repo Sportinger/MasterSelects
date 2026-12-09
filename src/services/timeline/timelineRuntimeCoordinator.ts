@@ -42,6 +42,17 @@ export function readTimelineAnalysisSelectedMediaIds(): readonly string[] {
   return mediaStore().getState().selectedIds;
 }
 
+/**
+ * Stops playback when the editor's timeline is loaded and playing; without a loaded timeline it
+ * does nothing. Returns whether playback was stopped. Used behind the root error screen.
+ */
+export function pauseTimelinePlaybackIfRunning(): boolean {
+  const state = (globalThis as TimelineAnalysisStoreGlobal).__timelineStoreModule?.useTimelineStore.getState();
+  if (!state?.isPlaying) return false;
+  state.pause();
+  return true;
+}
+
 /** Imperative state boundary for non-React timeline workflows. */
 export function readTimelineRuntimeState(
   store: TimelineStoreHook = timelineStore(),

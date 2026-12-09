@@ -1,16 +1,28 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /**
- * Closes an open timeline toolbar menu on a pointer press outside it or on Escape.
+ * Closes an open menu or popover on a pointer press outside it or on Escape.
  * Escape hands keyboard focus back to the button that opened the menu, so the
- * user can keep navigating the toolbar with the keyboard.
+ * user can keep navigating with the keyboard. Without an explicit trigger, the
+ * element inside the container that had focus when the menu opened is used.
  */
-export function useToolbarMenuDismiss(
+export function useMenuDismiss(
   open: boolean,
   close: () => void,
   containerRef: RefObject<HTMLElement | null>,
-  triggerRef: RefObject<HTMLElement | null>,
+  triggerRef?: RefObject<HTMLElement | null>,
 ): void {
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      openerRef.current = null;
+      return;
+    }
+    const active = document.activeElement;
+    openerRef.current = active instanceof HTMLElement && containerRef.current?.contains(active) ? active : null;
+  }, [open, containerRef]);
+
   useEffect(() => {
     if (!open) return undefined;
     const handlePointerDown = (event: MouseEvent) => {
@@ -21,7 +33,7 @@ export function useToolbarMenuDismiss(
       event.preventDefault();
       event.stopPropagation();
       close();
-      triggerRef.current?.focus({ preventScroll: true });
+      (triggerRef?.current ?? openerRef.current)?.focus({ preventScroll: true });
     };
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown, true);

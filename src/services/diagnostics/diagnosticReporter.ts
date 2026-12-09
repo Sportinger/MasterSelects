@@ -119,7 +119,7 @@ interface FingerprintWindow {
   windowStart: number;
 }
 
-interface ReactErrorInfoLike {
+export interface ReactErrorInfoLike {
   componentStack?: string | null;
 }
 
@@ -475,7 +475,28 @@ export function reportChunkLoadRecovery(
   });
 }
 
-function reportReactError(stage: 'react_render' | 'react_caught' | 'react_recoverable', error: unknown, info: ReactErrorInfoLike): void {
+/** Errors the root error screen reports itself, so the root's caught-error hook does not send them twice. */
+const rootScreenErrors = new WeakSet<object>();
+
+/** Called from the root boundary's render phase, which runs before React's caught-error hook. */
+export function claimRootScreenError(error: unknown): void {
+  if (error !== null && typeof error === 'object') rootScreenErrors.add(error);
+}
+
+/** Reports the render error behind the root error screen, with its component stack and no project data. */
+export function reportRootScreenError(error: unknown, info: ReactErrorInfoLike): void {
+  reportReactError('react_root_screen', error, info);
+}
+
+function isRootScreenError(error: unknown): boolean {
+  return error !== null && typeof error === 'object' && rootScreenErrors.has(error);
+}
+
+function reportReactError(
+  stage: 'react_render' | 'react_caught' | 'react_recoverable' | 'react_root_screen',
+  error: unknown,
+  info: ReactErrorInfoLike,
+): void {
   const described = describeUnknownError(error);
   reporter.reportRuntimeError({
     errorName: described.errorName,
@@ -495,7 +516,7 @@ export function createReactRootErrorHandlers(): {
   const consoleError = getOriginalConsoleMethod('error');
   return {
     onCaughtError: (error, errorInfo) => {
-      reportReactError('react_caught', error, errorInfo);
+      if (!isRootScreenError(error)) reportReactError('react_caught', error, errorInfo);
       consoleError?.('[React] Error caught by boundary:', error, errorInfo.componentStack ?? '');
     },
     onRecoverableError: (error, errorInfo) => {

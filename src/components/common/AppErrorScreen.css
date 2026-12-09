@@ -1,0 +1,93 @@
+@layer overlays {
+  .app-error-screen {
+    align-items: center;
+    background:
+      radial-gradient(circle at 50% -20%, rgba(255, 255, 255, 0.12), transparent 34rem),
+      #0b0c0e;
+    color: #f6f2e9;
+    display: flex;
+    font-family: "Aptos", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    inset: 0;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 1.5rem;
+    position: fixed;
+    /* The app tree is gone behind it; stay below the plain-DOM chunk-recovery notice. */
+    z-index: var(--z-overlay, 1000);
+  }
+
+  .app-error-panel {
+    max-width: 30rem;
+    width: 100%;
+  }
+
+  .app-error-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin: 0 0 0.6rem;
+  }
+
+  .app-error-message {
+    color: rgba(246, 242, 233, 0.78);
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 0.8rem;
+    margin: 0 0 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-error-note {
+    color: rgba(246, 242, 233, 0.6);
+    font-size: 0.85rem;
+    margin: 0 0 1.3rem;
+  }
+
+  .app-error-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .app-error-button {
+    -webkit-tap-highlight-color: transparent;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.45rem 1rem;
+  }
+
+  .app-error-button:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .app-error-button.is-primary {
+    background: var(--accent, #2d8ceb);
+    border-color: transparent;
+    color: var(--text-on-accent, #ffffff);
+  }
+
+  .app-error-button.is-primary:hover {
+    background: var(--accent-hover, #4a9ff0);
+  }
+
+  .app-error-button:focus {
+    outline: none;
+  }
+
+  .app-error-button:focus-visible {
+    outline: 2px solid var(--border-focus, #2d8ceb);
+    outline-offset: 2px;
+  }
+
+  .app-error-copy-state {
+    color: rgba(246, 242, 233, 0.6);
+    font-size: 0.8rem;
+  }
+}

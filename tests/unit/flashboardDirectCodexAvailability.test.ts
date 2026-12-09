@@ -135,6 +135,8 @@ describe('Direct socket that opens late', () => {
       readyState = 0;
       constructor(readonly url: string) {
         super();
+        // The test needs the instance the transport created.
+        // eslint-disable-next-line @typescript-eslint/no-this-alias
         socket = this;
         setTimeout(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); }, 10_000);
       }
