@@ -31,7 +31,7 @@ async function askRoom(env: Env, roomId: string, question: string, member?: stri
  * Keeping a shared project in the cloud, for the managing people: GET shows the costs, POST switches on or off,
  * offers the payment to another managing person, or accepts it. Every change that costs credits carries the
  * monthly amount the person saw (`creditsPerMonth`); it is refused when the costs are higher now.
- * Only with the part `cloud` of COLLAB_FEATURES (off in production).
+ * Only with the part `cloud` of COLLAB_FEATURES.
  */
 export const onRequest: AppRouteHandler = async (context: AppContext): Promise<Response> => {
   const { request, env } = context, roomId = context.params.id, now = new Date();

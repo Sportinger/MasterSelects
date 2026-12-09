@@ -18,8 +18,15 @@ RELAY_ROOM_LIMIT_MB = "2000"
 # Cloud storage (docs/Features/Collaboration-Protocol.md, Cloud storage). This one worker serves the production and
 # the preview Pages project, which keep cloud_projects and the credits in different D1 databases. Its daily run
 # handles each database only while its part `cloud` is on: COLLAB_FEATURES with DB (production), and
-# PREVIEW_COLLAB_FEATURES with PREVIEW_DB (preview). The production binding follows in its own commit.
+# PREVIEW_COLLAB_FEATURES with PREVIEW_DB (preview).
+COLLAB_FEATURES = "cloud"
 PREVIEW_COLLAB_FEATURES = "cloud"
+
+# The production database (same as [env.production] of the Pages project). Needs migration 0030.
+[[d1_databases]]
+binding = "DB"
+database_name = "masterselects"
+database_id = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 
 # The preview database (same as [env.preview] of the Pages project). Needs migration 0030; migrations are applied
 # through the Pages config in the repository root, never through this one.

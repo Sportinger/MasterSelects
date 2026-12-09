@@ -51,7 +51,7 @@ export interface CloudProjectRow {
   updated_at: string;
 }
 
-/** The switch: the part `cloud` of COLLAB_FEATURES, off in production until the cloud storage is released. */
+/** The switch: the part `cloud` of COLLAB_FEATURES of this deployment. */
 export function isCloudStorageEnabled(env: Pick<Env, 'COLLAB_FEATURES'>): boolean {
   return readCollabFeatures(env.COLLAB_FEATURES).includes('cloud');
 }

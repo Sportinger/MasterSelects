@@ -51,8 +51,8 @@ id = "5ff7a2132b3d4b4899702e0bd946fb6b"
 ENVIRONMENT = "preview"
 # Sharing between devices.
 COLLAB_SHARING = "on"
-# Parts that are on, see src/collab/features.ts. The preview has the same ones as production, plus cloud storage
-# (`cloud`) ahead of its release; its daily run is the room worker's (workers/collab-room/wrangler.toml, PREVIEW_DB).
+# Parts that are on, see src/collab/features.ts. The preview has the same ones as production.
+# Cloud storage (`cloud`): its daily run is the room worker's (workers/collab-room/wrangler.toml, PREVIEW_DB).
 COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
@@ -91,7 +91,8 @@ ENVIRONMENT = "production"
 # Sharing between devices: on since 3.5.0, after the run between two real networks passed on the preview (2026-12-08).
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. Sharing by link, editing together, presence and preview media are always on.
-COLLAB_FEATURES = "review,guests,variants,picture,chat"
+# Cloud storage (`cloud`) after its preview run; its daily run is the room worker's (workers/collab-room/wrangler.toml, DB).
+COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
