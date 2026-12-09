@@ -41,6 +41,7 @@ import {
   type SplatSceneGpuResources,
 } from './splatRenderer/sceneResources';
 import { updateGpuSortFrame, updateWorkerSortFrame } from './splatRenderer/sortGlue';
+import { splatSortViewMatrix } from './splatProjection';
 import { resolveSplatDrawBindGroup, SplatDrawStreams } from './splatRenderer/drawStreams';
 import {
   readRenderTargetSummary,
@@ -70,6 +71,8 @@ export type {
 export class GaussianSplatGpuRenderer {
   private graphPass = new SplatGraphPass();
   private meshPass = new SplatMeshPass();
+  /** Reused per draw; the sorts copy it before the next draw overwrites it. */
+  private readonly sortViewScratch = new Float32Array(16);
   private device: GPUDevice | null = null;
   private pipeline: GPURenderPipeline | null = null;
   private pipelineWithDepth: GPURenderPipeline | null = null;
@@ -384,10 +387,12 @@ export class GaussianSplatGpuRenderer {
       const stream = this.drawStreams.get(clipId, options?.graphBranch?.id);
       let cullIndexBuffer: GPUBuffer | null = null;
       let hasValidatedCullResult = false;
+      // Orthographic edit views sort by view depth, the camera view by distance to the eye.
+      const sortViewMatrix = splatSortViewMatrix(camera.viewMatrix, camera.projectionMatrix, this.sortViewScratch);
       const workerSortFrame = updateWorkerSortFrame(
         scene,
         this.device.queue,
-        camera.viewMatrix,
+        sortViewMatrix,
         worldMatrix,
         effectiveSplatCount,
         sortFrequency,
@@ -453,7 +458,7 @@ export class GaussianSplatGpuRenderer {
         precise: precise || (graphMovesPoints && !hasValidatedCullResult),
         hasValidatedCullResult,
         sortFrequency: graphMovesPoints ? 1 : sortFrequency,
-        viewMatrix: camera.viewMatrix,
+        viewMatrix: sortViewMatrix,
         worldMatrix,
       });
 
