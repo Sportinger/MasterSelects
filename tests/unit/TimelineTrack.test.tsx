@@ -165,26 +165,30 @@ describe('TimelineTrack empty lane right mouse behavior', () => {
     expect(onEmptyMouseDown).not.toHaveBeenCalled();
   });
 
-  it('routes a primary touch pointer on a canvas-rendered clip to the clip drag handler', () => {
+  it('routes a primary touch pointer on a canvas-rendered clip to the clip drag handler, and on its edge to the trim', () => {
     const onClipMouseDown = vi.fn();
     const onEmptyMouseDown = vi.fn();
+    const onTrimStart = vi.fn();
     const { row } = renderTimelineTrack({
       clips: [createClip()],
       onClipMouseDown,
       onEmptyMouseDown,
+      onTrimStart,
     });
 
-    fireEvent.pointerDown(row, {
-      button: 0,
-      clientX: 45,
-      clientY: 24,
-      pointerId: 7,
-      pointerType: 'touch',
-    });
+    // The clip spans 20..60 px of the row; the middle moves it.
+    fireEvent.pointerDown(row, { button: 0, clientX: 60, clientY: 24, pointerId: 7, pointerType: 'touch' });
 
     expect(onClipMouseDown).toHaveBeenCalledTimes(1);
     expect(onClipMouseDown.mock.calls[0][1]).toBe('clip-video');
     expect(onEmptyMouseDown).not.toHaveBeenCalled();
+    expect(onTrimStart).not.toHaveBeenCalled();
+
+    // 5 px from its left edge a finger trims, without hover handles.
+    fireEvent.pointerDown(row, { button: 0, clientX: 45, clientY: 24, pointerId: 8, pointerType: 'touch' });
+    expect(onTrimStart).toHaveBeenCalledTimes(1);
+    expect(onTrimStart.mock.calls[0].slice(1)).toEqual(['clip-video', 'left']);
+    expect(onClipMouseDown).toHaveBeenCalledTimes(1);
   });
 
   it('dispatches blade clicks on canvas-rendered clips through the typed split operation', () => {
