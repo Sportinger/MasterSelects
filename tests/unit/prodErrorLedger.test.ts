@@ -118,8 +118,9 @@ describe('server function groups in the ledger', () => {
     for (let minute = 0; minute < 37; minute += 1) {
       insert.run(`server-${minute}`, 'server_function', at(minute), at(minute), 'pages-function', 'serverfp', null, null, 'GET /api/me: TypeError: x');
     }
-    for (const [index, device] of ['device:a', 'device:a', 'device:b'].entries()) {
-      insert.run(`browser-${index}`, 'window_error', at(index), at(index), null, 'browserfp', `session:${index}`, device, 'TypeError: y');
+    // Error reports carry no device ID (migration 0031 clears it), so the tab session is the person.
+    for (const [index, session] of ['session:a', 'session:a', 'session:b'].entries()) {
+      insert.run(`browser-${index}`, 'window_error', at(index), at(index), null, 'browserfp', session, null, 'TypeError: y');
     }
     return async (sql: string) => sqlite.prepare(sql).all() as Array<Record<string, unknown>>;
   }
@@ -131,7 +132,7 @@ describe('server function groups in the ledger', () => {
     const server = ledger.find(group => group.fingerprint === 'serverfp');
     const browser = ledger.find(group => group.fingerprint === 'browserfp');
     expect(server).toMatchObject({ server: true, people: 37, state: STATES.UNMARKED });
-    expect(browser).toMatchObject({ server: false, people: 3 });
+    expect(browser).toMatchObject({ server: false, people: 2 });
 
     const window = await querySince(query, { version: '3.7.0' }, () => ({}));
     const view = buildSinceView(ledger, window);

@@ -126,7 +126,10 @@ and `0027_app_diagnostic_details.sql` create the table, the component
 dimension, and the detail columns (`message`, `error_name`, `stack`,
 `fingerprint`, `repeat_count`, `page_path`, `session_id`, `device_id`,
 `user_agent`, `country`, `context_json`). Apply `0027` before deploying the
-Pages Functions that write these columns.
+Pages Functions that write these columns. Migration `0031_app_diagnostics_no_device_id.sql` adds two
+triggers that clear `device_id` on every insert and update, because older Pages deployments stay reachable
+at their own `<hash>.masterselects.pages.dev` address and write to the same database with their own code
+(`tests/unit/diagnosticsDeviceIdTrigger.test.ts`).
 
 Unhandled exceptions in any Pages Function (the middleware or the route behind it)
 are caught in `functions/_middleware.ts`: the request gets `500` JSON
