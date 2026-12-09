@@ -38,7 +38,7 @@ function createWorld(options: { insert?: () => Promise<void> } = {}) {
   const env = {
     DB: db,
     KV: createKv(),
-    ASSETS: { fetch: vi.fn(async () => new Response(JSON.stringify({ sourceRevision: REVISION }))) },
+    ASSETS: { fetch: vi.fn(async () => new Response(JSON.stringify({ sourceRevision: REVISION, version: '3.6.9' }))) },
   };
   const pending: Promise<unknown>[] = [];
   const context = (url: string, next: () => Promise<Response>, init: RequestInit = {}) => ({

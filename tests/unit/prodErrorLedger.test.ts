@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { STATES, buildLedger, buildSinceView, classifyGroup, parseOptions, versionNumber } from '../../scripts/prod-error-ledger.mjs';
+import { STATES, buildLedger, buildSinceView, classifyGroup, parseOptions, querySince, queryTelemetry, versionNumber } from '../../scripts/prod-error-ledger.mjs';
+import { createMigratedD1 } from '../helpers/migratedD1';
 
 const seen = (version: string, people = 1) => [{ version, people, last: '2026-11-01T00:00:00Z' }];
 
@@ -104,3 +105,39 @@ describe('production error ledger', () => {
     expect(hidden.hidden).toBe(2);
   });
 });
+
+// Server rows (component pages-function) have no session or device. The since view counted each row as a
+// person and the main view counted none; both now count them as occurrences and list them apart.
+describe('server function groups in the ledger', () => {
+  function telemetry() {
+    const { sqlite } = createMigratedD1();
+    const insert = sqlite.prepare(`INSERT INTO app_diagnostic_events (id, kind, stage, outcome, platform, device_class, browser,
+      occurred_at, received_at, component, fingerprint, session_id, device_id, app_version, message)
+      VALUES (?, 'client_runtime', ?, 'failed', 'other', 'desktop', 'chrome', ?, ?, ?, ?, ?, ?, '3.7.0', ?)`);
+    const at = (minute: number) => `2026-12-09T12:${String(minute).padStart(2, '0')}:00.000Z`;
+    for (let minute = 0; minute < 37; minute += 1) {
+      insert.run(`server-${minute}`, 'server_function', at(minute), at(minute), 'pages-function', 'serverfp', null, null, 'GET /api/me: TypeError: x');
+    }
+    for (const [index, device] of ['device:a', 'device:a', 'device:b'].entries()) {
+      insert.run(`browser-${index}`, 'window_error', at(index), at(index), null, 'browserfp', `session:${index}`, device, 'TypeError: y');
+    }
+    return async (sql: string) => sqlite.prepare(sql).all() as Array<Record<string, unknown>>;
+  }
+
+  it('counts server rows as occurrences, never as people, in both views', async () => {
+    const query = telemetry();
+    const { versions, messages } = await queryTelemetry(query);
+    const ledger = buildLedger({ versions, messages, statuses: {}, loopStatuses: {}, releases: [] });
+    const server = ledger.find(group => group.fingerprint === 'serverfp');
+    const browser = ledger.find(group => group.fingerprint === 'browserfp');
+    expect(server).toMatchObject({ server: true, people: 37, state: STATES.UNMARKED });
+    expect(browser).toMatchObject({ server: false, people: 3 });
+
+    const window = await querySince(query, { version: '3.7.0' }, () => ({}));
+    const view = buildSinceView(ledger, window);
+    const since = Object.fromEntries(view.fresh.map(group => [group.fingerprint, { server: group.server, ...group.since }]));
+    expect(since.serverfp).toMatchObject({ server: true, people: 0, occurrences: 37 });
+    expect(since.browserfp).toMatchObject({ server: false, people: 2, occurrences: 0 });
+  });
+});
+

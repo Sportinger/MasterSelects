@@ -8,6 +8,8 @@ import { json } from './db';
 import type { AppContext } from './env';
 import { consumeRateLimit, type RateLimitPolicy } from './rateLimit';
 
+/** Marks rows written by the server; the error ledger counts them as occurrences, not people. */
+export const SERVER_FUNCTION_COMPONENT = 'pages-function';
 export const SERVER_FUNCTION_ERROR_REPORT_LIMIT: RateLimitPolicy = { limit: 1, windowSeconds: 60 };
 const MAX_MESSAGE_LENGTH = 300;
 const MAX_ERROR_NAME_LENGTH = 80;
@@ -39,16 +41,21 @@ async function fingerprint(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest).slice(0, 8), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function readSourceRevision(context: AppContext): Promise<string | null> {
+/** Version and commit of the deployed build, from its build-info.json; nulls when unavailable. */
+async function readBuildIdentity(context: AppContext): Promise<{ appVersion: string | null; sourceRevision: string | null }> {
+  const unknown = { appVersion: null, sourceRevision: null };
   const assets = (context.env as { ASSETS?: { fetch(input: string): Promise<Response> } }).ASSETS;
-  if (!assets) return null;
+  if (!assets) return unknown;
   try {
     const response = await assets.fetch(new URL('/build-info.json', context.request.url).toString());
-    if (!response.ok) return null;
-    const build = await response.json() as { sourceRevision?: unknown };
-    return typeof build.sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(build.sourceRevision) ? build.sourceRevision : null;
+    if (!response.ok) return unknown;
+    const build = await response.json() as { sourceRevision?: unknown; version?: unknown };
+    return {
+      appVersion: typeof build.version === 'string' && /^\d+\.\d+\.\d+$/.test(build.version) ? build.version : null,
+      sourceRevision: typeof build.sourceRevision === 'string' && /^[a-f0-9]{40}$/.test(build.sourceRevision) ? build.sourceRevision : null,
+    };
   } catch {
-    return null;
+    return unknown;
   }
 }
 
@@ -67,10 +74,11 @@ export async function recordServerFunctionError(context: AppContext, error: unkn
     );
     if (!budget.allowed) return false;
     const now = new Date().toISOString();
+    const { appVersion, sourceRevision } = await readBuildIdentity(context);
     const record: AppDiagnosticEventRecord = {
       // The table predates server rows; 'client_runtime' plus component 'pages-function' marks them.
-      appVersion: null, browser: 'other', component: 'pages-function',
-      contextJson: JSON.stringify({ method, route, sourceRevision: await readSourceRevision(context), status }),
+      appVersion, browser: 'other', component: SERVER_FUNCTION_COMPONENT,
+      contextJson: JSON.stringify({ method, route, sourceRevision, status }),
       country: null, deviceClass: 'desktop', deviceId: null, errorName, failureCode: 'function_exception',
       fingerprint: errorFingerprint, id: `server-function:${crypto.randomUUID()}`, kind: 'client_runtime',
       message: `${method} ${route}: ${errorName}: ${message}`, model: null, occurredAt: now, outcome: 'failed',
