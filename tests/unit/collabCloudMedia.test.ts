@@ -32,7 +32,7 @@ vi.mock('../../src/stores/mediaStore', async () => {
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
 const { pauseCloudUpload, uploadCloudMediaNow, useCloudUpload } = await import('../../src/services/collab/media/cloudUpload');
-const { askCloud } = await import('../../src/services/collab/media/cloudSource');
+const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab/media/cloudSource');
 
 /** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
@@ -235,6 +235,18 @@ describe('originals in the cloud', () => {
     const read = await askCloud({ kind: 'original', media: 'm5', start: boundary - 100, end: boundary + 100 });
     expect(read!.bytes).toEqual(plain.subarray(boundary - 100, boundary + 100));
     expect((await askCloud({ kind: 'info', media: 'm5' }))?.data).toMatchObject({ original: { name: 'Interview.mp4' } });
+    expect(await cloudOriginalWaits('m5')).toBe(false);
+
+    // Over mobile data the original never comes from the cloud, and the note says it waits for Wi-Fi.
+    Object.defineProperty(navigator, 'connection', { value: { type: 'cellular' }, configurable: true });
+    try {
+      expect((await askCloud({ kind: 'info', media: 'm5' }))?.data).toMatchObject({ original: null });
+      expect(await askCloud({ kind: 'original', media: 'm5', start: 0, end: 10 })).toBeNull();
+      expect(await cloudOriginalWaits('m5')).toBe(true);
+      expect(await cloudOriginalWaits('nothing-here')).toBe(false);
+    } finally {
+      Reflect.deleteProperty(navigator, 'connection');
+    }
   }, 60_000);
 });
 

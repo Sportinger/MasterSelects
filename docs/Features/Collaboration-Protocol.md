@@ -117,7 +117,8 @@ often block connections between devices.
 [How to use it](./guides/working-together.md#videos-sound-and-3d-models). Every device ends up with the originals, which
 travel only over a direct connection; previews bridge the time until then. Before an export the editor says which originals
 are missing. Files without a preview version, such as 3D models, also come
-through the relay up to 100 MB.
+through the relay up to 100 MB. A project kept in the cloud can also keep its media there, sealed, so they come while
+nobody else is online ([Media in the cloud](#media-in-the-cloud)); originals from there never over mobile data.
 
 With a picture from another computer, moving pictures are small; as soon as you stop, the exact full picture follows. The
 other person's playhead and view stay as they are. After **Stop** the person has to be allowed again. Your own other
@@ -293,7 +294,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
 - Cloud storage of a shared project (part `cloud`, stage 1): see [Cloud storage](#cloud-storage).
-- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show`, `cloud` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
+- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show`, `cloud`, `cloud-media` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
 - Where sharing is on, a card tells each person once that it exists (`SharingAnnouncement.tsx`). It waits for an open project without dialogs, tour, playback or export, and stops moving while something plays. Closing it, or ten seconds on screen, counts as seen: in this browser and, with an account, in KV (`announcement:sharing:<user>`) for all devices.
 
 ### Cloud storage
@@ -322,6 +323,11 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
 - **Charge:** once a month in advance, after the higher of those two levels, through `spendCredits` with source
   `cloud-storage` and source id `<room>:<YYYY-MM>`, so a month is charged once. Without enough credits the room gets
   `unpaid_since` and is charged on a later day once credits are back. Months the job missed are not charged afterwards.
+- **Growing within a paid month** (migration `0033`, `topUpCloudProject`): the room remembers the size its month is
+  paid for (`paid_bytes`). When the daily run measures more, it charges the difference for the rest of the month,
+  prorated by days like switching on, with source id `<room>:<YYYY-MM>:grew:<YYYY-MM-DD>`, so at most once a room and
+  day. Without enough credits the room is unpaid from then on, like a month that could not be paid; "Pay now" then
+  charges the open difference. Before originals are switched on the dialog says what they will add this month.
 - **Daily trigger:** `scheduled` of the room worker (`workers/collab-room/src/cloudStorageCron.ts`), Cron Trigger
   03:17 UTC. The one room worker serves the production and the preview Pages project, whose `cloud_projects` and
   credits live in different D1 databases, so it runs each on its own: `DB` with `COLLAB_FEATURES` (production) and
@@ -371,10 +377,52 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   state arrived unchanged. Not provable locally: the 128 MB limit of a Cloudflare Durable Object and how its SQLite
   cache counts towards it, and the speed of a real network; workerd enforces no limit, so the numbers are the process
   memory of the local room.
-- **Not built yet:** notices in the editor outside the dialog and edit refusals, "Everything to this device", R2 and joining from the cloud.
+- **Not built yet:** notices in the editor outside the dialog and edit refusals, "Everything to this device".
 - Tests: `cloudEnforcement.test.ts` (lock and payment, deletion only after a confirmed message, hold, left content, mail once, Telegram confirmation), `cloudStorageBilling.test.ts` (real migrations in SQLite, real `spendCredits`, test clock),
   `cloudStorageRoute.test.ts`, `collabCloudStorage.test.tsx`, `collabRoom.test.ts`, `collabRoomWorker.test.ts`
   (size from the real Durable Object).
+
+### Media in the cloud
+
+Part `cloud-media` of `COLLAB_FEATURES`, needs `cloud`; unannounced like it. A project kept in the cloud also keeps the
+media of its devices there, in an R2 bucket per Pages project (binding `COLLAB_MEDIA`, EU jurisdiction, commented in
+`wrangler.toml` until the buckets exist; without the binding the route answers 404 and nothing goes up). The cloud
+acts like one more device of the room: `askAll` asks the devices first and the cloud after them (`cloudSource.ts`).
+
+- **What goes up:** for every shared file its info (the offer), the preview pieces of video and sound, pictures, and
+  the analyses (`artifact-manifest:` entities); with originals switched on also the originals. Uploads run only while
+  this device is idle (no input for 4 s, no playback, no export), not over mobile data, only from the leading tab of a
+  browser, and can be stopped per room on this device. The dialog shows the file, the progress in MB and the time
+  left; every refusal says why (`CLOUD_MEDIA_REFUSALS`). Uploader: `src/services/collab/media/cloudUpload.ts`.
+- **Sealed:** the server never sees names or content. Object names are HMACs under a key from the room key, each
+  object is sealed with XChaCha20-Poly1305 and bound to its name and place; a file key per version sits in the info,
+  which is sealed with the room key (`src/collab/media/cloudSeal.ts`). Originals are sealed in blocks of 1 MiB, so any
+  range can be read and checked on its own (`cloudOriginalRead.ts`).
+- **Originals:** only managing people switch them on, after "I hold the rights to this material and accept these
+  costs" (POST action `originals`, tier `originals`). They go up as R2 multipart uploads in parts of 64 sealed blocks
+  (`PART_BYTES` in `src/collab/media/cloudFormat.ts`, the one place for the part size). The server keeps the parts in
+  D1 (`cloud_media_parts`), so an interrupted upload goes on with the parts not yet there, from any device. Aborted
+  uploads are removed by R2 after 7 days. Others read an original from the cloud only once all of it is there, and
+  never over mobile data; the media note then says "Waiting for Wi-Fi".
+- **Route:** `functions/api/collab/rooms/[id]/media.ts`. GET lists the objects and what this person may upload, GET
+  `?name` reads an object (with `Range`), PUT stores an object up to 64 MiB or a part, POST `start`, `complete`,
+  `abort` for originals. Members only; uploads need an account and the role edit or manage. Refusals:
+  `not_in_cloud`, `originals_off`, `read_only`, `room_full`, `credits_short` (402), `too_large` (413), `role`.
+- **Size and price:** the measured size is the project plus all media (`measureCloudBytes`, ledger
+  `cloud_media_objects`), at most `CLOUD_MEDIA_MAX_GB` (1000) a room, at the same price per GB. A room that grows
+  within a paid month pays the rest of the month (see Cloud storage).
+- **Removal** (`functions/lib/cloudMediaEnforcement.ts`, in the daily enforcement, same parts `notify` and `delete`):
+  originals go first, when the room is due for deletion, when originals were switched off (`originals_off_at`), or
+  when the project left the cloud. The rest goes at least 30 days after the originals (`MEDIA_REST_DAYS`), and only
+  once the room itself is removed. Each step only after a confirmed message to the operator (room id, size, step),
+  24 h later, never while held, at most 20 deletions a run. An unpaid room is deleted only after its originals and
+  those 30 days, and the operator hears of it again the day before. The worker needs the bindings `MEDIA` and
+  `PREVIEW_MEDIA`; without them the run keeps everything and says so.
+- **Not proven yet (phase 2, real R2):** the body limit of Pages Functions with a 64-MiB part, two networks, an upload
+  aborted at 40 %, no plain text in the bucket, and the removal order against real objects.
+- Tests: `cloudMediaRoute.test.ts` (Miniflare with real R2 and D1), `collabCloudMedia.test.ts` (sealing, upload,
+  resume, reading from the cloud, mobile data), `cloudMediaEnforcement.test.ts`, `cloudStorageBilling.test.ts`
+  (growth), `collabCloudStorage.test.tsx` (the dialog).
 
 ### Variants and the list of open edits
 

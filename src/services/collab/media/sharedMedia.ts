@@ -34,7 +34,7 @@ import type { RepositorySession } from '../../project/repository/RepositorySessi
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../../routing/phoneEntry';
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from './mediaExchange';
-import { NEEDS_LINE, RELAY_USED_UP, waitingFor, whyNotHere } from './mediaNotes';
+import { CLOUD_WAITS_FOR_WIFI, NEEDS_LINE, RELAY_USED_UP, waitingFor, whyNotHere } from './mediaNotes';
 import { answerMedia, mediaVersion, ownFile, type MediaOffer } from './mediaOffer';
 import { DIRECT_FILE, MOBILE_FILE } from './joinLoad';
 import { hasAllPieces, keepOffer, keepPicture, keepPiece, readOffer, readPiece, type KeptOffer } from './pieceCache';
@@ -50,7 +50,7 @@ import {
 import { frameName, framesIn, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
 import { TabFiles } from './tabFiles';
 import { countOriginalFetched } from '../collabAnalytics';
-import { askCloud } from './cloudSource';
+import { askCloud, cloudOriginalWaits } from './cloudSource';
 import { startCloudUpload } from './cloudUpload';
 
 const log = Logger.create('SharedMedia');
@@ -246,6 +246,10 @@ async function showKept(media: MediaFile): Promise<boolean> {
       ? state
       : { ownMissing: own ? [...state.ownMissing, media.id] : state.ownMissing.filter(id => id !== media.id) },
   );
+  if (!own && (await cloudOriginalWaits(media.id))) {
+    note(media.id, CLOUD_WAITS_FOR_WIFI);
+    return false;
+  }
   note(
     media.id,
     own
@@ -572,6 +576,10 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))
     ?.data as unknown as MediaOffer | undefined;
   if (!offer?.original || (background && offer.original.size > DIRECT_FILE)) {
+    if (!offer?.original && (await cloudOriginalWaits(id))) {
+      explainPreview(id, CLOUD_WAITS_FOR_WIFI.label, `You see a preview. ${CLOUD_WAITS_FOR_WIFI.detail}`);
+      return false;
+    }
     const kept = await readOffer(id),
       online = (collab().room?.peers.length ?? 0) > 1,
       waiting = waitingFor(kept?.from ?? null, online);

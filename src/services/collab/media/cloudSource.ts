@@ -78,3 +78,11 @@ export async function askCloud(ask: MediaAsk): Promise<MediaReply | null> {
     return null;
   }
 }
+
+/** True when the cloud holds the whole original of this file but this device is on mobile data, so it waits for Wi-Fi. */
+export async function cloudOriginalWaits(media: string): Promise<boolean> {
+  const where = cloudRoom();
+  if (!where || !onMobileData()) return false;
+  const info = await cloudInfo(where.room, where.key, media).catch(() => null);
+  return !!info?.original;
+}
