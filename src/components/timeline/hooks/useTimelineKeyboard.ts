@@ -356,9 +356,10 @@ export function useTimelineKeyboard({
         return;
       }
 
-      if (registry.matches('tool.selectionGroup', e)) {
+      const selectionBack = registry.matchesBackwards('tool.selectionGroup', e);
+      if (selectionBack || registry.matches('tool.selectionGroup', e)) {
         if (!claimShortcut(e, 'tool.selectionGroup')) return;
-        timelineToolState.cycleTimelineToolGroup('selection', e.shiftKey ? -1 : 1);
+        timelineToolState.cycleTimelineToolGroup('selection', selectionBack ? -1 : 1);
         return;
       }
 
@@ -371,21 +372,24 @@ export function useTimelineKeyboard({
         return;
       }
 
-      if (registry.matches('tool.trimGroup', e)) {
+      const trimBack = registry.matchesBackwards('tool.trimGroup', e);
+      if (trimBack || registry.matches('tool.trimGroup', e)) {
         if (!claimShortcut(e, 'tool.trimGroup')) return;
-        timelineToolState.cycleTimelineToolGroup('trim', e.shiftKey ? -1 : 1);
+        timelineToolState.cycleTimelineToolGroup('trim', trimBack ? -1 : 1);
         return;
       }
 
-      if (registry.matches('tool.placementGroup', e)) {
+      const placementBack = registry.matchesBackwards('tool.placementGroup', e);
+      if (placementBack || registry.matches('tool.placementGroup', e)) {
         if (!claimShortcut(e, 'tool.placementGroup')) return;
-        timelineToolState.cycleTimelineToolGroup('placement', e.shiftKey ? -1 : 1);
+        timelineToolState.cycleTimelineToolGroup('placement', placementBack ? -1 : 1);
         return;
       }
 
-      if (registry.matches('tool.navigationGroup', e)) {
+      const navigationBack = registry.matchesBackwards('tool.navigationGroup', e);
+      if (navigationBack || registry.matches('tool.navigationGroup', e)) {
         if (!claimShortcut(e, 'tool.navigationGroup')) return;
-        timelineToolState.cycleTimelineToolGroup('navigation', e.shiftKey ? -1 : 1);
+        timelineToolState.cycleTimelineToolGroup('navigation', navigationBack ? -1 : 1);
         return;
       }
 
