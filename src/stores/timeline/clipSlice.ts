@@ -84,6 +84,7 @@ import {
   applyClipUpdatesWithAudioAnalysisInvalidation,
   clearProcessedAudioAnalysisRefs,
 } from './helpers/audioAnalysisStateHelpers';
+import { moveSourceOwnedClipUpdates } from './helpers/clipSourceOwnedFields';
 import {
   cloneLinkedSourceForPart,
   deepCloneClipProps,
@@ -625,7 +626,7 @@ export const createClipSlice: SliceCreator<CoreClipActions> = (set, get) => ({
       log.warn('Cannot update clip on locked track', { id });
       return;
     }
-    let nextClips = clips.map(c => c.id === id ? applyClipUpdatesWithAudioAnalysisInvalidation(c, updates) : c);
+    let nextClips = clips.map(c => c.id === id ? applyClipUpdatesWithAudioAnalysisInvalidation(c, moveSourceOwnedClipUpdates(c, updates)) : c);
     // A new label color on an adjustment layer switches it to that color group's grade and effects.
     if ('labelColor' in updates) {
       nextClips = adoptLabelGroupLook(nextClips, id,
