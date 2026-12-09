@@ -23,7 +23,7 @@ You can also drag a composition from the Media panel onto a track.
 
 ## Let it run on its own
 
-**Free Run** in the Transform tab of a composition clip gives it its own clock. It loops even while the timeline is paused: good for backgrounds in a live show. An export uses the normal timeline time. More: [Free Run](./Preview.md#free-run).
+Switch **Lock** to **Free** at the top of the Transform tab. The clip, a video or a composition, gets its own clock. It loops even while the timeline is paused: good for backgrounds in a live show. An export uses the normal timeline time. More: [Free Run](./Preview.md#free-run).
 
 ## Transitions
 

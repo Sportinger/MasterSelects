@@ -50,6 +50,8 @@ export default defineConfig({
       description:
         'Browser-based media editor and agent-friendly foundation for video, audio, motion, 3D, and creative tools.',
       logo: { src: './src/assets/ms-mark.png' },
+      // The editor's icon at the site root; without this Starlight links a /docs/favicon.svg that does not exist.
+      favicon: 'https://www.masterselects.com/favicon.png',
       customCss: ['./src/styles/custom.css'],
       // Docs clips start when scrolled into view and respect reduced motion; compare figures get
       // their draggable divider; callouts light up from their word in the text; a click on a picture opens the zoomable lightbox.

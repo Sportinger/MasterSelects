@@ -14,8 +14,7 @@ The everyday moves: pick clips, shift them, copy them, and keep picture and soun
 | I want to… | Do this |
 |---|---|
 | select a clip with its sound | click it |
-| select only the picture or only the sound | **Shift**+click |
-| add or remove a clip | **Ctrl**+click |
+| add or remove one clip, without its partner | **Shift**+click |
 | select several | drag a frame from an empty spot |
 | select nothing | click an empty spot |
 
