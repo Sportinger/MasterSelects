@@ -7,6 +7,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.unmock('../../src/stores/mediaStore');
 vi.unmock('../../src/services/fileSystemService');
 vi.mock('../../src/stores/mediaStore/init', () => ({ triggerTimelineSave: vi.fn(), establishTimelineCompositionSaveBaseline: vi.fn() }));
+vi.mock('../../src/services/audioSync', async original => ({ ...await original<object>(), audioSync: { syncTimelineClipsViaAudio: vi.fn(async () => ({
+  masterClipId: 'a', masterAudioClipId: 'a', failures: [], alignments: [
+    { clipId: 'a', audioClipId: 'a', offsetSeconds: 0, targetStartTime: 0, peakRatio: 1, confidence: 'high', method: 'cross-correlation' },
+    { clipId: 'b', audioClipId: 'b', offsetSeconds: 2, targetStartTime: 10, peakRatio: 1, confidence: 'high', method: 'cross-correlation' }] })) } }));
+// No encoder in the test browser: a bake runs through its status writes and ends with an error.
+vi.mock('../../src/engine/export', () => ({ FrameExporter: { checkCodecSupport: vi.fn(async () => false) } }));
 vi.mock('../../src/services/project/repository/artifacts/queueSourceIdentity', () => ({ queueSourceIdentity: vi.fn(() => new Promise(() => {})) }));
 
 import { useTimelineStore, DEFAULT_TRANSFORM } from '../../src/stores/timeline';
@@ -23,6 +29,7 @@ import { convertCompositions } from '../../src/services/project/projectCompositi
 import { createSerializableTimelineState } from '../../src/stores/timeline/serialization/serializableTimelineState';
 import { gradeWholeCamera, releaseCameraGrade } from '../../src/services/colorGrades/cameraColorGrade';
 import { copyLocalColorGradeToRemote, copyRemoteColorGradeToLocal, setClipColorGradeMode } from '../../src/services/colorGrades/remoteColorGradeCommands';
+import { runEditorAsyncAction } from '../../src/services/project/repository/transaction/editorTransactionBinding';
 import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLevels';
 import { canonicalJson } from '../../src/services/project/repository/segments/canonical';
 import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
@@ -46,10 +53,10 @@ const clip = (id: string, trackId: string, start: number, extra: Partial<Timelin
   transform: structuredClone(DEFAULT_TRANSFORM), effects: [], ...extra,
 }) as unknown as TimelineClip;
 
-/** A browser project with one video clip and its sound (v, a) and a second video clip (w), opened in a repository session. */
+/** A browser project with two video clips and their sound (v with a, w with b), opened in a repository session. */
 async function openProject() {
   withRepositoryHydration(() => useTimelineStore.setState({
-    tracks, clips: [clip('v', 'v1', 0, { linkedClipId: 'a' }), clip('a', 'a1', 0, { linkedClipId: 'v' }), clip('w', 'v1', 8)],
+    tracks, clips: [clip('v', 'v1', 0, { linkedClipId: 'a' }), clip('a', 'a1', 0, { linkedClipId: 'v' }), clip('w', 'v1', 8, { linkedClipId: 'b' }), clip('b', 'a1', 8, { linkedClipId: 'w' })],
     clipKeyframes: new Map(), selectedClipIds: new Set(), playheadPosition: 1,
   }));
   const owner: Composition = { id: 'comp', name: 'C', type: 'composition', parentId: null, createdAt: 0, width: 1920, height: 1080, frameRate: 25, duration: 30,
@@ -119,7 +126,12 @@ const cases: UndoCase[] = [
   { action: 'copy the local grade to remote', run: () => copyLocalColorGradeToRemote('v') },
   { action: 'copy the remote grade to local', prepare: () => { setClipColorGradeMode('w', 'remote'); T().addColorNode('v'); copyLocalColorGradeToRemote('v'); }, run: () => copyRemoteColorGradeToLocal('w') },
   { action: 'set full data levels', run: () => setMediaDataLevels('m1', 'full') },
+  { action: 'remove detected silence', run: () => T().applyDetectedSilenceRemoval('a', { ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }] }) },
+  { action: 'soften detected transients', run: () => T().applyDetectedTransientSoftening('a', { ranges: [{ start: 1, end: 1.1, duration: 0.1, peakDb: -3, rmsDb: -20, crestDb: 17, strength: 1 }] }) },
+  { action: 'fill room tone', run: () => T().applyRoomToneFill('a', { targetRange: { start: 1, end: 2 }, sourceRanges: [{ start: 3, end: 4, duration: 1, rmsDb: -60 }] }) },
+  { action: 'sync via audio', run: () => T().syncClipsViaAudio(['v', 'w'], 'v') },
 ];
+
 
 describe('one Undo step per user action in a repository session', () => {
   const check = async ({ run, prepare }: UndoCase) => {
@@ -138,6 +150,37 @@ describe('one Undo step per user action in a repository session', () => {
   it.each(cases.filter(item => !item.red))('$action', check);
   it.fails.each(cases.filter(item => item.red))('$action (known defect: writes outside the action)', check);
 
+  it('bake a region: runtime state only, so no Undo step and no write outside an action', async () => {
+    const project = await openProject();
+    T().addCompositionVideoBakeRegion(1, 2); await tick();
+    resetUnscopedEditorWrites();
+    const revisionsBefore = (await project.userRevisions()).length;
+    expect(await T().bakeCompositionVideoBakeRegion(T().videoBakeRegions[0]!.id)).toBe(false);
+    expect(T().videoBakeRegions[0]!.status).toBe('error');
+    expect(await project.userRevisions()).toHaveLength(revisionsBefore);
+    expect(getUnscopedEditorWrites()).toEqual([]);
+  });
+  it('keeps an async action with several write phases one Undo step, and an edit made meanwhile its own', async () => {
+    const project = await openProject();
+    resetUnscopedEditorWrites();
+    const revisionsBefore = (await project.userRevisions()).length;
+    let release!: () => void;
+    const imported = new Promise<void>(resolve => { release = resolve; });
+    const bake = runEditorAsyncAction('Bake test', 'timeline', async phase => {
+      await tick();
+      phase(() => T().addClipEffect('v', 'blur'));
+      await imported;
+      phase(() => useMediaStore.setState(state => ({ files: state.files.map(file => ({ ...file, dataLevels: 'full' as const })) })));
+    });
+    await tick(); T().setClipAudioMuted('b', true);
+    release(); await bake; await tick();
+    expect((await project.userRevisions()).slice(revisionsBefore)).toEqual(['setClipAudioMuted', 'Bake test']);
+    expect(getUnscopedEditorWrites()).toEqual([]);
+    await navigateEditorHistory('undo'); await tick();
+    expect(effectsOf('v')).toEqual([]);
+    expect(useMediaStore.getState().files[0]!.dataLevels).toBeUndefined();
+    expect(T().clips.find(item => item.id === 'b')!.audioState?.muted).toBe(true);
+  });
   it('names a write outside any action once per caller, with its fields', async () => {
     await openProject();
     resetUnscopedEditorWrites();

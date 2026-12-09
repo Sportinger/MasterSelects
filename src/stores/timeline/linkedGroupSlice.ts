@@ -3,6 +3,7 @@
 import type { LinkedGroupActions, SliceCreator } from './types';
 import type { TimelineClip, TimelineTrack } from '../../types';
 import { captureSnapshot } from '../historyStore';
+import { runEditorAsyncAction } from '../../services/project/repository/transaction/editorTransactionBinding';
 import {
   generateLinkedGroupId,
   generateManualLinkedGroupId,
@@ -234,7 +235,7 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
     log.debug('Linked clips', { clipIds: linkTargetClipIds, groupId: manualGroupId });
   },
 
-  syncClipsViaAudio: async (clipIds, masterClipId, options = {}) => {
+  syncClipsViaAudio: (clipIds, masterClipId, options = {}) => runEditorAsyncAction('Sync via audio', 'timeline', async phase => {
     const reject = (reason: string, details?: unknown) => {
       log.warn(reason, details);
       options.onRejected?.(reason);
@@ -321,35 +322,37 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
     }
 
     const groupId = generateManualLinkedGroupId();
-    captureSnapshot('Sync via audio');
-    const synced = clips.map((clip) => {
-        const delta = deltasByClipId.get(clip.id);
-        const clearsOldManualGroup = clip.linkedGroupId && cleanup.manualGroupIds.has(clip.linkedGroupId);
-        if (delta === undefined) {
-          return clearsOldManualGroup ? { ...clip, linkedGroupId: undefined } : clip;
-        }
-        return {
-          ...clip,
-          startTime: Math.max(0, clip.startTime + delta),
-          linkedGroupId: groupId,
-        };
+    return phase(() => {
+      captureSnapshot('Sync via audio');
+      const synced = clips.map((clip) => {
+          const delta = deltasByClipId.get(clip.id);
+          const clearsOldManualGroup = clip.linkedGroupId && cleanup.manualGroupIds.has(clip.linkedGroupId);
+          if (delta === undefined) {
+            return clearsOldManualGroup ? { ...clip, linkedGroupId: undefined } : clip;
+          }
+          return {
+            ...clip,
+            startTime: Math.max(0, clip.startTime + delta),
+            linkedGroupId: groupId,
+          };
+        });
+      set({
+        // A synced clip that lands on another clip of its track keeps its time on a free track.
+        ...rerouteClipsWithoutRoom(clips, { ...get(), clips: synced }, [...deltasByClipId.keys()].filter(id => id !== report.masterAudioClipId)),
+        selectedClipIds: new Set(movedClipIds),
+        primarySelectedClipId: report.masterAudioClipId,
       });
-    set({
-      // A synced clip that lands on another clip of its track keeps its time on a free track.
-      ...rerouteClipsWithoutRoom(clips, { ...get(), clips: synced }, [...deltasByClipId.keys()].filter(id => id !== report.masterAudioClipId)),
-      selectedClipIds: new Set(movedClipIds),
-      primarySelectedClipId: report.masterAudioClipId,
+      updateDuration();
+      invalidateCache();
+      log.debug('Synced clips via audio', {
+        groupId,
+        masterClipId: report.masterAudioClipId,
+        aligned: report.alignments.length,
+        failed: report.failures.length,
+      });
+      return report;
     });
-    updateDuration();
-    invalidateCache();
-    log.debug('Synced clips via audio', {
-      groupId,
-      masterClipId: report.masterAudioClipId,
-      aligned: report.alignments.length,
-      failed: report.failures.length,
-    });
-    return report;
-  },
+  }),
 
   unlinkClips: (clipIds) => {
     const { clips, tracks, invalidateCache } = get();

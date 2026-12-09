@@ -12,6 +12,7 @@ import {
 } from '../nestedCompositionLoader';
 import { findCompositionInsertionCycle } from '../compositionCycleGuard';
 import { captureSnapshot } from '../../historyStore';
+import { captureEditorTransactionBinding } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import type { Composition } from '../../mediaStore';
 import { getTimelineCompositionReplacementContext } from '../../../services/timeline/timelineMediaReplacementAccess';
 import type { TimelineClip } from '../../../types/timeline';
@@ -197,6 +198,9 @@ export async function replaceClipSourceWithCompositionAction(
   if (clip.isComposition && clip.compositionId === compositionId) {
     return true;
   }
+  // The replacement below is the user's Undo step; the nested clips loaded after the await are its late result.
+  const transaction = captureEditorTransactionBinding('Replace clip source with composition', { fallbackSource: 'timeline' });
+  const setLate: typeof context.set = (patch) => transaction.runLate(() => context.set(patch));
 
   const parentCompositionId = mediaContext.activeCompositionId;
   if (parentCompositionId) {
@@ -284,7 +288,7 @@ export async function replaceClipSourceWithCompositionAction(
         compClipId: clip.id,
         composition,
         get: context.get,
-        set: context.set,
+        set: setLate,
         isCurrentTimelineSession,
       });
     } catch (error) {
@@ -300,7 +304,7 @@ export async function replaceClipSourceWithCompositionAction(
     releaseStaleNestedCompositionClips(nestedClips);
     return false;
   }
-  context.set({
+  setLate({
     clips: context.get().clips.map(candidate => (
       candidate.id === clip.id && candidate.compositionId === compositionId
         ? { ...candidate, nestedClips, isLoading: false }
@@ -316,7 +320,7 @@ export async function replaceClipSourceWithCompositionAction(
       nestedClips,
       thumbnailsEnabled: true,
       get: context.get,
-      set: context.set,
+      set: setLate,
       isCurrentTimelineSession,
       delayMs: 500,
       logLabel: 'Set clip segments for replaced composition source',

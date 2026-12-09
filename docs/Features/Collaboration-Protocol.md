@@ -33,6 +33,9 @@ Each row has a test in `tests/unit/collabConflictRules.test.ts`.
 
 **Undo is personal.** It takes back your own last step and keeps newer changes of others. If others
 built on your step, undo leaves it and says so.
+A late result of your own step (the media of a paste loading, a waveform) belongs to that step, so
+undo still takes the whole step back (`src/services/collab/UndoStack.ts`, test in
+`tests/unit/collabSharedProject.test.ts`).
 
 If someone replaces your value at the same moment, a note says so. **Use mine** puts your value back.
 

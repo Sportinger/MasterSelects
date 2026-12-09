@@ -1,6 +1,6 @@
 import type { TransactionToken } from './ProjectTransactionCoordinator';
-import { getEditorRepositorySession, getEditorTransactionToken, ownsEditorTransaction, runEditorOwnRevision,
-  runEditorTransaction } from './editorMutationRuntime';
+import { beginEditorTransaction, cancelEditorTransaction, commitEditorTransaction, getEditorRepositorySession,
+  getEditorTransactionToken, ownsEditorTransaction, runEditorOwnRevision, runEditorTransaction } from './editorMutationRuntime';
 import { Logger } from '../../../logger';
 
 const log = Logger.create('EditorTransactionBinding');
@@ -67,4 +67,39 @@ export function captureEditorTransactionBinding(label: string, options: { fallba
  */
 export function runEditorBackgroundWrite<T>(label: string, action: () => T): T {
   return runEditorOwnRevision(label, 'background', action, { tolerateUnavailable: true });
+}
+
+/** Runs one synchronous write phase of an async user action in that action's revision. */
+export type EditorActionPhase = <T>(phase: () => T) => T;
+
+/**
+ * An async user action whose result arrives in several write phases after awaits (render, then import the rendered
+ * media, then put it on the clip): all phases run through `phase` form one revision named `label`, so one Ctrl+Z takes
+ * the whole action back, imported media included. The revision opens with the first phase, after the long work, and
+ * commits when the action ends; it is cancelled when the action throws. Edits made meanwhile keep their own revisions.
+ * Started inside an open transaction (an assistant tool), the phases join that one instead.
+ * Progress and other late runtime results stay outside: they go through runEditorBackgroundWrite.
+ */
+export async function runEditorAsyncAction<T>(label: string, source: string, action: (phase: EditorActionPhase) => Promise<T>): Promise<T> {
+  const session = getEditorRepositorySession();
+  if (!session) return action(phase => phase());
+  const outer = getEditorTransactionToken();
+  if (outer) {
+    const binding = captureEditorTransactionBinding(label, { fallbackSource: source });
+    return action(phase => binding.run(phase));
+  }
+  let token: TransactionToken | null = null;
+  const phase: EditorActionPhase = write => {
+    if (getEditorRepositorySession() !== session) throw new DOMException(`${label} belongs to a project that is no longer open`, 'AbortError');
+    token ??= beginEditorTransaction(label, source);
+    return runEditorTransaction(token, write);
+  };
+  try {
+    const value = await action(phase);
+    if (token && ownsEditorTransaction(token)) commitEditorTransaction(token);
+    return value;
+  } catch (error) {
+    if (token && ownsEditorTransaction(token)) cancelEditorTransaction(token);
+    throw error;
+  }
 }

@@ -1,4 +1,5 @@
 import { useMediaStore } from '../../stores/mediaStore';
+import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
 import { useTimelineStore } from '../../stores/timeline';
 import type { Composition } from '../../stores/mediaStore/types';
 import type { PlanarTrack } from '../../types/planarTracking';
@@ -129,7 +130,7 @@ export async function createEditableTerrainSequence(input:{targetVideoClipId:str
   // Keep the existing authored audio stems once; no duplicated synthetic lock cue.
   const output=composition('HIKING HUD · FULL EDITABLE',source.width,source.height,duration,data);
   // Install all pure composition data in one store update, avoiding hundreds of save/history notifications.
-  useMediaStore.setState(state=>({compositions:[...state.compositions,...pending]}));
+  runEditorAction('media','Create editable terrain HUD',()=>useMediaStore.setState(state=>({compositions:[...state.compositions,...pending]})));
   layerBuilder.invalidateCache();renderHostPort.requestRender();
   await useMediaStore.getState().openCompositionTab(output.id,{skipAnimation:true});
   useHistoryStore.getState().captureSnapshot('Create editable terrain HUD');
