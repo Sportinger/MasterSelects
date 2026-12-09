@@ -53,11 +53,6 @@
   justify-content: center;
 }
 
-.resolve-primary-parameter-keyframe .keyframe-toggle.recording,
-.resolve-primary-parameter-keyframe .keyframe-toggle.has-keyframes {
-  color: var(--accent, #38bdf8);
-}
-
 @container color-controls (max-width: 668px) {
   .resolve-exposure-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));

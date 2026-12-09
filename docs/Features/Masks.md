@@ -18,7 +18,7 @@ Masks are vector shapes per clip, edited on an overlay in the Preview with selec
 - Proxy video and image dimensions do not change mask outline geometry: projection uses the original media dimensions, matching compositing. Live canvas sources follow their current canvas size.
 - When the mask tab is active, the normal preview Edit Mode toggle becomes navigation-only: wheel zoom and Alt/MMB pan stay available, but layer transform handles are disabled.
 - Mask outlines are only shown while the mask tab is open. Opening the tab activates the current mask for editing; leaving the tab hides the overlay again.
-- Mask path animation is exposed as one `Mask Path` stopwatch, not separate vertex X/Y stopwatches.
+- Mask path animation is exposed as one `Mask Path` keyframe diamond, not separate vertex X/Y diamonds.
 - The active mask can be copied and pasted to another selected clip together with its mask keyframes, keeping keyframe times relative to the target clip start.
 - Mask rows can be moved up or down to change mask compositing order.
 - **Mask usage** separates clip compositing from effect inputs. Choose **Effect input only** to keep a mask available for an effect without cutting the clip alpha; **Composite + effect input** retains normal compositing. Existing masks keep normal compositing by default.
@@ -135,7 +135,7 @@ The properties panel exposes the following controls per mask:
 - Name
 - Outline color
 - Copy and paste active mask
-- Mask Path stopwatch
+- Mask Path keyframe diamond
 - Visibility toggle
 - Mode dropdown
 - Render enabled toggle
@@ -158,7 +158,7 @@ Mask opacity is intentionally not exposed in the mask panel. Layer opacity is ha
 
 ## Mask Keyframes
 
-The active mask exposes a dedicated `Mask Path` stopwatch for `mask.{maskId}.path`.
+The active mask exposes a dedicated `Mask Path` keyframe diamond for `mask.{maskId}.path`.
 That path keyframe stores the whole mask shape at once: all vertices, bezier handles, handle modes, and the closed/open state.
 This is the primary animation workflow for changing individual mask vertices over time.
 
@@ -168,7 +168,7 @@ The underlying `mask.{maskId}.position.x` and `mask.{maskId}.position.y` propert
 Copying a mask copies every `mask.{maskId}.*` keyframe. Pasting creates a new mask id and remaps all pasted mask keyframes to that id.
 Deleting a mask removes every keyframe and recording flag for that mask id.
 
-Editing a vertex, handle, edge, transform-outline bounds, or keyboard-nudging selected vertices records a new path keyframe when the path stopwatch is active or path keyframes already exist.
+Editing a vertex, handle, edge, transform-outline bounds, or keyboard-nudging selected vertices records a new path keyframe when the path keyframe diamond is active or path keyframes already exist.
 This matches the After Effects-style workflow where the mask path is one animatable property instead of one property per vertex.
 Static mask changes are also picked up by the global undo history. Mask-only changes use a 1 second idle debounce so slider and drag updates do not flood the history stack.
 
