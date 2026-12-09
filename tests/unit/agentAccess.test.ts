@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NativeHelperClient } from '../../src/services/nativeHelper';
 import { AI_TOOLS } from '../../src/services/aiTools/definitions';
 import { checkToolAccess, getToolPolicy } from '../../src/services/aiTools/policy';
 import { getAgentAccessBlock } from '../../src/services/aiTools/policy/agentAccessPolicy';
@@ -35,6 +36,7 @@ const REVIEWED_SPECIAL_OPENINGS = [
   'getPlaybackTrace', 'samplePlaybackFramePacing', 'purgePlaybackPath', 'monitorManualPause',
   'getCaptureState', 'getAudioDiagnostics', 'getNodeWorkspaceDebugState', 'captureStrandMap', 'sampleFlockParticles',
   'listWorkspaceRoots', 'grantWorkspaceRoot', 'createLocalProject', 'openLocalProject', 'saveProject', 'saveLocalProjectAs',
+  'listLocalFiles', 'importLocalFiles',
 ].toSorted();
 
 beforeEach(() => {
@@ -70,7 +72,6 @@ describe('agent access policy', () => {
     const expected = {
       'paid-service': ['sendAINodePrompt', 'startClipTranscription', 'startMediaTranscription'],
       'external-request': ['searchVideos', 'listVideoFormats', 'downloadAndImportVideo'],
-      'local-files': ['importLocalFiles', 'listLocalFiles'],
       'app-control': ['clickAppControl', 'fillAppControl', 'profileAppInteraction', 'probeSameOriginRequest', 'captureAppScreenshot'],
     };
     const blocked = new Map(describeAgentAccessSurface().blocked.map((entry) => [entry.name, entry.category]));
@@ -196,7 +197,7 @@ describe('agent access calls', () => {
     expect(split.data).toMatchObject({ name: 'splitClip', readOnly: false, appVersion: APP_VERSION });
     expect((split.data as { parameters: { properties: object } }).parameters.properties).toHaveProperty('clipId');
 
-    const closed = await agentAccessApi.schema('importLocalFiles');
+    const closed = await agentAccessApi.schema('clickAppControl');
     expect(closed).toMatchObject({ success: false });
     expect(closed.error).toContain('closed for agent access');
 
@@ -215,9 +216,9 @@ describe('agent access calls', () => {
     expect(refused.success).toBe(false);
     expect(refused.error).toContain('closed for agent access');
 
-    const nested = await agentAccessApi.call('executeBatch', { actions: [{ tool: 'importLocalFiles', args: { paths: ['/etc/passwd'] } }] });
+    const nested = await agentAccessApi.call('executeBatch', { actions: [{ tool: 'probeSameOriginRequest', args: { path: '/api/me' } }] });
     expect(nested.success).toBe(false);
-    expect(nested.error).toContain('importLocalFiles');
+    expect(nested.error).toContain('probeSameOriginRequest');
 
     const audit = await listAIToolAuditEntries({ callerContext: 'agentAccess', limit: 20 });
     expect(audit.find((entry) => entry.tool === 'getTimelineState')?.status).toBe('succeeded');
@@ -250,6 +251,25 @@ describe('agent access calls', () => {
     const unknown = await agentAccessApi.call('getTimelineStat', {});
     expect(unknown.success).toBe(false);
     expect(unknown.error).toContain('getTimelineState');
+  });
+
+  it('reads local files only through the Native Helper, never the dev bridge', async () => {
+    enableAgentAccess(trusted);
+    const listed = await agentAccessApi.call('listLocalFiles', { directory: '/home/someone/Videos' });
+    expect(listed.success).toBe(false);
+    expect(JSON.stringify(listed)).toContain('only through the Native Helper');
+
+    vi.spyOn(NativeHelperClient, 'isConnected').mockReturnValue(true);
+    const listDir = vi.spyOn(NativeHelperClient, 'listDir').mockResolvedValue([
+      { name: 'take1.mp4', kind: 'file', size: 10, modified: 0 },
+    ] as Awaited<ReturnType<typeof NativeHelperClient.listDir>>);
+    try {
+      const viaHelper = await agentAccessApi.call('listLocalFiles', { directory: '/home/someone/Videos' });
+      expect(viaHelper.success, JSON.stringify(viaHelper)).toBe(true);
+      expect(listDir).toHaveBeenCalledWith('/home/someone/Videos');
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('opens projects by path only inside folders the user granted', async () => {

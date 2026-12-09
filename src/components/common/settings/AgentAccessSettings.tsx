@@ -32,8 +32,8 @@ export function AgentAccessSettings() {
         For a coding agent that controls this browser: it reads and edits the open project through
         window.masterselects.agent. While this is on, every script in this page, browser extensions
         included, can do the same, and a marker stays on screen. Tools that spend credits, reach your
-        account or sharing, send data to other services or read files by path stay closed. Off by
-        default; the choice is kept for this browser profile.
+        account or sharing, or send data to other services stay closed; files by path are read only
+        through the Native Helper. Off by default; the choice is kept for this browser profile.
         {access.enabled && !access.persisted ? ' This browser does not store it, so it ends when the page reloads.' : ''}
       </p>
     </div>

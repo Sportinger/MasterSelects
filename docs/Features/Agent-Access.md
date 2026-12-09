@@ -54,16 +54,18 @@ The page also sends a `masterselects:agent-access` event with `detail.enabled` w
 |---|---|
 | Credits and hosted AI | AI node prompts, transcription |
 | Other services | YouTube search, video downloads |
-| Files by path | `importLocalFiles`, `listLocalFiles` |
 | Controls of the app itself | clicking or filling any control, account requests, app screenshots |
 | Development harnesses | test fixtures and render probes of the development bridge |
 
 `list()` names each closed tool with its reason. Projects open only inside a folder you granted with the folder picker (`grantWorkspaceRoot`); you confirm that grant with a click in the editor.
 
+`listLocalFiles` and `importLocalFiles` read files by path only through the [Native Helper](./Native-Helper.md), which limits them to its allowed folders (Desktop, Documents, Downloads, Videos and project folders). Without a connected helper they answer with an error; agent access never uses the development bridge's file routes.
+
 ## Limits
 
 - While agent access is on, every script in the page can use it, browser extensions included. Switch it on in a browser profile you use for agent work, and close it when the agent is done.
-- The interface gives no access to sign-in tokens, cookies or keys, and it reads no files by path. Media comes in through the Media panel or a granted folder.
+- The interface gives no access to sign-in tokens, cookies or keys. Files by path come only through the Native Helper's allowed folders.
+- The switch is not a barrier against a script that already runs in the page: such a script can set the stored choice itself. The marker in the menu bar is the safeguard, so close agent access when you see it and did not switch it on.
 - A frame captured right after a jump in a long 4K video can be black for a moment while the video layer decodes. Check the picture, or capture again.
 
 ## Technical details
