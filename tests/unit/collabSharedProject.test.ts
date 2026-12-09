@@ -89,8 +89,10 @@ describe('undo per person', () => {
   });
   it('takes back a paste whose late media load wrote to the pasted clip in the background', async () => {
     const { network, ann, ben } = await setup();
-    ann.edit('Paste', new Draft(ann.entities).addTrack('v2', 'video').add(clipValue('x', 'v2', 2, 5)).changes); network.settle();
+    // The media loads before the sequencer confirms the paste (as in the browser), and once more after it.
+    ann.edit('Paste', new Draft(ann.entities).addTrack('v2', 'video').add(clipValue('x', 'v2', 2, 5)).changes);
     ann.edit('Load media', new Draft(ann.entities).patch('x', { name: 'loaded' }).changes, 'background'); network.settle();
+    ann.edit('Load waveform', new Draft(ann.entities).patch('x', { name: 'waveform' }).changes, 'background'); network.settle();
     ben.edit('Colour', new Draft(ben.entities).patch('b', { color: 'blue' }).changes); network.settle();
     await ann.coordinator.undo(); network.settle();
     for (const editor of [ann, ben]) {

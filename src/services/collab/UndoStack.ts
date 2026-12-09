@@ -4,7 +4,9 @@ import type { UndoableOperation } from '../../collab/operations/undoOperation';
 import { isAgentRequestRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 
 /** One step of the own history: an edit, or all edits of one assistant request. */
-export interface UndoStep { source: string; operations: (UndoableOperation & { operationId: string })[]; /** Could not be taken back; the next try passes over it. */ refused?: boolean }
+/** `late`: background results absorbed into the operation, by object, so its confirmation keeps them (see `absorb`). */
+type OwnOperation = UndoableOperation & { operationId: string; late?: Map<string, EntityWrite> };
+export interface UndoStep { source: string; operations: OwnOperation[]; /** Could not be taken back; the next try passes over it. */ refused?: boolean }
 const MAX_STEPS = 200;
 
 /** Own edits of one device in a shared project. Holds only what this person did; others' work never enters. */
@@ -38,13 +40,14 @@ export class UndoStack {
         if (own && canonicalJson(own.after) !== canonicalJson(write.before)) break;
         const next = own ? { ...own, after: write.after } : { entityKey: write.entityKey, before: write.before, after: write.after };
         operation.writes = index >= 0 ? operation.writes.with(index, next) : [...operation.writes, next];
+        (operation.late ??= new Map()).set(write.entityKey, next);
         break;
       }
     }
   }
   /** The shared order gave an operation its final effect, which can differ from the first local one. */
   confirmed(operationId: string, writes: readonly EntityWrite[]): void {
-    for (const step of [...this.undo, ...this.redo]) for (const operation of step.operations) if (operation.operationId === operationId) operation.writes = writes;
+    for (const step of [...this.undo, ...this.redo]) for (const operation of step.operations) if (operation.operationId === operationId) operation.writes = withLate(writes, operation.late);
   }
   removed(operationId: string): void {
     for (const list of [this.undo, this.redo]) for (const step of list) step.operations = step.operations.filter(operation => operation.operationId !== operationId);
@@ -57,4 +60,15 @@ export class UndoStack {
   reversed(direction: 'undo' | 'redo', source: string, operationId: string, writes: readonly EntityWrite[], overlaps: readonly string[]): void {
     this[direction === 'undo' ? 'redo' : 'undo'].push({ source, operations: [{ operationId, writes, overlaps }] });
   }
+}
+
+/**
+ * Background results that came before the shared order confirmed their operation stay its latest values. Without
+ * this the confirmation put back the first value, and undo of a paste whose media had loaded meanwhile kept the clip.
+ */
+function withLate(writes: readonly EntityWrite[], late: ReadonlyMap<string, EntityWrite> | undefined): readonly EntityWrite[] {
+  if (!late?.size) return writes;
+  const merged = writes.map(write => { const result = late.get(write.entityKey); return result ? { ...write, after: result.after } : write; });
+  const known = new Set(writes.map(write => write.entityKey));
+  return [...merged, ...[...late.values()].filter(write => !known.has(write.entityKey))];
 }
