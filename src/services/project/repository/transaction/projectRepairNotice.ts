@@ -20,7 +20,7 @@ export function reportDanglingProjectEntry(listId: string, entityId: string): vo
   const id = `project-repair-${kind}`;
   useCollabStore.setState(state => state.messages.some(message => message.id === id) ? state : {
     messages: [...state.messages, { id, text: `Project repaired: a ${kind} that no longer existed was removed from the ${list} list`,
-      detail: 'An undo in a shared project on version 3.6.9 could leave this entry behind. Nothing else was changed.' }],
+      detail: 'An undo in a shared project on version 3.6.9 could leave this entry behind. Nothing else was changed.', project: true }],
   });
   if (import.meta.env.PROD) {
     void import('../../../diagnostics/diagnosticReporter').then(({ reportRuntimeError }) => reportRuntimeError({

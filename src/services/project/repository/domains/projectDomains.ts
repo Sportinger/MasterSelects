@@ -204,9 +204,16 @@ export function encodeProjectDomains(project: ProjectFile, options: { onUnknownF
   return { entities, workspace: domainJson(workspace), journals };
 }
 
+const warnedDangling = new Set<string>();
+/** Every decode (toolbar status, shared view) meets the same entry; one warning per entry is enough. */
+const warnDanglingOnce = (list: string, id: string): void => {
+  if (warnedDangling.has(`${list} ${id}`)) return;
+  warnedDangling.add(`${list} ${id}`);
+  console.warn(`[Repository] ${list} lists the missing ${id}; it is left out and the next change of the list removes it.`);
+};
 export function decodeProjectDomains(entities: ReadonlyMap<string, EntityDTO>, workspace: JsonValue, journals: readonly DomainJournal[] = [],
   onMissingMembership: (entityId: string) => void = id => console.warn(`[Repository] Missing membership ${id} decoded as empty; the next edit rewrites it.`),
-  onDanglingEntry: (listId: string, entityId: string) => void = (list, id) => console.warn(`[Repository] ${list} lists the missing ${id}; it is left out and the next change of the list removes it.`)): ProjectFile {
+  onDanglingEntry: (listId: string, entityId: string) => void = warnDanglingOnce): ProjectFile {
   const root = object(decodeAggregate(PROJECT_ENTITY_KEY, entities, { onMissingMembership, onDanglingEntry }));
   const ws = object(domainJson(workspace));
   const fields = object(ws.fields), resolvers = object(ws.resolvers), cache = object(ws.cache);

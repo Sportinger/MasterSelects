@@ -2,7 +2,7 @@ import type { CollabMember } from '../../collab/protocol';
 import { orderHere } from '../../collab/sequencer/orderHere';
 import { TabHub } from '../../collab/tabs/TabHub';
 import type { TabEntry, TabHubMessage, TabMirrorMessage, TabState } from '../../collab/tabs/tabProtocol';
-import { COLLAB_IDLE, useCollabStore } from '../../stores/collabStore';
+import { collabIdle, useCollabStore } from '../../stores/collabStore';
 import { Logger } from '../logger';
 import type { BlobReference, JsonValue, RecordReference } from '../project/repository/contracts';
 import type { RepositorySession, TabWorkspace } from '../project/repository/RepositorySession';
@@ -133,7 +133,7 @@ function follow(session: RepositorySession): () => void {
   const seat = session.follower!, editor = editorHooks(session, () => !stopped);
   const mirror = SharedProject.mirror(session.coordinator, (seat.first as { state: TabState }).state, editor.hooks, { presence: heardPresence });
   /** The project leaves the editor. Until its session closes, edits of the other tabs wait. */
-  const stopFollowing = (): void => { if (getActiveProject()?.project !== mirror) return; setActiveProject(null); editor.stop(); useCollabStore.setState(COLLAB_IDLE); };
+  const stopFollowing = (): void => { if (getActiveProject()?.project !== mirror) return; setActiveProject(null); editor.stop(); useCollabStore.setState(collabIdle); };
   const show = (): (() => void) => {
     stopped = false; setActiveProject({ session, project: mirror, record: null, room: null, stop: stopFollowing });
     if (!isStagePage()) watchEditorStoredFields((key, value) => { void seat.call('view', [key, value]).catch(error => log.debug('A stored field did not reach the writing tab', error)); });
@@ -161,7 +161,7 @@ function follow(session: RepositorySession): () => void {
       resume = () => {
         mirror.client.forgetPeople(); setActiveProject(null); editor.stop();
         if (sharing) start(session, sharing.record, (hooks, events) => SharedProject.takeOver(mirror, 'device', sharing.record.deviceId, sharing.retained, missing, hooks, events));
-        else { useCollabStore.setState(COLLAB_IDLE); startLocal(session, hooks => SharedProject.takeOver(mirror, 'local', mirror.client.deviceId, [], missing, hooks)); }
+        else { useCollabStore.setState(collabIdle); startLocal(session, hooks => SharedProject.takeOver(mirror, 'local', mirror.client.deviceId, [], missing, hooks)); }
       };
       return true;
     },
