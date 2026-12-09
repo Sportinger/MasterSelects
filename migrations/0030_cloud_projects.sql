@@ -15,6 +15,10 @@ CREATE TABLE IF NOT EXISTS cloud_projects (
   paid_through TEXT,
   -- When a charge first failed for lack of credits; null while paid.
   unpaid_since TEXT,
+  -- The managing person the payer offered to hand the payment to; they accept after seeing the costs.
+  offered_to_member TEXT,
+  -- The operator was told that this room is due for deletion; nothing is deleted without it.
+  operator_notified_at TEXT,
   enabled_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

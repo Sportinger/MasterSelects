@@ -1,3 +1,4 @@
+import { readCollabFeatures } from '../../src/collab/features';
 import { spendCredits } from './credits';
 import type { AppD1Database, Env } from './env';
 
@@ -12,8 +13,23 @@ import type { AppD1Database, Env } from './env';
 export interface CloudStorageTerms {
   creditsPerGbMonth: number;
   minimumCreditsPerMonth: number;
+  /**
+   * What happens when the credits run out. A proposal for Roman (Kollaboration-Plan, "Wenn die Credits ausgehen"),
+   * not decided: nothing deletes or locks anything yet, `cloudStorageStanding` only reports the state.
+   */
+  /** Warn the payer and all members once the balance lasts fewer days than this. */
+  warnDaysBefore: number;
+  /** Days after the first failed charge during which everything keeps working, with a daily notice. */
+  graceDays: number;
+  /** Days after the grace period during which project and media stay readable, without new uploads. */
+  readOnlyDays: number;
+  /** Notices before anything is deleted, in days before the deletion date (mail and editor notice). */
+  deletionNoticeDays: readonly number[];
 }
-export const CLOUD_STORAGE_TERMS: CloudStorageTerms = { creditsPerGbMonth: 40, minimumCreditsPerMonth: 20 };
+export const CLOUD_STORAGE_TERMS: CloudStorageTerms = {
+  creditsPerGbMonth: 40, minimumCreditsPerMonth: 20,
+  warnDaysBefore: 14, graceDays: 30, readOnlyDays: 60, deletionNoticeDays: [30, 7, 1],
+};
 
 /** Binary gigabyte: a project is charged for 1 GB per 2^30 bytes. */
 export const GB = 1024 ** 3;
@@ -29,13 +45,15 @@ export interface CloudProjectRow {
   previous_day_max_bytes: number;
   paid_through: string | null;
   unpaid_since: string | null;
+  offered_to_member: string | null;
+  operator_notified_at: string | null;
   enabled_at: string;
   updated_at: string;
 }
 
-/** The switch: off (absent) in production until the cloud storage is released. */
-export function isCloudStorageEnabled(env: Pick<Env, 'COLLAB_CLOUD_STORAGE'>): boolean {
-  return env.COLLAB_CLOUD_STORAGE === 'on';
+/** The switch: the part `cloud` of COLLAB_FEATURES, off in production until the cloud storage is released. */
+export function isCloudStorageEnabled(env: Pick<Env, 'COLLAB_FEATURES'>): boolean {
+  return readCollabFeatures(env.COLLAB_FEATURES).includes('cloud');
 }
 
 export const monthKey = (time: Date): string => time.toISOString().slice(0, 7);
@@ -96,7 +114,7 @@ async function chargeMonth(db: AppD1Database, row: CloudProjectRow, credits: num
       .bind(now.toISOString(), now.toISOString(), row.room_id).run();
     return { status: 'insufficient', credits, month, balance: spent.balance };
   }
-  await db.prepare('UPDATE cloud_projects SET paid_through = ?, unpaid_since = NULL, updated_at = ? WHERE room_id = ?')
+  await db.prepare('UPDATE cloud_projects SET paid_through = ?, unpaid_since = NULL, operator_notified_at = NULL, updated_at = ? WHERE room_id = ?')
     .bind(month, now.toISOString(), row.room_id).run();
   return { status: spent.charged ? 'charged' : 'already-charged', credits: spent.entry ? -spent.entry.amount : credits, month, balance: spent.balance };
 }
@@ -111,7 +129,7 @@ export async function enableCloudProject(db: AppD1Database, roomId: string, paye
   const existing = await readCloudProject(db, roomId);
   const row: CloudProjectRow = existing && existing.tier !== 'off'
     ? { ...existing, tier }
-    : { room_id: roomId, payer_user_id: payerUserId, tier, measured_day: day, day_max_bytes: size, previous_day_max_bytes: 0, paid_through: existing?.paid_through ?? null, unpaid_since: null, enabled_at: stamp, updated_at: stamp };
+    : { room_id: roomId, payer_user_id: payerUserId, tier, measured_day: day, day_max_bytes: size, previous_day_max_bytes: 0, paid_through: existing?.paid_through ?? null, unpaid_since: null, offered_to_member: null, operator_notified_at: null, enabled_at: stamp, updated_at: stamp };
   const month = monthKey(now);
   let outcome: CloudChargeResult = { status: 'already-charged', credits: 0, month, balance: 0 };
   if (row.paid_through !== month) {
@@ -126,7 +144,7 @@ export async function enableCloudProject(db: AppD1Database, roomId: string, paye
     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
     ON CONFLICT(room_id) DO UPDATE SET tier = excluded.tier, payer_user_id = excluded.payer_user_id, measured_day = excluded.measured_day,
       day_max_bytes = excluded.day_max_bytes, previous_day_max_bytes = excluded.previous_day_max_bytes, paid_through = excluded.paid_through,
-      unpaid_since = NULL, enabled_at = excluded.enabled_at, updated_at = excluded.updated_at`)
+      unpaid_since = NULL, operator_notified_at = NULL, enabled_at = excluded.enabled_at, updated_at = excluded.updated_at`)
     .bind(roomId, row.payer_user_id, tier, row.measured_day, row.day_max_bytes, row.previous_day_max_bytes, row.paid_through, row.enabled_at, stamp).run();
   return outcome;
 }
@@ -136,14 +154,19 @@ export async function enableCloudProject(db: AppD1Database, roomId: string, paye
  * pays from the next charge on (decision: "bis dahin zahlt die bisherige Person").
  */
 export async function transferCloudProjectPayer(db: AppD1Database, roomId: string, payerUserId: string, now: Date): Promise<boolean> {
-  const result = await db.prepare("UPDATE cloud_projects SET payer_user_id = ?, updated_at = ? WHERE room_id = ? AND tier != 'off'")
+  const result = await db.prepare("UPDATE cloud_projects SET payer_user_id = ?, offered_to_member = NULL, updated_at = ? WHERE room_id = ? AND tier != 'off'")
     .bind(payerUserId, now.toISOString(), roomId).run();
   return ((result as { meta?: { changes?: number } }).meta?.changes ?? 1) > 0;
 }
 
+/** The payer offers the payment to another managing person, who accepts after seeing the costs (null withdraws). */
+export async function offerCloudProjectPayment(db: AppD1Database, roomId: string, memberId: string | null, now: Date): Promise<void> {
+  await db.prepare("UPDATE cloud_projects SET offered_to_member = ?, updated_at = ? WHERE room_id = ? AND tier != 'off'").bind(memberId, now.toISOString(), roomId).run();
+}
+
 /** Switches off. What was paid in advance for this month is not refunded. */
 export async function disableCloudProject(db: AppD1Database, roomId: string, now: Date): Promise<void> {
-  await db.prepare("UPDATE cloud_projects SET tier = 'off', updated_at = ? WHERE room_id = ?").bind(now.toISOString(), roomId).run();
+  await db.prepare("UPDATE cloud_projects SET tier = 'off', offered_to_member = NULL, updated_at = ? WHERE room_id = ?").bind(now.toISOString(), roomId).run();
 }
 
 export interface CloudBillingRun { month: string; results: Array<{ roomId: string; payerUserId: string } & CloudChargeResult> }
@@ -154,7 +177,7 @@ export interface CloudBillingRun { month: string; results: Array<{ roomId: strin
  * that cannot be paid keeps `unpaid_since` for the warnings and the grace period that follow.
  * Months a run missed are not charged afterwards.
  */
-export async function runCloudStorageBilling(env: Pick<Env, 'COLLAB_CLOUD_STORAGE'> & { DB: AppD1Database }, now: Date,
+export async function runCloudStorageBilling(env: Pick<Env, 'COLLAB_FEATURES'> & { DB: AppD1Database }, now: Date,
   terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): Promise<CloudBillingRun | { skipped: 'disabled' }> {
   if (!isCloudStorageEnabled(env)) return { skipped: 'disabled' };
   const month = monthKey(now);
@@ -171,19 +194,19 @@ export async function runCloudStorageBilling(env: Pick<Env, 'COLLAB_CLOUD_STORAG
 export async function measureRoomBytes(env: Pick<Env, 'COLLAB_ROOM'>, roomId: string): Promise<number | null> {
   const rooms = env.COLLAB_ROOM;
   if (!rooms) return null;
-  const response = await rooms.get(rooms.idFromName(roomId)).fetch(new Request('https://collab-room/', { headers: { 'X-Collab-Measure': 'size' } }));
+  const response = await rooms.get(rooms.idFromName(roomId)).fetch(new Request('https://collab-room/', { headers: { 'X-Collab-Internal': 'size' } }));
   if (!response.ok) return null;
   const { bytes } = await response.json() as { bytes?: unknown };
   return typeof bytes === 'number' && Number.isFinite(bytes) ? bytes : null;
 }
 
-export interface CloudStorageDay { measured: number; unmeasured: string[]; billing: CloudBillingRun }
+export interface CloudStorageDay { measured: number; unmeasured: string[]; billing: CloudBillingRun; operator: OperatorDeletionReport }
 
 /**
  * The daily job: measure every room in the cloud, then charge the months that are due. A room that
  * cannot be measured keeps its last size and is named in the result, never skipped silently.
  */
-export async function runCloudStorageDay(env: Pick<Env, 'COLLAB_CLOUD_STORAGE' | 'COLLAB_ROOM'> & { DB: AppD1Database }, now: Date,
+export async function runCloudStorageDay(env: Pick<Env, 'COLLAB_FEATURES' | 'COLLAB_ROOM'> & { DB: AppD1Database }, now: Date,
   terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): Promise<CloudStorageDay | { skipped: 'disabled' }> {
   if (!isCloudStorageEnabled(env)) return { skipped: 'disabled' };
   const rooms = await env.DB.prepare("SELECT room_id FROM cloud_projects WHERE tier != 'off' ORDER BY room_id").all<{ room_id: string }>();
@@ -195,5 +218,67 @@ export async function runCloudStorageDay(env: Pick<Env, 'COLLAB_CLOUD_STORAGE' |
   }
   if (unmeasured.length) console.warn('Cloud storage: rooms keep their last size', unmeasured);
   const billing = await runCloudStorageBilling(env, now, terms) as CloudBillingRun;
-  return { measured, unmeasured, billing };
+  return { measured, unmeasured, billing, operator: await operatorDeletionReport(env.DB, now, terms) };
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+export type CloudStanding =
+  | { state: 'paid' | 'warning'; daysLeft: number }
+  | { state: 'grace' | 'read-only'; until: string }
+  | { state: 'deletion-due'; since: string };
+
+/**
+ * Where a room in the cloud stands, from its row and the payer's balance (proposal, see CloudStorageTerms):
+ * paid, warned (the balance lasts fewer than `warnDaysBefore` days), in the grace period after a failed charge,
+ * read-only after it, or due for deletion. Reports only; it changes nothing.
+ */
+export function cloudStorageStanding(row: Pick<CloudProjectRow, 'unpaid_since' | 'day_max_bytes' | 'previous_day_max_bytes'>, balance: number, now: Date,
+  terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): CloudStanding {
+  if (row.unpaid_since) {
+    const start = Date.parse(row.unpaid_since), graceEnd = start + terms.graceDays * DAY, readOnlyEnd = graceEnd + terms.readOnlyDays * DAY;
+    if (now.getTime() < graceEnd) return { state: 'grace', until: new Date(graceEnd).toISOString() };
+    if (now.getTime() < readOnlyEnd) return { state: 'read-only', until: new Date(readOnlyEnd).toISOString() };
+    return { state: 'deletion-due', since: new Date(readOnlyEnd).toISOString() };
+  }
+  const perDay = monthlyCredits(chargedBytes(row), terms) / 30, daysLeft = Math.floor(Math.max(0, balance) / perDay);
+  return { state: daysLeft < terms.warnDaysBefore ? 'warning' : 'paid', daysLeft };
+}
+
+/** The day an unpaid room is due for deletion: after the grace period and the read-only time. */
+export const deletionDate = (unpaidSince: string, terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): Date =>
+  new Date(Date.parse(unpaidSince) + (terms.graceDays + terms.readOnlyDays) * DAY);
+
+/** One room for the operator: no names, no content, only what decides about deletion. */
+export interface OperatorDeletionItem { roomId: string; bytes: number; unpaidSince: string; deleteOn: string; daysLeft: number; operatorNotified: boolean }
+export interface OperatorDeletionReport {
+  /** Rooms whose deletion comes within the first notice period: the operator hears of each before. */
+  upcoming: OperatorDeletionItem[];
+  /** Due and the operator was told: the only rooms a deletion step may take. */
+  deletable: OperatorDeletionItem[];
+  /** Due, but the operator was not told successfully: kept. */
+  held: OperatorDeletionItem[];
+}
+
+/**
+ * The separate report for the operator (decision Roman, 9.12.: told before and after every deletion). It deletes
+ * nothing; a deletion step may only take `deletable`, and only after `recordOperatorNotified` stored a successful message.
+ */
+export async function operatorDeletionReport(db: AppD1Database, now: Date, terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): Promise<OperatorDeletionReport> {
+  const rows = await db.prepare("SELECT * FROM cloud_projects WHERE tier != 'off' AND unpaid_since IS NOT NULL ORDER BY unpaid_since, room_id").all<CloudProjectRow>();
+  const window = Math.max(0, ...terms.deletionNoticeDays) * DAY, report: OperatorDeletionReport = { upcoming: [], deletable: [], held: [] };
+  for (const row of rows.results ?? []) {
+    const deleteOn = deletionDate(row.unpaid_since!, terms), left = deleteOn.getTime() - now.getTime();
+    const item: OperatorDeletionItem = { roomId: row.room_id, bytes: chargedBytes(row), unpaidSince: row.unpaid_since!, deleteOn: deleteOn.toISOString(),
+      daysLeft: Math.max(0, Math.ceil(left / DAY)), operatorNotified: row.operator_notified_at !== null };
+    if (left > window) continue;
+    if (left > 0) report.upcoming.push(item);
+    else (item.operatorNotified ? report.deletable : report.held).push(item);
+  }
+  if (report.held.length) console.warn('Cloud storage: rooms due for deletion are kept until the operator was told', report.held.map(item => item.roomId));
+  return report;
+}
+
+/** The operator channel delivered the message about this room (called by the channel after a successful send). */
+export async function recordOperatorNotified(db: AppD1Database, roomId: string, now: Date): Promise<void> {
+  await db.prepare('UPDATE cloud_projects SET operator_notified_at = ?, updated_at = ? WHERE room_id = ?').bind(now.toISOString(), now.toISOString(), roomId).run();
 }

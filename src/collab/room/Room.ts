@@ -1,4 +1,4 @@
-import type { CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
+import type { CollabMember, CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
 import { Sequencer, type SequencerConnection, type SequencerStore } from '../sequencer/Sequencer';
 import { ROLE_RANK, ROOM_HOST, type OrderPosition, type RoomClientMessage, type RoomIdentity, type RoomMode, type RoomPeer, type RoomServerMessage } from './roomProtocol';
 
@@ -6,7 +6,8 @@ import { ROLE_RANK, ROOM_HOST, type OrderPosition, type RoomClientMessage, type 
 export const HOST_GRACE_MS = 5000;
 export const ROOM_LIMITS = { signalChars: 64 * 1024, stateChunks: 4096 } as const;
 /** `host` orders the edits, `term` is the one it opened. `vacantSince`: when the last host left. */
-export interface RoomRecord { mode: RoomMode; host: string | null; term: string | null; vacantSince: number | null; /** The host that left. */ left?: string | null }
+export interface RoomRecord { mode: RoomMode; host: string | null; term: string | null; vacantSince: number | null; /** The host that left. */ left?: string | null;
+  /** The cloud storage of this room is paid (functions/lib/cloudStorage.ts): managers may move it into the cloud. */ cloud?: boolean }
 export interface RoomStorage { read(): RoomRecord | null; save(record: RoomRecord): void }
 export interface RoomConnection { send(message: RoomServerMessage): void; close(reason: string): void; /** Survives hibernation of the room. */ remember?(session: RoomSession): void }
 export interface RoomSession { identity: RoomIdentity; deviceId: string | null; position: OrderPosition; /** The invitation of this connection created the membership. */ admitted?: true }
@@ -109,6 +110,14 @@ export class Room {
   }
 
   private get record(): RoomRecord { return this.storage.read()!; }
+  /** Cloud storage was paid or switched off (only the server's Pages function says so). */
+  setCloud(cloud: boolean): boolean {
+    const record = this.storage.read(); if (!record) return false;
+    if (record.cloud !== cloud) this.storage.save({ ...record, cloud });
+    return true;
+  }
+  /** The access of a member, for the server's own checks (who may switch cloud storage). */
+  roleOf(memberId: string): CollabMember['role'] | null { return this.sequencer.member(memberId)?.role ?? null; }
   private link(deviceId: string): Link | undefined { return [...this.links.values()].find(link => link.deviceId === deviceId); }
   private remember(link: Link): void { link.connection.remember?.({ identity: link.identity, deviceId: link.deviceId, position: link.position, ...(link.admitted ? { admitted: link.admitted } : {}) }); }
   private join(link: Link, message: Extract<RoomClientMessage, { type: 'join' }>): void {
@@ -154,9 +163,10 @@ export class Room {
       this.storage.save({ ...this.record, mode, host: null, vacantSince: null }); this.vacate(); this.announce(); return;
     }
     const host = this.record.host === null ? undefined : this.link(this.record.host);
-    if (!link.identity.cloud || !host) link.connection.send({ type: 'refused', code: 'cloud' });
+    const allowed = link.identity.cloud === true || this.record.cloud === true;
+    if (!allowed || !host) link.connection.send({ type: 'refused', code: 'cloud' });
     else host.connection.send({ type: 'state-wanted' });
-    if (link.identity.cloud && host) this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], chunks: new Map() };
+    if (allowed && host) this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], chunks: new Map() };
   }
   private takeState(from: string, { rules, lineage, chunk }: Extract<RoomClientMessage, { type: 'state' }>): void {
     if (this.incoming?.from !== from || chunk.count > ROOM_LIMITS.stateChunks) return; // only after a manager asked for it
@@ -165,7 +175,7 @@ export class Room {
     if (this.incoming.chunks.size < chunk.count) return;
     const chunks = [...this.incoming.chunks.values()].toSorted((a, b) => a.index - b.index); this.incoming = null;
     this.sequencer.takeOver(rules, lineage, this.sequencer.members(), chunks);
-    this.storage.save({ mode: 'room', host: ROOM_HOST, term: this.store.room()!.lineage.at(-1)!.term, vacantSince: null });
+    this.storage.save({ ...this.record, mode: 'room', host: ROOM_HOST, term: this.store.room()!.lineage.at(-1)!.term, vacantSince: null, left: null });
     for (const link of this.links.values()) if (link.deviceId) this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);
     this.announce();
   }

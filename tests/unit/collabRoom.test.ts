@@ -168,3 +168,13 @@ it('notices when the room changes or redirects something', () => {
   expect(bob.incoming(arrives('A', `${sent.data.slice(0, 50)}${sent.data[50] === 'x' ? 'y' : 'x'}${sent.data.slice(51)}`))).toBeNull();
   expect(new RoomSeal(createRoomKey(), 'B').incoming(arrives('A', sent.data))).toBeNull();
 });
+it('moves into the cloud only for a managing person, and without the server flag only once the cloud storage is paid', async () => {
+  const world = new World(), ann = new Device(world, 'A', person('ann'), timelineProject([['a', 'v1', 0, 5]]));
+  world.room.create(ann.identity); ann.join(); world.settle();
+  ann.room.setMode('room'); world.settle();
+  expect(ann.refused).toContain('cloud'); expect(ann.room.getView().host).not.toBe(ROOM_HOST);
+  expect(world.room.roleOf('ann')).toBe('manage'); expect(world.room.roleOf('nobody')).toBeNull();
+  expect(world.room.setCloud(true)).toBe(true);
+  ann.paint('red'); ann.room.setMode('room'); world.settle();
+  expect(ann.room.getView().host).toBe(ROOM_HOST);
+});

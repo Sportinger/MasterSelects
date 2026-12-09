@@ -74,7 +74,7 @@ it('tells the cloud storage measurement its stored bytes, and only through the b
   // The room of the test above holds a project, so its SQLite database is not empty.
   expect(bytes).toBeGreaterThan(0);
   // Through the public door the header is not passed on: no size answer for people.
-  const response = await door({ 'X-Test-User': 'ann', 'X-Collab-Measure': 'size' });
+  const response = await door({ 'X-Test-User': 'ann', 'X-Collab-Internal': 'size' });
   expect(response.status).toBe(426);
   expect(await response.text()).not.toContain('"bytes"');
 });

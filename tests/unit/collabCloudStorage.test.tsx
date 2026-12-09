@@ -1,0 +1,92 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CloudView } from '../../src/collab/cloudView';
+
+const room = vi.hoisted(() => ({ setRoomMode: vi.fn() }));
+vi.mock('../../src/services/collab/editorCollab', () => room);
+import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
+
+const base: CloudView = {
+  tier: 'off', manages: true, payer: null, offeredToYou: false, offeredTo: null, bytes: 2 * 1024 ** 3, creditsPerMonth: 80, creditsThisMonth: 44,
+  balance: 1000, months: 12, paidThrough: null, standing: null, terms: { creditsPerGbMonth: 40, minimumCreditsPerMonth: 20 },
+};
+const managers = [{ memberId: 'ann', name: 'Ann', kind: 'person' as const, role: 'manage' as const }, { memberId: 'bob', name: 'Bob', kind: 'person' as const, role: 'manage' as const }];
+
+describe('Keep in the cloud, in the dialog', () => {
+  let answers: Array<{ status: number; body: unknown }>, posted: unknown[];
+  beforeEach(() => {
+    answers = []; posted = []; room.setRoomMode.mockReset();
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') posted.push(JSON.parse(String(init.body)));
+      const next = answers.shift()!;
+      return new Response(JSON.stringify(next.body), { status: next.status });
+    }));
+  });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  const show = async (view: CloudView, me = 'ann') => {
+    answers.push({ status: 200, body: view });
+    render(<CloudStorageSection roomId="room-1" me={me} managers={managers} />);
+    await act(async () => { await Promise.resolve(); });
+  };
+  const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); await new Promise(resolve => setTimeout(resolve, 0)); });
+
+  it('shows the costs first and switches on only after they are accepted, then moves the room into the cloud', async () => {
+    await show(base);
+    const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    expect(section.textContent).toContain('About 80 credits a month at 2.0 GB (40 credits per GB, at least 20).');
+    expect(section.textContent).toContain('Switching on now charges 44 credits for the rest of this month.');
+    expect(section.textContent).toContain('Your credits: 1000, enough for 12 months.');
+    const button = screen.getByRole('button', { name: 'Keep in the cloud' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText('I accept these costs'));
+    answers.push({ status: 200, body: { ok: true, charged: 44, view: { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid' } } });
+    fireEvent.click(button); await flush();
+    expect(posted).toEqual([{ action: 'enable', tier: 'edit', creditsPerMonth: 80 }]);
+    expect(room.setRoomMode).toHaveBeenCalledWith('room');
+    expect(screen.getByRole('region').textContent).toContain('Kept in the cloud, 80 credits a month, paid by you through 2026-12.');
+  });
+
+  it('shows new costs and says so when they changed, without switching on', async () => {
+    await show(base);
+    fireEvent.click(screen.getByLabelText('I accept these costs'));
+    answers.push({ status: 409, body: { error: 'cost_changed', view: { ...base, creditsPerMonth: 120, months: 8 } } });
+    fireEvent.click(screen.getByRole('button', { name: 'Keep in the cloud' })); await flush();
+    expect(screen.getByRole('alert').textContent).toBe('The costs changed since you looked. Check them again.');
+    expect(screen.getByRole('region').textContent).toContain('About 120 credits a month');
+    // The new costs must be accepted again.
+    expect((screen.getByRole('button', { name: 'Keep in the cloud' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(room.setRoomMode).not.toHaveBeenCalled();
+  });
+
+  it('lets the payer offer the payment, and the other managing person take it over after seeing the costs', async () => {
+    const on: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid' };
+    await show(on);
+    answers.push({ status: 200, body: { ok: true, view: { ...on, offeredTo: 'bob' } } });
+    fireEvent.change(screen.getByLabelText('Hand the payment to'), { target: { value: 'bob' } }); await flush();
+    expect(posted).toEqual([{ action: 'offer', memberId: 'bob' }]);
+    expect(screen.getByRole('region').textContent).toContain('Offered to Bob; you pay until they accept.');
+    cleanup(); posted = [];
+
+    await show({ ...on, payer: 'someone', offeredToYou: true, balance: 200, months: 2 }, 'bob');
+    const region = screen.getByRole('region');
+    expect(region.textContent).toContain('You are asked to take over the payment. Until you accept, the person paying now keeps paying.');
+    expect(region.textContent).toContain('Your credits: 200, enough for 2 months.');
+    expect(region.textContent).not.toContain('Switching on now');
+    fireEvent.click(screen.getByLabelText('I accept these costs'));
+    answers.push({ status: 200, body: { ok: true, view: { ...on } } });
+    fireEvent.click(screen.getByRole('button', { name: 'Take over the payment' })); await flush();
+    expect(posted).toEqual([{ action: 'accept', creditsPerMonth: 80 }]);
+  });
+
+  it('switches off and moves the room back to the devices; shows nothing to people who cannot manage it while off', async () => {
+    await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
+    expect(screen.getByRole('alert').textContent).toContain('could not be paid');
+    answers.push({ status: 200, body: { ok: true, view: base } });
+    fireEvent.click(screen.getByRole('button', { name: /Stop keeping it in the cloud/ })); await flush();
+    expect(posted).toEqual([{ action: 'disable' }]);
+    expect(room.setRoomMode).toHaveBeenCalledWith('device');
+    cleanup();
+    await show({ ...base, manages: false });
+    expect(screen.queryByRole('region')).toBeNull();
+  });
+});

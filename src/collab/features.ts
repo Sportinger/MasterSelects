@@ -11,6 +11,7 @@ export const COLLAB_FEATURES = {
   network: 'sharing in the own network without internet',
   chat: 'chat',
   show: 'running a show together',
+  cloud: 'keeping a shared project in the cloud',
 } as const;
 export type CollabFeature = keyof typeof COLLAB_FEATURES;
 export const readCollabFeatures = (value: unknown): CollabFeature[] => {

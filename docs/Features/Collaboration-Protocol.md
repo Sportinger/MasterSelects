@@ -292,33 +292,50 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
-- Cloud storage of a shared project (in the works, `COLLAB_CLOUD_STORAGE=on`, off in production): see [Cloud storage](#cloud-storage).
-- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
+- Cloud storage of a shared project (in the works, part `cloud`, off in production): see [Cloud storage](#cloud-storage).
+- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show`, `cloud` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
 - Where sharing is on, a card tells each person once that it exists (`SharingAnnouncement.tsx`). It waits for an open project without dialogs, tour, playback or export, and stops moving while something plays. Closing it, or ten seconds on screen, counts as seen: in this browser and, with an account, in KV (`announcement:sharing:<user>`) for all devices.
 
 ### Cloud storage
 
-In the works and off in production (`COLLAB_CLOUD_STORAGE`). A shared project can be kept in the cloud, so it can be
-opened while nobody else is online: stage 1 the edit, stage 2 also the original media. Built so far: the measurement and
-the monthly charge (`functions/lib/cloudStorage.ts`, table `cloud_projects`, migration `0030`, not applied remotely).
+In the works and off in production (part `cloud` of `COLLAB_FEATURES`; while off, the dialog lists it under "In the
+works"). A shared project can be kept in the cloud, so it can be opened while nobody else is online: stage 1 the edit,
+stage 2 also the original media. Built: measurement, monthly charge, the switch in the dialog and the room's part
+(`functions/lib/cloudStorage.ts`, table `cloud_projects`, migration `0030`, not applied remotely).
 
-- **Price:** 40 credits per GB (2^30 bytes) and month, at least 20 per project and month. Both are settings
-  (`CLOUD_STORAGE_TERMS`).
-- **Who pays:** the managing person who switches it on. Switching on charges the rest of the month in advance
-  (days left, today included) and is refused when the credits do not cover it. Handing management over changes the
-  payer from the next month on; the month already paid stays with the person before. Switching off refunds nothing
-  of the month paid.
-- **Measurement:** a daily job asks each room's Durable Object for its stored bytes (`X-Collab-Measure: size`, only
-  through the binding; the door does not pass the header on) and keeps the highest level of the day and of the day
-  before. A room that does not answer keeps its last size and is named in the result and the log.
+- **Price:** 40 credits per GB (2^30 bytes) and month, at least 20 per project and month. All amounts and deadlines are
+  settings (`CLOUD_STORAGE_TERMS`).
+- **Switching on:** in "People in this project", for managing people with an account. The section shows the size,
+  credits a month, what switching on costs for the rest of this month, the own credits and how many months they last;
+  the button works only after "I accept these costs". The request carries the monthly amount seen, and the server
+  refuses it (`cost_changed`, with the new costs) when the project costs more now, or without enough credits. After it
+  the server tells the room (`cloud-on`) and the dialog moves the room into the cloud (`mode: room`); without the
+  server's flag `COLLAB_CLOUD_ROOMS` a room accepts that only once it is paid. Switching off tells the room
+  (`cloud-off`), moves it back to the devices and refunds nothing of the month paid.
+- **Who pays:** the person who switched it on. They can offer the payment to another managing person, who sees the
+  same costs and accepts explicitly; until then the person before pays, and the new one pays from the next month on.
+  Route: `functions/api/collab/rooms/[id]/cloud.ts` (GET costs, POST `enable`, `disable`, `offer`, `accept`); the
+  room answers the server's own questions (`X-Collab-Internal`: `size`, `role`, `cloud-on`, `cloud-off`) only through
+  the binding, the door does not pass the header on.
+- **Measurement:** the daily job asks each room for its stored bytes and keeps the highest level of the day and of the
+  day before. A room that does not answer keeps its last size and is named in the result and the log.
 - **Charge:** once a month in advance, after the higher of those two levels, through `spendCredits` with source
-  `cloud-storage` and source id `<room>:<YYYY-MM>`, so the daily job charges a month once. Without enough credits the
-  room gets `unpaid_since` (first failure) and is charged on a later day once credits are back; warnings, grace period
-  and read-only time build on it. Months the job missed are not charged afterwards.
-- **Not built yet:** the daily trigger (Pages has no cron), the switch in "People in this project" with the cost notice,
-  the R2 part, joining from the cloud and the steps when credits run out.
+  `cloud-storage` and source id `<room>:<YYYY-MM>`, so a month is charged once. Without enough credits the room gets
+  `unpaid_since` and is charged on a later day once credits are back. Months the job missed are not charged afterwards.
+- **Daily trigger:** `scheduled` of the room worker (`workers/collab-room/src/cloudStorageCron.ts`); the Cron Trigger
+  and the D1 binding of that worker are not wired yet. Without the binding it says so in the log.
+- **Unpaid (Roman, 9.12.: warned step by step, the operator too):** `cloudStorageStanding` reports `warning` (credits
+  last fewer than 14 days), `grace` (30 days after the first failed charge), `read-only` (60 days more) and
+  `deletion-due`. The dialog shows it to all members. Nothing is locked or deleted yet. The operator gets a separate
+  report with each run (`operatorDeletionReport`: room id, size, unpaid since, deletion date; no names or content):
+  rooms whose deletion comes within 30 days, rooms that may be deleted, and rooms held because the operator was not
+  told. A room may only be deleted after the operator channel stored a successful message (`recordOperatorNotified`);
+  a payment clears that again.
+- **Not built yet:** the operator channel and mail, notices in the editor outside the dialog, locking and deletion,
+  R2 and joining from the cloud.
 - Tests: `cloudStorageBilling.test.ts` (real migrations in SQLite, real `spendCredits`, test clock),
-  `collabRoomWorker.test.ts` (size from the real Durable Object).
+  `cloudStorageRoute.test.ts`, `collabCloudStorage.test.tsx`, `collabRoom.test.ts`, `collabRoomWorker.test.ts`
+  (size from the real Durable Object).
 
 ### Variants and the list of open edits
 

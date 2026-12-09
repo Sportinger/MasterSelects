@@ -49,6 +49,11 @@
   .collab-invite { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-color); }
   .collab-invite input, .collab-invite small, .collab-code { grid-column: 1 / -1; }
   .collab-dialog .collab-later { margin: 12px 0 0; }
+  .collab-cloud { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; }
+  .collab-cloud p { margin: 0 0 8px; }
+  .collab-cloud-accept { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .collab-cloud-handover { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .collab-cloud-offer { margin-bottom: 8px; }
   .collab-network { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .collab-code { justify-self: center; width: 240px; max-width: 100%; border-radius: 4px; }
   .collab-message .collab-message-action { width: auto; padding: 0 8px; background: var(--accent); color: #fff; font-size: 12px; white-space: nowrap; }

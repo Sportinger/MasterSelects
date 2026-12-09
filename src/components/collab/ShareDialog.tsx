@@ -12,6 +12,7 @@ import { projectFileService } from '../../services/project/ProjectFileService';
 import { getActiveRepositorySession } from '../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { useAccountStore } from '../../stores/accountStore';
 import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
+import { CloudStorageSection } from './CloudStorageSection';
 import { CollabDialog } from './CollabDialog';
 import { InviteCode } from './InviteCode';
 
@@ -97,6 +98,9 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      {features.includes('cloud') && signedIn && !lan && roomId && (
+        <CloudStorageSection roomId={roomId} me={member?.memberId ?? null} managers={room?.members.filter(person => person.role === 'manage') ?? []} />
+      )}
       {manages && room.members.length > 1 && <p><small>Removing someone or lowering their access also ends the open links that would let them back in.</small></p>}
       {moved ? <p role="status">Your copy is now in the folder “{moved}”.</p> : isFsaPickerAvailable() && isInBrowserStorage(getActiveRepositorySession()) && (
         <div className="collab-network"><span>Your copy is kept in this browser.</span><button type="button" className="collab-primary" disabled={busy} onClick={() => { void move(); }}>Move to a folder</button></div>

@@ -1,0 +1,99 @@
+// @vitest-environment node
+import type { DatabaseSync } from 'node:sqlite';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { onRequest } from '../../functions/api/collab/rooms/[id]/cloud';
+import { GB } from '../../functions/lib/cloudStorage';
+import { accountIdentity } from '../../functions/lib/collabIdentity';
+import type { AppD1Database } from '../../functions/lib/env';
+import { addUsers, d1, grantCredits } from './support/cloudStorageDb';
+
+const ROOM = 'room-0123456789-abcdefgh', ORIGIN = 'https://editor.test';
+const SECRET = { SESSION_SECRET: 'test-session-secret' };
+
+describe('cloud storage in the dialog: costs, switching on, handing the payment over', () => {
+  let db: AppD1Database, sqlite: DatabaseSync;
+  let roles: Record<string, string>, size: number, told: string[];
+  const memberOf = async (user: string) => (await accountIdentity(SECRET as never, ROOM, { id: user }, null)).memberId;
+  const COLLAB_ROOM = {
+    idFromName: (name: string) => name,
+    get: () => ({ fetch: async (request: Request) => {
+      const question = request.headers.get('X-Collab-Internal');
+      if (question === 'role') return Response.json({ role: roles[request.headers.get('X-Collab-Member') ?? ''] ?? null });
+      if (question === 'size') return Response.json({ bytes: size });
+      told.push(question ?? ''); return new Response(null, { status: 204 });
+    } }),
+  };
+  const env = (features = 'review,cloud') => ({ ...SECRET, COLLAB_FEATURES: features, COLLAB_ROOM, DB: db });
+  const call = async (user: string | null, body?: object, options: { features?: string; origin?: string } = {}) => {
+    const request = new Request(`${ORIGIN}/api/collab/rooms/${ROOM}/cloud`, body
+      ? { method: 'POST', headers: { Origin: options.origin ?? ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      : { method: 'GET' });
+    const response = await onRequest({ request, env: env(options.features), params: { id: ROOM }, data: { user: user ? { id: user, email: `${user}@test.invalid` } : null } } as never);
+    return { status: response.status, body: await response.json() as Record<string, unknown> };
+  };
+
+  beforeEach(async () => {
+    ({ db, sqlite } = d1()); addUsers(sqlite, 'ann', 'bob', 'cleo');
+    roles = { [await memberOf('ann')]: 'manage', [await memberOf('bob')]: 'manage', [await memberOf('cleo')]: 'edit' };
+    size = 2 * GB; told = [];
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-15T10:00:00Z'));
+    return () => { vi.useRealTimers(); };
+  });
+
+  it('is not there while the part is off, and only for members', async () => {
+    expect((await call('ann', undefined, { features: 'review' })).status).toBe(404);
+    expect((await call(null)).status).toBe(401);
+    addUsers(sqlite, 'dora');
+    expect((await call('dora')).body).toEqual({ error: 'not_a_member' });
+  });
+
+  it('shows a managing person the costs before switching on: size, credits per month, this month, balance, months', async () => {
+    grantCredits(sqlite, 'ann', 1000);
+    expect((await call('ann')).body).toMatchObject({ tier: 'off', manages: true, payer: null, bytes: 2 * GB, creditsPerMonth: 80, creditsThisMonth: 44, balance: 1000, months: 12,
+      terms: { creditsPerGbMonth: 40, minimumCreditsPerMonth: 20 } });
+    expect((await call('cleo')).body).toMatchObject({ manages: false });
+    expect((await call('cleo', { action: 'enable', tier: 'edit', creditsPerMonth: 80 })).body).toEqual({ error: 'manage_required' });
+  });
+
+  it('switches on only with the confirmed costs and enough credits, and tells the room', async () => {
+    grantCredits(sqlite, 'ann', 1000);
+    expect((await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 }, { origin: 'https://evil.test' })).status).toBe(403);
+    // The project grew since the person looked: the new costs are shown again, nothing is charged.
+    size = 3 * GB;
+    const changed = await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 });
+    expect(changed).toMatchObject({ status: 409, body: { error: 'cost_changed', view: { creditsPerMonth: 120 } } });
+    expect(told).toEqual([]);
+    const on = await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 120 });
+    expect(on).toMatchObject({ status: 200, body: { ok: true, charged: 66, roomTold: true, view: { tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid' } } });
+    expect(told).toEqual(['cloud-on']);
+    expect((await call('bob')).body).toMatchObject({ tier: 'edit', payer: 'someone', offeredToYou: false });
+  });
+
+  it('refuses switching on without enough credits and leaves the room as it is', async () => {
+    grantCredits(sqlite, 'ann', 10);
+    expect(await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 })).toMatchObject({ status: 402, body: { error: 'insufficient_credits', needed: 44 } });
+    expect(told).toEqual([]);
+    expect((await call('ann')).body).toMatchObject({ tier: 'off' });
+  });
+
+  it('hands the payment over only to a managing person who accepts the costs shown', async () => {
+    grantCredits(sqlite, 'ann', 1000); grantCredits(sqlite, 'bob', 200);
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 });
+    expect((await call('bob', { action: 'offer', memberId: await memberOf('ann') })).body).toMatchObject({ error: 'payer_required' });
+    expect((await call('ann', { action: 'offer', memberId: await memberOf('cleo') })).body).toMatchObject({ error: 'not_managing' });
+    expect((await call('ann', { action: 'offer', memberId: await memberOf('bob') })).body).toMatchObject({ ok: true, view: { offeredTo: await memberOf('bob') } });
+    expect((await call('bob')).body).toMatchObject({ offeredToYou: true, payer: 'someone', creditsPerMonth: 80, balance: 200, months: 2 });
+    expect((await call('cleo', { action: 'accept', creditsPerMonth: 80 })).body).toMatchObject({ error: 'manage_required' });
+    expect((await call('bob', { action: 'accept' })).body).toMatchObject({ error: 'cost_changed' });
+    expect((await call('bob', { action: 'accept', creditsPerMonth: 80 })).body).toMatchObject({ ok: true, view: { payer: 'you', offeredToYou: false } });
+    expect((await call('ann')).body).toMatchObject({ payer: 'someone' });
+    expect((await call('ann', { action: 'accept', creditsPerMonth: 80 })).body).toMatchObject({ error: 'no_offer' });
+  });
+
+  it('switches off and tells the room', async () => {
+    grantCredits(sqlite, 'ann', 1000);
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 });
+    expect((await call('bob', { action: 'disable' })).body).toMatchObject({ ok: true, roomTold: true, view: { tier: 'off', payer: null } });
+    expect(told).toEqual(['cloud-on', 'cloud-off']);
+  });
+});
