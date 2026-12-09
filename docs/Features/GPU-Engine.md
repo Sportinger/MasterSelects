@@ -110,6 +110,8 @@ with the loss message, its occurrence and the window (and `firstLoss` when an
 earlier loss of the same run was still held), since the GPU stays unavailable
 afterwards.
 
+The preview then shows *WebGPU is not working* with a **Reload editor** button. It reloads like the Update button: a running save, media copies and an export finish first, and the page reloads only once the project was written. If saving fails, the editor stays and says why.
+
 Each loss incident files at most one error. The first real loss's error waits
 for the recovery outcome: a recovered device reports `Device lost`, while a
 recovery that gives up (for example when Chrome refuses a new adapter after

@@ -320,6 +320,15 @@ describe('preview overlay switches', () => {
   });
 });
 
+describe('preview without a GPU', () => {
+  it('leaves the Reload button of the failure notice clickable', () => {
+    // The edit-mode overlay canvas lies above the notice; while the engine failed it must not exist.
+    mountCanvas(allOn, { engineInitFailed: true, engineInitError: 'The GPU was reset.' });
+    expect(document.querySelector('.preview-overlay-fullscreen')).toBeNull();
+    expect(document.querySelector('.preview-webgpu-failure-reload')).not.toBeNull();
+  });
+});
+
 describe('two previews of the main picture', () => {
   const gizmoPreview = (enabled: boolean) => renderHook(
     (props: { enabled: boolean }) => usePreviewOverlayVisibility(visibility({ enabled: props.enabled, showsSharedPicture: true })),
