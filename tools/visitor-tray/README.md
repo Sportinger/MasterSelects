@@ -15,6 +15,7 @@ It uses the existing Cloudflare Pages endpoint at `/api/visits` and stays isolat
 - `Install-DesktopShortcut.ps1`: create a Desktop shortcut
 - `Uninstall-DesktopShortcut.ps1`: remove the Desktop shortcut
 - `assets/masterselects-alert.wav`: bundled alert sound
+- `masterselects.ico`: tray and shortcut icon
 - `.env.example`: local config template
 
 ## Setup
@@ -22,6 +23,8 @@ It uses the existing Cloudflare Pages endpoint at `/api/visits` and stays isolat
 1. Copy `.env.example` to `.env.local`.
 2. Set `VISITOR_NOTIFY_SECRET` to the same value used in Cloudflare Pages production.
 3. Start the tray app with `start.cmd`.
+
+The icon moved from the repository root into this folder (December 2026). A Desktop or Startup shortcut made before that still points to the old place and shows the default icon: run `Install-DesktopShortcut.ps1` or `Install-Startup.ps1` again to renew it.
 
 The script loads config in this order:
 

@@ -175,7 +175,7 @@ function Get-ResolvedSiteUrl {
 }
 
 function Get-BaseIcon {
-  $preferredPath = Join-Path $script:RepoRoot 'masterselects.ico'
+  $preferredPath = Join-Path $script:ToolRoot 'masterselects.ico'
   if (Test-Path -LiteralPath $preferredPath) {
     return New-Object System.Drawing.Icon($preferredPath)
   }

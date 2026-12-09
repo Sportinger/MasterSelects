@@ -6,7 +6,7 @@ $startupDir = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Star
 $shortcutPath = Join-Path $startupDir $shortcutName
 $toolRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $launcherPath = (Resolve-Path (Join-Path $toolRoot 'start.vbs')).Path
-$iconPath = (Resolve-Path (Join-Path $toolRoot '..\..\masterselects.ico')).Path
+$iconPath = (Resolve-Path (Join-Path $toolRoot 'masterselects.ico')).Path
 
 $shell = New-Object -ComObject WScript.Shell
 $shortcut = $shell.CreateShortcut($shortcutPath)

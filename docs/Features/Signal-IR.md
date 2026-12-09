@@ -15,7 +15,7 @@ Signal IR includes:
 - `src/runtime/wasm/` defines the Wasm importer host adapter for direct and jco-style component exports.
 - `src/runtime/renderers/signalTimelineRendererAdapter.ts` is the builtin timeline renderer dispatcher. It routes renderable SignalAssets to existing model or gaussian-splat clip paths when their artifacts can be materialized as files, and falls back to the text summary adapter otherwise.
 - `src/runtime/renderers/signalTextRendererAdapter.ts` defines the fallback text renderer adapter. It materializes SignalAssets as timeline text clips that summarize the selected signal ref and metadata, so previews, nested compositions, save/load, and export reuse the existing text render path.
-- `wit/masterselects/runtime.wit` defines the versioned Wasm Component ABI starter package for importer providers.
+- `scripts/wasm/wit/masterselects/runtime.wit` defines the versioned Wasm Component ABI starter package for importer providers.
 
 The universal importer is connected to the Media Panel import flow. Signal imports appear as `signal` project items, can be organized, renamed, labeled, deleted, saved, and loaded with the project. Signal assets are draggable to video tracks through builtin renderer adapters. Renderable `mesh`/`geometry` artifacts with OBJ/glTF/GLB payloads create real model clips. Renderable `point-cloud`/`geometry` artifacts with PLY/SPLAT/KSPLAT/SPZ/SOG/LCC/ZIP payloads create gaussian-splat clips. Everything else falls back to the text-summary adapter. The resulting timeline clip keeps `signalAssetId`, `signalRefId`, and `signalRenderAdapterId` metadata while rendering through established clip render paths.
 

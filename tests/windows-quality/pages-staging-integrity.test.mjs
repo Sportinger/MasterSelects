@@ -34,7 +34,7 @@ await fixed.save(path.join(evidence, 'provenance.json'), {
 const results = [];
 async function fixture(label) {
   const root = await mkdtemp(path.join(evidence, label + '-'));
-  for (const dir of ['functions', 'src', 'content', 'migrations', 'frontend', 'server']) await mkdir(path.join(root, dir));
+  for (const dir of ['functions', 'src', 'content', 'tools/social-automation/content', 'migrations', 'frontend', 'server']) await mkdir(path.join(root, dir), { recursive: true });
   for (let i = 0; i < 109; i++) await writeFile(path.join(root, 'functions', `${i}.ts`), '// synthetic fixture\n');
   for (const name of ['wrangler.toml', 'package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.functions.json']) await writeFile(path.join(root, name), '{}');
   const frontend = path.join(root, 'frontend'), server = path.join(root, 'server');

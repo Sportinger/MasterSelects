@@ -1,6 +1,6 @@
-import socialBacklogJson from '../../content/social/backlog.json';
-import socialConfigJson from '../../content/social/config.json';
-import browserProofPostJson from '../../content/social/posts/2026-08-28-browser-proof-01.json';
+import socialBacklogJson from '../../tools/social-automation/content/backlog.json';
+import socialConfigJson from '../../tools/social-automation/content/config.json';
+import browserProofPostJson from '../../tools/social-automation/content/posts/2026-08-28-browser-proof-01.json';
 import type { AppD1Database, Env } from './env';
 
 const allowedAccountStates = new Set([
