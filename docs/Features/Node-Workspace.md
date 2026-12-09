@@ -2,9 +2,9 @@
 
 # Node Workspace
 
-The Node Workspace is a dockable, unified view of the canonical node-graph document for the currently selected timeline clip. It follows the same primary selection rule as Properties: the last clicked selected clip is used, with a fallback to the first selected clip. Linked video/audio clips resolve to one graph owner: selecting either side opens the visual clip's graph, while the linked audio clip feeds the source node's audio and analysis ports.
+The Node Workspace is a dockable, unified view of the canonical node-graph document of the composition or a timeline clip. With the source set to **Active** it follows the same primary selection rule as Properties: the last clicked selected clip is used, with a fallback to the first selected clip. Linked video/audio clips resolve to one graph owner: selecting either side opens the visual clip's graph, while the linked audio clip feeds the source node's audio and analysis ports.
 
-Each Nodes panel has its own **Node graph source** selector. **Active** is the default and follows timeline selection. Selecting a clip pins that panel to its graph even when another clip is selected or selection is cleared. Additional Nodes panels can show different clips; assignments persist with the dock layout. A missing assigned clip shows an explicit unavailable state instead of silently following another clip. Choose Active to release the assignment. Clips in other compositions become available again when their composition is active.
+Each Nodes panel has its own **Node graph source** selector. **Timeline** is the default and shows the whole composition; **Active** follows timeline selection. The lock button beside it switches between keeping the shown graph and following the selection. Selecting a clip pins that panel to its graph even when another clip is selected or selection is cleared. Additional Nodes panels can show different clips; assignments persist with the dock layout. A missing assigned clip shows an explicit unavailable state instead of silently following another clip. Choose Active to release the assignment. Clips in other compositions become available again when their composition is active.
 
 When an agent reads or edits a clip's node graph, the editor activates a Nodes tab in the Preview group and pins it to that clip. An existing docked Nodes tab is reused and retargeted, even if it previously showed another clip; if none exists, the editor creates one. If Preview was closed, it is restored. A maximized panel yields so the graph is visible. Detached windows remain untouched. Each subsequent node step activates the tab again, including steps inside `executeBatch`.
 
@@ -124,8 +124,8 @@ restores them. A connected source overrides the effective value without changing
 the saved basis or curve. Driven fields and target keyframe actions are read-only.
 The reset button resets the local basis, not the curve or binding.
 
-**+ Control** adds Constant, Time, sine LFO, Smooth Noise, Envelope, Marker
-Trigger, Two-Bone IK, Ballistic, Gait Cycle, Limb IK, Attach to Joint, Keyframes,
+**+ Control** adds Value, Time, Oscillator, Smooth Noise, Envelope, Marker
+Trigger, Contact Trigger, Two-Bone IK, Ballistic, Gait Cycle, Limb IK, Attach to Joint, Keyframes,
 Audio Envelope, Add, Multiply, Clamp and Remap. The node inspector offers numeric inputs and connection dropdowns as an
 alternative to cable dragging. A Keyframes source references a stored curve,
 not the already-modulated result. Combine it with an LFO through Add/Multiply;
@@ -274,10 +274,10 @@ The canvas context menu has three levels, each with nested category submenus: On
 
 - **Nodes**: basic building blocks by category (Inputs, Values & Time, Math, Logic &
   Switch, Vector & Convert, Color & Mask, Coordinates & Lens, Sampling & Filter, Time &
-  Motion, Patterns & Fields, Text & Glyph, Geometry, Shading, Forces & Simulation,
-  Tracking & Depth, Output & Render). Clip stages and controls are filed into the same
+  Motion, Patterns & Fields, Text & Glyph, Analog Signal, Geometry, Splat Transform, Splat
+  Attributes, Crop & Fade, Shading, Particles, Forces & Physics, Tracking & Depth, Output & Render). Clip stages and controls are filed into the same
   categories: AI under Inputs, Keyframes and the controls (labelled "(Control)") under
-  Values & Time or Math, Transform under Coordinates & Lens, Mask and Color Grade
+  Values & Time, Math, Time & Motion or Geometry, Transform under Coordinates & Lens, Mask and Color Grade
   under Color & Mask.
 - **Node Groups**: reusable compositions of nodes, by the same categories.
 - **Effects**: complete looks by group (Color & Tone, Blur & Sharpen, Lens & Distort,
@@ -335,7 +335,7 @@ These are also available from the inspector's **Add node** selector in other
 supported image-effect graphs. The parameter and constant folders are organization
 for the original effect, not separate processing blocks.
 
-The **Sampling** section provides **Texel Offset**, **Gaussian Weight**,
+The **Sampling & Filter** category provides **Texel Offset**, **Gaussian Weight**,
 **Normalize by Weight**, **Pair Tap Offsets** and **Merge Pair Weights**. These
 expand into existing vector, scalar and conversion operators. Exact matching
 formulas become shared instances; edited formulas and user group boundaries are
@@ -358,8 +358,8 @@ not replaced. Interleaved branches stay separate where a folder would make the
 visible signal path cyclic.
 
 **Node Groups** also offers bounded sample count, scale from center, luminance
-saturation, contrast, bright-pass and Sobel blocks. **Glyph** contains cell-grid,
-tone-to-index and atlas-alpha blocks; **Feedback** contains the stateless decay/max
+saturation, contrast, bright-pass and Sobel blocks. **Text & Glyph** contains cell-grid,
+tone-to-index and atlas-alpha blocks; **Time & Motion** contains the stateless decay/max
 blend used by ASCII Ghost. Font-atlas and history sources stay outside these
 blocks, so the resource owner and processing inputs remain visible. All blocks
 expand into existing operators; their insertion does not add a render pass.
@@ -727,7 +727,7 @@ continues directly to the final combine node.
 
 Threshold exposes Rec.709 luminance, strict comparison and scalar selection as
 separate nodes. Posterize exposes its effective level floor, multiplication,
-subtraction and raw division chain, with no hidden final clamp. Their original
+subtraction, division and final clamp as nodes. Their original
 Level/Levels controls and keyframes remain the graph bindings, while alpha follows
 the same direct split-to-combine path.
 
@@ -963,7 +963,7 @@ Shared or explicitly extracted nodes remain visible on the canvas. Their
 animation cables and target sockets appear when the animation node or a receiving
 node is selected. Ordinary processing connections remain visible throughout.
 
-Use **+ Keyframes** or **right-click → Keyframe Node**, then select a parameter
+Use **+ Keyframes** or **right-click → Nodes → Values & Time → Keyframes**, then select a parameter
 under **Add channel** in the inspector. Existing timeline keys are adopted;
 an unanimated parameter starts with its current value at the playhead. Search
 filters the clip's supported numeric and boolean parameters, including numeric
@@ -1123,7 +1123,7 @@ multi-object scene or shader program.
 and effects, including signal types, parameters and supported contexts. See the
 [Node Catalog](./Node-Catalog.md) for implementation ownership and extension rules.
 
-Right-clicking the canvas opens an Add Node menu. It can add AI Nodes at the clicked graph position, force field-backed built-ins such as Transform, Mask, and Color into the graph, and add existing effect types from an Effect Nodes submenu. Right-clicking a removable node also exposes Delete Node; pressing Delete or Backspace removes the selected visual effect, audio effect or AI node, and removes a forced built-in node when it was only shown by the graph.
+Right-clicking the canvas opens an Add Node menu. It can add AI Nodes at the clicked graph position, force field-backed built-ins such as Transform, Mask, and Color into the graph, and add existing effect types from the **Effects** submenu. Right-clicking a removable node also exposes Delete Node; pressing Delete or Backspace removes the selected visual effect, audio effect or AI node, and removes a forced built-in node when it was only shown by the graph.
 
 Links can be edited directly on the board. Drag from any socket to a compatible opposite socket to create a new cable, even when that socket already has a connection. Only the separate cable grip edits an existing cable. Selecting a link and pressing Disconnect/Delete, or right-clicking the link, removes the connection. Audio-effect deletion and bypass target the actual audio clip in a linked video/audio pair and participate in undo/redo. The visual effect chain always follows the canonical effect stack, including after
 adding/removing effects in Properties. Connecting effect A's output to effect B's
@@ -1207,9 +1207,9 @@ its typed compiler, Color keeps its grade compiler, and image surfaces use the s
 field-backed. New agent tools should use these validated mutations rather than UI
 coordinates or a separate copy of the graph.
 
-Adding an effect, including through the Effects panel, reflows its connected outer chain to make room. Removing an effect through the Effects panel or agent tools reflows the remaining chain from Source and discards the deleted group?s cached placement. Removing the last effect brings Output back beside Source. Bypassing an effect collapses its group and its Effects inspector entry; enabling it again preserves the collapsed state. **Reset** arranges node positions again, clears manual canvas anchors and group offsets, and fits the resulting graph with the same bounds and zoom rules as **Fit**.
+Adding an effect, including through the Effects panel, reflows its connected outer chain to make room. Removing an effect through the Effects panel or agent tools reflows the remaining chain from Source and discards the deleted group's cached placement. Removing the last effect brings Output back beside Source. Bypassing an effect collapses its group and its Effects inspector entry; enabling it again preserves the collapsed state. **Reset** arranges node positions again, clears manual canvas anchors and group offsets, and fits the resulting graph with the same bounds and zoom rules as **Fit**.
 
-Gaussian Splat Exploration uses the shared composition mechanism: **Reusable Nodes → Space** contains Splat Cleanup, Splat Rays, Particle System and Mesh Overlay. Expand the Particles group to edit its simulation and connected forces.
+Gaussian Splat Exploration uses the shared composition mechanism: **Node Groups** contains Particle System under Particles, and Splat Cleanup, Splat Rays and Mesh Overlay under Output & Render. Expand the Particles group to edit its simulation and connected forces.
 
 Splat branch groups with one rendering output can be bypassed from their compact node or expanded group header. The action mutes that output and skips its upstream GPU work while retaining its controls and connections.
 

@@ -28,12 +28,13 @@ They all read the brightness of the picture and turn it into lines, in one of th
   height lines on a map.
 - **Lines along edges**: Outline draws where the brightness changes quickly.
 
-**Ink** and **Paper** (Contour: **Line** and **Paper**) are the two colours of the drawing, **Scale**
-sets the line spacing (Crosshatch and Vector Engraving: **Line Spacing**; Contour Map: **Band Density**, more bands as it grows) and **Amount** mixes back
-towards the original. Drift Lines, Outline and Wave
+**Ink** and **Paper** (Contour: **Line** and **Paper**; Wave Lines: **Lines** and **Background**) are the two colours of the drawing; Drift Lines
+keeps the picture's own. **Line Spacing** (Crosshatch, Vector Engraving), **Cell Size** (Contour), **Band Size** (Drift Lines), **Band Density**
+(Contour Map) or **Line Density** (Wave Lines; both draw more as they grow) sets the spacing, and **Amount** mixes back
+towards the original (Drift Lines has **Drift**, how far the bands move, instead). Drift Lines, Outline and Wave
 Lines move over time.
 
 ## Technical details
 
-Line spacing is measured in pixels (Drift Lines: pixels of a 1080p frame). Contour runs as a GPU compute effect (marching squares);
+Line spacing is measured in pixels of a 1080p frame. Contour runs as a GPU compute effect (marching squares);
 the others are node setups of the pattern engine. More: [Effect system](./Effect-System.md).

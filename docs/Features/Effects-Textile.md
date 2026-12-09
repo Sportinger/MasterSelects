@@ -31,4 +31,4 @@ Embroidery's threads ripple slowly during playback. Stitch Poster is a look of t
 
 ## Technical details
 
-Pattern sizes are measured in pixels. More: [Effect system](./Effect-System.md).
+Pattern sizes are measured in pixels of a 1080p frame. More: [Effect system](./Effect-System.md).

@@ -11,6 +11,7 @@ blow away. Add one in **Properties → Effects → + Add Effect → 3D & Particl
 | Look | Use |
 |---|---|
 | a cube, 3D text or 3D model that swells, spikes and shatters to the music | [3D Morph](./effects/mesh-morph.md) |
+| the clip as a projector that lights 3D models with baked light paths | [Projector](./effects/projector-light.md) |
 | the picture as a relief of blocks you can look at from any angle | [Voxel Relief](./effects/voxel-relief.md) |
 | a stylized Gaussian splat with light streaks and a wire mesh | [Splat Exploration](./effects/splat-exploration.md) |
 | the picture rebuilt from toy bricks | [Toy Bricks](./effects/bricks.md) |

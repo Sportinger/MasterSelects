@@ -91,7 +91,7 @@ Pick one in the **Preset** row of the effect card. It sets Shift in one undo ste
 <figcaption>Hue Shift opened in the Nodes tab (the Constants folder left out). 1 — Parameters: the Shift control. 2 — Hue Rotate (OkLCh): turns the hue and leaves lightness and colour strength alone. 3 — Clamp & Alpha: keeps the colour within 0 to 1 and puts the transparency back.</figcaption>
 </figure>
 
-Hue Shift works in three stages ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** holds the control, the block **Hue Rotate (OkLCh)** does the work, and **Clamp & Alpha** finishes. **Split RGB + Alpha** takes the transparency aside first. Click a folder's header to open it; the sections below show what is inside. The same block is in **right-click → Reusable Nodes**.
+Hue Shift works in three stages ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** holds the control, the block **Hue Rotate (OkLCh)** does the work, and **Clamp & Alpha** finishes. **Split RGB + Alpha** takes the transparency aside first. Click a folder's header to open it; the sections below show what is inside. The same block is in **right-click → Node Groups**.
 
 ### Parameters
 

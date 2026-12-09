@@ -103,7 +103,7 @@ Pick one in the **Preset** row of the effect card. It sets Temperature and Tint 
 <figcaption>Temperature opened in the Nodes tab (the Constants folder left out). 1 — Parameters: Temperature and Tint, kept within their ranges. 2 — White Balance: turns them into a gain per colour and applies it to the light. 3 — Clamp & Alpha: keeps the colour within 0 to 1 and puts the transparency back.</figcaption>
 </figure>
 
-Temperature works in three stages ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** holds the two controls, the block **White Balance** does the work, and **Clamp & Alpha** finishes. **Split RGB + Alpha** takes the transparency aside first. Click a folder's header to open it; the sections below show what is inside. The same block is in **right-click → Reusable Nodes**.
+Temperature works in three stages ([Color & Tone](../Effects-Color.md#the-shared-idea) shows the shape all colour effects share): **Parameters** holds the two controls, the block **White Balance** does the work, and **Clamp & Alpha** finishes. **Split RGB + Alpha** takes the transparency aside first. Click a folder's header to open it; the sections below show what is inside. The same block is in **right-click → Node Groups**.
 
 ### Parameters
 
