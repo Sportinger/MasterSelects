@@ -29,7 +29,7 @@ export function PrivacyDE() {
       <p>
         <strong>MasterSelects arbeitet standardmäßig lokal.</strong> Projekte und Mediendateien werden im Browser
         verarbeitet. Abgesehen von der technisch erforderlichen Auslieferung der Website und den unten beschriebenen,
-        datenschutzgesteuerten Produktanalysen und Fehlerberichte verlassen Daten Ihr Gerät nur, wenn Sie eine ausdrücklich als Cloud-,
+        datenschutzgesteuerten Produktanalysen und Fehlerberichten verlassen Daten Ihr Gerät nur, wenn Sie eine ausdrücklich als Cloud-,
         Download-, Login-, Zahlungs- oder Anbieterfunktion gekennzeichnete Funktion aufrufen.
       </p>
 
