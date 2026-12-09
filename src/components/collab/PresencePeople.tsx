@@ -1,10 +1,13 @@
 import { useCollabStore } from '../../stores/collabStore';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { openThread } from '../../services/collab/chat';
-import { EVERYONE, threadOf, useChatStore } from '../../stores/chatStore';
+import { DEV, EVERYONE, threadOf, useChatStore } from '../../stores/chatStore';
 import { getPanelConfig } from '../../stores/dockStore/panelRegistry';
 import { usePresenceStore, type PresencePerson } from '../../stores/presenceStore';
-import { ChatWindow, type ChatPartner } from './ChatWindow';
+import type { DevChatNotificationState } from '../common/toolbar/useDevChatNotification';
+import { ChatRecipients, type ChatPartner } from './ChatParts';
+import { ChatWindow } from './ChatWindow';
+import { DevThread } from './DevThread';
 import { ShowControls } from './ShowControls';
 import './Chat.css';
 
@@ -33,7 +36,9 @@ function describePlace({ state }: PresencePerson): string {
 /** Everyone else in the project. A click on a circle opens the chat with that person; from there, or from the list, one click goes where they are. */
 export function PresencePeople({
   phone = false,
+  dev,
 }: {
+  /** Replies of the developer, shared with the Info menu. */ dev: DevChatNotificationState;
   /** Only circles and chat: the phone editor has no panels to go to. */ phone?: boolean;
 }) {
   const { people, following, output, quiet, setQuiet } = usePresenceStore(),
@@ -79,9 +84,14 @@ export function PresencePeople({
       person.id === following ? stopFollowing() : follow(person.id),
     );
   };
+  const write = (to: string) => {
+    if (to === DEV) dev.openUnread();
+    openThread(to);
+  };
   const talk = (to: string) => {
     setOpen(false);
-    openThread(thread === to ? null : to);
+    if (thread === to) openThread(null);
+    else write(to);
   };
   const followed = people.find(person => person.id === following);
   const canChat = (person: PresencePerson) =>
@@ -98,7 +108,22 @@ export function PresencePeople({
     inCircles = new Set(circles.filter(canChat).map(person => person.memberId));
   // People who left or have no circle of their own ring the common bubble.
   const elsewhere = [...unread].filter(([from]) => !inCircles.has(from)),
-    waiting = elsewhere.reduce((sum, [, count]) => sum + count, 0);
+    waiting = elsewhere.reduce((sum, [, count]) => sum + count, 0) + dev.unreadCount;
+  const others = thread === null || thread === EVERYONE || thread === DEV ? null : thread;
+  const name =
+    partners.find(({ memberId }) => memberId === others)?.name ??
+    room?.members.find(({ memberId }) => memberId === others)?.name ??
+    messages.find(message => !message.own && threadOf(message) === others)?.name ??
+    'Guest';
+  const away = others && !partners.some(({ memberId }) => memberId === others);
+  const recipients = thread !== null && (
+    <ChatRecipients
+      thread={thread}
+      partners={away ? [...partners, { memberId: others, name, color: 'var(--text-secondary)' }] : partners}
+      waiting={new Set([...unread.keys(), ...(dev.unreadCount ? [DEV] : [])])}
+      onSelect={write}
+    />
+  );
   const partner = people.find(person => person.memberId === thread && canChat(person));
   return (
     <div
@@ -152,10 +177,13 @@ export function PresencePeople({
           type="button"
           className="presence-avatar chat-everyone"
           data-unread={waiting || undefined}
-          aria-expanded={thread === EVERYONE}
+          aria-expanded={thread === EVERYONE || thread === DEV}
           aria-label={`Chat with everyone${waiting ? `, ${waiting} new` : ''}`}
           title="Chat with everyone"
-          onClick={() => talk(thread === null && elsewhere[0] ? elsewhere[0][0] : EVERYONE)}
+          onClick={() => {
+            if (thread === DEV) openThread(null);
+            else talk(thread !== null ? EVERYONE : (elsewhere[0]?.[0] ?? (dev.unreadCount ? DEV : EVERYONE)));
+          }}
         >
           <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
             <path
@@ -221,10 +249,13 @@ export function PresencePeople({
           </label>
         </div>
       )}
-      {chat && thread !== null && (
+      {chat && thread === DEV && <DevThread recipients={recipients} onMessagesSeen={dev.markMessagesSeen} />}
+      {chat && thread !== null && thread !== DEV && (
         <ChatWindow
           key={thread}
           thread={thread}
+          name={name}
+          recipients={recipients}
           partners={partners}
           actions={
             partner &&

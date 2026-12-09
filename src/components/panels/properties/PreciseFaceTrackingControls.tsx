@@ -65,7 +65,7 @@ export function PreciseFaceTrackingControls({ clipId }: { clipId: string }) {
     {hasTrack && <>
       <ResolveInspectorRow label="Overlay"><label className="tracking-panel-check"><input type="checkbox" checked={visible}
         onChange={event => useLandmarkTrackingStore.getState().setFaceOverlay(clipId, event.target.checked)} />Show control net</label></ResolveInspectorRow>
-      <ResolveInspectorNumberRow label="Smoothing" value={smoothing} defaultValue={0.5} min={0} max={1} hardMin={0} hardMax={1} step={0.05}
+      <ResolveInspectorNumberRow label="Smoothing" value={smoothing} defaultValue={useLandmarkTrackingStore.getInitialState().faceSmoothing} min={0} max={1} hardMin={0} hardMax={1} step={0.05}
         disabled={anyBusy} onChange={value => useLandmarkTrackingStore.getState().setFaceSmoothing(value)} />
       <FaceStabilizationControls key={clipId} clipId={clipId} disabled={anyBusy} />
     </>}

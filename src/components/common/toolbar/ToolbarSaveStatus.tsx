@@ -6,9 +6,14 @@ import { FALLBACK_STORAGE_NOTICE, isBrowserStorageFallbackActive } from '../../.
 import { getFolderAccessPause } from '../../../services/project/folderAccess/folderAccessPause';
 import { resumeFolderAccess } from '../../../services/project/folderAccess/folderAccessResume';
 import { isRepositoryFilesMissingError } from '../../../services/project/repository/contracts';
+import type { StoragePersistence } from '../../../services/project/permanentSave/permanentSaveOptions';
+import { readStoragePersistence } from '../../../services/project/permanentSave/storagePersistence';
 import './ToolbarSaveStatus.css';
 
-function readStatus() {
+/** The browser refused to protect its storage, so it may clear projects when the disk is full. */
+const MAY_BE_CLEARED = ' The browser may clear this project when the disk is nearly full.';
+
+function readStatus(protectedStorage: StoragePersistence) {
   const session = getActiveRepositorySession();
   const lifecycle = getRepositoryLifecycleState();
   if (!session) return lifecycle.error
@@ -17,7 +22,9 @@ function readStatus() {
   const state = session.coordinator.getStatus();
   // The IndexedDB fallback may vanish with the private window: say so and offer the archive export.
   const temporary = session.location.kind === 'opfs' && isBrowserStorageFallbackActive();
-  const local = temporary ? ' - Temporary storage' : session.location.kind === 'opfs' ? ' - Browser local' : '';
+  const mayBeCleared = session.location.kind === 'opfs' && protectedStorage === false;
+  const local = temporary ? ' - Temporary storage' : session.location.kind !== 'opfs' ? ''
+    : mayBeCleared ? ' - Browser local, may be cleared' : ' - Browser local';
   if (!session.opening.writable) return { phase: 'unsaved', label: 'Read-only' + local, detail: isOpenedElsewhere(session) ? MOVED_PROJECT_DETAIL : session.opening.ownershipReason
     ? 'This tab can browse history. ' + (session.opening.recovery.warnings.at(-1) ?? 'This project location cannot be written.')
     : 'This tab can browse history. Use Take over editing to edit here.' };
@@ -33,19 +40,26 @@ function readStatus() {
   if (error || lifecycle.error) return { phase: 'failed', label: 'Save failed' + local, detail: error?.message ?? lifecycle.error ?? 'Click to retry saving.' };
   if (state.confirmedSequence < state.appliedSequence || state.queuedBytes > 0) return { phase: 'saving', label: 'Saving\u2026' + local, detail: 'Saving your project changes.' };
   if (temporary) return { phase: 'unsaved', label: (isScratchRepository() ? 'Browser recovery' : 'Saved') + local, detail: FALLBACK_STORAGE_NOTICE + ' Click to save it permanently.', exportArchive: true };
-  if (isScratchRepository()) return { phase: 'saved', label: 'Browser recovery', detail: 'Your project is saved in this browser. Choose Save to select a project folder.' };
+  if (isScratchRepository()) return { phase: 'saved', label: 'Browser recovery', detail: 'Your project is saved in this browser.' + (mayBeCleared ? MAY_BE_CLEARED : '') + ' Choose Save to select a project folder.' };
+  if (mayBeCleared) return { phase: 'saved', label: 'Saved' + local, detail: 'Your changes are saved in this browser.' + MAY_BE_CLEARED
+    + ' Save As puts a copy into a folder; a shared project moves there with Share, Move to a folder.' };
   return { phase: 'saved', label: 'Saved' + local, detail: 'Your changes are saved. Press Ctrl+S to save your current workspace too.' };
 }
 
 export function ToolbarSaveStatus({ onSave, onSaveAs, onExportArchive }: { onSave: () => void; onSaveAs: () => void; onExportArchive: () => void }) {
-  const [status, setStatus] = useState(readStatus);
+  const [status, setStatus] = useState(() => readStatus(null));
   useEffect(() => {
+    let protectedStorage: StoragePersistence = null;
+    const check = () => { void readStoragePersistence().then(value => { protectedStorage = value; }); };
     const refresh = () => {
-      const next = readStatus();
+      const next = readStatus(protectedStorage);
       setStatus(previous => previous.label === next.label && previous.detail === next.detail ? previous : next);
     };
     const timer = setInterval(refresh, 500);
-    return () => clearInterval(timer);
+    // Not at once: the project asks for protection while it opens.
+    const first = setTimeout(check, 3000);
+    const checks = setInterval(check, 30_000);
+    return () => { clearInterval(timer); clearTimeout(first); clearInterval(checks); };
   }, []);
   return (
     <button className="toolbar-save-status" data-phase={status.phase} type="button"

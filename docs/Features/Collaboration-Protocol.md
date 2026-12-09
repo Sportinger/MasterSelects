@@ -305,6 +305,9 @@ each device of the audience confirms it, also after a reload. Every device keeps
 `localStorage` and forgets rooms after 30 days without chat; all tabs of a browser share that list. Private messages reach only the devices
 of both people, but the room key is shared: whoever runs the room and also has a link could read them. Review pages have no chat.
 
+The **Dev** tab of the chat window is not part of this. It shows the conversation of Info, Chat with dev, over the same client
+and the same server route ([Telegram Dev Chat](./Telegram-Dev-Chat.md)), and is not end-to-end encrypted.
+
 ### Comments and the live picture
 
 Each comment is one object `comments/<member>/<id>`, outside the references of the project root, so older editors

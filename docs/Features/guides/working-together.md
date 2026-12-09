@@ -447,6 +447,9 @@ field: type, press **Enter**, done. **Esc** closes the chat. At the top of the c
 When someone writes to you, their circle wobbles and shows a number. **Go there** and **Follow** are below the messages.
 Who is away gets the message as soon as you are both in the project again.
 
+**Dev**, at the right, writes to the developer of MasterSelects instead, not to the people in the project. It is the same
+conversation as **Info**, **Chat with dev**. These messages go through our server and are not end-to-end encrypted.
+
 ## On a phone
 
 Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**. If the phone is too slow for

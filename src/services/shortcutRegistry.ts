@@ -115,6 +115,13 @@ class ShortcutRegistry {
     return combos.some((combo) => matchesCombo(combo, e));
   }
 
+  /** Shift with the key of a tool group cycles backwards, unless Shift and that key are bound to something else. */
+  matchesBackwards(action: ShortcutActionId, e: KeyboardEvent): boolean {
+    if (!e.shiftKey) return false;
+    const unshifted = { key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, shiftKey: false } as KeyboardEvent;
+    return this.matches(action, unshifted) && !Object.values(this.effectiveMap).some((combos) => combos.some((combo) => matchesCombo(combo, e)));
+  }
+
   /** Get display label for first combo of an action, e.g. "Ctrl+S" */
   getLabel(action: ShortcutActionId): string {
     const combos = this.effectiveMap[action];

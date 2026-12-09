@@ -150,7 +150,7 @@ export function FaceCableControls({ clipId, effectId, scope = 'all' }: { clipId:
     <div className="face-cable-footer">
       <label className="face-cable-checks"><input type="checkbox" checked={previewEnabled} onChange={event => setPreviewEnabled(event.target.checked)} />Live frame preview</label>
       {previewStatus && <p role="status" className="face-cable-hint">{previewStatus}</p>}
-      <p className="face-cable-hint">{tracking.ready ? 'Precise face tracking ready.' : 'Track face precisely in the Tracking panel first.'} Bake saves changes for playback and export.</p>
+      <p className="face-cable-hint">{tracking.ready ? 'Precise face tracking ready.' : 'Press Track face in the Tracking panel first.'} Bake saves changes for playback and export.</p>
       <div className="face-cable-actions">
         <button type="button" disabled={disabled || busy} onClick={() => void bake()}>Bake cables</button>
         {canReuseDepth && <button type="button" disabled={disabled || busy} onClick={() => void bake(true)}>Rebake physics</button>}

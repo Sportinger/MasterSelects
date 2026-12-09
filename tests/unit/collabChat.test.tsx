@@ -65,6 +65,7 @@ afterEach(() => {
   useCollabStore.setState({ ...COLLAB_IDLE, features: [] });
   usePresenceStore.setState({ people: [] });
 });
+const quietDev = { unreadCount: 0, openUnread: () => {}, markMessagesSeen: () => {} };
 const texts = () => sent.flatMap(({ to, chat }) => (chat.messages ?? []).map(({ text }) => `${to}: ${text}`));
 
 it('sends a private message only to that person and repeats it until it is confirmed', async () => {
@@ -105,7 +106,7 @@ it('takes a message once, names the sender by the device and ignores strangers',
   expect(sent.filter(({ chat }) => chat.has?.includes('1'))).toHaveLength(2);
 });
 it('shows a number on the circle; one click opens the chat ready to type, Enter sends and Escape closes', async () => {
-  render(<PresencePeople />);
+  render(<PresencePeople dev={quietDev} />);
   act(() => hearChat('b1', says('1', 'look at the cut')));
   expect(screen.getByText('look at the cut')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Chat with Ben, 1 new' }));
@@ -123,4 +124,45 @@ it('shows a number on the circle; one click opens the chat ready to type, Enter 
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('textbox')).toBeNull();
   act(() => openThread(null));
+});
+it('keeps the developer apart from the people in the project', async () => {
+  const posted: { message: string; page: string }[] = [];
+  const reply = (id: number, sender: string, message: string) => ({ id, sender, message, createdAt: '2026-12-09T02:00:00.000Z' });
+  vi.stubGlobal('fetch', async (_url: string, request?: RequestInit) => {
+    if (request?.method !== 'POST') return Response.json({ conversationId: 'c', cursor: 1, messages: [] });
+    if (posted.length) return Response.json({ error: 'rate_limited', message: 'Please wait a minute.' }, { status: 429 });
+    posted.push(JSON.parse(String(request.body)));
+    return Response.json({ conversationId: 'c', message: reply(1, 'user', posted[0]!.message) });
+  });
+  window.history.replaceState(null, '', '/editor?join=room#secret');
+  const opened = vi.fn();
+  render(<PresencePeople dev={{ ...quietDev, unreadCount: 1, openUnread: opened }} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Chat with everyone, 1 new' }));
+  expect(opened).toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Everyone' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Message everyone' }), { target: { value: 'for the team' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Dev' }));
+  const field = screen.getByRole('textbox', { name: 'Message the developer' }) as HTMLTextAreaElement;
+  expect(field.value).toBe('');
+  expect(screen.getByText(/not to the people in this project/)).toBeTruthy();
+  const say = async (value: string) => {
+    fireEvent.change(field, { target: { value } });
+    await act(async () => {
+      fireEvent.keyDown(field, { key: 'Enter' });
+      await vi.advanceTimersByTimeAsync(50);
+    });
+  };
+  await say('a question');
+  expect(posted.map(({ message, page }) => [message, new URL(page).pathname, page.includes('secret')])).toEqual([
+    ['a question', '/editor', false],
+  ]);
+  expect(texts()).toEqual([]);
+  await say('one more');
+  expect(screen.getByRole('alert').textContent).toBe('Please wait a minute.');
+  expect(field.value).toBe('one more');
+  fireEvent.click(screen.getByRole('button', { name: 'Everyone' }));
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('for the team');
+  act(() => openThread(null));
+  window.history.replaceState(null, '', '/');
+  vi.unstubAllGlobals();
 });

@@ -22,6 +22,7 @@ import { SavedToast } from './SavedToast';
 import { ToolbarSaveStatus } from './toolbar/ToolbarSaveStatus';
 import { ToolbarActivity } from './toolbar/ToolbarActivity';
 import { PresencePeople } from '../collab/PresencePeople';
+import { DEV, useChatStore } from '../../stores/chatStore';
 import { ToolbarShare } from './toolbar/ToolbarShare';
 import { ToolbarWriteAccess } from './toolbar/ToolbarWriteAccess';
 import { ToolbarSavePermanently } from './toolbar/ToolbarSavePermanently';
@@ -147,12 +148,8 @@ export function Toolbar({
   const [recentProjects, setRecentProjects] = useState<RecentProjectEntry[]>([]);
   const [capturePhase, setCapturePhase] = useState(() => screenCaptureService.getSnapshot().phase);
   const menuBarRef = useRef<HTMLDivElement>(null);
-  const {
-    markMessagesSeen: markDevChatMessagesSeen,
-    unreadCount: devChatUnreadCount,
-  } = useDevChatNotification({
-    paused: showDevChatDialog,
-  });
+  const devTabOpen = useChatStore(state => state.thread === DEV);
+  const devChat = useDevChatNotification({ paused: showDevChatDialog || devTabOpen });
 
   const openDevChat = useCallback(() => {
     setShowDevChatDialog(true);
@@ -430,7 +427,7 @@ export function Toolbar({
 
         <InfoMenu
           closeMenu={closeMenu}
-          devChatUnreadCount={devChatUnreadCount}
+          devChatUnreadCount={devChat.unreadCount}
           onMenuClick={handleMenuClick}
           onMenuHover={handleMenuHover}
           onOpenDevChat={openDevChat}
@@ -446,7 +443,7 @@ export function Toolbar({
         <ToolbarSavePermanently status={permanentSave} onOpen={() => setShowSavePermanently(true)} />
         <ToolbarActivity />
         <ToolbarSaveStatus onSave={() => { void projectActions.handleSave(); }} onSaveAs={projectActions.handleSaveAs} onExportArchive={() => setShowSavePermanently(true)} />
-        <PresencePeople />
+        <PresencePeople dev={devChat} />
         <ToolbarShare />
         <ToolbarWriteAccess />
         <ToolbarFolderAccess />
@@ -509,7 +506,7 @@ export function Toolbar({
       {showDevChatDialog && (
         <DevChatDialog
           onClose={() => setShowDevChatDialog(false)}
-          onMessagesSeen={markDevChatMessagesSeen}
+          onMessagesSeen={devChat.markMessagesSeen}
         />
       )}
       {showLeaveNoteDialog && <LeaveNoteDialog onClose={() => setShowLeaveNoteDialog(false)} />}

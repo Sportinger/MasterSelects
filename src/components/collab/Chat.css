@@ -9,6 +9,9 @@
   .presence-avatar[data-unread] { transform-origin: 50% 90%; animation: chat-wobble 7s ease-in-out infinite; }
 
   .chat-window { position: absolute; top: calc(100% + 8px); right: 0; z-index: 10005; display: flex; flex-direction: column; width: 280px; box-sizing: border-box; padding: 8px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-secondary); color: var(--text-primary); font-size: 12px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); transform-origin: calc(100% - 40px) 0; animation: chat-open 0.2s cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .chat-tabs { display: flex; gap: 6px; }
+  .chat-to-dev { flex-shrink: 0; margin-left: auto; padding-left: 6px; border-left: 1px solid var(--border-color); }
+  .chat-note.chat-dev-note { margin: 8px 4px 0; line-height: 1.4; }
   .chat-to { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
   .presence-people .chat-to button { flex-shrink: 0; max-width: 120px; height: 22px; padding: 0 9px; overflow: hidden; border-radius: 11px; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease; }
   .presence-people .chat-to button:hover { color: var(--text-primary); }

@@ -425,7 +425,9 @@ Limits:
 - Chrome keeps at most 32 picker ids per site and drops the least recently
   used, so a project not picked for a long time may start in Documents again.
 - Creating or opening a browser-stored project asks for persistent storage without
-  waiting for the answer: Firefox shows a prompt and replies only after it.
+  waiting for the answer: Firefox shows a prompt and replies only after it. While the
+  browser refuses, the save status says "Browser local, may be cleared" and how to get
+  the project into a folder.
 - Storing a handle asks once per page for persistent storage
   (`navigator.storage.persist()`); Chrome decides silently and denies it for
   localhost. The keep-storage notice stays with Save permanently: a folder
