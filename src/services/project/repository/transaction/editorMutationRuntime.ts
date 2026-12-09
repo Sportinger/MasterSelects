@@ -24,6 +24,7 @@ import { playheadState } from '../../../layerBuilder/PlayheadState';
 import { TimelineGesturePreview, type GesturePreviewRejection } from './TimelineGesturePreview';
 import { revertFieldWrite } from './editorRollbackMerge';
 import { Logger } from '../../../logger';
+import { reportUnscopedEditorWrite } from './editorUnscopedWrites';
 
 const log = Logger.create('EditorMutation');
 
@@ -429,6 +430,7 @@ const boundary: StoreMutationBoundary = {
       }
       return false;
     });
+    if (hasContent && !existing && !scope.token) reportUnscopedEditorWrite(domain, Object.keys(patch as object));
     const own = hasContent && !scope.token ? ownScopeOf(scope) : undefined;
     const blocked = own?.tolerant ? contentWriteBlock(domain) : null;
     if (own && blocked) {
