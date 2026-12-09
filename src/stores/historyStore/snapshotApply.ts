@@ -5,7 +5,8 @@ import {
   syncHistoryRehydratedTimelineRuntimeResources,
 } from '../../services/timeline/historyRuntimeRehydration';
 import type { Keyframe } from '../../types/keyframes';
-import { createDefaultFlashBoardComposer } from '../flashboardStore/defaults';
+import { keepTrackViewFields } from '../../services/project/repository/domains/trackViewFields';
+import { withoutHistoryViewFields } from './historyViewState';
 import { createHistoryTimelineRestoreState } from '../timeline/historyTimelineRestoreState';
 import type { HistoryStoreRefs, StateSnapshot, TimelineStoreState } from './historyStoreTypes';
 import {
@@ -138,6 +139,10 @@ export function applyHistorySnapshot(
       );
     }
 
+    // View state stays as the user has it now (historyViewState.ts): track heights, zoom and scroll.
+    if (timelineState.tracks) timelineState.tracks = keepTrackViewFields(timelineState.tracks, currentTimeline.tracks);
+    timelineState = withoutHistoryViewFields('timeline', timelineState);
+
     stopTimelineAudioPlayback();
     clearAINodeRuntimeCache();
     refs.setTimelineState(timelineState);
@@ -162,7 +167,7 @@ export function applyHistorySnapshot(
       };
     });
 
-    refs.setMediaState({
+    refs.setMediaState(withoutHistoryViewFields('media', {
       files: restoredFiles,
       compositions: snapshot.media.compositions.map(cloneCompositionForHistory),
       folders: deepClone(snapshot.media.folders),
@@ -176,22 +181,19 @@ export function applyHistorySnapshot(
       signalArtifacts: deepClone(snapshot.media.signalArtifacts || []),
       signalGraphs: deepClone(snapshot.media.signalGraphs || []),
       signalOperators: deepClone(snapshot.media.signalOperators || []),
-    });
+    }));
   }
 
-  // Apply dock state
-  if (refs.setDockState && snapshot.dock.layout) {
-    refs.setDockState({
-      layout: deepClone(snapshot.dock.layout),
-    });
-  }
+  // The dock layout is view state only: Undo leaves the panels where they are.
+  const dock = withoutHistoryViewFields('dock', snapshot.dock.layout ? { layout: deepClone(snapshot.dock.layout) } : {});
+  if (refs.setDockState && Object.keys(dock).length) refs.setDockState(dock);
 
+  // The prompt draft is view state: a typed prompt never disappears through Undo on the timeline.
   if (refs.setFlashBoardState) {
-    refs.setFlashBoardState({
+    refs.setFlashBoardState(withoutHistoryViewFields('flashboard', {
       activeGenerationRecords: deepClone(snapshot.flashboard?.activeGenerationRecords || []),
       selectedActiveGenerationRecordIds: [],
-      composer: deepClone(snapshot.flashboard?.composer || createDefaultFlashBoardComposer()),
-    });
+    }));
   }
 
   flashBoardMediaBridge.hydrateMetadata(
@@ -209,8 +211,15 @@ export function applyHistorySnapshot(
     });
   }
 
-  if (refs.setExportState) {
-    refs.setExportState(deepClone(snapshot.export));
+  // Export settings are content; the chosen preset and batch job are view state and stay.
+  if (refs.setExportState && snapshot.export) {
+    const restored = withoutHistoryViewFields('export', deepClone(snapshot.export));
+    const liveJobId = refs.getExportState?.().batch?.selectedJobId;
+    // A job that Undo removed cannot stay selected.
+    if (restored.batch && liveJobId !== undefined && (liveJobId === null || restored.batch.jobs?.some(job => job.id === liveJobId))) {
+      restored.batch = { ...restored.batch, selectedJobId: liveJobId };
+    }
+    refs.setExportState(restored);
   }
 
   // Rebuild the preview from the restored state. Without this, restoring deleted

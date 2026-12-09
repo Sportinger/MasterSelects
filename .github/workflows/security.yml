@@ -7,6 +7,10 @@ on:
     branches: [master]
   workflow_dispatch:
 
+# The CUDA binaries of onnxruntime-node are a large download no check uses; without them npm ci cannot time out on it.
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 jobs:
   lint:
     runs-on: ubuntu-latest

@@ -93,6 +93,7 @@ vi.mock('../../src/services/project/repository/artifacts/queueSourceIdentity', (
 
 import { useTimelineStore, DEFAULT_TRANSFORM } from '../../src/stores/timeline';
 import { useMediaStore } from '../../src/stores/mediaStore';
+import { createSubcompositionFromClipIds } from '../../src/services/timelineSubcomposition';
 import {
   ProjectTransactionCoordinator,
   type CoordinatorStorage,
@@ -269,6 +270,8 @@ async function openProject() {
 
 const T = () => useTimelineStore.getState();
 const effectsOf = (id: string) => T().clips.find(candidate => candidate.id === id)!.effects;
+const makeSolid = (id: string) =>
+  T().updateClip(id, { source: { type: 'solid', naturalDuration: 5 }, solidColor: '#ff0000' } as Partial<TimelineClip>);
 /** What a user sees of the project: clips with their timing, effects, links, grades and audio state, and the media files' settings. */
 function shown(): string {
   const clips = T()
@@ -290,6 +293,8 @@ function shown(): string {
         parentClipId,
         compositionId,
         isComposition,
+        reversed,
+        source,
       }) => ({
         id,
         trackId,
@@ -306,6 +311,8 @@ function shown(): string {
         audioState,
         mask,
         parentClipId,
+        reversed: reversed === true,
+        sourceType: source?.type,
       }),
     )
     .toSorted((first, second) => first.id.localeCompare(second.id));
@@ -313,12 +320,14 @@ function shown(): string {
     .getState()
     .files.map(({ id, dataLevels, remoteColorGrade }) => ({ id, dataLevels, remoteColorGrade }));
   const folders = useMediaStore.getState().folders.map(({ id, name }) => ({ id, name }));
+  const compositions = useMediaStore.getState().compositions.map(({ id, name }) => ({ id, name }));
   return canonicalJson({
     clips,
     tracks: T().tracks.map(({ id, type }) => ({ id, type })),
     regions: T().videoBakeRegions,
     files,
     folders,
+    compositions,
   });
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -438,6 +447,43 @@ const cases: UndoCase[] = [
     run: async () => {
       await T().syncClipsViaAudio(['v', 'w'], 'v');
       expect(T().tracks.length).toBeGreaterThan(2);
+    },
+  },
+  {
+    action: 'create a subcomposition (the composition comes and goes with it)',
+    run: async () => {
+      expect((await createSubcompositionFromClipIds(['v', 'w'])).success).toBe(true);
+    },
+  },
+  { action: 'reverse a clip', run: () => T().toggleClipReverse('v') },
+  { action: 'split at the playhead', prepare: () => T().selectClip('v'), run: () => T().splitClipAtPlayhead() },
+  { action: 'delete the gap before a clip', run: () => T().deleteGapAtTime?.(6) },
+  { action: 'duplicate a composition', run: () => useMediaStore.getState().duplicateComposition('scene') },
+  {
+    action: 'convert a solid to a motion shape',
+    prepare: () => makeSolid('w'),
+    run: () => {
+      expect(T().convertSolidToMotionShape('w')).toBe('w');
+    },
+  },
+  {
+    action: 'a later edit keeps a solid linked to its audio',
+    prepare: () => {
+      T().unlinkClips(['w']);
+      makeSolid('w');
+      T().linkClips(['w', 'b']);
+    },
+    run: () => {
+      expect(T().clips.find(item => item.id === 'w')?.linkedClipId).toBe('b');
+      T().addClipEffect('v', 'blur');
+    },
+  },
+  {
+    action: 'unlink a clip group',
+    prepare: () => T().linkClips(['v', 'w', 'a']),
+    run: () => {
+      expect(T().clips.find(item => item.id === 'v')?.linkedGroupId).toBeTruthy();
+      T().unlinkGroup('v');
     },
   },
 ];

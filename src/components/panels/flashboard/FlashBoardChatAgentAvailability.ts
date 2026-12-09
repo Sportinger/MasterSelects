@@ -1,10 +1,12 @@
 // Which Fast/Medium/Slow choices work on this server, learned from real Direct runs.
 //
-// The Direct app-server only knows the model providers it was configured with. When a run fails because
-// the chosen model's provider is missing there (production: "failed to load configuration: Model
-// provider `deepseek` not found"), that choice stays visible but greyed with a reason for the rest of
-// the session, in every chat surface at once (desktop pills, AI Studio, the phone sheet). The state is
-// session-only on purpose: a later deploy may add the provider, so a new session tries again.
+// The Direct app-server only knows the model providers it was configured with, and its Codex account only
+// the models of its plan. When a run fails because the chosen model's provider is missing there
+// (production: "failed to load configuration: Model provider `deepseek` not found") or the account cannot
+// use the model (production 3.7.1: gpt-5.6-sol, model_not_in_accessible_catalog), that choice stays visible
+// but greyed with a reason for the rest of the session, in every chat surface at once (desktop pills, AI
+// Studio, the phone sheet). The state is session-only on purpose: a later deploy or another account may
+// add the model, so a new session tries again.
 
 import { useSyncExternalStore } from 'react';
 
@@ -14,8 +16,8 @@ import { FLASHBOARD_CHAT_AGENT_OPTIONS, flashBoardChatAgentModeLabel } from './f
 
 const log = Logger.create('FlashBoardChatAgentAvailability');
 
-/** The choice every server can run: the default Codex model. */
-const LAST_RESORT_AGENT_MODE: FlashBoardChatAgentMode = 'direct';
+/** Fallback order when nothing has worked yet: the default first, then the nearest model. */
+const FALLBACK_AGENT_MODES: readonly FlashBoardChatAgentMode[] = ['direct', 'direct-medium', 'standard'];
 
 export type FlashBoardChatAgentUnavailability = Readonly<Partial<Record<FlashBoardChatAgentMode, string>>>;
 
@@ -70,7 +72,7 @@ export function useFlashBoardChatAgentUnavailability(): FlashBoardChatAgentUnava
 export function markFlashBoardChatAgentModeUnavailable(mode: FlashBoardChatAgentMode, serverError?: string): string {
   if (unavailable[mode] === undefined) {
     // The owner sees a plain reason; the raw server error stays in the log for diagnosis.
-    log.warn(`Chat model ${mode} greyed for this session: the server lacks its model provider.`, serverError);
+    log.warn(`Chat model ${mode} greyed for this session: the server cannot run its model.`, serverError);
     // Rebuild every reason: the advice of an earlier greyed choice must not name this one any more.
     unavailable = { ...unavailable, [mode]: '' };
     const next: Partial<Record<FlashBoardChatAgentMode, string>> = {};
@@ -88,12 +90,14 @@ export function recordFlashBoardChatAgentModeWorked(mode: FlashBoardChatAgentMod
   if (unavailable[mode] === undefined) lastWorkingAgentMode = mode;
 }
 
-/** The choice to use instead of `mode`: `mode` itself while it works, else the last working one, else Slow. */
+/**
+ * The choice to use instead of `mode`: `mode` itself while it works, else the last working one, else the
+ * first available of Slow, Medium, Fast. Returns `mode` when every choice is greyed.
+ */
 export function availableFlashBoardChatAgentMode(mode: FlashBoardChatAgentMode): FlashBoardChatAgentMode {
   if (unavailable[mode] === undefined) return mode;
   if (lastWorkingAgentMode !== null && unavailable[lastWorkingAgentMode] === undefined) return lastWorkingAgentMode;
-  if (unavailable[LAST_RESORT_AGENT_MODE] === undefined) return LAST_RESORT_AGENT_MODE;
-  return FLASHBOARD_CHAT_AGENT_OPTIONS.find((option) => unavailable[option.id] === undefined)?.id ?? LAST_RESORT_AGENT_MODE;
+  return FALLBACK_AGENT_MODES.find((candidate) => unavailable[candidate] === undefined) ?? mode;
 }
 
 /** Test seam: a fresh session. */

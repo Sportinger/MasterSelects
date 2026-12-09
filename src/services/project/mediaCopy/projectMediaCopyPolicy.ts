@@ -5,7 +5,7 @@
 
 import { projectFileService } from '../ProjectFileService';
 import { captureRepositoryDomainPublication } from '../repository/artifacts/RepositoryDomainPublication';
-import { getActiveRepositorySession } from '../repository/lifecycle/editorRepositoryLifecycle';
+import { getActiveRepositorySession } from '../repository/lifecycle/activeRepositorySession';
 import { isCopyingUndurableMedia, probeMediaLinkDurability } from './mediaLinkDurability';
 import { beginProjectMediaCopy, noteMediaLinkedByChoice, type ProjectMediaCopyTicket } from './projectMediaCopyNotices';
 
