@@ -67,6 +67,7 @@ export type ShortcutActionId =
   // Track groups
   | 'edit.groupTracks'
   | 'edit.ungroupTracks'
+  | 'edit.markRegion'
   // Blend modes
   | 'edit.blendModeNext'
   | 'edit.blendModePrev'

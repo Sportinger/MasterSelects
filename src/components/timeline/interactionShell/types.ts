@@ -379,8 +379,6 @@ export type ClipInteractionShellModuleCommand =
   | { type: 'video-bake:remove-region'; regionId: string }
   | { type: 'stem:prewarm-source-media-files'; mediaFileIds: readonly string[] }
   | { type: 'stem:set-clip-source'; stemMediaFileId: string }
-  | { type: 'spectral-region:set-selection'; selection: TimelineSpectralRegionSelection }
-  | { type: 'spectral-region:clear-selection' }
   | { type: 'spectral-region:apply-edit'; editType: 'spectral-mask' | 'spectral-resynthesis' }
   | { type: 'spectral-region:add-image-layer'; layer: ClipInteractionShellSpectralImageLayerInput };
 

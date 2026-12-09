@@ -38,6 +38,7 @@ import {
 } from './ClipAudioAIContextMenuItems';
 import { openMuscriptorDialog } from '../common/muscriptorSetup/dialogController';
 import type { TimelineContextMenuProps } from './timelineContextMenuTypes';
+import { ClipMarkRegionContextMenuItem } from './ClipMarkRegionContextMenuItem';
 import { ClipOriginContextMenuItem } from './ClipOriginContextMenuItem';
 import { ClipColorReferenceContextMenuItem } from './ClipColorReferenceContextMenuItem';
 import { TimelineRetimeContextMenuItems } from './TimelineRetimeContextMenuItems';
@@ -632,6 +633,7 @@ export function TimelineContextMenu({
         onReverse={() => runCommand({ kind: 'timeline', command: 'toggle-reverse', canExecute: canModifyTargets })}
         onDone={() => setContextMenu(null)}
       />}
+      <ClipMarkRegionContextMenuItem clip={clip} onDone={() => setContextMenu(null)} />
       <ClipOriginContextMenuItem clip={clip} canModify={canModifyTargets} onDone={() => setContextMenu(null)} />
       <ClipColorReferenceContextMenuItem clip={clip} onDone={() => setContextMenu(null)} />
       <div

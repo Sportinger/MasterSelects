@@ -20,6 +20,8 @@ For developers and agents. User docs: [Timeline tools](./Timeline-Tools.md), [Se
 - Fades are authored through `audio-volume` keyframes.
 - In Audio Focus with detailed or spectral display, holding Ctrl/Strg while dragging inside the waveform creates an inline audio region selection. Plain left-drag keeps the normal clip move behavior.
 - Double-clicking a detailed audio clip in Audio Focus highlights the full visible clip as an editable audio region.
+- Regions are marked by the track row (`useTimelineTrackRegionMarking.ts`), which finds clips by geometry. No element on top of the clip is needed, so it does not depend on the canvas and works for mouse, pen and touch. `clipRegionMarking.ts` decides what a clip can mark in the current view. Clips that open on double-click (compositions, captions, MIDI, scores, storyboards) keep that. Region overlays take the pointer only on their controls; the rest of the clip stays free to drag. `TimelineTrackRegionMarking.test.tsx` marks every kind with pointer events.
+- Dropping an image from the Media Panel on a clip with Spectral Audio adds a spectral image layer at that spot.
 - Left-dragging an already selected audio region moves that highlighted region along the clip without changing its duration; left-dragging outside the selected region keeps moving the whole clip.
 - Dragging the selected audio region's left or right edge resizes the highlighted region.
 - Matching audio edit operations move/resize in place with the highlighted region instead of being duplicated.

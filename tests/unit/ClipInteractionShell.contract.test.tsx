@@ -151,8 +151,6 @@ describe('ClipInteractionShell contract', () => {
   it('keeps spectral-region shell controls routed through module command descriptors', () => {
     const source = readFileSync(spectralRegionControlsPath, 'utf8');
 
-    expect(source).toContain("'spectral-region:set-selection'");
-    expect(source).toContain("'spectral-region:clear-selection'");
     expect(source).toContain("'spectral-region:apply-edit'");
     expect(source).toContain("'spectral-region:add-image-layer'");
     expect(source).not.toContain('stores/timeline');
@@ -709,9 +707,9 @@ describe('ClipInteractionShell contract', () => {
     const { container } = render(<ClipInteractionShell {...props} />);
     const selection = container.querySelector<HTMLElement>('.clip-audio-region-selection');
 
-    fireEvent.mouseDown(selection as HTMLElement, { button: 0, clientX: 40 });
-    fireEvent.mouseMove(document, { clientX: 80 });
-    fireEvent.mouseUp(document, { clientX: 80 });
+    fireEvent.pointerDown(selection as HTMLElement, { button: 0, clientX: 40 });
+    fireEvent.pointerMove(document, { clientX: 80 });
+    fireEvent.pointerUp(document, { clientX: 80 });
 
     expect(onModuleCommand).toHaveBeenCalled();
     const [, command] = onModuleCommand.mock.calls.at(-1) ?? [];

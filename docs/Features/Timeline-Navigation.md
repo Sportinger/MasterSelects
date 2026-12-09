@@ -54,7 +54,7 @@ Play and the time display then sit below the [Preview](./Preview.md).
 ## When it gets heavy
 
 - **Proxy** plays lighter copies of your videos: [Proxies](./Proxy-System.md).
-- **Bake a part:** choose **View → Video Focus**, hold **Ctrl** and drag in the ruler, then bake. That stretch plays as one finished video. After a reload the mark is still there, but you bake again.
+- **Bake a part:** choose **View → Video Focus**, hold **Ctrl** and drag in the ruler, then bake. That stretch plays as one finished video. After a reload the mark is still there, but you bake again. Ctrl and drag inside a clip marks only that clip.
 - Missing files show a tint and a border on their clips.
 
 **Slot Grid** (**Ctrl+Shift** + wheel) turns the timeline into a grid for live shows: [Slot Grid](./Slot-Grid.md).

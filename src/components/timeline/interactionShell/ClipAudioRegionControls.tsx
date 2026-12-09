@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ClipAudioEditOperationOverlays } from '../components/ClipAudioEditOperationOverlays';
 import { ClipAudioEditStackControls } from '../components/ClipAudioEditStackControls';
 import { ClipAudioRegionContextMenu } from '../components/ClipAudioRegionContextMenu';
 import { ClipAudioRegionSelectionOverlay, type AudioRegionGainHandleMode } from '../components/ClipAudioRegionSelectionOverlay';
 import {
-  resolveAudioEditOperationOverlays,
   resolveAudioRegionGainControl,
   resolveAudioRegionOverlay,
 } from '../utils/activeRegionOverlays';
-import {
-  AUDIO_REGION_TIMELINE_EPSILON,
-  audioRegionGainDbFromClientY,
-} from '../utils/audioRegionDisplay';
+import { audioRegionGainDbFromClientY } from '../utils/audioRegionDisplay';
 import {
   createAudioRegionContextMenuModel,
   type AudioRegionContextMenuCommand,
@@ -20,6 +15,7 @@ import {
   moveTimelineAudioRegionSelection,
   resizeTimelineAudioRegionSelection,
 } from '../utils/audioEditSelection';
+import { ClipAudioEditMarkers } from './ClipAudioEditMarkers';
 import { useContextMenuPosition } from '../../../hooks/useContextMenuPosition';
 import {
   AUDIO_EXTENSIONS,
@@ -38,6 +34,8 @@ import type {
   ClipInteractionShellCommands,
 } from './types';
 
+const KEYBOARD_STEP_SECONDS = 0.04;
+
 interface ClipAudioRegionControlsProps {
   context: ClipInteractionShellCommandContext;
   commands?: ClipInteractionShellCommands;
@@ -53,7 +51,23 @@ interface ClipAudioRegionControlsActiveProps {
 export function ClipAudioRegionControls({ context, commands }: ClipAudioRegionControlsProps) {
   const audioRegion = context.activeModules.audioRegion;
   const selection = audioRegion?.selection;
-  if (!audioRegion?.enabled || !selection) return null;
+  if (!audioRegion?.enabled) return null;
+  if (!selection) {
+    if (!audioRegion.audioFocusMode || !audioRegion.showEditMarkers) return null;
+    return (
+      <div className="shell-audio-region-module" data-clip-interaction-slot="audio-region">
+        <ClipAudioEditMarkers
+          context={context}
+          selection={null}
+          onSelect={(next) => commands?.onModuleCommand?.(
+            'audio-region',
+            { type: 'audio-region:set-selection', selection: next },
+            context,
+          )}
+        />
+      </div>
+    );
+  }
 
   return (
     <ClipAudioRegionControlsActive
@@ -122,20 +136,6 @@ function ClipAudioRegionControlsActive({
     context.clip.trackId,
     context.clip.waveform,
   ]);
-  const sourceTimeToDisplayTimelineTime = useCallback((sourceTime: number): number => {
-    const sourceStart = Math.max(0, context.clip.inPoint ?? 0);
-    const sourceEnd = Math.max(sourceStart + AUDIO_REGION_TIMELINE_EPSILON, context.clip.outPoint ?? sourceStart + Math.max(0.001, context.clip.duration));
-    const sourceRatio = Math.max(0, Math.min(1, (sourceTime - sourceStart) / (sourceEnd - sourceStart)));
-    const timelineRatio = context.clip.reversed ? 1 - sourceRatio : sourceRatio;
-    return context.clip.startTime + timelineRatio * Math.max(0.001, context.clip.duration);
-  }, [
-    context.clip.duration,
-    context.clip.inPoint,
-    context.clip.outPoint,
-    context.clip.reversed,
-    context.clip.startTime,
-  ]);
-
   const overlay = resolveAudioRegionOverlay({
     selection,
     displayStartTime: context.clip.startTime,
@@ -161,37 +161,6 @@ function ClipAudioRegionControlsActive({
           : null,
       })
     : null;
-  const audioEditOperationOverlays = useMemo(() => {
-    if (!isAudioClip || !audioFocusMode || !showAudioRegionEditMarkers || operations.length === 0) {
-      return [];
-    }
-
-    return resolveAudioEditOperationOverlays({
-      operations,
-      audioRegionSelection: selection,
-      clipId: context.clip.id,
-      trackId: context.clip.trackId,
-      displayStartTime: context.clip.startTime,
-      displayDuration: Math.max(0.001, context.clip.duration),
-      width: context.geometry.clip.width,
-      trackBaseHeight: context.geometry.clip.height,
-      sourceTimeToDisplayTimelineTime,
-    });
-  }, [
-    audioFocusMode,
-    context.clip.duration,
-    context.clip.id,
-    context.clip.startTime,
-    context.clip.trackId,
-    context.geometry.clip.height,
-    context.geometry.clip.width,
-    isAudioClip,
-    operations,
-    selection,
-    showAudioRegionEditMarkers,
-    sourceTimeToDisplayTimelineTime,
-  ]);
-
   const resolveMoveSelection = useCallback((
     drag: AudioRegionMoveDragState,
     clientX: number,
@@ -235,7 +204,7 @@ function ClipAudioRegionControlsActive({
     });
   }, [dispatchAudioRegionCommand]);
 
-  const handleSelectionMouseDown = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+  const handleSelectionPointerDown = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
     if (!canInteract || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
@@ -254,8 +223,8 @@ function ClipAudioRegionControlsActive({
     selection,
   ]);
 
-  const handleEdgeMouseDown = useCallback((edge: 'left' | 'right') => (
-    event: React.MouseEvent<HTMLSpanElement>,
+  const handleEdgePointerDown = useCallback((edge: 'left' | 'right') => (
+    event: React.PointerEvent<HTMLSpanElement>,
   ) => {
     if (!canInteract || event.button !== 0) return;
     event.preventDefault();
@@ -314,8 +283,8 @@ function ClipAudioRegionControlsActive({
     });
   }, [dispatchAudioRegionCommand]);
 
-  const handleGainMouseDown = useCallback((mode: AudioRegionGainHandleMode) => (
-    event: React.MouseEvent<HTMLButtonElement | HTMLDivElement>,
+  const handleGainPointerDown = useCallback((mode: AudioRegionGainHandleMode) => (
+    event: React.PointerEvent<HTMLButtonElement | HTMLDivElement>,
   ) => {
     if (!canInteract || event.button !== 0 || !gainControl) return;
     const regionElement = event.currentTarget.closest('.clip-audio-region-selection');
@@ -373,13 +342,32 @@ function ClipAudioRegionControlsActive({
     setContextMenu(null);
   }, []);
 
-  const handleAudioEditOperationOverlayActivate = useCallback((operationOverlay: typeof audioEditOperationOverlays[number]) => {
+  const handleSelectEdit = useCallback((next: ClipAudioRegionSelection) => {
     closeContextMenu();
-    dispatchAudioRegionCommand({
-      type: 'audio-region:set-selection',
-      selection: operationOverlay.selection,
-    });
+    dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: next });
   }, [closeContextMenu, dispatchAudioRegionCommand]);
+
+  // Arrow keys move the marked piece, with Shift they move its end.
+  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!canInteract || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const delta = event.key === 'ArrowLeft' ? -KEYBOARD_STEP_SECONDS : KEYBOARD_STEP_SECONDS;
+    const next = event.shiftKey
+      ? resizeTimelineAudioRegionSelection({
+          clip: selectionClip,
+          selection,
+          edge: 'right',
+          focusTimelineTime: Math.max(selection.startTime + KEYBOARD_STEP_SECONDS, selection.endTime + delta),
+        })
+      : moveTimelineAudioRegionSelection({ clip: selectionClip, selection, deltaTimelineSeconds: delta });
+    dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: next });
+    commitAudioRegionOperationRange(
+      getMatchingAudioRegionOperationIds(operations, selection),
+      next,
+      event.shiftKey ? 'Resize audio region edit' : 'Move audio region edit',
+    );
+  }, [canInteract, commitAudioRegionOperationRange, dispatchAudioRegionCommand, operations, selection, selectionClip]);
 
   const handleAudioEditStackMouseDown = useCallback((event: React.MouseEvent) => {
     event.preventDefault();
@@ -469,7 +457,7 @@ function ClipAudioRegionControlsActive({
   useEffect(() => {
     if (!moveDrag || !canInteract) return undefined;
 
-    const handleDocumentMouseMove = (event: MouseEvent) => {
+    const handleDocumentPointerMove = (event: MouseEvent) => {
       event.preventDefault();
       dispatchAudioRegionCommand({
         type: 'audio-region:set-selection',
@@ -477,19 +465,26 @@ function ClipAudioRegionControlsActive({
       });
     };
 
-    const handleDocumentMouseUp = (event: MouseEvent) => {
+    const handleDocumentPointerUp = (event: MouseEvent) => {
       const nextSelection = resolveMoveSelection(moveDrag, event.clientX);
       dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: nextSelection });
       commitAudioRegionOperationRange(moveDrag.operationIds, nextSelection, 'Move audio region edit');
       setMoveDrag(null);
     };
 
-    document.addEventListener('mousemove', handleDocumentMouseMove);
-    document.addEventListener('mouseup', handleDocumentMouseUp);
+    const handleDocumentPointerCancel = () => {
+      dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: moveDrag.initialSelection });
+      setMoveDrag(null);
+    };
+
+    document.addEventListener('pointermove', handleDocumentPointerMove);
+    document.addEventListener('pointerup', handleDocumentPointerUp);
+    document.addEventListener('pointercancel', handleDocumentPointerCancel);
 
     return () => {
-      document.removeEventListener('mousemove', handleDocumentMouseMove);
-      document.removeEventListener('mouseup', handleDocumentMouseUp);
+      document.removeEventListener('pointermove', handleDocumentPointerMove);
+      document.removeEventListener('pointerup', handleDocumentPointerUp);
+      document.removeEventListener('pointercancel', handleDocumentPointerCancel);
     };
   }, [
     canInteract,
@@ -502,7 +497,7 @@ function ClipAudioRegionControlsActive({
   useEffect(() => {
     if (!resizeDrag || !canInteract) return undefined;
 
-    const handleDocumentMouseMove = (event: MouseEvent) => {
+    const handleDocumentPointerMove = (event: MouseEvent) => {
       event.preventDefault();
       dispatchAudioRegionCommand({
         type: 'audio-region:set-selection',
@@ -510,19 +505,26 @@ function ClipAudioRegionControlsActive({
       });
     };
 
-    const handleDocumentMouseUp = (event: MouseEvent) => {
+    const handleDocumentPointerUp = (event: MouseEvent) => {
       const nextSelection = resolveResizeSelection(resizeDrag, event.clientX);
       dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: nextSelection });
       commitAudioRegionOperationRange(resizeDrag.operationIds, nextSelection, 'Resize audio region edit');
       setResizeDrag(null);
     };
 
-    document.addEventListener('mousemove', handleDocumentMouseMove);
-    document.addEventListener('mouseup', handleDocumentMouseUp);
+    const handleDocumentPointerCancel = () => {
+      dispatchAudioRegionCommand({ type: 'audio-region:set-selection', selection: resizeDrag.initialSelection });
+      setResizeDrag(null);
+    };
+
+    document.addEventListener('pointermove', handleDocumentPointerMove);
+    document.addEventListener('pointerup', handleDocumentPointerUp);
+    document.addEventListener('pointercancel', handleDocumentPointerCancel);
 
     return () => {
-      document.removeEventListener('mousemove', handleDocumentMouseMove);
-      document.removeEventListener('mouseup', handleDocumentMouseUp);
+      document.removeEventListener('pointermove', handleDocumentPointerMove);
+      document.removeEventListener('pointerup', handleDocumentPointerUp);
+      document.removeEventListener('pointercancel', handleDocumentPointerCancel);
     };
   }, [
     canInteract,
@@ -561,7 +563,7 @@ function ClipAudioRegionControlsActive({
       };
     };
 
-    const handleDocumentMouseMove = (event: MouseEvent) => {
+    const handleDocumentPointerMove = (event: MouseEvent) => {
       event.preventDefault();
       const next = getNextDragState(event);
       publishGainPreview({
@@ -572,7 +574,7 @@ function ClipAudioRegionControlsActive({
       setGainDrag(next);
     };
 
-    const handleDocumentMouseUp = (event: MouseEvent) => {
+    const handleDocumentPointerUp = (event: MouseEvent) => {
       const next = getNextDragState(event);
       commitGainEdit({
         gainDb: next.currentGainDb,
@@ -583,12 +585,19 @@ function ClipAudioRegionControlsActive({
       setGainDrag(null);
     };
 
-    document.addEventListener('mousemove', handleDocumentMouseMove);
-    document.addEventListener('mouseup', handleDocumentMouseUp);
+    const handleDocumentPointerCancel = () => {
+      dispatchAudioRegionCommand({ type: 'audio-region:clear-gain-preview' });
+      setGainDrag(null);
+    };
+
+    document.addEventListener('pointermove', handleDocumentPointerMove);
+    document.addEventListener('pointerup', handleDocumentPointerUp);
+    document.addEventListener('pointercancel', handleDocumentPointerCancel);
 
     return () => {
-      document.removeEventListener('mousemove', handleDocumentMouseMove);
-      document.removeEventListener('mouseup', handleDocumentMouseUp);
+      document.removeEventListener('pointermove', handleDocumentPointerMove);
+      document.removeEventListener('pointerup', handleDocumentPointerUp);
+      document.removeEventListener('pointercancel', handleDocumentPointerCancel);
     };
   }, [
     canInteract,
@@ -626,20 +635,20 @@ function ClipAudioRegionControlsActive({
       className="shell-audio-region-module"
       data-clip-interaction-slot="audio-region"
     >
-      <ClipAudioEditOperationOverlays
-        overlays={audioEditOperationOverlays}
-        onActivateOverlay={handleAudioEditOperationOverlayActivate}
-      />
+      {isAudioClip && audioFocusMode && showAudioRegionEditMarkers && (
+        <ClipAudioEditMarkers context={context} selection={selection} onSelect={handleSelectEdit} />
+      )}
       <ClipAudioRegionSelectionOverlay
         overlay={overlay}
         snappedToZeroCrossing={Boolean(selection.snappedToZeroCrossing)}
         moving={Boolean(moveDrag)}
         resizing={Boolean(resizeDrag)}
         gainControl={gainControl}
-        onSelectionMouseDown={handleSelectionMouseDown}
+        onSelectionPointerDown={handleSelectionPointerDown}
         onContextMenu={handleContextMenu}
-        onEdgeMouseDown={handleEdgeMouseDown}
-        onGainMouseDown={handleGainMouseDown}
+        onKeyDown={handleKeyDown}
+        onEdgePointerDown={handleEdgePointerDown}
+        onGainPointerDown={handleGainPointerDown}
         onResetGain={handleResetGain}
         interactive={canInteract}
       />

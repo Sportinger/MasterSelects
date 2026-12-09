@@ -14,6 +14,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { isUserVisibleComposition } from '../../../stores/mediaStore/compositionVisibility';
 import type { TimelineEditOperationActions } from '../../../stores/timeline/types';
+import { markSelectedClipRegion } from '../utils/markSelectedClipRegion';
 import { TIMELINE_TOOL_DEFINITIONS } from '../tools/registry';
 import { runTimelineToolCommand } from '../tools/timelineToolCommands';
 import { readTimelinePlaybackPosition } from './useTimelineEditorPlaybackState';
@@ -342,6 +343,13 @@ export function useTimelineKeyboard({
       }
 
       const timelineToolState = useTimelineStore.getState();
+      // Mark a sound, spectral or bake region in the selected clip
+      if (registry.matches('edit.markRegion', e)) {
+        if (!claimShortcut(e, 'edit.markRegion')) return;
+        markSelectedClipRegion(timelineToolState);
+        return;
+      }
+
       if (
         timelineToolState.maskPanelActive &&
         MASK_CONTEXT_SHORTCUT_ACTIONS.some((action) => registry.matches(action, e))

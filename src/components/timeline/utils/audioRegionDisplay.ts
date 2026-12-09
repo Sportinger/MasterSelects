@@ -76,10 +76,6 @@ export function isAudioRegionModifierPressed(event: ModifierEvent): boolean {
   return event.ctrlKey || event.metaKey;
 }
 
-export function isVideoBakeRegionModifierPressed(event: ModifierEvent): boolean {
-  return event.ctrlKey || event.metaKey;
-}
-
 export function isAudioRegionSilenceGainDb(gainDb: number): boolean {
   return gainDb <= AUDIO_REGION_GAIN_SILENCE_THRESHOLD_DB;
 }

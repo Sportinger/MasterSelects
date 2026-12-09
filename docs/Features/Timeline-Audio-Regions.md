@@ -13,11 +13,11 @@ Make one word quieter, mute a cough or put an effect on a single sentence, witho
 
 ## Mark a piece
 
-> **On a computer this does not work right now:** you cannot mark a piece with the mouse. A fix is in progress.
-
 1. Choose **View → Audio Focus** and **Detailed Audio**.
 2. Hold **Ctrl** and drag inside the waveform. A double-click marks the whole clip.
 3. Drag the marked piece to move it, or its edges to resize it. Edits on it come along.
+
+No Ctrl key at hand? Right-click the clip and choose **Mark Audio Region**, or press **Alt+R** for the selected clip. With In and Out set, only that part is marked. The arrow keys then move the piece, with **Shift** its end. **Esc** or a click beside it drops the mark.
 
 ## Change it
 
