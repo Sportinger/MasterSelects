@@ -33,6 +33,9 @@
   .collab-dialog :is(button, input, select):focus, .collab-message button:focus { outline: none; }
   .collab-dialog :is(button, input, select):focus-visible, .collab-message button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .collab-dialog .collab-error { margin: 12px 0 0; color: #ff8d8d; }
+  .collab-dialog .collab-guest { margin: 12px 0 0; }
+  .collab-dialog .collab-link { padding: 6px 2px; border: 0; background: none; color: var(--text-primary); text-decoration: underline; }
+  .collab-dialog .collab-error + .collab-primary, .collab-dialog .collab-error + form { margin-top: 12px; }
   .collab-people { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
   .collab-people li { display: flex; align-items: center; gap: 8px; min-height: 28px; }
   .collab-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--text-secondary); opacity: 0.4; }
@@ -45,12 +48,33 @@
   .collab-network { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .collab-code { justify-self: center; width: 240px; max-width: 100%; border-radius: 4px; }
   .collab-message .collab-message-action { width: auto; padding: 0 8px; background: var(--accent); color: #fff; font-size: 12px; white-space: nowrap; }
+  .collab-messages { position: fixed; right: 16px; bottom: 48px; z-index: 10010; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+  .collab-messages > * { pointer-events: auto; }
+  .collab-message .collab-message-quiet { width: auto; padding: 0 8px; font-size: 12px; white-space: nowrap; }
   .collab-message {
-    position: fixed; right: 16px; bottom: 48px; z-index: 10010; display: flex; align-items: center; gap: 8px; max-width: min(360px, calc(100vw - 32px)); padding: 8px 8px 8px 12px;
+    display: flex; align-items: center; gap: 8px; max-width: min(360px, calc(100vw - 32px)); padding: 8px 8px 8px 12px;
     border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary); font-size: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   }
   .collab-message strong { display: block; font-weight: 600; }
   .collab-message small, .collab-message-count { color: var(--text-secondary); }
+  .media-transfers { font-variant-numeric: tabular-nums; }
+  .media-transfers button { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+  .media-transfers button:focus { outline: none; }
+  .media-transfers button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .media-transfers-line { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
+  .media-transfers-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .media-transfers ul { max-height: 40vh; margin: 8px 0 0; padding: 0; overflow: auto; list-style: none; pointer-events: auto; }
+  .media-transfers li + li { margin-top: 6px; }
+  .media-transfers small { opacity: 0.7; }
+  .phone-load-status .media-transfers button { min-height: 44px; margin: -10px 0; padding: 10px 0; }
+  .project-load-progress .media-transfers { color: var(--text-primary); font-size: 12px; }
+  :is(.project-load-progress, .phone-load-status) > div + div > .media-transfers, .project-load-progress > div + .media-transfers { margin-top: 8px; }
+  .collab-guide { display: inline-block; padding: 4px 0; color: var(--text-secondary); text-decoration: underline; -webkit-tap-highlight-color: transparent; }
+  .collab-guide:focus { outline: none; }
+  .collab-guide:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .collab-dialog > .collab-guide { margin-top: 8px; font-size: 11px; }
+  .collab-load { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+  .collab-load strong { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
   .presence-overlay { position: fixed; inset: 0; z-index: 900; overflow: hidden; pointer-events: none; }
   .presence-mark { position: absolute; left: 0; top: 0; box-sizing: border-box; color: #10141a; font: 600 10px/14px system-ui, sans-serif; }
   .presence-frame, .presence-drag { border: 2px solid var(--person); border-radius: 3px; }

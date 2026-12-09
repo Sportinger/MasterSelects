@@ -7,11 +7,12 @@ import { isStandIn } from '../mediaRuntime/remoteFile';
 import { mediaNeedsRelink } from '../project/relinkMedia';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../routing/phoneEntry';
 import { RemotePicture } from './stage/remotePicture';
+import { showRendering, withdrawRenderConsent } from './stage/renderConsent';
 import { StageHost } from './stage/stageHost';
 import { createRoomKey, RoomSeal } from '../../collab/room/seal';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { useEditReviewStore } from '../../stores/editReviewStore';
-import { COLLAB_IDLE, hasCollabFeature, useCollabStore, type CollabConnection } from '../../stores/collabStore';
+import { COLLAB_IDLE, hasCollabFeature, useCollabStore, type CollabConnection, type Rendering } from '../../stores/collabStore';
 import { isExclusiveTimelineMutationLeaseActive } from '../../stores/timeline/exclusiveMutationLease';
 import type { TimelineStore } from '../../stores/timeline/types';
 import { Logger } from '../logger';
@@ -31,7 +32,10 @@ import { PictureLinks } from './pictureLinks';
 import { programPicture } from './programPicture';
 import type { LanAccess } from './lan/lanLine';
 import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
-import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation } from './roomSocket';
+import { createInvitation, dialRoom, fetchSharingAvailable, openRoom, RoomSocket, type Invitation, guestSecret } from './roomSocket';
+import { TransferMeter } from './media/transferMeter';
+import { joinLoad, type JoinLoad } from './media/joinLoad';
+import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 
@@ -51,7 +55,7 @@ export const isTakingChanges = (): boolean => canTakeChanges();
 export const projectChanged = (): void => tabsChanged();
 const ROOM_JOURNAL = 'collab/room', LAN_JOURNAL = 'collab/lan-room', INVITE_DAYS = 30, INVITE_USES = 100, JOIN_WAIT_MS = 60_000, JOIN_ANSWER_MS = 20_000, UNREADABLE_MS = 5000, READY_POLL_MS = 100, SHOW_AGAIN_MS = 250, MESSAGES_SHOWN = 3;
 /** Binds this copy of a project to its room. A duplicate has another repository id and is an independent project. */
-export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string }
+export interface RoomRecord { repositoryId: string; roomId: string; deviceId: string; start: SharedRevisionPosition; /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess; /** Encrypts what passes through a room on the server. */ key?: string; /** Proves to the room that the same guest comes back, also after the browser data was cleared. */ guest?: string }
 const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({ id: ROOM_JOURNAL, value: record as unknown as JsonValue });
 
 interface ActiveProject {
@@ -61,6 +65,7 @@ interface ActiveProject {
   remotePicture?: RemotePicture;
   /** How others in the network reach the room on this computer. */ lanAccess?(): LanAccess | null;
   /** Closes the room to the network or opens it again. */ pauseLan?(paused: boolean): void;
+  /** Ends the picture this computer renders for another device. */ stopStage?(device: string): void;
   /** The room has another address now. */ moveTo?(access: LanAccess): void;
   stop(): void;
 }
@@ -169,7 +174,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const room: RoomClient = new RoomClient(project.client, (events, signal) => {
     const used = (bytes: number): boolean => room.relayUsed(bytes);
     links = new PeerLinks(events, signal, { relayed: relayed => setState({ relayed }), used });
-    media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used });
+    media = new MediaExchange(record.deviceId, answerMedia, (to, data) => { room.renewIce(); signal(to, data); }, { used }, new TransferMeter(transfers => setState({ transfers })));
     const showWatchers = (): void => {
       const { peers, members } = room.getView();
       setState({ watchers: [...new Set([...pictures.connected(), ...stages.connected()])].map(device => members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.name ?? 'Guest') });
@@ -178,7 +183,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     stages = new StageHost(signal, (device, missing) => {
       const { peers, members } = room.getView(), role = members.find(member => member.memberId === peers.find(peer => peer.deviceId === device)?.memberId)?.role, files = useMediaStore.getState().files;
       return (role === 'edit' || role === 'manage') && !isPhoneSizedTouchDevice(readPhoneEntryEnvironment()) && missing.some(id => { const media = files.find(item => item.id === id); return !!media && !mediaNeedsRelink(media) && !isStandIn(media.file); });
-    }, showWatchers);
+    }, () => { showRendering('picture', stages.running().map(device => ({ device }))); showWatchers(); });
     stageView = new PictureLinks(signal, null, { sends: 'stage-host', hears: 'stage-view' });
     return { connect: id => links.connect(id), close: id => links.close(id), signal: (from, data) => { if (PictureLinks.isSignal(data)) { if (hasCollabFeature('review')) pictures.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-host')) { if (hasCollabFeature('picture')) stages.signal(from, data); } else if (PictureLinks.isSignal(data, 'stage-view')) { if (hasCollabFeature('picture')) stageView.signal(from, data); } else if (MediaExchange.isSignal(data)) media.signal(from, data); else links.signal(from, data); },
       configure: (servers, relay) => { links.configure(servers, relay); media.configure(servers, relay); pictures.configure(servers); stages.configure(servers); stageView.configure(servers); } };
@@ -187,7 +192,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     changed: (view: RoomView) => {
       // Without the room the direct lines stay.
       if (view.online) for (const device of pictures.connected()) if (!view.peers.some(peer => peer.deviceId === device)) pictures.gone(device);
-      if (view.online) for (const device of [...stages.connected(), ...stageView.connected()]) if (!view.peers.some(peer => peer.deviceId === device)) { stages.gone(device); stageView.gone(device); }
+      if (view.online) for (const device of [...stages.waiting(), ...stages.connected(), ...stageView.connected()]) if (!view.peers.some(peer => peer.deviceId === device)) { stages.gone(device); stageView.gone(device); }
       setState({ room: view, member: view.members.find(member => member.memberId === view.peers.find(peer => peer.deviceId === record.deviceId)?.memberId) ?? useCollabStore.getState().member });
     },
     refused: code => {
@@ -203,7 +208,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   }) : null;
   if (lanRoom) setState({ lanRoom: { open: false, paused: false } });
   if (record.lan && !closed) void import('./lan/offlineEditor').then(({ keepEditorOffline }) => keepEditorOffline());
-  const socket = new RoomSocket(closed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room);
+  const socket = new RoomSocket(closed ? noLine : lanRoom ? lanRoom.dial : dialRoom(record.roomId, record.lan === 'here' ? undefined : record.lan), room, null, record.guest);
   const moveTo = (next: LanAccess): void => {
     record.lan = next; const { id, value } = roomJournal(record); session.coordinator.appendJournal(id, value);
     socket.redial(dialRoom(record.roomId, next));
@@ -214,7 +219,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
     links.dispose(); media.dispose(); pictures.dispose(); remotePicture.dispose(); stages.dispose(); stageView.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
   };
   const remotePicture = new RemotePicture(stageView);
-  setActiveProject({ session, record, room, project, media, remotePicture, stop, moveTo, ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
+  setActiveProject({ session, record, room, project, media, remotePicture, stop, moveTo, stopStage: device => stages.gone(device), ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {
     lanRoom.setPaused(paused);
     // Direct lines would outlive the room.
     if (paused) { links.closeAll(); media.hangUp(); stages.dispose(); for (const device of stageView.connected()) stageView.gone(device); for (const device of pictures.connected()) pictures.gone(device); }
@@ -258,6 +263,11 @@ export async function inviteToProject(role: CollabRole): Promise<string> {
   active.room.manage({ type: 'invite-create', invite: { inviteId: crypto.randomUUID(), secretHash, role, expiresAt: Date.now() + INVITE_DAYS * 86_400_000, usesLeft: INVITE_USES } });
   return link;
 }
+/** The person here no longer wants to work for that device. */
+export async function stopRendering(device: string, kind: Rendering['kind']): Promise<void> {
+  withdrawRenderConsent(device, kind);
+  if (kind === 'picture') active?.stopStage?.(device); else (await import('./stage/sharedExport')).stopSharedExport();
+}
 export function manageRoom(message: ManageMessage): void { if (active?.session.follower) void active.session.follower.call('collab', ['manage', message]); else active?.room?.manage(message); }
 export function setRoomMode(mode: RoomMode): void { if (active?.session.follower) void active.session.follower.call('collab', ['mode', mode]); else active?.room?.setMode(mode); }
 export function pauseLan(paused: boolean): void { if (active?.session.follower) void active.session.follower.call('collab', ['pause', paused]); else active?.pauseLan?.(paused); }
@@ -279,17 +289,20 @@ export async function untilNoOpenEdits(session: RepositorySession): Promise<void
   while (session.coordinator.hasOpenEdits() || session.coordinator.hasWaitingChanges()) await new Promise(resolve => setTimeout(resolve, 50));
 }
 
+/** Where the copy goes: a folder, or null for browser storage. Asked once the project is known, before anything is stored here. */
+export type ChoosePlace = (load: JoinLoad) => Promise<NewProjectParent | null>;
 /** Fetches the shared state and opens it as an own copy on this device. */
-export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal): Promise<void> {
+export async function joinProject({ roomId, secret, lan, key }: Invitation, signal?: AbortSignal, choose: ChoosePlace = async () => null): Promise<void> {
   if (lan) { await fetchSharingAvailable(); requireNetwork(); }
   if (active?.record?.roomId === roomId) { if (lan && active.record.lan !== 'here') active.moveTo?.(lan); return; }
   if (!lan && !await fetchSharingAvailable()) throw new Error('Sharing is not available on this server yet.');
-  const way = lan ? { lan } : { key: key! }, deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...way }, deviceId, signal);
+  const way = lan ? { lan } : { key: key! }, deviceId = crypto.randomUUID(), state = await fetchState({ roomId, secret, ...way }, deviceId, choose, signal), { folder } = state;
   // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
   const { projectFileService } = await import('../project/ProjectFileService');
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
-  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way }));
+  await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, folder, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way, guest: guestSecret() }));
+  if (!folder) useCollabStore.setState(store => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: 'Your copy is stored in this browser', detail: 'Clearing the data of this website removes it. The project stays with the others.' }] }));
 }
 /** Says which part of the way is missing: the server, a person with the project, or the line to them. */
 function joinFailure({ online, host }: RoomView, lan: boolean): string {
@@ -298,18 +311,28 @@ function joinFailure({ online, host }: RoomView, lan: boolean): string {
   if (!host) return 'Nobody has this project open right now. Ask them to open it, keep the tab open, and try again.';
   return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
 }
-function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, signal?: AbortSignal): Promise<{ entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
+/** Stays connected while the person decides, so leaving the dialog can also end the new membership. */
+function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, choose: ChoosePlace, signal?: AbortSignal): Promise<{ folder: NewProjectParent | null; entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
   return new Promise((resolve, reject) => {
-    const finish = (error: Error | null): void => {
-      clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
+    let asked = false, done = false;
+    const finish = (error: Error | null, folder: NewProjectParent | null = null): void => {
+      if (done) return;
+      done = true; clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
       const { lineage, devices } = client.order, entities = client.replica.confirmedEntities(), { sequence } = client.replica;
       queueMicrotask(() => { links.dispose(); socket.close(); room.close(); });
-      if (error) reject(error); else resolve({ entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
+      if (error) reject(error); else resolve({ folder, entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
     };
-    const cancel = (): void => finish(new DOMException('Joining was cancelled', 'AbortError'));
-    const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') finish(null); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
+    const cancel = (): void => { room.withdraw(); finish(new DOMException('Joining was cancelled', 'AbortError')); };
+    const arrived = (): void => {
+      if (asked || done) return;
+      asked = true; clearTimeout(timer); clearTimeout(unreadable);
+      const { host } = room.getView();
+      // Less travels through the relay. The always reachable room says nothing about the lines to people.
+      void (host && links.has(host) ? links.usesRelay(host).catch(() => false) : Promise.resolve(false)).then(relayed => choose(joinLoad(client.replica.confirmedEntities(), relayed))).then(folder => finish(null, folder), error => finish(error as Error));
+    };
+    const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') arrived(); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
     let links!: PeerLinks, unreadable: ReturnType<typeof setTimeout> | undefined;
-    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { ...sealFor(key, deviceId), unreadable: () => { unreadable ??= setTimeout(() => finish(new Error('This link does not fit the project. Ask for a new one.')), UNREADABLE_MS); }, refused: () => finish(new Error(lan ? 'This invitation no longer works.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
+    const room: RoomClient = new RoomClient(client, (events, signal) => links = new PeerLinks(events, signal, { used: bytes => room.relayUsed(bytes) }), { visitor: true, ...sealFor(key, deviceId), unreadable: () => { if (!asked) unreadable ??= setTimeout(() => finish(new Error('This link does not fit the project. Ask for a new one.')), UNREADABLE_MS); }, refused: () => finish(new Error(lan || hasCollabFeature('guests') ? 'This invitation no longer works. Ask for a new link.' : 'This invitation no longer works. Editing also needs an account: sign in and open the link again.')) });
     const socket = new RoomSocket(dialRoom(roomId, lan), room, secret);
     const giveUp = (): void => finish(new Error(joinFailure(room.getView(), lan !== undefined)));
     let timer = setTimeout(() => {

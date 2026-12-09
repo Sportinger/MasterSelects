@@ -7,6 +7,7 @@ import type { JsonValue } from '../../project/repository/contracts';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../../routing/phoneEntry';
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from '../media/mediaExchange';
+import { askToRender, showRendering } from './renderConsent';
 import { StageFrame } from './stageHost';
 
 const log = Logger.create('SharedExport');
@@ -22,12 +23,15 @@ interface Job { id: string; device: string; state: JobState; file: Blob | null; 
 // ---- The computer that renders
 
 let current: Job | null = null;
+/** Exports that wait for the person here to allow them. */
+const asking = new Map<string, AbortController>();
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 export function stopSharedExport(): void { current?.stop(); }
 
 export async function answerExport(ask: ExportAsk, direct: boolean, device: string): Promise<MediaReply | null> {
   if (!hasCollabFeature('picture')) return null;
   if (ask.kind === 'export') return { data: { refused: await startJob(ask, direct, device) } };
+  if (ask.kind === 'export-stop') asking.get(ask.job)?.abort();
   if (current?.id !== ask.job || current.device !== device) return null;
   if (ask.kind === 'export-stop') { current.stop(); return { data: true }; }
   if (ask.kind === 'export-state') return { data: current.state as unknown as JsonValue };
@@ -35,18 +39,31 @@ export async function answerExport(ask: ExportAsk, direct: boolean, device: stri
   return file && direct && ask.start >= 0 && ask.start < file.size ? { bytes: new Uint8Array(await file.slice(ask.start, Math.min(ask.end, ask.start + RANGE)).arrayBuffer()) } : null;
 }
 /** Says why not, or null when the job runs. */
-async function startJob({ job: id, composition, sequence, settings }: Extract<ExportAsk, { kind: 'export' }>, direct: boolean, device: string): Promise<string | null> {
+async function startJob(ask: Extract<ExportAsk, { kind: 'export' }>, direct: boolean, device: string): Promise<string | null> {
+  const refused = whyNot(direct, device);
+  if (refused) return refused;
+  const controller = new AbortController(), watch = setInterval(() => { if (!isHere(device)) controller.abort(); }, 1000); asking.set(ask.job, controller);
+  try { if (!await askToRender(device, 'export', controller.signal)) return 'It was not allowed on that computer, or nobody answered there.'; } finally { clearInterval(watch); asking.delete(ask.job); }
+  // The room may have changed while the question was open.
+  return whyNot(direct, device) ?? run(ask, device);
+}
+const isHere = (device: string): boolean => !!useCollabStore.getState().room?.peers.some(peer => peer.deviceId === device);
+function whyNot(direct: boolean, device: string): string | null {
   const active = getActiveProject(), { room } = useCollabStore.getState(), member = room?.members.find(item => item.memberId === room.peers.find(peer => peer.deviceId === device)?.memberId);
   if (!active?.room || !member || member.role !== 'edit' && member.role !== 'manage') return 'Only people who can edit may export there.';
   if (!direct) return 'There is no direct connection to that computer, and finished files do not go through the relay.';
   if (isPhoneSizedTouchDevice(readPhoneEntryEnvironment())) return 'That device is a phone.';
   if (current && !current.state.done && !current.state.error) return 'That computer is already exporting for someone.';
+  return null;
+}
+function run({ job: id, composition, sequence, settings }: Extract<ExportAsk, { kind: 'export' }>, device: string): null {
+  const active = getActiveProject()!;
   current?.stop();
-  const frame = new StageFrame(), note = `export-${id}`, state: JobState = { progress: null };
-  const say = (): void => useCollabStore.setState(store => ({ messages: [...store.messages.filter(item => item.id !== note), { id: note, text: `${member.name} exports on this computer`, detail: `${Math.floor(state.progress?.percent ?? 0)} %`, stopExport: true }] }));
-  const job: Job = current = { id, device, state, file: null, stop: () => { frame.remove(); clearInterval(watch); useCollabStore.getState().dismissMessage(note); if (!state.done) state.error ??= 'The export was stopped.'; if (current === job && state.done) current = null; } };
+  const frame = new StageFrame(), state: JobState = { progress: null };
+  const say = (): void => showRendering('export', [{ device, percent: Math.floor(state.progress?.percent ?? 0) }]);
+  const job: Job = current = { id, device, state, file: null, stop: () => { frame.remove(); clearInterval(watch); showRendering('export', []); if (!state.done) state.error ??= 'The export was stopped.'; if (current === job && state.done) current = null; } };
   // Nobody asks any more: the other editor was closed.
-  const watch = setInterval(() => { say(); if (!useCollabStore.getState().room?.peers.some(peer => peer.deviceId === device)) job.stop(); }, 1000);
+  const watch = setInterval(() => { say(); if (!isHere(device)) job.stop(); }, 1000);
   say();
   void (async () => {
     const { replica } = active.project.client;
@@ -55,7 +72,7 @@ async function startJob({ job: id, composition, sequence, settings }: Extract<Ex
     if (state.error) return;
     // A copy of this window: the one of the frame dies with it.
     job.file = new Blob([blob], { type: blob.type }); frame.remove(); state.done = { filename, size: blob.size, type: blob.type };
-    clearInterval(watch); useCollabStore.getState().dismissMessage(note);
+    clearInterval(watch); showRendering('export', []);
     setTimeout(() => { if (current === job) job.stop(); }, KEEP_MS);
   })().catch(error => { log.warn('The export for another device failed', error); state.error ??= error instanceof Error ? error.message : String(error); job.stop(); });
   return null;
@@ -80,6 +97,8 @@ export async function exportOn(device: string, input: WebCodecsExportRunnerInput
   if (frameDecorator) throw new Error('Animatic exports run on this device only. Choose "This device" under Render on.');
   let cancelled = false;
   onExporter({ cancel: () => { cancelled = true; void askDevice(device, { kind: 'export-stop', job }); } } as unknown as FrameExporter);
+  const { room, member } = useCollabStore.getState();
+  if (room?.peers.find(peer => peer.deviceId === device)?.memberId !== member?.memberId) useCollabStore.setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'Asking the other computer', detail: 'Someone there may have to allow the export first.' }] }));
   const started = await askDevice(device, { kind: 'export', job, composition: useMediaStore.getState().activeCompositionId ?? '', sequence: 0, settings }), refused = started ? (started.data as { refused: string | null }).refused : 'That computer cannot be reached.';
   if (refused) throw new Error(refused);
   let state: JobState = { progress: null };

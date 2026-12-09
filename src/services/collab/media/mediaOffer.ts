@@ -7,6 +7,7 @@ import type { JsonValue } from '../../project/repository/contracts';
 import type { RepositorySession } from '../../project/repository/RepositorySession';
 import { getEditorRepositorySession } from '../../project/repository/transaction/editorMutationRuntime';
 import { isExportAsk, type MediaAnswerer } from './mediaExchange';
+import { RELAY_FILE } from './joinLoad';
 import { readPiece } from './pieceCache';
 import { StreamMaker } from './streamMaker';
 
@@ -15,7 +16,8 @@ const MAX_RESULT = 64 * 1024 * 1024, MAX_MAKERS = 4, MAX_RANGE = 1024 * 1024, ST
 export interface MediaOffer {
   /** Pieces with the same version fit together. */ version: string;
   stream: (Omit<StreamInfo, 'video'> & { video: (Omit<NonNullable<StreamInfo['video']>, 'description'> & { description: number[] | null }) | null }) | null;
-  original: { name: string; type: string; size: number } | null;
+  /** Null where this line may not carry it. */ original: { name: string; type: string; size: number } | null;
+  /** Size of the original, also when it cannot be sent. */ size?: number;
 }
 const makers = new Map<string, { file: File; maker: Promise<StreamMaker> }>();
 export const mediaVersion = (media: MediaFile): string => media.fileHash ?? `${media.id}-${media.fileSize ?? 0}`;
@@ -25,6 +27,10 @@ export async function ownFile(media: MediaFile): Promise<File | null> {
   const file = useMediaStore.getState().files.find(item => item.id === media.id)?.file;
   return file && !isStandIn(file) && file.size ? file : null;
 }
+/** Videos and sounds of which no preview can be made. */
+const withoutPreview = new WeakSet<File>();
+/** Originals avoid the relay, except small files that have no preview version, such as 3D models. */
+export const mayUseRelay = (type: MediaFile['type'], file: File): boolean => file.size <= RELAY_FILE && type !== 'image' && (type !== 'video' && type !== 'audio' || withoutPreview.has(file));
 function makerFor(media: MediaFile, file: File): Promise<StreamMaker> {
   const known = makers.get(media.id);
   if (known?.file === file) { makers.delete(media.id); makers.set(media.id, known); return known.maker; }
@@ -66,12 +72,12 @@ export const answerMedia: MediaAnswerer = async (ask, direct, device) => {
   }
   const file = await ownFile(media);
   if (!file) return null;
-  if (ask.kind === 'original') return direct && ask.start >= 0 && ask.start < file.size ? { bytes: new Uint8Array(await file.slice(ask.start, Math.min(ask.end, ask.start + MAX_RANGE)).arrayBuffer()) } : null;
+  if (ask.kind === 'original') return (direct || mayUseRelay(media.type, file)) && ask.start >= 0 && ask.start < file.size ? { bytes: new Uint8Array(await file.slice(ask.start, Math.min(ask.end, ask.start + MAX_RANGE)).arrayBuffer()) } : null;
   let stream: MediaOffer['stream'] = null;
   if (media.type === 'video' || media.type === 'audio') {
     try { const { info } = await makerFor(media, file); stream = { ...info, video: info.video && { ...info.video, description: info.video.description && [...info.video.description] } }; }
-    catch (error) { makers.delete(media.id); log.info(`No preview pieces for ${media.name}; others can only load the original`, error); }
+    catch (error) { makers.delete(media.id); withoutPreview.add(file); log.info(`No preview pieces for ${media.name}; others can only load the original`, error); }
   }
-  return { data: { version: mediaVersion(media), stream, original: direct ? { name: file.name, type: file.type, size: file.size } : null } satisfies MediaOffer as unknown as JsonValue };
+  return { data: { version: mediaVersion(media), stream, size: file.size, original: direct || mayUseRelay(media.type, file) ? { name: file.name, type: file.type, size: file.size } : null } satisfies MediaOffer as unknown as JsonValue };
 };
 export function closeMediaOffers(): void { for (const { maker } of makers.values()) void maker.then(value => value.close(), () => {}); makers.clear(); }

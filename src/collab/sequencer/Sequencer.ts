@@ -72,15 +72,16 @@ export class Sequencer {
   }
   member(memberId: string): CollabMember | null { return this.store.members().find(member => member.memberId === memberId) ?? null; }
 
-  /** Adds `identity` through an invitation. An existing member keeps a higher role. */
-  redeem(identity: Omit<CollabMember, 'role'>, secretHash: string): CollabMember | null {
+  /** Adds `identity` through an invitation. An existing member keeps a higher role. `guestsEdit`: a guest may get up to the edit role. */
+  redeem(identity: Omit<CollabMember, 'role'>, secretHash: string, guestsEdit = false): CollabMember | null {
     const member = this.store.transact(() => {
       const invite = this.store.invites().find(candidate => candidate.secretHash === secretHash);
       if (!invite || invite.expiresAt <= this.now() || invite.usesLeft < 1) return null;
-      if (identity.guest && ROLE_RANK[invite.role] > ROLE_RANK.comment) return null; // editing needs an account
+      if (identity.guest && !guestsEdit && ROLE_RANK[invite.role] > ROLE_RANK.comment) return null;
+      const role = identity.guest && invite.role === 'manage' ? 'edit' : invite.role; // managing needs an account
       const existing = this.member(identity.memberId);
-      if (existing && ROLE_RANK[existing.role] >= ROLE_RANK[invite.role]) return existing;
-      const joined: CollabMember = { ...identity, role: invite.role };
+      if (existing && ROLE_RANK[existing.role] >= ROLE_RANK[role]) return existing;
+      const joined: CollabMember = { ...identity, role };
       this.store.saveMember(joined);
       if (invite.usesLeft === 1) this.store.removeInvite(invite.inviteId); else this.store.saveInvite({ ...invite, usesLeft: invite.usesLeft - 1 });
       return joined;
@@ -121,8 +122,9 @@ export class Sequencer {
     if (message.protocol !== COLLAB_PROTOCOL_VERSION) { this.deny(session, 'protocol'); return; }
     if (message.rules !== room.rules) { this.deny(session, 'rules'); return; }
     const device = this.store.device(message.deviceId);
-    if (device && device.memberId !== member.memberId) { this.deny(session, 'device'); return; }
-    if (!device) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: 0 });
+    if (device && device.memberId !== member.memberId && this.member(device.memberId)) { this.deny(session, 'device'); return; }
+    // Its earlier member is gone, for example a guest who signed in: the numbering goes on.
+    if (device?.memberId !== member.memberId) this.store.saveDevice(message.deviceId, { memberId: member.memberId, lastSequence: device?.lastSequence ?? 0 });
     // One live connection per device: a late message of a dead one must not take a number of the new one.
     for (const other of [...this.sessions.values()]) if (other !== session && other.deviceId === message.deviceId) { this.sessions.delete(other.connection); other.connection.close('replaced'); }
     const history = message.lineage.length ? commonPosition(message.lineage, room.lineage) : Infinity;
@@ -203,11 +205,13 @@ export class Sequencer {
     if (message.type === 'member-role') {
       const target = this.member(message.memberId);
       if (!target || (message.role !== null && !isRole(message.role))) return;
-      if (target.guest && message.role && ROLE_RANK[message.role] > ROLE_RANK.comment) return;
+      if (target.guest && message.role === 'manage') return;
       const managers = this.store.members().filter(member => member.role === 'manage');
       // A room always keeps someone who can manage it.
       if (target.role === 'manage' && message.role !== 'manage' && managers.length === 1) return;
       if (message.role) this.store.saveMember({ ...target, role: message.role }); else this.store.removeMember(target.memberId);
+      // With an open link the person could take the access back, as a guest even under another name.
+      if (!message.role || ROLE_RANK[message.role] < ROLE_RANK[target.role]) for (const invite of this.store.invites()) if (!message.role || ROLE_RANK[invite.role] > ROLE_RANK[message.role]) this.store.removeInvite(invite.inviteId);
       this.announceMembers();
       if (!message.role) for (const other of [...this.sessions.values()]) if (other.memberId === target.memberId) this.deny(other, 'membership');
       return;

@@ -18,9 +18,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   const given = readProtocols(request.headers.get(request.method === 'GET' ? 'Sec-WebSocket-Protocol' : 'X-Collab-Hello')), user = getCurrentUser(context);
   if (!given.current) return json({ error: 'editor_outdated' }, { status: 426 });
   if (!user && request.method === 'POST') return json({ error: 'auth_required' }, { status: 401 });
-  // People without an account only ever come through review links.
-  if (!user && !readCollabFeatures(env.COLLAB_FEATURES).includes('review')) return json({ error: 'review_unavailable' }, { status: 403 });
-  const identity = user ? await accountIdentity(env, roomId, user, given.name) : await guestIdentity(roomId, given.guest, given.name);
+  // People without an account come through review links, or as guests who edit.
+  const features = readCollabFeatures(env.COLLAB_FEATURES), guests = features.includes('guests');
+  if (!user && !guests && !features.includes('review')) return json({ error: 'review_unavailable' }, { status: 403 });
+  const guest = await guestIdentity(roomId, given.guest, given.name, guests), identity = user ? { ...await accountIdentity(env, roomId, user, given.name), ...(guest ? { formerly: guest.memberId } : {}) } : guest;
   if (!identity) return json({ error: 'identity_required' }, { status: 401 });
   const headers = new Headers({ 'X-Collab-Identity': encodeURIComponent(JSON.stringify(identity)) });
   if (given.invite) headers.set('X-Collab-Invite', await sha256Hex(given.invite));

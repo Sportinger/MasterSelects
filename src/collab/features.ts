@@ -4,6 +4,7 @@
  */
 export const COLLAB_FEATURES = {
   review: 'review links and comments',
+  guests: 'editing without an account',
   variants: 'variants',
   assistants: 'assistant suggestions',
   picture: 'editing and exporting without the media',

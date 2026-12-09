@@ -6,6 +6,9 @@ import { getActiveRepositorySession } from './editorRepositoryLifecycle';
 import { StreamHash } from '../segments/streamHash';
 import { getBrowserStorageRoot } from '../../core/browserStorageRoot';
 import { timeMediaCopyPhase } from '../../mediaCopy/mediaCopyPhaseTimings';
+import { Logger } from '../../../logger';
+
+const log = Logger.create('RepositoryFiles');
 type Folder = keyof typeof PROJECT_FOLDERS;
 
 export function repositoryFileNames(folder: Folder): string[] {
@@ -57,7 +60,12 @@ export async function repositoryFileHandle(folder: Folder, name: string, create 
 export async function scanRepositoryFiles(folder?: Folder): Promise<Map<string, FileSystemFileHandle>> {
   const files = new Map<string, FileSystemFileHandle>();
   for (const key of folder ? [folder] : Object.keys(PROJECT_FOLDERS) as Folder[]) for (const name of repositoryFileNames(key)) {
-    const handle = await repositoryFileHandle(key, name); if (handle) files.set(folder ? name : PROJECT_FOLDERS[key] + '/' + name, handle);
+    // In a shared project a file can exist only on another device so far. The others must still be found.
+    const handle = await repositoryFileHandle(key, name).catch(error => {
+      if (!(error instanceof RepositoryError) || error.code !== 'corrupt') throw error;
+      log.warn(`${name} is not on this device`, error); return null;
+    });
+    if (handle) files.set(folder ? name : PROJECT_FOLDERS[key] + '/' + name, handle);
   }
   return files;
 }

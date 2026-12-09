@@ -3,10 +3,11 @@
 // Only the control goes through the tunnel, the project data takes the way between the two networks.
 //
 //   node scripts/check-two-networks.mjs --url https://<alias>.masterselects.pages.dev --accounts <file> --other http://127.0.0.1:9333
-//        [--video <file>] [--expect direct|relay]
+//        [--video <file>] [--expect direct|relay] [--guest]
 //
 // --accounts: JSON for two ordinary accounts of that deployment, outside the repository: [{ "link": "<sign-in link from the e-mail>" }, …].
 // A link works once; the script then keeps the session there instead ({ "cookies": […] }). Review accounts cannot share.
+// --guest: the second person has no account and joins as a guest; one account is enough then.
 // --expect relay: UDP is really blocked on one side, so even the first line must be a relay line.
 // Without --other both browsers run here, and --test-logins uses the logins of collab-room-dev.mjs: that only checks this script.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,7 @@ const argument = (name) => { const at = process.argv.indexOf(`--${name}`); retur
 const url = argument('url')?.replace(/\/$/, ''), testLogins = process.argv.includes('--test-logins'), expected = argument('expect') ?? 'direct', video = argument('video');
 if (!url || !testLogins && !argument('accounts')) { console.error('Usage: see the first lines of this file'); process.exit(2); }
 const accounts = testLogins ? [{ account: 'ann' }, { account: 'ben' }] : JSON.parse(readFileSync(argument('accounts'), 'utf8'));
+if (process.argv.includes('--guest')) accounts[1] = { guest: true };
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 let failed = 0;
 const check = (ok, text) => { if (!ok) failed += 1; console.log(`  ${ok ? 'ok ' : 'BAD'} ${text}`); return ok; };
@@ -45,7 +47,10 @@ async function person(browser, name, login) {
       constructor(config) { super(sessionStorage.getItem('only-relay') ? { ...config, iceTransportPolicy: 'relay' } : config); window.lines.push(this); }
     };
   });
-  if (testLogins) {
+  if (testLogins) await context.route('**/api/billing/summary', route => route.fulfill({ json: { creditBalance: 0, creditMeterReference: 0, entitlements: {}, hostedAIEnabled: false, plan: { id: 'free', label: 'Free', monthlyCredits: 0 }, recentCredits: [], subscription: null, user: null } }));
+  if (login.guest) {
+    if (testLogins) await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: false, guest: true }, user: null, billing: null, credits: null, entitlements: {} } }));
+  } else if (testLogins) {
     await context.addCookies([{ name: 'collab-test-user', value: login.account, url }]);
     await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: true, provider: 'dev' }, user: { id: login.account, email: `${login.account}@test.invalid` }, billing: null, credits: null, entitlements: {} } }));
   } else {
@@ -53,7 +58,7 @@ async function person(browser, name, login) {
     else {
       if (new URL(login.link).origin !== new URL(url).origin) throw new Error('The sign-in link belongs to another address than --url');
       await page.goto(login.link); login.cookies = await context.cookies(url); delete login.link;
-      writeFileSync(argument('accounts'), JSON.stringify(accounts), { mode: 0o600 });
+      writeFileSync(argument('accounts'), JSON.stringify(accounts.filter(entry => !entry.guest)), { mode: 0o600 });
     }
     const me = await (await context.request.get(`${url}/api/me`)).json();
     if (!me.session?.authenticated) throw new Error(`${name} is not signed in; put a new sign-in link into the accounts file`);
@@ -109,7 +114,7 @@ try {
   await ben.page.goto('about:blank'); await ben.page.goto(link.replace(/\.[^.]+$/, ''));
   await until('a link without the key says so', () => ben.page.getByText('This link is not complete').isVisible());
   await ben.page.goto('about:blank'); await ben.page.goto(link);
-  await ben.page.getByLabel(/Your name/).fill('Ben', { timeout: 60_000 }); await ben.page.getByRole('button', { name: 'Join', exact: true }).click();
+  await ben.page.getByLabel(/Your name/).fill('Ben', { timeout: 60_000 }); await ben.page.getByRole('button', { name: 'Continue', exact: true }).click(); await ben.page.getByRole('button', { name: 'Join', exact: true }).click({ timeout: 90_000 });
   await must('the other person has the project', async () => (await clips(ben)).length > 0 && await clips(ann) === await clips(ben), 90_000);
   await closeGuide(ben);
 

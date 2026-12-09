@@ -2,6 +2,7 @@
 export const PHONE_HOME_TEST_IDS = {
   templates: 'phone-home-templates',
   settings: 'phone-home-settings',
+  signIn: 'phone-home-sign-in',
   welcome: 'phone-home-welcome',
   welcomeStart: 'phone-home-welcome-start',
   welcomeSkip: 'phone-home-welcome-skip',

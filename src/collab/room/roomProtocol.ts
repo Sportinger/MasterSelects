@@ -25,6 +25,8 @@ export type RoomClientMessage =
   | { type: 'signal'; to: string; data: JsonValue }
   | { type: 'manage'; message: ManageMessage }
   | { type: 'mode'; mode: RoomMode }
+  /** Someone looked at the project and did not join. Ends the membership if this connection's invitation created it. */
+  | { type: 'withdraw' }
   /** The ordering device hands its state to the room. */
   | { type: 'state'; rules: number; lineage: OrderLineage; chunk: SnapshotChunk }
   | { type: 'order'; message: CollabClientMessage }
@@ -44,5 +46,5 @@ export type RoomServerMessage =
   | { type: 'ice'; iceServers: IceServer[]; relay: RelayState; expiresAt: number | null }
   | { type: 'refused'; code: 'membership' | 'device' | 'cloud' };
 /** Checked by whoever runs the room, before a connection reaches it. */
-export interface RoomIdentity { memberId: string; name: string; kind: CollabMember['kind']; guest?: true; /** May move the order into the always reachable room. */ cloud?: true }
+export interface RoomIdentity { memberId: string; name: string; kind: CollabMember['kind']; guest?: true; /** A guest who may edit, where the server allows it. */ edits?: true; /** The guest this account was in the same browser before signing in. */ formerly?: string; /** May move the order into the always reachable room. */ cloud?: true }
 export const ROLE_RANK: Record<CollabRole, number> = { view: 0, comment: 1, edit: 2, manage: 3 };

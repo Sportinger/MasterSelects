@@ -1,5 +1,5 @@
 import { SLOT_BYTES, streamBytes, streamHeader, streamSlot, unpackSegment, type StreamInfo } from '../../../collab/media/streamFile';
-import { useCollabStore } from '../../../stores/collabStore';
+import { useCollabStore, type MediaNote } from '../../../stores/collabStore';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { updateTimelineClips } from '../../../stores/mediaStore/slices/fileManageSlice';
 import { useTimelineStore } from '../../../stores/timeline';
@@ -14,12 +14,13 @@ import type { RepositorySession } from '../../project/repository/RepositorySessi
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from './mediaExchange';
 import { answerMedia, ownFile, type MediaOffer } from './mediaOffer';
+import { RELAY_FILE, SMALL_FILE } from './joinLoad';
 import { keepPiece, readPiece } from './pieceCache';
 import { TabFiles } from './tabFiles';
 
 const log = Logger.create('SharedMedia');
-const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SMALL_FILE = 300 * 1024 * 1024, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024;
-const tried = new Map<string, number>(), makers = new Map<string, string>();
+const LOOK_MS = 1000, AGAIN_MS = 10_000, PARALLEL = 4, WAIT_MS = 100_000, SLOTS = 12, LOOK_AHEAD = 2, RANGE = 1024 * 1024, MB = 1024 * 1024;
+const told = new Set<string>(), tried = new Map<string, number>(), makers = new Map<string, string>();
 let tabFiles: { session: RepositorySession; files: TabFiles } | null = null, busy = 0, artifactsAsked = new Map<string, number>();
 
 /** Asks the devices of the room until one can answer, the last helpful one first. */
@@ -66,13 +67,39 @@ function previewOf(media: MediaFile, version: string, info: StreamInfo): RemoteB
   } };
 }
 
+const note = (id: string, value: MediaNote | null): void => useCollabStore.setState(state => {
+  const { [id]: before, ...others } = state.mediaNotes;
+  return before?.label === value?.label ? state : { mediaNotes: value ? { ...others, [id]: value } : others };
+});
+/** Tells once per file; the item in the Media panel keeps saying it. */
+function explain(media: MediaFile, value: MediaNote): void {
+  if (!told.has(media.id)) { told.add(media.id); useCollabStore.setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: `${media.name} is not here yet`, detail: value.detail }] })); }
+  note(media.id, value);
+}
+/** 3D models and other files without a preview version only travel as originals. Null: the file can be loaded now. */
+export function whyNotHere(media: Pick<MediaFile, 'modelSequence' | 'gaussianSplatSequence'>, offer: Pick<MediaOffer, 'original' | 'size'>): MediaNote | null {
+  if (media.modelSequence || media.gaussianSplatSequence) return { label: 'Not sent', detail: 'Numbered 3D sequences are not sent to other devices. Relink the files here.' };
+  const size = offer.original?.size ?? offer.size ?? 0;
+  if (size > SMALL_FILE) return { label: 'Too large', detail: `It has ${Math.round(size / MB)} MB; files above ${SMALL_FILE / MB} MB are not sent by themselves. Relink the file here.` };
+  if (!offer.original) return size > RELAY_FILE ? { label: 'Needs direct line', detail: `It has ${Math.round(size / MB)} MB. Your networks allow no direct connection right now, and without one only files up to ${RELAY_FILE / MB} MB travel. Put both devices into the same Wi-Fi, or relink the file here.` } : { label: 'Needs direct line', detail: 'This file only travels over a direct connection, and your networks allow none right now. Put both devices into the same Wi-Fi, or relink the file here.' };
+  return null;
+}
+
+const RELAY_USED_UP: MediaNote = { label: 'Relay limit', detail: 'This project has used up its relay traffic for this month. Put both devices into the same Wi-Fi, or relink the file here.' };
+/** Somebody is here who could only be reached through the relay. */
+function relayUsedUp(): boolean {
+  const { room, deviceId } = useCollabStore.getState(), media = getActiveProject()?.media;
+  return room?.relay === 'limit' && !!media && room.peers.some(peer => peer.deviceId !== deviceId && !media.reaches(peer.deviceId));
+}
 async function attach(media: MediaFile): Promise<boolean> {
   const here = media.modelSequence || media.gaussianSplatSequence ? null : await tabFiles?.files.ask(media.id);
   if (here) { show(media.id, here, await createRenderablePrimaryMediaObjectUrl(media.id, here, { revokeExisting: false })); return true; }
   // Only tabs of this browser work on the project: nobody else can have the file.
   if (!useCollabStore.getState().roomId) return false;
-  const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = reply?.data as unknown as MediaOffer | undefined;
-  if (!offer) return false;
+  // A device that has the file but may not send it over this line still explains why it is missing.
+  let held: MediaOffer | undefined;
+  const reply = await askAll({ kind: 'info', media: media.id }, ({ data }) => { const offer = data as unknown as MediaOffer; held ??= offer ?? undefined; return !!offer && (!!offer.stream || !!offer.original || media.type === 'image'); }), offer = (reply?.data as unknown as MediaOffer | undefined) ?? held;
+  if (!offer) { note(media.id, relayUsedUp() ? RELAY_USED_UP : null); return false; }
   if (offer.stream) {
     if (!await prepareRemoteFiles()) return false;
     const { video } = offer.stream;
@@ -80,8 +107,10 @@ async function attach(media: MediaFile): Promise<boolean> {
     return true;
   }
   if (media.type === 'image') { const bytes = await piece(media.id, offer.version, 0); show(media.id, markStandIn(new File([bytes], media.name, { type: 'image/webp' }))); return true; }
-  if (!offer.original || offer.original.size > SMALL_FILE || media.modelSequence || media.gaussianSplatSequence) return false;
-  return loadOriginal(media.id, () => {});
+  const why = whyNotHere(media, offer);
+  if (why) { explain(media, why); return false; }
+  note(media.id, { label: 'Loading', detail: 'The file is on its way from another device.' });
+  try { return await loadOriginal(media.id); } finally { note(media.id, null); }
 }
 function show(id: string, file: File, url?: string): void {
   if (!mediaNeedsRelinkNow(id)) return;
@@ -95,8 +124,22 @@ function show(id: string, file: File, url?: string): void {
 }
 const mediaNeedsRelinkNow = (id: string): boolean => { const media = useMediaStore.getState().files.find(item => item.id === id); return !!media && mediaNeedsRelink(media); };
 
+/** A project in a folder keeps received originals beside it, where cleared browser data does not reach them. */
+async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Promise<{ file: File; handle: FileSystemFileHandle } | null> {
+  const location = getActiveProject()?.session.location;
+  if (location?.kind !== 'fsa') return null;
+  const media = await location.handle.getDirectoryHandle('Shared media', { create: true }), dot = source.name.lastIndexOf('.'), stem = dot > 0 ? source.name.slice(0, dot) : source.name, end = dot > 0 ? source.name.slice(dot) : '';
+  for (let number = 1; ; number++) {
+    const name = number === 1 ? source.name : `${stem} ${number}${end}`;
+    // Never over a file that is there: two originals can have the same name.
+    if (await media.getFileHandle(name).then(() => true, error => { if ((error as DOMException).name === 'NotFoundError') return false; throw error; })) continue;
+    const handle = await media.getFileHandle(name, { create: true });
+    try { await file.stream().pipeTo(await handle.createWritable()); const copy = await handle.getFile(); if (copy.size === file.size) return { file: copy, handle }; throw new Error('The copy is incomplete'); }
+    catch (error) { await media.removeEntry(name).catch(() => {}); throw error; }
+  }
+}
 /** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
-async function loadOriginal(id: string, progress: (share: number) => void): Promise<boolean> {
+async function loadOriginal(id: string): Promise<boolean> {
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
   if (!offer?.original) return false;
   const { name, size } = offer.original, folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('collab-originals', { create: true })).getDirectoryHandle(offer.version.replace(/[^\w-]/gu, '_'), { create: true });
@@ -106,16 +149,18 @@ async function loadOriginal(id: string, progress: (share: number) => void): Prom
     let at = await tell({ open: handle });
     const ranges = new Map<number, Promise<MediaReply | null>>();
     while (at < size) {
-      for (let ahead = 0; ahead < PARALLEL; ahead++) { const start = at + ahead * RANGE; if (start < size && !ranges.has(start)) ranges.set(start, askAll({ kind: 'original', media: id, start, end: Math.min(size, start + RANGE) }, reply => !!reply.bytes?.length)); }
+      for (let ahead = 0; ahead < PARALLEL; ahead++) { const start = at + ahead * RANGE; if (start < size && !ranges.has(start)) ranges.set(start, askAll({ kind: 'original', media: id, start, end: Math.min(size, start + RANGE), size }, reply => !!reply.bytes?.length)); }
       const bytes = (await ranges.get(at)!)?.bytes; ranges.delete(at);
       if (!bytes) return false;
-      at = await tell({ bytes }); progress(at / size);
+      at = await tell({ bytes });
     }
     await tell({ close: true });
   } finally { worker.terminate(); }
   const file = await handle.getFile();
   if (file.size !== size) { await folder.removeEntry(handle.name); return false; }
-  return applyRelinkMatch(id, { kind: 'single', candidate: { name, file, handle } });
+  const kept = await keepInProjectFolder(handle, file).catch(error => { log.warn(`${name} stays in browser storage`, error); return null; });
+  if (kept) await folder.removeEntry(handle.name).catch(() => {});
+  return applyRelinkMatch(id, { kind: 'single', candidate: kept ? { name, ...kept } : { name, file, handle } });
 }
 /** An export needs the real files. Says which ones cannot be had. */
 export async function loadOriginalsForExport(ids: Iterable<string>): Promise<void> {
@@ -123,9 +168,7 @@ export async function loadOriginalsForExport(ids: Iterable<string>): Promise<voi
   for (const id of ids) {
     const media = useMediaStore.getState().files.find(item => item.id === id);
     if (!media || !isStandIn(media.file)) continue;
-    const note = crypto.randomUUID(), say = (share: number) => useCollabStore.setState(state => ({ messages: [...state.messages.filter(message => message.id !== note), { id: note, text: `Loading the original of ${media.name}`, detail: `${Math.floor(share * 100)} %` }] }));
-    say(0);
-    try { if (!await loadOriginal(id, say)) missing.push(media.name); } finally { useCollabStore.getState().dismissMessage(note); }
+    if (!await loadOriginal(id)) missing.push(media.name);
   }
   if (missing.length) throw new Error(`The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.`);
 }
@@ -160,5 +203,5 @@ export function startSharedMedia(): () => void {
     const reply = await askAll({ kind: 'artifact', id }, ({ bytes }) => !!bytes), manifest = reply?.data as unknown as ArtifactManifest | undefined;
     return manifest && reply?.bytes ? { manifest, blob: new Blob([reply.bytes], { type: manifest.mimeType }) } : null;
   });
-  return () => { clearInterval(timer); tabFiles?.files.close(); tabFiles = null; connectMissingArtifacts(null); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
+  return () => { clearInterval(timer); tabFiles?.files.close(); tabFiles = null; connectMissingArtifacts(null); told.clear(); tried.clear(); makers.clear(); artifactsAsked = new Map(); };
 }

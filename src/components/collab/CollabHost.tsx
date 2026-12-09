@@ -7,6 +7,7 @@ import { useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useEditReviewStore } from '../../stores/editReviewStore';
 import { JoinDialog } from './JoinDialog';
+import { RenderRequests } from './RenderRequests';
 import { PresenceOverlay } from './PresenceOverlay';
 import { ShowOutputCover } from './ShowControls';
 import { ShareDialog } from './ShareDialog';
@@ -59,17 +60,19 @@ export function CollabHost({ onProjectOpened, quiet }: { onProjectOpened: () => 
       {connected && <ShowOutputCover />}
       {dialog === 'share' && <ShareDialog onClose={() => setDialog(null)} />}
       {dialog === 'join' && invitation && <JoinDialog key={invitation} link={invitation} onClose={() => { forgetInvitation(); setDialog(null); }} onSignIn={() => { setDialog(null); openAuthDialog(); }} onJoined={() => { forgetInvitation(); setDialog(null); onProjectOpened(); }} />}
-      {message && (
-        <div className="collab-message" role="status" aria-live="polite">
-          <span><strong>{message.text}</strong>{message.detail && <small>{message.detail}</small>}</span>
-          {messages.length > 1 && <span className="collab-message-count">{messages.length - 1} more</span>}
-          {message.restore && <button type="button" className="collab-message-action" onClick={() => { const { restore } = message; dismissMessage(message.id); void import('../../services/collab/editorCollab').then(({ restoreOwnValues }) => restoreOwnValues(restore!)); }}>Use mine</button>}
-          {message.comment && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); void showComment(message.comment!); }}>Show</button>}
-          {message.review && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); useEditReviewStore.setState({ view: 'review' }); useDockStore.getState().activatePanelType('history'); }}>Show list</button>}
-          {message.stopExport && <button type="button" className="collab-message-action" onClick={() => { void import('../../services/collab/stage/sharedExport').then(({ stopSharedExport }) => stopSharedExport()); }}>Stop</button>}
-          {!message.stopExport && <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>}
-        </div>
-      )}
+      <div className="collab-messages">
+        <RenderRequests />
+        {message && (
+          <div className="collab-message" role="status" aria-live="polite">
+            <span><strong>{message.text}</strong>{message.detail && <small>{message.detail}</small>}</span>
+            {messages.length > 1 && <span className="collab-message-count">{messages.length - 1} more</span>}
+            {message.restore && <button type="button" className="collab-message-action" onClick={() => { const { restore } = message; dismissMessage(message.id); void import('../../services/collab/editorCollab').then(({ restoreOwnValues }) => restoreOwnValues(restore!)); }}>Use mine</button>}
+            {message.comment && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); void showComment(message.comment!); }}>Show</button>}
+            {message.review && <button type="button" className="collab-message-action" onClick={() => { dismissMessage(message.id); useEditReviewStore.setState({ view: 'review' }); useDockStore.getState().activatePanelType('history'); }}>Show list</button>}
+            <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">×</button>
+          </div>
+        )}
+      </div>
     </>
   );
 }

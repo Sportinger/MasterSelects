@@ -16,8 +16,8 @@ const randomSecret = (): string => [...crypto.getRandomValues(new Uint8Array(24)
 export const getCollabName = (): string => localStorage.getItem(NAME_KEY) ?? '';
 export function setCollabName(name: string): void { localStorage.setItem(NAME_KEY, name.trim()); }
 /** Proves to a room that the same guest comes back; the room only ever sees a hash that differs per room. */
-function guestSecret(): string { let secret = localStorage.getItem(GUEST_KEY); if (!secret) { secret = randomSecret(); localStorage.setItem(GUEST_KEY, secret); } return secret; }
-const greet = (invite: string | null): RoomGreeting => ({ name: getCollabName(), secret: guestSecret(), invite });
+export function guestSecret(): string { let secret = localStorage.getItem(GUEST_KEY); if (!secret) { secret = randomSecret(); localStorage.setItem(GUEST_KEY, secret); } return secret; }
+const greet = (invite: string | null, secret = guestSecret()): RoomGreeting => ({ name: getCollabName(), secret, invite });
 /** As subprotocols: browsers cannot set headers on a WebSocket, and URLs end up in logs. */
 const protocols = ({ name, secret, invite }: RoomGreeting): string[] => [COLLAB_SUBPROTOCOL, `guest.${secret}`, ...(name ? [`name.${base64url(name)}`] : []), ...(invite ? [`invite.${invite}`] : [])];
 const roomPath = (roomId: string): string => `/api/collab/rooms/${roomId}`;
@@ -64,8 +64,10 @@ export class RoomSocket {
   private invite: string | null;
   private dial: DialRoom;
   private readonly client: RoomClient;
-  constructor(dial: DialRoom, client: RoomClient, invite: string | null = null) {
-    this.dial = dial; this.client = client; this.invite = invite;
+  private readonly guest: string | undefined;
+  /** `guest`: the secret kept with the project, which outlives cleared browser data. */
+  constructor(dial: DialRoom, client: RoomClient, invite: string | null = null, guest?: string) {
+    this.guest = guest; this.dial = dial; this.client = client; this.invite = invite;
     window.addEventListener('online', this.retryNow); document.addEventListener('visibilitychange', this.retryNow); this.open();
   }
   close(): void {
@@ -80,7 +82,7 @@ export class RoomSocket {
     this.timer = null;
     let socket: RoomLine;
     // A browser without free connections throws here; the next attempt must still come.
-    try { socket = this.dial(greet(this.invite)); } catch (error) { log.warn('The room could not be called', error); this.retryLater(); return; }
+    try { socket = this.dial(greet(this.invite, this.guest)); } catch (error) { log.warn('The room could not be called', error); this.retryLater(); return; }
     this.socket = socket;
     socket.onopen = () => { if (this.socket === socket) this.client.connected(message => { if (this.socket === socket) socket.send(JSON.stringify(message)); }); };
     socket.onmessage = event => {

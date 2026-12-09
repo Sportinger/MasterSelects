@@ -102,6 +102,37 @@ it('removes a person from every line at once', () => {
   const { world, ann, add } = share(), ben = add('ben'); ben.join('edit'); ann.room.manage({ type: 'member-role', memberId: 'ben', role: null }); world.settle();
   ann.paint('secret'); expect(ben.color).not.toBe('secret'); expect(ben.refused).toContain('membership'); expect(ben.join()).toBe(false);
 });
+it('forgets someone who looked and did not join, never a person who was a member before', () => {
+  const { world, ann, add } = share(), ben = add('ben'), names = () => world.store.members().map(member => member.memberId); ben.join('edit'); ben.vanish();
+  const back = add('ben'); back.join('edit'); back.room.withdraw(); world.settle(); expect(names()).toEqual(['ann', 'ben']);
+  const cleo = add('cleo'), twice = new Device(world, 'C2', cleo.identity, new Map()); cleo.join('edit'); twice.join('edit'); cleo.room.withdraw(); world.settle(); expect(names()).toContain('cleo');
+  const dora = add('dora'); dora.join('edit'); expect(ann.room.getView().members.map(member => member.memberId)).toContain('dora');
+  dora.room.withdraw(); world.settle(); expect(ann.room.getView().members.map(member => member.memberId)).toEqual(['ann', 'ben', 'cleo']);
+});
+it('lets a guest edit where the server allows it, but never manage or order', async () => {
+  const { world, ann, add } = share(), gast = add('gast', { guest: true, edits: true });
+  ann.room.manage({ type: 'invite-create', invite: { inviteId: 'manage', secretHash: 'manage', role: 'manage', expiresAt: 1e9, usesLeft: 9 } }); world.settle();
+  expect(gast.join('manage')).toBe(true); gast.paint('blue'); expect(ann.color).toBe('blue');
+  ann.room.manage({ type: 'member-role', memberId: 'gast', role: 'manage' }); world.settle(); expect(world.store.members().find(member => member.guest)?.role).toBe('edit');
+  ann.vanish(); world.wait(HOST_GRACE_MS); gast.paint('green'); expect([gast.room.hosting, gast.client.pending.length]).toEqual([false, 1]);
+  const again = new Device(world, 'A', ann.identity, ann.client.replica.entities, { lineage: ann.client.order.lineage, sequence: ann.client.replica.sequence }); again.join(); world.wait(1000);
+  expect(again.color).toBe('green'); await same(again, gast);
+  gast.vanish(); expect(add('x', { memberId: 'gast', guest: true }).join()).toBe(false); // switched off again
+});
+it('leaves no open link to someone who was removed or may do less now', () => {
+  const { world, ann, add } = share(), gast = add('gast', { guest: true, edits: true }); gast.join('edit');
+  ann.room.manage({ type: 'member-role', memberId: 'gast', role: 'comment' }); world.settle();
+  expect(gast.join('edit')).toBe(true); expect(world.store.members().find(member => member.guest)?.role).toBe('comment'); expect(add('other', { guest: true, edits: true }).join('comment')).toBe(true);
+  ann.room.manage({ type: 'member-role', memberId: 'gast', role: null }); world.settle();
+  expect(add('new', { guest: true, edits: true }).join('edit')).toBe(false); expect(add('new', { guest: true, edits: true }).join('comment')).toBe(false);
+});
+it('gives the place of a guest to the account after signing in', async () => {
+  const { world, ann, add } = share(), gast = add('gast', { guest: true, edits: true }); gast.join('edit'); gast.paint('red'); const { lineage } = gast.client.order; gast.vanish();
+  const account = new Device(world, 'G', person('account', { formerly: 'gast' }), gast.client.replica.entities, { lineage, sequence: gast.client.replica.sequence });
+  expect(account.join()).toBe(true); account.paint('blue'); expect(ann.color).toBe('blue'); await same(ann, account);
+  expect(world.store.members().map(member => [member.memberId, member.role, member.guest])).toEqual([['ann', 'manage', undefined], ['account', 'edit', undefined]]);
+  expect(add('stranger', { formerly: 'ann' }).join()).toBe(false);
+});
 it('continues at once when the only ordering device reloads, but never from someone who is still joining', () => {
   const { world, ann, add } = share(), joining = add('joe');
   ann.paint('red'); const { lineage } = ann.client.order; ann.vanish();

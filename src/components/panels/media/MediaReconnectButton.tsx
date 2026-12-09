@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 
+import { useCollabStore, useMediaNote } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 
 type ReconnectState = 'idle' | 'reconnecting' | 'restored' | 'unavailable';
@@ -16,6 +17,8 @@ export function MediaReconnectButton({
   variant = 'inline',
 }: MediaReconnectButtonProps) {
   const reloadFile = useMediaStore((store) => store.reloadFile);
+  // In a shared project the file may still come from another device.
+  const note = useMediaNote(mediaFileId);
   const [state, setState] = useState<ReconnectState>('idle');
   const resetTimerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
@@ -55,6 +58,8 @@ export function MediaReconnectButton({
       const restored = await reloadFile(mediaFileId);
       if (!mountedRef.current) return;
       setState(restored ? 'restored' : 'unavailable');
+      // Touch devices show no tooltip.
+      if (!restored && note) useCollabStore.setState((store) => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: note.label, detail: note.detail }] }));
     } catch {
       if (!mountedRef.current) return;
       setState('unavailable');
@@ -68,8 +73,8 @@ export function MediaReconnectButton({
       ? 'Reconnected'
       : state === 'unavailable'
         ? 'Unavailable'
-        : 'Reconnect';
-  const title = state === 'unavailable'
+        : note?.label ?? 'Reconnect';
+  const title = note ? note.detail : state === 'unavailable'
     ? 'Saved file access is unavailable. Use Relink in the Media panel to locate the file.'
     : 'Reconnect using saved file access (no file picker)';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STATES, buildLedger, classifyGroup, versionNumber } from '../../scripts/prod-error-ledger.mjs';
+import { STATES, buildLedger, buildSinceView, classifyGroup, parseOptions, versionNumber } from '../../scripts/prod-error-ledger.mjs';
 
 const seen = (version: string, people = 1) => [{ version, people, last: '2026-11-01T00:00:00Z' }];
 
@@ -69,5 +69,38 @@ describe('production error ledger', () => {
       releases: [{ commit: 'HEAD', version: '98.0.0' }],
     });
     expect(group).toMatchObject({ state: STATES.RETURNED, people: 124, peopleSinceFix: 14 });
+  });
+
+  it('reads a version or an ISO time and refuses anything else', () => {
+    expect(parseOptions(['--since', '3.5.0', '--hide', 'ignored,environment'])).toMatchObject({ since: { version: '3.5.0' }, hide: ['ignored', 'environment'] });
+    expect(parseOptions(['--since', '2026-12-08T22:15Z', '--json'])).toMatchObject({ since: { time: '2026-12-08T22:15:00.000Z' }, json: true });
+    expect(() => parseOptions(['--since'])).toThrow('--since needs');
+    expect(() => parseOptions(['--since', 'yesterday'])).toThrow('--since needs');
+    expect(() => parseOptions(['--since', '3.5.0', '--hide', 'fixed'])).toThrow('--hide takes');
+    expect(() => parseOptions(['--hide', 'ignored'])).toThrow('belongs to --since');
+    expect(() => parseOptions(['--sinse', '3.5.0'])).toThrow('Unknown option');
+  });
+
+  it('splits a window into new and known groups and counts only inside it', () => {
+    const startedAt = '2026-12-08T22:15:00.000Z';
+    const group = (fingerprint: string, state: string, statusAt: number | null = null) => ({ fingerprint, state, statusAt, people: 100 });
+    const row = (fp: string, people: number, before: number, category = 'product') => ({ fp, people, sessions: people, automated: 0, before, category, last: '2026-12-08T23:00:00.000Z' });
+    const ledger = [
+      group('new', STATES.UNMARKED), group('old', STATES.OPEN), group('quiet', STATES.OPEN),
+      // Its old reports are deleted, its status is not.
+      group('expired', STATES.IGNORED, Date.parse('2026-10-01')),
+      group('marked-today', STATES.OPEN, Date.parse('2026-12-08T23:30:00Z')), group('driver', STATES.UNMARKED),
+    ];
+    const window = { startedAt, rows: [row('new', 1, 0), row('old', 3, 7), row('expired', 2, 0), row('marked-today', 2, 0), row('driver', 1, 4, 'unsupported')] };
+    const ids = (rows: Array<{ fingerprint: string }>) => rows.map(entry => entry.fingerprint);
+
+    const view = buildSinceView(ledger, window);
+    expect(ids(view.fresh)).toEqual(['marked-today', 'new']);
+    expect(ids(view.known)).toEqual(['old', 'expired', 'driver']);
+    expect(view.known[0].since.people).toBe(3);
+
+    const hidden = buildSinceView(ledger, window, ['ignored', 'environment']);
+    expect(ids(hidden.known)).toEqual(['old']);
+    expect(hidden.hidden).toBe(2);
   });
 });

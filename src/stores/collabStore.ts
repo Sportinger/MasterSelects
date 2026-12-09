@@ -6,7 +6,15 @@ import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
 export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
-export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string; /** Someone exports on this computer; it can be stopped here. */ stopExport?: boolean }
+export interface CollabMessage { id: string; text: string; detail?: string; /** Own values someone replaced, to put back. */ restore?: OverwrittenValue[]; /** Opens the list of edits that did not end up as made. */ review?: boolean; /** Goes to this comment. */ comment?: string }
+/** This computer works for another device. `percent`: of an export. */
+export interface Rendering { device: string; name: string; kind: 'picture' | 'export'; percent: number | null }
+/** Someone wants this computer to work for them. */
+export interface RenderQuestion { id: string; name: string; kind: Rendering['kind']; guest: boolean }
+/** Why shared media is not here yet: a short label for the item and a sentence with what helps. */
+export interface MediaNote { label: string; detail: string }
+/** Shared media on its way right now. `total` is null where nobody knows it, as for previews that come piece by piece. `media`: id in the project. */
+export interface MediaTransfer { id: string; direction: 'in' | 'out'; device: string; kind: 'preview' | 'original' | 'export' | 'data'; media: string | null; done: number; total: number | null; perSecond: number; relayed: boolean }
 interface CollabStore {
   /** Room of the open project, null while it is not shared. */
   roomId: string | null;
@@ -37,6 +45,12 @@ interface CollabStore {
   pictureFrom: string | null;
   /** Device chosen for video exports, 'here' for this one; null: where the files are. */
   exportOn: string | null;
+  /** By media id. */
+  mediaNotes: Record<string, MediaNote>;
+  renderQuestions: RenderQuestion[];
+  rendering: Rendering[];
+  /** Empty while no media moves. */
+  transfers: MediaTransfer[];
   /** What happened to own edits; nothing is taken back silently. */
   messages: CollabMessage[];
   /** Whether this device keeps the editor for networks without internet. */
@@ -46,7 +60,7 @@ interface CollabStore {
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, mediaNotes: {}, transfers: [], renderQuestions: [], rendering: [], messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 const FEATURES_KEY = 'ms.collab.features';
@@ -64,3 +78,10 @@ export const useCollabStore = create<CollabStore>()(subscribeWithSelector(set =>
   setDialog: (dialog, invitation = null) => set({ dialog, invitation }),
   dismissMessage: id => set(state => ({ messages: state.messages.filter(message => message.id !== id) })),
 })));
+
+/** What the Media panel says about a file that is not here yet, with the progress of its transfer. */
+export function useMediaNote(id: string): MediaNote | undefined {
+  const note = useCollabStore(state => state.mediaNotes[id]);
+  const percent = useCollabStore(state => { const loading = state.transfers.find(transfer => transfer.direction === 'in' && transfer.kind === 'original' && transfer.media === id); return loading?.total ? Math.floor(loading.done / loading.total * 100) : null; });
+  return note && percent !== null ? { ...note, label: `Loading ${percent} %` } : note;
+}

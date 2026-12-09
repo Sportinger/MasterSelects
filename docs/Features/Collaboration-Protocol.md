@@ -127,12 +127,17 @@ often block connections between devices.
 
 Files that only another person has play here as a preview (up to 1280 px). Their device makes the parts
 you watch when you watch them. An export first loads the originals. They travel only over a direct
-connection, never through the relay; the editor says which ones are missing.
+connection; the editor says which ones are missing. Files without a preview version, such as 3D models, also come
+through the relay up to 100 MB.
 
 While a preview has not arrived, you can already edit: the picture and sound come from a computer that has the media,
 marked "Picture from Ann's computer". Moving pictures are small; as soon as you stop, the exact full picture follows.
 The other person's playhead and view stay as they are. Once the media is here, your own preview takes over. This
 needs a direct connection, and the other editor window must be visible: browsers stop drawing in the background.
+
+Before a computer works for someone else, its person is asked: **Allow** or **Not now**. Allow is remembered for that
+person, guests are asked about every time, and without an answer nothing starts. While the computer works for someone,
+it says so and offers **Stop**; after that the person has to be allowed again. Your own other devices need no question.
 
 On a phone or a weak computer you can choose this yourself: open the people dialog (on a phone under **Settings**,
 **Edit together**) and pick the other computer under **Preview picture**.
@@ -217,6 +222,9 @@ Only one tab computes the waveform of a source; the others read the saved one (`
 - Media use WebRTC lines of their own, so they never delay edits. Any device of the room can answer.
 - A preview is an MP4 whose layout is fixed in advance: one slot of 1.5 MB per 2 seconds (`src/collab/media/streamFile.ts`). Only the filled part of a slot travels. `public/collab-media-sw.js` lets media elements read it and touches no other request.
 - Received pieces stay in the cache `collab-media-pieces` and are passed on. Originals go to `collab-originals` in browser storage; an interrupted copy continues.
+- The status card that shows project loading, also on the phone, names shared media on its way in both directions: file, speed and, for originals, percent; opened, it lists each file with preview or original, size, person and direct line or relay. `TransferMeter` measures at the media line and is the only source, also for the percentage in the Media panel. Other tabs get the list from the tab that holds the line. Previews come piece by piece and have no total. Test: `collabTransfers.test.tsx`.
+- 3D models and other files without a preview version only travel as originals: by themselves up to 300 MB over a direct line and up to 100 MB through the relay (`mayUseRelay`), never numbered sequences. If one cannot come, a message says why and what helps, and the item in the Media panel keeps the reason or the loading progress. Test: `collabMediaNotes.test.tsx`.
+- A file that exists only on another device so far does not stop the search for the other media, on opening or in the relink dialog. Test: `repositoryFilesMissing.test.ts`.
 - `isStandIn(file)` marks previews. Nothing may hash, copy, analyse or export them as the original.
 - Analyses and transcripts are fetched by artifact id and checked by hash. Files of the project's media folders are excluded.
 
@@ -238,7 +246,7 @@ TURN relay that is free for users. The **People in this project** dialog says wh
 - The worker hands out credentials for 4 hours. The key exists only as the worker secrets `TURN_KEY_ID` and `TURN_KEY_TOKEN`; without them there is no relay.
 - `RELAY_ROOM_LIMIT_MB` (default 2000) limits a room per month. At the limit relay lines end and everyone in the room is told.
 - Devices report their relay traffic; `GET /api/admin/collab-relay` lists it per month and room. The numbers rely on these reports, Cloudflare's own analytics are exact.
-- Original media must never use a relay line. The device that has the file checks this for every request (`PeerLinks.usesRelay`).
+- Original media must not use a relay line, except files up to 100 MB without a preview version; they count towards the room's limit. The device that has the file checks this for every request (`PeerLinks.usesRelay`, `mayUseRelay`). At the limit the media item says "Relay limit".
 
 ### Local network
 
@@ -269,10 +277,13 @@ without internet may have a wrong clock. Someone who has or had a link can still
   bound to its sender and place, so it cannot be moved, but the server can withhold something.
 - Invitation links look like `/editor?join#join=…`. If the part behind `#` is missing or cut off, the editor and the review
   page say so. A key that does not fit is reported after about 5 seconds.
-- Joining through an editor link needs an account, except in the own network. Without one the dialog offers the sign-in
+- Where `guests` is off, joining through an editor link needs an account, except in the own network. Without one the dialog offers the sign-in
   at once. The link stays in this browser for up to an hour, so joining continues after the sign-in, also in the tab that
   the sign-in mail opens. Joining or closing the dialog removes it.
 - A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
+- Joining has two steps: name, then the size of the project and where to keep the copy. The numbers come from the media list in the shared state, which the device receives before it stores anything: files, megabytes that come at once (images estimated) and the most that previews need if everything is played once. Files that are not sent are not counted. Closing the dialog in the second step sends `withdraw`: the room ends the membership if this connection's invitation created it and the person is not connected elsewhere. Closing the whole tab does not.
+- Whoever joins chooses where the own copy is kept: in this browser, or, where the browser can pick folders, in a folder. A folder copy survives cleared browser data: originals received from others go to `Shared media` in the project folder, and the room record holds the guest's secret, so the same guest comes back. A browser copy says after joining that clearing the website data removes it.
+- Save As and folder backups of a shared project are independent projects without the room.
 - A failed attempt names the missing part: the server or nobody with the project (after 20 seconds), or the line to the
   other computer (after 60 seconds).
 - The server admits only editors that encrypt (subprotocol `masterselects-collab-2`). A project shared in a room from
@@ -283,13 +294,14 @@ without internet may have a wrong clock. Someone who has or had a link can still
 
 ### Access and storage
 
-- Roles: `view`, `comment`, `edit`, `manage`. Guests without an account never get more than `comment`.
+- Roles: `view`, `comment`, `edit`, `manage`. Guests without an account get `comment` at most, or `edit` where the server switches on `guests`. They never manage the room and never order the edits: while nobody with an account has the project open, a guest keeps editing alone and the edits are sent later. When a guest signs in in the same browser, the account takes over the place.
+- Removing someone or lowering their role also ends all open links that would give the access back.
 - A link works for 30 days and 100 people. The room stores only the hash of its secret. Account ids and e-mail addresses are never shown to others.
 - Each participant has an own repository; the writer lock stays per device. Sharing adds `shared-v1` to `requiredReaderCapabilities` in `project.msrepo.json`, which makes older editors refuse it. Unshared projects stay unchanged.
 - Before `project.msrepo.json` is replaced, a hashed write-once copy goes to `.masterselects/transport/descriptor/`. If an interrupted write leaves the file missing, empty or cut off, the editor opens the project from that copy, restores the file and says so. A copy that is damaged or does not match the commits in the folder is never used. Code: `persistence/descriptorFile.ts`, test: `repositoryDescriptorRepair.test.ts`.
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
-- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
+- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
 - Where sharing is on, a card tells each person once that it exists (`SharingAnnouncement.tsx`). It waits for an open project without dialogs, tour, playback or export, and stops moving while something plays. Closing it, or ten seconds on screen, counts as seen: in this browser and, with an account, in KV (`announcement:sharing:<user>`) for all devices.
 
 ### Variants and the list of open edits
@@ -326,6 +338,11 @@ chat request and refuses edits to its original. A page reload during a request e
 `RemotePicture` (`src/services/collab/stage/`) asks the other devices in turn when the open composition has had missing
 media for 4 seconds. Roles `edit` and `manage` only; a device that lacks the originals itself, or a phone, refuses.
 One computer renders for at most two people.
+
+`renderConsent.ts` asks the person first, for pictures and exports. The request waits up to 45 seconds. Allow is kept in
+this browser per room and member; for a guest it counts for one start. Not now silences picture requests for 10 minutes
+and export requests for 30 seconds. The question appears in the tab that holds the line to the room. Test:
+`collabRenderConsent.test.tsx`.
 
 - The host opens `/editor/stage` in a hidden frame: a second editor without interface, a follower tab of the same
   project with its own playhead. It announces nobody, saves no settings and plays no sound on the host.

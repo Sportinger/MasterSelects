@@ -1,8 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { CollabHost } from '../../src/components/collab/CollabHost';
 import { createRoomKey } from '../../src/collab/room/seal';
-import { joinProject } from '../../src/services/collab/editorCollab';
+import * as editorCollab from '../../src/services/collab/editorCollab';
+import type { RoomGreeting } from '../../src/services/collab/roomLine';
+import { RoomSocket } from '../../src/services/collab/roomSocket';
 import { keepInvitation, keptInvitation } from '../../src/services/collab/pendingInvitation';
 import { useAccountStore } from '../../src/stores/accountStore';
 import { useEngineStore } from '../../src/stores/engineStore';
@@ -20,7 +22,7 @@ class Line {
 beforeEach(() => {
   localStorage.clear(); answer = null;
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ sealedRooms: true, features: [] }))); vi.stubGlobal('WebSocket', Line);
-  useAccountStore.setState({ session: session(false), dialog: null, loadAccountState: async () => {} }); useEngineStore.setState({ engineInitFailed: false }); useCollabStore.setState({ dialog: null, invitation: null });
+  useAccountStore.setState({ session: session(false), dialog: null, loadAccountState: async () => {} }); useEngineStore.setState({ engineInitFailed: false }); useCollabStore.setState({ dialog: null, invitation: null, available: true, features: [] });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -31,20 +33,50 @@ it('offers the sign-in at once and continues with the link afterwards, also in a
   cleanup(); useCollabStore.setState({ dialog: null, invitation: null });
   host(); act(() => useAccountStore.setState({ session: session(true), dialog: 'account' }));
   expect([useAccountStore.getState().dialog, useCollabStore.getState().invitation]).toEqual([null, link]);
-  expect(screen.getByRole('button', { name: 'Join' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
   fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
   act(() => {}); expect(keptInvitation()).toBeNull();
+});
+it('lets a guest join without signing in where the server allows it', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ sealedRooms: true, features: ['guests'] }))); useCollabStore.setState({ features: ['guests'] });
+  host(); act(() => useCollabStore.getState().setDialog('join', link));
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy(); expect(screen.getByText(/You join as a guest/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in instead' })); expect([useAccountStore.getState().dialog, keptInvitation()]).toEqual(['auth', link]);
 });
 it('notices on joining that the session has ended', async () => {
   useAccountStore.setState({ session: session(true), loadAccountState: async () => { useAccountStore.setState({ session: session(false) }); } });
   host(); act(() => useCollabStore.getState().setDialog('join', link));
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ben' } }); fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ben' } }); fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(await screen.findByRole('button', { name: 'Sign in to join' })).toBeTruthy();
 });
 it.each([false, true])('says before joining that this browser shows no picture (signed in: %s)', signedIn => {
   vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { gpu: {} })); useAccountStore.setState({ session: session(signedIn) });
   host(); act(() => useCollabStore.getState().setDialog('join', link)); expect(screen.queryByRole('note')).toBeNull();
   act(() => useEngineStore.setState({ engineInitFailed: true })); expect(screen.getByRole('note').textContent).toContain('cannot show the picture');
+});
+it('shows how much will be loaded before anything is stored, then asks for the folder right after the click', async () => {
+  useAccountStore.setState({ session: session(true) });
+  const root = { kind: 'directory', name: 'Films' }, picker = vi.fn(async (): Promise<unknown> => { throw new DOMException('', 'AbortError'); }); vi.stubGlobal('showDirectoryPicker', picker); vi.stubGlobal('showSaveFilePicker', picker);
+  const places: unknown[] = [], join = vi.spyOn(editorCollab, 'joinProject').mockImplementation(async (_invitation, _signal, choose) => { places.push((await choose!({ files: 12, now: 25 * 1024 * 1024, about: false, playing: 340 * 1024 * 1024 }))?.root); throw new Error('Disk full'); });
+  try {
+    host(); act(() => useCollabStore.getState().setDialog('join', link));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ben' } });
+    for (const times of [1, 2]) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Continue' }));
+      await screen.findByRole('button', { name: 'Join' }); expect(['12', '25 MB', '~340 MB'].map(text => screen.getByText(text).tagName)).toEqual(['STRONG', 'STRONG', 'STRONG']);
+      if (times === 1) {
+        fireEvent.change(screen.getByRole('combobox'), { target: { value: 'folder' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Join' })); await waitFor(() => expect(picker).toHaveBeenCalledOnce()); picker.mockResolvedValue(root); expect(places).toEqual([]);
+      }
+      fireEvent.click(await screen.findByRole('button', { name: 'Join' })); await screen.findByText('Disk full');
+    }
+    // The second attempt keeps the folder.
+    expect(places).toEqual([root, root]); expect(picker).toHaveBeenCalledTimes(2);
+  } finally { join.mockRestore(); }
+});
+it('comes back as the same guest with the secret kept in the project', () => {
+  const greetings: RoomGreeting[] = [], socket = new RoomSocket(greeting => { greetings.push(greeting); return new Line() as never; }, {} as never, null, 'kept-with-project'); socket.close();
+  expect(greetings.map(greeting => greeting.secret)).toEqual(['kept-with-project']);
 });
 it('keeps a link for an hour at most', () => {
   vi.useFakeTimers(); keepInvitation(link); vi.advanceTimersByTime(61 * 60 * 1000);
@@ -57,6 +89,6 @@ it.each([
 ])('names %s as the missing part', async (_part, message, text, after = 20_100) => {
   vi.useFakeTimers(); answer = message;
   vi.stubGlobal('RTCPeerConnection', class { createDataChannel() { return {}; } createOffer() { return new Promise(() => {}); } close() {} });
-  const failed = expect(joinProject({ roomId, secret, key })).rejects.toThrow(text);
+  const failed = expect(editorCollab.joinProject({ roomId, secret, key })).rejects.toThrow(text);
   await vi.advanceTimersByTimeAsync(after as number); await failed;
 });
