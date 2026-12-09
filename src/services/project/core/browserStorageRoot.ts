@@ -93,6 +93,13 @@ export function switchBrowserStorageToOpfs(): void {
   for (const listener of listeners) listener();
 }
 
+/** OPFS opened but refuses new projects (see browserStorageRescue, which makes sure that this hides none). */
+export async function switchBrowserStorageToFallback(): Promise<void> {
+  await openFallbackRoot();
+  fallbackReason = 'refused';
+  choose('indexeddb');
+}
+
 /** The store chosen for browser-local projects in this context, or null before the first access. */
 export function getBrowserStorageKind(): BrowserStorageKind | null { return kind; }
 
@@ -123,7 +130,8 @@ export function adoptBrowserStorageKind(next: BrowserStorageKind): void { choose
  * Root directory for browser-local projects. OPFS is used whenever it opens;
  * only the browser's refusal on the first access (WebKit's opaque failure, a
  * SecurityError in Firefox Private Browsing) selects the fallback. Once chosen,
- * a later OPFS failure is reported, never redirected.
+ * a later OPFS failure is reported, never redirected. The one exception is a
+ * first project that cannot be created there (browserStorageRescue).
  */
 export async function getBrowserStorageRoot(): Promise<FileSystemDirectoryHandle> {
   if (kind === null && readTabChoice() === 'indexeddb') choose('indexeddb');

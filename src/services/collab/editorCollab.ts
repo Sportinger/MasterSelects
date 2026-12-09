@@ -4,6 +4,7 @@ import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
 import type { DialRoom } from './roomLine';
 import { useMediaStore } from '../../stores/mediaStore';
 import { isStandIn } from '../mediaRuntime/remoteFile';
+import { isBrowserStorageFallbackActive } from '../project/core/browserStorageRoot';
 import { mediaNeedsRelink } from '../project/relinkMedia';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../routing/phoneEntry';
 import { RemotePicture } from './stage/remotePicture';
@@ -302,7 +303,9 @@ export async function joinProject({ roomId, secret, lan, key }: Invitation, sign
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
   await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, folder, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way, guest: guestSecret() }));
-  if (!folder) useCollabStore.setState(store => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: 'Your copy is stored in this browser', detail: 'Clearing the data of this website removes it. The project stays with the others.' }] }));
+  if (!folder) useCollabStore.setState(store => ({ messages: [...store.messages, { id: crypto.randomUUID(), ...(isBrowserStorageFallbackActive()
+    ? { text: 'Your copy is not kept on this device', detail: 'It can be gone when you close this window. What the others received stays with them.' }
+    : { text: 'Your copy is stored in this browser', detail: 'Clearing the data of this website removes it. The project stays with the others.' }) }] }));
 }
 /** Says which part of the way is missing: the server, a person with the project, or the line to them. */
 function joinFailure({ online, host }: RoomView, lan: boolean): string {
