@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const diagnostics = vi.hoisted(() => ({ reportRuntimeError: vi.fn() }));
+vi.mock('../../src/services/diagnostics/diagnosticReporter', () => diagnostics);
+
 import {
   DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE,
   DIRECT_CODEX_OPEN_TIMEOUT_MS,
@@ -61,6 +64,23 @@ describe('Direct socket unavailable', () => {
     vi.stubEnv('DEV', false);
     stubRefusedSocket(['error', 'close']);
     await expect(sendDirectCodexChat(request)).rejects.toThrow(DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE);
+  });
+
+  it('reports a production socket failure as one counted diagnostic without the prompt; development reports nothing', async () => {
+    diagnostics.reportRuntimeError.mockClear();
+    vi.stubEnv('DEV', false);
+    stubRefusedSocket(['error', 'close']);
+    await expect(sendDirectCodexChat(request)).rejects.toThrow(DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE);
+    expect(diagnostics.reportRuntimeError).toHaveBeenCalledOnce();
+    const [report] = diagnostics.reportRuntimeError.mock.calls[0];
+    expect(report).toMatchObject({ component: 'direct-codex', stage: 'direct_socket', extra: { event: 'error' } });
+    expect(JSON.stringify(report)).not.toContain(request.prompt);
+
+    diagnostics.reportRuntimeError.mockClear();
+    vi.stubEnv('DEV', true);
+    stubRefusedSocket(['error', 'close']);
+    await expect(sendDirectCodexChat(request)).rejects.toThrow(DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE);
+    expect(diagnostics.reportRuntimeError).not.toHaveBeenCalled();
   });
 
   it('keeps the local-stack hint in development builds', async () => {

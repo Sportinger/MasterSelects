@@ -44,7 +44,11 @@ import {
   startOrResumeDirectCodexThread,
 } from './FlashBoardDirectCodexThreadSession';
 import { resolveDirectModelProfile } from './FlashBoardDirectModelProfile';
-import { DIRECT_CODEX_OPEN_TIMEOUT_MS, directCodexUnavailableMessage } from './FlashBoardDirectCodexAvailability';
+import {
+  DIRECT_CODEX_OPEN_TIMEOUT_MS,
+  directCodexUnavailableMessage,
+  reportDirectCodexUnavailable,
+} from './FlashBoardDirectCodexAvailability';
 import { getActiveAgentRequestId, runAgentRequestWrites } from '../aiTools/agentTransaction';
 import { Logger } from '../logger';
 
@@ -600,6 +604,7 @@ async function runDirectCodexChat(
     if (reportedUnavailable || request.signal?.aborted) return;
     reportedUnavailable = true;
     log.warn(`Direct socket ${event} before the turn could run; the assistant service is unreachable.`);
+    reportDirectCodexUnavailable(event);
     fail(new Error(directCodexUnavailableMessage()));
   };
   socket.addEventListener('open', () => { socketOpened = true; }, { once: true });

@@ -28,7 +28,7 @@ export function ProductAnalyticsSettings() {
     <div className="settings-group">
       <div className="settings-group-title">Privacy</div>
       <label className="settings-row">
-        <span className="settings-label">Share product usage</span>
+        <span className="settings-label">Share product usage and error reports</span>
         <input
           checked={storedPreference && !privacySignal}
           className="settings-checkbox"
@@ -38,8 +38,9 @@ export function ProductAnalyticsSettings() {
         />
       </label>
       <p className="settings-hint">
-        Sends allowlisted actions such as import, tutorial, playback, editing, and export outcomes.
-        Signed-in events may be linked to your account ID. File names, project content, media,
+        Sends allowlisted actions such as import, tutorial, playback, editing, and export outcomes,
+        and error reports (message, technical trace, page path, browser and device class) so failures
+        can be fixed. Signed-in events may be linked to your account ID. Project content, media,
         and prompts are never included.
         {privacySignal ? ' Your browser privacy signal disables this setting.' : ''}
       </p>

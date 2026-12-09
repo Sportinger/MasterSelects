@@ -59,7 +59,9 @@ export async function loadDiagnosticBuildComparison(db: AppD1Database): Promise<
       .all<DiagnosticBuildComparison['errors'][number]>();
     result.errors = errors.results.map(row => ({ ...row, message: row.message?.slice(0, 600) ?? null }));
     return result;
-  } catch {
+  } catch (error) {
+    // Unavailable must not look like "no errors": say why (a missing column once hid every comparison).
+    console.warn('[diagnostics] build comparison unavailable:', error instanceof Error ? error.message : String(error));
     return { available: false, builds: [], errors: [], legacyEvents: 0 };
   }
 }

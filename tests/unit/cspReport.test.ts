@@ -80,15 +80,16 @@ function makeContext(
 
 describe('POST /api/analytics/csp-report', () => {
   it.each([
-    ['report', 'reported', 'script-src report-only violation for inline'],
-    ['enforce', 'failed', 'script-src blocked inline'],
-  ])('distinguishes %s disposition from actual blocking', async (disposition, outcome, message) => {
+    ['report', 'csp_report_only', 'script-src report-only violation for inline'],
+    ['enforce', 'csp_violation', 'script-src blocked inline'],
+  ])('distinguishes %s disposition from actual blocking', async (disposition, failureCode, message) => {
     const { context, inserted } = makeContext(JSON.stringify({ 'csp-report': {
       'document-uri': 'https://masterselects.com/editor', 'effective-directive': 'script-src',
       'blocked-uri': 'inline', disposition,
     } }));
     expect((await onRequest(context)).status).toBe(204);
-    expect(inserted[0][COLUMN.outcome]).toBe(outcome);
+    expect(inserted[0][COLUMN.outcome]).toBe('failed');
+    expect(inserted[0][COLUMN.failureCode]).toBe(failureCode);
     expect(inserted[0][COLUMN.message]).toBe(message);
   });
 
@@ -113,7 +114,8 @@ describe('POST /api/analytics/csp-report', () => {
     expect(String(row[COLUMN.id])).toMatch(/^csp-report:/);
     expect(row[COLUMN.kind]).toBe('client_runtime');
     expect(row[COLUMN.stage]).toBe('csp_report');
-    expect(row[COLUMN.outcome]).toBe('reported');
+    expect(row[COLUMN.outcome]).toBe('failed');
+    // No disposition is not proof of report-only (see diagnosticTraffic.ts).
     expect(row[COLUMN.failureCode]).toBe('csp_violation');
     expect(row[COLUMN.component]).toBe('csp-report');
     expect(row[COLUMN.errorName]).toBe('script-src-elem');

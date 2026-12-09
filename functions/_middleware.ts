@@ -5,6 +5,7 @@ import type { AppContext, AppRouteHandler } from './lib/env';
 import { isSupportedPagePath } from '../src/routing/entryExperience';
 import { json } from './lib/db';
 import { ReviewerAccessRevokedError } from './lib/reviewerAccess';
+import { recordServerFunctionError, serverFunctionErrorResponse } from './lib/serverFunctionDiagnostics';
 
 const VISIT_RETENTION_TTL_SECONDS = 180 * 24 * 60 * 60;
 
@@ -202,7 +203,21 @@ async function trackVisit(context: AppContext): Promise<void> {
   }
 }
 
+/**
+ * Unhandled exceptions of any Function (this middleware or the route behind it) answer 500 as JSON
+ * and are recorded once per route and error per minute (serverFunctionDiagnostics.ts), in the
+ * background so the answer never waits for it. Successful upgrades and streams are not touched.
+ */
 export const onRequest: AppRouteHandler = async (context: AppContext): Promise<Response> => {
+  try {
+    return await handleRequest(context);
+  } catch (error) {
+    context.waitUntil(recordServerFunctionError(context, error));
+    return withHeaders(serverFunctionErrorResponse(context.data.requestId), context.request);
+  }
+};
+
+const handleRequest: AppRouteHandler = async (context: AppContext): Promise<Response> => {
   context.data.requestId = buildRequestId(context.request);
   context.data.guestUser = null;
   context.data.user = null;
