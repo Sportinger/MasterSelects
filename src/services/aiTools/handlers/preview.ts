@@ -5,6 +5,7 @@ import type { ToolResult } from '../types';
 import { captureFrameGrid } from '../utils';
 import { flashPreviewCanvas } from '../aiFeedback';
 import { ensureRenderForDiagnostics } from './renderOnce';
+import { waitForPreviewFrameReady } from '../../render/frameReadiness';
 import {
   captureStableRenderHostFrame,
   captureRenderHostFrame,
@@ -12,6 +13,9 @@ import {
 } from '../previewCapture';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
+
+/** How long a frame capture waits for every video layer to show the asked moment. */
+const FRAME_READY_TIMEOUT_MS = 3000;
 
 export async function handleCaptureFrame(
   args: Record<string, unknown>,
@@ -43,6 +47,9 @@ export async function handleCaptureFrame(
   }
 
   const renderDiagnostics = await ensureRenderForDiagnostics();
+  // After a jump a video layer can still show nothing or an older frame; wait until it shows this moment.
+  const frameReady = await waitForPreviewFrameReady(time ?? useTimelineStore.getState().playheadPosition,
+    { timeoutMs: FRAME_READY_TIMEOUT_MS });
 
   // Visual feedback: shutter flash on preview
   flashPreviewCanvas('shutter');
@@ -56,6 +63,7 @@ export async function handleCaptureFrame(
       data: {
         requestedMode: mode,
         renderDiagnostics,
+        frameReady,
         stabilization: {
           attempts: stabilized.attempts,
           stable: stabilized.stable,
@@ -75,12 +83,17 @@ export async function handleCaptureFrame(
       requestedMode: mode,
       ...(capture.canvasSource ? { canvasSource: capture.canvasSource } : {}),
       renderDiagnostics,
+      frameReady,
       stabilization: {
         attempts: stabilized.attempts,
         stable: stabilized.stable,
         waitedMs: stabilized.waitedMs,
       },
       dataUrl: capture.dataUrl,
+      ...(frameReady.ready ? {} : {
+        warning: `Not every video layer shows this moment yet (${frameReady.reason ?? 'not ready'}): `
+          + frameReady.missingLayers.map(layer => `${layer.clipId} ${layer.reason}`).join(', '),
+      }),
     },
   };
 }

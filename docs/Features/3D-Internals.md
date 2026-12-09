@@ -160,7 +160,9 @@ drawn as a plane. Without such a model, or outside the projector clip, models ke
 - glTF / GLB base color textures are loaded from data URIs, external image URIs, or embedded bufferViews when `baseColorTexture` and `TEXCOORD_0` are present.
 - Textured glTF / GLB materials render unlit in the native pass, matching scan/photogrammetry assets better than the simple fallback directional light.
 - The CLIP 3D tab exposes imported-model material controls: base color override, embedded texture enable/disable, lit/unlit/asset shading mode, and UV scale/offset.
+- Agents reach the same settings, plus roughness, metallic and emission, as `material.*` properties of imported model clips. Primitive meshes and 3D text ignore these settings, so they do not list them.
 - The material settings live in the clip's source (`clip.source.modelMaterialSettings`). A clip update that names them at the top level (`updateClip(id, { modelMaterialSettings })`) is moved into the source and logged, the same for camera, light and other source-owned 3D settings.
+- Roughness, metallic and emission of a mesh (the model material's `roughness`, `metallic`, `emissionColor`/`emissionStrength`, or a scene graph's `material.surface`) shape the raster too, not only the path tracer: once roughness or metallic is set, lit shading adds a GGX highlight for every light and a metallic surface reflects in its base color instead of scattering it. The highlight grows with the light's diameter: a mirror shows a large, close light as a disc, not as a single bright pixel. Without either value a mesh keeps the plain diffuse look. Emission is added in both shading modes.
 - GLB sequences normalize every frame against the first renderable frame's bounds and preload nearby playback frames; during playback, the main preview and independent edit-camera previews hold the last renderable frame while the next frame loads, avoiding center/scale jumps and black flicker.
 - GLB sequences imported into an open project are copied to `Raw/<sequence-name>/` using the original frame names; existing same-size frame files are reused instead of written again.
 - Untextured models use ambient plus directional fallback lighting.
@@ -353,6 +355,7 @@ Create a light clip on the timeline: right-click empty space on a video track an
 - Environment lights can reference an image media item as an environment map. The map lights raster meshes and strands by its diffuse irradiance (spherical harmonics), so light arrives from the map's bright side; choosing a map also sets the light color to the image's average color.
 - The Light tab exposes type, color, environment map, intensity, diameter, shadow toggle, and shadow strength.
 - Intensity, diameter, color, and shadow strength are keyframeable.
+- Agents read and set the light settings as `light.*` properties (`describeClip`, `setClipProperties`) and animate `light.intensity`, `light.diameter`, `light.shadowStrength` and the color channels `light.color.r/g/b` (0 to 1) with `setKeyframes` or `addKeyframe`. Type, color as `#rrggbb` and the shadow toggle are plain values.
 - The Transform tab controls the light position and rotation; panel lights emit along their local negative Z direction.
 - In raster, shadows fall only where strands or face cables are involved: strands shadow themselves and lit meshes, meshes shadow strands, but meshes do not shadow each other. The path tracer shadows every light.
 
