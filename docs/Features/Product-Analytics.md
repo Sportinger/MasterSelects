@@ -244,6 +244,8 @@ Migration `0020_product_analytics.sql` creates `product_analytics_events` in the
 
 `POST /api/analytics/events` accepts at most 25 events and 48 KB per request. It enforces same-origin requests, validates identifiers and timestamp skew, re-sanitizes every property, attaches the authenticated account server-side, and returns `202` with accepted/discarded counts.
 
+`INSERT OR IGNORE` skips a row that breaks a `CHECK` or `NOT NULL` constraint exactly like a duplicate, without an error. Every writer that relies on it for idempotency therefore tells the two apart: diagnostics validate rows first and insert row by row after a refused batch (`functions/lib/appDiagnosticEvents.ts`); the Fast V2 turn binding checks profile and revision first and answers a row that is still missing with `binding_rejected` (422) instead of a conflict (`functions/lib/hostedAgent/billing.ts`); the Stripe webhook counts zero changes as a duplicate only while the event's row is stored, and otherwise answers 500 so Stripe retries, and records a server error (`functions/api/stripe/webhook.ts`). The other uses (product analytics, guest welcome credit, website credit offer, developer chat) write only validated or constant values and read the outcome back.
+
 Apply the migration before deploying Pages Functions that write or query the table:
 
 ```bash
