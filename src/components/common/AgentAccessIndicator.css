@@ -1,0 +1,67 @@
+/* Shown for as long as agent access is on; above dialogs, so it is never covered.
+   It sits in the free middle of the menu bar, where it hides no control. */
+.agent-access-indicator {
+  position: fixed;
+  left: 50%;
+  top: max(2px, env(safe-area-inset-top));
+  z-index: calc(var(--z-tooltip) + 1);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: calc(100vw - 24px);
+  padding: 1px 2px 1px 10px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+.agent-access-indicator-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--warning);
+}
+
+.agent-access-indicator-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-access-indicator-calls {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-access-indicator-button {
+  flex: 0 0 auto;
+  min-height: 20px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.agent-access-indicator-button:hover {
+  background: var(--bg-hover);
+}
+
+.agent-access-indicator-button:focus {
+  outline: none;
+}
+
+.agent-access-indicator-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

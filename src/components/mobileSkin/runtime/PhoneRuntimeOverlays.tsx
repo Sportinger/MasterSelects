@@ -2,6 +2,7 @@
 // dialogs from anywhere (relink media, legacy import target, source fit), so the phone skin must
 // keep them mounted or those flows would wait forever on a dialog nobody renders.
 
+import { AgentAccessIndicator } from '../../common/AgentAccessIndicator';
 import { EditRejectedToast } from '../../common/EditRejectedToast';
 import { HistoryActionToast } from '../../common/HistoryActionToast';
 import { LiveInputReconnectPrompt } from '../../common/LiveInputReconnectPrompt';
@@ -41,6 +42,7 @@ export function PhoneRuntimeOverlays({
       <EditRejectedToast />
       <ProjectMediaCopyToast />
       <WholeDecodeNotice />
+      <AgentAccessIndicator />
     </>
   );
 }

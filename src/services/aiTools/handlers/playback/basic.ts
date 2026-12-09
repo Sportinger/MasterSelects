@@ -85,16 +85,20 @@ export async function handleSetClipSpeed(
   };
 }
 
+// With an open project, undo goes through the project repository and finishes asynchronously:
+// wait for it, and say so when there was nothing to take back instead of reporting success.
 export async function handleUndo(): Promise<PlaybackToolResult> {
-  historyUndo();
+  const result = await historyUndo();
+  if (!result) return { success: false, error: 'Nothing was undone: the history has no earlier step, or an edit gesture is still open.' };
   flashPreviewCanvas('undo');
-  return { success: true, data: { action: 'undo' } };
+  return { success: true, data: { action: 'undo', label: result.label } };
 }
 
 export async function handleRedo(): Promise<PlaybackToolResult> {
-  historyRedo();
+  const result = await historyRedo();
+  if (!result) return { success: false, error: 'Nothing was redone: there is no undone step to restore, or an edit gesture is still open.' };
   flashPreviewCanvas('redo');
-  return { success: true, data: { action: 'redo' } };
+  return { success: true, data: { action: 'redo', label: result.label } };
 }
 
 export async function handleAddMarker(

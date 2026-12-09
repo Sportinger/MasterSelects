@@ -218,6 +218,7 @@ When recording is enabled:
 - Copying whole clips preserves audio edits and effect automation, retargets curves to the copied effects, and gives each copy independent Bezier handles.
 - If the clipboard does not contain keyframes, paste falls back to the clip clipboard flow.
 - Removing an effect also removes every `effect.{effectId}.*` keyframe owned by that effect, so deleted effect curves disappear from Graph mode immediately.
+- Removing a clip, or the track it sits on, removes all of its keyframes with it, whichever way it is deleted (keyboard, menu, tools or `removeClip`). Nothing stays behind in the project or in undo snapshots.
 
 ### Disable / Toggle Off
 
