@@ -312,6 +312,7 @@ function createRestoredTrack(track: HistoryTimelineTrackEditState): TimelineTrac
     ...(track.trackGroupId ? { trackGroupId: track.trackGroupId } : {}),
     audioState: clonePlain(track.audioState),
     midiInstrument: clonePlain(track.midiInstrument),
+    ...(track.projector ? { projector: { ...track.projector } } : {}),
   };
 }
 

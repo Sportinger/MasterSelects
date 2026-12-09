@@ -260,6 +260,7 @@ export function convertProjectCompositionToStore(
         audioState: t.audioState ? structuredClone(t.audioState) : undefined,
         midiInstrument: t.midiInstrument ? structuredClone(t.midiInstrument) : undefined,
         ...(t.trackGroupId ? { trackGroupId: t.trackGroupId } : {}),
+        ...(t.projector ? { projector: { ...t.projector } } : {}),
       })),
       ...(pc.trackGroups?.length
         ? { trackGroups: pc.trackGroups.map(group => ({ ...group, labelColor: group.labelColor as LabelColor | undefined })) }

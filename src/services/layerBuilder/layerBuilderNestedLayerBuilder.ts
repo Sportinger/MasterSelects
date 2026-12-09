@@ -34,6 +34,8 @@ import { bindTerrainLayer } from '../planarTracking/terrainLayerBindings';
 import { buildNestedFlockOverlayLayer, buildNestedLayerBuilderFlockLayer } from './layerBuilderFlockLayers';
 import { buildStrandsOverlayLayers } from './layerBuilderStrandsLayers';
 import { applyCompositionContentTiming, getCompositionContentTiming } from './freeRunLayerTiming';
+import { ProjectorTrackCollector } from '../projectorTrack/projectorTrackLayers';
+import { findActiveNestedClip } from './layerBuilderNestedActiveClip';
 import { buildSlotOutputLayers, isSlotOutputClip } from '../layerPlayback/slotOutput';
 
 const log = Logger.create('LayerBuilderNestedLayers');
@@ -152,9 +154,11 @@ export function buildLayerBuilderNestedLayers(params: BuildNestedLayersParams): 
 
   const nestedVideoTracks = clip.nestedTracks.filter(t => t.type === 'video' && t.visible !== false);
   const layers: Layer[] = [];
+  const projectors = new ProjectorTrackCollector();
 
   for (let i = 0; i < nestedVideoTracks.length; i++) {
     const nestedTrack = nestedVideoTracks[i];
+    projectors.begin(nestedTrack, layers);
     const transitionLayers = buildLayerBuilderNestedTransitionLayers({
       parentClip: clip,
       nestedTrack,
@@ -167,28 +171,8 @@ export function buildLayerBuilderNestedLayers(params: BuildNestedLayersParams): 
       continue;
     }
 
-    const nestedClip = clip.nestedClips.find(
-      nc =>
-        nc.trackId === nestedTrack.id &&
-        clipTime >= nc.startTime &&
-        clipTime < nc.startTime + nc.duration,
-    );
-
-    if (!nestedClip) {
-      const clipsOnTrack = clip.nestedClips.filter(nc => nc.trackId === nestedTrack.id);
-      if (clipsOnTrack.length > 0) {
-        log.debug('No active clip on track at time', {
-          trackId: nestedTrack.id,
-          clipTime,
-          clipsOnTrack: clipsOnTrack.map(nc => ({
-            name: nc.name,
-            startTime: nc.startTime,
-            endTime: nc.startTime + nc.duration,
-          })),
-        });
-      }
-      continue;
-    }
+    const nestedClip = findActiveNestedClip(clip.nestedClips, nestedTrack.id, clipTime);
+    if (!nestedClip) continue;
 
     const nestedLocalTime = clipTime - nestedClip.startTime;
     const nestedLayer = buildNestedClipLayer(nestedClip, nestedLocalTime, params);
@@ -208,7 +192,8 @@ export function buildLayerBuilderNestedLayers(params: BuildNestedLayersParams): 
     }
   }
 
-  return layers;
+  return projectors.finish(layers, { compositionId: clip.compositionId || clip.id, time: clipTime,
+    frameRate: ctx.compositionById.get(clip.compositionId || '')?.frameRate, clips: clip.nestedClips });
 }
 
 export function buildLayerBuilderNestedCompLayer(

@@ -8,6 +8,7 @@ import type {
   TrackAudioState,
 } from '../../../types';
 import type { MidiInstrument } from '../../../types/midiClip';
+import type { TrackProjectorSettings } from '../../../types/trackProjector';
 import type { LabelColor } from '../../mediaStore/types';
 
 export interface TrackActions {
@@ -16,6 +17,8 @@ export interface TrackActions {
   reorderTrack: (trackId: string, targetTrackId: string, placeBelow: boolean) => void;
   renameTrack: (id: string, name: string) => void;
   setTrackLabelColor: (id: string, labelColor: LabelColor) => void;
+  /** Turns a video track into a projector track (patch) or back (null). */
+  setTrackProjector: (id: string, patch: Partial<TrackProjectorSettings> | null) => void;
   setTrackMuted: (id: string, muted: boolean) => void;
   setTrackVisible: (id: string, visible: boolean) => void;
   setTrackSolo: (id: string, solo: boolean) => void;

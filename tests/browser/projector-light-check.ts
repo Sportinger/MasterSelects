@@ -24,7 +24,7 @@ try {
   const turnY = new Float32Array([cy, 0, sy, 0, 0, 1, 0, 0, -sy, 0, cy, 0, 0, 0, 0, 1]), turnX = new Float32Array([1, 0, 0, 0, 0, cp, -sp, 0, 0, sp, cp, 0, 0, 0, 0, 1]);
   const size = meta.maxDim, camera = { viewport: { width, height }, viewMatrix: multiplyMat4(turnX, multiplyMat4(turnY, move)),
     projectionMatrix: new Float32Array([f * height / width, 0, 0, 0, 0, f, 0, 0, 0, 0, far / (near - far), -1, 0, 0, near * far / (near - far), 0]) } as unknown as SceneCamera;
-  const params = Object.fromEntries(['gauze', 'exposure', 'contrast', 'size', 'offsetX', 'offsetY', 'lumens'].flatMap(key => query.has(key) ? [[key, number(key, 0)]] : []));
+  const params = Object.fromEntries(['gauze', 'roomLight', 'exposure', 'contrast', 'size', 'offsetX', 'offsetY', 'lumens'].flatMap(key => query.has(key) ? [[key, number(key, 0)]] : []));
   const layers = [
     { kind: 'projector', layerId: 'p', opacity: 1, sourceWidth: bitmap.width, sourceHeight: bitmap.height, projectorParams: { ...params, fit: query.get('fit') ?? 'cover' } },
     { kind: 'model', layerId: 'm', opacity: 1, modelUrl: url, worldMatrix: new Float32Array([size, 0, 0, 0, 0, size, 0, 0, 0, 0, size, 0, ...meta.center, 1]) },

@@ -1,5 +1,6 @@
 // CompositionRenderer - Evaluates any composition at a given time and returns renderable layers
 // This enables multiple previews showing different compositions simultaneously
+import { ProjectorTrackCollector } from './projectorTrack/projectorTrackLayers';
 import { Logger } from './logger';
 import type {
   SerializableClip,
@@ -385,9 +386,11 @@ class CompositionRendererService {
       useTimelineStore.getState().getInterpolatedVectorAnimationSettings(clipId, localTime);
     const getClipKeyframes = (clipId: string) => activeClipKeyframes?.get(clipId);
 
+    const projectors = new ProjectorTrackCollector();
     for (let trackIndex = 0; trackIndex < videoTracks.length; trackIndex++) {
       const track = videoTracks[trackIndex];
       if (!track.visible) continue;
+      projectors.begin(track, layers);
 
       const transitionLayers = buildCompositionTransitionLayersForTrack({
         compositionId,
@@ -486,7 +489,7 @@ class CompositionRendererService {
 
     pauseInactiveCompositionVideos(sources, activeVideoSourceClipIds);
 
-    return layers;
+    return projectors.finish(layers, { compositionId, time, frameRate: composition.frameRate, clips });
   }
 
   /**

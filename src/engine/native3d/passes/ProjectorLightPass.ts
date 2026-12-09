@@ -137,7 +137,7 @@ export class ProjectorLightPass {
     const fit = plan.fit === 2 ? [1, 1] : (plan.fit === 0) === (ratio > 1) ? [1 / ratio, 1] : [1, ratio];
     data.set([fit[0] / plan.size, fit[1] / plan.size, -plan.offsetX * fit[0] / plan.size, plan.offsetY * fit[1] / plan.size], 36);
     data.set([...meta.atlas, meta.probeCount, meta.cells[0] * meta.cells[1]], 40);
-    data.set(meta.cells, 44);
+    data.set([...meta.cells, plan.roomLight], 44);
     meta.tiles.slice(0, 8).forEach((tile, index) => data.set([tile.x, tile.y, tile.size, tile.sigma], 48 + index * 4));
     const uniform = (white: boolean) => {
       const buffer = device.createBuffer({ size: UNIFORM_FLOATS * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });

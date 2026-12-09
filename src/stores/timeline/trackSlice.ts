@@ -35,6 +35,7 @@ import {
   updateEffectStackParams,
   withAudioExportPreflightMeasurementHistory,
 } from './tracks/trackAudioState';
+import { createTrackProjectorActions } from './tracks/trackProjectorActions';
 
 const log = Logger.create('TrackSlice');
 
@@ -175,6 +176,7 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
     });
   },
 
+  ...createTrackProjectorActions(set, get),
   setTrackMuted: (id, muted) => {
     const { tracks } = get();
     const track = tracks.find(t => t.id === id);

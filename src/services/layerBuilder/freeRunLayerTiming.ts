@@ -13,7 +13,8 @@ import {
   indexFreeRunGroupWindows,
   resolveFreeRunTrackGroups,
 } from '../freeRun/freeRunTargets';
-import { createFrameContextAtTime, createFreeRunPlaybackContext } from './FrameContext';
+import { ProjectorTrackCollector } from '../projectorTrack/projectorTrackLayers';
+import { createFrameContextAtTime, createFreeRunPlaybackContext, isVideoTrackRenderVisible } from './FrameContext';
 import type { FrameContext } from './types';
 import { getVisibleVideoTrackPlaybackClipsAtTime } from './videoSyncTransitionQueries';
 
@@ -164,7 +165,7 @@ export function getVideoSyncPlaybackClips(ctx: FrameContext): Array<{ clip: Time
  * One preview layer build over the video tracks. Clocks the build does not sample stop
  * at its end (their element left the picture). Tracks of free-run groups build at their
  * group clock, and their layers' effects read it as timeline time; tracks of a group out
- * of range show nothing.
+ * of range show nothing. The layers of a projector track become its one projector layer.
  */
 export function buildFreeRunAwareTrackLayers(
   ctx: FrameContext,
@@ -178,7 +179,11 @@ export function buildFreeRunAwareTrackLayers(
       const frame = trackFrames.get(track.id);
       if (frame === null) return;
       const firstTrackLayer = layers.length;
-      buildTrack(track.id, layerIndex, frame?.ctx ?? ctx, layers);
+      const trackCtx = frame?.ctx ?? ctx;
+      const projector = track.projector && isVideoTrackRenderVisible(ctx, track.id) ? new ProjectorTrackCollector() : null;
+      projector?.begin(track, layers);
+      buildTrack(track.id, layerIndex, trackCtx, layers);
+      projector?.finish(layers, { compositionId: ctx.activeCompId, time: trackCtx.playheadPosition, frameRate: ctx.frameRate, clips: ctx.clips });
       for (let index = firstTrackLayer; frame && index < layers.length; index++) {
         layers[index].effectTimeSeconds = frame.time;
       }

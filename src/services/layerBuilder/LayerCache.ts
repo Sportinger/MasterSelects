@@ -13,6 +13,8 @@ import { freeRunClock } from '../freeRun/freeRunClock';
 import { getSessionFrameProviderRevision } from '../mediaRuntime/registry';
 import { scrubSettleState } from '../scrubSettleState';
 
+import { getProjectionPictureRevision } from '../../engine/native3d/projector/projectionPicture';
+
 const log = Logger.create('LayerCache');
 
 /**
@@ -47,6 +49,7 @@ export class LayerCache {
   private lastFrameProviderRevision = -1;
   private lastScrubSettleRevision = -1;
   private lastLiveColorRevision = -1;
+  private lastProjectionPictureRevision = -1;
 
   // Stats for debugging
   private cacheHits = 0;
@@ -100,7 +103,12 @@ export class LayerCache {
     const liveColorRevision = getLiveColorPreviewRevision();
     const liveColorChanged = liveColorRevision !== this.lastLiveColorRevision;
 
+    // A loaded light bake sets the picture format of projector tracks.
+    const projectionPictureRevision = getProjectionPictureRevision();
+    const projectionPictureChanged = projectionPictureRevision !== this.lastProjectionPictureRevision;
+
     const needsRebuild = !this.cacheValid ||
+      projectionPictureChanged ||
       clipsChanged ||
       tracksChanged ||
       trackGroupsChanged ||
@@ -146,6 +154,7 @@ export class LayerCache {
     this.lastFrameProviderRevision = frameProviderRevision;
     this.lastScrubSettleRevision = scrubSettleRevision;
     this.lastLiveColorRevision = liveColorRevision;
+    this.lastProjectionPictureRevision = projectionPictureRevision;
 
     return { useCache: false, layers: [] };
   }

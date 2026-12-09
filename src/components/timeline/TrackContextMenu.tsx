@@ -18,6 +18,7 @@ import {
   type TrackContextMenuCommand,
   type TrackColorSwatchCommand,
 } from './utils/trackContextMenu';
+import { TrackProjectorMenuItem } from './TrackProjectorMenuItem';
 import { trackGroupIdFromRowId } from '../../types/trackGroup';
 import { TrackGroupRowMenuItems, TrackGroupTrackMenuItems } from './trackGroups/TrackGroupContextMenuItems';
 
@@ -190,6 +191,7 @@ export function TrackContextMenu({ menu, onClose }: TrackContextMenuProps) {
       </div>
       <div className="context-menu-separator" />
       <TrackGroupTrackMenuItems trackId={menuTrackId} onClose={onClose} />
+      <TrackProjectorMenuItem trackId={menuTrackId} onClose={onClose} />
       <div className="context-menu-item has-submenu" onMouseEnter={handleSubmenuHover} onMouseLeave={handleSubmenuLeave}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span

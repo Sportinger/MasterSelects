@@ -16,6 +16,7 @@ import {
   type TransitionCompositionSourceResolver,
 } from '../../../services/layerBuilder/layerBuilderTransitionComposition';
 import { createTransitionNestedCompositionLayers } from '../../../services/layerBuilder/transitionNestedCompositionLayer';
+import { ProjectorTrackCollector } from '../../../services/projectorTrack/projectorTrackLayers';
 import type { ExportClipStateLike } from './contracts';
 import { buildNestedBaseLayer, getClipKeyframes } from './baseLayers';
 import { buildFlockLayerSource } from '../../../services/layerBuilder/layerBuilderFlockLayers';
@@ -256,11 +257,13 @@ export function buildNestedLayersForExport(
     height: composition?.height ?? 1080,
   };
   const layers: Layer[] = [];
+  const projectors = new ProjectorTrackCollector();
 
   for (let i = 0; i < nestedVideoTracks.length; i++) {
     const nestedTrack = nestedVideoTracks[i];
     if (nestedTrack.visible === false) continue;
     if (nestedAnyVideoSolo && !nestedTrack.solo) continue;
+    projectors.begin(nestedTrack, layers);
 
     const activeTransition = findActiveTransitionPlanForTrack({
       clips: clip.nestedClips,
@@ -328,7 +331,8 @@ export function buildNestedLayersForExport(
     }
   }
 
-  return layers;
+  return projectors.finish(layers, { compositionId: clip.compositionId || clip.id, time: nestedTime,
+    frameRate: composition?.frameRate, clips: clip.nestedClips });
 }
 
 function buildNestedLayerForExport(

@@ -263,6 +263,7 @@ function TimelineHeaderComponent({
               {track.name}
             </span>
           )}
+          {track.projector && <span className="track-projector-badge" title="Projector track: right-click for its light settings">PROJ</span>}
           {isMixerTrack && (
             <TimelineHeaderMixerMainControls
               audioHeaderDensity={audioHeaderDensity}

@@ -65,6 +65,8 @@ export interface ProjectTrack {
   midiInstrument?: MidiInstrument;
   // Direct enclosing track group (ProjectComposition.trackGroups)
   trackGroupId?: string;
+  // Projector track settings
+  projector?: import('../../../types/trackProjector').TrackProjectorSettings;
 }
 
 /** Track group (folder) of a composition's track list; organisation only. */
