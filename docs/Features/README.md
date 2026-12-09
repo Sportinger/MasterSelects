@@ -207,7 +207,10 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Media Downloads](./Download-Panel.md) | yt-dlp-backed downloads, platform mapping, and cookie retry behavior |
 | [Screen Capture](./Screen-Capture.md) | Screen/window/tab recording, audio mixing, recovery, and diagnostics; the WebCodecs crop/scale tier is currently disabled |
 | [Projects and saving](./Project-Persistence.md) | Continuous saving, project handoff, storage backends, media relinking, archives and recovery |
-| [Export](./Export.md) | The Export panel: WebCodecs Fast, HTMLVideo Precise, FFmpeg CPU and HAP GPU video, animated GIF, stills and image sequences, audio-only, FCPXML, and project presets |
+| [Export](./Export.md) | Your first video file, which file for what, and the way to the other export pages |
+| [The Export panel](./Export-Panel.md) | Every control from presets to the Export button, the four methods and batch export |
+| [Formats](./Export-Formats.md) | Video, transparent video, GIF, pictures, sound and FCPXML |
+| [When an export goes wrong](./Export-Problems.md) | Common problems, very long films and Linux codecs |
 | [Native Helper](./Native-Helper.md) | Local HTTP/WebSocket APIs, auth startup token, and helper-backed flows |
 
 <!-- planned:
@@ -313,6 +316,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Timeline internals](./Timeline-Internals.md) | Store, components, canvas drawing, large compositions and playback |
 | [Timeline edits: inside](./Timeline-Edit-Internals.md) | Clip types, edit operations, tools, multicam and parenting |
 | [Freeze, loop and warp: inside](./Timeline-Retiming-Internals.md) | The contracts of the three retiming modes |
+| [Export internals](./Export-Internals.md) | Panel behavior, disk exports, codecs, GIF, audio, image, HAP, FFmpeg and FCPXML paths |
+| [Fast and Precise export: inside](./Export-Decoding-Internals.md) | How the browser export reads, renders and encodes frames |
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |
 | [Transition Compositions](./Transition-Compositions.md) | Mapped-v3 transition source layout, templates, parity, and explicit legacy upgrades |
 | [Audio architecture](./Audio-Workstation.md) | Audio architecture, timeline detail mode, docked mixer, artifact refs, and analysis efficiency |

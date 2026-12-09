@@ -1,4 +1,4 @@
-// Docs picture: the Export panel top to bottom for docs/Features/Export.md (assets/export/export-panel.webp),
+// Docs picture: the Export panel top to bottom for docs/Features/Export-Panel.md (assets/export/export-panel.webp),
 // with numbered callouts on its sections. Needs a running editor (Vite dev server, default
 // http://localhost:5173): it makes a new project, opens the Export tab in a tall window so the whole
 // panel fits, and prints the docs <figure> to paste into the page.
