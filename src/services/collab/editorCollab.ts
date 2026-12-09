@@ -45,6 +45,7 @@ import type { LanAccess } from './lan/lanLine';
 import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
 import { createInvitation, dialRoom, openRoom, RoomSocket } from './roomSocket';
 import { TransferMeter } from './media/transferMeter';
+import { cloudRoomRefusal } from './cloudRoomRefusal';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 
@@ -430,13 +431,7 @@ export function start(
         setState(state => ({
           messages: [
             ...state.messages,
-            {
-              id: crypto.randomUUID(),
-              text: 'The always-on cloud room is not available for this project.',
-              ...(hasCollabFeature('cloud')
-                ? { detail: 'Someone who manages it can switch on Keep in the cloud in People in this project.' }
-                : {}),
-            },
+            { id: crypto.randomUUID(), ...cloudRoomRefusal(hasCollabFeature('cloud')) },
           ],
         }));
       },

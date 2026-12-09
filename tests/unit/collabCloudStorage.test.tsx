@@ -5,6 +5,7 @@ import type { CloudView } from '../../src/collab/cloudView';
 const room = vi.hoisted(() => ({ setRoomMode: vi.fn() }));
 vi.mock('../../src/services/collab/editorCollab', () => room);
 import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
+import { cloudRoomRefusal } from '../../src/services/collab/cloudRoomRefusal';
 
 const base: CloudView = {
   tier: 'off', manages: true, payer: null, offeredToYou: false, offeredTo: null, bytes: 2 * 1024 ** 3, creditsPerMonth: 80, creditsThisMonth: 44,
@@ -89,4 +90,12 @@ describe('Keep in the cloud, in the dialog', () => {
     await show({ ...base, manages: false });
     expect(screen.queryByRole('region')).toBeNull();
   });
+});
+
+it('tells a refused move into the cloud where to switch Keep in the cloud on, only where the server offers it', () => {
+  expect(cloudRoomRefusal(true)).toEqual({
+    text: 'The always-on cloud room is not available for this project.',
+    detail: 'Someone who manages it can switch on Keep in the cloud in People in this project.',
+  });
+  expect(cloudRoomRefusal(false)).toEqual({ text: 'The always-on cloud room is not available for this project.' });
 });
