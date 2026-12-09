@@ -4,7 +4,7 @@
    * MasterSelects wordmark with a small kicker, round buttons, blue for actions, gold for credits.
    * The frame stays dark in every theme, so the gold and the wordmark use their dark-theme values here.
    */
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog {
     --credit-gold: var(--gold-300);
     --credit-gold-dim: color-mix(in srgb, var(--gold-300) 14%, transparent);
     --credit-gold-border: color-mix(in srgb, var(--gold-300) 42%, transparent);
@@ -28,18 +28,85 @@
     text-align: left;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-wide {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-wide {
     width: min(840px, 94vw);
     max-width: 94vw;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-plans {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-plans {
     width: min(1100px, 94vw);
     max-width: 94vw;
   }
 
+  /*
+   * The frame is dark in every theme, so the theme tokens inside it are the dark ones too: parts that use them
+   * (the purchase consent, the price list, the sharing window) stay readable in the light, midnight and custom
+   * themes. `:root` makes these rules outrank the light-theme frame of .welcome-overlay (WelcomeOverlay.css),
+   * whatever order the style sheets load in. The values are the :root values of src/styles/tokens.css.
+   */
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog {
+    --accent: var(--blue-500);
+    --accent-danger: var(--red-300);
+    --accent-dim: rgba(45, 140, 235, 0.15);
+    --accent-hover: var(--blue-400);
+    --accent-primary: var(--accent);
+    --accent-subtle: rgba(45, 140, 235, 0.1);
+    --accent-timeline: #2997E5;
+    --accent-timeline-hover: var(--blue-600);
+    --bg-active: var(--gray-550);
+    --bg-elevated: var(--gray-650);
+    --bg-hover: var(--gray-600);
+    --bg-input: var(--gray-750);
+    --bg-overlay: rgba(0, 0, 0, 0.7);
+    --bg-overlay-light: rgba(0, 0, 0, 0.4);
+    --bg-primary: var(--gray-900);
+    --bg-secondary: var(--gray-800);
+    --bg-tertiary: var(--gray-700);
+    --border-color: var(--gray-950);
+    --border-strong: var(--gray-400);
+    --border-subtle: var(--gray-500);
+    --danger: var(--red-600);
+    --danger-border: rgba(239, 68, 68, 0.3);
+    --danger-dim: rgba(239, 68, 68, 0.15);
+    --danger-light: var(--red-400);
+    --danger-subtle: rgba(239, 68, 68, 0.1);
+    --info: var(--blue-300);
+    --info-dim: rgba(96, 165, 250, 0.15);
+    --purple: var(--purple-500);
+    --purple-dim: rgba(139, 92, 246, 0.15);
+    --purple-light: var(--purple-400);
+    --scrollbar-thumb: var(--border-strong);
+    --scrollbar-thumb-hover: var(--text-muted);
+    --scrollbar-track: var(--bg-secondary);
+    --shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.5);
+    --success: var(--green-600);
+    --success-dim: rgba(34, 197, 94, 0.15);
+    --success-light: var(--green-400);
+    --success-subtle: rgba(34, 197, 94, 0.1);
+    --text-disabled: var(--gray-300);
+    --text-inverse: #000000;
+    --text-muted: var(--gray-250);
+    --text-primary: var(--gray-50);
+    --text-secondary: var(--gray-150);
+    --veil-1: rgba(255, 255, 255, 0.04);
+    --veil-2: rgba(255, 255, 255, 0.06);
+    --veil-3: rgba(255, 255, 255, 0.09);
+    --veil-4: rgba(255, 255, 255, 0.12);
+    --veil-5: rgba(255, 255, 255, 0.18);
+    --veil-border: rgba(255, 255, 255, 0.12);
+    --veil-border-strong: rgba(255, 255, 255, 0.20);
+    --veil-border-subtle: rgba(255, 255, 255, 0.09);
+    --warning: var(--amber-500);
+    --warning-dim: rgba(245, 158, 11, 0.15);
+    --warning-light: var(--amber-400);
+  }
+
   /* Only takes the first focus, so that Tab starts in the dialog. */
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog:focus {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog:focus {
     outline: none;
   }
 
@@ -69,21 +136,21 @@
     padding: 24px 26px 6px;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand {
     font-size: 27px;
     font-weight: 800;
     letter-spacing: -0.045em;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-master {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-master {
     color: #ffffff;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-selects {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-selects {
     color: #b4b8be;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-title {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-title {
     margin-top: 4px;
     color: var(--ms-menu-muted);
     font-size: 11px;
@@ -91,7 +158,7 @@
     letter-spacing: 0.16em;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button {
     min-width: 0;
     height: 38px;
     border-color: rgba(255, 255, 255, 0.12);
@@ -101,7 +168,7 @@
     font-weight: 600;
   }
 
-  :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button:hover {
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button:hover {
     border-color: rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.09);
   }
