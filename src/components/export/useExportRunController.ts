@@ -657,6 +657,7 @@ export function useExportRunController({
       if (includeAudio) {
         return handleExportAudioOnly();
       }
+      setError('Nothing to export: turn on Video or Audio.');
       return;
     }
 
@@ -671,7 +672,7 @@ export function useExportRunController({
     }
 
     return handleFFmpegExport();
-  }, [encoder, ensureStoryboardVideoExportAllowed, handleBrowserGifExport, handleExportAudioOnly, handleExportFCPXML, handleFFmpegExport, handleTextureExport, handleRenderFrame, handleRenderImageSequence, handleWebCodecsExport, includeAudio, isGifMode, isImageMode, isImageSequenceMode, isWebCodecsEncoder, isXmlMode, videoEnabled]);
+  }, [encoder, ensureStoryboardVideoExportAllowed, handleBrowserGifExport, handleExportAudioOnly, handleExportFCPXML, handleFFmpegExport, handleTextureExport, handleRenderFrame, handleRenderImageSequence, handleWebCodecsExport, includeAudio, isGifMode, isImageMode, isImageSequenceMode, isWebCodecsEncoder, isXmlMode, setError, videoEnabled]);
 
   return {
     handleCancel,

@@ -83,6 +83,8 @@ While it runs, the preview shows the frame being written.
 - **Cancel** throws the run away.
 - **Finish File Early** keeps what is done so far as a working file.
 
+If an export cannot start, a red note under the button says why, for example when the browser refuses the save dialog or neither **Video** nor **Audio** is on.
+
 ## Methods
 
 | Method | Use it for |

@@ -176,7 +176,7 @@ export function ExportPanel() {
     specialContainer, setSpecialContainer,
     isExporting, progress,
     ffmpegProgress, exportPhase,
-    error,
+    error, setError,
     isSupported, isAudioSupported, audioCodec,
     isFFmpegSupported, isFFmpegMultiThreaded,
     handleResolutionChange, loadFFmpeg,
@@ -690,8 +690,12 @@ export function ExportPanel() {
       void runBatch();
       return;
     }
-    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); });
-  }, [batchActive, confirmExportFits, containerFormat, filename, handlePrimaryExport, runBatch]);
+    // A failing check (e.g. a save picker the browser refuses) must reach the panel, not vanish.
+    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); }, (failure: unknown) => {
+      log.error('Export did not start', failure);
+      setError(`Export did not start: ${failure instanceof Error ? failure.message : String(failure)}`);
+    });
+  }, [batchActive, confirmExportFits, containerFormat, filename, handlePrimaryExport, runBatch, setError]);
 
   const handleToggleBatchMode = useCallback(() => {
     if (isBatchRunning) return;
