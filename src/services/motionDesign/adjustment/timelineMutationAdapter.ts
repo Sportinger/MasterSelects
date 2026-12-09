@@ -319,7 +319,9 @@ function planCreate(
   if (occupant) {
     throw mutationError(
       'MD7_ADJUSTMENT_TRACK_OCCUPIED',
-      `Track ${track.name} already holds "${occupant.name}" from ${occupant.startTime.toFixed(3)}s to ${(occupant.startTime + occupant.duration).toFixed(3)}s. Use a free track (createTrack) or another startTime.`,
+      `Track ${track.name} already holds "${occupant.name}" `
+        + `from ${occupant.startTime.toFixed(3)}s to ${(occupant.startTime + occupant.duration).toFixed(3)}s. `
+        + 'Use a free track (createTrack) or another startTime.',
       [occupant.id],
     );
   }

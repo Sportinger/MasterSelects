@@ -64,7 +64,11 @@ export async function handleCreateSolidClip(args: Record<string, unknown>): Prom
     if (!clipId) return fail('Could not create the solid clip.');
     const name = typeof args.name === 'string' && args.name.trim() ? args.name.trim() : color === BLANK_CLIP_COLOR ? 'Blank' : undefined;
     if (name) useTimelineStore.getState().updateClip(clipId, { name });
-    return { success: true, data: { clipId, trackId: track.id, start, duration, color, ...describeSolidSize(clipId), ...describeTrackReroute(track.id, clipId) } };
+    return {
+      success: true,
+      // The reroute comes early and overrides trackId, so a shortened result still says where the clip went.
+      data: { clipId, trackId: track.id, ...describeTrackReroute(track.id, clipId), start, duration, color, ...describeSolidSize(clipId) },
+    };
   } catch (error) {
     return fail(error instanceof Error ? error.message : String(error));
   }

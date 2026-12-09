@@ -1,9 +1,8 @@
 import type { ClipboardActions, SliceCreator, ClipboardClipData, Keyframe } from './types';
-import type { TimelineClip } from '../../types';
 import { createEffectProperty, type AnimatableProperty } from '../../types/animationProperties';
 import { ensureColorCorrectionState } from '../../types/colorCorrection';
 import { Logger } from '../../services/logger';
-import { captureSnapshot, endBatch, startBatch } from '../historyStore';
+import { captureSnapshot } from '../historyStore';
 import { generateEffectId } from './helpers/idGenerator';
 import { blobUrlManager } from './helpers/blobUrlManager';
 import { cloneClipNodeGraph } from '../../services/nodeGraph';
@@ -32,8 +31,7 @@ import {
   getClipboardTargetClipIds,
   parseClipboardEffectKeyframeProperty,
 } from './clipboard/clipboardEffectKeyframes';
-import { addNewClips } from './helpers/newClipPlacement';
-import { captureEditorTransactionBinding } from '../../services/project/repository/transaction/editorTransactionBinding';
+import { commitPastedClips } from './clipboard/clipboardPasteCommit';
 const log = Logger.create('Clipboard');
 function randomSuffix(): string { return Math.random().toString(36).substr(2, 5); }
 export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) => ({
@@ -161,7 +159,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
   },
 
   pasteClips: (options) => {
-    const { clipboardData, playheadPosition, tracks, clipKeyframes, updateDuration, invalidateCache, targetTrackIdByType } = get();
+    const { clipboardData, playheadPosition, tracks, clipKeyframes, targetTrackIdByType } = get();
 
     if (!clipboardData || clipboardData.length === 0) {
       log.debug('No clipboard data to paste');
@@ -194,26 +192,8 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    // Add new clips and keyframes to state. Copies without room go to a free track; lower pictures first.
-    // One batch makes the paste, with any track it creates, one undo step; in a repository
-    // session it is one transaction (captureSnapshot does nothing there).
-    const trackIndex = (clip: TimelineClip) => tracks.findIndex(track => track.id === clip.trackId);
-    const historyBatch = startBatch('Paste clips');
-    // Loading the pasted media finishes later; those writes join the paste while it is open and
-    // otherwise land as a background revision, never as an extra Undo step of their own.
-    const transaction = captureEditorTransactionBinding('Paste clips');
-    const setLate = (patch: Parameters<typeof set>[0]) => transaction.runLate(() => set(patch));
-    try {
-      set({
-        ...addNewClips(get(), newClips.toSorted((a, b) => trackIndex(b) - trackIndex(a))),
-        clipKeyframes: newKeyframes,
-        selectedClipIds: new Set(newClips.map(c => c.id)),
-      });
-      updateDuration();
-      invalidateCache();
-    } finally {
-      if (historyBatch.opened) endBatch();
-    }
+    // One Undo step with any track it creates; media that loads later never becomes a step of its own.
+    const setLate = commitPastedClips({ set, get }, newClips, newKeyframes);
 
     log.info('Pasted clips', { count: newClips.length, ids: newClips.map(c => c.id) });
 
