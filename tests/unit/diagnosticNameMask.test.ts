@@ -92,6 +92,13 @@ describe('diagnostic name mask', () => {
     expect(createKnownNameMatcher(['ab', 'Video 2'])).toBeNull();
   });
 
+  it('skips known names that are message words, label words or log module names, so the message stays readable', () => {
+    const known = createKnownNameMatcher(['Export', 'Datei', 'Clips', 'ExportRunController', 'Anna'], ['ExportRunController', 'FrameExporter']);
+    expect(maskDiagnosticText('Export failed in ExportRunController for Anna', known)).toBe('Export failed in ExportRunController for <name>');
+    expect(maskDiagnosticText('Failed to import Export.mp4', known), 'the pattern rule still masks the file').toBe('Failed to import <file>.mp4');
+    expect(createKnownNameMatcher(['export', 'Datei', 'FrameExporter'], ['FrameExporter'])).toBeNull();
+  });
+
   it('puts one failure into one group whatever file it hit, and leaves groups without names as they were', () => {
     const descriptor = (message: string) => ({ component: 'ExportRunController', errorName: 'Error', message, stage: 'logger_error' });
     expect(buildRuntimeFingerprint(descriptor("Export failed: 'Anna 1.mp4' has no video track")))
@@ -112,13 +119,16 @@ describe('reporter with known names', () => {
     vi.resetModules();
     const reporter = await import('../../src/services/diagnostics/diagnosticReporter');
     reporter.installRuntimeDiagnosticReporting();
-    reporter.setDiagnosticKnownNamesSupplier(() => ['Hochzeit Müller', 'Open Air.wav']);
+    const { Logger } = await import('../../src/services/logger');
+    Logger.create('ExportRunController'); // registers itself as the export module does when it loads
+    reporter.setDiagnosticKnownNamesSupplier(() => ['Hochzeit Müller', 'Open Air.wav', 'Export', 'ExportRunController']);
+    reporter.reportRuntimeError({ message: 'Export failed in ExportRunController', stage: 'name_test_0' });
     reporter.reportRuntimeError({ message: 'Clip Hochzeit Müller lost Open Air.wav', stage: 'name_test', extra: { label: 'Probe' } });
     reporter.setDiagnosticKnownNamesSupplier(() => { throw new Error('store not ready'); });
     reporter.reportRuntimeError({ message: 'Failed to decode Mein Interview 3.mp4', stage: 'name_test_2' });
     await vi.advanceTimersByTimeAsync(2_000);
     const events = fetchMock.mock.calls.flatMap(([, init]) => JSON.parse(String((init as RequestInit).body)).events as Array<Record<string, unknown>>);
-    expect(events.map((event) => event.message)).toEqual(['Clip <name> lost <file>.wav', 'Failed to decode <file>.mp4']);
+    expect(events.map((event) => event.message)).toEqual(['Export failed in ExportRunController', 'Clip <name> lost <file>.wav', 'Failed to decode <file>.mp4']);
     expect(JSON.stringify(events)).not.toMatch(/Hochzeit|Open Air|Interview|Probe/);
   });
 

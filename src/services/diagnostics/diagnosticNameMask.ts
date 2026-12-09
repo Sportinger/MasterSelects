@@ -45,14 +45,20 @@ const DEVICE_SUBTREES = new Set(['webgpu']);
  * those are masked with the name. A name that contains one of these verbs keeps the part before it, which is
  * why the editor first replaces the names it knows exactly.
  */
-const MESSAGE_WORDS = [
+const MESSAGE_WORD_LIST = [
   'decode', 'decoding', 'encode', 'encoding', 'write', 'writing', 'read', 'reading', 'load', 'loading', 'open', 'opening',
   'import', 'importing', 'export', 'exporting', 'save', 'saving', 'find', 'parse', 'parsing', 'play', 'playing',
   'copy', 'move', 'delete', 'replace', 'relink', 'analyse', 'analyze', 'convert', 'upload', 'download', 'demux', 'probe',
   'opened', 'loaded', 'imported', 'exported', 'saved', 'decoded', 'written', 'copied', 'moved', 'deleted',
   'failed', 'fehlgeschlagen', 'error', 'fehler', 'file', 'files', 'datei', 'dateien', 'named', 'called',
   'laden', 'lesen', 'schreiben', 'öffnen', 'importieren', 'exportieren', 'speichern', 'dekodieren',
-].join('|');
+];
+const MESSAGE_WORDS = MESSAGE_WORD_LIST.join('|');
+/** Words for the thing a quoted name names: clip 'Anna', Projekt „Hochzeit“. */
+const LABEL_WORD_LIST = [
+  'clips?', 'projects?', 'projekts?', 'compositions?', 'comps?', 'tracks?', 'files?', 'dateien', 'datei', 'media',
+  'folders?', 'ordner', 'layers?', 'sequences?', 'markers?', 'spur', 'sources?', 'inputs?', 'images?', 'videos?', 'audio',
+];
 
 const QUOTES = `"'\`“”„‚‘’«»`;
 const LETTER = '[\\p{L}\\p{N}_]';
@@ -62,7 +68,7 @@ const JSON_NAME_FIELD = /"([A-Za-z]+)"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
 const QUOTED_FILE = new RegExp(`([${QUOTES}])[^${QUOTES}\\n]{0,240}?\\.(${EXTENSIONS})(?=[${QUOTES}])`, 'giu');
 // A quoted name without an extension right after the thing it names: clip 'Anna', Projekt „Hochzeit“.
 const QUOTED_LABEL = new RegExp(
-  `(?<!${LETTER})(clips?|projects?|projekts?|compositions?|comps?|tracks?|files?|dateien|datei|media|folders?|ordner|layers?|sequences?|markers?|spur|sources?|inputs?|images?|videos?|audio)(\\s*:?\\s*)([${QUOTES}])[^${QUOTES}\\n]{1,160}([${QUOTES}])`,
+  `(?<!${LETTER})(${LABEL_WORD_LIST.join('|')})(\\s*:?\\s*)([${QUOTES}])[^${QUOTES}\\n]{1,160}([${QUOTES}])`,
   'giu',
 );
 // The last path segment of a URL, unless it is one of the app's own assets.
@@ -126,20 +132,27 @@ export interface KnownNameMatcher {
 
 const DEFAULT_NAME = /^(?:video|audio|midi|score|track|spur|composition|comp|main comp|clip|layer)\s*\d*$/i;
 const FILE_NAME = new RegExp(`^(.*)\\.(${EXTENSIONS})$`, 'iu');
+const MESSAGE_WORD_EXACT = new RegExp(`^(?:${MESSAGE_WORDS})$`, 'iu');
+const LABEL_WORD_EXACT = new RegExp(`^(?:${LABEL_WORD_LIST.join('|')})$`, 'iu');
 
 /**
  * Compiles the known names (and each file name without its extension) into one pattern, longest first.
  * Names shorter than 3 characters and generic defaults ("Video 1", "Main Comp") are skipped, and a name only
- * matches as a whole word, so "a" or "Clip" never cut a message apart.
+ * matches as a whole word, so "a" or "Clip" never cut a message apart. A name that is itself a word of the
+ * messages ("Export", "Datei") or one of the `reservedWords` (log module names such as "ExportRunController")
+ * is skipped too, so it cannot erase the message around it; the pattern rule still catches "Export.mp4".
  */
-export function createKnownNameMatcher(names: Iterable<string>): KnownNameMatcher | null {
+export function createKnownNameMatcher(names: Iterable<string>, reservedWords: Iterable<string> = []): KnownNameMatcher | null {
+  const reserved = new Set([...reservedWords].map((word) => word.toLowerCase()));
+  const usable = (name: string) => name.length >= 3 && !DEFAULT_NAME.test(name) && !reserved.has(name.toLowerCase())
+    && !MESSAGE_WORD_EXACT.test(name) && !LABEL_WORD_EXACT.test(name);
   const variants = new Set<string>();
   for (const raw of names) {
     const name = typeof raw === 'string' ? raw.trim() : '';
-    if (name.length < 3 || name.length > 300 || DEFAULT_NAME.test(name)) continue;
-    variants.add(name);
+    if (name.length > 300) continue;
+    if (usable(name)) variants.add(name);
     const stem = FILE_NAME.exec(name)?.[1]?.trim();
-    if (stem && stem.length >= 3 && !DEFAULT_NAME.test(stem)) variants.add(stem);
+    if (stem && usable(stem)) variants.add(stem);
   }
   if (variants.size === 0) return null;
   const alternatives = [...variants].sort((a, b) => b.length - a.length).map(escapeRegExp);

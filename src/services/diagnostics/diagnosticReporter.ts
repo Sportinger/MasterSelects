@@ -43,6 +43,7 @@ export type DiagnosticKnownNamesSupplier = () => readonly string[];
 let knownNamesSupplier: DiagnosticKnownNamesSupplier | null = null;
 let knownNamesSource: readonly string[] | null = null;
 let knownNamesMatcher: KnownNameMatcher | null = null;
+let knownNamesModuleCount = -1;
 
 /** Registered by the editor once its stores exist (src/services/diagnostics/diagnosticKnownNames.ts). */
 export function setDiagnosticKnownNamesSupplier(supplier: DiagnosticKnownNamesSupplier | null): void {
@@ -56,9 +57,12 @@ function currentKnownNames(): KnownNameMatcher | null {
   if (!knownNamesSupplier) return null;
   try {
     const names = knownNamesSupplier();
-    if (names !== knownNamesSource) {
+    // Log module names ("ExportRunController") stay readable even when a clip carries the same name.
+    const modules = Logger.modules?.() ?? [];
+    if (names !== knownNamesSource || modules.length !== knownNamesModuleCount) {
       knownNamesSource = names;
-      knownNamesMatcher = createKnownNameMatcher(names);
+      knownNamesModuleCount = modules.length;
+      knownNamesMatcher = createKnownNameMatcher(names, modules);
     }
     return knownNamesMatcher;
   } catch {
