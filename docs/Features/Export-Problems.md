@@ -6,11 +6,12 @@ Find your problem, try the first answer.
 
 | What happens | What helps |
 |---|---|
-| "The file changed" or cannot be read | [import or relink it](./Media-Panel.md) |
+| "The file changed" or cannot be read | [import or relink it](./Media-Missing-Files.md) |
 | one clip will not export | choose **HTMLVideo Precise** |
 | black bars | tick **Same as composition** |
 | black at the end | the export uses the whole composition length: choose **In / Out markers** |
 | it looks soft or blocky | raise the **Bitrate** |
+| the file is bigger than the bitrate says | at very low bitrates the browser uses more: 1 Mbps in 1080p gave about 2.6 Mbps |
 | not enough storage | [save straight to a file](#very-long-or-big-films) |
 | FFmpeg runs out of memory | a shorter range, or a smaller codec or profile |
 | H.265 is grey | [Linux](#linux-h265-and-aac), or choose H.264 |

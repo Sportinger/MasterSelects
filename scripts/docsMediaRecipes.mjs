@@ -47,6 +47,7 @@ export const HAND_MADE = [
   { path: `${ASSET_DIR}/transitions/`, reason: 'Crossfade filmstrips composed by hand from editor frames' },
   { path: `${ASSET_DIR}/keyframes/real-editor-current.png`, reason: 'a screenshot of the editor with a real project, taken by hand' },
   { path: `${ASSET_DIR}/phone-editor/phone-editor-clip-selected.webp`, reason: 'the phone editor at /m in Pixel 7 emulation with a frame-code clip selected, captured from the phone Playwright journeys (tests/playwright/mobile); the ui-shot tooling will give it a shot-list recipe' },
+  { path: `${ASSET_DIR}/media/`, reason: 'Media panel screenshots of a test project with the shared Effect Lab footage (views, hover preview, Composition Settings), cropped and numbered by hand; callouts are part of the picture so that they also show on GitHub' },
   { path: `${ASSET_DIR}/export/export-main.webp`, reason: 'the editor with the Export tab open on a test project with the shared Effect Lab footage, In/Out set, cropped and numbered by hand; callouts are part of the picture' },
   { path: `${ASSET_DIR}/export/bitrate.webp`, reason: 'compare pair: the same enlarged frame of two real WebCodecs H.264 exports of the Effect Lab harbor footage, 25 Mbps left and 1 Mbps right, frame with the largest difference' },
   { path: `${ASSET_DIR}/export/formats.svg`, reason: 'hand-drawn SVG diagram' },
