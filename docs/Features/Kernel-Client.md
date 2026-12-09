@@ -50,9 +50,9 @@ for the binding architectural rule.
 
 ## Public HTTP catalog
 
-The Cloudflare boundary exposes **14 method/path shapes**. Five are the
-browser Normal Path, seven are private service callbacks, and two
-are the generic health and Seedance relays.
+The Cloudflare boundary exposes **22 method/path shapes**. Five are the
+browser Normal Path, seven are private service callbacks, one is the health
+relay, and nine are the Seedance preproduction relay.
 
 ### Browser and generic routes
 
@@ -60,6 +60,11 @@ are the generic health and Seedance relays.
 |---|---|---|
 | `GET /api/kernel/health` | Public | Relays private service readiness. |
 | `POST /api/kernel/preproduction/seedance` | Signed-in user | Relays the special Seedance preproduction stage with the authenticated principal. |
+| `GET`, `POST /api/kernel/preproduction/seedance/source-frames` | Signed-in user | Relays source-frame requests of the preproduction. |
+| `POST /api/kernel/preproduction/seedance/runs` | Signed-in user | Relays the start of a preproduction run. |
+| `GET /api/kernel/preproduction/seedance/runs/:runId` | Signed-in user | Relays the state of a run. |
+| `GET /api/kernel/preproduction/seedance/runs/:runId/events` | Signed-in user | Relays the events of a run. |
+| `POST /api/kernel/preproduction/seedance/runs/:runId/selection`, `/cancel`, `/resume` | Signed-in user | Relays a selection, or cancels or resumes a run. |
 | `GET /api/kernel/normal/capabilities` | Signed-in user or [guest](./Guest-Hosted-AI-Access.md) | Advertises Standard/Logic availability and the single Normal Path execution profile. |
 | `POST /api/kernel/normal/turns` | Signed-in user or guest | Validates the bounded request, binds it to the user and page in D1, signs the private envelope, and starts or replays the turn. |
 | `GET /api/kernel/normal/turns/:turnId/events` | Owning user and page binding | Relays ordered SSE events and renews the open-page lease. |
@@ -89,7 +94,7 @@ result posting, and deferred operation settlements are removed and return
 ### Codex Direct relay
 
 `GET /api/direct-codex/ws` is a separate WebSocket boundary rather than one of
-the 14 Normal Path method/path shapes. Cloudflare requires an allowed Origin
+the 22 method/path shapes. Cloudflare requires an allowed Origin
 and a signed-in session or verified guest identity, binds that principal, injects the
 server-side kernel credential, and relays to `/kernel/direct-codex/ws`. The
 private relay validates that credential, bounds message and connection counts,
