@@ -16,14 +16,16 @@ function visible(box: { left: number; top: number; right: number; bottom: number
 function marksIn(panel: HTMLElement, person: PresencePerson): Mark[] {
   const { state } = person, type = panel.dataset.panelType, bounds = panel.getBoundingClientRect(), marks: Mark[] = [];
   if (!bounds.width || !bounds.height) return marks;
+  // Timeline and preview show one composition: a pointer in another one (also a variant) would point at the wrong thing.
+  const elsewhere = (type === 'timeline' || type === 'preview') && state.compositionId !== useMediaStore.getState().activeCompositionId;
   const { pointer } = state;
-  if (pointer && pointer.panel === type) marks.push({ key: 'pointer', kind: 'pointer', left: bounds.left + pointer.x * bounds.width, top: bounds.top + pointer.y * bounds.height, person, label: person.name });
+  if (pointer && pointer.panel === type && !elsewhere) marks.push({ key: 'pointer', kind: 'pointer', left: bounds.left + pointer.x * bounds.width, top: bounds.top + pointer.y * bounds.height, person, label: person.name });
   const frame = (key: string, box: DOMRect | Mark, label?: string, kind: Mark['kind'] = 'frame') => {
     const shown = visible({ left: box.left, top: box.top, right: box.left + (box.width ?? 0), bottom: box.top + (box.height ?? 0) }, bounds);
     if (shown) marks.push({ key, kind, ...shown, person, label });
   };
   if (type === 'timeline') {
-    if (state.compositionId !== useMediaStore.getState().activeCompositionId) return marks;
+    if (elsewhere) return marks;
     const { clips, zoom, scrollX } = useTimelineStore.getState(), lanes = new Map([...panel.querySelectorAll<HTMLElement>('.track-lane[data-track-id]')].map(lane => [lane.dataset.trackId!, lane]));
     const area = [...lanes.values()][0]?.getBoundingClientRect();
     if (!area) return marks;
