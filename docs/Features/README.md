@@ -292,7 +292,11 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Editor and panels](./UI-Panels.md) | Menus, the panels and how to add them, built-in layouts, properties tabs, settings, and touch support |
+| [The editor window](./UI-Panels.md) | Menus, panels and the workspace bar at a glance |
+| [Layouts and panels](./UI-Layouts.md) | The ready-made layouts, moving and undocking panels, the + menu, saving layouts, the Tools strip |
+| [The Properties panel](./Properties-Panel.md) | The tabs for each kind of clip, the Transform tab, solids, cameras and analysis |
+| [Menus and settings](./Menus-Settings.md) | File, Edit, View, Output and Info, saving, help and the Settings pages |
+| [Editor window internals](./UI-Panels-Internals.md) | Dock system, every panel in detail, Properties tabs, layouts and persistence, MIDI control, settings, touch devices |
 | [Keyboard Shortcuts](./Keyboard-Shortcuts.md) | Current shortcut registry, playback controls, and preset behavior |
 | [Android App](./Android-App.md) | Bundled offline editor, Android file import and export, build/signing instructions, and device limits |
 | [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split; tools a phone cannot use stay greyed out |

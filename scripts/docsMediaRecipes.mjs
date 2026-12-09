@@ -57,6 +57,8 @@ export const HAND_MADE = [
   { path: `${ASSET_DIR}/export/stacked-alpha.svg`, reason: 'hand-drawn SVG diagram' },
   { path: `${ASSET_DIR}/export/export-panel.webp`, reason: 'the Export panel with numbered callouts, made by scripts/ui-shots/export-panel.mjs against a running editor (it prints the figure); the ui-shot tooling will give it a shot-list recipe' },
   { path: `${ASSET_DIR}/ui-panels/add-panel-menu.webp`, reason: 'a tab bar\'s + menu with Editing open, made by scripts/ui-shots/add-panel-menu.mjs against a running editor; the ui-shot tooling will give it a shot-list recipe' },
+  { path: `${ASSET_DIR}/ui-panels/editor-window.webp`, reason: 'the whole editor in the Video layout with a test project of the shared Effect Lab pictures, numbered by hand' },
+  { path: `${ASSET_DIR}/ui-panels/properties-transform.webp`, reason: 'the Properties Transform tab of a picture clip from the same test project, cut in two halves and numbered by hand' },
   { path: `${ASSET_DIR}/preview/preview-main.webp`, reason: 'the Preview of a test project with the shared Effect Lab footage and a title, cropped and numbered by hand; callouts are part of the picture' },
   { path: `${ASSET_DIR}/preview/preview-edit.webp`, reason: 'the Preview in Edit mode with a selected layer, rulers and a guide, from the same test project, numbered by hand' },
   { path: `${ASSET_DIR}/preview/multi-preview.webp`, reason: 'Multi Preview with a composition of four layers chosen as source, from the same test project, numbered by hand' },
