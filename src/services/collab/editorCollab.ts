@@ -45,6 +45,7 @@ import type { LanAccess } from './lan/lanLine';
 import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
 import { createInvitation, dialRoom, openRoom, RoomSocket } from './roomSocket';
 import { TransferMeter } from './media/transferMeter';
+import { keepPendingProjectVersion } from './keepVersion';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 
@@ -310,10 +311,16 @@ export function start(
         },
       ],
     }));
+  let keepChecked = false;
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
     status: status => {
       if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
+      // "Keep this version": sent once the room has caught up, measured from the newest state everyone has.
+      if (status.state === 'live' && !keepChecked) {
+        keepChecked = true;
+        void keepPendingProjectVersion(session, project);
+      }
     },
     presence: heardPresence,
   });

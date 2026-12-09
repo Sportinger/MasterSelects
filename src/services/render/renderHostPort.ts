@@ -304,6 +304,9 @@ const renderHostPortProxy = new Proxy({} as RenderHostPortWithReferenceResolutio
         selection: runtimeState.selectionTelemetry,
       });
     }
+    if (propertyKey === 'renderFrameNow') {
+      return () => !readEditorContentPublication().blocked && (instance.renderFrameNow?.() ?? false);
+    }
     if (propertyKey === 'requestCameraRender') {
       return () => (instance.requestCameraRender ?? instance.requestRender).call(instance);
     }

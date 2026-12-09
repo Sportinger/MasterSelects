@@ -152,7 +152,8 @@ export async function queryTelemetry(query) {
 }
 
 /**
- * Counts per group inside the window. People are distinct devices; a report without a device id counts by session.
+ * Counts per group inside the window. People are distinct tab sessions: reports carry no device id since 3.7.2
+ * (migration 0031 clears it); rows from before that still count by device.
  * Server rows have neither: they count as occurrences and never as people.
  */
 export async function querySince(query, since, categorize = readCategories) {
