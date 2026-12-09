@@ -6,6 +6,9 @@ import { setActiveProject } from '../../src/services/collab/editorCollab';
 import { COLLAB_IDLE, useCollabStore } from '../../src/stores/collabStore';
 import { useMediaStore } from '../../src/stores/mediaStore';
 
+const relink = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../../src/services/project/relinkMedia', async load => ({ ...await load<object>(), applyRelinkMatch: relink }));
+vi.mock('../../src/services/project/mediaSourceValidation', async load => ({ ...await load<object>(), readMediaSourceFingerprint: async (file: File) => file.name === 'church 2.glb' ? 'abc' : 'other' }));
 vi.unmock('../../src/stores/mediaStore'); vi.unmock('../../src/services/fileSystemService');
 const MB = 1024 * 1024, original = (size: number) => ({ original: { name: 'church.glb', type: '', size } });
 afterEach(() => { cleanup(); vi.useRealTimers(); setActiveProject(null); useCollabStore.setState(COLLAB_IDLE); });
@@ -34,4 +37,14 @@ it('says that the relay is used up when someone could only be reached through it
   setActiveProject({ session: { coordinator: { repositoryId: 'p' } }, record: { deviceId: 'me' }, media: { ask: async () => null, reaches: () => false } } as never);
   const stop = startSharedMedia();
   try { await vi.advanceTimersByTimeAsync(30_000); expect(useCollabStore.getState().mediaNotes.n?.label).toBe('Relay limit'); } finally { stop(); }
+});
+it('links an original that already lies beside the project before it asks others', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  useMediaStore.setState({ files: [{ id: 'kept', name: 'church.glb', type: 'model', parentId: null, createdAt: 0, fileSize: 3, fileHash: 'ABC' } as never] });
+  useCollabStore.setState({ roomId: 'r', room: { peers: [{ deviceId: 'other' }], members: [] } as never });
+  const ask = vi.fn(async () => null), files = ['church.glb', 'church 2.glb'].map(name => ({ kind: 'file', name, getFile: async () => new File(['123'], name) }));
+  const handle = { getDirectoryHandle: async () => ({ async *values() { yield* files; } }) };
+  setActiveProject({ session: { coordinator: { repositoryId: 'p' }, location: { kind: 'fsa', handle } }, record: { deviceId: 'me' }, media: { ask } } as never);
+  const stop = startSharedMedia();
+  try { await vi.advanceTimersByTimeAsync(30_000); expect(relink).toHaveBeenCalledWith('kept', expect.objectContaining({ candidate: expect.objectContaining({ name: 'church 2.glb' }) })); expect(ask).not.toHaveBeenCalled(); } finally { stop(); }
 });

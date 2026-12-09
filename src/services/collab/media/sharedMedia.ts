@@ -10,6 +10,7 @@ import { projectDB } from '../../projectDB';
 import { runEditorOwnRevision } from '../../project/repository/transaction/editorMutationRuntime';
 import { RemoteFile, isStandIn, markStandIn, prepareRemoteFiles, type RemoteBytes } from '../../mediaRuntime/remoteFile';
 import { createRenderablePrimaryMediaObjectUrl } from '../../project/mediaObjectUrlManager';
+import { readMediaSourceFingerprint } from '../../project/mediaSourceValidation';
 import { applyRelinkMatch, mediaNeedsRelink } from '../../project/relinkMedia';
 import { connectMissingArtifacts } from '../../project/repository/artifacts/missingArtifacts';
 import type { RepositorySession } from '../../project/repository/RepositorySession';
@@ -97,6 +98,7 @@ function relayUsedUp(): boolean {
 async function attach(media: MediaFile): Promise<boolean> {
   const here = media.modelSequence || media.gaussianSplatSequence ? null : await tabFiles?.files.ask(media.id);
   if (here) { show(media.id, here, await createRenderablePrimaryMediaObjectUrl(media.id, here, { revokeExisting: false })); return true; }
+  if (!media.modelSequence && !media.gaussianSplatSequence && await findInProjectFolder(media).catch(error => { log.warn(`Shared media could not be searched for ${media.name}`, error); return false; })) return true;
   // Only tabs of this browser work on the project: nobody else can have the file.
   if (!useCollabStore.getState().roomId) return false;
   // A device that has the file but may not send it over this line still explains why it is missing.
@@ -141,6 +143,20 @@ async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Pr
     catch (error) { await media.removeEntry(name).catch(() => {}); throw error; }
   }
 }
+/** After cleared browser data the link to a received original is gone, but the file still lies beside the project. */
+async function findInProjectFolder({ id, fileSize, fileHash }: MediaFile): Promise<boolean> {
+  const session = getActiveProject()?.session, location = session?.location;
+  if (location?.kind !== 'fsa' || session!.follower || !fileSize || !fileHash) return false;
+  const folder = await location.handle.getDirectoryHandle('Shared media').catch(() => null);
+  if (!folder) return false;
+  for await (const handle of (folder as FileSystemDirectoryHandle & { values(): AsyncIterable<FileSystemHandle> }).values()) {
+    if (handle.kind !== 'file') continue;
+    const file = await (handle as FileSystemFileHandle).getFile();
+    if (file.size !== fileSize || await readMediaSourceFingerprint(file) !== fileHash.toLowerCase()) continue;
+    return getActiveProject()?.session === session && applyRelinkMatch(id, { kind: 'single', candidate: { name: handle.name, file, handle: handle as FileSystemFileHandle } });
+  }
+  return false;
+}
 /**
  * After a project moved into a folder: originals it received before still lie in browser storage. The browser's
  * file stays, because another project here can use the same one.
@@ -148,7 +164,7 @@ async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Pr
 async function bringOriginalsAlong(): Promise<void> {
   const session = getActiveProject()?.session, location = session?.location;
   if (location?.kind !== 'fsa' || session!.follower) return;
-  const originals = await navigator.storage.getDirectory().then(root => root.getDirectoryHandle('collab-originals')).catch(() => null);
+  const originals = await navigator.storage?.getDirectory().then(root => root.getDirectoryHandle('collab-originals')).catch(() => null);
   if (!originals) return;
   for (const { id, name } of files()) {
     const handle = fileSystemService.getFileHandle(id) ?? await projectDB.getStoredHandle(`media_${id}`).catch(() => null);
@@ -162,6 +178,8 @@ async function bringOriginalsAlong(): Promise<void> {
 }
 /** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
 async function loadOriginal(id: string): Promise<boolean> {
+  const media = files().find(item => item.id === id);
+  if (media && await findInProjectFolder(media).catch(() => false)) return true;
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
   if (!offer?.original) return false;
   const { name, size } = offer.original, folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('collab-originals', { create: true })).getDirectoryHandle(offer.version.replace(/[^\w-]/gu, '_'), { create: true });
