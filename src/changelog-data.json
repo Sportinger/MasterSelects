@@ -2,6 +2,12 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.7.5",
+    "description": "Timeline: a clip dragged to another track now moves freely in time as well, with the same snapping and resistance as on its own track; its old position is a snap point with a guide line, and linked sound and a multi-selection move along. Before, a clip kept its time when it changed tracks. Agent access: getFramesAtTimes waits until every video layer shows the asked moment and names the frames that were not ready in time."
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.7.4",
     "description": "Undo: Ctrl+Z no longer steps through track heights, zoom, panel layout or a prompt draft, it undoes the last edit; dragging a divider adds no empty step; a fade drawn with a finger, a new subcomposition and linked clips undo as one step. AI chat: when a model is not available on this server, the chat says so in one sentence instead of raw error text; signed-in users move on to the next model, guests are asked to sign in; the start page says Sign in to use AI chat instead of a general failure. Toolbar: the save status and the Share button no longer share one style hook, so keyboard focus returns to the right control."
   },
