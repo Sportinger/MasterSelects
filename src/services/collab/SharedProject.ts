@@ -9,7 +9,7 @@ import {
   type OutboxEntry,
   type RetainedOperation,
 } from '../../collab/client/CollabClient';
-import { aggregateWrites, readAggregate, type EntityReader } from '../../collab/operations/aggregate';
+import { aggregateWrites, readAggregate, rootKey, sameContent, type EntityReader } from '../../collab/operations/aggregate';
 import {
   writePath,
   type LostStep,
@@ -100,6 +100,9 @@ const retainedSlot = (entry: { ordinal: number }): number =>
  * `device`: the project is shared; this tab speaks for the device. `local`: not shared, only several tabs; nothing
  * about it reaches the files. `mirror`: another tab writes the files and speaks for this one.
  */
+/** What an older version brings back: the project itself, not comments or the proofs and results derived from sources. */
+const versionedKey = (key: EntityKey): boolean => !isCommentKey(rootKey(key)) && !key.startsWith('source-identity:') && !key.startsWith('result:');
+
 export type SharingMode = 'device' | 'local' | 'mirror';
 export interface StoredOutbox {
   outbox: OutboxEntry[];
@@ -429,6 +432,25 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       { get: key => (after.has(key) ? (after.get(key) ?? undefined) : entities.get(key)) },
     );
     this.show(changes.map(change => change.entityKey));
+  }
+  /**
+   * Sets the project back to an older version as one ordinary edit: the timeline rules apply, the others
+   * get it like any edit and Undo takes it back. Comments and derived source data stay as they are now.
+   * Returns how many entities changed.
+   */
+  restoreVersion(target: ReadonlyMap<EntityKey, EntityDTO>, label: string): number {
+    const entities = this.client.replica.entities, changes: LogicalEntityChange[] = [];
+    for (const entityKey of new Set([...entities.keys(), ...target.keys()])) {
+      if (!versionedKey(entityKey)) continue;
+      const before = entities.get(entityKey) ?? null, after = target.get(entityKey) ?? null;
+      if (!sameContent(before, after)) changes.push({ entityKey, before, after });
+    }
+    if (!changes.length) return 0;
+    if (!this.mayEdit(changes.map(change => change.entityKey))) throw new Error('Only people who may edit this project can keep an older version.');
+    const after = new Map(changes.map(change => [change.entityKey, change.after]));
+    this.commit({ label, source: 'user', changes }, { get: key => after.has(key) ? after.get(key) ?? undefined : entities.get(key) });
+    this.show(changes.map(change => change.entityKey));
+    return changes.length;
   }
   repeat(body: OperationBody): boolean {
     if (!this.mayEdit(body.steps.map(step => step.entity))) return false;

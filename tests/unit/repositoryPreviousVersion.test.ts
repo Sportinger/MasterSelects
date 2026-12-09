@@ -18,10 +18,13 @@ import {
 import { WorkerCoordinatorStorage } from '../../src/services/project/repository/transaction/WorkerCoordinatorStorage';
 import { RepositorySession } from '../../src/services/project/repository/RepositorySession';
 import {
+  readKeepVersionRequest,
   readPreviousVersionPin,
   writePreviousVersionPin,
 } from '../../src/services/project/repository/persistence/previousVersionPin';
+import { keepPendingProjectVersion } from '../../src/services/collab/keepVersion';
 import {
+  keepPreviousProjectVersion,
   openPreviousProjectVersion,
   readOpenPreviousVersion,
   returnToLatestProjectVersion,
@@ -251,6 +254,36 @@ describe('open previous version', () => {
     writePreviousVersionPin('previous-shared', null);
     session = await f.open();
     expect(shown(session)).toBe('crashes');
+    await f.close(session);
+  }, 60000);
+
+  it('keeps the older version of a shared project: opens at the newest one and sends the way back once', async () => {
+    const f = await fixture(true);
+    await f.save('good', 'crashes');
+    let session = await f.open();
+    // Not offered for the newest version or a local older version.
+    expect(keepPreviousProjectVersion(session, noReload)).toBe(false);
+    await openPreviousProjectVersion(session, noReload);
+    await f.close(session);
+
+    session = await f.open();
+    const reload = vi.fn();
+    expect(keepPreviousProjectVersion(session, reload)).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(readPreviousVersionPin('previous-shared')).toBeNull();
+    expect(readKeepVersionRequest('previous-shared')).toMatchObject({ steps: 1 });
+    await session.close();
+
+    // The project opens writable at the newest version; the room then gets the older one as an edit.
+    session = await f.open();
+    expect(session.opening.writable).toBe(true);
+    expect(shown(session)).toBe('crashes');
+    const sent: unknown[] = [];
+    const project = { restoreVersion: (target: ReadonlyMap<string, { value: unknown }>, label: string) => { sent.push([target.get('value')?.value, label]); return 1; } };
+    expect(await keepPendingProjectVersion(session, project)).toBe('kept');
+    expect(sent).toEqual([['good', 'Keep older version (1 step back)']]);
+    expect(readKeepVersionRequest('previous-shared')).toBeNull();
+    expect(await keepPendingProjectVersion(session, project)).toBe('none');
     await f.close(session);
   }, 60000);
 });

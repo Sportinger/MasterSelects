@@ -182,3 +182,38 @@ it('converges with drags, undo, redo, disconnects and restarts, and shows exactl
     expect(new Set(hashes).size, `seed ${seed}`).toBe(1); expect(brokenRules(ann.entities), `seed ${seed}`).toEqual([]);
   }
 }, 120_000);
+
+describe('keeping an older version', () => {
+  it('sets the project back for everyone as one edit that Undo takes back, measured from the newest state', async () => {
+    const { network, ann, ben } = await setup();
+    const older = new Map(ann.entities);
+    ann.edit('Add', new Draft(ann.entities).add(clipValue('x', 'v1', 20, 5)).changes); network.settle();
+    ben.edit('Delete', new Draft(ben.entities).remove('b').changes);
+    ben.edit('Colour', new Draft(ben.entities).patch('a', { color: 'red' }).changes); network.settle();
+    const newest = layout(ann.shown);
+    expect(newest).toBe('a@0+5 c@10+5 x@20+5');
+
+    expect(ann.shared.restoreVersion(older, 'Keep older version')).toBeGreaterThan(0); network.settle();
+    for (const editor of [ann, ben]) {
+      expect(layout(editor.shown)).toBe('a@0+5 b@5+5 c@10+5');
+      expect(fieldOf(editor.shown, 'a', 'color')).toBe('none');
+    }
+    await ann.coordinator.undo(); network.settle();
+    for (const editor of [ann, ben]) { expect(layout(editor.shown)).toBe(newest); expect(fieldOf(editor.shown, 'a', 'color')).toBe('red'); }
+  });
+  it('refuses someone who may only comment, instead of claiming the version was kept', async () => {
+    const { network, cluster, ann, base } = await setup();
+    cluster.store.saveMember({ memberId: 'cleo', name: 'Cleo', kind: 'person', role: 'comment' });
+    const cleo = await SharedEditor.open(cluster, 'cleo', base); network.settle();
+    const older = new Map(cleo.entities);
+    ann.edit('Colour', new Draft(ann.entities).patch('a', { color: 'red' }).changes); network.settle();
+    expect(() => cleo.shared.restoreVersion(older, 'Keep older version')).toThrow(/may edit/);
+    network.settle();
+    expect(fieldOf(ann.shown, 'a', 'color')).toBe('red');
+  });
+  it('changes nothing when the older version is the newest one', async () => {
+    const { ann } = await setup();
+    expect(ann.shared.restoreVersion(new Map(ann.entities), 'Keep older version')).toBe(0);
+    expect(ann.shared.client.pending).toHaveLength(0);
+  });
+});
