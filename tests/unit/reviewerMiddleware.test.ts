@@ -9,6 +9,7 @@ vi.mock('../../functions/lib/auth', () => ({
 }));
 vi.mock('../../functions/lib/guestAccess', () => ({ ensureGuestAccess: mocks.guest }));
 import { onRequest } from '../../functions/_middleware';
+import { onRequest as directCodexSocket } from '../../functions/api/direct-codex/ws';
 
 function context(path: string): AppContext {
   return {
@@ -75,18 +76,45 @@ describe('reviewer cloud isolation', () => {
 
 describe('WebSocket upgrades through the middleware', () => {
   beforeEach(() => vi.clearAllMocks());
-  it('passes a Direct upgrade through unchanged when a new guest cookie was minted (was Cloudflare 1101)', async () => {
-    mocks.loadUser.mockResolvedValue(null);
-    mocks.guest.mockResolvedValue({ user: { id: 'guest_1' }, setCookie: '__ms_guest=new; Path=/' });
-    const upgrade = { status: 101, statusText: 'Switching Protocols', headers: new Headers(), body: null, webSocket: {} } as unknown as Response;
+  const upgradeContext = (cookie?: string) => {
     const ctx = context('/api/direct-codex/ws');
-    (ctx as { request: Request }).request = new Request('https://www.masterselects.com/api/direct-codex/ws', { headers: { Upgrade: 'websocket' } });
+    (ctx as { request: Request }).request = new Request('https://www.masterselects.com/api/direct-codex/ws', {
+      headers: { Upgrade: 'websocket', Origin: 'https://www.masterselects.com', ...(cookie ? { Cookie: cookie } : {}) },
+    });
+    return ctx;
+  };
+  const switching = () => ({ status: 101, statusText: 'Switching Protocols', headers: new Headers(), body: null, webSocket: {} } as unknown as Response);
+
+  it('mints no guest for an upgrade without a session: the Direct route answers 401 with a reason', async () => {
+    mocks.loadUser.mockResolvedValue(null);
+    mocks.guest.mockResolvedValue(null);
+    const ctx = upgradeContext();
+    ctx.next = vi.fn(() => directCodexSocket(ctx));
+    const response = await onRequest(ctx);
+    expect(mocks.guest).toHaveBeenCalledWith(ctx.env, ctx.request, { mint: false });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: 'authentication_required', message: expect.stringContaining('/api/me') });
+  });
+
+  it('passes the 101 of an upgrade with an existing guest cookie through unchanged', async () => {
+    mocks.loadUser.mockResolvedValue(null);
+    mocks.guest.mockResolvedValue({ user: { id: 'guest:1', email: null }, setCookie: null });
+    const upgrade = switching();
+    const ctx = upgradeContext('__ms_guest_access=signed');
     ctx.next = vi.fn(async () => upgrade);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(() => new Response(null, { status: 101 })).toThrow();
     await expect(onRequest(ctx)).resolves.toBe(upgrade);
-    expect(mocks.guest).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('guest cookie not attached'));
-    warn.mockRestore();
+  });
+
+  it('still never rebuilds a 101 (RangeError, Cloudflare 1101) if a cookie is pending, and logs the slip', async () => {
+    mocks.loadUser.mockResolvedValue(null);
+    mocks.guest.mockResolvedValue({ user: { id: 'guest:1', email: null }, setCookie: '__ms_guest_access=new; Path=/' });
+    const upgrade = switching();
+    const ctx = upgradeContext();
+    ctx.next = vi.fn(async () => upgrade);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => new Response(null, { status: 101 })).toThrow(RangeError);
+    await expect(onRequest(ctx)).resolves.toBe(upgrade);
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('dropped'));
+    error.mockRestore();
   });
 });

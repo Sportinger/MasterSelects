@@ -202,11 +202,13 @@ gives up on a socket that has not opened after 30 seconds
 (`DIRECT_CODEX_OPEN_TIMEOUT_MS`) with the same message; a socket that opens later than
 usual (tested with 10 seconds) is used normally.
 
-The Pages middleware passes the relay's WebSocket upgrade (101) through unchanged. It
-used to rebuild it to attach a newly minted guest cookie, which throws for status 101
-and showed up as Cloudflare error 1101; the editor already gets that cookie from
-`/api/me` before it opens the socket, and the middleware logs when a cookie could not
-be attached.
+A WebSocket upgrade never starts a guest session: the Pages middleware only accepts an
+existing guest cookie there (`ensureGuestAccess(..., { mint: false })`), so an upgrade
+without a session gets `401 authentication_required` with a reason, creates no guest and
+spends none of the address's guest budget. The editor loads `/api/me` before every Direct
+socket, which issues or renews the cookie, so no retry is needed. A 101 response is always
+passed through unchanged; rebuilding it to attach a cookie threw for status 101 and showed
+up as Cloudflare error 1101.
 
 ## Public source boundary
 
