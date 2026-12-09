@@ -153,7 +153,9 @@ try {
   await shot(ben, 'cloud-5-off');
 
   console.log('size limit: refused in the dialog before anything is uploaded');
-  await leave(ben);
+  await leave(ben); await leave(ann);
+  // A fresh browser of Ann's: the editor offers "New project" there instead of reopening the shared one.
+  ann = await person('Ann on another device', accounts[0]); await editor(ann);
   await newProject(ann, 'Too large for the cloud');
   // 140 clips far behind the playhead, each named with 256K characters: more than the 128 parts of 256K the cloud room
   // takes. Each clip is its own entity, so no single edit comes near the limit of one operation.
