@@ -36,7 +36,7 @@ only on try/catch or return values when diagnosing them.
 | 2 | A worker-driven `OffscreenCanvas` shows for **short** lanes but not **taller** ones | `transferControlToOffscreen()` + a worker 2D context fails to composite the placeholder element for larger surfaces. | Prefer the main-thread renderer on Linux. See `useTimelineClipCanvasWorkerRuntime.ts`. |
 | 3 | Canvas content **disappears on minimize/restore**, returning only on hover/interaction | GPU-backed canvas composition can be unreliable after visibility changes. | The Linux main-thread timeline path requests a 2D context with `willReadFrequently: true`; it is also used as the fallback after worker failure. See `timelineClipCanvasMainThreadSurface.ts`. |
 | 4 | Video preview is **black**, render loop stalls, then device lost | `device.importExternalTexture({ source })` can return an invalid-but-not-null external texture on open-source Mesa drivers (issue #46). | WebGPU video path; separate from the canvas issues above. An import that reports the mode 6 error switches to copying (see mode 6). |
-| 5 | Spurious `requestAdapter/requestDevice timed out after Nms` warnings even when WebGPU works | `WebGPUContext.withTimeout` does not clear its `setTimeout` when the real promise resolves first, so the timeout logs regardless. | Cosmetic log noise; `engineReady` is the source of truth. |
+| 5 | `requestAdapter/requestDevice timed out after Nms` | The browser did not answer the GPU request in time. The timer is cleared as soon as the request settles, so the message is a real failure. | The preview shows the timeout; see [Initialization Failures](./GPU-Engine.md#initialization-failures-and-device-recovery). |
 | 6 | Video preview is **black during playback** on a hybrid-GPU system (for example NVIDIA + AMD iGPU), while other media still shows | Chrome decodes and composites video on its default GPU. A WebGPU device on the other GPU cannot import those frames: Dawn/Vulkan reports `Requested allocation size ... is smaller than the image requires` and every external texture and video copy turns invalid. | The engine never moves to the other GPU on its own: no low-power switch after a device loss or a failed adapter request (it falls back to the browser default adapter instead). Settings version 4 resets a formerly auto-persisted `low-power` choice once. The same error also occurs without a GPU switch. After the first one, `gpuUploadGuard.ts` copies all browser pixels through a software canvas and `writeTexture`, for the whole tab session including device recovery and reloads, and the preview says so. |
 
 ---
@@ -95,8 +95,8 @@ Use the AI debug bridge (see [Debugging](./Debugging.md)):
   disabled on Linux (rule 3).
 - `src/components/timeline/utils/timelineClipCanvasMainThreadSurface.ts` —
   `willReadFrequently` software raster on Linux (rule 4).
-- `src/engine/core/WebGPUContext.ts` — same-GPU recovery and the timeout
-  warnings (mode 5).
+- `src/engine/core/WebGPUContext.ts` — same-GPU recovery;
+  `src/engine/core/gpuDeviceRequest.ts` — the request timeouts (mode 5).
 - `src/engine/texture/gpuUploadGuard.ts` — copy path after a failed shared-image
   import (modes 4 and 6).
 - `src/services/render/renderHostPort.ts`,

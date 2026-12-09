@@ -334,7 +334,7 @@ This is why preview can stay stable during seeks while a fresh frame is pending.
 ### Current Behavior
 
 - `initExportCanvas()` creates an OffscreenCanvas with WebGPU context.
-- `createVideoFrameFromExport()` waits for `device.queue.onSubmittedWorkDone()` before constructing a `VideoFrame`.
+- `createVideoFrameFromExport()` constructs the `VideoFrame` right after the render, without waiting for the queue; WebCodecs owns the GPU synchronization. After one failed capture the rest of the export uses the fallback.
 - If the zero-copy path cannot be created, export falls back to `readPixels()`.
 - `cleanupExportCanvas()` clears the canvas and stacked-alpha state after export.
 

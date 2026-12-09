@@ -39,8 +39,8 @@ project copies, leaving original input media untouched.
 - Select a video clip in the Timeline and press **Timeline**. The source trim
   represented by the clip's in/out points is respected.
 - Camera Solve exposes separate **Samples** and **Resolution** controls. Sample
-  presets range from 24 fast samples through source-rate sampling capped at 240
-  frames. Resolution presets range from a 512-pixel feature solve to full-source
+  presets range from 24 fast samples to 96 (Maximum stable), never more than the
+  clip has frames. Resolution presets range from a 512-pixel feature solve to full-source
   input capped at 8192 pixels.
 - When source FPS is known, sample times and generated pose keyframes land on
   exact source/timeline frame boundaries. Lower sample presets interpolate
@@ -195,12 +195,12 @@ adapters because the present WebAssembly backend can trigger an unrecoverable
 WebGPU/WASM failure that takes down the editor tab; rough preview and existing
 splat import remain available on those devices.
 
-| Preset | Iterations | Max input resolution | Frame cap | Splat cap | Scene cache |
-|---|---:|---:|---:|---:|---:|
-| Preview | 1,500 | 720 | 60 | 250,000 | 256 MiB |
-| Mobile | 7,000 | 960 | 100 | 400,000 | 384 MiB |
-| Balanced | 15,000 | 1440 | 240 | 2,000,000 | 1 GiB |
-| Quality | 30,000 | 1920 | Unlimited | 6,000,000 | 1.5 GiB |
+| Preset | Iterations | Max input resolution | Frames used | Frame cap | Splat cap | Scene cache |
+|---|---:|---:|---|---:|---:|---:|
+| Draft | 500 | 720 | Every 4th | 48 | 40,000 | 256 MiB |
+| Mobile | 1,200 | 720 | Every 3rd | 72 | 60,000 | 192 MiB |
+| Balanced | 3,000 | 960 | Every 2nd | 120 | 100,000 | 512 MiB |
+| Quality | 6,000 | 1080 | Every | 180 | 120,000 | 768 MiB |
 
 The panel reports iterations, splat count, registered views, PSNR, and Brush
 warnings. A run can be paused, resumed, or cancelled. Pause applies

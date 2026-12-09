@@ -87,15 +87,6 @@ whole graph, so it is not an `EffectPreset` of the effect definition. Pictures a
 
 Saved clips store their whole graph, so retuned presets change only swarms built afterwards.
 
----|---|
-| Free Swarm | Boids + turbulence inside a soft sphere, soft points |
-| Krill Cloud | Aligned krill instances in drifting clusters, faint neighbor links |
-| Vortex | Swirling shell, speed-colored points, velocity strokes |
-| Follow Path | School following a figure-eight with tapered trails |
-| Technical Network | Points, neighbor links and square trail-head markers |
-| Shrimp Pullback (showcase) | One large hero animal inside a 24 000-animal structured swarm with links, trails and ring markers |
-| Violet Filaments (showcase) | 20 000 clustered particles with a positional violet palette, long curved filaments, wire-cube heads and dot tails |
-
 ---
 
 ## Graph model
@@ -114,19 +105,19 @@ params, invalidation class, bypass contract, instance limits) and map to
 | Category | Operators |
 |---|---|
 | Population | Emitter (sphere/shell/box/disc/point/line/grid, count, group, seed, burst/stagger births, lifetime, active fraction, heading/spread), Merge Emitters |
-| Behavior | Flock Rules (cohesion, separation, alignment, radii, FOV, group interaction), Attractor, Vortex, Turbulence, Curl Flow, Home Pull, Drag, Wind, Cruise Speed, Cluster Anchors, Compose Behavior |
+| Behavior | Flock Rules (cohesion, separation, alignment, radii, FOV, group interaction), Attractor, Vortex, Turbulence, Curl Flow, Home Pull, APIC Fluid, Drag, Wind, Cruise Speed, Cluster Anchors, Compose Behavior |
 | Guidance | Path (circle, figure-8, helix, line, 4-point spline), Follow Path, Obstacle (box/sphere/capsule/plane), Boundary (contain/wrap/reflect/kill) |
 | Selection | Group, ID Fraction, Region, Speed, Age, Combine (and/or/xor) |
 | Values | Value, Math, Remap, Oscillator, Source Time, Audio Level (existing loudness analysis), Palette |
 | Simulation | Simulation (step rate, pace (how far each step carries the swarm: the presets' card Speed, 0 to 4), speed/acceleration limits, turn smoothing, neighbor limit, cell candidate budget, planar mode, warm-up) |
-| Render | Points, Instances (krill/fish/arrow/tetra/cube/sphere or an imported model), Neighbor Links, Trails, Curves, Endpoint Glyphs (dot/ring/square/cube/cross/diamond), Velocity Vectors |
+| Render | Points, Instances (krill/fish/arrow/tetra/cube/sphere or an imported model), Neighbor Links, Trails, Curves, Endpoint Glyphs (dot/ring/square/cube/cross/diamond), Velocity Vectors, Room |
 | Output | Scene Output |
 
 Rules enforced by `validateFlockDefinition` / `checkFlockConnection`: typed
 ports, single-input occupancy (repeated inputs are evaluated in edge order),
 no cycles (temporal feedback belongs only to the Simulation node), required
 inputs, parameter ranges, operator versions, instance limits, group recursion
-and capacity ≤ 1 048 576. Invalid drafts are saved and inspectable with
+and capacity ≤ 4 194 304. Invalid drafts are saved and inspectable with
 node-scoped diagnostics; preview keeps the last valid image (status `stale`)
 and **export is blocked**.
 
@@ -537,10 +528,8 @@ completed progress stop instead of triggering an unbounded retry loop.
 Other 3D layer kinds, scene effectors, gizmos and complete
 cache control routing remain outstanding; this is not yet the full Worker migration.
 
-Local development defaults to strict `worker-gpu-only`, including `/editor`
-without a query parameter. Automatic main-renderer fallback is disabled, even
-when worker capabilities are unavailable. Explicit `?renderHost=main` is still
-available for diagnostics. Production startup is unchanged.
+Local development starts with the main renderer, like production.
+`?renderHost=worker-gpu-only` opts in to the strict Worker host for that page load.
 Worker frame stacks use the current render-target size, including Half/Quarter
 preview quality. The Worker resizes the transferred canvas itself, and sizes set
 before canvas registration are retained. Preview simulation catches up in batches

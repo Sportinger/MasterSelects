@@ -10,7 +10,7 @@ are path traced with it; HDR color and tone mapping are shared with the raster.
 
 | Where | What |
 |---|---|
-| Preview toolbar | **Raster / Path Traced** toggle and render scale **½ ⅔ 1** of the active composition; with Path Traced also the quality preset (**Draft** 64 samples / 4 bounces, **Standard** 256 / 8, **High** 1024 / 12), **Region** (drag a rectangle over the preview; only it is refined, the rest keeps the realtime image; Esc cancels, a click without dragging or the button clears it) and a status chip (samples, Realtime, Denoising, Done; red **Raster fallback** with the reason as tooltip) |
+| Preview toolbar | **Raster / Path Traced** toggle of the active composition; with Path Traced also the render scale **½ ⅔ 1**, the quality preset (**Draft** 64 samples / 4 bounces, **Standard** 256 / 8, **High** 1024 / 12), **Region** (drag a rectangle over the preview; only it is refined, the rest keeps the realtime image; Esc cancels, a click without dragging or the button clears it) and a status chip (samples, Realtime, Denoising, Done; red **Raster fallback** with the reason as tooltip) |
 | 3D camera → Physical Camera | Exposure (EV), tone mapping (Auto, Standard, AgX, ACES, Neutral), f-stop and focus distance (depth of field), shutter angle (motion blur in export) |
 | Export → Render Quality | Engine override, raster sub-samples, path traced samples per pixel, adaptive threshold, time limit per frame, denoise |
 | Nodes | **Fiber Material** (wool, cotton, silk, synthetic, hair presets; color, melanin, roughness, cuticle tilt, coat, fuzz, matte, field inputs per point), **Strand Render** subdivision, **material.surface** roughness, metallic and emission |

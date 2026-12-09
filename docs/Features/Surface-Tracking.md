@@ -288,8 +288,8 @@ nearest-surface ray picking, radial distortion, and immutable history ownership.
 
 ## Precise face tracking
 
-The Tracking inspector also contains **Track face precisely**, its preview
-control net, and **Stabilize face / lips**. These controls analyze the selected
+The Tracking inspector also contains **Track face**, its preview
+control net, and **Stabilize face** / **Stabilize lips**. These controls analyze the selected
 video independently of surface reconstruction. The separate **Face Cables**
 effect consumes that clip's precise result and supports iris-centered attachments.
 See [face tracking and cables](Effect-System.md#precise-face-control-net).
