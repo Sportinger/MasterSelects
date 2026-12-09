@@ -182,6 +182,8 @@ export function useMediaPanelRenameDeleteCommands({
   }, [renamingId, renameValue, files, folders, compositions, signalAssets, trackingAssets, renameFile, renameSignalAsset, renameTrackingAsset, renameFolder, updateComposition]);
 
   const handleNameClick = useCallback((e: ReactMouseEvent, id: string, currentName: string) => {
+    // With a modifier the click belongs to the selection (Ctrl/Cmd toggles, Shift adds), never to renaming.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     if (selectedIds.includes(id)) {
       e.stopPropagation();
       if (renameTimerRef.current) clearTimeout(renameTimerRef.current);
