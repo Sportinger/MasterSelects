@@ -561,6 +561,28 @@
   border-radius: 2px;
 }
 
+.clip-audio-edit-stack.compact {
+  top: 2px;
+}
+
+.clip-audio-edit-stack button.clip-audio-edit-stack-count {
+  min-width: 24px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.clip-audio-edit-stack button.clip-audio-edit-stack-count:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.clip-audio-edit-stack button.clip-audio-edit-stack-count:focus-visible {
+  outline: 1px solid rgba(160, 235, 255, 0.9);
+  outline-offset: 1px;
+}
+
 .clip-audio-edit-stack button.disabled {
   opacity: 0.48;
   text-decoration: line-through;
