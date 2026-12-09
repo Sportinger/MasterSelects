@@ -59,6 +59,11 @@ import {
 } from './timeline/timelineRuntimeCoordinator';
 import { hydrateAndProjectMediaSourceArtifacts } from './mediaArtifacts/mediaSourceArtifacts';
 import type { TimelineClip } from '../types/timeline';
+import {
+  HOSTED_TRANSCRIPTION_NEEDS_SESSION_MESSAGE,
+  knownHostedCreditBalance,
+  resolveTranscriptionProvider,
+} from './transcription/effectiveTranscriptionProvider';
 
 const log = Logger.create('ClipTranscriber');
 const WAV_HEADER_BYTES = 44;
@@ -82,8 +87,7 @@ function boundedPercent(completed: number, total: number): number {
   return Math.max(0, Math.min(100, Math.round((completed / total) * 100)));
 }
 
-export const SIGNED_OUT_HOSTED_TRANSCRIPTION_MESSAGE =
-  'Free hosted transcription is unavailable. Choose a plan or explicitly select Local Whisper.';
+export const SIGNED_OUT_HOSTED_TRANSCRIPTION_MESSAGE = HOSTED_TRANSCRIPTION_NEEDS_SESSION_MESSAGE;
 
 export interface TranscriptionOptions {
   continueMode?: boolean;
@@ -377,22 +381,26 @@ async function transcribeTarget(
 
   const transcriptionProvider = options?.provider
     ?? useSettingsStore.getState().transcriptionProvider;
-  const useHostedTranscription = hasHostedAiSession(useAccountStore.getState().session);
-  const useHybridTranscription = transcriptionProvider === 'hybrid';
-  const hostedProvider = transcriptionProvider === 'deepgram' ? 'deepgram' : 'openai';
-  const effectiveProvider = useHybridTranscription
-    ? 'hybrid'
-    : useHostedTranscription
-      ? hostedProvider
-      : transcriptionProvider;
-  if (!useHostedTranscription && effectiveProvider !== 'local') {
-    log.warn('Blocked hosted transcription because free AI access is unavailable', {
+  // The chosen service is binding: Local Whisper stays local even with a hosted session.
+  const account = useAccountStore.getState();
+  const resolution = resolveTranscriptionProvider(
+    transcriptionProvider,
+    hasHostedAiSession(account.session),
+    knownHostedCreditBalance(account),
+  );
+  const effectiveProvider = resolution.provider;
+  const useHostedTranscription = resolution.kind === 'ready' && resolution.hosted;
+  const useHybridTranscription = effectiveProvider === 'hybrid';
+  const hostedProvider = effectiveProvider === 'deepgram' ? 'deepgram' : 'openai';
+  if (resolution.kind !== 'ready') {
+    log.warn('Blocked hosted transcription before any upload', {
       provider: effectiveProvider,
+      reason: resolution.kind,
     });
     updateClipTranscript(clipId, {
       status: 'error',
       progress: 0,
-      message: SIGNED_OUT_HOSTED_TRANSCRIPTION_MESSAGE,
+      message: resolution.reason,
     });
     if (target.kind === 'media') {
       useMediaStore.setState(state => ({
@@ -470,15 +478,11 @@ async function transcribeTarget(
   const publishProviderUpdate: typeof updateClipTranscript = (_targetClipId, data) =>
     publishClipUpdate(data);
 
-  const providerName = useHostedTranscription
-    ? useHybridTranscription
-      ? 'Best Quality: Deepgram Text + OpenAI Speakers'
-      : hostedProvider === 'deepgram' ? 'Deepgram Cloud' : 'OpenAI Cloud'
-    : useHybridTranscription
-      ? 'Best Quality: Deepgram Text + OpenAI Speakers'
+  const providerName = useHybridTranscription
+    ? 'Best Quality: Deepgram Text + OpenAI Speakers'
     : effectiveProvider === 'local'
       ? 'Local Whisper'
-      : effectiveProvider.toUpperCase();
+      : hostedProvider === 'deepgram' ? 'Deepgram Cloud' : 'OpenAI Cloud';
   log.info(`Starting transcription for ${clip.name} using ${providerName}${continueMode ? ' (continue mode)' : ''}`);
 
   publishClipUpdate({
@@ -747,7 +751,7 @@ async function transcribeTarget(
 
         processedDuration += rangeDuration;
         continue;
-      } else if (effectiveProvider === 'local' && !useHostedTranscription) {
+      } else if (effectiveProvider === 'local') {
         const audioData = await resampleAudio(audioBuffer, 16000);
         publishClipUpdate({
           progress: progressBase + Math.round(5 * progressScale),

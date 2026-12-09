@@ -622,12 +622,25 @@ Granularity: word
 - Backend-free dev-login mocks do not enable hosted AI; local hosted-AI testing
   with `.dev.vars` or environment secrets requires `npm run dev:full` or
   `npm run dev:api` beside `npm run dev`.
-- Signed-out users can transcribe with Local Whisper only; the hosted providers
-  ask them to sign in.
-- Timeline clip context menus show the active transcription provider in the
+- The chosen service is binding. Local Whisper stays on this device with or
+  without a guest or account session: no sound is uploaded and no credits are
+  spent. One resolver (`src/services/transcription/effectiveTranscriptionProvider.ts`)
+  decides the service for the settings, the clip and media transcriber, the
+  clip and media menus, Properties → Analysis, the phone captions and the AI
+  tools.
+- A hosted choice without a session, or with a known balance of 0 credits, does
+  not start and does not switch to another service. It says why in place and
+  offers the two ways forward: get credits, or use Local Whisper. Settings show
+  the same reason under the service list.
+- Timeline clip context menus show the chosen service in the
   `Transcribe (...)` label so the current model path is visible before work
   starts, and include `Transcription Settings...` directly below it for one-click
-  provider changes from the editing workflow.
+  provider changes from the editing workflow. Properties → Analysis names its
+  button the same way: `Transcribe (Local Whisper)`, `Transcribe (Best Quality)`,
+  or `Re-transcribe (...)` once words exist.
+- The AI tools `startClipTranscription` and `startMediaTranscription`, and Story's
+  source preparation, use Best Quality unless the user chose Local Whisper; then
+  they stay local and say so in the tool result.
 
 #### Deepgram
 ```

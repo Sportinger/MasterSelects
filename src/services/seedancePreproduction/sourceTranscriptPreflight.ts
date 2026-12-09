@@ -1,6 +1,8 @@
 import type { MediaFile } from '../../stores/mediaStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { hydrateMediaSourceArtifacts } from '../mediaArtifacts/mediaSourceArtifacts';
+import { agentTranscriptionProvider } from '../transcription/effectiveTranscriptionProvider';
+import { useSettingsStore } from '../../stores/settingsStore';
 
 export interface SeedanceTranscriptPreflightResult {
   mediaCount: number;
@@ -25,7 +27,9 @@ function defaultDependencies(): SeedanceTranscriptPreflightDependencies {
     hydrate: hydrateMediaSourceArtifacts,
     queue: async (mediaFileId) => {
       const { queueMediaFileTranscription } = await import('../clipTranscriber');
-      return queueMediaFileTranscription(mediaFileId, 'auto', { provider: 'hybrid' });
+      // Best Quality by default; a user who chose Local Whisper stays local.
+      const provider = agentTranscriptionProvider(useSettingsStore.getState().transcriptionProvider);
+      return queueMediaFileTranscription(mediaFileId, 'auto', { provider });
     },
     readFiles: () => useMediaStore.getState().files,
     subscribe: (listener) => useMediaStore.subscribe(listener),

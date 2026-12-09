@@ -6,6 +6,7 @@
 
 import { hasActiveTranscriptionRun } from '../../../services/transcription/transcriptionRunController';
 import { isAudioBearingFile } from '../../../services/transcription/audioPrep';
+import { resolveTranscriptionProvider } from '../../../services/transcription/effectiveTranscriptionProvider';
 import { Logger } from '../../../services/logger';
 import type { TranscriptionProvider } from '../../../stores/settingsStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
@@ -26,7 +27,7 @@ export type PhoneTranscriptionReadiness =
   | { kind: 'needs-account'; provider: TranscriptionProvider; reason: string };
 
 export function phoneTranscriptionReadiness(provider: TranscriptionProvider, signedIn: boolean): PhoneTranscriptionReadiness {
-  if (provider === 'local' || signedIn) return { kind: 'ready', provider };
+  if (resolveTranscriptionProvider(provider, signedIn).kind !== 'needs-session') return { kind: 'ready', provider };
   return {
     kind: 'needs-account',
     provider,

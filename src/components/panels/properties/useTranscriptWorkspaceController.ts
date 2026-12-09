@@ -123,7 +123,8 @@ export function useTranscriptWorkspaceController({
   const provider = useSettingsStore(state => state.transcriptionProvider);
   const setProvider = useSettingsStore(state => state.setTranscriptionProvider);
   const isSignedIn = useAccountStore(state => hasHostedAiSession(state.session));
-  const activeProvider = isSignedIn && !['deepgram', 'hybrid'].includes(provider) ? 'openai' : provider;
+  // The stored choice is what runs: Local Whisper stays local with a session.
+  const activeProvider = provider;
   const mediaFileId = useTimelineStore(state => {
     const clip = state.clips.find(candidate => candidate.id === clipId);
     return clip?.source?.mediaFileId || clip?.mediaFileId;
