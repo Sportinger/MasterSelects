@@ -1,158 +1,129 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // Real stores over a real repository coordinator: in a repository session (browser and folder projects) Undo steps
 // back one revision, so every user action must land as exactly one revision. A write outside the action (after an
 // await, from a timer, or a direct setState from a service) becomes its own revision, and Ctrl+Z then takes back
 // only that fragment.
-vi.unmock("../../src/stores/mediaStore");
-vi.unmock("../../src/services/fileSystemService");
-vi.mock("../../src/stores/mediaStore/init", () => ({
+vi.unmock('../../src/stores/mediaStore');
+vi.unmock('../../src/services/fileSystemService');
+vi.mock('../../src/stores/mediaStore/init', () => ({
   triggerTimelineSave: vi.fn(),
   establishTimelineCompositionSaveBaseline: vi.fn(),
 }));
 const syncTarget = vi.hoisted(() => ({ start: 10 }));
-vi.mock("../../src/services/audioSync", async (original) => ({
+vi.mock('../../src/services/audioSync', async original => ({
   ...(await original<object>()),
   audioSync: {
     syncTimelineClipsViaAudio: vi.fn(async () => ({
-      masterClipId: "a",
-      masterAudioClipId: "a",
+      masterClipId: 'a',
+      masterAudioClipId: 'a',
       failures: [],
       alignments: [
         {
-          clipId: "a",
-          audioClipId: "a",
+          clipId: 'a',
+          audioClipId: 'a',
           offsetSeconds: 0,
           targetStartTime: 0,
           peakRatio: 1,
-          confidence: "high",
-          method: "cross-correlation",
+          confidence: 'high',
+          method: 'cross-correlation',
         },
         {
-          clipId: "b",
-          audioClipId: "b",
+          clipId: 'b',
+          audioClipId: 'b',
           offsetSeconds: 2,
           targetStartTime: syncTarget.start,
           peakRatio: 1,
-          confidence: "high",
-          method: "cross-correlation",
+          confidence: 'high',
+          method: 'cross-correlation',
         },
       ],
     })),
   },
 }));
 const diagnostics = vi.hoisted(() => ({ report: vi.fn() }));
-vi.mock(
-  "../../src/services/diagnostics/diagnosticReporter",
-  async (original) => ({
-    ...(await original<object>()),
-    reportRuntimeError: diagnostics.report,
-  }),
-);
+vi.mock('../../src/services/diagnostics/diagnosticReporter', async original => ({
+  ...(await original<object>()),
+  reportRuntimeError: diagnostics.report,
+}));
 // Baking audio: render and decode are browser work; the import path, its store writes and the clip change stay real.
-vi.mock("../../src/engine/audio/AudioExtractor", () => ({
+vi.mock('../../src/engine/audio/AudioExtractor', () => ({
   AudioExtractor: class {},
   audioExtractor: { extractAudio: vi.fn(async () => ({})) },
 }));
-vi.mock("../../src/services/audio/ClipAudioRenderService", () => ({
+vi.mock('../../src/services/audio/ClipAudioRenderService', () => ({
   ClipAudioRenderService: class {
     async render() {
       return { buffer: { duration: 3 } };
     }
   },
 }));
-vi.mock("../../src/engine/audio/AudioFileEncoder", () => ({
-  encodeAudioBufferToWavBlob: vi.fn(
-    () => new Blob(["wav"], { type: "audio/wav" }),
-  ),
+vi.mock('../../src/engine/audio/AudioFileEncoder', () => ({
+  encodeAudioBufferToWavBlob: vi.fn(() => new Blob(['wav'], { type: 'audio/wav' })),
 }));
-vi.mock(
-  "../../src/services/audio/timelineWaveformPyramidCache",
-  async (original) => ({
-    ...(await original<object>()),
-    generateTimelineWaveformAnalysisForFile: vi.fn(async () => ({})),
-  }),
-);
-vi.mock(
-  "../../src/stores/mediaStore/helpers/importPipeline",
-  async (original) => ({
-    ...(await original<object>()),
-    processImport: vi.fn(
-      async ({
-        file,
+vi.mock('../../src/services/audio/timelineWaveformPyramidCache', async original => ({
+  ...(await original<object>()),
+  generateTimelineWaveformAnalysisForFile: vi.fn(async () => ({})),
+}));
+vi.mock('../../src/stores/mediaStore/helpers/importPipeline', async original => ({
+  ...(await original<object>()),
+  processImport: vi.fn(async ({ file, id, parentId }: { file: File; id: string; parentId: string | null }) => {
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return {
+      mediaFile: {
         id,
+        name: file.name,
+        type: 'audio',
         parentId,
-      }: {
-        file: File;
-        id: string;
-        parentId: string | null;
-      }) => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        return {
-          mediaFile: {
-            id,
-            name: file.name,
-            type: "audio",
-            parentId,
-            createdAt: 1,
-            file,
-            url: `blob:${id}`,
-            duration: 3,
-            fileSize: file.size,
-            hasAudio: true,
-          },
-        };
+        createdAt: 1,
+        file,
+        url: `blob:${id}`,
+        duration: 3,
+        fileSize: file.size,
+        hasAudio: true,
       },
-    ),
+    };
   }),
-);
-// No encoder in the test browser: a bake runs through its status writes and ends with an error.
-vi.mock("../../src/engine/export", () => ({
-  FrameExporter: { checkCodecSupport: vi.fn(async () => false) },
 }));
-vi.mock(
-  "../../src/services/project/repository/artifacts/queueSourceIdentity",
-  () => ({
-    queueSourceIdentity: vi.fn(() => new Promise(() => {})),
-  }),
-);
+// No encoder in the test browser: a bake runs through its status writes and ends with an error.
+vi.mock('../../src/engine/export', () => ({ FrameExporter: { checkCodecSupport: vi.fn(async () => false) } }));
+vi.mock('../../src/services/project/repository/artifacts/queueSourceIdentity', () => ({
+  queueSourceIdentity: vi.fn(() => new Promise(() => {})),
+}));
 
-import { useTimelineStore, DEFAULT_TRANSFORM } from "../../src/stores/timeline";
-import { createSubcompositionFromClipIds } from "../../src/services/timelineSubcomposition";
-import { useMediaStore } from "../../src/stores/mediaStore";
+import { useTimelineStore, DEFAULT_TRANSFORM } from '../../src/stores/timeline';
+import { useMediaStore } from '../../src/stores/mediaStore';
+import { createSubcompositionFromClipIds } from '../../src/services/timelineSubcomposition';
 import {
   ProjectTransactionCoordinator,
   type CoordinatorStorage,
   type LogicalRevision,
-} from "../../src/services/project/repository/transaction/ProjectTransactionCoordinator";
-import { installEditorRepositorySession } from "../../src/services/project/repository/transaction/editorMutationRuntime";
-import { createEditorRepositoryActivation } from "../../src/services/project/repository/transaction/editorProjectionActivation";
-import { navigateEditorHistory } from "../../src/services/project/repository/transaction/editorHistory";
-import { withRepositoryHydration } from "../../src/services/project/repository/transaction/storeMutationBoundary";
+} from '../../src/services/project/repository/transaction/ProjectTransactionCoordinator';
+import { installEditorRepositorySession } from '../../src/services/project/repository/transaction/editorMutationRuntime';
+import { createEditorRepositoryActivation } from '../../src/services/project/repository/transaction/editorProjectionActivation';
+import { navigateEditorHistory } from '../../src/services/project/repository/transaction/editorHistory';
+import { withRepositoryHydration } from '../../src/services/project/repository/transaction/storeMutationBoundary';
 import {
   getUnscopedEditorWrites,
   resetUnscopedEditorWrites,
-} from "../../src/services/project/repository/transaction/editorUnscopedWrites";
-import { encodeProjectDomains } from "../../src/services/project/repository/domains/projectDomains";
-import { convertMediaFiles } from "../../src/services/project/projectMediaSerialization";
-import { convertCompositions } from "../../src/services/project/projectCompositionSerialization";
-import { createSerializableTimelineState } from "../../src/stores/timeline/serialization/serializableTimelineState";
-import {
-  gradeWholeCamera,
-  releaseCameraGrade,
-} from "../../src/services/colorGrades/cameraColorGrade";
+} from '../../src/services/project/repository/transaction/editorUnscopedWrites';
+import { encodeProjectDomains } from '../../src/services/project/repository/domains/projectDomains';
+import { convertMediaFiles } from '../../src/services/project/projectMediaSerialization';
+import { convertCompositions } from '../../src/services/project/projectCompositionSerialization';
+import { createSerializableTimelineState } from '../../src/stores/timeline/serialization/serializableTimelineState';
+import { gradeWholeCamera, releaseCameraGrade } from '../../src/services/colorGrades/cameraColorGrade';
 import {
   copyLocalColorGradeToRemote,
   copyRemoteColorGradeToLocal,
   setClipColorGradeMode,
-} from "../../src/services/colorGrades/remoteColorGradeCommands";
-import { runEditorAsyncAction } from "../../src/services/project/repository/transaction/editorTransactionBinding";
-import { setMediaDataLevels } from "../../src/services/mediaRuntime/mediaDataLevels";
-import { canonicalJson } from "../../src/services/project/repository/segments/canonical";
-import type { RepositorySession } from "../../src/services/project/repository/RepositorySession";
-import type { EntityDTO } from "../../src/services/project/repository/contracts";
-import type { Composition, MediaFile } from "../../src/stores/mediaStore/types";
-import type { TimelineClip, TimelineTrack } from "../../src/types/timeline";
+} from '../../src/services/colorGrades/remoteColorGradeCommands';
+import { runEditorAsyncAction } from '../../src/services/project/repository/transaction/editorTransactionBinding';
+import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLevels';
+import { canonicalJson } from '../../src/services/project/repository/segments/canonical';
+import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
+import type { EntityDTO } from '../../src/services/project/repository/contracts';
+import type { Composition, MediaFile } from '../../src/stores/mediaStore/types';
+import type { TimelineClip, TimelineTrack } from '../../src/types/timeline';
 
 const initialTimeline = useTimelineStore.getState(),
   initialMedia = useMediaStore.getState();
@@ -166,61 +137,36 @@ afterEach(() => {
 });
 
 const media = {
-  id: "m1",
-  name: "m1.mp4",
-  type: "video",
+  id: 'm1',
+  name: 'm1.mp4',
+  type: 'video',
   parentId: null,
   createdAt: 0,
-  file: new File(["x"], "m1.mp4", { type: "video/mp4" }),
-  url: "blob:m1",
+  file: new File(['x'], 'm1.mp4', { type: 'video/mp4' }),
+  url: 'blob:m1',
   duration: 20,
   width: 64,
   height: 64,
   fps: 25,
   fileSize: 1,
   hasAudio: true,
-  videoCodecId: "mxf:avc-intra",
+  videoCodecId: 'mxf:avc-intra',
 } as unknown as MediaFile;
 const tracks = [
-  {
-    id: "v1",
-    name: "Video 1",
-    type: "video",
-    height: 60,
-    muted: false,
-    visible: true,
-    solo: false,
-  },
-  {
-    id: "a1",
-    name: "Audio 1",
-    type: "audio",
-    height: 40,
-    muted: false,
-    visible: true,
-    solo: false,
-  },
+  { id: 'v1', name: 'Video 1', type: 'video', height: 60, muted: false, visible: true, solo: false },
+  { id: 'a1', name: 'Audio 1', type: 'audio', height: 40, muted: false, visible: true, solo: false },
 ] as TimelineTrack[];
-const clip = (
-  id: string,
-  trackId: string,
-  start: number,
-  extra: Partial<TimelineClip> = {},
-) =>
+const clip = (id: string, trackId: string, start: number, extra: Partial<TimelineClip> = {}) =>
   ({
     id,
     trackId,
-    name: "m1.mp4",
-    mediaFileId: "m1",
+    name: 'm1.mp4',
+    mediaFileId: 'm1',
     startTime: start,
     duration: 5,
     inPoint: 0,
     outPoint: 5,
-    source: {
-      type: trackId === "v1" ? "video" : "audio",
-      mediaFileId: "m1",
-      naturalDuration: 20,
-    },
+    source: { type: trackId === 'v1' ? 'video' : 'audio', mediaFileId: 'm1', naturalDuration: 20 },
     transform: structuredClone(DEFAULT_TRANSFORM),
     effects: [],
     ...extra,
@@ -232,10 +178,10 @@ async function openProject() {
     useTimelineStore.setState({
       tracks,
       clips: [
-        clip("v", "v1", 0, { linkedClipId: "a" }),
-        clip("a", "a1", 0, { linkedClipId: "v" }),
-        clip("w", "v1", 8, { linkedClipId: "b" }),
-        clip("b", "a1", 8, { linkedClipId: "w" }),
+        clip('v', 'v1', 0, { linkedClipId: 'a' }),
+        clip('a', 'a1', 0, { linkedClipId: 'v' }),
+        clip('w', 'v1', 8, { linkedClipId: 'b' }),
+        clip('b', 'a1', 8, { linkedClipId: 'w' }),
       ],
       clipKeyframes: new Map(),
       selectedClipIds: new Set(),
@@ -243,39 +189,35 @@ async function openProject() {
     }),
   );
   const owner: Composition = {
-    id: "comp",
-    name: "C",
-    type: "composition",
+    id: 'comp',
+    name: 'C',
+    type: 'composition',
     parentId: null,
     createdAt: 0,
     width: 1920,
     height: 1080,
     frameRate: 25,
     duration: 30,
-    backgroundColor: "#000",
+    backgroundColor: '#000',
     timelineData: createSerializableTimelineState(useTimelineStore.getState()),
   };
   // A second composition to replace a clip's source with.
   // Shorter than clip w: the replaced clip must end with it, as every load would make it.
   const scene: Composition = {
     ...owner,
-    id: "scene",
-    name: "Scene",
+    id: 'scene',
+    name: 'Scene',
     duration: 2,
     timelineData: { ...owner.timelineData!, clips: [], duration: 2 },
   };
   withRepositoryHydration(() =>
-    useMediaStore.setState({
-      files: [media],
-      compositions: [owner, scene],
-      activeCompositionId: owner.id,
-    }),
+    useMediaStore.setState({ files: [media], compositions: [owner, scene], activeCompositionId: owner.id }),
   );
   const encoded = encodeProjectDomains({
     version: 1,
-    name: "Undo",
-    createdAt: "2026-12-09",
-    updatedAt: "2026-12-09",
+    name: 'Undo',
+    createdAt: '2026-12-09',
+    updatedAt: '2026-12-09',
     settings: { width: 1920, height: 1080, frameRate: 25, sampleRate: 48000 },
     media: convertMediaFiles([media]),
     folders: [],
@@ -288,11 +230,7 @@ async function openProject() {
     projections = new Map<string, ReadonlyMap<string, EntityDTO>>();
   const storage = {
     publishRevision: async (revision: LogicalRevision) => {
-      const entities = new Map(
-        revision.parentRevisionId
-          ? projections.get(revision.parentRevisionId)
-          : [],
-      );
+      const entities = new Map(revision.parentRevisionId ? projections.get(revision.parentRevisionId) : []);
       for (const change of revision.changes) {
         if (change.after) entities.set(change.entityKey, change.after);
         else entities.delete(change.entityKey);
@@ -304,23 +242,15 @@ async function openProject() {
     publishMetadata: async () => {},
     publishJournal: async () => {},
     loadProjection: async (id: string) => projections.get(id) ?? new Map(),
-    getRevision: async (id: string) =>
-      revisions.find((revision) => revision.revisionId === id) ?? null,
+    getRevision: async (id: string) => revisions.find(revision => revision.revisionId === id) ?? null,
     getRedoChild: async (id: string) =>
-      revisions.filter((revision) => revision.parentRevisionId === id).at(-1)
-        ?.revisionId ?? null,
+      revisions.filter(revision => revision.parentRevisionId === id).at(-1)?.revisionId ?? null,
     flushViews: async () => {},
     assertOwned: () => {},
   } as unknown as CoordinatorStorage;
-  const coordinator = new ProjectTransactionCoordinator(
-    "undo",
-    "editor",
-    storage,
-    createEditorRepositoryActivation(),
-  );
-  const seed = coordinator.begin("Initial", "import");
-  for (const [key, entity] of encoded.entities)
-    coordinator.write(seed, key, entity);
+  const coordinator = new ProjectTransactionCoordinator('undo', 'editor', storage, createEditorRepositoryActivation());
+  const seed = coordinator.begin('Initial', 'import');
+  for (const [key, entity] of encoded.entities) coordinator.write(seed, key, entity);
   await coordinator.flush(coordinator.commit(seed).receipt);
   const session = {
     opening: { writable: true },
@@ -333,30 +263,19 @@ async function openProject() {
   return {
     userRevisions: async () => {
       await coordinator.flush();
-      return revisions
-        .filter((revision) => revision.source !== "background")
-        .map((revision) => revision.label);
+      return revisions.filter(revision => revision.source !== 'background').map(revision => revision.label);
     },
   };
 }
 
 const T = () => useTimelineStore.getState();
-const effectsOf = (id: string) =>
-  T().clips.find((candidate) => candidate.id === id)!.effects;
+const effectsOf = (id: string) => T().clips.find(candidate => candidate.id === id)!.effects;
 const makeSolid = (id: string) =>
-  T().updateClip(id, {
-    source: { type: "solid", naturalDuration: 5 },
-    solidColor: "#ff0000",
-  } as Partial<TimelineClip>);
+  T().updateClip(id, { source: { type: 'solid', naturalDuration: 5 }, solidColor: '#ff0000' } as Partial<TimelineClip>);
 /** What a user sees of the project: clips with their timing, effects, links, grades and audio state, and the media files' settings. */
 function shown(): string {
   const clips = T()
-    .clips.map((item) => ({
-      ...item,
-      mask: (item.masks ?? []).length,
-      masks: undefined,
-      runtime: undefined,
-    }))
+    .clips.map(item => ({ ...item, mask: (item.masks ?? []).length, masks: undefined, runtime: undefined }))
     .map(
       ({
         id,
@@ -383,11 +302,7 @@ function shown(): string {
         duration,
         compositionId,
         isComposition,
-        effects: effects?.map((effect) => [
-          effect.type,
-          effect.enabled,
-          effect.params,
-        ]),
+        effects: effects?.map(effect => [effect.type, effect.enabled, effect.params]),
         linkedClipId,
         linkedGroupId,
         colorCorrection,
@@ -403,17 +318,9 @@ function shown(): string {
     .toSorted((first, second) => first.id.localeCompare(second.id));
   const files = useMediaStore
     .getState()
-    .files.map(({ id, dataLevels, remoteColorGrade }) => ({
-      id,
-      dataLevels,
-      remoteColorGrade,
-    }));
-  const folders = useMediaStore
-    .getState()
-    .folders.map(({ id, name }) => ({ id, name }));
-  const compositions = useMediaStore
-    .getState()
-    .compositions.map(({ id, name }) => ({ id, name }));
+    .files.map(({ id, dataLevels, remoteColorGrade }) => ({ id, dataLevels, remoteColorGrade }));
+  const folders = useMediaStore.getState().folders.map(({ id, name }) => ({ id, name }));
+  const compositions = useMediaStore.getState().compositions.map(({ id, name }) => ({ id, name }));
   return canonicalJson({
     clips,
     tracks: T().tracks.map(({ id, type }) => ({ id, type })),
@@ -423,7 +330,7 @@ function shown(): string {
     compositions,
   });
 }
-const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 /** `red`: known to create a write outside the action today; the case shows the defect until it is fixed. */
 interface UndoCase {
@@ -433,216 +340,155 @@ interface UndoCase {
   red?: true;
 }
 const cases: UndoCase[] = [
-  { action: "add an effect", run: () => T().addClipEffect("v", "blur") },
+  { action: 'add an effect', run: () => T().addClipEffect('v', 'blur') },
   {
-    action: "change an effect",
-    prepare: () => T().addClipEffect("v", "blur"),
-    run: () => T().updateClipEffect("v", effectsOf("v")[0]!.id, { radius: 7 }),
+    action: 'change an effect',
+    prepare: () => T().addClipEffect('v', 'blur'),
+    run: () => T().updateClipEffect('v', effectsOf('v')[0]!.id, { radius: 7 }),
   },
   {
-    action: "switch an effect off",
-    prepare: () => T().addClipEffect("v", "blur"),
-    run: () => T().setClipEffectEnabled("v", effectsOf("v")[0]!.id, false),
+    action: 'switch an effect off',
+    prepare: () => T().addClipEffect('v', 'blur'),
+    run: () => T().setClipEffectEnabled('v', effectsOf('v')[0]!.id, false),
   },
   {
-    action: "reorder effects",
+    action: 'reorder effects',
     prepare: () => {
-      T().addClipEffect("v", "blur");
-      T().addClipEffect("v", "invert");
+      T().addClipEffect('v', 'blur');
+      T().addClipEffect('v', 'invert');
     },
-    run: () => T().reorderClipEffect("v", effectsOf("v")[1]!.id, 0),
+    run: () => T().reorderClipEffect('v', effectsOf('v')[1]!.id, 0),
   },
   {
-    action: "remove an effect",
-    prepare: () => T().addClipEffect("v", "blur"),
-    run: () => T().removeClipEffect("v", effectsOf("v")[0]!.id),
+    action: 'remove an effect',
+    prepare: () => T().addClipEffect('v', 'blur'),
+    run: () => T().removeClipEffect('v', effectsOf('v')[0]!.id),
   },
+  { action: 'add an audio effect', run: () => T().addClipAudioEffectInstance('a', 'audio-eq') },
+  { action: 'mute a clip', run: () => T().setClipAudioMuted('a', true) },
+  { action: 'link clips', run: () => T().linkClips(['v', 'w']) },
+  { action: 'unlink clips', run: () => T().unlinkClips(['v']) },
   {
-    action: "add an audio effect",
-    run: () => T().addClipAudioEffectInstance("a", "audio-eq"),
-  },
-  { action: "mute a clip", run: () => T().setClipAudioMuted("a", true) },
-  { action: "link clips", run: () => T().linkClips(["v", "w"]) },
-  { action: "unlink clips", run: () => T().unlinkClips(["v"]) },
-  {
-    action: "paste effects",
+    action: 'paste effects',
     prepare: () => {
-      T().addClipEffect("v", "blur");
-      T().copyClipEffects("v");
+      T().addClipEffect('v', 'blur');
+      T().copyClipEffects('v');
     },
-    run: () => T().pasteClipEffects(["w"]),
+    run: () => T().pasteClipEffects(['w']),
   },
+  { action: 'paste a color grade', prepare: () => T().copyClipColor('v'), run: () => T().pasteClipColor(['w']) },
+  { action: 'mark a composition bake region', run: () => T().addCompositionVideoBakeRegion(1, 2) },
   {
-    action: "paste a color grade",
-    prepare: () => T().copyClipColor("v"),
-    run: () => T().pasteClipColor(["w"]),
-  },
-  {
-    action: "mark a composition bake region",
-    run: () => T().addCompositionVideoBakeRegion(1, 2),
-  },
-  {
-    action: "remove a composition bake region",
+    action: 'remove a composition bake region',
     prepare: () => T().addCompositionVideoBakeRegion(1, 2),
-    run: () =>
-      T().removeCompositionVideoBakeRegion(T().videoBakeRegions[0]!.id),
+    run: () => T().removeCompositionVideoBakeRegion(T().videoBakeRegions[0]!.id),
   },
-  { action: "set a motion parent", run: () => T().setClipParent("w", "v") },
-  { action: "ripple delete", run: () => T().rippleDeleteSelection(["w"]) },
-  { action: "grade the whole camera", run: () => gradeWholeCamera("v") },
+  { action: 'set a motion parent', run: () => T().setClipParent('w', 'v') },
+  { action: 'ripple delete', run: () => T().rippleDeleteSelection(['w']) },
+  { action: 'grade the whole camera', run: () => gradeWholeCamera('v') },
+  { action: 'grade clips separately', prepare: () => gradeWholeCamera('v'), run: () => releaseCameraGrade('v') },
+  { action: 'use the remote grade', run: () => setClipColorGradeMode('w', 'remote') },
+  { action: 'copy the local grade to remote', run: () => copyLocalColorGradeToRemote('v') },
   {
-    action: "grade clips separately",
-    prepare: () => gradeWholeCamera("v"),
-    run: () => releaseCameraGrade("v"),
-  },
-  {
-    action: "use the remote grade",
-    run: () => setClipColorGradeMode("w", "remote"),
-  },
-  {
-    action: "copy the local grade to remote",
-    run: () => copyLocalColorGradeToRemote("v"),
-  },
-  {
-    action: "copy the remote grade to local",
+    action: 'copy the remote grade to local',
     prepare: () => {
-      setClipColorGradeMode("w", "remote");
-      T().addColorNode("v");
-      copyLocalColorGradeToRemote("v");
+      setClipColorGradeMode('w', 'remote');
+      T().addColorNode('v');
+      copyLocalColorGradeToRemote('v');
     },
-    run: () => copyRemoteColorGradeToLocal("w"),
+    run: () => copyRemoteColorGradeToLocal('w'),
+  },
+  { action: 'set full data levels', run: () => setMediaDataLevels('m1', 'full') },
+  {
+    action: 'remove detected silence',
+    run: () => T().applyDetectedSilenceRemoval('a', { ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }] }),
   },
   {
-    action: "set full data levels",
-    run: () => setMediaDataLevels("m1", "full"),
-  },
-  {
-    action: "remove detected silence",
+    action: 'soften detected transients',
     run: () =>
-      T().applyDetectedSilenceRemoval("a", {
-        ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }],
+      T().applyDetectedTransientSoftening('a', {
+        ranges: [{ start: 1, end: 1.1, duration: 0.1, peakDb: -3, rmsDb: -20, crestDb: 17, strength: 1 }],
       }),
   },
   {
-    action: "soften detected transients",
+    action: 'fill room tone',
     run: () =>
-      T().applyDetectedTransientSoftening("a", {
-        ranges: [
-          {
-            start: 1,
-            end: 1.1,
-            duration: 0.1,
-            peakDb: -3,
-            rmsDb: -20,
-            crestDb: 17,
-            strength: 1,
-          },
-        ],
-      }),
-  },
-  {
-    action: "fill room tone",
-    run: () =>
-      T().applyRoomToneFill("a", {
+      T().applyRoomToneFill('a', {
         targetRange: { start: 1, end: 2 },
         sourceRanges: [{ start: 3, end: 4, duration: 1, rmsDb: -60 }],
       }),
   },
   {
-    action:
-      "bake audio edits (the baked media and its folder come and go with it)",
-    prepare: () =>
-      T().applyDetectedSilenceRemoval("a", {
-        ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }],
-      }),
+    action: 'bake audio edits (the baked media and its folder come and go with it)',
+    prepare: () => T().applyDetectedSilenceRemoval('a', { ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }] }),
     run: async () => {
-      expect(await T().bakeClipAudioEditStack("a")).toBeTruthy();
+      expect(await T().bakeClipAudioEditStack('a')).toBeTruthy();
     },
   },
   {
-    action: "replace a clip source with a composition",
+    action: 'replace a clip source with a composition',
     run: async () => {
-      expect(await T().replaceClipSourceWithComposition("w", "scene")).toBe(
-        true,
-      );
-      expect(T().clips.find((item) => item.id === "w")).toMatchObject({
-        inPoint: 0,
-        outPoint: 2,
-        duration: 2,
-      });
+      expect(await T().replaceClipSourceWithComposition('w', 'scene')).toBe(true);
+      expect(T().clips.find(item => item.id === 'w')).toMatchObject({ inPoint: 0, outPoint: 2, duration: 2 });
     },
   },
   {
-    action: "sync via audio",
+    action: 'sync via audio',
     prepare: () => {
       syncTarget.start = 10;
     },
-    run: () => T().syncClipsViaAudio(["v", "w"], "v"),
+    run: () => T().syncClipsViaAudio(['v', 'w'], 'v'),
   },
   {
-    action: "sync via audio onto covered clips (they move to a free track)",
+    action: 'sync via audio onto covered clips (they move to a free track)',
     prepare: () => {
       syncTarget.start = 2;
     },
     run: async () => {
-      await T().syncClipsViaAudio(["v", "w"], "v");
+      await T().syncClipsViaAudio(['v', 'w'], 'v');
       expect(T().tracks.length).toBeGreaterThan(2);
     },
   },
   {
-    action: "create a subcomposition (the composition comes and goes with it)",
+    action: 'create a subcomposition (the composition comes and goes with it)',
     run: async () => {
-      expect((await createSubcompositionFromClipIds(["v", "w"])).success).toBe(
-        true,
-      );
+      expect((await createSubcompositionFromClipIds(['v', 'w'])).success).toBe(true);
     },
   },
-  { action: "reverse a clip", run: () => T().toggleClipReverse("v") },
+  { action: 'reverse a clip', run: () => T().toggleClipReverse('v') },
+  { action: 'split at the playhead', prepare: () => T().selectClip('v'), run: () => T().splitClipAtPlayhead() },
+  { action: 'delete the gap before a clip', run: () => T().deleteGapAtTime?.(6) },
+  { action: 'duplicate a composition', run: () => useMediaStore.getState().duplicateComposition('scene') },
   {
-    action: "split at the playhead",
-    prepare: () => T().selectClip("v"),
-    run: () => T().splitClipAtPlayhead(),
-  },
-  {
-    action: "delete the gap before a clip",
-    run: () => T().deleteGapAtTime?.(6),
-  },
-  {
-    action: "duplicate a composition",
-    run: () => useMediaStore.getState().duplicateComposition("scene"),
-  },
-  {
-    action: "convert a solid to a motion shape",
-    prepare: () => makeSolid("w"),
+    action: 'convert a solid to a motion shape',
+    prepare: () => makeSolid('w'),
     run: () => {
-      expect(T().convertSolidToMotionShape("w")).toBe("w");
+      expect(T().convertSolidToMotionShape('w')).toBe('w');
     },
   },
   {
-    action: "a later edit keeps a solid linked to its audio",
+    action: 'a later edit keeps a solid linked to its audio',
     prepare: () => {
-      T().unlinkClips(["w"]);
-      makeSolid("w");
-      T().linkClips(["w", "b"]);
+      T().unlinkClips(['w']);
+      makeSolid('w');
+      T().linkClips(['w', 'b']);
     },
     run: () => {
-      expect(T().clips.find((item) => item.id === "w")?.linkedClipId).toBe("b");
-      T().addClipEffect("v", "blur");
+      expect(T().clips.find(item => item.id === 'w')?.linkedClipId).toBe('b');
+      T().addClipEffect('v', 'blur');
     },
   },
   {
-    action: "unlink a clip group",
-    prepare: () => T().linkClips(["v", "w", "a"]),
+    action: 'unlink a clip group',
+    prepare: () => T().linkClips(['v', 'w', 'a']),
     run: () => {
-      expect(
-        T().clips.find((item) => item.id === "v")?.linkedGroupId,
-      ).toBeTruthy();
-      T().unlinkGroup("v");
+      expect(T().clips.find(item => item.id === 'v')?.linkedGroupId).toBeTruthy();
+      T().unlinkGroup('v');
     },
   },
 ];
 
-describe("one Undo step per user action in a repository session", () => {
+describe('one Undo step per user action in a repository session', () => {
   const check = async ({ run, prepare }: UndoCase) => {
     const project = await openProject();
     if (prepare) {
@@ -655,131 +501,100 @@ describe("one Undo step per user action in a repository session", () => {
     await run();
     await tick();
     const added = (await project.userRevisions()).slice(revisionsBefore);
-    expect(shown(), "the action changed nothing").not.toBe(before);
-    expect(getUnscopedEditorWrites(), "writes outside the action").toEqual([]);
-    expect(added, "Undo steps the action created").toHaveLength(1);
+    expect(shown(), 'the action changed nothing').not.toBe(before);
+    expect(getUnscopedEditorWrites(), 'writes outside the action').toEqual([]);
+    expect(added, 'Undo steps the action created').toHaveLength(1);
     const after = shown();
-    await navigateEditorHistory("undo");
+    await navigateEditorHistory('undo');
     await tick();
-    expect(JSON.parse(shown()), "one Ctrl+Z restores the project").toEqual(
-      JSON.parse(before),
-    );
-    await navigateEditorHistory("redo");
+    expect(JSON.parse(shown()), 'one Ctrl+Z restores the project').toEqual(JSON.parse(before));
+    await navigateEditorHistory('redo');
     await tick();
-    expect(
-      JSON.parse(shown()),
-      "one Ctrl+Shift+Z brings the action back",
-    ).toEqual(JSON.parse(after));
+    expect(JSON.parse(shown()), 'one Ctrl+Shift+Z brings the action back').toEqual(JSON.parse(after));
   };
-  it.each(cases.filter((item) => !item.red))("$action", check);
-  it.fails.each(cases.filter((item) => item.red))(
-    "$action (known defect: writes outside the action)",
-    check,
-  );
+  it.each(cases.filter(item => !item.red))('$action', check);
+  it.fails.each(cases.filter(item => item.red))('$action (known defect: writes outside the action)', check);
 
-  it("bake a region: runtime state only, so no Undo step and no write outside an action", async () => {
+  it('bake a region: runtime state only, so no Undo step and no write outside an action', async () => {
     const project = await openProject();
     T().addCompositionVideoBakeRegion(1, 2);
     await tick();
     resetUnscopedEditorWrites();
     const revisionsBefore = (await project.userRevisions()).length;
-    expect(
-      await T().bakeCompositionVideoBakeRegion(T().videoBakeRegions[0]!.id),
-    ).toBe(false);
-    expect(T().videoBakeRegions[0]!.status).toBe("error");
+    expect(await T().bakeCompositionVideoBakeRegion(T().videoBakeRegions[0]!.id)).toBe(false);
+    expect(T().videoBakeRegions[0]!.status).toBe('error');
     expect(await project.userRevisions()).toHaveLength(revisionsBefore);
     expect(getUnscopedEditorWrites()).toEqual([]);
   });
-  it("keeps an async action with several write phases one Undo step, and an edit made meanwhile its own", async () => {
+  it('keeps an async action with several write phases one Undo step, and an edit made meanwhile its own', async () => {
     const project = await openProject();
     resetUnscopedEditorWrites();
     const revisionsBefore = (await project.userRevisions()).length;
     let release!: () => void;
-    const imported = new Promise<void>((resolve) => {
+    const imported = new Promise<void>(resolve => {
       release = resolve;
     });
-    const bake = runEditorAsyncAction(
-      "Bake test",
-      "timeline",
-      async (phase) => {
-        await tick();
-        phase(() => T().addClipEffect("v", "blur"));
-        await imported;
-        phase(() =>
-          useMediaStore.setState((state) => ({
-            files: state.files.map((file) => ({
-              ...file,
-              dataLevels: "full" as const,
-            })),
-          })),
-        );
-      },
-    );
+    const bake = runEditorAsyncAction('Bake test', 'timeline', async phase => {
+      await tick();
+      phase(() => T().addClipEffect('v', 'blur'));
+      await imported;
+      phase(() =>
+        useMediaStore.setState(state => ({
+          files: state.files.map(file => ({ ...file, dataLevels: 'full' as const })),
+        })),
+      );
+    });
     await tick();
-    T().setClipAudioMuted("b", true);
+    T().setClipAudioMuted('b', true);
     release();
     await bake;
     await tick();
-    expect((await project.userRevisions()).slice(revisionsBefore)).toEqual([
-      "setClipAudioMuted",
-      "Bake test",
-    ]);
+    expect((await project.userRevisions()).slice(revisionsBefore)).toEqual(['setClipAudioMuted', 'Bake test']);
     expect(getUnscopedEditorWrites()).toEqual([]);
-    await navigateEditorHistory("undo");
+    await navigateEditorHistory('undo');
     await tick();
-    expect(effectsOf("v")).toEqual([]);
+    expect(effectsOf('v')).toEqual([]);
     expect(useMediaStore.getState().files[0]!.dataLevels).toBeUndefined();
-    expect(T().clips.find((item) => item.id === "b")!.audioState?.muted).toBe(
-      true,
-    );
+    expect(T().clips.find(item => item.id === 'b')!.audioState?.muted).toBe(true);
   });
-  it("names a write outside any action once per caller, with its fields", async () => {
+  it('names a write outside any action once per caller, with its fields', async () => {
     await openProject();
     resetUnscopedEditorWrites();
     function moveFromAService(to: number) {
-      useTimelineStore.setState((state) => ({
-        clips: state.clips.map((item) =>
-          item.id === "w" ? { ...item, startTime: to } : item,
-        ),
+      useTimelineStore.setState(state => ({
+        clips: state.clips.map(item => (item.id === 'w' ? { ...item, startTime: to } : item)),
       }));
     }
     moveFromAService(9);
     moveFromAService(10);
     const writes = getUnscopedEditorWrites();
     expect(writes).toHaveLength(1);
-    expect(writes[0]).toMatchObject({
-      domain: "timeline",
-      fields: expect.arrayContaining(["clips"]),
-    });
-    expect(writes[0]!.caller).toContain("moveFromAService");
+    expect(writes[0]).toMatchObject({ domain: 'timeline', fields: expect.arrayContaining(['clips']) });
+    expect(writes[0]!.caller).toContain('moveFromAService');
   });
-  it("sends one diagnostic event per caller in production, with field names and the caller but no values", async () => {
+  it('sends one diagnostic event per caller in production, with field names and the caller but no values', async () => {
     await openProject();
     resetUnscopedEditorWrites();
     diagnostics.report.mockClear();
-    vi.stubEnv("PROD", true);
+    vi.stubEnv('PROD', true);
     try {
       function renameFromAService(name: string) {
-        useTimelineStore.setState((state) => ({
-          clips: state.clips.map((item) =>
-            item.id === "w" ? { ...item, name } : item,
-          ),
+        useTimelineStore.setState(state => ({
+          clips: state.clips.map(item => (item.id === 'w' ? { ...item, name } : item)),
         }));
       }
-      renameFromAService("secret one");
-      renameFromAService("secret two");
-      await vi.waitFor(() =>
-        expect(diagnostics.report).toHaveBeenCalledTimes(1),
-      );
+      renameFromAService('secret one');
+      renameFromAService('secret two');
+      await vi.waitFor(() => expect(diagnostics.report).toHaveBeenCalledTimes(1));
     } finally {
       vi.unstubAllEnvs();
     }
     const [event] = diagnostics.report.mock.calls[0]!;
     expect(event).toMatchObject({
-      stage: "editor_unscoped_write",
-      extra: { domain: "timeline", fields: expect.arrayContaining(["clips"]) },
+      stage: 'editor_unscoped_write',
+      extra: { domain: 'timeline', fields: expect.arrayContaining(['clips']) },
     });
-    expect(event.extra.caller).toContain("renameFromAService");
-    expect(JSON.stringify(event)).not.toContain("secret");
+    expect(event.extra.caller).toContain('renameFromAService');
+    expect(JSON.stringify(event)).not.toContain('secret');
   });
 });
