@@ -76,6 +76,13 @@ beforeEach(() => {
 afterEach(() => { shared.close(); cleanup?.(); cleanup = undefined; withRepositoryHydration(() => { useTimelineStore.setState(initialTimeline); useMediaStore.setState(initialMedia); }); });
 
 describe('changes of other members in the open editor', () => {
+  it('drops rendered preview frames when the open composition changes, not for one it does not show', () => {
+    const cached = () => withRepositoryHydration(() => useTimelineStore.setState({ ramPreviewRange: { start: 0, end: 5 }, cachedFrameTimes: new Set([1]) }));
+    cached(); remote({ [entityKey('track', 'other', 'video-1')]: value => ({ ...value, name: 'Elsewhere' }) });
+    expect(timeline().ramPreviewRange).not.toBeNull();
+    remote({ [key('a')]: value => ({ ...value, startTime: 10 }) });
+    expect(timeline().ramPreviewRange).toBeNull(); expect(timeline().cachedFrameTimes.size).toBe(0); expectSavedEqualsShown();
+  });
   it('keeps fields of a newer editor when it edits the same track or clip', () => {
     const track = entityKey('track', 'main', 'video-1'), saved = () => readAggregate(coordinator.getEntities(), track)?.value as Record<string, JsonValue>;
     remote({ [track]: value => ({ ...value, future: { level: 1 } }), [key('a')]: value => ({ ...value, future: 'x', transform: { ...(value.transform as object), future: 2 } }) });
