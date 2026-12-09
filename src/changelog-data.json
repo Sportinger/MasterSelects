@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "fix",
+    "title": "MasterSelects 3.6.0",
+    "description": "Shared projects now work with the originals. Every file someone adds reaches everyone else as the original by itself over the direct connection, with no size limit and small files first, and it stays on your device: in the folder Shared media of a folder project, otherwise in the browser storage. Until the original has arrived you work with a preview, and the media entry says where it stands: Preview, Original 40 %, From Ben, Needs direct line, Tap to load or No space. A picture, video or sound you received is still there after you reload the page, also when the other person is offline, and it no longer asks you to relink a file you never had. Files that are not used in any clip are fetched too. On mobile data, files above 10 MB load only after one tap per project.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "new",
     "title": "MasterSelects 3.5.9",
     "description": "Chat in shared projects: when someone writes to you, their circle wiggles and shows a number and a short preview. Click a circle to write to that person, or the speech bubble to write to everyone; Enter sends, Esc closes, and Go there and Follow are in the chat window. Messages are encrypted, the server cannot read them, and the history stays in your browser only. On the phone the circles sit at the top left of the preview. A shared project that lives in the browser can now be moved into a folder with Move to a folder: you stay the same person on the same device, changes you made offline are sent afterwards, and received 3D models are found again in Shared media instead of being loaded twice.",
