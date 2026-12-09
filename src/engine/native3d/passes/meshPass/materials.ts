@@ -13,6 +13,41 @@ export interface MeshMaterialPlan {
   uvScaleY: number;
   uvOffsetX: number;
   uvOffsetY: number;
+  surface: MeshSurfaceResponse;
+}
+
+/**
+ * Surface response of a mesh, shared by the raster and the path tracer: `material.surface` of a
+ * scene graph primitive first, then the model material. Absent values keep the plain look
+ * (roughness 1, metallic 0, no emission); `explicit` says whether roughness or metallic was set,
+ * which is when the raster adds its specular highlight.
+ */
+export interface MeshSurfaceResponse {
+  roughness: number;
+  metallic: number;
+  /** Emitted radiance (color × strength). */
+  emission: readonly [number, number, number];
+  /** How much the texture color modulates the emission (0-1). */
+  emissionFromTexture: number;
+  explicit: boolean;
+}
+
+export function resolveMeshSurfaceResponse(layer: SceneNativeMeshLayer): MeshSurfaceResponse {
+  const plan = layer.kind === 'primitive' ? layer.surfacePlan : undefined;
+  const settings = layer.kind === 'model' ? mergeModelMaterialSettings(layer.modelMaterialSettings) : undefined;
+  const roughness = plan?.roughness ?? settings?.roughness;
+  const metallic = plan?.metallic ?? settings?.metallic;
+  const strength = settings?.emissionStrength ?? 0;
+  const emissionColor = settings?.emissionColor ? parseColor(settings.emissionColor) : [1, 1, 1];
+  const emission: readonly [number, number, number] = plan?.emission
+    ?? (strength > 0 ? [emissionColor[0] * strength, emissionColor[1] * strength, emissionColor[2] * strength] : [0, 0, 0]);
+  return {
+    roughness: roughness ?? 1,
+    metallic: metallic ?? 0,
+    emission,
+    emissionFromTexture: plan?.emissionFromTexture ?? 0,
+    explicit: roughness !== undefined || metallic !== undefined,
+  };
 }
 
 export function resolveMeshLayerColor(
@@ -53,6 +88,7 @@ export function resolveMeshMaterialPlan(
     uvScaleY: settings.uvScaleY,
     uvOffsetX: settings.uvOffsetX,
     uvOffsetY: settings.uvOffsetY,
+    surface: resolveMeshSurfaceResponse(layer),
   };
 }
 
