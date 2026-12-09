@@ -2,6 +2,7 @@ import { bindEditorAsyncStore, captureEditorAsyncMutation, discardUnpublishedMed
 import { withProjectArtifactWriteBatch } from '../../../../services/project/projectArtifactWriteBatch';
 import type { MediaFile, MediaSliceCreator, MediaState } from '../../types';
 import { generateId, processImport, releaseUnusedProjectCopy, type ProjectCopySource } from '../../helpers/importPipeline';
+import { applyLateThumbnail, showImportWaiting } from './importWaiting';
 import type { FileImportActions, ImportFileOptions } from '../fileImportSlice';
 import type { FileManageActions } from '../fileManageSlice';
 import { commitSignalAsset } from './signalAssetCommit';
@@ -52,6 +53,7 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
             parentId: existing.parentId,
             forceCopyToProject: true,
             typeOverride: existing.type,
+            onWaiting: (phases) => showImportWaiting(baseSet, existing.id, file, phases),
           });
           if (!binding.isCurrent() || baseGet().files.find(candidate => candidate.id === existing.id)?.file !== existing.file) {
             discardUnpublishedMedia(result.mediaFile, existing);
@@ -65,6 +67,7 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
             ...importMetadata(options),
           };
           finalizeImportedMediaFile(set, get, existing.id, repairedMediaFile);
+          if (result.lateThumbnailUrl) applyLateThumbnail(baseSet, baseGet, existing.id, result.lateThumbnailUrl);
 
           // The complete media store also owns reloadFile, which rebinds any
           // already-restored timeline clips to the repaired project source.
@@ -141,6 +144,7 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
         projectFileName: options?.projectFileName,
         typeOverride: type,
         copyInBackground: options?.copyInBackground === true,
+        onWaiting: (phases) => showImportWaiting(baseSet, id, file, phases),
       });
       unclaimedCopy = result.projectCopy;
       if (!binding.isCurrent() || baseGet().files.find(candidate => candidate.id === id)?.file !== file) {
@@ -149,6 +153,7 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
       }
       const mediaFile = { ...result.mediaFile, ...importMetadata(options), ...(result.projectCopy ? { projectCopy: 'copying' as const } : {}) };
       finalizeImportedMediaFile(set, get, id, mediaFile);
+      if (result.lateThumbnailUrl) applyLateThumbnail(baseSet, baseGet, id, result.lateThumbnailUrl);
       if (result.projectCopy) {
         unclaimedCopy = undefined;
         void switchToProjectCopyWhenDurable(baseSet, baseGet, id, file, result.projectCopy);

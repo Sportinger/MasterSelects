@@ -92,7 +92,12 @@ vi.mock('../../src/stores/settingsStore', () => ({
   },
 }));
 
-import { processImport } from '../../src/stores/mediaStore/helpers/importPipeline';
+import {
+  MediaImportPhaseTimeoutError,
+  OPTIONAL_IMPORT_PHASE_LIMIT_MS,
+  REQUIRED_IMPORT_PHASE_LIMIT_MS,
+  processImport,
+} from '../../src/stores/mediaStore/helpers/importPipeline';
 import { revokeAllMediaObjectUrls } from '../../src/services/project/mediaObjectUrlManager';
 import { resetMediaLinkDurabilityForTests, setCopyingUndurableMedia } from '../../src/services/project/mediaCopy/mediaLinkDurability';
 import { dismissProjectMediaCopyNotice, getProjectMediaCopyNotice } from '../../src/services/project/mediaCopy/projectMediaCopyNotices';
@@ -455,6 +460,65 @@ describe('processImport', () => {
     expect(result.mediaFile.thumbnailUrl).toBeUndefined();
     expect(mocks.createThumbnail).not.toHaveBeenCalled();
     expect(mocks.handleThumbnailDedup).not.toHaveBeenCalled();
+  });
+
+  describe('steps that never settle', () => {
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('finishes an image import without a thumbnail that hangs and fills it in when it arrives', async () => {
+      vi.useFakeTimers();
+      mocks.classifyMediaType.mockResolvedValue('image');
+      let finishThumbnail!: (url: string) => void;
+      mocks.createThumbnail.mockReturnValueOnce(new Promise((resolve) => { finishThumbnail = resolve; }));
+      mocks.handleThumbnailDedup.mockImplementation(async (_hash: string, url?: string) => url && `managed:${url}`);
+      const file = new File(['png'], 'hanging-thumb.png', { type: 'image/png' });
+
+      const pending = processImport({ file, id: 'media-hanging-thumb' });
+      await vi.advanceTimersByTimeAsync(OPTIONAL_IMPORT_PHASE_LIMIT_MS);
+      const result = await pending;
+
+      expect(result.mediaFile.thumbnailUrl).toBeUndefined();
+      expect(mocks.handleThumbnailDedup).not.toHaveBeenCalled();
+      expect(result.lateThumbnailUrl).toBeDefined();
+      finishThumbnail('blob:raw');
+      await expect(result.lateThumbnailUrl).resolves.toBe('managed:blob:raw');
+      expect(mocks.handleThumbnailDedup).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not wait forever for the thumbnail cache', async () => {
+      vi.useFakeTimers();
+      mocks.classifyMediaType.mockResolvedValue('image');
+      mocks.createThumbnail.mockResolvedValueOnce('blob:raw');
+      let finishStore!: (url: string) => void;
+      mocks.handleThumbnailDedup.mockReturnValueOnce(new Promise((resolve) => { finishStore = resolve; }));
+      const file = new File(['png'], 'hanging-cache.png', { type: 'image/png' });
+
+      const pending = processImport({ file, id: 'media-hanging-cache' });
+      await vi.advanceTimersByTimeAsync(OPTIONAL_IMPORT_PHASE_LIMIT_MS);
+      const result = await pending;
+
+      expect(result.mediaFile.thumbnailUrl).toBeUndefined();
+      finishStore('blob:stored');
+      await expect(result.lateThumbnailUrl).resolves.toBe('blob:stored');
+    });
+
+    it('fails with a named error when a required step hangs, after saying while it runs that it waits', async () => {
+      vi.useFakeTimers();
+      mocks.getMediaInfo.mockReturnValueOnce(new Promise(() => undefined));
+      const waiting: string[][] = [];
+      const file = new File(['video'], 'hanging-probe.mp4', { type: 'video/mp4' });
+
+      const pending = processImport({ file, id: 'media-hanging-probe', onWaiting: (phases) => waiting.push([...phases]) });
+      const failure = expect(pending).rejects.toBeInstanceOf(MediaImportPhaseTimeoutError);
+      await vi.advanceTimersByTimeAsync(REQUIRED_IMPORT_PHASE_LIMIT_MS);
+      await failure;
+      await expect(pending).rejects.toThrow("Import step 'metadata' did not finish within 60 s");
+      expect(waiting[0]).toEqual(['metadata']);
+      expect(waiting.at(-1)).toEqual([]);
+      const report = (globalThis as typeof globalThis & { __MS_MEDIA_IMPORT__: Array<{ outcome: string; gaveUp: string[] }> })
+        .__MS_MEDIA_IMPORT__.at(-1);
+      expect(report).toMatchObject({ outcome: 'failed', gaveUp: ['metadata'] });
+    });
   });
 
   it('preserves serializable container-level video metadata', async () => {
