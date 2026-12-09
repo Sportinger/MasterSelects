@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { onRequest as room } from '../../functions/api/collab/rooms/[id]';
 import { onRequest as status } from '../../functions/api/collab/status';
 import type { AppContext } from '../../functions/lib/env';
-import { readCollabFeatures } from '../../src/collab/features';
+import { announcedLater, readCollabFeatures } from '../../src/collab/features';
 import { COLLAB_SUBPROTOCOL } from '../../src/collab/room/roomProtocol';
 import { inviteToProject, joinProject } from '../../src/services/collab/editorCollab';
 import { fetchSharingStatus } from '../../src/services/collab/roomSocket';
@@ -15,6 +15,12 @@ import { usePresenceStore } from '../../src/stores/presenceStore';
 const context = (env: object, headers: Record<string, string> = {}) => ({ request: new Request('https://editor.test/api', { headers: { Origin: 'https://editor.test', ...headers } }), env, params: { id: 'a'.repeat(30) }, data: { user: null } }) as unknown as AppContext;
 beforeEach(() => { localStorage.clear(); useCollabStore.setState({ features: [] }); });
 
+it('does not announce cloud storage as in the works before its prices are confirmed', () => {
+  expect(announcedLater([])).not.toContain('cloud');
+  expect(announcedLater(['review'])).toContain('show');
+  expect(announcedLater(['review'])).not.toContain('review');
+  expect(readCollabFeatures('cloud')).toEqual(['cloud']);
+});
 it('reads only known parts', () => { expect(readCollabFeatures(' show, review,other')).toEqual(['review', 'show']); expect(readCollabFeatures(undefined)).toEqual([]); });
 it('follows the server and keeps its last answer for a network without internet', async () => {
   const answer = vi.fn(async () => status(context({ COLLAB_ROOM: {}, COLLAB_SHARING: 'on', COLLAB_FEATURES: 'network' })));

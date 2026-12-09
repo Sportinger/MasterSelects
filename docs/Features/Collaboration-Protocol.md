@@ -298,8 +298,8 @@ without internet may have a wrong clock. Someone who has or had a link can still
 
 ### Cloud storage
 
-In the works and off in production (part `cloud` of `COLLAB_FEATURES`; while off, the dialog lists it under "In the
-works"). A shared project can be kept in the cloud, so it can be opened while nobody else is online: stage 1 the edit,
+In the works and off in production (part `cloud` of `COLLAB_FEATURES`). Unlike other parts it is not listed under
+"In the works" while off (`UNANNOUNCED_FEATURES`), until prices and deadlines are confirmed. A shared project can be kept in the cloud, so it can be opened while nobody else is online: stage 1 the edit,
 stage 2 also the original media. Built: measurement, monthly charge, the switch in the dialog and the room's part
 (`functions/lib/cloudStorage.ts`, table `cloud_projects`, migration `0030`, not applied remotely).
 

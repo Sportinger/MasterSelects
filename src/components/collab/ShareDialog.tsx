@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLLAB_FEATURES, type CollabFeature } from '../../collab/features';
+import { announcedLater, COLLAB_FEATURES } from '../../collab/features';
 import type { CollabRole } from '../../collab/protocol';
 import { getActiveProject } from '../../services/collab/editorCollab';
 import { otherDevices } from '../../services/collab/stage/renderDevice';
@@ -16,7 +16,6 @@ import { CloudStorageSection } from './CloudStorageSection';
 import { CollabDialog } from './CollabDialog';
 import { InviteCode } from './InviteCode';
 
-const ALL_FEATURES = Object.keys(COLLAB_FEATURES) as CollabFeature[];
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
@@ -38,7 +37,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     try { setMoved(await projectFileService.moveToFolder(folder, files => setMoving(`Moving your copy… ${files} files`))); } finally { setMoving(null); }
   });
   const lan = lanRoom !== null, helper = features.includes('network') && NativeHelperClient.supportsLan();
-  const later = ALL_FEATURES.filter(feature => !features.includes(feature)).map(feature => COLLAB_FEATURES[feature]);
+  const later = announcedLater(features).map(feature => COLLAB_FEATURES[feature]);
   const inWork = later.length > 0 && <p className="collab-later"><small>In the works: {later.join(', ')}.</small></p>;
   const invited = ROLES.filter(option => features.includes('review') || option === 'edit' || option === 'manage');
   if (moving) return <CollabDialog title="Move to a folder" onClose={() => {}}><p role="status">{moving}</p><p>Keep this tab open. You are connected again afterwards.</p></CollabDialog>;
