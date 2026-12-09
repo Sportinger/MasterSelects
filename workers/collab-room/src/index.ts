@@ -1,6 +1,7 @@
 import { Room, type RoomConnection, type RoomRecord, type RoomSession } from '../../../src/collab/room/Room';
 import type { RoomClientMessage, RoomIdentity } from '../../../src/collab/room/roomProtocol';
 import { SqlSequencerStore } from '../../../src/collab/sequencer/SqlSequencerStore';
+import { runCloudStorageCron, type CloudStorageCronEnv } from './cloudStorageCron';
 import { iceServers, relayLimitBytes, relayMonth, type RelayEnv } from './relay';
 
 /** The parts of the Durable Object API this worker uses. */
@@ -8,7 +9,7 @@ interface RoomSocket { send(data: string): void; close(code: number, reason: str
 interface RoomEnv extends RelayEnv { COLLAB_RELAY_USAGE?: { idFromName(name: string): object; get(id: object): { fetch(url: string, init?: RequestInit): Promise<Response> } } }
 interface RoomObjectState {
   id: { toString(): string };
-  storage: { sql: { exec(query: string, ...values: (string | number)[]): { toArray(): Record<string, unknown>[] } }; transactionSync<T>(action: () => T): T; setAlarm(at: number): Promise<void> };
+  storage: { sql: { exec(query: string, ...values: (string | number)[]): { toArray(): Record<string, unknown>[] }; readonly databaseSize?: number }; transactionSync<T>(action: () => T): T; setAlarm(at: number): Promise<void> };
   acceptWebSocket(socket: RoomSocket): void; getWebSockets(): RoomSocket[];
 }
 declare const WebSocketPair: new () => { 0: RoomSocket; 1: RoomSocket };
@@ -16,7 +17,11 @@ declare const WebSocketPair: new () => { 0: RoomSocket; 1: RoomSocket };
 const MAX_MESSAGE_CHARS = 18 * 1024 * 1024;
 const CLOSE_REFUSED = 4403;
 
-export default { fetch(): Response { return new Response('Not found', { status: 404 }); } };
+export default {
+  fetch(): Response { return new Response('Not found', { status: 404 }); },
+  /** Daily cloud storage measurement and charge (Cron Trigger and D1 bindings in wrangler.toml), per database whose part `cloud` is on. */
+  async scheduled(controller: { scheduledTime: number }, env: CloudStorageCronEnv): Promise<void> { await runCloudStorageCron(controller.scheduledTime, env); },
+};
 
 /**
  * One shared project in the cloud. Only the Pages function reaches it, through its binding, and passes on who is
@@ -36,10 +41,14 @@ export class CollabRoom {
     this.room = new Room({
       read: () => { const [row] = sql.exec('SELECT value FROM directory WHERE id = 1').toArray(); return row ? JSON.parse(row.value as string) as RoomRecord : null; },
       save: record => { sql.exec('INSERT OR REPLACE INTO directory VALUES (1, ?)', JSON.stringify(record)); },
-    }, store, at => { void state.storage.setAlarm(at); });
+    }, store, at => { void state.storage.setAlarm(at); }, Date.now, next => { setTimeout(next, 0); });
     for (const socket of state.getWebSockets()) { const session = socket.deserializeAttachment() as RoomSession | null; if (session) this.room.restore(this.connection(socket), session); }
   }
   async fetch(request: Request): Promise<Response> {
+    // The server's own questions for cloud storage (functions/lib/cloudStorage.ts). Only the Pages function reaches the room,
+    // and the request it forwards for people carries no such header.
+    const internal = request.headers.get('X-Collab-Internal');
+    if (internal) return this.internal(internal, request.headers);
     const identity = JSON.parse(decodeURIComponent(request.headers.get('X-Collab-Identity') ?? 'null')) as RoomIdentity | null;
     if (!identity) return new Response('Forbidden', { status: 403 });
     if (request.method === 'POST') return this.room.create(identity) ? new Response(null, { status: 201 }) : new Response('This room exists already', { status: 409 });
@@ -50,6 +59,12 @@ export class CollabRoom {
     if (!this.room.connect(this.connection(server), identity, request.headers.get('X-Collab-Invite'))) { server.send(JSON.stringify({ type: 'refused', code: 'membership' })); server.close(CLOSE_REFUSED, 'membership'); }
     else await this.sendIce([server]);
     return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+  }
+  private internal(question: string, headers: Headers): Response {
+    if (question === 'size') return Response.json({ bytes: this.state.storage.sql.databaseSize ?? null });
+    if (question === 'role') return Response.json({ role: this.room.roleOf(headers.get('X-Collab-Member') ?? '') });
+    if (question === 'cloud-on' || question === 'cloud-off') return this.room.setCloud(question === 'cloud-on') ? new Response(null, { status: 204 }) : new Response('No such room', { status: 404 });
+    return new Response('Unknown question', { status: 400 });
   }
   webSocketMessage(socket: RoomSocket, data: string | ArrayBuffer): void {
     if (typeof data !== 'string' || data.length > MAX_MESSAGE_CHARS) { socket.close(1009, 'size'); return; }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COLLAB_FEATURES, type CollabFeature } from '../../collab/features';
+import { announcedLater, COLLAB_FEATURES } from '../../collab/features';
 import type { CollabRole } from '../../collab/protocol';
 import { getActiveProject } from '../../services/collab/editorCollab';
 import { otherDevices } from '../../services/collab/stage/renderDevice';
@@ -12,10 +12,10 @@ import { projectFileService } from '../../services/project/ProjectFileService';
 import { getActiveRepositorySession } from '../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import { useAccountStore } from '../../stores/accountStore';
 import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
+import { CloudStorageSection } from './CloudStorageSection';
 import { CollabDialog } from './CollabDialog';
 import { InviteCode } from './InviteCode';
 
-const ALL_FEATURES = Object.keys(COLLAB_FEATURES) as CollabFeature[];
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
 
@@ -70,7 +70,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
     });
   const lan = lanRoom !== null,
     helper = features.includes('network') && NativeHelperClient.supportsLan();
-  const later = ALL_FEATURES.filter(feature => !features.includes(feature)).map(feature => COLLAB_FEATURES[feature]);
+  const later = announcedLater(features).map(feature => COLLAB_FEATURES[feature]);
   const inWork = later.length > 0 && (
     <p className="collab-later">
       <small>In the works: {later.join(', ')}.</small>
@@ -277,6 +277,13 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      {features.includes('cloud') && signedIn && !lan && roomId && (
+        <CloudStorageSection
+          roomId={roomId}
+          me={member?.memberId ?? null}
+          managers={room?.members.filter(person => person.role === 'manage') ?? []}
+        />
+      )}
       {manages && room.members.length > 1 && (
         <p>
           <small>Removing someone or lowering their access also ends the open links that would let them back in.</small>

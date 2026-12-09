@@ -14,6 +14,8 @@ import {
 } from '../protocol';
 import { ROLE_RANK } from '../room/roomProtocol';
 
+/** Parts of a state sent before a paced sequencer lets the connection drain. */
+const SNAPSHOT_PARTS_AT_ONCE = 4;
 export const SEQUENCER_LIMITS = {
   payloadChars: 8 * 1024 * 1024,
   batchChars: 512 * 1024,
@@ -76,9 +78,15 @@ export class Sequencer {
   private readonly sessions = new Map<SequencerConnection, Session>();
   private readonly store: SequencerStore;
   private readonly now: () => number;
-  constructor(store: SequencerStore, now: () => number = Date.now) {
+  /**
+   * `pace` lets a server send a large state a few parts at a time, so it never holds the whole state in its send
+   * buffers (the cloud room has 128 MB). Without it the parts go out at once.
+   */
+  private readonly pace: ((next: () => void) => void) | undefined;
+  constructor(store: SequencerStore, now: () => number = Date.now, pace?: (next: () => void) => void) {
     this.store = store;
     this.now = now;
+    this.pace = pace;
   }
 
   /** Creates the room once; its creator manages it. */
@@ -109,10 +117,29 @@ export class Sequencer {
     const first = snapshot[0];
     if (!first || snapshot.length !== first.count)
       throw new Error('Taking over a shared project needs its complete state');
+    // Parts first; the switch to them is one transaction in `adoptSnapshot`. Parts left from a failed attempt are
+    // dropped with the next snapshot.
+    for (const chunk of snapshot) this.store.saveSnapshotChunk(chunk);
+    if (!this.adoptSnapshot(rules, lineage, members, first))
+      throw new Error('Taking over a shared project needs its complete state');
+  }
+  /**
+   * One part of a state this sequencer will take over, stored right away so a large project never sits in memory
+   * as a whole. It counts only once `adoptSnapshot` finds all parts.
+   */
+  storeIncomingChunk(chunk: SnapshotChunk): void {
+    this.store.saveSnapshotChunk(chunk);
+  }
+  /** Takes over a state whose parts are all stored (`storeIncomingChunk`). False when parts are missing. */
+  adoptSnapshot(
+    rules: number,
+    lineage: OrderLineage,
+    members: readonly CollabMember[],
+    { snapshotId, sequence, count }: Pick<SnapshotChunk, 'snapshotId' | 'sequence' | 'count'>,
+  ): boolean {
+    if (this.store.snapshotChunkCount(snapshotId) !== count) return false;
     this.store.transact(() => {
-      const { sequence, snapshotId } = first;
       for (const member of members) this.store.saveMember(member);
-      for (const chunk of snapshot) this.store.saveSnapshotChunk(chunk);
       this.store.dropSnapshotsExcept([snapshotId]);
       this.store.dropThrough(Number.MAX_SAFE_INTEGER);
       this.store.saveRoom({
@@ -123,6 +150,7 @@ export class Sequencer {
         snapshot: { snapshotId, sequence },
       });
     });
+    return true;
   }
   members(): CollabMember[] {
     return this.store.members();
@@ -364,10 +392,20 @@ export class Sequencer {
       if (floor > room.floor) this.store.dropThrough(floor);
     });
   }
-  private sendSnapshot(session: Session, room: RoomState): void {
-    if (!room.snapshot) return;
-    for (let index = 0, count = 1; index < count; index++) {
-      const chunk = this.store.snapshotChunk(room.snapshot.snapshotId, index);
+  private sendSnapshot(session: Session, room: RoomState, from = 0): void {
+    const snapshotId = room.snapshot?.snapshotId;
+    if (!snapshotId) return;
+    for (let index = from, count = from + 1; index < count; index++) {
+      if (this.pace && index > from && index % SNAPSHOT_PARTS_AT_ONCE === 0) {
+        // Later parts after the earlier ones left; the snapshot may have been replaced, then the device asks again.
+        this.pace(() => {
+          const current = this.store.room();
+          if (this.sessions.get(session.connection) === session && current?.snapshot?.snapshotId === snapshotId)
+            this.sendSnapshot(session, current, index);
+        });
+        return;
+      }
+      const chunk = this.store.snapshotChunk(snapshotId, index);
       if (!chunk) return;
       count = chunk.count;
       session.connection.send({ type: 'snapshot', chunk });

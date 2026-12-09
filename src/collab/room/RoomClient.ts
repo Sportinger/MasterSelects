@@ -194,7 +194,7 @@ export class RoomClient {
         if (this.source === ROOM_HOST) this.client.receive(message.message);
         break;
       case 'refused':
-        if (message.code !== 'cloud') {
+        if (message.code !== 'cloud' && message.code !== 'cloud-too-large') {
           this.disconnected();
           this.leave();
           this.stopHosting();

@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { onRequest as room } from '../../functions/api/collab/rooms/[id]';
 import { onRequest as status } from '../../functions/api/collab/status';
 import type { AppContext } from '../../functions/lib/env';
-import { readCollabFeatures } from '../../src/collab/features';
+import { announcedLater, readCollabFeatures } from '../../src/collab/features';
 import { COLLAB_SUBPROTOCOL } from '../../src/collab/room/roomProtocol';
 import { inviteToProject } from '../../src/services/collab/editorCollab';
 import { joinProject } from '../../src/services/collab/joinProject';
@@ -25,6 +25,12 @@ beforeEach(() => {
   useCollabStore.setState({ features: [] });
 });
 
+it('does not announce cloud storage as in the works before its prices are confirmed', () => {
+  expect(announcedLater([])).not.toContain('cloud');
+  expect(announcedLater(['review'])).toContain('show');
+  expect(announcedLater(['review'])).not.toContain('review');
+  expect(readCollabFeatures('cloud')).toEqual(['cloud']);
+});
 it('reads only known parts', () => {
   expect(readCollabFeatures(' show, review,other')).toEqual(['review', 'show']);
   expect(readCollabFeatures(undefined)).toEqual([]);

@@ -11,6 +11,8 @@ import { MemorySequencerStore } from '../../src/collab/sequencer/MemorySequencer
 import type { EntityDTO } from '../../src/services/project/repository/contracts';
 import { contentHash } from '../helpers/collab/collabCluster';
 import { Draft, fieldOf, timelineProject } from '../helpers/collab/timelineFixture';
+import { encodeAggregate, entityKey } from '../../src/services/project/repository/domains/jsonBoundary';
+import { CLOUD_ROOM_STATE_PARTS } from '../../src/collab/room/roomProtocol';
 
 /** Devices around one room; messages are copied and delivered in order, outside the sender's call. */
 class World {
@@ -167,4 +169,27 @@ it('notices when the room changes or redirects something', () => {
   expect(bob.incoming(arrives('C', sent.data))).toBeNull();
   expect(bob.incoming(arrives('A', `${sent.data.slice(0, 50)}${sent.data[50] === 'x' ? 'y' : 'x'}${sent.data.slice(51)}`))).toBeNull();
   expect(new RoomSeal(createRoomKey(), 'B').incoming(arrives('A', sent.data))).toBeNull();
+});
+it('moves into the cloud only for a managing person, and without the server flag only once the cloud storage is paid', async () => {
+  const world = new World(), ann = new Device(world, 'A', person('ann'), timelineProject([['a', 'v1', 0, 5]]));
+  world.room.create(ann.identity); ann.join(); world.settle();
+  ann.room.setMode('room'); world.settle();
+  expect(ann.refused).toContain('cloud'); expect(ann.room.getView().host).not.toBe(ROOM_HOST);
+  expect(world.room.roleOf('ann')).toBe('manage'); expect(world.room.roleOf('nobody')).toBeNull();
+  expect(world.room.setCloud(true)).toBe(true);
+  ann.paint('red'); ann.room.setMode('room'); world.settle();
+  expect(ann.room.getView().host).toBe(ROOM_HOST);
+});
+it('refuses a project too large for the cloud room before storing any of it, and the devices go on as before', () => {
+  const base = timelineProject([['a', 'v1', 0, 5]]);
+  // One part is 256K characters of project text.
+  const big = 'x'.repeat((CLOUD_ROOM_STATE_PARTS + 1) * 256 * 1024);
+  for (const [key, entity] of encodeAggregate(entityKey('media', 'project', 'big'), 'media-aggregate', { id: 'big', name: big })) base.set(key, entity);
+  const world = new World(), ann = new Device(world, 'A', person('ann', { cloud: true }), base);
+  world.room.create(ann.identity); ann.join(); world.settle();
+  ann.room.setMode('room'); world.settle();
+  expect(ann.refused).toContain('cloud-too-large');
+  expect(ann.room.getView().host).not.toBe(ROOM_HOST); expect(ann.room.hosting).toBe(true);
+  expect(world.store.room()?.snapshot ?? null).toBeNull();
+  ann.paint('still here'); expect(ann.color).toBe('still here');
 });

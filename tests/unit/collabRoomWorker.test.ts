@@ -66,3 +66,15 @@ it('runs a shared project in the real worker: door, invitation, cloud order, gue
   const usage = await worker.getDurableObjectNamespace('COLLAB_RELAY_USAGE'), report = await (await usage.get(usage.idFromName('all')).fetch('https://relay/')).json();
   expect(report).toMatchObject({ months: [{ bytes: 1_500_000, rooms: 1 }] });
 }, 30_000);
+
+it('tells the cloud storage measurement its stored bytes, and only through the binding', async () => {
+  const { measureRoomBytes } = await import('../../functions/lib/cloudStorage');
+  const rooms = await worker.getDurableObjectNamespace('COLLAB_ROOM');
+  const bytes = await measureRoomBytes({ COLLAB_ROOM: rooms as never }, ROOM);
+  // The room of the test above holds a project, so its SQLite database is not empty.
+  expect(bytes).toBeGreaterThan(0);
+  // Through the public door the header is not passed on: no size answer for people.
+  const response = await door({ 'X-Test-User': 'ann', 'X-Collab-Internal': 'size' });
+  expect(response.status).toBe(426);
+  expect(await response.text()).not.toContain('"bytes"');
+});

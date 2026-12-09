@@ -1,6 +1,14 @@
 import type { JsonValue } from '../../services/project/repository/contracts';
 import type { CollabClientMessage, CollabInvite, CollabMember, CollabRole, CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
 
+/**
+ * The largest project the always-on cloud room takes, in state parts of up to 256K characters (32 MB of project
+ * text, about 14,000 clips with ten keyframes each). Measured 9.12.: the room stays far below the 128 MB a
+ * Cloudflare Durable Object may use up to this size. The dialog checks it before anything is uploaded; the room
+ * refuses larger states with `cloud-too-large`.
+ */
+export const CLOUD_ROOM_STATE_PARTS = 128;
+
 /** Names the line to a room on the server. `2`: everything is sealed; the server turns away editors that would send readable edits. */
 export const COLLAB_SUBPROTOCOL = 'masterselects-collab-2';
 /** Instead of a device id: the room itself puts the operations in order. */
@@ -44,7 +52,7 @@ export type RoomServerMessage =
   | { type: 'order'; message: CollabServerMessage }
   /** How to reach the other devices; the first message on a new connection. */
   | { type: 'ice'; iceServers: IceServer[]; relay: RelayState; expiresAt: number | null }
-  | { type: 'refused'; code: 'membership' | 'device' | 'cloud' };
+  | { type: 'refused'; code: 'membership' | 'device' | 'cloud' | 'cloud-too-large' };
 /** Checked by whoever runs the room, before a connection reaches it. */
 export interface RoomIdentity { memberId: string; name: string; kind: CollabMember['kind']; guest?: true; /** A guest who may edit, where the server allows it. */ edits?: true; /** The guest this account was in the same browser before signing in. */ formerly?: string; /** May move the order into the always reachable room. */ cloud?: true }
 export const ROLE_RANK: Record<CollabRole, number> = { view: 0, comment: 1, edit: 2, manage: 3 };

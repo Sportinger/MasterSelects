@@ -1,6 +1,7 @@
-import type { CollabServerMessage, OrderLineage, SnapshotChunk } from '../protocol';
+import type { CollabMember, CollabServerMessage, OrderLineage } from '../protocol';
 import { Sequencer, type SequencerConnection, type SequencerStore } from '../sequencer/Sequencer';
 import {
+  CLOUD_ROOM_STATE_PARTS,
   ROLE_RANK,
   ROOM_HOST,
   type OrderPosition,
@@ -13,7 +14,11 @@ import {
 
 /** Time for a reload or a short network gap before another device takes over. */
 export const HOST_GRACE_MS = 5000;
-export const ROOM_LIMITS = { signalChars: 64 * 1024, stateChunks: 4096 } as const;
+/**
+ * `stateChunks`: the largest state the room takes over (`CLOUD_ROOM_STATE_PARTS` parts of up to 256K characters
+ * of project text); `stateChunkChars` leaves room for the sealing (base64 of the encrypted part).
+ */
+export const ROOM_LIMITS = { signalChars: 64 * 1024, stateChunks: CLOUD_ROOM_STATE_PARTS, stateChunkChars: 512 * 1024 } as const;
 /** `host` orders the edits, `term` is the one it opened. `vacantSince`: when the last host left. */
 export interface RoomRecord {
   mode: RoomMode;
@@ -21,6 +26,8 @@ export interface RoomRecord {
   term: string | null;
   vacantSince: number | null;
   /** The host that left. */ left?: string | null;
+  /** The cloud storage of this room is paid (functions/lib/cloudStorage.ts): managers may move it into the cloud. */
+  cloud?: boolean;
 }
 export interface RoomStorage {
   read(): RoomRecord | null;
@@ -58,15 +65,23 @@ export class Room {
     id: string;
     rules: number;
     lineage: OrderLineage;
-    chunks: Map<number, SnapshotChunk>;
+    count: number;
+    /** Indices already stored; the parts themselves go straight to the store. */
+    received: Set<number>;
   } | null = null;
   /** `wake` must call `elect` at the given time. */
-  constructor(storage: RoomStorage, store: SequencerStore, wake: (at: number) => void, now: () => number = Date.now) {
+  constructor(
+    storage: RoomStorage,
+    store: SequencerStore,
+    wake: (at: number) => void,
+    now: () => number = Date.now,
+    pace?: (next: () => void) => void,
+  ) {
     this.storage = storage;
     this.store = store;
     this.wake = wake;
     this.now = now;
-    this.sequencer = new Sequencer(store, now);
+    this.sequencer = new Sequencer(store, now, pace);
   }
   /** The person who shares the project opens the room and manages it. */
   create(owner: RoomIdentity): boolean {
@@ -200,6 +215,17 @@ export class Room {
   private get record(): RoomRecord {
     return this.storage.read()!;
   }
+  /** Cloud storage was paid or switched off (only the server's Pages function says so). */
+  setCloud(cloud: boolean): boolean {
+    const record = this.storage.read();
+    if (!record) return false;
+    if (record.cloud !== cloud) this.storage.save({ ...record, cloud });
+    return true;
+  }
+  /** The access of a member, for the server's own checks (who may switch cloud storage). */
+  roleOf(memberId: string): CollabMember['role'] | null {
+    return this.sequencer.member(memberId)?.role ?? null;
+  }
   private link(deviceId: string): Link | undefined {
     return [...this.links.values()].find(link => link.deviceId === deviceId);
   }
@@ -281,25 +307,37 @@ export class Room {
       return;
     }
     const host = this.record.host === null ? undefined : this.link(this.record.host);
-    if (!link.identity.cloud || !host) link.connection.send({ type: 'refused', code: 'cloud' });
+    const allowed = link.identity.cloud === true || this.record.cloud === true;
+    if (!allowed || !host) link.connection.send({ type: 'refused', code: 'cloud' });
     else host.connection.send({ type: 'state-wanted' });
-    if (link.identity.cloud && host)
-      this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], chunks: new Map() };
+    if (allowed && host)
+      this.incoming = { from: host.deviceId!, id: '', rules: 0, lineage: [], count: 0, received: new Set() };
   }
   private takeState(from: string, { rules, lineage, chunk }: Extract<RoomClientMessage, { type: 'state' }>): void {
-    if (this.incoming?.from !== from || chunk.count > ROOM_LIMITS.stateChunks) return; // only after a manager asked for it
+    if (this.incoming?.from !== from) return; // only after a manager asked for it
+    if (chunk.count > ROOM_LIMITS.stateChunks) {
+      // Too large for the room: refused before anything is stored, the state stays on the devices.
+      this.incoming = null;
+      this.link(from)?.connection.send({ type: 'refused', code: 'cloud-too-large' });
+      return;
+    }
     if (this.incoming.id !== chunk.snapshotId)
-      this.incoming = { from, id: chunk.snapshotId, rules, lineage, chunks: new Map() };
-    this.incoming.chunks.set(chunk.index, chunk);
-    if (this.incoming.chunks.size < chunk.count) return;
-    const chunks = [...this.incoming.chunks.values()].toSorted((a, b) => a.index - b.index);
+      this.incoming = { from, id: chunk.snapshotId, rules, lineage, count: chunk.count, received: new Set() };
+    const { incoming } = this;
+    if (chunk.count !== incoming.count || chunk.index < 0 || chunk.index >= chunk.count || chunk.data.length > ROOM_LIMITS.stateChunkChars)
+      return;
+    this.sequencer.storeIncomingChunk(chunk);
+    incoming.received.add(chunk.index);
+    if (incoming.received.size < incoming.count) return;
     this.incoming = null;
-    this.sequencer.takeOver(rules, lineage, this.sequencer.members(), chunks);
+    if (!this.sequencer.adoptSnapshot(incoming.rules, incoming.lineage, this.sequencer.members(), chunk)) return;
     this.storage.save({
+      ...this.record,
       mode: 'room',
       host: ROOM_HOST,
       term: this.store.room()!.lineage.at(-1)!.term,
       vacantSince: null,
+      left: null,
     });
     for (const link of this.links.values())
       if (link.deviceId) this.sequencer.connect(link.order, link.identity.memberId, link.deviceId);

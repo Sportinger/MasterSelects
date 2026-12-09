@@ -46,6 +46,7 @@ import { LanRoom, openLanLine, type LanRoomState } from './lan/lanRoom';
 import { createInvitation, dialRoom, openRoom, RoomSocket } from './roomSocket';
 import { TransferMeter } from './media/transferMeter';
 import { keepPendingProjectVersion } from './keepVersion';
+import { cloudRoomRefusal } from './cloudRoomRefusal';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 
@@ -429,7 +430,7 @@ export function start(
         });
       },
       refused: code => {
-        if (code !== 'cloud') {
+        if (code !== 'cloud' && code !== 'cloud-too-large') {
           showConnection('refused');
           log.warn(`The room turned this device away (${code})`);
           return;
@@ -437,7 +438,7 @@ export function start(
         setState(state => ({
           messages: [
             ...state.messages,
-            { id: crypto.randomUUID(), text: 'The always-on cloud room is not available for this account.' },
+            { id: crypto.randomUUID(), ...cloudRoomRefusal(hasCollabFeature('cloud'), code === 'cloud-too-large') },
           ],
         }));
       },
@@ -614,6 +615,16 @@ export async function stopRendering(device: string, kind: Rendering['kind']): Pr
 export function manageRoom(message: ManageMessage): void {
   if (active?.session.follower) void active.session.follower.call('collab', ['manage', message]);
   else active?.room?.manage(message);
+}
+/**
+ * How many state parts the open shared project has now (what moving into the cloud room would upload), or null
+ * when this tab does not hold the project itself.
+ */
+export function cloudStateParts(): number | null {
+  const client = active?.project.client;
+  return client && 'createSnapshot' in client && typeof client.createSnapshot === 'function'
+    ? ((client.createSnapshot() as { count: number }[])[0]?.count ?? null)
+    : null;
 }
 export function setRoomMode(mode: RoomMode): void {
   if (active?.session.follower) void active.session.follower.call('collab', ['mode', mode]);
