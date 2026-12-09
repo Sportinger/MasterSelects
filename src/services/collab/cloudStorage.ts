@@ -6,7 +6,8 @@ export type CloudChange =
   | { action: 'disable' }
   | { action: 'offer'; memberId: string | null }
   | { action: 'accept'; creditsPerMonth: number }
-  | { action: 'pay' };
+  | { action: 'pay' }
+  | { action: 'originals'; on: boolean; rights?: true };
 
 /** What the server answered, with a sentence for the person when it refused. */
 export type CloudResult = { ok: true; view: CloudView; charged?: number } | { ok: false; view: CloudView | null; message: string };
@@ -20,6 +21,9 @@ const MESSAGES: Record<string, string> = {
   no_offer: 'Nobody offered you the payment.',
   already_on: 'The project is already kept in the cloud.',
   cloud_storage_unavailable: 'Keeping projects in the cloud is not available.',
+  rights_required: 'Originals go into the cloud only once you confirm that you hold the rights to the material.',
+  tier_unavailable: 'Keeping originals in the cloud is not available.',
+  not_in_cloud: 'The project is not kept in the cloud.',
 };
 
 const url = (roomId: string) => `/api/collab/rooms/${encodeURIComponent(roomId)}/cloud`;

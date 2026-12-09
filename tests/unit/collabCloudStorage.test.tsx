@@ -4,6 +4,12 @@ import type { CloudView } from '../../src/collab/cloudView';
 
 const room = vi.hoisted(() => ({ setRoomMode: vi.fn(), cloudStateParts: vi.fn((): number | null => 9), getActiveProject: () => null }));
 vi.mock('../../src/services/collab/editorCollab', () => room);
+// The real media store only changes through the project's transactions; the dialog only reads the sizes.
+vi.mock('../../src/stores/mediaStore', async () => {
+  const { create } = await import('zustand');
+  const files = [{ id: 'm1', fileSize: 2 * 1024 ** 3 }, { id: 'live', fileSize: 5 * 1024 ** 3, liveInput: true }];
+  return { useMediaStore: create(() => ({ files })) };
+});
 import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
 import { cloudRoomRefusal } from '../../src/services/collab/cloudRoomRefusal';
 import { useCloudUpload } from '../../src/services/collab/media/cloudUpload';
@@ -139,6 +145,24 @@ describe('Keep in the cloud, in the dialog', () => {
     expect(screen.getByRole('button', { name: 'Continue uploading from this device' })).toBeTruthy();
     act(() => { useCloudUpload.setState({ status: { state: 'refused', message: 'The project reached the size limit of the cloud.' } }); });
     expect(screen.getByRole('alert').textContent).toBe('The project reached the size limit of the cloud.');
+  });
+
+  it('keeps the originals only after the managing person sees the costs and confirms the rights', async () => {
+    const on: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid', bytes: 1024 ** 3, creditsPerMonth: 40,
+      media: { bytes: 0, originalsOffAt: null } };
+    useCloudUpload.setState({ paused: false, status: { state: 'off' } });
+    await show(on);
+    const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    expect(section.textContent).toContain('The originals of this project have 2.0 GB. With them it costs about 120 credits a month (now 40).');
+    expect(section.textContent).toContain('Your credits: 1000, enough for 8 months.');
+    const keep = screen.getByRole('button', { name: 'Keep the originals in the cloud' }) as HTMLButtonElement;
+    expect(keep.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /I hold the rights to this material/ }));
+    answers.push({ status: 200, body: { ok: true, view: { ...on, tier: 'originals' } } });
+    fireEvent.click(keep);
+    await flush();
+    expect(posted).toEqual([{ action: 'originals', on: true, rights: true }]);
+    expect(section.textContent).toContain('Originals are kept in the cloud too.');
   });
 });
 

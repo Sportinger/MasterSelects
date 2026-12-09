@@ -1,6 +1,7 @@
+import { File as NodeFile } from 'node:buffer';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CloudSeal, openBlock, openPiece, sealBlock, sealPiece } from '../../src/collab/media/cloudSeal';
-import { BLOCK, SEALED_BLOCK, type CloudMediaKind } from '../../src/collab/media/cloudFormat';
+import { BLOCK, PART_BLOCKS, SEALED_BLOCK, type CloudMediaKind } from '../../src/collab/media/cloudFormat';
 import { createRoomKey } from '../../src/collab/room/seal';
 
 const ROOM = 'room-0123456789-abcdefgh';
@@ -13,7 +14,10 @@ const asked: string[] = [];
 vi.mock('../../src/services/collab/media/mediaOffer', () => ({
   answerMedia: async (ask: { kind: string; index?: number }) => {
     asked.push(ask.kind === 'piece' ? `piece ${ask.index}` : ask.kind);
-    if (ask.kind === 'info') return { data: { version: 'v1', stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original: null } };
+    if (ask.kind === 'info') {
+      const original = { name: 'Interview.mp4', type: 'video/mp4', size: 9 };
+      return { data: { version: 'v1', stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original } };
+    }
     if (ask.kind === 'piece') return { bytes: new TextEncoder().encode(`secret piece ${ask.index}`) };
     if (ask.kind === 'artifact') return { data: { artifactId: 'waves-1', mimeType: 'application/json' }, bytes: new TextEncoder().encode('secret waves') };
     return null;
@@ -30,18 +34,42 @@ const { useCollabStore } = await import('../../src/stores/collabStore');
 const { pauseCloudUpload, uploadCloudMediaNow, useCloudUpload } = await import('../../src/services/collab/media/cloudUpload');
 const { askCloud } = await import('../../src/services/collab/media/cloudSource');
 
-/** The media route in memory: what was stored, and what the next list answers. */
+/** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
-let refused: string | null = null, puts = 0;
+const opened = new Map<string, Map<number, Uint8Array>>();
+let refused: string | null = null, puts = 0, originals = false;
 vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
   const url = new URL(input, 'https://editor.test'), name = url.searchParams.get('name');
   if ((init.method ?? 'GET') === 'GET' && !name) {
-    const objects = [...stored].map(([key, value]) => ({ name: key, kind: value.kind, bytes: value.bytes.length }));
-    return Response.json({ objects, upload: { kinds: refused ? [] : ['preview', 'artifact', 'info'], refused } });
+    const objects = [
+      ...[...stored].map(([key, value]) => ({ name: key, kind: value.kind, bytes: value.bytes.length })),
+      ...[...opened].map(([key, parts]) => ({ name: key, kind: 'original', bytes: 0, parts: [...parts.keys()] })),
+    ];
+    const kinds = refused ? [] : ['preview', 'artifact', 'info', ...(originals ? ['original'] : [])];
+    return Response.json({ objects, upload: { kinds, refused } });
+  }
+  if (init.method === 'PUT' && url.searchParams.has('part')) {
+    puts++;
+    opened.get(name!)!.set(Number(url.searchParams.get('part')), new Uint8Array(init.body as Uint8Array));
+    return Response.json({ ok: true });
   }
   if (init.method === 'PUT') {
     puts++;
     stored.set(name!, { kind: url.searchParams.get('kind') as CloudMediaKind, bytes: new Uint8Array(init.body as Uint8Array) });
+    return Response.json({ ok: true });
+  }
+  if (init.method === 'POST') {
+    const body = JSON.parse(String(init.body)) as { action: string; name: string };
+    if (body.action === 'start') {
+      if (stored.has(body.name)) return Response.json({ uploadId: '', parts: 1, done: true });
+      if (!opened.has(body.name)) opened.set(body.name, new Map());
+      return Response.json({ uploadId: 'u', parts: 2, done: false });
+    }
+    const parts = [...opened.get(body.name)!].toSorted(([a], [b]) => a - b).map(([, bytes]) => bytes);
+    const whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+    parts.reduce((at, part) => { whole.set(part, at); return at + part.length; }, 0);
+    stored.set(body.name, { kind: 'original', bytes: whole });
+    opened.delete(body.name);
     return Response.json({ ok: true });
   }
   const found = stored.get(name!);
@@ -77,7 +105,7 @@ describe('sealing for the cloud', () => {
 
 describe('uploading the media of a shared project', () => {
   beforeEach(() => {
-    stored.clear(); asked.length = 0; refused = null; puts = 0;
+    stored.clear(); opened.clear(); asked.length = 0; refused = null; puts = 0; originals = false;
     useCloudUpload.setState({ status: { state: 'off' } });
     pauseCloudUpload(false);
     useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
@@ -182,3 +210,31 @@ describe('playing from the cloud while no device is online', () => {
     expect(await askCloud({ kind: 'original', media: 'm4', start: 0, end: 10 })).toBeNull();
   });
 });
+
+describe('originals in the cloud', () => {
+  it('go up in sealed parts, go on from the parts already there, and then others read them across the part boundary', async () => {
+    stored.clear(); opened.clear(); refused = null; puts = 0; originals = true;
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const size = PART_BLOCKS * BLOCK + 5000, plain = Uint8Array.from({ length: size }, (_, index) => (index * 13) % 256);
+    // Node's File: the one of jsdom cannot read a slice.
+    const file = new NodeFile([plain], 'Take.mov', { type: 'video/quicktime' }) as unknown as File;
+    useMediaStore.setState({ files: [{ id: 'm5', name: 'Take.mov', type: 'video', file, fileSize: size } as never] });
+    const seal = await CloudSeal.create(record.key), name = await seal.originalName('v1');
+    // An earlier tab put part 1 up and was closed.
+    const { sealPart } = await import('../../src/services/collab/media/cloudOriginals');
+    opened.set(name, new Map([[1, await sealPart(file, await seal.fileKey('v1'), name, 1)]]));
+    await uploadCloudMediaNow();
+    expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' });
+    expect(stored.get(name)?.kind).toBe('original');
+    expect(stored.get(name)!.bytes.length).toBe(size + Math.ceil(size / BLOCK) * (SEALED_BLOCK - BLOCK));
+    expect(contains(stored.get(name)!.bytes.subarray(0, 4096), String.fromCharCode(...plain.subarray(0, 64)))).toBe(false);
+    // Part 1 was not sent again: info, three pieces, the analysis, part 2, and the info naming the original.
+    expect(puts).toBe(7);
+    const boundary = PART_BLOCKS * BLOCK;
+    const read = await askCloud({ kind: 'original', media: 'm5', start: boundary - 100, end: boundary + 100 });
+    expect(read!.bytes).toEqual(plain.subarray(boundary - 100, boundary + 100));
+    expect((await askCloud({ kind: 'info', media: 'm5' }))?.data).toMatchObject({ original: { name: 'Interview.mp4' } });
+  }, 60_000);
+});
+

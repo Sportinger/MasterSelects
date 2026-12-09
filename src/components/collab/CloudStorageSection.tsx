@@ -102,7 +102,7 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
             {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
           </p>
           {standingText(view) && <p className="collab-error" role="alert">{standingText(view)}</p>}
-          <CloudMediaSection view={view} />
+          <CloudMediaSection view={view} busy={busy} change={next => { void change(next); }} />
           {view.payNow ? (
             <p>
               <button type="button" className="collab-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>

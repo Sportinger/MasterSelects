@@ -19,6 +19,7 @@ import {
   type CloudRoom,
 } from './cloudMediaClient';
 import { answerMedia, type MediaOffer } from './mediaOffer';
+import { uploadOriginals } from './cloudOriginals';
 
 const log = Logger.create('CloudUpload');
 /** No upload work while someone edited within this time, plays or exports. */
@@ -30,7 +31,19 @@ const IDLE_MS = 4000,
 export type CloudUploadStatus =
   | { state: 'off' }
   | { state: 'waiting'; why: string }
-  | { state: 'uploading'; what: string; file: string; done: number; total: number; files: number; filesDone: number }
+  | {
+      state: 'uploading';
+      what: string;
+      file: string;
+      done: number;
+      total: number;
+      files: number;
+      filesDone: number;
+      /** `done` and `total` count megabytes, not pieces. */
+      unit?: 'MB';
+      /** Time left at the speed so far. */
+      left?: string;
+    }
   | { state: 'done'; files: number; skipped: string[] }
   | { state: 'refused' | 'failed'; message: string };
 interface CloudUploadStore {
@@ -115,6 +128,8 @@ async function uploadPreview(context: UploadContext, media: MediaFile, step: (do
   const info: CloudInfo = { offer: offer as unknown as JsonValue, fileKey: await seal.fileKey(offer.version), pieces };
   const known = have.has(infoName) ? await readCloudObject(room, infoName) : null;
   const before = known ? seal.openInfo(infoName, known) : null;
+  // An original already in the cloud stays named, as long as it is the same version of the file.
+  if (before?.original && before.fileKey === info.fileKey) info.original = before.original;
   if (JSON.stringify(before) !== JSON.stringify(info)) {
     await putCloudObject(room, infoName, 'info', seal.sealInfo(infoName, info));
     have.add(infoName);
@@ -189,14 +204,17 @@ export async function uploadCloudMediaNow(): Promise<number> {
         if (current()) say(status);
       },
     };
+    const infos = new Map<string, CloudInfo>();
     for (const [filesDone, media] of files.entries()) {
       const info = await uploadPreview(context, media, (done, total) =>
         context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone }),
       );
       if (!current()) return AGAIN_MS;
-      if (!info && (media.modelSequence || media.gaussianSplatSequence)) skipped.push(`${media.name}: sequences stay on the devices`);
+      if (info) infos.set(media.id, info);
+      else if (media.modelSequence || media.gaussianSplatSequence) skipped.push(`${media.name}: sequences stay on the devices`);
     }
     await uploadArtifacts(context, skipped);
+    if (current() && list.upload.kinds.includes('original')) await uploadOriginals(context, files, infos);
     if (current()) say({ state: 'done', files: files.length, skipped });
     return AGAIN_MS;
   } catch (error) {
