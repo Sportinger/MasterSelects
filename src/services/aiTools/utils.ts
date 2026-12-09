@@ -156,7 +156,9 @@ export async function captureFrameGrid(
         ...(options.waitForFrame ? { frameReady } : {}),
         ...(frameReady.some(frame => !frame.ready) ? {
           warning: 'Not every video layer showed its moment in these frames: '
-            + frameReady.filter(frame => !frame.ready).map(frame => `${frame.time.toFixed(2)}s (${frame.reason ?? frame.missingLayers.map(layer => `${layer.clipId} ${layer.reason}`).join(', ')})`).join('; '),
+            + frameReady.filter(frame => !frame.ready)
+              .map(frame => `${frame.time.toFixed(2)}s (${frame.reason ?? frame.missingLayers.map(layer => `${layer.clipId} ${layer.reason}`).join(', ')})`)
+              .join('; '),
         } : {}),
         dataUrl,
       },
