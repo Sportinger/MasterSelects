@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.7.0",
+    "description": "Shared projects: undoing an action that created a track, such as a paste onto an occupied track or Add track, removes the track from the tracks list too; in 3.6.9 this left the project unopenable for everyone in it. A project damaged that way opens again: the entry of the missing track is left out on open and a notice says what was repaired; clips are not changed. Undo of a paste in a shared project takes back the pasted clips, also when their data finished loading late, and showing shared media no longer clears other people's waveform references. Undo in browser projects: Remove silence, baking audio edits, the camera color grade and replacing a clip's source with a composition are each one undo step with a working Redo. Remove silence no longer overwrites edits made while it was analysing. Linked sound keeps its shorter length after Remove silence or a bake on load, Undo and Redo. A clip whose source is replaced by a shorter composition ends with the composition instead of being shortened later by Redo or reload.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.6.9",
     "description": "Timeline: a new clip that has no room on its track keeps its time and goes to the next free track instead of covering clips; this applies to paste, duplicating on the phone, all Add actions and the AI agent, which is told where the clip went. Ripple delete with a kept clip between two deleted ones shifts that clip only by the time removed before it. Linked sound in inserts and gap deletes, synced clips and finished downloads move to a free track instead of covering something. Paste is one undo step, also in browser projects, including a track it creates. The Audio documentation is new: a short illustrated start page and one page per topic. In a narrow Properties panel the Audio Edits header wraps instead of overlapping, audio effect labels keep their units whole (Threshold dB), and the View, Rulers, Metronome and Master menus of the timeline bar close with Escape.",
     "section": "Release"

@@ -33,6 +33,9 @@ Each row has a test in `tests/unit/collabConflictRules.test.ts`.
 
 **Undo is personal.** It takes back your own last step and keeps newer changes of others. If others
 built on your step, undo leaves it and says so.
+A late result of your own step (the media of a paste loading, a waveform) belongs to that step, so
+undo still takes the whole step back (`src/services/collab/UndoStack.ts`, test in
+`tests/unit/collabSharedProject.test.ts`).
 
 If someone replaces your value at the same moment, a note says so. **Use mine** puts your value back.
 
@@ -157,7 +160,12 @@ An operation is derived from a finished editor transaction, so every edit (human
 the same path. Its steps: `set`, `insert`, `remove`, `move`, `create`, `delete`, `blobs`, `place`
 (a clip's time, resolved against its neighbours) and `ripple`. A step carries the value its author saw,
 which is how replaced values are noticed. Undo and redo are ordinary operations with `guard` steps that
-apply only while the value is still the author's.
+apply only while the value is still the author's. Their deletions come first: a guarded list removal keeps
+the entry while its object exists, so undoing a paste that made a new track removes the track and its list
+entry together (`tests/unit/collabSharedProject.test.ts`). A background result of the same device that arrives
+before the sequencer confirms the own step stays part of that step, and showing shared media on another device
+keeps the clips' waveform and analysis references (`tests/unit/timelineClipReloadRuntime.test.ts`), so it does not
+change other people's clips.
 
 While a drag is open, the touched objects keep their local value and catch up when it ends. Changes
 also wait during an export.

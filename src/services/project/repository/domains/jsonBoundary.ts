@@ -93,9 +93,15 @@ export interface DecodeAggregateOptions {
    * build) decodes as empty instead of making the whole project unopenable. Callers report it.
    */
   onMissingMembership?: (entityId: string) => void;
+  /**
+   * Project opening only: a list entry whose object is gone (a shared undo of 3.6.9 deleted a new track but kept
+   * its entry) is left out instead of making the project unopenable for everybody. Callers report it. The stored
+   * list stays; the next change of that list writes it without the entry.
+   */
+  onDanglingEntry?: (listId: string, entityId: string) => void;
 }
 export function decodeAggregate(key: string, entities: ReadonlyMap<string, EntityDTO>, options: DecodeAggregateOptions = {}): JsonValue {
-  const active = new Set<string>();
+  const active = new Set<string>(), lists: string[] = [];
   const read = (entityId: string): JsonValue => {
     if (active.has(entityId)) throw new TypeError(`Cyclic domain reference: ${entityId}`);
     const entity = entities.get(entityId);
@@ -104,12 +110,19 @@ export function decodeAggregate(key: string, entities: ReadonlyMap<string, Entit
       return [];
     }
     if (!entity || entity.schemaVersion !== 1) throw new TypeError(`Missing/unsupported domain entity: ${entityId}`);
-    active.add(entityId);
-    try { return unpack(entity.value); } finally { active.delete(entityId); }
+    // A membership list, or a block of the list being read, holds entries; everything else is content.
+    const list = entity.type === 'domain-membership' ? entityId : lists.at(-1) !== undefined && entityId.startsWith(`${lists.at(-1)}/block/`) ? lists.at(-1)! : '';
+    active.add(entityId); lists.push(list);
+    try { return unpack(entity.value); } finally { active.delete(entityId); lists.pop(); }
+  };
+  const dangling = (item: JsonValue): boolean => {
+    const list = lists.at(-1), ref = item && typeof item === 'object' && !Array.isArray(item) ? item.$repositoryEntity : undefined;
+    if (!list || !options.onDanglingEntry || typeof ref !== 'string' || ref.startsWith(`${list}/block/`) || entities.get(ref)) return false;
+    options.onDanglingEntry(list, ref); return true;
   };
   const unpack = (value: JsonValue): JsonValue => {
     if (!value || typeof value !== 'object') return value;
-    if (Array.isArray(value)) return value.map(unpack);
+    if (Array.isArray(value)) return value.filter(item => !dangling(item)).map(unpack);
     if (typeof value.$repositoryEntity === 'string') return read(value.$repositoryEntity);
     if (value.$repositoryShape === 'array' || value.$repositoryShape === 'string') {
       const refs = unpack(value.blocks);

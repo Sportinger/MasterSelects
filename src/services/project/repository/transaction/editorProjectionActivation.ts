@@ -4,6 +4,7 @@ import type { CoordinatorActivation } from './ProjectTransactionCoordinator';
 import { RepositoryError, type JsonValue, type RepositoryProjection } from '../contracts';
 import type { RepositorySession } from '../RepositorySession';
 import { decodeProjectDomains } from '../domains/projectDomains';
+import { reportDanglingProjectEntry } from './projectRepairNotice';
 import { decodeOwnedAggregate, object } from './domainAdapters/aggregatePlan';
 import { getRepositoryStore, withRepositoryHydration } from './storeMutationBoundary';
 import { getEditorRepositorySession, getEditorRepositoryWorkspace } from './editorMutationRuntime';
@@ -51,7 +52,7 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
   let staged: Awaited<ReturnType<typeof stageEditorTimeline>> | null = null, swapped = false;
   try {
     const journals = requestedSession ? await readEditorProjectionJournals(requestedSession, projection.entities) : [];
-    const project = decodeProjectDomains(decodeEntities(projection.entities), workspaceForDecode(workspace), journals);
+    const project = decodeProjectDomains(decodeEntities(projection.entities), workspaceForDecode(workspace), journals, undefined, reportDanglingProjectEntry);
     const journalFlashBoard = requestedSession ? await readInitialEditorFlashBoard(requestedSession, project) : null;
     const flashBoard = journalFlashBoard ? initialOpen ? journalFlashBoard : restoreEditorFlashBoardAuthoredFields(
       { ...journalFlashBoard, ...object(priorStores.get('flashboard')), aiWorkspaces: [

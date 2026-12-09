@@ -40,6 +40,10 @@ export class Draft {
     this.members(CLIPS, keys => [...keys, { $repositoryEntity: clipKey(value.id as string) }]); return this;
   }
   remove(id: string): this { this.changes.set(clipKey(id), null); this.members(CLIPS, keys => keys.filter(item => (item as Fields).$repositoryEntity !== clipKey(id))); return this; }
+  addTrack(id: string, type: string): this {
+    this.changes.set(trackKey(id), { type: 'track-aggregate', value: { id, type, name: id }, blobs: [], references: [] });
+    this.members(TRACKS, keys => [{ $repositoryEntity: trackKey(id) }, ...keys]); return this;
+  }
   removeTrack(id: string): this { this.changes.set(trackKey(id), null); this.members(TRACKS, keys => keys.filter(item => (item as Fields).$repositoryEntity !== trackKey(id))); return this; }
   /** Deletes a clip and closes its gap. */
   rippleDelete(id: string): this {

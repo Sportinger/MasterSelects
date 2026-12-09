@@ -364,7 +364,7 @@ async function applyConnectedMedia(batch: MediaFile[]): Promise<void> {
     if (hydrated.type === 'video' || hydrated.type === 'audio' || hydrated.type === 'image') {
       restoreLinkedTimelineMedia(hydrated.id, file, hydrated.url, hydrated);
     } else {
-      await updateTimelineClips(hydrated.id, file, { invalidateCaches: false, generateThumbnails: false });
+      await updateTimelineClips(hydrated.id, file, { invalidateCaches: false, generateThumbnails: false, sameSource: true });
     }
   }
 }
