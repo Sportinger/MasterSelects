@@ -8,7 +8,7 @@ interface RoomSocket { send(data: string): void; close(code: number, reason: str
 interface RoomEnv extends RelayEnv { COLLAB_RELAY_USAGE?: { idFromName(name: string): object; get(id: object): { fetch(url: string, init?: RequestInit): Promise<Response> } } }
 interface RoomObjectState {
   id: { toString(): string };
-  storage: { sql: { exec(query: string, ...values: (string | number)[]): { toArray(): Record<string, unknown>[] } }; transactionSync<T>(action: () => T): T; setAlarm(at: number): Promise<void> };
+  storage: { sql: { exec(query: string, ...values: (string | number)[]): { toArray(): Record<string, unknown>[] }; readonly databaseSize?: number }; transactionSync<T>(action: () => T): T; setAlarm(at: number): Promise<void> };
   acceptWebSocket(socket: RoomSocket): void; getWebSockets(): RoomSocket[];
 }
 declare const WebSocketPair: new () => { 0: RoomSocket; 1: RoomSocket };
@@ -40,6 +40,9 @@ export class CollabRoom {
     for (const socket of state.getWebSockets()) { const session = socket.deserializeAttachment() as RoomSession | null; if (session) this.room.restore(this.connection(socket), session); }
   }
   async fetch(request: Request): Promise<Response> {
+    // The daily cloud storage measurement (functions/lib/cloudStorage.ts). Only the Pages function reaches the room,
+    // and the request it forwards for people carries no such header.
+    if (request.headers.get('X-Collab-Measure') === 'size') return Response.json({ bytes: this.state.storage.sql.databaseSize ?? null });
     const identity = JSON.parse(decodeURIComponent(request.headers.get('X-Collab-Identity') ?? 'null')) as RoomIdentity | null;
     if (!identity) return new Response('Forbidden', { status: 403 });
     if (request.method === 'POST') return this.room.create(identity) ? new Response(null, { status: 201 }) : new Response('This room exists already', { status: 409 });

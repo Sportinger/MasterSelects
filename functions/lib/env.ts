@@ -57,6 +57,8 @@ export interface Env {
   CLOUDFLARE_ZONE_ID?: string;
   /** `on`: members may move a shared project into the always reachable cloud room. */
   COLLAB_CLOUD_ROOMS?: string;
+  /** `on`: shared projects can be kept in the cloud for credits (measurement and monthly charge). Off in production. */
+  COLLAB_CLOUD_STORAGE?: string;
   /** Parts of working together that are on, see src/collab/features.ts. */
   COLLAB_FEATURES?: string;
   COLLAB_RELAY_USAGE?: AppDurableObjectNamespace;
