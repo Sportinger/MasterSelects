@@ -509,14 +509,20 @@ The media list displays items in a table with the following columns:
 - Width saved in localStorage (`media-panel-name-width`)
 
 ### Status Badges (in Name column)
+
+The list view shows the badges in the **Status** column.
+
 | Badge | Meaning |
 |-------|---------|
 | **P** (blue) | Proxy ready |
 | **P** (filling) + % | Proxy generating |
+| **P!** | Proxy generation failed - right-click to retry |
+| **W** | Waveform ready |
 | **T** (green) | Fully transcribed - click to open transcript |
 | **T** (filling) | Partially transcribed - shows coverage % |
 | **A** (orange) | Fully analyzed - click to open analysis |
 | **A** (filling) | Partially analyzed - shows coverage % |
+| **A** / **A!** (tooltip *WAV audio proxy*) | WAV audio proxy ready / failed |
 
 Clicking transcript or analysis badges selects the corresponding clip in the timeline and opens the clip properties panel.
 
