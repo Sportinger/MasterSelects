@@ -73,4 +73,4 @@ Several 3D objects share one picture. To put an effect on all of them, use a nes
 
 ## Technical details
 
-[3D scene graph and execution](./Node-Scene-Internals.md#3d-scene-graph) · [Splat Exploration nodes](./3D-Layers.md#splat-exploration-nodes)
+[3D scene graph and execution](./Node-Scene-Internals.md#3d-scene-graph) · [Splat Exploration nodes](./Gaussian-Splat-Internals.md#splat-exploration-nodes)

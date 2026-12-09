@@ -32,6 +32,8 @@ import { createAnalysisActionConfiguration, resolveLocalVisualExecution } from '
 import { AnalysisTranscriptSettings } from './AnalysisTranscriptSettings';
 import { AnalysisPeopleSettings } from './AnalysisPeopleSettings';
 import { useTranscriptWorkspaceController } from './useTranscriptWorkspaceController';
+import { TranscribeBlockedNotice } from './TranscribeBlockedNotice';
+import { TRANSCRIPTION_PROVIDER_SHORT_LABELS } from '../../../services/transcription/effectiveTranscriptionProvider';
 import { AnalysisAudioSettings } from './AnalysisAudioSettings';
 import { useAnalysisAudioIntelligence } from './useAnalysisAudioIntelligence';
 interface AnalysisTabProps {
@@ -468,7 +470,10 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
     },
     {
       id: 'transcript',
-      title: 'Transcript',
+      // Named after what it does, with the service that will run (as in the clip menu).
+      title: transcriptStatus === 'transcribing'
+        ? 'Transcribing'
+        : `${transcriptStatus === 'ready' ? 'Re-transcribe' : 'Transcribe'} (${TRANSCRIPTION_PROVIDER_SHORT_LABELS[transcriptController.activeProvider]})`,
       detail: 'Timed words and diarized speakers',
       state: transcriptStatus,
       statusText: transcriptStatus === 'transcribing'
@@ -556,6 +561,7 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
     handleCancelSceneCuts,
     handleContinue,
     handleDescribe,
+    transcriptController.activeProvider,
     transcriptController.onTranscribe,
     transcriptCompactStatus,
     transcriptRunningStatus,
@@ -604,6 +610,12 @@ export function AnalysisTab({ clipId, analysis, analysisStatus, analysisProgress
     <div className="properties-tab-content analysis-tab" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {(isVideoSource || isAudioSource) && (
         <AnalysisActionCenter
+          notice={transcriptController.blockedReason && (
+            <TranscribeBlockedNotice reason={transcriptController.blockedReason}
+              onGetCredits={transcriptController.onGetCredits}
+              onUseLocalWhisper={transcriptController.onUseLocalWhisper}
+              onDismiss={transcriptController.onDismissBlocked} />
+          )}
           actions={visibleAnalysisActions}
           advancedControls={<>
             <AnalysisAudioSettings hasAudio={audioIntelligence.hasAudio} status={audioIntelligence.status}

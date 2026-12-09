@@ -11,6 +11,7 @@ import { FollowerSeat, WriterSeat } from './tabs/tabSeats';
 import type { LogicalEntityChange } from './transaction/ProjectTransactionCoordinator';
 import type { NativeRepositoryClient } from './backends/nativeBackend';
 import { getBrowserStorageKind } from '../core/browserStorageRoot';
+import { readPreviousVersionPin, resolvePreviousVersion, writePreviousVersionPin } from './persistence/previousVersionPin';
 
 export interface RepositorySessionOptions {
   descriptor: RepositoryDescriptor; location: RepositoryLocation; workspaceId: string;
@@ -42,6 +43,14 @@ async function readHead(client: StorageWorkerClient, cursor: NavigationPayload, 
 }
 /** What a tab that works through another one starts from; `first` of its seat carries the project itself. */
 export interface TabWorkspace { workspace: JsonValue; revisionId: string | null }
+/** An older version this device opened through "Open previous version"; nothing newer was deleted. */
+export interface OpenPreviousVersion {
+  revisionId: string; latest: string; steps: number;
+  /** Shared projects show the older version on this device only: read-only and not connected. */
+  readOnly: boolean;
+  /** The stored project has moved on since the step back was asked for. */
+  newerAvailable: boolean;
+}
 
 /** A single location/owner/session, prepared completely before editor activation. */
 export class RepositorySession {
@@ -58,6 +67,8 @@ export class RepositorySession {
   /** Serves other tabs with the same project; null where the browser offers no way between tabs. */
   writerSeat: WriterSeat | null = null;
   private startWorkspace: JsonValue = null;
+  /** Set while this device looks at an older version of the project. */
+  previousVersion: OpenPreviousVersion | null = null;
   private constructor(descriptor: RepositoryDescriptor, location: RepositoryLocation, opening: StorageOpenResult, client: StorageWorkerClient, storage: WorkerCoordinatorStorage, coordinator: ProjectTransactionCoordinator) {
     this.descriptor = descriptor; this.location = location; this.opening = opening; this.client = client; this.storage = storage; this.coordinator = coordinator;
       if (!opening.writable) this.readerWorkspace = new ReadonlyWorkspace(`${descriptor.repositoryId}:${opening.locationId}:${coordinator.workspaceId}`);
@@ -87,21 +98,29 @@ export class RepositorySession {
           openSessions.add(session); return session;
         } catch (error) { follower.close(); throw error; }
       }
+      const pin = opening.writable ? readPreviousVersionPin(options.descriptor.repositoryId) : null;
+      const previous = pin ? await resolvePreviousVersion(pin, reference => client.request<RepositoryRecord>({ type: 'record', reference }, options.signal)) : null;
+      if (pin && !previous) writePreviousVersionPin(options.descriptor.repositoryId, null);
+      const sharedView = !!previous && pin!.steps > 0 && options.descriptor.requiredReaderCapabilities.includes(SHARED_CAPABILITY);
+      // Another person's work must not be thrown back: a shared project shows the older version here only.
+      if (sharedView) { opening = { ...opening, writable: false }; writerSeat?.close(); writerSeat = null; }
       const storage = new WorkerCoordinatorStorage(client, opening);
       const coordinator = new ProjectTransactionCoordinator(options.descriptor.repositoryId, options.workspaceId, storage, options.activation);
       options.onOpenProgress?.({ phase: 'projection' });
       let cursor = await readCursor(client, opening, options.workspaceId, options.signal);
-      if (!opening.writable) {
+      const stored = cursor?.revisionId ?? null;
+      if (!opening.writable && !previous) {
         const local = storage.readReaderNavigation(options.workspaceId) as { revisionId?: string; redoPreferences?: Record<string, string>; sequence?: number } | null;
         if (local?.revisionId) {
           const revision = await client.request<import('./contracts').RevisionMetadata | null>({ type: 'revision', revisionId: local.revisionId }, options.signal);
           if (revision) cursor = { workspaceId: options.workspaceId, revisionId: revision.revisionId, revision: revision.reference, redoPreferences: local.redoPreferences ?? {}, sequence: local.sequence ?? 0 };
         }
       }
+      if (previous) cursor = { ...(cursor ?? { workspaceId: options.workspaceId, redoPreferences: {}, sequence: 0 }), revisionId: previous.revisionId, revision: previous.reference };
       if (cursor) {
 
         const { projection, redo } = await readHead(client, cursor, options.signal);
-        coordinator.restore(projection, opening.recovery.operationSequence, redo);
+        coordinator.restore(projection, opening.recovery.operationSequence, previous ? { ...redo, ...previous.redo } : redo);
 
         await storage.bindProjection(cursor.revisionId, options.signal, cursor.revision);
 
@@ -110,6 +129,13 @@ export class RepositorySession {
       }
       const session = new RepositorySession(options.descriptor, options.location, opening, client, storage, coordinator);
       session.writerSeat = writerSeat;
+      if (previous && pin) {
+        // Like Undo: this workspace now stands on the older revision; Redo leads back to the newer ones.
+        if (!sharedView) coordinator.persistPosition();
+        if (pin.steps === 0) writePreviousVersionPin(options.descriptor.repositoryId, null);
+        else session.previousVersion = { revisionId: previous.revisionId, latest: pin.latest, steps: pin.steps, readOnly: sharedView,
+          newerAvailable: sharedView && stored !== null && stored !== pin.latest };
+      }
       openSessions.add(session); return session;
     } catch (error) { await client.close().catch(() => {}); writerSeat?.close(); throw error; }
   }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMenuDismiss } from '../../../hooks/useMenuDismiss';
 
 export type FlashBoardComposerPopover =
   | 'model'
@@ -87,18 +88,9 @@ export function useFlashBoardComposerPopovers() {
     return () => window.clearTimeout(timeoutId);
   }, [closingPopover, popover]);
 
-  useEffect(() => {
-    if (!popover) return;
-
-    const handler = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-        closePopover();
-      }
-    };
-
-    window.addEventListener('mousedown', handler);
-    return () => window.removeEventListener('mousedown', handler);
-  }, [closePopover, popover]);
+  const closeActivePopover = useCallback(() => closePopover(), [closePopover]);
+  // Escape closes the popover and returns focus to the pill that opened it.
+  useMenuDismiss(popover !== null, closeActivePopover, popoverRef);
 
   return {
     closePopover,

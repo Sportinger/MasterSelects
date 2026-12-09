@@ -83,12 +83,83 @@ export function prepareAppDiagnosticEventInsert(
   );
 }
 
+export interface AppDiagnosticInsertResult {
+  written: number;
+  failed: number;
+}
+
+/** The values the table's CHECK constraints allow (migrations/0025); diagnosticWritersSchema.test.ts compares them. */
+export const APP_DIAGNOSTIC_COLUMN_VALUES = {
+  browser: ['chrome', 'edge', 'firefox', 'safari', 'other'],
+  device_class: ['desktop', 'tablet', 'mobile'],
+  kind: ['ai_generation', 'client_runtime'],
+  outcome: ['started', 'succeeded', 'failed', 'cancelled'],
+  platform: ['windows', 'macos', 'linux', 'ios', 'android', 'other'],
+} as const satisfies Record<string, readonly string[]>;
+
+function schemaRejection(event: AppDiagnosticEventRecord): string | null {
+  const values: Record<keyof typeof APP_DIAGNOSTIC_COLUMN_VALUES, string> = {
+    browser: event.browser, device_class: event.deviceClass, kind: event.kind, outcome: event.outcome, platform: event.platform,
+  };
+  for (const [column, value] of Object.entries(values)) {
+    if (!(APP_DIAGNOSTIC_COLUMN_VALUES[column as keyof typeof values] as readonly string[]).includes(value)) {
+      return `${column} '${String(value).slice(0, 40)}' is not allowed`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Writes diagnostic rows and never throws. `INSERT OR IGNORE` silently skips a row that breaks a CHECK
+ * (that is how CSP reports with outcome 'reported' vanished from 30.10. on), so rows are checked against
+ * the allowed values first; rejected rows are counted and logged, the rest is written. A D1 batch is one
+ * transaction, so if it throws (e.g. a foreign key) every row is written on its own and failures counted.
+ */
 export async function insertAppDiagnosticEvents(
   db: AppD1Database,
   events: AppDiagnosticEventRecord[],
+): Promise<AppDiagnosticInsertResult> {
+  if (events.length === 0) return { written: 0, failed: 0 };
+  const result: AppDiagnosticInsertResult = { written: 0, failed: 0 };
+  let firstError: unknown = null;
+  const valid: AppDiagnosticEventRecord[] = [];
+  for (const event of events) {
+    const rejection = schemaRejection(event);
+    if (rejection) {
+      result.failed += 1;
+      firstError ??= new Error(`${event.component ?? event.kind}: ${rejection}`);
+    } else valid.push(event);
+  }
+  if (valid.length > 0) {
+    try {
+      await db.batch(valid.map((event) => prepareAppDiagnosticEventInsert(db, event)));
+      result.written = valid.length;
+    } catch {
+      await insertRowByRow(db, valid, result, (error) => { firstError ??= error; });
+    }
+  }
+  if (result.failed > 0) {
+    const reason = firstError instanceof Error ? firstError.message : String(firstError);
+    console.error(`[diagnostics] ${result.failed} of ${events.length} diagnostic rows rejected: ${reason.slice(0, 200)}`);
+  }
+  return result;
+}
+
+async function insertRowByRow(
+  db: AppD1Database,
+  events: AppDiagnosticEventRecord[],
+  result: AppDiagnosticInsertResult,
+  onError: (error: unknown) => void,
 ): Promise<void> {
-  if (events.length === 0) return;
-  await db.batch(events.map((event) => prepareAppDiagnosticEventInsert(db, event)));
+  for (const event of events) {
+    try {
+      await prepareAppDiagnosticEventInsert(db, event).run();
+      result.written += 1;
+    } catch (error) {
+      result.failed += 1;
+      onError(error);
+    }
+  }
 }
 
 /** Runs the retention delete at most once per hour across all writers. */

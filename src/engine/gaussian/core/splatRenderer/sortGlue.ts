@@ -1,15 +1,20 @@
 import { SORT_THRESHOLD } from './renderParams';
 
 interface WorkerSorterLike {
-  readonly hasSortedOrder: boolean;
-  requestSort(viewMatrix: Float32Array, worldMatrix: Float32Array, requestedCount: number): void;
-  applyPending(queue: GPUQueue): number;
+  hasSortedOrderFor(viewKey: string): boolean;
+  requestSort(viewMatrix: Float32Array, worldMatrix: Float32Array, requestedCount: number, viewKey: string): void;
+  applyPending(queue: GPUQueue, viewKey: string): number;
 }
 
 export interface WorkerSortSceneState {
-  framesSinceSort: number;
   workerSorter: WorkerSorterLike | null;
   workerSortedBindGroup: GPUBindGroup | null;
+}
+
+/** Worker sort cadence of one view of a scene (kept on its draw stream). */
+export interface WorkerSortViewState {
+  readonly viewKey: string;
+  workerFramesSinceSort: number;
 }
 
 export interface WorkerSortFrameResult {
@@ -20,6 +25,7 @@ export interface WorkerSortFrameResult {
 
 export function updateWorkerSortFrame(
   scene: WorkerSortSceneState,
+  view: WorkerSortViewState,
   queue: GPUQueue,
   viewMatrix: Float32Array,
   worldMatrix: Float32Array,
@@ -36,22 +42,23 @@ export function updateWorkerSortFrame(
   let usedWorkerSort = false;
 
   if (canUseWorkerSort && scene.workerSorter) {
-    const requestThisFrame = !scene.workerSorter.hasSortedOrder ||
+    const { viewKey } = view;
+    const requestThisFrame = !scene.workerSorter.hasSortedOrderFor(viewKey) ||
       sortFrequency <= 1 ||
-      scene.framesSinceSort + 1 >= sortFrequency;
+      view.workerFramesSinceSort + 1 >= sortFrequency;
 
     if (requestThisFrame) {
-      scene.workerSorter.requestSort(viewMatrix, worldMatrix, effectiveSplatCount);
-      scene.framesSinceSort = 0;
+      scene.workerSorter.requestSort(viewMatrix, worldMatrix, effectiveSplatCount, viewKey);
+      view.workerFramesSinceSort = 0;
     } else {
-      scene.framesSinceSort++;
+      view.workerFramesSinceSort++;
     }
 
-    const sortedCount = scene.workerSorter.applyPending(queue);
+    const sortedCount = scene.workerSorter.applyPending(queue, viewKey);
     if (sortedCount >= 0) {
       drawCount = Math.min(sortedCount, effectiveSplatCount);
     }
-    usedWorkerSort = scene.workerSorter.hasSortedOrder;
+    usedWorkerSort = scene.workerSorter.hasSortedOrderFor(viewKey);
   }
 
   return { canUseWorkerSort, usedWorkerSort, drawCount };

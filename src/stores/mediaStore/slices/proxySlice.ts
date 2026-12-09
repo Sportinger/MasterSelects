@@ -314,7 +314,7 @@ export const createProxySlice: MediaSliceCreator<ProxyActions> = (set, get) => {
             }),
           }));
           if (result.sceneCutError) {
-            log.warn(`Scene-cut analysis failed for ${mediaFile.name}: ${result.sceneCutError}`);
+            log.warn(`Scene-cut analysis failed for file "${mediaFile.name}": ${result.sceneCutError}`);
           }
         }
 

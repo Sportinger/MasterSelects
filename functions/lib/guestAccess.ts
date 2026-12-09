@@ -188,7 +188,11 @@ async function touchGuestAccount(env: Env, userId: string): Promise<void> {
  * grant is claimed at most once per address. Returns `null` when no identity
  * may be minted; the request then proceeds as plain anonymous traffic.
  */
-export async function ensureGuestAccess(env: Env, request: Request): Promise<GuestAccessResult | null> {
+export async function ensureGuestAccess(
+  env: Env,
+  request: Request,
+  options: { mint?: boolean } = {},
+): Promise<GuestAccessResult | null> {
   const cookie = await verifyStructuredValue<GuestAccessCookie>(
     env,
     readCookie(request, GUEST_ACCESS_COOKIE_NAME),
@@ -200,6 +204,7 @@ export async function ensureGuestAccess(env: Env, request: Request): Promise<Gue
     await touchGuestAccount(env, existingUser.id);
     return { setCookie: null, user: existingUser };
   }
+  if (options.mint === false) return null;
 
   const clientIp = getClientIp(request);
   const localDevelopment = isLocalDevelopmentRequest(request, env);
