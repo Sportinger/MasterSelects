@@ -31,3 +31,7 @@ CREATE TABLE IF NOT EXISTS cloud_media_parts (
 -- Originals switched off (or due for deletion): removed after the operator was told; the rest at least 30 days later.
 ALTER TABLE cloud_projects ADD COLUMN originals_off_at TEXT;
 ALTER TABLE cloud_projects ADD COLUMN originals_deleted_at TEXT;
+
+-- The size the current month is paid for. When a room grows within a paid month (originals coming in), the daily run
+-- charges the difference for the rest of the month, once per room and day (functions/lib/cloudStorage.ts, topUp).
+ALTER TABLE cloud_projects ADD COLUMN paid_bytes INTEGER;

@@ -49,6 +49,8 @@ export interface CloudProjectRow {
   operator_notified_at: string | null;
   enabled_at: string;
   updated_at: string;
+  /** The size the current month is paid for (migration 0033); null before. */
+  paid_bytes?: number | null;
 }
 
 /** The switch: the part `cloud` of COLLAB_FEATURES of this deployment. */
@@ -116,6 +118,49 @@ async function chargeMonth(db: AppD1Database, row: CloudProjectRow, credits: num
   }
   await db.prepare('UPDATE cloud_projects SET paid_through = ?, unpaid_since = NULL, operator_notified_at = NULL, updated_at = ? WHERE room_id = ?')
     .bind(month, now.toISOString(), row.room_id).run();
+  await recordPaidBytes(db, row.room_id, chargedBytes(row));
+  return { status: spent.charged ? 'charged' : 'already-charged', credits: spent.entry ? -spent.entry.amount : credits, month, balance: spent.balance };
+}
+
+/** Remembers the size this month is paid for. Without migration 0033 nothing grows mid-month, and the log says so. */
+async function recordPaidBytes(db: AppD1Database, roomId: string, bytes: number): Promise<void> {
+  await db.prepare('UPDATE cloud_projects SET paid_bytes = ? WHERE room_id = ?').bind(Math.max(0, Math.round(bytes)), roomId).run()
+    .catch(error => console.error('Cloud storage: the paid size was not recorded (migration 0033?)', roomId, error));
+}
+
+/**
+ * The room grew within a month already paid (originals coming in): charges the difference for the rest of the month,
+ * prorated like switching on, once per room and day (its own source id). When the credits do not cover it, the room is
+ * unpaid from now on, like a month that could not be paid. Null when nothing is due.
+ */
+export async function topUpCloudProject(db: AppD1Database, roomId: string, now: Date, terms: CloudStorageTerms = CLOUD_STORAGE_TERMS,
+): Promise<CloudChargeResult | null> {
+  const row = await readCloudProject(db, roomId), month = monthKey(now);
+  // Tried again every day while it stays unpaid, like a month that could not be paid.
+  if (!row || row.tier === 'off' || row.paid_through !== month) return null;
+  const size = chargedBytes(row);
+  if (row.paid_bytes === null || row.paid_bytes === undefined) {
+    // Paid before the size was recorded: from now on growth is charged.
+    await recordPaidBytes(db, roomId, size);
+    return null;
+  }
+  const credits = remainingMonthCredits(size, now, terms) - remainingMonthCredits(row.paid_bytes, now, terms);
+  if (credits <= 0) {
+    // Nothing owed any more (the room shrank again): an open growth charge is settled.
+    if (row.unpaid_since) await db.prepare('UPDATE cloud_projects SET unpaid_since = NULL, updated_at = ? WHERE room_id = ?').bind(now.toISOString(), roomId).run();
+    return null;
+  }
+  const day = dayKey(now);
+  const spent = await spendCredits(db, row.payer_user_id, credits, CLOUD_STORAGE_SOURCE, `${roomId}:${month}:grew:${day}`,
+    `Cloud storage ${month}, grown (from ${day})`, { roomId, tier: row.tier, bytes: size, paidBytes: row.paid_bytes, prorated: true });
+  if (spent.insufficient) {
+    await db.prepare('UPDATE cloud_projects SET unpaid_since = COALESCE(unpaid_since, ?), updated_at = ? WHERE room_id = ?')
+      .bind(now.toISOString(), now.toISOString(), roomId).run();
+    return { status: 'insufficient', credits, month, balance: spent.balance };
+  }
+  await db.prepare('UPDATE cloud_projects SET unpaid_since = NULL, operator_notified_at = NULL, updated_at = ? WHERE room_id = ?')
+    .bind(now.toISOString(), roomId).run();
+  await recordPaidBytes(db, roomId, size);
   return { status: spent.charged ? 'charged' : 'already-charged', credits: spent.entry ? -spent.entry.amount : credits, month, balance: spent.balance };
 }
 
@@ -126,6 +171,8 @@ async function chargeMonth(db: AppD1Database, row: CloudProjectRow, credits: num
 export async function chargeCloudProjectNow(db: AppD1Database, roomId: string, now: Date, terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): Promise<CloudChargeResult | null> {
   const row = await readCloudProject(db, roomId);
   if (!row || row.tier === 'off' || !row.unpaid_since) return null;
+  // This month is paid, but not for the size it grew to: what is open is the growth.
+  if (row.paid_through === monthKey(now)) return topUpCloudProject(db, roomId, now, terms);
   return chargeMonth(db, row, monthlyCredits(chargedBytes(row), terms), now);
 }
 
@@ -160,6 +207,7 @@ export async function enableCloudProject(db: AppD1Database, roomId: string, paye
       day_max_bytes = excluded.day_max_bytes, previous_day_max_bytes = excluded.previous_day_max_bytes, paid_through = excluded.paid_through,
       unpaid_since = NULL, operator_notified_at = NULL, enabled_at = excluded.enabled_at, updated_at = excluded.updated_at`)
     .bind(roomId, row.payer_user_id, tier, row.measured_day, row.day_max_bytes, row.previous_day_max_bytes, row.paid_through, row.enabled_at, stamp).run();
+  if (outcome.status === 'charged') await recordPaidBytes(db, roomId, chargedBytes(row));
   return outcome;
 }
 
@@ -241,7 +289,14 @@ export async function measureCloudBytes(env: Pick<Env, 'COLLAB_ROOM'>, db: AppD1
   return room + media;
 }
 
-export interface CloudStorageDay { measured: number; unmeasured: string[]; billing: CloudBillingRun; operator: OperatorDeletionReport }
+export interface CloudStorageDay {
+  measured: number;
+  unmeasured: string[];
+  billing: CloudBillingRun;
+  /** Rooms that grew within a paid month: the rest of the month charged for the new size. */
+  grown: Array<{ roomId: string } & CloudChargeResult>;
+  operator: OperatorDeletionReport;
+}
 
 /**
  * The daily job: measure every room in the cloud, then charge the months that are due. A room that
@@ -259,7 +314,12 @@ export async function runCloudStorageDay(env: Pick<Env, 'COLLAB_FEATURES' | 'COL
   }
   if (unmeasured.length) console.warn('Cloud storage: rooms keep their last size', unmeasured);
   const billing = await runCloudStorageBilling(env, now, terms) as CloudBillingRun;
-  return { measured, unmeasured, billing, operator: await operatorDeletionReport(env.DB, now, terms) };
+  const grown: CloudStorageDay['grown'] = [];
+  for (const { room_id: roomId } of rooms.results ?? []) {
+    const result = await topUpCloudProject(env.DB, roomId, now, terms);
+    if (result) grown.push({ roomId, ...result });
+  }
+  return { measured, unmeasured, billing, grown, operator: await operatorDeletionReport(env.DB, now, terms) };
 }
 
 const DAY = 24 * 60 * 60 * 1000;

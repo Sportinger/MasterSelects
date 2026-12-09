@@ -17,6 +17,8 @@ import {
   runCloudStorageBilling,
   runCloudStorageDay,
   transferCloudProjectPayer,
+  topUpCloudProject,
+  chargeCloudProjectNow,
 } from '../../functions/lib/cloudStorage';
 import type { AppD1Database } from '../../functions/lib/env';
 import { runCloudStorageCron } from '../../workers/collab-room/src/cloudStorageCron';
@@ -229,4 +231,28 @@ describe('cloud storage: measurement and monthly charge', () => {
     expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -40]]);
     log.mockRestore(); error.mockRestore();
   });
+
+  it('charges the rest of a paid month when the room grows, once a day, and treats a growth it cannot charge as unpaid', async () => {
+    grant('ann', 100);
+    expect(await enableCloudProject(db, 'room-g', 'ann', 'originals', 0.5 * GB, at('2026-12-01T10:00:00Z'))).toMatchObject({ status: 'charged', credits: 20 });
+    expect(await readCloudProject(db, 'room-g')).toMatchObject({ paid_bytes: 0.5 * GB });
+    // 10 December: 50 GB of originals came in; 22 of 31 days are left.
+    await recordCloudProjectSize(db, 'room-g', 50 * GB, at('2026-12-10T03:17:00Z'));
+    const owed = Math.ceil((2000 * 22) / 31) - Math.ceil((20 * 22) / 31);
+    expect(await topUpCloudProject(db, 'room-g', at('2026-12-10T03:17:00Z'))).toMatchObject({ status: 'insufficient', credits: owed });
+    expect(await readCloudProject(db, 'room-g')).toMatchObject({ unpaid_since: '2026-12-10T03:17:00.000Z', paid_bytes: 0.5 * GB });
+    grant('ann', 2000);
+    expect(await chargeCloudProjectNow(db, 'room-g', at('2026-12-10T12:00:00Z'))).toMatchObject({ status: 'charged', credits: owed });
+    expect(await readCloudProject(db, 'room-g')).toMatchObject({ unpaid_since: null, paid_bytes: 50 * GB });
+    // Once paid for the new size, nothing more is due that day or the next.
+    expect(await topUpCloudProject(db, 'room-g', at('2026-12-10T20:00:00Z'))).toBeNull();
+    await recordCloudProjectSize(db, 'room-g', 50 * GB, at('2026-12-11T03:17:00Z'));
+    expect(await topUpCloudProject(db, 'room-g', at('2026-12-11T03:17:00Z'))).toBeNull();
+    // The daily run charges growth after the monthly charges.
+    await recordCloudProjectSize(db, 'room-g', 60 * GB, at('2026-12-20T03:17:00Z'));
+    const day = await runCloudStorageDay(env(), at('2026-12-20T03:17:00Z'));
+    expect(day).toMatchObject({ grown: [{ roomId: 'room-g', status: 'charged', credits: Math.ceil((2400 * 12) / 31) - Math.ceil((2000 * 12) / 31) }] });
+    expect(spent('ann').map(([source]) => source)).toEqual(['room-g:2026-12', 'room-g:2026-12:grew:2026-12-10', 'room-g:2026-12:grew:2026-12-20']);
+  });
 });
+

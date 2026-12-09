@@ -50,12 +50,16 @@ function Originals({ view, busy, change }: { view: CloudView; busy: boolean; cha
   }
   if (!view.manages) return null;
   const now = view.bytes ?? 0, perMonth = creditsFor(now + originals, view), months = Math.floor(Math.max(0, view.balance) / perMonth);
+  // Like the server (functions/lib/cloudStorage.ts, topUpCloudProject): the rest of this month, prorated by days.
+  const today = new Date(), days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), left = days - today.getDate() + 1;
+  const thisMonth = Math.max(0, Math.ceil((perMonth * left) / days) - Math.ceil((view.creditsPerMonth * left) / days));
   return (
     <div className="collab-cloud-originals">
       <p>
         <strong>Keep the originals too.</strong> The originals of this project have {formatBytes(originals)}. With them it costs about{' '}
         <strong>{perMonth} credits a month</strong> (now {view.creditsPerMonth}). Your credits: {view.balance}, enough for{' '}
-        {months === 1 ? '1 month' : `${months} months`}. Each original goes up from a device that has it, while that device is idle.
+        {months === 1 ? '1 month' : `${months} months`}. As the originals come in, the rest of this month is charged for the new size: for all
+        of them about <strong>{thisMonth} credits</strong> this month. Each original goes up from a device that has it, while that device is idle.
       </p>
       <label className="collab-cloud-accept">
         <input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> I hold the rights to this material and

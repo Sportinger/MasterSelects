@@ -29,7 +29,14 @@ async function askRoom(env: CloudStorageCronEnv, roomId: string, question: strin
 }
 
 /** Runs the day for one database. Says in the log when it cannot run or what it did, never silently. */
-async function runTarget(target: CloudStorageTarget, features: string | undefined, enforce: string | undefined, db: AppD1Database | undefined, env: CloudStorageCronEnv, now: Date): Promise<CloudStorageCronResult> {
+async function runTarget(
+  target: CloudStorageTarget,
+  features: string | undefined,
+  enforce: string | undefined,
+  db: AppD1Database | undefined,
+  env: CloudStorageCronEnv,
+  now: Date,
+): Promise<CloudStorageCronResult> {
   if (!isCloudStorageEnabled({ COLLAB_FEATURES: features })) {
     console.log(`Cloud storage (${target}): off, the part cloud is not switched on for this database`);
     return { skipped: 'disabled' };
@@ -42,8 +49,17 @@ async function runTarget(target: CloudStorageTarget, features: string | undefine
   if ('skipped' in day) return day;
   const failed = day.billing.results.filter(result => result.status === 'insufficient').map(result => result.roomId);
   const { upcoming, deletable, held } = day.operator;
-  console.log(`Cloud storage (${target}): daily run`, { month: day.billing.month, measured: day.measured, unmeasured: day.unmeasured,
-    charged: day.billing.results.length - failed.length, unpaid: failed, deletionUpcoming: upcoming.length, deletable: deletable.length, held: held.length });
+  console.log(`Cloud storage (${target}): daily run`, {
+    month: day.billing.month,
+    measured: day.measured,
+    unmeasured: day.unmeasured,
+    charged: day.billing.results.length - failed.length,
+    unpaid: failed,
+    grown: day.grown.map(item => `${item.roomId} ${item.status} ${item.credits}`),
+    deletionUpcoming: upcoming.length,
+    deletable: deletable.length,
+    held: held.length,
+  });
   const enforcement = await runCloudEnforcement({ db, parts: readEnforcement(enforce), target, room: async (roomId, question) => (await askRoom(env, roomId, question)).ok,
     hasContent: async roomId => { const answer = await askRoom(env, roomId, 'has-content'); return answer.ok ? await answer.json() as { content: boolean; synced: boolean } : null; },
     operator: telegramChannel(env), mail: resendChannel(env) }, now);
