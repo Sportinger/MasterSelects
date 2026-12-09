@@ -15,6 +15,7 @@
  * Video frames that do go in are kept until the GPU has read them (`videoFrameGpuHold.ts`).
  */
 import { Logger } from '../../services/logger';
+import { mustCopyVideoForAlpha } from './externalTextureAlpha';
 import { supportsExternalTextures } from './externalTextureSupport';
 import { installVideoFrameGpuHold } from './videoFrameGpuHold';
 
@@ -112,9 +113,14 @@ function sourceGeometry(source: object): TextureSize & { surface: number } {
   return { width, height, surface: Math.max(width, height, s.codedWidth ?? 0, s.codedHeight ?? 0) };
 }
 
-/** Whether a video source has to be copied because this device cannot import it zero-copy. */
-export function mustCopyVideo(device: GPUDevice, source: HTMLVideoElement | VideoFrame): boolean {
+/** Whether this device cannot import a video source zero-copy at all (no support, broken driver import, too large). */
+export function cannotImportVideo(device: GPUDevice, source: HTMLVideoElement | VideoFrame): boolean {
   return !supportsExternalTextures(device) || isSharedImportBlocked() || sourceGeometry(source).surface > maxDimension(device);
+}
+
+/** Whether a video source has to be copied: it cannot be imported, or not with straight alpha. */
+export function mustCopyVideo(device: GPUDevice, source: HTMLVideoElement | VideoFrame): boolean {
+  return cannotImportVideo(device, source) || mustCopyVideoForAlpha(device, source);
 }
 
 type Canvas2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -212,7 +218,8 @@ export function installGpuUploadGuard(device: GPUDevice): void {
   if (typeof device.importExternalTexture !== 'function') return;
   const importNative = device.importExternalTexture.bind(device);
   device.importExternalTexture = descriptor => {
-    if (mustCopyVideo(device, descriptor.source as HTMLVideoElement | VideoFrame)) {
+    // Alpha alone does not forbid an import; callers that need straight colour ask mustCopyVideo.
+    if (cannotImportVideo(device, descriptor.source as HTMLVideoElement | VideoFrame)) {
       throw new Error('This video frame cannot be imported by the GPU and must be copied');
     }
     const texture = importNative(descriptor);

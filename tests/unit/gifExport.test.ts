@@ -11,6 +11,7 @@ import {
   getCodecsForContainer,
 } from '../../src/engine/ffmpeg';
 import { buildEncodeArgs } from '../../src/engine/ffmpeg/bridge/ffmpegEncodeArgs';
+import { applyGifOneBitAlpha, exportKeepsAlpha } from '../../src/components/export/runners/runnerUtils';
 import {
   clampGifAlphaThreshold,
   clampGifBayerScale,
@@ -196,5 +197,19 @@ describe('Browser GIF encoder', () => {
     expect(isBrowserGifPaletteMode('global')).toBe(true);
     expect(isBrowserGifPaletteMode('per-frame')).toBe(true);
     expect(isBrowserGifPaletteMode('scene')).toBe(false);
+  });
+});
+
+describe('GIF transparency', () => {
+  it('follows the GIF Transparency switch, not the video codec picked elsewhere in the panel', () => {
+    expect(exportKeepsAlpha({ gif: true, includeAlpha: false, gifTransparency: true })).toBe(true);
+    expect(exportKeepsAlpha({ gif: true, includeAlpha: true, gifTransparency: false })).toBe(false);
+    expect(exportKeepsAlpha({ gif: false, includeAlpha: false, gifTransparency: true })).toBe(false);
+    expect(exportKeepsAlpha({ gif: false, includeAlpha: true })).toBe(true);
+  });
+
+  it('decides the one-bit alpha per pixel: at or below the threshold transparent black, above it straight colour', () => {
+    const pixels = new Uint8Array([127, 64, 43, 128, 0, 127, 123, 86, 12, 34, 56, 255, 1, 1, 1, 129]);
+    expect([...applyGifOneBitAlpha(pixels, 128)]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 12, 34, 56, 255, 2, 2, 2, 255]);
   });
 });
