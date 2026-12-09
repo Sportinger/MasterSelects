@@ -21,6 +21,12 @@ RELAY_ROOM_LIMIT_MB = "2000"
 # PREVIEW_COLLAB_FEATURES with PREVIEW_DB (preview).
 COLLAB_FEATURES = "cloud"
 PREVIEW_COLLAB_FEATURES = "cloud"
+# Enforcing the deadlines, per database (functions/lib/cloudEnforcement.ts): parts lock, notify, delete, mail.
+# All off. `delete` stays off everywhere until the large tests of phase 2 have passed. The operator message needs the
+# secrets OPERATOR_TELEGRAM_TOKEN and OPERATOR_TELEGRAM_CHAT_ID, mails RESEND_API_KEY and AUTH_EMAIL_FROM
+# (`wrangler secret put`, never here); without them the run says so in the log and nothing is deleted.
+CLOUD_ENFORCE = ""
+PREVIEW_CLOUD_ENFORCE = ""
 
 # The production database (same as [env.production] of the Pages project). Needs migration 0030.
 [[d1_databases]]

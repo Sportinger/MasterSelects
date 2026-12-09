@@ -59,6 +59,8 @@ export interface Env {
   COLLAB_CLOUD_ROOMS?: string;
   /** Parts of working together that are on, see src/collab/features.ts. */
   COLLAB_FEATURES?: string;
+  /** Enforcing the cloud storage deadlines (functions/lib/cloudEnforcement.ts): `lock,notify,delete,mail`, the same parts as the room worker has for this database. */
+  CLOUD_ENFORCE?: string;
   COLLAB_RELAY_USAGE?: AppDurableObjectNamespace;
   /** 'on' lets people share projects. Absent: the editor offers no sharing. */
   COLLAB_SHARING?: string;

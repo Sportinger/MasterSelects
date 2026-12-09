@@ -88,6 +88,24 @@ describe('Keep in the cloud, in the dialog', () => {
     expect(posted).toEqual([{ action: 'accept', creditsPerMonth: 80 }]);
   });
 
+  it('names the real dates only where the server enforces them, and lets the payer pay now or everyone go back to the devices', async () => {
+    const locked: CloudView = { ...base, tier: 'edit', payer: 'you', standing: 'read-only', lockedAt: '2027-01-31T03:00:00Z', deleteOn: '2027-04-01T00:00:00Z', payNow: 80, leftContentDays: 30 };
+    await show(locked);
+    const alert = screen.getAllByRole('alert')[0]!.textContent!;
+    expect(alert).toContain('Read-only in the cloud since 31 January 2027'); expect(alert).toContain('deleted on 1 April 2027 unless it is paid');
+    expect(screen.getByRole('region').textContent).toContain('months that stayed unpaid are not charged');
+    expect(screen.getByRole('region').textContent).toContain('otherwise a little over 30 days after switching off');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the devices (keep editing between the devices)' })); await flush();
+    expect(room.setRoomMode).toHaveBeenCalledWith('device');
+    answers.push({ status: 200, body: { ok: true, charged: 80, view: { ...locked, standing: 'paid', lockedAt: null, deleteOn: null, payNow: null } } });
+    fireEvent.click(screen.getByRole('button', { name: 'Pay now (80 credits)' })); await flush();
+    expect(posted).toEqual([{ action: 'pay' }]); expect(screen.queryByRole('alert')).toBeNull();
+    cleanup();
+    // Not enforced on this server: no dates, no threat.
+    await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
+    expect(screen.getByRole('alert').textContent).not.toMatch(/\d{4}/);
+  });
+
   it('switches off and moves the room back to the devices; shows nothing to people who cannot manage it while off', async () => {
     await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
     expect(screen.getByRole('alert').textContent).toContain('could not be paid');

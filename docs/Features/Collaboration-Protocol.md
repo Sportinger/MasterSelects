@@ -333,12 +333,31 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   `cloudStorageAdminRoute.test.ts`.
 - **Unpaid (Roman, 9.12.: warned step by step, the operator too):** `cloudStorageStanding` reports `warning` (credits
   last fewer than 14 days), `grace` (30 days after the first failed charge), `read-only` (60 days more) and
-  `deletion-due`. The dialog shows it to all members only as "not paid, the paying person needs more credits", without
-  deadlines, because nothing is locked or deleted yet. The operator gets a separate
-  report with each run (`operatorDeletionReport`: room id, size, unpaid since, deletion date; no names or content):
-  rooms whose deletion comes within 30 days, rooms that may be deleted, and rooms held because the operator was not
-  told. A room may only be deleted after the operator channel stored a successful message (`recordOperatorNotified`);
-  a payment clears that again.
+  `deletion-due`. The operator gets a separate report with each run (`operatorDeletionReport`: room id, size, unpaid
+  since, deletion date; no names or content). Paying again charges the current month only; months that stayed unpaid
+  are not charged afterwards, and the dialog says so. The paying person can pay at once ("Pay now",
+  `chargeCloudProjectNow`, POST action `pay`), which lifts a lock immediately.
+- **Enforcement** (`functions/lib/cloudEnforcement.ts`, migration `0032`; after the daily charge): each step has its own
+  part in `CLOUD_ENFORCE` (room worker: `CLOUD_ENFORCE` for production, `PREVIEW_CLOUD_ENFORCE` for the preview; the
+  Pages project the same value, so the dialog names only dates that are enforced). All parts are off; `delete` stays
+  off until the large tests have passed.
+  - `lock`: after the grace period the room is read-only (`cloud-lock`, `locked_at`): it serves its state, refuses
+    every edit with `locked` (the author reads why) and stores nothing new; it cannot be moved into the cloud, but
+    managing people can take it back to the devices. A payment, or switching `lock` off, unlocks it.
+  - `notify`: before a deletion the operator gets a Telegram message from the worker (secrets
+    `OPERATOR_TELEGRAM_TOKEN`, `OPERATOR_TELEGRAM_CHAT_ID`; `telegramChannel`). Only HTTP 200 with `ok` and a message id
+    counts; then `recordOperatorNotified`. Without the secrets or without confirmation the room stays in `held`.
+  - `delete`: only rooms in `deletable`, at least 24 h after the confirmed message, not held by the operator
+    (`POST /api/admin/cloud-storage` with `{"action":"hold","roomId":…}`, or `release`), at most 20 per run. The room
+    drops the project content and goes back to the devices (`cloud-delete`); members, invitations and the devices'
+    copies stay. The operator is told afterwards.
+  - `mail`: each notice once per room, kind and due day (`cloud_notices`), to the paying person only: the server does
+    not know the other members' addresses. Texts: `functions/lib/cloudStorageMailTexts.ts`; they mention read-only and
+    deletion only while those parts are on. Needs `RESEND_API_KEY` and `AUTH_EMAIL_FROM` on the worker.
+- **Switching off:** the room goes back to the devices by itself (`cloud-off`), with or without a browser. It drops
+  the project as soon as a device reports having all of it (`discardIfSynced`); otherwise it keeps it, and the daily run
+  removes what is left `LEFT_CONTENT_DAYS` (30) after switching off, by the same rule as a deletion (`left_content_at`,
+  `has-content`). The dialog says which applies on this server.
 - **Size limit:** the cloud room takes at most 32 MB of project text (`CLOUD_ROOM_STATE_PARTS`, 128 parts of 256K
   characters; about 14,000 clips with ten keyframes each). The dialog checks the size before anything is uploaded and
   offers no switch for a larger project; the room refuses a larger state with `cloud-too-large` before storing any of
@@ -351,9 +370,8 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   state arrived unchanged. Not provable locally: the 128 MB limit of a Cloudflare Durable Object and how its SQLite
   cache counts towards it, and the speed of a real network; workerd enforces no limit, so the numbers are the process
   memory of the local room.
-- **Not built yet:** the operator channel and mail, notices in the editor outside the dialog, locking and deletion,
-  R2 and joining from the cloud.
-- Tests: `cloudStorageBilling.test.ts` (real migrations in SQLite, real `spendCredits`, test clock),
+- **Not built yet:** notices in the editor outside the dialog and edit refusals, "Everything to this device", R2 and joining from the cloud.
+- Tests: `cloudEnforcement.test.ts` (lock and payment, deletion only after a confirmed message, hold, left content, mail once, Telegram confirmation), `cloudStorageBilling.test.ts` (real migrations in SQLite, real `spendCredits`, test clock),
   `cloudStorageRoute.test.ts`, `collabCloudStorage.test.tsx`, `collabRoom.test.ts`, `collabRoomWorker.test.ts`
   (size from the real Durable Object).
 

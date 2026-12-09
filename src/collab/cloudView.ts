@@ -19,4 +19,13 @@ export interface CloudView {
   paidThrough: string | null;
   standing: 'paid' | 'warning' | 'grace' | 'read-only' | 'deletion-due' | null;
   terms: { creditsPerGbMonth: number; minimumCreditsPerMonth: number };
+  /** Read-only in the cloud since then (only while the server enforces it, part `lock` of CLOUD_ENFORCE). */
+  lockedAt?: string | null;
+  /** While unpaid: the day it becomes read-only, and the day the cloud copy is deleted; null when not enforced here. */
+  readOnlyOn?: string | null;
+  deleteOn?: string | null;
+  /** For the paying person while a month is unpaid: what "Pay now" charges. */
+  payNow?: number | null;
+  /** Switching off now: whether this server removes a cloud copy no device confirmed having after some days. */
+  leftContentDays?: number | null;
 }

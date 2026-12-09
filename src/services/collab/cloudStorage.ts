@@ -5,7 +5,8 @@ export type CloudChange =
   | { action: 'enable'; tier: 'edit'; creditsPerMonth: number }
   | { action: 'disable' }
   | { action: 'offer'; memberId: string | null }
-  | { action: 'accept'; creditsPerMonth: number };
+  | { action: 'accept'; creditsPerMonth: number }
+  | { action: 'pay' };
 
 /** What the server answered, with a sentence for the person when it refused. */
 export type CloudResult = { ok: true; view: CloudView; charged?: number } | { ok: false; view: CloudView | null; message: string };

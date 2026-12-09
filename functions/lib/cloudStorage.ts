@@ -120,6 +120,16 @@ async function chargeMonth(db: AppD1Database, row: CloudProjectRow, credits: num
 }
 
 /**
+ * "Pay now" of the paying person while a month is unpaid: charges this month at once (months that stayed unpaid are
+ * not charged afterwards). Null when the room is not in the cloud or this month is paid already.
+ */
+export async function chargeCloudProjectNow(db: AppD1Database, roomId: string, now: Date, terms: CloudStorageTerms = CLOUD_STORAGE_TERMS): Promise<CloudChargeResult | null> {
+  const row = await readCloudProject(db, roomId);
+  if (!row || row.tier === 'off' || !row.unpaid_since) return null;
+  return chargeMonth(db, row, monthlyCredits(chargedBytes(row), terms), now);
+}
+
+/**
  * Switches a room's cloud storage on, paid by `payerUserId`, and charges the rest of this month in
  * advance. Refused (nothing stored) when the credits do not cover it, so nobody is in the cloud unpaid.
  */
