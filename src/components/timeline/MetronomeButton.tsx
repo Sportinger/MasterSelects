@@ -7,7 +7,8 @@
 // All of it is per-USER view state persisted in localStorage (plan §3.6) — the
 // metronome is never part of the project.
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useToolbarMenuDismiss } from './hooks/useToolbarMenuDismiss';
 import { useTimelineStore } from '../../stores/timeline';
 import {
   selectMetronomeEnabled,
@@ -27,16 +28,9 @@ export function MetronomeButton() {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open]);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  useToolbarMenuDismiss(open, closeMenu, containerRef, triggerRef);
 
   return (
     <div className="view-dropdown metronome-menu" ref={containerRef}>
@@ -57,6 +51,7 @@ export function MetronomeButton() {
       </button>
       <button
         type="button"
+        ref={triggerRef}
         className="metronome-settings-toggle"
         aria-label="Metronome settings"
         aria-expanded={open}
