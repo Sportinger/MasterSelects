@@ -20,6 +20,7 @@ import {
   captureMutationEntitySnapshot,
   describeMutationEntities,
 } from './mutationEntityResults';
+import { describeTrackReroute } from './clipOverlapRefusal';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
 
@@ -148,6 +149,8 @@ export async function handleCreateTextClip(
   return {
     success: true,
     data: {
+      // First, so a shortened result still says where the clip went.
+      ...describeTrackReroute(track.id, clipId),
       ...describeTextClip(finalClip),
       ...describeMutationEntities(mutationSnapshot, useTimelineStore.getState().clips),
     },

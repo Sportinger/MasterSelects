@@ -38,15 +38,22 @@ function collectLinkedIds(clips: TimelineClip[], clipIds: Iterable<string>): Set
   return ids;
 }
 
-function getRippleDeleteRangeByTrack(deletedClips: TimelineClip[]): Map<string, { start: number; end: number }> {
-  const rangeByTrack = new Map<string, { start: number; end: number }>();
-  for (const clip of deletedClips) {
-    const current = rangeByTrack.get(clip.trackId);
-    const start = Math.min(current?.start ?? clip.startTime, clip.startTime);
-    const end = Math.max(current?.end ?? getClipEnd(clip), getClipEnd(clip));
-    rangeByTrack.set(clip.trackId, { start, end });
+/** The time each track loses: the deleted clips' spans, merged where they touch or overlap. */
+function getRippleDeleteRangesByTrack(deletedClips: TimelineClip[]): Map<string, Array<{ start: number; end: number }>> {
+  const rangesByTrack = new Map<string, Array<{ start: number; end: number }>>();
+  for (const clip of deletedClips.toSorted((a, b) => a.startTime - b.startTime)) {
+    const ranges = rangesByTrack.get(clip.trackId) ?? [];
+    const last = ranges.at(-1);
+    if (last && clip.startTime <= last.end + EPSILON) last.end = Math.max(last.end, getClipEnd(clip));
+    else ranges.push({ start: clip.startTime, end: getClipEnd(clip) });
+    rangesByTrack.set(clip.trackId, ranges);
   }
-  return rangeByTrack;
+  return rangesByTrack;
+}
+
+/** How far a kept clip moves left: only the deleted time before it, not the gaps or clips between deleted clips. */
+function getRippleShift(startTime: number, ranges: Array<{ start: number; end: number }>): number {
+  return ranges.reduce((shift, range) => shift + Math.max(0, Math.min(startTime, range.end) - range.start), 0);
 }
 
 function findLinkedClip(clip: TimelineClip, clips: TimelineClip[]): TimelineClip | undefined {
@@ -121,16 +128,17 @@ export function applyRippleDeleteSelectionOperation(
     };
   }
 
-  const rangeByTrack = getRippleDeleteRangeByTrack(deletedClips);
+  // A kept clip between two deleted ones moves by the first gap only; moving everything
+  // behind the first deleted clip by the whole span put later clips on top of it.
+  const rangesByTrack = getRippleDeleteRangesByTrack(deletedClips);
   const changedClipIds = new Set<string>(deletedClips.map((clip) => clip.id));
   const nextClips = clips
     .filter((clip) => !idsToDelete.has(clip.id))
     .map((clip) => {
-      const range = rangeByTrack.get(clip.trackId);
-      if (!range || clip.startTime < range.end - EPSILON) return clip;
-      const delta = range.end - range.start;
+      const shift = getRippleShift(clip.startTime, rangesByTrack.get(clip.trackId) ?? []);
+      if (shift <= EPSILON) return clip;
       changedClipIds.add(clip.id);
-      return { ...clip, startTime: Math.max(0, clip.startTime - delta) };
+      return { ...clip, startTime: Math.max(0, clip.startTime - shift) };
     });
 
   return {

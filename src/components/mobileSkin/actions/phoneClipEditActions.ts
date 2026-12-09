@@ -129,27 +129,15 @@ export function duplicateSelectedClips(): PhoneActionResult {
     const before = useTimelineStore.getState();
     const saved = { clipboardData: before.clipboardData, clipboardKeyframes: before.clipboardKeyframes, targetTrackIdByType: before.targetTrackIdByType };
     const beforeIds = new Set(before.clips.map((clip) => clip.id));
-    const pastePosition = before.playheadPosition;
     try {
       useTimelineStore.setState({ targetTrackIdByType: {} });
       before.copyClips();
-      useTimelineStore.getState().pasteClips();
+      useTimelineStore.getState().pasteClips({ startTime: blockEnd });
     } finally {
       useTimelineStore.setState(saved);
     }
     const created = useTimelineStore.getState().clips.filter((clip) => !beforeIds.has(clip.id));
     if (created.length === 0) return { ok: false, message: 'The clip could not be duplicated here.' };
-    // Paste lands at the playhead; move the copies right behind the originals in one operation.
-    const delta = blockEnd - Math.max(0, pastePosition);
-    if (Math.abs(delta) > EPSILON) {
-      const placed = useTimelineStore.getState().applyTimelineEditOperation({
-        id: nextId('duplicate-place'),
-        type: 'move-clips',
-        moves: created.map((clip) => ({ clipId: clip.id, startTime: clip.startTime + delta })),
-        includeLinked: false,
-      }, { source: 'ui', historyLabel: 'Duplicate clip' });
-      if (!placed.success) return phoneResultFromEdit(placed, 'The copy could not be placed after the clip.');
-    }
     const primary = created.find((clip) => clip.source?.type !== 'audio') ?? created[0];
     useTimelineStore.getState().selectClip(primary.id);
     return { ok: true };

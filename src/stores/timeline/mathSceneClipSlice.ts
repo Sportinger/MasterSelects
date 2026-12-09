@@ -12,6 +12,7 @@ import {
   getTimelineGeneratedCanvasRuntime,
   renderTimelineMathSceneCanvasRuntime,
 } from '../../services/timeline/timelineGeneratedCanvasRuntime';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('MathSceneClipSlice');
 
@@ -44,7 +45,7 @@ function rerenderAfterMathUpdate(clip: TimelineClip, playheadPosition: number): 
 
 export const createMathSceneClipSlice: SliceCreator<MathSceneClipActions> = (set, get) => ({
   addMathSceneClip: (trackId, startTime, duration = 5, _skipMediaItem = false) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find(t => t.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -83,7 +84,7 @@ export const createMathSceneClipSlice: SliceCreator<MathSceneClipActions> = (set
       isLoading: false,
     };
 
-    set({ clips: [...clips, mathClip] });
+    set(addNewClips(get(), [mathClip]));
     updateDuration();
     invalidateCache();
     renderHostPort.requestRender();

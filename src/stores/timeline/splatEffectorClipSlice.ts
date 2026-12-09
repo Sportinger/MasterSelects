@@ -5,12 +5,13 @@ import { generateSplatEffectorClipId } from './helpers/idGenerator';
 import { useMediaStore } from '../mediaStore';
 import { DEFAULT_SPLAT_EFFECTOR_SETTINGS } from '../../types/splatEffector';
 import { Logger } from '../../services/logger';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('SplatEffectorClipSlice');
 
 export const createSplatEffectorClipSlice: SliceCreator<SplatEffectorClipActions> = (set, get) => ({
   addSplatEffectorClip: (trackId, startTime, duration = 10, skipMediaItem = true) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find((t) => t.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -50,7 +51,7 @@ export const createSplatEffectorClipSlice: SliceCreator<SplatEffectorClipActions
       effectorClip.source = { ...effectorClip.source!, mediaFileId: mediaItemId };
     }
 
-    set({ clips: [...clips, effectorClip] });
+    set(addNewClips(get(), [effectorClip]));
     updateDuration();
     invalidateCache();
 

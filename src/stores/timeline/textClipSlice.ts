@@ -24,6 +24,7 @@ import {
 } from '../../services/timeline/timelineGeneratedCanvasRuntime';
 import { subscribeTextFontRefresh } from '../../services/text/textFontRefresh';
 import { captureEditorTransactionBinding } from '../../services/project/repository/transaction/editorTransactionBinding';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('TextClipSlice');
 
@@ -210,7 +211,7 @@ export const createTextClipSlice: SliceCreator<TextClipActions> = (set, get) => 
         textClip.source = { ...textClip.source!, mediaFileId: mediaItemId };
       }
 
-      set(state => ({ clips: [...state.clips, textClip] }));
+      set(state => addNewClips(state, [textClip]));
       updateDuration();
       invalidateCache();
     });

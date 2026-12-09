@@ -5,6 +5,8 @@ import type { DeleteAllGapsOperation, DeleteGapAtTimeOperation, TimelineEditResu
 import { hasOnlyNoopWarnings, resultFromWarnings, uniqueIds } from './editOperationResults';
 import { applyDeleteAllGapsOperation, applyDeleteGapAtTimeOperation, type GapDeletionApplyResult } from './rippleOperations';
 import { pruneInvalidClipTransitions } from './transitionOperations';
+import { refuseNewClipOverlap } from './clipOverlapGuard';
+import { rerouteOccupiedLinkedAudio } from './linkedAudioTrackReroute';
 import { ensureTransitionCompositionsForChangedClips, setClipsAndCleanupTransitionComps } from './transitionCompositionMaintenance';
 
 type GapDeletionOperation = DeleteGapAtTimeOperation | DeleteAllGapsOperation;
@@ -43,12 +45,19 @@ export function applyGapDeletionOperation(
     ? operation.trackIds[0]
     : previousClips.find(clip => clip.id === before.primarySelectedClipId)?.trackId;
   const nextPosition = remapGapDeletionPlayhead(playheadPosition, result.removedTimeRanges, preferredTrackId);
-  const prunedTransitions = pruneInvalidClipTransitions(result.clips);
+  // Linked sound follows its picture into the closed gap; where its own track is taken, it goes to a free one.
+  const placed = rerouteOccupiedLinkedAudio(previousClips, { ...before, clips: result.clips }, result.changedClipIds);
+  const refusal = refuseNewClipOverlap(operation.id, options.source, previousClips, placed.clips, placed.tracks);
+  if (refusal) return refusal;
+  const prunedTransitions = pruneInvalidClipTransitions(placed.clips);
   const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
   const label = operation.type === 'delete-gap-at-time' ? 'Delete gap' : 'Delete all gaps';
   const historyBatch = startBatch(options.historyLabel ?? label);
   try {
-    setClipsAndCleanupTransitionComps(set, previousClips, { clips: prunedTransitions.clips });
+    setClipsAndCleanupTransitionComps(set, previousClips, {
+      clips: prunedTransitions.clips,
+      ...(placed.tracks !== before.tracks ? { tracks: placed.tracks, expandedTracks: placed.expandedTracks } : {}),
+    });
     ensureTransitionCompositionsForChangedClips(set, get, changedClipIds, previousClips);
     get().updateDuration();
     if (nextPosition !== playheadPosition) {

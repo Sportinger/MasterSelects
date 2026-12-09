@@ -9,10 +9,11 @@ import type {
   SliceCreator,
 } from './types';
 import { reconcileStoryboardTimelineClips } from '../storyboardStore';
+import { addNewClips } from './helpers/newClipPlacement';
 
 export const createStoryboardClipSlice: SliceCreator<StoryboardClipActions> = (set, get) => ({
   addStoryboardClip: (trackId, startTime, options = {}) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find(candidate => candidate.id === trackId);
     if (!track || track.type !== 'video' || track.locked) return null;
 
@@ -23,16 +24,16 @@ export const createStoryboardClipSlice: SliceCreator<StoryboardClipActions> = (s
       planId: options.planId?.trim() || DEFAULT_STORYBOARD_PLAN_ID,
     });
     captureSnapshot('Add storyboard scene');
-    const nextClips = [...clips, clip];
+    const placed = addNewClips(get(), [clip]);
     set({
-      clips: nextClips,
+      ...placed,
       selectedClipIds: new Set([clip.id]),
       primarySelectedClipId: clip.id,
       propertiesSelection: { kind: 'clip', clipId: clip.id },
     });
     updateDuration();
     invalidateCache();
-    reconcileStoryboardTimelineClips(nextClips);
+    reconcileStoryboardTimelineClips(placed.clips);
     return clip.id;
   },
 

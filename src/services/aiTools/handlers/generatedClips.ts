@@ -6,6 +6,7 @@ import { BLANK_CLIP_COLOR } from '../../timeline/blankClip';
 import type { ToolResult } from '../types';
 import type { SolidClipSize } from '../../../types/timeline';
 import { SOLID_CLIP_SIZE_MAX, SOLID_CLIP_SIZE_MIN } from '../../timeline/solidClipSize';
+import { describeTrackReroute } from './clipOverlapRefusal';
 
 const fail = (error: string): ToolResult => ({ success: false, error });
 const COLOR = /^#(?:[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -63,7 +64,7 @@ export async function handleCreateSolidClip(args: Record<string, unknown>): Prom
     if (!clipId) return fail('Could not create the solid clip.');
     const name = typeof args.name === 'string' && args.name.trim() ? args.name.trim() : color === BLANK_CLIP_COLOR ? 'Blank' : undefined;
     if (name) useTimelineStore.getState().updateClip(clipId, { name });
-    return { success: true, data: { clipId, trackId: track.id, start, duration, color, ...describeSolidSize(clipId) } };
+    return { success: true, data: { clipId, trackId: track.id, start, duration, color, ...describeSolidSize(clipId), ...describeTrackReroute(track.id, clipId) } };
   } catch (error) {
     return fail(error instanceof Error ? error.message : String(error));
   }

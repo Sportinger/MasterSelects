@@ -168,6 +168,21 @@ describe('AI text authoring tools', () => {
     expect(clip.textProperties?.textBounds?.vertices).toHaveLength(4);
   });
 
+  it('places a title on a free track when the requested one is occupied and says so first', async () => {
+    await createTextClip();
+    const result = await handleCreateTextClip({ text: 'Second', trackId: 'video-1', startTime: 3, duration: 2 }, useTimelineStore.getState());
+    expect(result.success).toBe(true);
+    const data = result.data as Record<string, unknown>;
+    const state = useTimelineStore.getState();
+    const clip = state.clips.find(candidate => candidate.id === data.clipId)!;
+    expect(clip.trackId).not.toBe('video-1');
+    expect(clip.startTime).toBe(3);
+    // A shortened result must still say where the clip went: the reroute comes before textProperties.
+    expect(Object.keys(data).slice(0, 2)).toEqual(['trackId', 'note']);
+    expect(data.trackId).toBe(clip.trackId);
+    expect(data.note).toContain('Video 1 is occupied at that time');
+  });
+
   it('updates every style family and normalizes omitted bezier handles', async () => {
     const created = await createTextClip();
     const result = await handleUpdateTextProperties({

@@ -140,7 +140,8 @@ export interface ClipboardState {
 
 export interface ClipboardActions {
   copyClips: () => void;
-  pasteClips: () => void;
+  /** Pastes at the playhead, or at `startTime`. Copies without room on their track go to a free track. */
+  pasteClips: (options?: { startTime?: number }) => void;
   hasClipboardData: () => boolean;
   /** Copies the keyframe-lane selection, or exactly `keyframeIds` when given. */
   copyKeyframes: (keyframeIds?: readonly string[]) => void;

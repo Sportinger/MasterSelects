@@ -29,6 +29,7 @@ import { createFlockPresetDefinition, getFlockPreset, DEFAULT_FLOCK_PRESET_ID } 
 import { FLOCK_GROUP_OPERATOR_ID } from '../../services/flock/operators/flockOperatorRegistry';
 import { readFlockParamForProperty, writeFlockParamForProperty } from '../../services/flock/flockPropertyValues';
 import { hasFlockGraph, withFlockingEffect } from '../../services/flock/flockEffect';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('FlockClipSlice');
 
@@ -89,7 +90,7 @@ export const createFlockClipSlice: SliceCreator<FlockClipActions> = (set, get) =
 
   return {
     addFlockClip: (trackId, startTime, options = {}) => {
-      const { clips, tracks, updateDuration, invalidateCache } = get();
+      const { tracks, updateDuration, invalidateCache } = get();
       const track = tracks.find((candidate) => candidate.id === trackId);
       if (!track || track.type !== 'video') {
         log.warn('Flock clips can only be added to video tracks');
@@ -121,7 +122,7 @@ export const createFlockClipSlice: SliceCreator<FlockClipActions> = (set, get) =
         isLoading: false,
         is3D: true,
       };
-      set({ clips: [...clips, clip] });
+      set(addNewClips(get(), [clip]));
       updateDuration();
       invalidateCache();
       renderHostPort.requestRender();

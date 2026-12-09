@@ -59,6 +59,11 @@ export interface NewClipOverlap {
   endTime: number;
 }
 
+/** Rounding to the frame grid may leave up to half a frame between clips that are off the grid. */
+export function clipOverlapTolerance(frameRate: number): number {
+  return 0.5 / Math.max(1, frameRate) + EPSILON;
+}
+
 function overlapSeconds(a: PlacedClip | undefined, b: PlacedClip | undefined): number {
   if (!a || !b || a.trackId !== b.trackId) return 0;
   return Math.max(0, Math.min(a.startTime + a.duration, b.startTime + b.duration) - Math.max(a.startTime, b.startTime));
@@ -66,8 +71,7 @@ function overlapSeconds(a: PlacedClip | undefined, b: PlacedClip | undefined): n
 
 /**
  * The overlaps an edit adds or enlarges. Overlaps that were already there and stay
- * the same or shrink are allowed, so older projects remain editable. Rounding to
- * the frame grid may leave up to half a frame between clips that are off the grid.
+ * the same or shrink are allowed, so older projects remain editable.
  */
 export function findNewClipOverlaps(
   previousClips: readonly TimelineClip[],
@@ -76,7 +80,7 @@ export function findNewClipOverlaps(
   frameRate: number,
 ): NewClipOverlap[] {
   const previousById = new Map(previousClips.map(clip => [clip.id, clip]));
-  const rounding = 0.5 / Math.max(1, frameRate) + EPSILON;
+  const rounding = clipOverlapTolerance(frameRate);
   const isChanged = (clip: TimelineClip) => {
     const before = previousById.get(clip.id);
     return !before || before.trackId !== clip.trackId || before.startTime !== clip.startTime || before.duration !== clip.duration;

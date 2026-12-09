@@ -1,8 +1,9 @@
 import type { ClipboardActions, SliceCreator, ClipboardClipData, Keyframe } from './types';
+import type { TimelineClip } from '../../types';
 import { createEffectProperty, type AnimatableProperty } from '../../types/animationProperties';
 import { ensureColorCorrectionState } from '../../types/colorCorrection';
 import { Logger } from '../../services/logger';
-import { captureSnapshot } from '../historyStore';
+import { captureSnapshot, endBatch, startBatch } from '../historyStore';
 import { generateEffectId } from './helpers/idGenerator';
 import { blobUrlManager } from './helpers/blobUrlManager';
 import { cloneClipNodeGraph } from '../../services/nodeGraph';
@@ -31,6 +32,8 @@ import {
   getClipboardTargetClipIds,
   parseClipboardEffectKeyframeProperty,
 } from './clipboard/clipboardEffectKeyframes';
+import { addNewClips } from './helpers/newClipPlacement';
+import { captureEditorTransactionBinding } from '../../services/project/repository/transaction/editorTransactionBinding';
 const log = Logger.create('Clipboard');
 function randomSuffix(): string { return Math.random().toString(36).substr(2, 5); }
 export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) => ({
@@ -157,8 +160,8 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
     log.info('Copied clips', { count: clipboardData.length, ids: clipboardData.map(c => c.id) });
   },
 
-  pasteClips: () => {
-    const { clipboardData, playheadPosition, tracks, clips, clipKeyframes, updateDuration, invalidateCache, targetTrackIdByType } = get();
+  pasteClips: (options) => {
+    const { clipboardData, playheadPosition, tracks, clipKeyframes, updateDuration, invalidateCache, targetTrackIdByType } = get();
 
     if (!clipboardData || clipboardData.length === 0) {
       log.debug('No clipboard data to paste');
@@ -172,12 +175,9 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    // Capture snapshot for undo before making changes
-    captureSnapshot('Paste clips');
-
     const { idMapping, newClips, newKeyframes } = createPastedClipboardClipsPlan({
       clipboardData: pasteableClipboardData,
-      playheadPosition: getPlayheadPosition(playheadPosition),
+      playheadPosition: options?.startTime ?? getPlayheadPosition(playheadPosition),
       tracks,
       clipKeyframes,
       targetTrackIdByType,
@@ -194,15 +194,26 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    // Add new clips and keyframes to state
-    set({
-      clips: [...clips, ...newClips],
-      clipKeyframes: newKeyframes,
-      selectedClipIds: new Set(newClips.map(c => c.id)),
-    });
-
-    updateDuration();
-    invalidateCache();
+    // Add new clips and keyframes to state. Copies without room go to a free track; lower pictures first.
+    // One batch makes the paste, with any track it creates, one undo step; in a repository
+    // session it is one transaction (captureSnapshot does nothing there).
+    const trackIndex = (clip: TimelineClip) => tracks.findIndex(track => track.id === clip.trackId);
+    const historyBatch = startBatch('Paste clips');
+    // Loading the pasted media finishes later; those writes join the paste while it is open and
+    // otherwise land as a background revision, never as an extra Undo step of their own.
+    const transaction = captureEditorTransactionBinding('Paste clips');
+    const setLate = (patch: Parameters<typeof set>[0]) => transaction.runLate(() => set(patch));
+    try {
+      set({
+        ...addNewClips(get(), newClips.toSorted((a, b) => trackIndex(b) - trackIndex(a))),
+        clipKeyframes: newKeyframes,
+        selectedClipIds: new Set(newClips.map(c => c.id)),
+      });
+      updateDuration();
+      invalidateCache();
+    } finally {
+      if (historyBatch.opened) endBatch();
+    }
 
     log.info('Pasted clips', { count: newClips.length, ids: newClips.map(c => c.id) });
 
@@ -216,7 +227,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
           createTimelineTextCanvasRuntime({
             textProperties: newClip.textProperties,
           }).then(({ canvas: textCanvas, textProperties }) => {
-            set(state => ({
+            setLate(state => ({
               clips: state.clips.map(c =>
                 c.id === newClip.id
                   ? {
@@ -274,7 +285,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
             size: normalizeSolidClipSize(originalClipData?.solidSize),
           });
 
-          set(state => ({
+          setLate(state => ({
             clips: state.clips.map(c =>
               c.id === newClip.id
                 ? {
@@ -305,7 +316,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
             refreshedCompositionIds.add(newClip.compositionId);
             await get().refreshCompClipNestedData(newClip.compositionId);
           }
-          set(state => ({
+          setLate(state => ({
             clips: state.clips.map(c =>
               c.id === newClip.id
                 ? { ...c, isLoading: false, needsReload: false }
@@ -334,7 +345,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
         });
 
         if (reloadPatch) {
-          set(state => ({
+          setLate(state => ({
             clips: state.clips.map(c =>
               c.id === newClip.id
                 ? {

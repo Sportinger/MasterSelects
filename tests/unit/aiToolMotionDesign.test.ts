@@ -436,11 +436,17 @@ describe('AI Motion Design tools', () => {
       clipId: string;
       parentedClipIds: string[];
       entities: { created: Array<{ kind: string; id: string }> };
+      trackId: string;
+      note?: string;
     };
     const state = useTimelineStore.getState();
     const nullClip = state.clips.find((clip) => clip.id === data.clipId);
+    // The null spans its children on Video 1, so it goes to a free video track and says so.
+    expect(nullClip?.trackId).not.toBe('video-1');
+    expect(state.tracks.find((track) => track.id === nullClip?.trackId)?.type).toBe('video');
+    expect(data.trackId).toBe(nullClip?.trackId);
+    expect(data.note).toContain('is occupied at that time');
     expect(nullClip).toMatchObject({
-      trackId: 'video-1',
       startTime: 1,
       duration: 6,
       source: { type: 'motion-null' },

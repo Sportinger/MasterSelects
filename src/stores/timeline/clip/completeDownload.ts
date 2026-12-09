@@ -12,6 +12,7 @@ import {
 } from '../helpers/webCodecsHelpers';
 import { generateClipId } from '../helpers/idGenerator';
 import { updateClipById } from '../helpers/clipStateHelpers';
+import { rerouteClipsWithoutRoom, type TrackRoomState } from '../helpers/newClipPlacement';
 import { Logger } from '../../../services/logger';
 import { isUndecodableAudioSourceError } from '../../../services/audio/decode/errors';
 import { captureEditorTransactionBinding } from '../../../services/project/repository/transaction/editorTransactionBinding';
@@ -41,8 +42,8 @@ export interface CompleteDownloadParams {
   findAvailableAudioTrack: (startTime: number, duration: number) => string | null;
   updateDuration: () => void;
   invalidateCache: () => void;
-  set: (state: { clips: TimelineClip[] }) => void;
-  get: () => { clips: TimelineClip[] };
+  set: (state: Partial<TrackRoomState>) => void;
+  get: () => TrackRoomState;
 }
 
 /**
@@ -150,8 +151,12 @@ export async function completeDownload(params: CompleteDownloadParams): Promise<
     log.debug('Created linked audio clip', { audioClipId });
   }
 
+  // The real duration can be longer than the estimate: a clip that now runs into its
+  // neighbour keeps its start time on the next free track instead of covering it.
+  const placed = rerouteClipsWithoutRoom(get().clips, { ...get(), clips: updatedClips }, [clipId]);
+
   transaction.run(() => {
-    set({ clips: updatedClips });
+    set(placed);
     updateDuration();
     invalidateCache();
   });

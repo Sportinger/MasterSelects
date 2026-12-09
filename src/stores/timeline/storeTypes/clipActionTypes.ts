@@ -250,6 +250,8 @@ export interface AddClipOptions {
   name?: string;
   is3D?: boolean;
   linkedAudioTrackId?: string;
+  /** Sound recorded onto an occupied track stays on that track, over the clips already there. */
+  allowOverlap?: boolean;
   visualScaleMode?: 'fit' | 'fill' | 'stretch' | 'original';
   signalAssetId?: string;
   signalRefId?: string;
