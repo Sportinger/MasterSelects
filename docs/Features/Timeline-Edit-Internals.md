@@ -251,7 +251,7 @@ User guide with pictures: [Dissolve Transitions](./Transitions-Dissolve.md).
 
 ### Multicam
 
-- Sync via Audio is available for selected audio/video pairs. Hour-long recorder stems and large camera files are read streamed (see [Audio](./Audio.md#multicam-and-analysis)), and the AI chat can run the same sync and multicam build through `syncClipsViaAudio`, `getAudioSyncStatus` and `setMulticamMode`.
+- Sync via Audio is available for selected audio/video pairs. Hour-long recorder stems and large camera files are read streamed (see [Audio](./Audio-Processing-Internals.md#multicam-and-analysis)), and the AI chat can run the same sync and multicam build through `syncClipsViaAudio`, `getAudioSyncStatus` and `setMulticamMode`.
 - Linked group movement preserves offsets so sync timing stays intact.
 - Multicam cut mode (the **Multicam** toggle in the Multi Preview) treats every video track with plain camera clips (speed 1, not reversed) as one camera angle, top track = key 1. The first activation rebuilds the program: at every moment only the topmost camera with material keeps a clip, the other camera tracks are cut out, and all clips of the composition, including the synchronized audio, join one linked group. The camera sources are stored on the composition, so a cut-out range can be refilled from the original material later.
 - With cut mode on, keys `1`-`4` switch cameras. During playback a key cuts at the playhead; the new camera runs until the next existing cut. While paused a key switches the whole segment under the playhead and keeps its boundaries. A camera fills only the part of the range where it has material, and pressing the key of the camera already on air does nothing. Every switch is one undo step.

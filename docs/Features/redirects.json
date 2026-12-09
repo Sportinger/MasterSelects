@@ -7,6 +7,27 @@
     "/docs/features/scene-cut-detection/": "/docs/features/proxy-system/#scene-cuts"
   },
   "anchors": {
+    "/docs/features/audio/": {
+      "audio-effects": "/docs/features/audio-clips/#effects",
+      "audio-effects-inspector": "/docs/features/audio-clips/#effects",
+      "audio-math-graph": "/docs/features/audio-clips/#audio-math",
+      "composition-mixdown": "/docs/features/audio-processing-internals/#composition-mixdown",
+      "export": "/docs/features/audio-processing-internals/#export",
+      "import-and-detection": "/docs/features/audio-processing-internals/#import-and-detection",
+      "limitations": "/docs/features/audio-processing-internals/#limitations",
+      "live-playback": "/docs/features/audio-internals/#live-playback",
+      "multicam-and-analysis": "/docs/features/audio-processing-internals/#multicam-and-analysis",
+      "music-to-midi": "/docs/features/audio-stems-midi/#turn-music-into-notes",
+      "playback-overview": "/docs/features/audio-internals/#two-paths",
+      "recording": "/docs/features/audio-mixer/#record",
+      "simple-synth-sound-effects": "/docs/features/audio-stems-midi/#synth-sounds-for-animation",
+      "source-loudness": "/docs/features/audio-internals/#source-loudness",
+      "sources": "/docs/features/audio-processing-internals/#sources",
+      "sources-and-tracks": "/docs/features/audio-internals/#sources-and-tracks",
+      "stem-separation": "/docs/features/audio-stems-midi/#split-a-song",
+      "timeline-audio-editing": "/docs/features/audio-detail/",
+      "waveforms": "/docs/features/audio-processing-internals/#waveforms"
+    },
     "/docs/features/effects/": {
       "adjust-and-compare": "/docs/features/effects/#change-a-setting",
       "ai-edge-fill": "/docs/effects/ai-edge-fill/",

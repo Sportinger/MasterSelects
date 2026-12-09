@@ -31,6 +31,8 @@ No Ctrl key at hand? Right-click the clip and choose **Mark Audio Region**, or p
 
 Nothing is written to your file. All changes of a clip are listed under **Audio Edits** in Properties: switch them off, remove them or clear the list.
 
+Trim the clip at an edge and only the mark goes away: an edit you already made, such as **Reverse**, stays where it was in the sound.
+
 **Bake** writes them into a new WAV in the **Baked Audio** folder. **Unbake** goes back, as long as the original is still in the project.
 
 The same buttons sit in the clip while a piece is marked. On a low track they fold into a small count such as **1/2**, so the clip stays visible. Click it to unfold them.
@@ -39,7 +41,7 @@ The same buttons sit in the clip while a piece is marked. On a low track they fo
 
 The **View** menu offers **Compact**, **Detailed** and **Spectral Audio**. **Audio Region Markers** hides the marks, not the edits.
 
-Fades over the whole clip are volume keyframes. Levels show in dB: 0 is unchanged, −6 is half. More: [Audio](./Audio.md).
+Fades over the whole clip are volume keyframes. Levels show in dB: 0 is unchanged, −6 is half. More: [Audio](./Audio.md), [Waveforms, spectrum and repair](./Audio-Detail.md).
 
 ## Technical details
 

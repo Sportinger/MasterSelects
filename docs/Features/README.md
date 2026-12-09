@@ -231,7 +231,11 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Audio](./Audio.md) | Playback sync, clip audio state, waveform/spectral display, recording, and export |
+| [Audio](./Audio.md) | What you can do with sound, first steps, ideas and the way to the other audio pages |
+| [Volume, fades and effects](./Audio-Clips.md) | Clip volume, mute, fades, Keep Pitch, the audio effects, EQ and Audio Math |
+| [Mixer and recording](./Audio-Mixer.md) | Track strips, the Audio Mixer, sends, master, loudness check and recording |
+| [Waveforms, spectrum and repair](./Audio-Detail.md) | Audio Focus, waveform and spectrum views, cleanup tools, edit steps and bake |
+| [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) | Stem separation, music to MIDI and Simple Synth sound effects |
 | [Audio Intelligence](./Audio-Intelligence.md) | Persisted audio analysis as source-time evidence for the Analysis workspace, Agent Timeline, AI tools, and non-destructive audio edits |
 | [Tempo and Metronome](./Tempo-And-Metronome.md) | Editable tempo track with BPM/meter flags and ramps, tempo-driven grid and snapping, MIDI content that follows tempo, and a metronome click |
 | [Score Tracks](./Score-Tracks.md) | Score tracks with pencil-drawn score clips and a notation editor window that plays the sheet |
@@ -333,6 +337,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |
 | [Transition Compositions](./Transition-Compositions.md) | Mapped-v3 transition source layout, templates, parity, and explicit legacy upgrades |
 | [Audio architecture](./Audio-Workstation.md) | Audio architecture, timeline detail mode, docked mixer, artifact refs, and analysis efficiency |
+| [Audio internals](./Audio-Internals.md) | Effects inspector, Audio Math, live playback, stems, MIDI, synth, audio effects and source loudness |
+| [Audio processing: inside](./Audio-Processing-Internals.md) | Waveforms, timeline audio editing, recording, multicam sync, mixdown, export and limitations |
 | [Project Repository and Durable History](./Project-Repository.md) | Immutable revisions, branching undo, worker publication, workspace views, journals and artifact retention |
 | [Collaboration Protocol](./Collaboration-Protocol.md) | The rules of working together and how it is built: conflict rules, operations, sequencer, presence, rooms, relay |
 | [H.265 / HEVC Decoding](./HEVC-Decoding.md) | Native-first H.265 playback with a local WASM fallback, shared consumers, and diagnostics |

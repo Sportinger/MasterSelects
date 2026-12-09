@@ -1661,7 +1661,7 @@ that source's placement, trim and speed; Source seconds require an explicit time
 input. Linear/nearest sampling and floor/ceiling normalization are deterministic.
 Choosing the source is enough: a missing analysis starts on its own, and the card and
 the inspector say when it is running or why it failed. See
-[Source loudness](Audio.md#source-loudness). Export waits for the analysis, then copies
+[Source loudness](Audio-Internals.md#source-loudness). Export waits for the analysis, then copies
 it with the source placement.
 
 Time fields support input/external Luma, Alpha, RGB and HSV channels, deterministic
