@@ -331,6 +331,13 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
   rooms whose deletion comes within 30 days, rooms that may be deleted, and rooms held because the operator was not
   told. A room may only be deleted after the operator channel stored a successful message (`recordOperatorNotified`);
   a payment clears that again.
+- **Size (measured 9.12. against the real Durable Object in Miniflare, unsealed):** a project of 5,000 clips with
+  10 keyframes each is 11 MB of state; it moves into the cloud in 0.4 s and a new device gets it in 0.6 s. 20,000
+  clips (45 MB) take 1.4 s and 2.8 s, 50,000 clips (112 MB) 7 s and 13 s; every state arrived unchanged. The room
+  needs about three times the state in memory while it takes the state over (5,000 clips: +41 MB, 20,000: +143 MB).
+  Cloudflare gives a Durable Object 128 MB, so states above roughly 30 MB (about 13,000 such clips; sealed states are
+  about a third larger) are expected to fail there; locally nothing enforces that limit. The room has no size check
+  yet. Measured with the setup of `collabRoomWorker.test.ts` and generated projects (not part of the suite).
 - **Not built yet:** the operator channel and mail, notices in the editor outside the dialog, locking and deletion,
   R2 and joining from the cloud.
 - Tests: `cloudStorageBilling.test.ts` (real migrations in SQLite, real `spendCredits`, test clock),
