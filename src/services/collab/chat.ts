@@ -1,8 +1,9 @@
-import { CHAT_IDLE, EVERYONE, threadOf, useChatStore, type ChatMessage } from '../../stores/chatStore';
+import { CHAT_IDLE, DEV, EVERYONE, threadOf, useChatStore, type ChatMessage } from '../../stores/chatStore';
 import { hasCollabFeature, useCollabStore } from '../../stores/collabStore';
 import { usePresenceStore } from '../../stores/presenceStore';
 import { Logger } from '../logger';
 import type { JsonValue } from '../project/repository/contracts';
+import { countChatOpened, type ChatTab } from './collabAnalytics';
 import type { getActiveProject } from './editorCollab';
 import { isStagePage } from './stage/stageProtocol';
 
@@ -159,10 +160,15 @@ export function readThread(thread: string): void {
     useChatStore.setState({ news: null });
 }
 export function openThread(thread: string | null): void {
-  useChatStore.setState({ thread });
+  useChatStore.setState(state => {
+    if (thread && thread !== state.thread) countChatOpened(chatTab(thread));
+    return { thread };
+  });
   if (thread) readThread(thread);
 }
 
+/** The kind of chat tab, without saying who is in it. */
+export const chatTab = (thread: string): ChatTab => (thread === EVERYONE ? 'everyone' : thread === DEV ? 'dev' : 'person');
 export const isChatSignal = (data: JsonValue): data is { chat: JsonValue } =>
   !!data && typeof data === 'object' && 'chat' in data;
 const isSent = (value: Sent): boolean =>

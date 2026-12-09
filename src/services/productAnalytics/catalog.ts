@@ -543,6 +543,29 @@ export const PRODUCT_ANALYTICS_EVENT_DEFINITIONS = {
       panel: identifier(48),
     },
   },
+  // Sharing a project: only these choices, never a room, key, name, file or message text.
+  collab_project_shared: {
+    properties: { room: choice(['cloud', 'lan'] as const) },
+  },
+  collab_joined: {
+    properties: {
+      as: choice(['guest', 'account'] as const),
+      line: choice(['direct', 'relay', 'lan', 'alone'] as const),
+    },
+  },
+  collab_chat_opened: {
+    properties: { tab: choice(['everyone', 'person', 'dev'] as const) },
+  },
+  collab_messages_sent: {
+    properties: { count: { integer: true, kind: 'number', maximum: 500, minimum: 1 }, tab: choice(['everyone', 'person', 'dev'] as const) },
+  },
+  collab_original_fetched: {
+    properties: {
+      line: choice(['direct', 'relay'] as const),
+      outcome: choice(['done', 'failed', 'cancelled'] as const),
+      size: choice(['under_10mb', '10_100mb', '100mb_1gb', 'over_1gb'] as const),
+    },
+  },
   pricing_viewed: {
     properties: {},
   },

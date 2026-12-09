@@ -49,6 +49,7 @@ import {
 } from './originalDownload';
 import { frameName, framesIn, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
 import { TabFiles } from './tabFiles';
+import { countOriginalFetched } from '../collabAnalytics';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000,
@@ -73,7 +74,9 @@ const SPARE = 500 * MB,
   BIG_FILE = 50 * MB;
 const told = new Set<string>(),
   tried = new Map<string, number>(),
-  makers = new Map<string, string>();
+  makers = new Map<string, string>(),
+  /** Originals whose copy has begun, with their size, for the usage count. */
+  fetching = new Map<string, number>();
 let tabFiles: { session: RepositorySession; files: TabFiles } | null = null,
   busy = 0,
   artifactsAsked = new Map<string, number>();
@@ -533,7 +536,25 @@ async function bringOriginalsAlong(): Promise<void> {
 function loadOriginal(id: string, background = false): Promise<boolean> {
   const running = loading.get(id);
   if (running) return running;
-  const run = copyOriginal(id, background).finally(() => loading.delete(id));
+  const counted = (outcome: 'done' | 'failed' | 'cancelled'): void => {
+    const bytes = fetching.get(id);
+    if (bytes === undefined) return;
+    fetching.delete(id);
+    const device = makers.get(id), media = getActiveProject()?.media;
+    countOriginalFetched(bytes, outcome, device && media ? (media.relayed(device) ? 'relay' : 'direct') : undefined);
+  };
+  const run = copyOriginal(id, background)
+    .then(
+      done => {
+        counted(done ? 'done' : 'failed');
+        return done;
+      },
+      (error: unknown) => {
+        counted((error as Error | null)?.name === 'AbortError' ? 'cancelled' : 'failed');
+        throw error;
+      },
+    )
+    .finally(() => loading.delete(id));
   loading.set(id, run);
   return run;
 }
@@ -566,6 +587,7 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
   await keepOffer(id, keep);
   if (!media) return false;
   const total = offer.original.size;
+  fetching.set(id, total);
   // A sequence comes frame by frame, every other file as a whole.
   const wanted = (offer.frames ?? [offer.original]).map(({ name, size }, index, list) => ({
     name,

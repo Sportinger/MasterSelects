@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { CHAT_CHARS, noteTyping, readThread, sendChat } from '../../services/collab/chat';
+import { CHAT_CHARS, chatTab, noteTyping, readThread, sendChat } from '../../services/collab/chat';
+import { countMessageSent } from '../../services/collab/collabAnalytics';
 import { EVERYONE, threadOf, useChatStore } from '../../stores/chatStore';
 import { useCollabStore } from '../../stores/collabStore';
 import { ChatField, tint, type ChatPartner } from './ChatParts';
@@ -50,6 +51,7 @@ export function ChatWindow({
     if (!words.trim()) return;
     write('');
     field.current?.focus();
+    countMessageSent(chatTab(thread));
     void sendChat(thread, words).catch(() => {
       setFailed(true);
       setText(current => current || words);

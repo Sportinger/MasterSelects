@@ -65,7 +65,7 @@ export function PrivacyPT() {
       </p>
       <p>
         <strong>Análise de produto:</strong> processamos uma lista fixa de eventos gerais (abertura, tutorial,
-        importação, categorias de edição, reprodução, pagamento e exportação). Eventos de usuários conectados podem
+        importação, categorias de edição, reprodução, pagamento, exportação e colaboração: compartilhar, entrar e uso do chat como contagem). Eventos de usuários conectados podem
         ser associados ao identificador interno da conta; eventos anônimos usam apenas um identificador temporário de
         sessão na memória. Não coletamos nomes de arquivos, conteúdo do projeto ou mídia, prompts, texto de
         chat/transcrição, erros brutos, cookies analíticos ou um identificador persistente do dispositivo. Os eventos

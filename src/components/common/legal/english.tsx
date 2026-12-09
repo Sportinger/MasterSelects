@@ -54,7 +54,8 @@ export function PrivacyEN() {
       <h3>4. Product Analytics</h3>
       <p>
         We process a fixed, first-party allowlist of coarse product events such as app opening, setup and tutorial
-        progress, completed imports, edit categories, playback, opened panels, checkout state, and export outcomes.
+        progress, completed imports, edit categories, playback, opened panels, checkout state, export outcomes, and
+        collaboration (sharing, joining, chat use as counts).
         Signed-in events may be linked to the internal account ID; anonymous events use an ephemeral in-memory session
         ID. We do not collect filenames, paths, project or timeline content, media, prompts, chat or transcript text,
         raw errors, or a persistent analytics device identifier. No analytics cookie is used. Product events are

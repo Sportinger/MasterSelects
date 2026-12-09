@@ -77,7 +77,7 @@ export function PrivacyFR() {
       </p>
       <p>
         <strong>Analyse produit :</strong> nous traitons une liste fixe d&apos;événements généraux (ouverture,
-        tutoriel, importation, catégories de montage, lecture, paiement et exportation). Les événements connectés
+        tutoriel, importation, catégories de montage, lecture, paiement, exportation et collaboration : partage, participation et usage du chat sous forme de nombre). Les événements connectés
         peuvent être liés à l&apos;identifiant interne du compte; les événements anonymes utilisent uniquement un
         identifiant de session temporaire en mémoire. Aucun nom de fichier, contenu de projet ou média, prompt, texte
         de chat/transcription, erreur brute, cookie analytique ou identifiant permanent d&apos;appareil n&apos;est collecté.
