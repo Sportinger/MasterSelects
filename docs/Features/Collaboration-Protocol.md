@@ -160,7 +160,9 @@ An operation is derived from a finished editor transaction, so every edit (human
 the same path. Its steps: `set`, `insert`, `remove`, `move`, `create`, `delete`, `blobs`, `place`
 (a clip's time, resolved against its neighbours) and `ripple`. A step carries the value its author saw,
 which is how replaced values are noticed. Undo and redo are ordinary operations with `guard` steps that
-apply only while the value is still the author's.
+apply only while the value is still the author's. Their deletions come first: a guarded list removal keeps
+the entry while its object exists, so undoing a paste that made a new track removes the track and its list
+entry together (`tests/unit/collabSharedProject.test.ts`).
 
 While a drag is open, the touched objects keep their local value and catch up when it ends. Changes
 also wait during an export.
