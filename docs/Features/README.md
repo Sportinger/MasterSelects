@@ -263,7 +263,12 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [AI chat](./AI-Integration.md) | Hosted kernel chat, public editor-tool boundary, segmentation, transcription, and bridge behavior |
+| [AI chat](./AI-Integration.md) | Tell the editor what to do: the Chat screen, the chat in AI Studio, Direkt, Auto and Story, Fast, Medium and Slow |
+| [What the agent can do](./AI-Agent-Tools.md) | Requests in your own words, what the agent can reach, how it checks its result and when it asks |
+| [Transcription](./Transcription.md) | Speech to timed words: the four services, language, credits and working with the transcript |
+| [Roto and segmentation](./Roto-And-Segmentation.md) | Cut out a person or object: Browser Roto with SAM 2, tracking and clip masks, and soft mattes with MatAnyone2 |
+| [AI chat internals](./AI-Integration-Internals.md) | Hosted kernel chat, editor tools, visual feedback, bridge, scene description, configuration and safety |
+| [Roto, transcription and MIDI: inside](./AI-Segmentation-Internals.md) | SAM 2, MatAnyone2, MuScriptor and the transcription providers in detail |
 | [Generate media](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
 | [FlashBoard](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with the chat models Fast, Medium and Slow |
 | [Story Workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |
@@ -272,8 +277,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Face Analysis](./Face-Analysis.md) | Browser-local face detection and anonymous identity grouping with YuNet and SFace, without uploading frames |
 
 <!-- planned:
-| [Transcription](./Transcription.md) | Transcribe clips and edit the transcript |
-| [Roto and segmentation](./Roto-And-Segmentation.md) | Cut out subjects with SAM 2 and MatAnyone2 |
 | [Account, credits and plans](./Account-And-Credits.md) | Sign-in, guest access, credits, plans and claim links |
 -->
 
