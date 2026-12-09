@@ -1,0 +1,251 @@
+import { create } from 'zustand';
+import { segmentCount, type StreamInfo } from '../../../collab/media/streamFile';
+import { MAX_OBJECT_BYTES, type CloudMediaList } from '../../../collab/media/cloudFormat';
+import { CloudSeal, sealPiece, type CloudInfo } from '../../../collab/media/cloudSeal';
+import { useCollabStore } from '../../../stores/collabStore';
+import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
+import { useTimelineStore } from '../../../stores/timeline';
+import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../../routing/phoneEntry';
+import { Logger } from '../../logger';
+import { isStandIn } from '../../mediaRuntime/remoteFile';
+import type { JsonValue } from '../../project/repository/contracts';
+import { getActiveProject } from '../editorCollab';
+import {
+  CLOUD_MEDIA_REFUSALS,
+  CloudMediaError,
+  listCloudMedia,
+  putCloudObject,
+  readCloudObject,
+  type CloudRoom,
+} from './cloudMediaClient';
+import { answerMedia, type MediaOffer } from './mediaOffer';
+
+const log = Logger.create('CloudUpload');
+/** No upload work while someone edited within this time, plays or exports. */
+const IDLE_MS = 4000,
+  AGAIN_MS = 5 * 60_000,
+  FAILED_AGAIN_MS = 60_000;
+
+/** What the dialog says about media going into the cloud. */
+export type CloudUploadStatus =
+  | { state: 'off' }
+  | { state: 'waiting'; why: string }
+  | { state: 'uploading'; what: string; file: string; done: number; total: number; files: number; filesDone: number }
+  | { state: 'done'; files: number; skipped: string[] }
+  | { state: 'refused' | 'failed'; message: string };
+interface CloudUploadStore {
+  status: CloudUploadStatus;
+  /** The person stopped uploading from this device; kept per project. */
+  paused: boolean;
+}
+export const useCloudUpload = create<CloudUploadStore>(() => ({ status: { state: 'off' }, paused: false }));
+const say = (status: CloudUploadStatus): void => useCloudUpload.setState({ status });
+
+const pauseKey = (roomId: string): string => `ms.collab.cloud-upload-paused.${roomId}`;
+export function pauseCloudUpload(paused: boolean): void {
+  const roomId = getActiveProject()?.record?.roomId;
+  try {
+    if (roomId && paused) localStorage.setItem(pauseKey(roomId), '1');
+    else if (roomId) localStorage.removeItem(pauseKey(roomId));
+  } catch {
+    /* Paused for this window only. */
+  }
+  useCloudUpload.setState({ paused });
+  if (!paused) wake?.();
+}
+
+let lastInput = 0,
+  wake: (() => void) | null = null;
+const noteInput = (): void => {
+  lastInput = Date.now();
+};
+
+/** Mobile data is not used for uploads; a phone that does not say its connection could be on it. */
+export function onMobileData(): boolean {
+  const line = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } }).connection;
+  if (line?.type === 'cellular' || line?.saveData) return true;
+  return !line?.type && isPhoneSizedTouchDevice(readPhoneEntryEnvironment());
+}
+
+/** Why upload work has to wait now, or null when the editor is idle. */
+function busyBecause(): string | null {
+  if (useCloudUpload.getState().paused) return 'Stopped on this device.';
+  if (onMobileData()) return 'Waits for a connection without mobile data.';
+  const { isPlaying, isExporting } = useTimelineStore.getState();
+  if (isPlaying || isExporting) return 'Waits until playback or the export ends.';
+  if (Date.now() - lastInput < IDLE_MS) return 'Waits while you edit.';
+  return null;
+}
+/** Resolves once the editor is idle; false when the project closed meanwhile. */
+async function idle(roomId: string, progress: () => void): Promise<boolean> {
+  for (;;) {
+    if (getActiveProject()?.record?.roomId !== roomId) return false;
+    const why = busyBecause();
+    if (!why) {
+      progress();
+      return true;
+    }
+    say({ state: 'waiting', why });
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+}
+
+/** Files of this project this device has itself, so it can make their previews. */
+const ownMedia = (): MediaFile[] =>
+  useMediaStore.getState().files.filter(media => !media.liveInput && media.file && !isStandIn(media.file) && media.file.size > 0);
+
+export interface UploadContext {
+  room: CloudRoom;
+  seal: CloudSeal;
+  list: CloudMediaList;
+  have: Set<string>;
+  /** False once the project closed or another round began. */
+  current(): boolean;
+  idle(progress: () => void): Promise<boolean>;
+  say(status: CloudUploadStatus): void;
+}
+
+/** Info and preview pieces of one file. Returns the info, or null when the file has none to give. */
+async function uploadPreview(context: UploadContext, media: MediaFile, step: (done: number, total: number) => void): Promise<CloudInfo | null> {
+  const { room, seal, have } = context;
+  const offer = (await answerMedia({ kind: 'info', media: media.id }, true))?.data as unknown as MediaOffer | undefined;
+  if (!offer || offer.frames) return null;
+  const pieces = offer.stream ? segmentCount(offer.stream as unknown as StreamInfo) : media.type === 'image' ? 1 : 0;
+  const infoName = await seal.infoName(media.id);
+  const info: CloudInfo = { offer: offer as unknown as JsonValue, fileKey: await seal.fileKey(offer.version), pieces };
+  const known = have.has(infoName) ? await readCloudObject(room, infoName) : null;
+  const before = known ? seal.openInfo(infoName, known) : null;
+  if (JSON.stringify(before) !== JSON.stringify(info)) {
+    await putCloudObject(room, infoName, 'info', seal.sealInfo(infoName, info));
+    have.add(infoName);
+  }
+  for (let index = 0; index < pieces; index++) {
+    const name = await seal.pieceName(offer.version, index);
+    if (have.has(name)) continue;
+    if (!(await context.idle(() => step(index, pieces)))) return null;
+    const bytes = (await answerMedia({ kind: 'piece', media: media.id, version: offer.version, index }, true))?.bytes;
+    if (!bytes) throw new Error(`No preview piece ${index + 1} of ${media.name} could be made`);
+    await putCloudObject(room, name, 'preview', sealPiece(info.fileKey, name, bytes));
+    have.add(name);
+  }
+  step(pieces, pieces);
+  return info;
+}
+
+/** Analyses, transcripts, waveforms and other results this device keeps, so others need not compute them again. */
+async function uploadArtifacts(context: UploadContext, skipped: string[]): Promise<void> {
+  const session = getActiveProject()?.session;
+  if (!session) return;
+  const ids = [...session.coordinator.getEntities().keys()]
+    .filter(key => key.startsWith('artifact-manifest:'))
+    .map(key => key.slice('artifact-manifest:'.length));
+  for (const [index, id] of ids.entries()) {
+    const name = await context.seal.artifactName(id);
+    if (context.have.has(name)) continue;
+    if (!(await context.idle(() => context.say({ state: 'uploading', what: 'Analyses', file: id, done: index, total: ids.length, files: 0, filesDone: 0 }))))
+      return;
+    const reply = await answerMedia({ kind: 'artifact', id }, true);
+    if (!reply?.bytes || !reply.data) continue;
+    const sealed = context.seal.sealArtifact(name, reply.data, reply.bytes);
+    if (sealed.length > MAX_OBJECT_BYTES) {
+      skipped.push(`An analysis of ${Math.ceil(sealed.length / 1024 / 1024)} MB is too large for the cloud`);
+      continue;
+    }
+    await putCloudObject(context.room, name, 'artifact', sealed);
+    context.have.add(name);
+  }
+}
+
+let round = 0;
+/** One pass over the project: previews of every own file, analyses, then originals if they are switched on. */
+export async function uploadCloudMediaNow(): Promise<number> {
+  const active = getActiveProject(), record = active?.record;
+  const mine = ++round, current = (): boolean => mine === round && getActiveProject()?.record?.roomId === record?.roomId;
+  if (!record?.key || active?.session.follower || !useCollabStore.getState().features.includes('cloud-media')) {
+    say({ state: 'off' });
+    return AGAIN_MS;
+  }
+  const room: CloudRoom = { roomId: record.roomId, ...(record.guest ? { guest: record.guest } : {}) };
+  try {
+    const list = await listCloudMedia(room);
+    const refused = list?.upload.refused;
+    if (!list || refused === 'not_in_cloud' || refused === 'role' || refused === 'account_required') {
+      say({ state: 'off' });
+      return AGAIN_MS;
+    }
+    if (refused) {
+      say({ state: 'refused', message: CLOUD_MEDIA_REFUSALS[refused] });
+      return AGAIN_MS;
+    }
+    const files = ownMedia(), skipped: string[] = [];
+    const context: UploadContext = {
+      room,
+      seal: await CloudSeal.create(record.key),
+      list,
+      have: new Set(list.objects.filter(object => !object.parts).map(object => object.name)),
+      current,
+      idle: progress => (current() ? idle(record.roomId, progress) : Promise.resolve(false)),
+      say: status => {
+        if (current()) say(status);
+      },
+    };
+    for (const [filesDone, media] of files.entries()) {
+      const info = await uploadPreview(context, media, (done, total) =>
+        context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone }),
+      );
+      if (!current()) return AGAIN_MS;
+      if (!info && (media.modelSequence || media.gaussianSplatSequence)) skipped.push(`${media.name}: sequences stay on the devices`);
+    }
+    await uploadArtifacts(context, skipped);
+    if (current()) say({ state: 'done', files: files.length, skipped });
+    return AGAIN_MS;
+  } catch (error) {
+    log.warn('Uploading media to the cloud stopped', error);
+    const message =
+      error instanceof CloudMediaError ? error.message : `Uploading stopped: ${error instanceof Error ? error.message : String(error)}`;
+    if (current()) say({ state: error instanceof CloudMediaError && error.status === 0 ? 'failed' : 'refused', message });
+    return FAILED_AGAIN_MS;
+  }
+}
+
+/**
+ * Keeps the media of a shared project in the cloud, from this device: in the background, only while the editor is
+ * idle, never over mobile data, stoppable in the dialog. Runs while a project is edited together.
+ */
+export function startCloudUpload(): () => void {
+  let stopped = false,
+    timer: ReturnType<typeof setTimeout> | null = null,
+    running = false;
+  const roomId = getActiveProject()?.record?.roomId;
+  try {
+    useCloudUpload.setState({ paused: !!roomId && localStorage.getItem(pauseKey(roomId)) === '1' });
+  } catch {
+    /* Not paused. */
+  }
+  const run = (): void => {
+    if (stopped || running) return;
+    if (timer) clearTimeout(timer);
+    running = true;
+    void uploadCloudMediaNow()
+      .then(again => {
+        running = false;
+        if (!stopped) timer = setTimeout(run, again);
+      });
+  };
+  wake = run;
+  for (const kind of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(kind, noteInput, { capture: true, passive: true });
+  const unsubscribe = useMediaStore.subscribe(state => state.files.length, () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(run, IDLE_MS);
+  });
+  timer = setTimeout(run, IDLE_MS);
+  return () => {
+    stopped = true;
+    round++;
+    wake = null;
+    if (timer) clearTimeout(timer);
+    unsubscribe();
+    for (const kind of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(kind, noteInput, { capture: true });
+    say({ state: 'off' });
+  };
+}

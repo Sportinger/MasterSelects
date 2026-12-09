@@ -2,10 +2,11 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CloudView } from '../../src/collab/cloudView';
 
-const room = vi.hoisted(() => ({ setRoomMode: vi.fn(), cloudStateParts: vi.fn((): number | null => 9) }));
+const room = vi.hoisted(() => ({ setRoomMode: vi.fn(), cloudStateParts: vi.fn((): number | null => 9), getActiveProject: () => null }));
 vi.mock('../../src/services/collab/editorCollab', () => room);
 import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
 import { cloudRoomRefusal } from '../../src/services/collab/cloudRoomRefusal';
+import { useCloudUpload } from '../../src/services/collab/media/cloudUpload';
 
 const base: CloudView = {
   tier: 'off', manages: true, payer: null, offeredToYou: false, offeredTo: null, bytes: 2 * 1024 ** 3, creditsPerMonth: 80, creditsThisMonth: 44,
@@ -123,6 +124,21 @@ describe('Keep in the cloud, in the dialog', () => {
     cleanup();
     await show({ ...base, manages: false });
     expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  it('says what goes up from this device and why it waits or was refused, and lets it be stopped', async () => {
+    const on: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid', media: { bytes: 300 * 1024 ** 2, originalsOffAt: null } };
+    useCloudUpload.setState({ paused: false, status: { state: 'uploading', what: 'Previews', file: 'Interview.mp4', done: 12, total: 40, files: 3, filesDone: 1 } });
+    await show(on);
+    const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    expect(section.textContent).toContain('Media in the cloud: 300 MB.');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Uploading previews of Interview.mp4: 12 of 40 (file 2 of 3). This goes on only while this tab is open.');
+    fireEvent.click(screen.getByRole('button', { name: 'Stop uploading from this device' }));
+    expect(useCloudUpload.getState().paused).toBe(true);
+    expect(screen.getByRole('button', { name: 'Continue uploading from this device' })).toBeTruthy();
+    act(() => { useCloudUpload.setState({ status: { state: 'refused', message: 'The project reached the size limit of the cloud.' } }); });
+    expect(screen.getByRole('alert').textContent).toBe('The project reached the size limit of the cloud.');
   });
 });
 

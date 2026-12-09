@@ -1,0 +1,134 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CloudSeal, openBlock, openPiece, sealBlock, sealPiece } from '../../src/collab/media/cloudSeal';
+import type { CloudMediaKind } from '../../src/collab/media/cloudFormat';
+import { createRoomKey } from '../../src/collab/room/seal';
+
+const ROOM = 'room-0123456789-abcdefgh';
+const record = { roomId: ROOM, deviceId: 'device-a', key: createRoomKey() };
+const entities = new Map<string, unknown>([['artifact-manifest:waves-1', {}]]);
+vi.mock('../../src/services/collab/editorCollab', () => ({
+  getActiveProject: () => ({ record, session: { follower: null, coordinator: { getEntities: () => entities } } }),
+}));
+const asked: string[] = [];
+vi.mock('../../src/services/collab/media/mediaOffer', () => ({
+  answerMedia: async (ask: { kind: string; index?: number }) => {
+    asked.push(ask.kind === 'piece' ? `piece ${ask.index}` : ask.kind);
+    if (ask.kind === 'info') return { data: { version: 'v1', stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original: null } };
+    if (ask.kind === 'piece') return { bytes: new TextEncoder().encode(`secret piece ${ask.index}`) };
+    if (ask.kind === 'artifact') return { data: { artifactId: 'waves-1', mimeType: 'application/json' }, bytes: new TextEncoder().encode('secret waves') };
+    return null;
+  },
+}));
+
+// The real media store only takes changes through the project's transactions; the uploader only reads `files`.
+vi.mock('../../src/stores/mediaStore', async () => {
+  const { create } = await import('zustand');
+  return { useMediaStore: create(() => ({ files: [] as unknown[] })) };
+});
+const { useMediaStore } = await import('../../src/stores/mediaStore');
+const { useCollabStore } = await import('../../src/stores/collabStore');
+const { pauseCloudUpload, uploadCloudMediaNow, useCloudUpload } = await import('../../src/services/collab/media/cloudUpload');
+
+/** The media route in memory: what was stored, and what the next list answers. */
+const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
+let refused: string | null = null, puts = 0;
+vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
+  const url = new URL(input, 'https://editor.test'), name = url.searchParams.get('name');
+  if ((init.method ?? 'GET') === 'GET' && !name) {
+    const objects = [...stored].map(([key, value]) => ({ name: key, kind: value.kind, bytes: value.bytes.length }));
+    return Response.json({ objects, upload: { kinds: refused ? [] : ['preview', 'artifact', 'info'], refused } });
+  }
+  if (init.method === 'PUT') {
+    puts++;
+    stored.set(name!, { kind: url.searchParams.get('kind') as CloudMediaKind, bytes: new Uint8Array(init.body as Uint8Array) });
+    return Response.json({ ok: true });
+  }
+  const found = stored.get(name!);
+  return found ? new Response(found.bytes as BodyInit) : Response.json({ error: 'not_found' }, { status: 404 });
+});
+const contains = (haystack: Uint8Array, text: string) => new TextDecoder('latin1').decode(haystack).includes(text);
+
+describe('sealing for the cloud', () => {
+  it('names objects alike on every device of the room, and differently in another room', async () => {
+    const one = await CloudSeal.create(record.key), again = await CloudSeal.create(record.key), other = await CloudSeal.create(createRoomKey());
+    expect(await one.pieceName('v1', 0)).toBe(await again.pieceName('v1', 0));
+    expect(await one.pieceName('v1', 0)).toMatch(/^[\w-]{43}$/);
+    expect(await one.pieceName('v1', 0)).not.toBe(await one.pieceName('v1', 1));
+    expect(await one.pieceName('v1', 0)).not.toBe(await other.pieceName('v1', 0));
+    expect(await one.fileKey('v1')).toBe(await again.fileKey('v1'));
+  });
+
+  it('opens only what belongs to its name and place: a swapped piece or block is refused', async () => {
+    const seal = await CloudSeal.create(record.key), key = await seal.fileKey('v1');
+    const piece = sealPiece(key, 'a'.repeat(43), new Uint8Array([1, 2, 3]));
+    expect(openPiece(key, 'a'.repeat(43), piece)).toEqual(new Uint8Array([1, 2, 3]));
+    expect(openPiece(key, 'b'.repeat(43), piece)).toBeNull();
+    const block = sealBlock(key, 'o'.repeat(43), 4, new Uint8Array([9, 9]));
+    expect(openBlock(key, 'o'.repeat(43), 4, block)).toEqual(new Uint8Array([9, 9]));
+    expect(openBlock(key, 'o'.repeat(43), 5, block)).toBeNull();
+    const info = seal.sealInfo('i'.repeat(43), { offer: { version: 'v1' }, fileKey: key, pieces: 3 });
+    expect(seal.openInfo('i'.repeat(43), info)).toEqual({ offer: { version: 'v1' }, fileKey: key, pieces: 3 });
+    expect((await CloudSeal.create(createRoomKey())).openInfo('i'.repeat(43), info)).toBeNull();
+  });
+});
+
+describe('uploading the media of a shared project', () => {
+  beforeEach(() => {
+    stored.clear(); asked.length = 0; refused = null; puts = 0;
+    useCloudUpload.setState({ status: { state: 'off' } });
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const file = new File(['original bytes'], 'Interview.mp4', { type: 'video/mp4' });
+    useMediaStore.setState({ files: [{ id: 'm1', name: 'Interview.mp4', type: 'video', file, fileSize: file.size } as never] });
+  });
+
+  it('puts up the info, every preview piece and the analyses, sealed, and nothing readable', async () => {
+    await uploadCloudMediaNow();
+    expect(useCloudUpload.getState().status).toMatchObject({ state: 'done', files: 1 });
+    const seal = await CloudSeal.create(record.key), infoName = await seal.infoName('m1');
+    const info = seal.openInfo(infoName, stored.get(infoName)!.bytes)!;
+    expect(info).toMatchObject({ pieces: 3, offer: { version: 'v1' } });
+    for (const index of [0, 1, 2]) {
+      const name = await seal.pieceName('v1', index);
+      expect(stored.get(name)?.kind).toBe('preview');
+      expect(new TextDecoder().decode(openPiece(info.fileKey, name, stored.get(name)!.bytes)!)).toBe(`secret piece ${index}`);
+    }
+    const waves = seal.openArtifact(await seal.artifactName('waves-1'), stored.get(await seal.artifactName('waves-1'))!.bytes);
+    expect(new TextDecoder().decode(waves!.bytes)).toBe('secret waves');
+    for (const { bytes } of stored.values()) {
+      expect(contains(bytes, 'secret')).toBe(false);
+      expect(contains(bytes, 'Interview')).toBe(false);
+    }
+    expect(puts).toBe(5);
+  });
+
+  it('does not make or send again what the cloud has', async () => {
+    await uploadCloudMediaNow();
+    asked.length = 0; puts = 0;
+    await uploadCloudMediaNow();
+    expect(puts).toBe(0);
+    expect(asked).toEqual(['info']);
+  });
+
+  it('waits while stopped on this device, and goes on when continued', async () => {
+    pauseCloudUpload(true);
+    const pass = uploadCloudMediaNow();
+    await vi.waitFor(() => expect(useCloudUpload.getState().status).toEqual({ state: 'waiting', why: 'Stopped on this device.' }), { timeout: 5000 });
+    expect(asked.filter(kind => kind.startsWith('piece'))).toEqual([]);
+    pauseCloudUpload(false);
+    await pass;
+    expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' });
+    expect(asked.filter(kind => kind.startsWith('piece'))).toEqual(['piece 0', 'piece 1', 'piece 2']);
+  });
+
+  it('says why the cloud takes nothing, and stays quiet for people who do not upload', async () => {
+    refused = 'credits_short';
+    await uploadCloudMediaNow();
+    expect(useCloudUpload.getState().status).toEqual({
+      state: 'refused', message: 'The credits of the paying person would not carry a month at the new size.' });
+    refused = 'role';
+    await uploadCloudMediaNow();
+    expect(useCloudUpload.getState().status).toEqual({ state: 'off' });
+    expect(puts).toBe(0);
+  });
+});

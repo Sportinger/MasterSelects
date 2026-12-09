@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CollabMember } from '../../collab/protocol';
 import { CLOUD_ROOM_STATE_PARTS } from '../../collab/room/roomProtocol';
 import { changeCloud, fetchCloudView, type CloudChange, type CloudView } from '../../services/collab/cloudStorage';
+import { CloudMediaSection } from './CloudMediaSection';
 import { formatBytes } from './formatBytes';
 
 const collab = () => import('../../services/collab/editorCollab');
@@ -77,7 +78,11 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
       {view.tier === 'off' ? (
         <>
           <p><strong>Keep in the cloud.</strong> The project stays reachable when nobody has it open, encrypted like now.</p>
-          <p>Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.</p>
+          {view.media ? (
+            <p>Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.</p>
+          ) : (
+            <p>Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.</p>
+          )}
           {parts !== null && parts > CLOUD_ROOM_STATE_PARTS ? (
             <p className="collab-error" role="alert">
               This project is too large to keep in the cloud: it has more than {CLOUD_ROOM_STATE_PARTS / 4} MB of project data.
@@ -97,6 +102,7 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
             {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
           </p>
           {standingText(view) && <p className="collab-error" role="alert">{standingText(view)}</p>}
+          <CloudMediaSection view={view} />
           {view.payNow ? (
             <p>
               <button type="button" className="collab-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>

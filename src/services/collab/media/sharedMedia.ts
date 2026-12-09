@@ -50,6 +50,7 @@ import {
 import { frameName, framesIn, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
 import { TabFiles } from './tabFiles';
 import { countOriginalFetched } from '../collabAnalytics';
+import { startCloudUpload } from './cloudUpload';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000,
@@ -764,7 +765,8 @@ function look(): void {
 }
 /** Gives media that only other devices have a picture and sound here. Runs while a project is edited together. */
 export function startSharedMedia(): () => void {
-  const timer = setInterval(look, LOOK_MS);
+  const timer = setInterval(look, LOOK_MS),
+    stopCloudUpload = startCloudUpload();
   connectTabFiles();
   void bringOriginalsAlong();
   connectMissingArtifacts(async id => {
@@ -776,6 +778,7 @@ export function startSharedMedia(): () => void {
   });
   return () => {
     clearInterval(timer);
+    stopCloudUpload();
     tabFiles?.files.close();
     tabFiles = null;
     connectMissingArtifacts(null);
