@@ -31,7 +31,9 @@ Share product usage and error reports**, Do Not Track and Global Privacy Control
 While that is off, `diagnosticReporter` queues and sends nothing and drops what
 is already queued. Reports carry no device ID, only the tab's session ID; a
 device ID that older builds stored (`ms.diagnostics.device`) is deleted at
-install (`tests/unit/diagnosticReporterPrivacy.test.ts`). AI-generation lifecycle
+install (`tests/unit/diagnosticReporterPrivacy.test.ts`). The server stores no device
+ID either, even when a tab still running an older build sends one
+(`tests/unit/appDiagnostics.test.ts`); the `device_id` column stays empty. AI-generation lifecycle
 events additionally reference a provider task ID, but the Pages Function accepts
 them only when that task belongs to the signed-in account.
 

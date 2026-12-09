@@ -218,7 +218,8 @@ function validateEvent(value: unknown, receivedAtMs: number): ValidatedDiagnosti
     // The editor masks names before sending; older cached builds and other callers do not.
     contextJson: buildContextJson(maskDiagnosticValue(input.context), maskDiagnosticValue(input.breadcrumbs)),
     deviceClass,
-    deviceId: safeIdentity(input.deviceId),
+    // Error reports carry no device id any more (privacy policy, section 5); tabs still on an older build send one.
+    deviceId: null,
     errorName: safeText(input.errorName, MAX_ERROR_NAME_LENGTH),
     failureCode,
     fingerprint: typeof input.fingerprint === 'string' && FINGERPRINT_PATTERN.test(input.fingerprint)

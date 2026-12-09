@@ -185,7 +185,8 @@ describe('app diagnostics route', () => {
     expect(row[COLUMN.repeatCount]).toBe(4);
     expect(row[COLUMN.pagePath]).toBe('/editor');
     expect(row[COLUMN.sessionId]).toBe('session:9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7e6f');
-    expect(row[COLUMN.deviceId]).toBe('device:4c5f6f4e-1d3a-4d8f-9c2c-1a2b3c4d5e6f');
+    // An older cached build still sends a device id; the server no longer stores it.
+    expect(row[COLUMN.deviceId]).toBeNull();
     expect(row[COLUMN.userAgent]).toContain('Firefox/142.0');
     expect(row[COLUMN.country]).toBe('DE');
     const context = JSON.parse(String(row[COLUMN.contextJson])) as { breadcrumbs: unknown[]; context: { viewport: unknown } };
