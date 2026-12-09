@@ -26,7 +26,10 @@ vi.mock('../../src/engine/export/clipPreparation/sourceResolution', () => ({
   loadClipFileData: vi.fn(async () => new ArrayBuffer(8)),
 }));
 
-const { initializeParallelDecoding } = await import('../../src/engine/export/clipPreparation/parallelMode');
+// Static imports (vi.mock above is hoisted): frameAccess pulls in the timeline store through clipWindow, which takes
+// seconds to load. Loaded inside a test body, that time counted against the test's 15 s timeout.
+import { initializeParallelDecoding } from '../../src/engine/export/clipPreparation/parallelMode';
+import { getBufferedFrameForClipSourceTime } from '../../src/engine/parallelDecode/frameAccess';
 
 describe('FAST export first-frame verification', () => {
   beforeEach(() => { lookups.length = 0; cleanup.mockClear(); });
@@ -50,8 +53,7 @@ describe('FAST export first-frame verification', () => {
 });
 
 describe('probe-only buffered-frame lookup', () => {
-  it('returns the neighbour without reporting a fallback; the render lookup reports it', async () => {
-    const { getBufferedFrameForClipSourceTime } = await import('../../src/engine/parallelDecode/frameAccess');
+  it('returns the neighbour without reporting a fallback; the render lookup reports it', () => {
     const samples = Array.from({ length: 10 }, (_, index) => ({ cts: index * 512, timescale: 15_360, is_sync: index === 0 }));
     const timestamp = Math.round(1e6 / 30);
     const decoder = {

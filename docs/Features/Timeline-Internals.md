@@ -234,7 +234,7 @@ The timeline navigator below the tracks provides the same scroll and zoom contro
 
 ## Editing details
 
-Right-button scrubbing scrolls the viewport at either edge and follows its current scroll offset. Moving clips to another track preserves their original start times even with snapping disabled; occupied destinations do not silently shift or trim the selection. Reversed, trimmed clip thumbnails use the visible source interval in both software and worker rendering paths.
+Right-button scrubbing scrolls the viewport at either edge and follows its current scroll offset. A clip dragged to another track moves freely in time with the same snapping, resistance, overwrite rules and frame grid as on its own track; while snapping is active its old start time is one more snap point (`withOriginalPositionSnap`, same radius and hysteresis as clip edges, snap line shown), so a straight vertical move stays easy (`tests/unit/useClipDragGestures.test.tsx`). Reversed, trimmed clip thumbnails use the visible source interval in both software and worker rendering paths.
 
 Holding or releasing Shift during an edge trim changes only snapping. Selected clips and linked audio/video retain the same trim scope in the live preview and committed edit.
 

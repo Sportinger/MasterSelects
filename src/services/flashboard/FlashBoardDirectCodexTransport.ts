@@ -51,6 +51,7 @@ import {
 } from './FlashBoardDirectCodexAvailability';
 import { getActiveAgentRequestId, runAgentRequestWrites } from '../aiTools/agentTransaction';
 import { Logger } from '../logger';
+import { directModelUnavailableError, isDirectModelNotAvailableText, isDirectModelUnavailableError } from './FlashBoardDirectModelAvailability';
 
 const log = Logger.create('DirectCodex');
 
@@ -319,6 +320,14 @@ async function runDirectCodexChat(
     completionReject = reject;
   });
   void completion.catch(() => undefined);
+  // A model the server account cannot use arrives as an RPC error, an 'error' notice and a failed turn;
+  // all three become the same typed error with one readable sentence and one diagnostic.
+  let modelUnavailable: Error | undefined;
+  const providerError = (error: Error): Error => {
+    if (!isDirectModelNotAvailableText(error.message)) return error;
+    modelUnavailable ??= directModelUnavailableError(modelProfileId ?? 'codex', error.message);
+    return modelUnavailable;
+  };
 
   const fail = (error: Error) => {
     terminalError = error;
@@ -560,7 +569,7 @@ async function runDirectCodexChat(
         const waiter = pending.get(message.id);
         if (!waiter) return;
         pending.delete(message.id);
-        if (message.error !== undefined) waiter.reject(rpcFailure(message));
+        if (message.error !== undefined) waiter.reject(providerError(rpcFailure(message)));
         else waiter.resolve(message.result);
         return;
       }
@@ -586,13 +595,19 @@ async function runDirectCodexChat(
         streamDiagnostics.providerCompleted();
         providerTurnCompleted = turn.status === 'completed';
         if (turn.status === 'completed') completionResolve?.();
-        else completionReject?.(new Error(`Codex Direct ended with status ${String(turn.status)}.`));
+        else {
+          const turnError = record(turn.error);
+          const detail = typeof turnError.message === 'string' ? turnError.message : '';
+          const error = providerError(new Error(detail || `Codex Direct ended with status ${String(turn.status)}.`));
+          if (error === modelUnavailable) fail(error);
+          else completionReject?.(new Error(`Codex Direct ended with status ${String(turn.status)}.`));
+        }
       } else if (message.method === 'error') {
         const error = record(params.error);
         if (params.willRetry === true) return;
-        fail(new Error(
+        fail(providerError(new Error(
           typeof error.message === 'string' ? error.message : 'Codex Direct failed.',
-        ));
+        )));
       }
     } catch (error) {
       fail(error instanceof Error ? error : new Error('Codex Direct failed.'));
@@ -707,6 +722,10 @@ async function runDirectCodexChat(
     const notices = [nodeStreamUserNotice(nodeStream.failures, streamFeedback, executedToolCalls),
       sceneStreamUserNotice(sceneStream.failures, sceneFeedback)].filter(Boolean);
     return notices.length ? `${answer}\n\n${notices.join('\n\n')}` : answer;
+  } catch (error) {
+    // A model the account cannot use never resumes: no "Reconnecting" for it after a reload.
+    if (isDirectModelUnavailableError(error) && request.resumeMessageId) clearDirectCodexReloadSnapshot(request.resumeMessageId);
+    throw error;
   } finally {
     nodeStream.stop();
     sceneStream.stop();

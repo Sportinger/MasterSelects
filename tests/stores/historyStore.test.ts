@@ -122,7 +122,9 @@ function createMockStores() {
     layers: [],
     selectedLayerId: null,
     clipKeyframes: new Map(),
-    markers: [],
+    // The edit most tests undo: a marker's time (content). Zoom, scroll and track height are view state that
+    // Undo leaves alone (historyViewState.ts).
+    markers: [{ id: 'edit', time: 50, color: 'red', label: 'edit' }],
     isExporting: false,
   };
   let mediaState: MediaMockState = {
@@ -157,6 +159,14 @@ function createMockStores() {
 
 describe('historyStore', () => {
   let mocks: ReturnType<typeof createMockStores>;
+
+  /** Sets and reads the content value most tests use as "an edit" (the time of marker 'edit'). */
+  function setEdit(time: number): void {
+    mocks.setTimelineState({ markers: [{ id: 'edit', time, color: 'red', label: 'edit' }] });
+  }
+  function editValue(): number | undefined {
+    return mocks.timeline.getState().markers.find(marker => marker.id === 'edit')?.time;
+  }
 
   beforeEach(() => {
     setHistoryDisabledForDebug(false);
@@ -346,7 +356,7 @@ describe('historyStore', () => {
     getHistoryStateView().captureSnapshot('add track');
 
     // Change state
-    mocks.setTimelineState({ zoom: 100 });
+    setEdit(100);
     getHistoryStateView().captureSnapshot('zoom change');
 
     expect(getHistoryStateView().undoStack.length).toBe(1);
@@ -355,7 +365,7 @@ describe('historyStore', () => {
     getHistoryStateView().undo();
 
     // Timeline state should be restored
-    expect(mocks.timeline.getState().zoom).toBe(50); // original value
+    expect(editValue()).toBe(50); // original value
     expect(getHistoryStateView().undoStack.length).toBe(0);
     expect(getHistoryStateView().redoStack.length).toBe(1);
   });
@@ -477,7 +487,7 @@ describe('historyStore', () => {
   it('undo: returns the label of the action being undone', () => {
     getHistoryStateView().captureSnapshot('initial');
 
-    mocks.setTimelineState({ zoom: 100 });
+    setEdit(100);
     getHistoryStateView().captureSnapshot('zoom change');
 
     const result = getHistoryStateView().undo();
@@ -488,14 +498,14 @@ describe('historyStore', () => {
   it('redo: restores undone state', () => {
     getHistoryStateView().captureSnapshot('initial');
 
-    mocks.setTimelineState({ zoom: 100 });
+    setEdit(100);
     getHistoryStateView().captureSnapshot('zoom 100');
 
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(50);
+    expect(editValue()).toBe(50);
 
     getHistoryStateView().redo();
-    expect(mocks.timeline.getState().zoom).toBe(100);
+    expect(editValue()).toBe(100);
     expect(getHistoryStateView().redoStack.length).toBe(0);
     expect(getHistoryStateView().undoStack.length).toBe(1);
   });
@@ -503,7 +513,7 @@ describe('historyStore', () => {
   it('redo: returns the label of the action being redone', () => {
     getHistoryStateView().captureSnapshot('initial');
 
-    mocks.setTimelineState({ zoom: 100 });
+    setEdit(100);
     getHistoryStateView().captureSnapshot('zoom 100');
     getHistoryStateView().undo();
 
@@ -545,9 +555,9 @@ describe('historyStore', () => {
   });
 
   it('project persistence: keeps snapshots session-local and seeds a fresh load baseline', () => {
-    mocks.setTimelineState({ zoom: 10 });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('zoom 10');
-    mocks.setTimelineState({ zoom: 20 });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('zoom 20');
 
     const persisted = serializeHistoryStateForProject();
@@ -559,16 +569,16 @@ describe('historyStore', () => {
     });
 
     getHistoryStateView().clearHistory();
-    mocks.setTimelineState({ zoom: 999 });
+    setEdit(999);
 
     hydrateHistoryStateFromProject(persisted);
     expect(getHistoryStateView().canUndo()).toBe(false);
 
-    mocks.setTimelineState({ zoom: 1000 });
+    setEdit(1000);
     getHistoryStateView().captureSnapshot('first edit after load');
     expect(getHistoryStateView().canUndo()).toBe(true);
     expect(getHistoryStateView().undo()).toMatchObject({ operation: 'undo', label: 'first edit after load' });
-    expect(mocks.timeline.getState().zoom).toBe(999);
+    expect(editValue()).toBe(999);
   });
 
   it('project persistence: strips browser-only media payloads from snapshots', () => {
@@ -600,8 +610,8 @@ describe('historyStore', () => {
     getHistoryStateView().startBatch('batch op');
 
     // Multiple state changes during batch
-    mocks.setTimelineState({ zoom: 80 });
-    mocks.setTimelineState({ zoom: 120 });
+    setEdit(80);
+    setEdit(120);
 
     getHistoryStateView().endBatch();
 
@@ -748,103 +758,103 @@ describe('historyStore', () => {
   // ─── Multiple sequential undo/redo ─────────────────────────────────
 
   it('undo/redo: blocked while timeline export is active', () => {
-    mocks.setTimelineState({ zoom: 10 });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('zoom-10');
-    mocks.setTimelineState({ zoom: 20 });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('zoom-20');
     mocks.setTimelineState({ isExporting: true });
 
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(20);
+    expect(editValue()).toBe(20);
     expect(getHistoryStateView().currentSnapshot!.label).toBe('zoom-20');
 
     mocks.setTimelineState({ isExporting: false });
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(10);
+    expect(editValue()).toBe(10);
 
     mocks.setTimelineState({ isExporting: true });
     getHistoryStateView().redo();
-    expect(mocks.timeline.getState().zoom).toBe(10);
+    expect(editValue()).toBe(10);
   });
 
   it('multiple sequential undos restore state correctly', () => {
-    mocks.setTimelineState({ zoom: 10 });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('zoom-10');
 
-    mocks.setTimelineState({ zoom: 20 });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('zoom-20');
 
-    mocks.setTimelineState({ zoom: 30 });
+    setEdit(30);
     getHistoryStateView().captureSnapshot('zoom-30');
 
     // Undo to zoom-20
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(20);
+    expect(editValue()).toBe(20);
     expect(getHistoryStateView().undoStack.length).toBe(1);
     expect(getHistoryStateView().redoStack.length).toBe(1);
 
     // Undo to zoom-10
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(10);
+    expect(editValue()).toBe(10);
     expect(getHistoryStateView().undoStack.length).toBe(0);
     expect(getHistoryStateView().redoStack.length).toBe(2);
   });
 
   it('multiple sequential redos restore state correctly', () => {
-    mocks.setTimelineState({ zoom: 10 });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('zoom-10');
 
-    mocks.setTimelineState({ zoom: 20 });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('zoom-20');
 
-    mocks.setTimelineState({ zoom: 30 });
+    setEdit(30);
     getHistoryStateView().captureSnapshot('zoom-30');
 
     // Undo twice
     getHistoryStateView().undo();
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(10);
+    expect(editValue()).toBe(10);
 
     // Redo to zoom-20
     getHistoryStateView().redo();
-    expect(mocks.timeline.getState().zoom).toBe(20);
+    expect(editValue()).toBe(20);
     expect(getHistoryStateView().redoStack.length).toBe(1);
 
     // Redo to zoom-30
     getHistoryStateView().redo();
-    expect(mocks.timeline.getState().zoom).toBe(30);
+    expect(editValue()).toBe(30);
     expect(getHistoryStateView().redoStack.length).toBe(0);
   });
 
   it('interleaved undo/redo preserves state correctly', () => {
-    mocks.setTimelineState({ zoom: 10 });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('z10');
 
-    mocks.setTimelineState({ zoom: 20 });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('z20');
 
-    mocks.setTimelineState({ zoom: 30 });
+    setEdit(30);
     getHistoryStateView().captureSnapshot('z30');
 
     // Undo to z20
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(20);
+    expect(editValue()).toBe(20);
 
     // Redo back to z30
     getHistoryStateView().redo();
-    expect(mocks.timeline.getState().zoom).toBe(30);
+    expect(editValue()).toBe(30);
 
     // Undo to z20 again
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(20);
+    expect(editValue()).toBe(20);
 
     // Undo to z10
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(10);
+    expect(editValue()).toBe(10);
 
     // Redo to z20
     getHistoryStateView().redo();
-    expect(mocks.timeline.getState().zoom).toBe(20);
+    expect(editValue()).toBe(20);
   });
 
   // ─── Undo/redo ends stuck batches ──────────────────────────────────
@@ -852,12 +862,12 @@ describe('historyStore', () => {
   it('undo: ends stuck batch before undoing', () => {
     getHistoryStateView().captureSnapshot('initial');
 
-    mocks.setTimelineState({ zoom: 80 });
+    setEdit(80);
     getHistoryStateView().captureSnapshot('zoom-80');
 
     // Start a batch but "forget" to end it (simulate lost mouseup)
     getHistoryStateView().startBatch('stuck-batch');
-    mocks.setTimelineState({ zoom: 150 });
+    setEdit(150);
 
     // Undo should first end the batch, then undo
     getHistoryStateView().undo();
@@ -870,7 +880,7 @@ describe('historyStore', () => {
   it('redo: ends stuck batch before redoing', () => {
     getHistoryStateView().captureSnapshot('initial');
 
-    mocks.setTimelineState({ zoom: 80 });
+    setEdit(80);
     getHistoryStateView().captureSnapshot('zoom-80');
 
     // Undo to create redo entry
@@ -890,7 +900,7 @@ describe('historyStore', () => {
 
   it('endBatch: clears redo stack', () => {
     getHistoryStateView().captureSnapshot('initial');
-    mocks.setTimelineState({ zoom: 80 });
+    setEdit(80);
     getHistoryStateView().captureSnapshot('zoom-80');
 
     // Undo to create redo entries
@@ -899,7 +909,7 @@ describe('historyStore', () => {
 
     // Start and end a batch — should clear redo
     getHistoryStateView().startBatch('new-batch');
-    mocks.setTimelineState({ zoom: 200 });
+    setEdit(200);
     getHistoryStateView().endBatch();
 
     expect(getHistoryStateView().redoStack.length).toBe(0);
@@ -952,27 +962,27 @@ describe('historyStore', () => {
 
     // Do a batch — should also respect cap
     getHistoryStateView().startBatch('batch');
-    mocks.setTimelineState({ zoom: 999 });
+    setEdit(999);
     getHistoryStateView().endBatch();
 
     expect(getHistoryStateView().undoStack.length).toBeLessThanOrEqual(2);
   });
 
   it('batch then undo restores pre-batch state', () => {
-    mocks.setTimelineState({ zoom: 50 });
+    setEdit(50);
     getHistoryStateView().captureSnapshot('initial');
 
     getHistoryStateView().startBatch('drag resize');
-    mocks.setTimelineState({ zoom: 60 });
-    mocks.setTimelineState({ zoom: 70 });
-    mocks.setTimelineState({ zoom: 80 });
+    setEdit(60);
+    setEdit(70);
+    setEdit(80);
     getHistoryStateView().endBatch();
 
-    expect(mocks.timeline.getState().zoom).toBe(80);
+    expect(editValue()).toBe(80);
 
     // Undo the entire batch
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().zoom).toBe(50);
+    expect(editValue()).toBe(50);
   });
 
   it('batch undo restores legacy transition links and removes the upgraded composition', () => {
@@ -1090,7 +1100,7 @@ describe('historyStore', () => {
     expect(mocks.media.getState().folders.length).toBe(1);
   });
 
-  it('undo/redo restores media selectedIds and expandedFolderIds', () => {
+  it('undo/redo restores media selectedIds and leaves the open folders as they are (view state)', () => {
     mocks.setMediaState({ selectedIds: ['a', 'b'], expandedFolderIds: ['f1'] });
     getHistoryStateView().captureSnapshot('select');
 
@@ -1099,7 +1109,7 @@ describe('historyStore', () => {
 
     getHistoryStateView().undo();
     expect(mocks.media.getState().selectedIds).toEqual(['a', 'b']);
-    expect(mocks.media.getState().expandedFolderIds).toEqual(['f1']);
+    expect(mocks.media.getState().expandedFolderIds).toEqual([]);
   });
 
   it('undo/redo restores textItems and solidItems', () => {
@@ -1119,17 +1129,21 @@ describe('historyStore', () => {
 
   // ─── Dock state undo/redo ──────────────────────────────────────────
 
-  it('undo/redo restores dock layout', () => {
+  it('undo/redo leave the dock layout as it is (view state)', () => {
     mocks.dock.setState({ layout: { type: 'row', children: [] } });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('layout-1');
 
     mocks.dock.setState({ layout: { type: 'col', children: [{ id: 'panel' }] } });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('layout-2');
 
     getHistoryStateView().undo();
-    expect(mocks.dock.getState().layout).toEqual({ type: 'row', children: [] });
+    expect(editValue()).toBe(10);
+    expect(mocks.dock.getState().layout).toEqual({ type: 'col', children: [{ id: 'panel' }] });
 
     getHistoryStateView().redo();
+    expect(editValue()).toBe(20);
     expect(mocks.dock.getState().layout).toEqual({ type: 'col', children: [{ id: 'panel' }] });
   });
 
@@ -1204,15 +1218,19 @@ describe('historyStore', () => {
     expect(mocks.timeline.getState().selectedLayerId).toBe('L1');
   });
 
-  it('undo/redo restores scrollX', () => {
-    mocks.setTimelineState({ scrollX: 0 });
+  it('undo/redo leave zoom and scrollX as they are (view state)', () => {
+    mocks.setTimelineState({ scrollX: 0, zoom: 50 });
+    setEdit(10);
     getHistoryStateView().captureSnapshot('scroll-0');
 
-    mocks.setTimelineState({ scrollX: 500 });
+    mocks.setTimelineState({ scrollX: 500, zoom: 80 });
+    setEdit(20);
     getHistoryStateView().captureSnapshot('scroll-500');
 
     getHistoryStateView().undo();
-    expect(mocks.timeline.getState().scrollX).toBe(0);
+    expect(editValue()).toBe(10);
+    expect(mocks.timeline.getState().scrollX).toBe(500);
+    expect(mocks.timeline.getState().zoom).toBe(80);
   });
 
   // ─── Snapshot deep clone isolation ─────────────────────────────────
@@ -1349,21 +1367,21 @@ describe('historyStore', () => {
 
   it('convenience undo/redo functions work', () => {
     captureSnapshotFn('a');
-    mocks.setTimelineState({ zoom: 75 });
+    setEdit(75);
     captureSnapshotFn('b');
 
     undoFn();
-    expect(mocks.timeline.getState().zoom).toBe(50);
+    expect(editValue()).toBe(50);
 
     redoFn();
-    expect(mocks.timeline.getState().zoom).toBe(75);
+    expect(editValue()).toBe(75);
   });
 
   it('convenience startBatch/endBatch functions work', () => {
     captureSnapshotFn('initial');
 
     startBatchFn('batch');
-    mocks.setTimelineState({ zoom: 200 });
+    setEdit(200);
     endBatchFn();
 
     expect(getHistoryStateView().undoStack.length).toBe(1);
@@ -1384,15 +1402,15 @@ describe('historyStore', () => {
 
   // ─── Full round-trip: multi-store state ────────────────────────────
 
-  it('full round-trip: undo restores all three stores atomically', () => {
+  it('full round-trip: undo restores timeline and media atomically and leaves the dock layout (view state)', () => {
     // Set up initial state across all stores
-    mocks.setTimelineState({ zoom: 50, clips: [], tracks: [{ id: 'v1', name: 'V1', type: 'video', height: 60, muted: false, visible: true, solo: false }] });
+    setEdit(50); mocks.setTimelineState({ clips: [], tracks: [{ id: 'v1', name: 'V1', type: 'video', height: 60, muted: false, visible: true, solo: false }] });
     mocks.setMediaState({ files: [mockMediaFile({ id: 'f1', name: 'vid.mp4' })], selectedIds: ['f1'] });
     mocks.dock.setState({ layout: { type: 'row' } });
     getHistoryStateView().captureSnapshot('initial-state');
 
     // Change all stores simultaneously
-    mocks.setTimelineState({ zoom: 150, clips: [mockClip({ id: 'c1' })] });
+    setEdit(150); mocks.setTimelineState({ clips: [mockClip({ id: 'c1' })] });
     mocks.setMediaState({ files: [], selectedIds: [] });
     mocks.dock.setState({ layout: { type: 'col' } });
     getHistoryStateView().captureSnapshot('changed-state');
@@ -1400,20 +1418,20 @@ describe('historyStore', () => {
     // Undo should restore all three stores
     getHistoryStateView().undo();
 
-    expect(mocks.timeline.getState().zoom).toBe(50);
+    expect(editValue()).toBe(50);
     expect(mocks.timeline.getState().clips.length).toBe(0);
     expect(mocks.media.getState().files.length).toBe(1);
     expect(mocks.media.getState().selectedIds).toEqual(['f1']);
-    expect(mocks.dock.getState().layout).toEqual({ type: 'row' });
+    expect(mocks.dock.getState().layout).toEqual({ type: 'col' });
   });
 
   it('redo after undo restores the changed state for all stores', () => {
-    mocks.setTimelineState({ zoom: 50 });
+    setEdit(50);
     mocks.setMediaState({ files: [] });
     mocks.dock.setState({ layout: { type: 'row' } });
     getHistoryStateView().captureSnapshot('before');
 
-    mocks.setTimelineState({ zoom: 200 });
+    setEdit(200);
     mocks.setMediaState({ files: [mockMediaFile({ id: 'f2', name: 'pic.jpg' })] });
     mocks.dock.setState({ layout: { type: 'tabs' } });
     getHistoryStateView().captureSnapshot('after');
@@ -1421,7 +1439,7 @@ describe('historyStore', () => {
     getHistoryStateView().undo();
     getHistoryStateView().redo();
 
-    expect(mocks.timeline.getState().zoom).toBe(200);
+    expect(editValue()).toBe(200);
     expect(mocks.media.getState().files.length).toBe(1);
     expect(mocks.dock.getState().layout).toEqual({ type: 'tabs' });
   });
@@ -1487,7 +1505,7 @@ describe('historyStore', () => {
   // ─── clearHistory does not affect external stores ──────────────────
 
   it('clearHistory does not modify external store state', () => {
-    mocks.setTimelineState({ zoom: 123 });
+    setEdit(123);
     mocks.setMediaState({ selectedIds: ['x'] });
     getHistoryStateView().captureSnapshot('a');
     getHistoryStateView().captureSnapshot('b');
@@ -1495,7 +1513,7 @@ describe('historyStore', () => {
     getHistoryStateView().clearHistory();
 
     // External stores should be untouched
-    expect(mocks.timeline.getState().zoom).toBe(123);
+    expect(editValue()).toBe(123);
     expect(mocks.media.getState().selectedIds).toEqual(['x']);
   });
 

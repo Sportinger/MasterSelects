@@ -200,6 +200,17 @@
   touch-action: none;
 }
 
+/* Chrome's touch adjustment moves a finger onto the nearest element it thinks responds to taps, and that
+   includes elements with :hover styles. The row had none, so a finger in the middle of a clip on a 40 px
+   track landed on the track divider 8 px below (or a fade handle) and neither moved nor trimmed the clip.
+   A :hover rule makes the row itself a candidate; a candidate under the finger wins. The touch point
+   itself decides in the row handler (utils/timelineTouchTarget.ts). */
+@media (pointer: coarse) {
+  .track-clip-row:hover {
+    --track-clip-row-touch-target: 1;
+  }
+}
+
 .document-drop-preview {
   position: absolute;
   top: 2px;
