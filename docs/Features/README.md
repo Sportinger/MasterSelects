@@ -183,7 +183,11 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Compositions and transitions](./Timeline-Compositions.md) | Many layers in one clip, and blends between clips |
 | [Multicam](./Timeline-Multicam.md) | Sync cameras by sound and cut with the number keys |
 | [Track groups](./Track-Groups.md) | Fold tracks into named, nestable groups with shared eye, mute, solo and lock |
-| [Preview and playback](./Preview.md) | Main preview, source monitor, output windows, RAM preview, and target routing |
+| [Preview](./Preview.md) | What the preview shows, first steps, ideas and the way to the other preview pages |
+| [Play, scrub and step](./Preview-Playback.md) | Playback keys, ranges, the clock, smooth playback, RAM preview and free run |
+| [Move layers in the picture](./Preview-Edit.md) | Edit mode: select, move, scale and snap layers, tools, touch and 3D camera |
+| [Overlays, rulers and guides](./Preview-Overlays.md) | Handles, grids, safe areas, rulers and guides, per mode and per preview |
+| [More previews and screens](./Preview-Screens.md) | Several previews, Multi Preview, output windows and the Source Monitor |
 | [Keyframes](./Keyframes.md) | Animated properties, shared keyframe nodes, effect params, masks, fades, easing, and visibility rules |
 | [Masks](./Masks.md) | Overlay mask editing, whole-path keyframes, feathering, and stored modes |
 | [Text Clips](./Text-Clips.md) | Canvas-backed text rendering, typography controls, and timeline text items |
@@ -324,6 +328,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Fast and Precise export: inside](./Export-Decoding-Internals.md) | How the browser export reads, renders and encodes frames |
 | [Media panel internals](./Media-Internals.md) | Media store, views, compositions, proxies, context menu and drag types |
 | [Media import: inside](./Media-Import-Internals.md) | Import pipeline, project copies, saving and relinking |
+| [Preview internals](./Preview-Internals.md) | Render targets, render loop, playback limits, RAM preview, multi preview, edit mode and quality |
+| [Exact frames: inside](./Preview-Frame-Internals.md) | Scrub RAM cache, frame-exact paused preview and free run |
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |
 | [Transition Compositions](./Transition-Compositions.md) | Mapped-v3 transition source layout, templates, parity, and explicit legacy upgrades |
 | [Audio architecture](./Audio-Workstation.md) | Audio architecture, timeline detail mode, docked mixer, artifact refs, and analysis efficiency |

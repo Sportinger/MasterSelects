@@ -236,7 +236,7 @@ Timeline snapping starts disabled unless a previous choice was saved. Hold `Shif
 - A composition marked as slot output (Media panel > `Use as Slot Output`) shows the live Slot Grid program instead of its own clips while a slot plays, wherever it is nested, for example on the screens of a 3D stage. See [Slot Grid: Slot Output](./Slot-Grid.md#slot-output).
 - Composition switches trigger clip entrance/exit animations in the timeline UI.
 - Vector animation clips inside nested comps render through the same canvas path used in the primary timeline and export flow.
-- **Free Run** (Transform tab, Lock/Free, on the composition clip) runs the composition on its own clock: it loops over the clip's In/Out range, also while the timeline is paused, and everything inside (keyframes, effect time, videos, deeper compositions) follows that clock. The clip's own transform, keyframes and effects stay on the parent timeline; export stays on timeline time. Video track groups offer the same as a group switch. Details: [Preview: Free Run](./Preview.md#free-run), [Track Groups: Free run](./Track-Groups.md#free-run).
+- **Free Run** (Transform tab, Lock/Free, on the composition clip) runs the composition on its own clock: it loops over the clip's In/Out range, also while the timeline is paused, and everything inside (keyframes, effect time, videos, deeper compositions) follows that clock. The clip's own transform, keyframes and effects stay on the parent timeline; export stays on timeline time. Video track groups offer the same as a group switch. Details: [Preview: Free Run](./Preview-Frame-Internals.md#free-run), [Track Groups: Free run](./Track-Groups.md#free-run).
 
 ### Transitions
 
