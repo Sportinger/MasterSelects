@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "improve",
+    "title": "MasterSelects 3.6.3",
+    "description": "The project chat is lighter and stands out from the dark editor, with an edge and a shadow, also the small preview under a circle and on the phone. The Audio Envelope node works: it reads the loudness of the audio file, starts the analysis by itself when it is missing and says what is running or missing; undo no longer discards a finished analysis and the export waits for it. Numbers on node cards are rounded. Shared projects: numbered 3D sequences arrive with all their files in their own folder in Shared media, originals above 256 MB are stored in parts without needing double the space, a paused preview shows a model as soon as it is loaded, and a 3D clip that was opened before its file keeps its sequence, material and splat settings. The Node pages for 3D scenes, splats, the AI node and stabilization were checked in the editor and corrected.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "fix",
     "title": "MasterSelects 3.6.2",
     "description": "Node Workspace on Linux: the cards show their preview pictures again, also during playback; they were empty with No rendered output at this time. Source cards now show their picture for still images, shapes, compositions and 3D models, and a card without a picture says why, for example A camera has no picture or Playhead is outside this clip. A thin line at the edge of some card previews is gone. The Node documentation is new: a short illustrated start page, the guides Build your first node graph and Node ideas, and one page per topic instead of one very long page; old links lead to the right place.",
