@@ -11,6 +11,11 @@ import type {
   TranscriptWord,
 } from '../../../types/clipMetadata';
 import type { TranscriptRunView, TranscriptSummaryView } from './TranscriptWorkspaceHeader';
+import {
+  knownHostedCreditBalance,
+  resolveTranscriptionProvider,
+  type EffectiveTranscription,
+} from '../../../services/transcription/effectiveTranscriptionProvider';
 
 interface UseTranscriptWorkspaceControllerInput {
   clipId: string;
@@ -34,6 +39,12 @@ export interface TranscriptWorkspaceController {
   onProviderChange: (provider: TranscriptionProvider) => void;
   onSearchChange: (query: string) => void;
   onTranscribe: () => void;
+  /** Why the last Transcribe click did not start, with the two ways out. */
+  blockedReason: string | null;
+  onDismissBlocked: () => void;
+  onGetCredits: () => void;
+  onUseLocalWhisper: () => void;
+  resolution: EffectiveTranscription;
   run: TranscriptRunView | null;
   searchQuery: string;
   summary: TranscriptSummaryView | null;
@@ -150,9 +161,37 @@ export function useTranscriptWorkspaceController({
       : null,
     [artifact, fusionProgress],
   );
-  const onTranscribe = useCallback(() => {
+  const creditBalance = useAccountStore(state => knownHostedCreditBalance(state));
+  const openPricingDialog = useAccountStore(state => state.openPricingDialog);
+  const resolution = useMemo(
+    () => resolveTranscriptionProvider(provider, isSignedIn, creditBalance),
+    [creditBalance, isSignedIn, provider],
+  );
+  const [blockedReason, setBlockedReason] = useState<string | null>(null);
+  const startTranscription = useCallback(() => {
     void import('../../../services/clipTranscriber').then(({ transcribeClip }) => transcribeClip(clipId, language));
   }, [clipId, language]);
+  const onTranscribe = useCallback(() => {
+    // Say here why a hosted run cannot start instead of sending audio and opening pricing.
+    if (resolution.kind !== 'ready') {
+      setBlockedReason(resolution.reason);
+      return;
+    }
+    setBlockedReason(null);
+    startTranscription();
+  }, [resolution, startTranscription]);
+  const onUseLocalWhisper = useCallback(() => {
+    setProvider('local');
+    setBlockedReason(null);
+    void import('../../../services/clipTranscriber').then(({ transcribeClip }) => (
+      transcribeClip(clipId, language, { provider: 'local' })
+    ));
+  }, [clipId, language, setProvider]);
+  const onGetCredits = useCallback(() => {
+    setBlockedReason(null);
+    openPricingDialog();
+  }, [openPricingDialog]);
+  const onDismissBlocked = useCallback(() => setBlockedReason(null), []);
   const onContinue = useCallback(() => {
     void import('../../../services/clipTranscriber').then(({ transcribeClip }) => (
       transcribeClip(clipId, language, { continueMode: true })
@@ -182,6 +221,11 @@ export function useTranscriptWorkspaceController({
     onProviderChange: setProvider,
     onSearchChange: setSearchQuery,
     onTranscribe,
+    blockedReason,
+    onDismissBlocked,
+    onGetCredits,
+    onUseLocalWhisper,
+    resolution,
     run,
     searchQuery,
     summary,
