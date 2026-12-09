@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" font-family="system-ui, sans-serif" font-size="17" fill="#f0f2f4">
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6cb6f5"/></marker><marker id="n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffd54a"/></marker></defs>
+<rect width="860" height="250" rx="12" fill="#14161a"/>
+<rect x="24" y="56" width="150" height="52" rx="8" fill="#22262b" stroke="#4cb782" stroke-width="2"/><text x="99" y="88" text-anchor="middle" font-weight="600">Source</text>
+<rect x="244" y="56" width="150" height="52" rx="8" fill="#22262b" stroke="#e08a50" stroke-width="2"/><text x="319" y="88" text-anchor="middle" font-weight="600">Kaleidoscope</text>
+<rect x="464" y="56" width="150" height="52" rx="8" fill="#22262b" stroke="#e08a50" stroke-width="2"/><text x="539" y="88" text-anchor="middle" font-weight="600">Hue Shift</text>
+<rect x="684" y="56" width="150" height="52" rx="8" fill="#22262b" stroke="#aab4c0" stroke-width="2"/><text x="759" y="88" text-anchor="middle" font-weight="600">Target</text>
+<rect x="244" y="164" width="150" height="52" rx="8" fill="#22262b" stroke="#ffd54a" stroke-width="2"/><text x="319" y="196" text-anchor="middle" font-weight="600">Oscillator</text>
+<g fill="none" stroke-width="3"><g stroke="#6cb6f5"><path d="M176 82H240" marker-end="url(#p)"/><path d="M396 82H460" marker-end="url(#p)"/><path d="M616 82H680" marker-end="url(#p)"/></g><path d="M396 190H539V112" stroke="#ffd54a" stroke-dasharray="7 5" marker-end="url(#n)"/></g>
+<g font-size="15" fill="#b9c2cc"><text x="99" y="38" text-anchor="middle">your clip</text><text x="319" y="38" text-anchor="middle">folds the picture</text><text x="539" y="38" text-anchor="middle">turns the colours</text><text x="759" y="38" text-anchor="middle">your timeline</text><text x="99" y="195" text-anchor="middle">counts up and down</text><text x="556" y="172">a number moves one setting</text></g></svg>

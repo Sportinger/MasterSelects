@@ -41,6 +41,7 @@ const DEFAULT_OUT = {
 
 /** Assets made by hand (a path or a folder ending in /) and why; every other asset needs a recipe. */
 export const HAND_MADE = [
+  { path: `${ASSET_DIR}/nodes/`, reason: 'Nodes tab screenshots and loops of a test project with the shared Effect Lab footage, cropped and numbered by hand, and hand-drawn SVG diagrams; callouts are part of the picture because the README opens these pages on GitHub, which drops inline SVG' },
   { path: `${ASSET_DIR}/workflows/`, reason: 'editor walkthrough screenshots of the guides, taken by hand; the ui-shot tooling will give them recipes' },
   { path: `${ASSET_DIR}/transitions/`, reason: 'Crossfade filmstrips composed by hand from editor frames' },
   { path: `${ASSET_DIR}/keyframes/real-editor-current.png`, reason: 'a screenshot of the editor with a real project, taken by hand' },

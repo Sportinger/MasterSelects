@@ -123,7 +123,7 @@ sound clip. Click the icon, open the **Source** menu and choose **New Oscillator
 so you can set its speed and range. **Fixed (keep keys)** holds the value and ignores its keyframes
 without deleting them; **Local value / keyframes** switches back. While a node drives the setting or
 it is fixed, the icon is lit and a line under the row says so (*Node · Source* with **Go to source**,
-or *Fixed · Source*). More: [Parameter sources](./Node-Workspace.md#procedural-parameter-sources).
+or *Fixed · Source*). More: [Parameter sources](./Node-Parameter-Sources.md).
 
 ## Styles and presets
 
