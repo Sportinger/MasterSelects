@@ -34,7 +34,7 @@ const NAMED: Array<[string, string]> = [
 ];
 
 /** Words directly before a masked file must belong to the message, never to the name. */
-const MESSAGE_WORD_BEFORE_FILE = /(?:^|[\s:;,(\[{=|'"„“‘’/])(?:<path>\/)?<file>\./u;
+const MESSAGE_WORD_BEFORE_FILE = /(?:^|[\s:;,([{=|'"„“‘’/])(?:<path>\/)?<file>\./u;
 
 const UNCHANGED = [
   "TypeError: Cannot read properties of undefined (reading 'width')",
