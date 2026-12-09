@@ -236,6 +236,36 @@ describe('MediaPanel source monitor opening', () => {
     });
   });
 
+  it('Ctrl+click on the name toggles the item in the selection instead of starting a rename', () => {
+    vi.useFakeTimers();
+    try {
+      localStorage.setItem('media-panel-view-mode', 'classic');
+      const second = { ...createVideoFile(), id: 'file-2', name: 'Other.mp4' };
+      mediaState.files = [mediaState.files[0]!, second];
+      mediaState.selectedIds = ['file-2'];
+      mediaState.addToSelection = vi.fn((id: string) => { mediaState.selectedIds = [...mediaState.selectedIds, id]; });
+      mediaState.removeFromSelection = vi.fn((id: string) => { mediaState.selectedIds = mediaState.selectedIds.filter(item => item !== id); });
+
+      const { container, rerender } = render(<MediaPanel />);
+      const name = () => container.querySelector('[data-item-id="file-1"] .media-item-name')!;
+      const ctrlClick = () => {
+        fireEvent.mouseDown(name(), { button: 0, ctrlKey: true });
+        fireEvent.mouseUp(name(), { button: 0, ctrlKey: true });
+        fireEvent.click(name(), { button: 0, ctrlKey: true, detail: 1 });
+        rerender(<MediaPanel />);
+        vi.advanceTimersByTime(1200);
+      };
+
+      ctrlClick();
+      expect(mediaState.selectedIds).toEqual(['file-2', 'file-1']);
+      ctrlClick();
+      expect(mediaState.selectedIds).toEqual(['file-2']);
+      expect(container.querySelector('.media-item-rename')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not mount board assets far outside the viewport', () => {
     localStorage.setItem('media-panel-board-viewport', JSON.stringify({
       zoom: 1,
