@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "improve",
+    "title": "MasterSelects 3.6.1",
+    "description": "The project chat has a Dev tab on the right: it is the same conversation as Chat with dev in the Info menu, your message goes to the developer of MasterSelects and the answer appears in the chat window, also for guests and on the phone. The tab says that these messages are not end-to-end encrypted, and Chat with dev no longer sends the part of the page address behind ? and #. The save status of a browser project now says Browser local, may be cleared when the browser has not granted permanent storage, and points to Save As and Move to a folder. Shortcuts: the clip menu shows the shortcut of the active preset for Split at Playhead, Shift+A and Shift+T step backwards through the tools, C no longer selects the Blade tool in the After Effects preset, and Reset sets the face tracking smoothing to its start value 0.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "fix",
     "title": "MasterSelects 3.6.0",
     "description": "Shared projects now work with the originals. Every file someone adds reaches everyone else as the original by itself over the direct connection, with no size limit and small files first, and it stays on your device: in the folder Shared media of a folder project, otherwise in the browser storage. Until the original has arrived you work with a preview, and the media entry says where it stands: Preview, Original 40 %, From Ben, Needs direct line, Tap to load or No space. A picture, video or sound you received is still there after you reload the page, also when the other person is offline, and it no longer asks you to relink a file you never had. Files that are not used in any clip are fetched too. On mobile data, files above 10 MB load only after one tap per project.",
