@@ -25,9 +25,10 @@ A Gaussian splat is a 3D scan made of millions of soft coloured dots. It looks l
 | **Max Splats** | how many dots are drawn at most; 0 draws all |
 | **Sort Every** | how often the dots are sorted by depth while you move; 0 stops it |
 | **Orientation** | turns the scan the right way up if it arrives upside down |
-| **Near Plane** and **Far Plane** | cut away what is too close or too far from the camera |
+| **Near Plane** and **Far Plane** | cut away what is too close or too far from the camera; the Front, Side and Top edit views ignore them |
 
-Fewer dots and less sorting make a large scan run faster.
+Fewer dots and less sorting make a large scan run faster. Every preview sorts the dots for
+its own camera, so the edit views and the camera view each show the scan in the right order.
 
 ## Push splats around
 

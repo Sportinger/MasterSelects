@@ -24,10 +24,9 @@ export interface SplatSceneGpuResources {
   /** Bind group for the render pipeline (splatData + identityIndices) */
   bindGroup: GPUBindGroup;
   /**
-   * Frame counter for worker sort frequency throttling. GPU sort cadence and orders live
-   * per draw stream (see drawStreams.ts) because graph branches share this scene.
+   * Worker sorter of the scene; it keeps one sort channel per view. Sort cadence and GPU
+   * orders live per draw stream (see drawStreams.ts) because branches and views share this scene.
    */
-  framesSinceSort: number;
   workerSorter: SplatOrderSorter | null;
   workerSortedBindGroup: GPUBindGroup | null;
   activeWorkerSortedBindGroup: CachedSplatDataBindGroup | null;
@@ -77,7 +76,6 @@ export function createSplatSceneResources(
     shCoeffsPerChannel: shBuffer ? data.sh!.coeffsPerChannel : 0,
     identityIndexBuffer,
     bindGroup,
-    framesSinceSort: 0,
     workerSorter,
     workerSortedBindGroup,
     activeWorkerSortedBindGroup: null,
