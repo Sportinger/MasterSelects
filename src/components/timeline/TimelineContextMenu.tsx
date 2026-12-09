@@ -6,8 +6,8 @@ import type { MediaFile } from '../../stores/mediaStore';
 import { useContextMenuPosition } from '../../hooks/useContextMenuPosition';
 import { useMediaStore } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
-import { useSettingsStore, type TranscriptionProvider } from '../../stores/settingsStore';
-import { useAccountStore } from '../../stores/accountStore';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { TRANSCRIPTION_PROVIDER_LABELS } from '../../services/transcription/effectiveTranscriptionProvider';
 import { projectFileService } from '../../services/project/ProjectFileService';
 import { thumbnailCacheService } from '../../services/thumbnailCacheService';
 import { Logger } from '../../services/logger';
@@ -45,12 +45,6 @@ import { TimelineRetimeContextMenuItems } from './TimelineRetimeContextMenuItems
 
 const log = Logger.create('TimelineContextMenu');
 const COPY_PROMPT_TOAST_MS = 900;
-const TRANSCRIPTION_PROVIDER_LABELS: Record<TranscriptionProvider, string> = {
-  local: 'Local Whisper Base',
-  openai: 'OpenAI Whisper API',
-  deepgram: 'Deepgram',
-  hybrid: 'Best Quality: Deepgram + OpenAI',
-};
 
 async function copyTextToClipboard(text: string): Promise<void> {
   try {
@@ -174,14 +168,7 @@ export function TimelineContextMenu({
   ) : null;
   const transcriptionProvider = useSettingsStore((state) => state.transcriptionProvider);
   const openSettings = useSettingsStore((state) => state.openSettings);
-  const isSignedIn = useAccountStore((state) => Boolean(state.session?.authenticated));
-  const activeTranscriptionProviderLabel = isSignedIn
-    ? transcriptionProvider === 'deepgram'
-      ? 'Deepgram Cloud'
-      : transcriptionProvider === 'hybrid'
-        ? 'Best Quality: Deepgram + OpenAI'
-        : 'OpenAI Whisper Cloud'
-    : TRANSCRIPTION_PROVIDER_LABELS[transcriptionProvider];
+  const activeTranscriptionProviderLabel = TRANSCRIPTION_PROVIDER_LABELS[transcriptionProvider];
 
   if (!contextMenu) return copiedPromptToast;
 
