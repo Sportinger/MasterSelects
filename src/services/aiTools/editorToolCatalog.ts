@@ -24,6 +24,7 @@ import {
 } from './definitions';
 import { rigToolDefinitions } from './definitions/rig';
 import { trackGroupToolDefinitions } from './definitions/trackGroups';
+import { clipPropertyToolDefinitions } from './definitions/clipProperties';
 import type { ToolDefinition } from './types';
 
 /**
@@ -73,6 +74,11 @@ export const KERNEL_PIN_PENDING_EDITOR_TOOL_NAMES: ReadonlySet<string> = new Set
   'setClipSourceRect',
   // Solid color and size. createSolidClip leaves width/height out of its definition for the same reason.
   'updateSolidClip',
+  // One property surface for every clip type (agent access, Baustein 2).
+  'describeClip',
+  'setClipProperties',
+  'setKeyframes',
+  'createClip',
 ]);
 
 const CANDIDATE_EDITOR_TOOL_DEFINITIONS: readonly ToolDefinition[] = [
@@ -80,6 +86,7 @@ const CANDIDATE_EDITOR_TOOL_DEFINITIONS: readonly ToolDefinition[] = [
   ...clipToolDefinitions,
   ...trackToolDefinitions,
   ...trackGroupToolDefinitions,
+  ...clipPropertyToolDefinitions,
   ...analysisToolDefinitions,
   ...previewToolDefinitions,
   ...mediaToolDefinitions,

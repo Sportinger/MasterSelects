@@ -550,6 +550,11 @@ export class ProjectTransactionCoordinator {
       new TextEncoder().encode(JSON.stringify(changes)).byteLength);
   }
   /** Stores the current revision as this workspace's position, e.g. after opening an older version (like a saved Undo). */
+  /** The entities of a stored revision, without moving to it ("Keep this version" of a shared project). */
+  async readRevisionEntities(revisionId: string, signal: AbortSignal = new AbortController().signal): Promise<ReadonlyMap<EntityKey, EntityDTO>> {
+    await this.flush();
+    return this.storage.loadProjection(revisionId, signal);
+  }
   persistPosition(): void {
     const target = this.revisionId;
     if (!target) return;

@@ -1,8 +1,8 @@
 // What the in-page agent door (`window.masterselects.agent`, caller `agentAccess`) may run.
 //
 // The door follows the dev bridge surface, minus everything that spends money, reaches the account,
-// billing or sharing, sends data to another service, reads files by path or drives the app's own
-// controls. A tool that is sensitive, touches local files or is closed to the chat stays shut until
+// billing or sharing, sends data to another service or drives the app's own controls. Files by
+// path are read only through the Native Helper, which limits them to its allowed folders. A tool that is sensitive, touches local files or is closed to the chat stays shut until
 // it is reviewed and named in OPENED_SPECIAL_TOOLS, so a new diagnostic never opens by accident.
 import { AI_TOOLS } from '../definitions';
 import type { ToolPolicyEntry } from './types';
@@ -10,7 +10,6 @@ import type { ToolPolicyEntry } from './types';
 export type AgentAccessBlockCategory =
   | 'paid-service'
   | 'external-request'
-  | 'local-files'
   | 'app-control'
   | 'development'
   | 'hosted-assistant'
@@ -23,7 +22,6 @@ export interface AgentAccessBlock {
 
 const paid = (reason: string): AgentAccessBlock => ({ category: 'paid-service', reason });
 const external = (reason: string): AgentAccessBlock => ({ category: 'external-request', reason });
-const localFiles = (reason: string): AgentAccessBlock => ({ category: 'local-files', reason });
 const appControl = (reason: string): AgentAccessBlock => ({ category: 'app-control', reason });
 
 const BLOCKED_TOOLS: ReadonlyMap<string, AgentAccessBlock> = new Map([
@@ -34,8 +32,6 @@ const BLOCKED_TOOLS: ReadonlyMap<string, AgentAccessBlock> = new Map([
   ['searchYouTube', external('It sends the search to YouTube with the stored API key or through the Native Helper.')],
   ['listVideoFormats', external('It makes the Native Helper contact the video site.')],
   ['downloadAndImportVideo', external('It downloads a file from the internet through the Native Helper.')],
-  ['importLocalFiles', localFiles('It reads files from this computer by path through the Native Helper.')],
-  ['listLocalFiles', localFiles('It lists folders of this computer by path through the Native Helper.')],
   ['clickAppControl', appControl('It clicks any control of the app, including account, purchase, sharing and this switch.')],
   ['fillAppControl', appControl('It types into any field of the app, including account and key fields.')],
   ['profileAppInteraction', appControl('It drives any control of the app, including account, purchase and sharing.')],
@@ -45,8 +41,9 @@ const BLOCKED_TOOLS: ReadonlyMap<string, AgentAccessBlock> = new Map([
 
 /**
  * Reviewed tools outside the plain editing surface that the door opens on purpose: read-only
- * diagnostics the in-app chat can read as well, bounded preview dumps, and the project tools,
- * which only reach folders the user granted in the browser's folder picker.
+ * diagnostics the in-app chat can read as well, bounded preview dumps, the project tools, which
+ * only reach folders the user granted in the browser's folder picker, and the local file tools,
+ * which agent access runs only through the Native Helper (decision 2026-12-09, Roman).
  */
 const OPENED_SPECIAL_TOOLS: ReadonlySet<string> = new Set([
   'getStats', 'getStatsHistory', 'getLogs', 'getRuntimeDiagnostics', 'clearRuntimeDiagnostics',
@@ -54,6 +51,7 @@ const OPENED_SPECIAL_TOOLS: ReadonlySet<string> = new Set([
   'getCaptureState', 'getAudioDiagnostics', 'getNodeWorkspaceDebugState',
   'captureStrandMap', 'sampleFlockParticles',
   'listWorkspaceRoots', 'grantWorkspaceRoot', 'createLocalProject', 'openLocalProject', 'saveProject', 'saveLocalProjectAs',
+  'listLocalFiles', 'importLocalFiles',
 ]);
 
 const DESCRIBED_TOOL_NAMES: ReadonlySet<string> = new Set(AI_TOOLS.map((tool) => tool.function.name));

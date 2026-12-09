@@ -21,6 +21,10 @@ export interface RenderDispatcherDebugSnapshot {
     displayedMediaTime?: number;
     previewPath?: string;
   }>;
+  /** Timeline time this frame was drawn for. */
+  timelineTimeSeconds?: number;
+  /** The preview holds an older frame of the same clips while a paused seek decodes its target. */
+  pausedSeekHold?: { clipIds: string[]; targetTimelineTime: number; heldMs: number; timedOut: boolean };
   after3DLayerData: number;
   /** 3D nested-composition planes of the main scene and how many child renders they cost. */
   nestedScenePlanes?: { planes: number; rendered: number; shared: number; reused: number };

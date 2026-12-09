@@ -83,7 +83,9 @@ export const MODIFYING_TOOLS = new Set([
   // Node workspace
   'sendAINodePrompt',
   // Keyframes
-  'addKeyframe', 'removeKeyframe',
+  'addKeyframe', 'removeKeyframe', 'setKeyframes',
+  // One property surface for every clip type
+  'setClipProperties', 'createClip',
   // Text
   'createEditableTitleStack', 'manageEditableHook', 'refineEditableHook', 'createTextClip', 'updateTextProperties', 'setTextBox', 'addTextBoundsKeyframe',
   'createCaptionClip', 'updateCaptionProperties',
