@@ -74,6 +74,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 
 - `C` selects the Blade tool in the default preset.
 - `Escape` exits cut mode.
+- `A` and `T` cycle the selection and trim tools. With `Shift` they cycle backwards, unless you bind that combination to something else.
 - `Shift+C` splits the clip at the playhead in the default preset.
 - `Ctrl+C` copies selected keyframes when any are selected; otherwise it copies selected clips.
 - `Ctrl+V` pastes keyframes when the clipboard contains keyframes; otherwise it pastes clips.

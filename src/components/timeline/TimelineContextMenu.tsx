@@ -1,4 +1,5 @@
 import { useEffect, useCallback, useRef, useState } from 'react';
+import { withShortcutHint } from '../../services/shortcutRegistry';
 import { handleSubmenuHover, handleSubmenuLeave } from '../panels/media/submenuPosition';
 import type { TimelineClip } from '../../types';
 import type { MediaFile } from '../../stores/mediaStore';
@@ -560,7 +561,7 @@ export function TimelineContextMenu({
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}
         onClick={() => runCommand({ kind: 'timeline', command: 'split-at-playhead', canExecute: canModifyTargets })}
       >
-        Split at Playhead (C)
+        {withShortcutHint('Split at Playhead', 'edit.splitAtPlayhead')}
       </div>
       <div
         className={`context-menu-item ${!canModifyTargets ? 'disabled' : ''}`}

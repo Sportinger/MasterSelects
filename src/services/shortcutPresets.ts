@@ -317,9 +317,10 @@ const aftereffects = createPreset('aftereffects', 'After Effects', {
   // Shift+= / Shift+- = cycle blend modes (AE actually has this!)
   'edit.blendModeNext': [{ key: '=', shift: true }],
   'edit.blendModePrev': [{ key: '-', shift: true }],
-  // No Razor tool in AE
+  // No Razor tool in AE, where C belongs to the camera tools
   'tool.select': [{ key: 'v' }],
   'tool.cutToggle': [],
+  'tool.blade': [],
   // Ctrl+Alt+N = New Project (Ctrl+N is New Comp in AE)
   'project.new': [{ key: 'n', ctrl: true, alt: true }],
   // Redo: Ctrl+Shift+Z only
