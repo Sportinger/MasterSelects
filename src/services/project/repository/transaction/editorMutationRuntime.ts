@@ -24,6 +24,7 @@ import { playheadState } from '../../../layerBuilder/PlayheadState';
 import { TimelineGesturePreview, type GesturePreviewRejection } from './TimelineGesturePreview';
 import { revertFieldWrite } from './editorRollbackMerge';
 import { Logger } from '../../../logger';
+import { reportUnscopedEditorWrite } from './editorUnscopedWrites';
 
 const log = Logger.create('EditorMutation');
 
@@ -378,6 +379,22 @@ export function runEditorOwnRevision<T>(label: string, source: string, action: (
   }
   return value;
 }
+/**
+ * Runs the store writes of one user command that lives outside the stores (a service such as a color grade command)
+ * as one editor action: one revision named `label`, or part of the transaction already open, like a store action.
+ * Several direct setState calls would otherwise each land as their own revision and their own Undo step.
+ */
+export function runEditorAction<T>(domain: string, label: string, action: () => T): T {
+  if (!runtime.session) return action();
+  const scope = beginScope(domain, label);
+  runtime.scopes.push(scope);
+  const leave = () => { if (runtime.scopes.at(-1) !== scope) throw new RepositoryError('ownership', 'Editor action scope stack was corrupted'); runtime.scopes.pop(); };
+  let value: T;
+  try { value = action(); }
+  catch (error) { leave(); endScope(scope, error); throw error; }
+  leave(); endScope(scope);
+  return value;
+}
 function endScope(scope: ActionScope, error?: unknown): void {
   if (!scope.owns || !scope.token) return;
   if (error) cancelEditorTransaction(scope.token); else {
@@ -429,6 +446,7 @@ const boundary: StoreMutationBoundary = {
       }
       return false;
     });
+    if (hasContent && !existing && !scope.token) reportUnscopedEditorWrite(domain, Object.keys(patch as object));
     const own = hasContent && !scope.token ? ownScopeOf(scope) : undefined;
     const blocked = own?.tolerant ? contentWriteBlock(domain) : null;
     if (own && blocked) {

@@ -5,6 +5,7 @@ const reset = vi.hoisted(() => vi.fn(() => 1));
 vi.mock('../../src/services/mediaRuntime/registry', () => ({ mediaRuntimeRegistry: { resetMediaDecoders: reset } }));
 vi.mock('../../src/services/render/renderHostPort', () => ({ renderHostPort: { requestNewFrameRender: vi.fn() } }));
 vi.mock('../../src/stores/historyStore', () => ({ captureSnapshot: vi.fn() }));
+vi.mock('../../src/services/project/repository/transaction/editorMutationRuntime', () => ({ runEditorAction: (_domain: string, _label: string, action: () => unknown) => action() }));
 // Minimal media store with subscribeWithSelector semantics; only the files matter here.
 const media = vi.hoisted(() => {
   let state = { files: [] as unknown[] };
