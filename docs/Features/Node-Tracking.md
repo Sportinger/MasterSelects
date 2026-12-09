@@ -49,7 +49,7 @@ Text, shapes and nested compositions have no source clip. The card then says **N
 
 ## Limits
 
-- Stabilization can only be baked on an unlocked 2D clip with tracking.
+- Stabilization can only be baked on an unlocked 2D clip with tracking, without a parent, crop or X/Y rotation.
 - Older projects show **Baked · settings not recorded**: whether Face or Lips was used is not known.
 - Switching stabilization off also corrects baked cables. Cables from older bakes need a new bake for that.
 - Saved depth works only inside the Face Cables effect it belongs to.
