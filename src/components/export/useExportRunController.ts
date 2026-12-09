@@ -2,6 +2,7 @@ import { useExportRunAnalytics } from './useExportRunAnalytics';
 import { withTimelineLinkedMedia } from '../../services/project/repository/transaction/editorLinkedMediaConnection';
 import { useCallback, useRef } from 'react';
 import { ExportSubmissionGate } from './ExportSubmissionGate';
+import { NOTHING_TO_EXPORT_MESSAGE } from './exportStartFailure';
 import { Logger } from '../../services/logger';
 import { downloadBlob } from '../../engine/export';
 import { clearExportFileTarget, isExportSavedToFile } from '../../engine/export/exportFileTarget';
@@ -361,7 +362,36 @@ export function useExportRunController({
       setExportPhase('idle');
       endExport();
     }
-  }, [activeCompositionId, audioBitrate, audioSampleRate, clearAnalyticsRun, createStoryboardFrameDecorator, customFps, customHeight, customWidth, endExport, filename, fps, getCurrentExportRange, hapFormat, height, includeAudio, isExporting, normalizeAudio, preserveNativeAlpha, setError, setExportPhase, setExportProgress, setIsExporting, setProgress, startAnalyticsRun, startExport, useCustomFps, useCustomResolution, width]);
+  }, [
+    activeCompositionId,
+    audioBitrate,
+    audioSampleRate,
+    clearAnalyticsRun,
+    createStoryboardFrameDecorator,
+    customFps,
+    customHeight,
+    customWidth,
+    endExport,
+    filename,
+    fps,
+    getCurrentExportRange,
+    hapFormat,
+    height,
+    includeAudio,
+    isExporting,
+    normalizeAudio,
+    preserveNativeAlpha,
+    setError,
+    setExportPhase,
+    setExportProgress,
+    setIsExporting,
+    setProgress,
+    startAnalyticsRun,
+    startExport,
+    useCustomFps,
+    useCustomResolution,
+    width,
+  ]);
 
   const handleFFmpegExport = useCallback(async () => {
     if (isExporting) return;
@@ -657,7 +687,7 @@ export function useExportRunController({
       if (includeAudio) {
         return handleExportAudioOnly();
       }
-      setError('Nothing to export: turn on Video or Audio.');
+      setError(NOTHING_TO_EXPORT_MESSAGE);
       return;
     }
 
@@ -672,7 +702,26 @@ export function useExportRunController({
     }
 
     return handleFFmpegExport();
-  }, [encoder, ensureStoryboardVideoExportAllowed, handleBrowserGifExport, handleExportAudioOnly, handleExportFCPXML, handleFFmpegExport, handleTextureExport, handleRenderFrame, handleRenderImageSequence, handleWebCodecsExport, includeAudio, isGifMode, isImageMode, isImageSequenceMode, isWebCodecsEncoder, isXmlMode, setError, videoEnabled]);
+  }, [
+    encoder,
+    ensureStoryboardVideoExportAllowed,
+    handleBrowserGifExport,
+    handleExportAudioOnly,
+    handleExportFCPXML,
+    handleFFmpegExport,
+    handleTextureExport,
+    handleRenderFrame,
+    handleRenderImageSequence,
+    handleWebCodecsExport,
+    includeAudio,
+    isGifMode,
+    isImageMode,
+    isImageSequenceMode,
+    isWebCodecsEncoder,
+    isXmlMode,
+    setError,
+    videoEnabled,
+  ]);
 
   return {
     handleCancel,

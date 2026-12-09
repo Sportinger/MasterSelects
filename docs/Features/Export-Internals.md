@@ -56,8 +56,8 @@ packets nor the finished file have to fit into memory.
   short notice above the Export button name the size, the granted storage and the highest video bitrate
   that fits. The notice disappears as soon as the export settings change.
 - If that check or the save dialog fails (the browser refuses `showSaveFilePicker` outside a click,
-  for example), the panel shows "Export did not start: …" and logs it (`ExportPanel`); it used to be
-  dropped without a word.
+  for example), the panel shows "Export did not start: …" and logs it (`ExportStart`,
+  `src/components/export/exportStartFailure.ts`); it used to be dropped without a word.
 - A private window cannot be told apart beforehand: Chrome reports 10 GB of storage there and refuses
   writes at about 1 GB (measured). When the disk fills up during the export, one that fits into memory
   starts over there; a larger one stops at once and suggests a normal window.

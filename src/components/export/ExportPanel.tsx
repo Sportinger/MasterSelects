@@ -30,6 +30,7 @@ import { ExportActionFooter } from './panel/ExportActionFooter';
 import { ExportPresetSection } from './panel/ExportPresetSection';
 import { useLinuxAacExportNotice } from './useLinuxAacExportNotice';
 import { useExportStorageCheck } from './useExportStorageCheck';
+import { reportExportStartFailure } from './exportStartFailure';
 import { ExportStorageNotice } from './ExportStorageNotice';
 import { GlyphArtifactExportSection } from './panel/GlyphArtifactExportSection';
 import type {
@@ -690,11 +691,7 @@ export function ExportPanel() {
       void runBatch();
       return;
     }
-    // A failing check (e.g. a save picker the browser refuses) must reach the panel, not vanish.
-    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); }, (failure: unknown) => {
-      log.error('Export did not start', failure);
-      setError(`Export did not start: ${failure instanceof Error ? failure.message : String(failure)}`);
-    });
+    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); }, failure => reportExportStartFailure(failure, setError));
   }, [batchActive, confirmExportFits, containerFormat, filename, handlePrimaryExport, runBatch, setError]);
 
   const handleToggleBatchMode = useCallback(() => {
