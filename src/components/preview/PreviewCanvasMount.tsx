@@ -489,7 +489,8 @@ export function PreviewCanvasMount({
           />
         )}
 
-        {layerTransformMode && isEngineReady && !rotoActive && (
+        {/* Without a GPU there is nothing to edit, and the canvas would lie above the failure notice's Reload button. */}
+        {layerTransformMode && isEngineReady && !engineInitFailed && !rotoActive && (
           <canvas
             ref={overlayRef}
             width={containerSize.width || 100}
