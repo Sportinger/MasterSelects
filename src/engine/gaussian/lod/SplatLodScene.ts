@@ -64,7 +64,7 @@ export class SplatLodScene {
     this.indexBuffer = device.createBuffer({ label: `splat-lod-active-${key}`, size: capacity * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.scene = { splatBuffer, splatCount: capacity, shBuffer, shCoeffsPerChannel: shBuffer ? pkg.shCoeffsPerChannel : 0, identityIndexBuffer,
       bindGroup: createSplatDataBindGroup(device, layout, splatBuffer, identityIndexBuffer, `splat-lod-bind-group-${key}`),
-      framesSinceSort: 0, workerSorter: null, workerSortedBindGroup: null, activeWorkerSortedBindGroup: null };
+      workerSorter: null, workerSortedBindGroup: null, activeWorkerSortedBindGroup: null };
     this.shown = new Int8Array(pkg.leaves.length).fill(-1);
     this.centers = pkg.leaves.map(leaf => [0, 1, 2].map(a => (leaf.min[a] + leaf.max[a]) / 2) as [number, number, number]);
     this.radii = pkg.leaves.map(leaf => Math.hypot(leaf.max[0] - leaf.min[0], leaf.max[1] - leaf.min[1], leaf.max[2] - leaf.min[2]) / 2);

@@ -245,6 +245,12 @@ export class GaussianSplatGpuRenderer {
     return (await Promise.all([...this.lodScenes.values()].map(lod => lod.whenIdle(timeoutMs)))).every(Boolean);
   }
 
+  /** Release the depth orders and cull state a render target (view) kept for every scene. */
+  releaseSortView(viewKey: string): void {
+    this.drawStreams.releaseView(viewKey, (streamKey) => this.sortPass.release(streamKey));
+    for (const scene of this.sceneCache.values()) scene.workerSorter?.releaseView(viewKey);
+  }
+
   /** Release GPU resources for a clip */
   releaseScene(clipId: string): void {
     this.lodScenes.get(clipId)?.dispose(); this.lodScenes.delete(clipId);
@@ -384,13 +390,14 @@ export class GaussianSplatGpuRenderer {
         : activeSplatCount;
 
       // ── Step 3: Frustum Culling [Wave 4] ──────────────────────────────────
-      const stream = this.drawStreams.get(clipId, options?.graphBranch?.id);
+      const stream = this.drawStreams.get(clipId, options?.graphBranch?.id, options?.sortViewKey);
       let cullIndexBuffer: GPUBuffer | null = null;
       let hasValidatedCullResult = false;
       // Orthographic edit views sort by view depth, the camera view by distance to the eye.
       const sortViewMatrix = splatSortViewMatrix(camera.viewMatrix, camera.projectionMatrix, this.sortViewScratch);
       const workerSortFrame = updateWorkerSortFrame(
         scene,
+        stream,
         this.device.queue,
         sortViewMatrix,
         worldMatrix,
