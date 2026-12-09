@@ -61,5 +61,5 @@ Refund and compensation adjustments are excluded from the reference high-water q
 - `src/services/transcription/cloudProviders.ts`
 - `src/services/flashboard/FlashBoardHostedAgentTransport.ts`
 - `src/services/kernelClient/hostedAgent/k2Client.ts`
-- `functions/lib/hostedAgent/k1Runtime.ts`
+- `functions/lib/hostedAgent/billing.ts`
 - `functions/lib/credits.ts`

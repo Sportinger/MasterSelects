@@ -316,7 +316,7 @@ Modules are named after their file or class:
 | `ProjectCoreService.ts` | `ProjectCore` |
 | `Timeline.tsx` | `Timeline` |
 | `Toolbar.tsx` | `Toolbar` |
-| `PerformanceMonitor.ts` | `PerformanceMonitor` |
+| `performanceMonitor.ts` | `PerformanceMonitor` |
 | `useGlobalHistory.ts` | `History` |
 
 ### Common Module Groups
@@ -525,11 +525,11 @@ because a circular import can break only the bundle); and, after retention, the 
 entry chunks and its storage worker in `dist/assets`. `--dry-run` runs every check and
 the retention into `dist` and prints the deploy command instead of running it;
 `--skip-build` checks an existing `dist`. The checkout must be clean before the build.
-`build:deploy` runs `docs:build`, whose sync rewrites the tracked docs-site pages
+`build:deploy` runs `docs:build`, whose sync writes the generated, untracked docs-site pages
 (`docs-site/src/content/docs/features/`, `getting-started/overview.md`,
-`docs-site/public/assets/`) from `docs/Features` at HEAD; such changes do not stop the
-deploy, but the script names them so the sync can be committed afterwards. Any other
-file the build changes stops it. The script also runs when started on Windows, where
+`docs-site/public/assets/`) from `docs/Features` at HEAD. A tracked file among them
+that changes does not stop the deploy, and the script names it. Any other file the
+build changes stops it. The script also runs when started on Windows, where
 its path is a drive path rather than a `file://` string.
 
 Both deploy scripts start their tools through `scripts/run-command.mjs` without a

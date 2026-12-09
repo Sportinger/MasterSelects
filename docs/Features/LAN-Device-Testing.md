@@ -19,8 +19,8 @@ that Safari does not synthesize: clip move and trim, ruler/playhead scrubbing,
 two-finger timeline zoom, long-press context menus, and Media Panel-to-Timeline
 dragging. The Media Panel Import control opens iPadOS/iOS photo and video
 selection through a directly activated file input; only user-selected media is
-exposed to the page. Phones and tablets run the same docked editor shell as
-desktop browsers; there is no separate mobile UI.
+exposed to the page. Tablets run the same docked editor shell as desktop
+browsers; phones open the [Phone Editor](./Phone-Editor.md) at `/m`.
 
 ### Full-screen iPad web app
 
