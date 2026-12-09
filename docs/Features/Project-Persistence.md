@@ -513,6 +513,11 @@ elsewhere:
   composition, playhead and panels that were open. The old session ends without
   the final save that could only fail. Before, Save As tried to copy the vanished
   project, failed, and left the tab without any project ("Recovery unavailable").
+  In 3.7.0 and 3.7.1 the rescue still failed with "The project could not be
+  created" for projects with verified media. The editor's copy of the project
+  carried the repository's internal source proof (`$sourceIdentity`), which the
+  new project then refused to store. The editor's project copy now leaves that
+  proof out; the stored project keeps it.
 - **Limits.** The history before the loss is not carried over, and media files
   that were copied into the deleted folder are gone with it: such media show as
   offline in the new project after a reload and need Relink. Media linked from
