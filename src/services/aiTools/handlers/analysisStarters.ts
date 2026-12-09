@@ -1,8 +1,10 @@
 import type { useTimelineStore } from '../../../stores/timeline';
 import { selectClipAndOpenTab } from '../aiFeedback';
 import type { ToolResult } from '../types';
-import { agentTranscriptionProvider, agentTranscriptionProviderName } from '../../transcription/effectiveTranscriptionProvider';
+import { agentTranscriptionProviderName } from '../../transcription/effectiveTranscriptionProvider';
+import { blockedAgentTranscriptionError, resolveAgentTranscription } from '../../transcription/agentTranscriptionPlan';
 import { useSettingsStore } from '../../../stores/settingsStore';
+import { useAccountStore } from '../../../stores/accountStore';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
 
@@ -129,8 +131,11 @@ export async function handleStartClipTranscription(
   }
 
   const { transcribeClip } = await import('../../clipTranscriber');
-  // Best Quality by default; a user who chose Local Whisper stays local.
-  const provider = agentTranscriptionProvider(useSettingsStore.getState().transcriptionProvider);
+  // Best Quality by default; a user who chose Local Whisper stays local. A blocked
+  // hosted run is reported here instead of being claimed as started.
+  const plan = resolveAgentTranscription(useSettingsStore.getState().transcriptionProvider, useAccountStore.getState());
+  if (plan.kind !== 'ready') return { success: false, error: blockedAgentTranscriptionError(plan) };
+  const provider = plan.provider;
   void transcribeClip(clipId, 'auto', { provider }); // runs in background
 
   return {

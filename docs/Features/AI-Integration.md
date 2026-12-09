@@ -640,7 +640,9 @@ Granularity: word
   or `Re-transcribe (...)` once words exist.
 - The AI tools `startClipTranscription` and `startMediaTranscription`, and Story's
   source preparation, use Best Quality unless the user chose Local Whisper; then
-  they stay local and say so in the tool result.
+  they stay local and say so in the tool result. They check session and credits
+  before starting: a blocked hosted run returns an error with the reason and the
+  two ways forward instead of reporting a run as started.
 
 #### Deepgram
 ```

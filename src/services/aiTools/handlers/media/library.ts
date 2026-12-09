@@ -1,8 +1,10 @@
 import { effectiveWordTiming } from '../../../transcription/effectiveWordTiming';
 import type { ToolResult } from '../../types';
 import { Logger } from '../../../logger';
-import { agentTranscriptionProvider, agentTranscriptionProviderName } from '../../../transcription/effectiveTranscriptionProvider';
+import { agentTranscriptionProviderName } from '../../../transcription/effectiveTranscriptionProvider';
+import { blockedAgentTranscriptionError, resolveAgentTranscription } from '../../../transcription/agentTranscriptionPlan';
 import { useSettingsStore } from '../../../../stores/settingsStore';
+import { useAccountStore } from '../../../../stores/accountStore';
 import { waitForCompositionReady, type MediaStore } from './runtime';
 import { isUserVisibleComposition } from '../../../../stores/mediaStore/compositionVisibility';
 import { useMediaStore } from '../../../../stores/mediaStore';
@@ -300,8 +302,11 @@ export async function handleStartMediaTranscription(
   }
 
   const { queueMediaFileTranscription } = await import('../../../clipTranscriber');
-  // Best Quality by default; a user who chose Local Whisper stays local.
-  const provider = agentTranscriptionProvider(useSettingsStore.getState().transcriptionProvider);
+  // Best Quality by default; a user who chose Local Whisper stays local. A blocked
+  // hosted run is reported here instead of being queued and failing later.
+  const plan = resolveAgentTranscription(useSettingsStore.getState().transcriptionProvider, useAccountStore.getState());
+  if (plan.kind !== 'ready') return { success: false, error: blockedAgentTranscriptionError(plan) };
+  const provider = plan.provider;
   const status = queueMediaFileTranscription(mediaFileId, 'auto', { provider });
   if (waitForCompletion) {
     return waitForMediaTranscript(mediaFileId, timeoutMs, signal);
