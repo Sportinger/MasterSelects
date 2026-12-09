@@ -5,6 +5,7 @@
 import type { ProjectClient } from '../../../collab/client/CollabClient';
 import {
   COLLAB_RULES_VERSION,
+  COLLAB_SUPPORTED_RULES,
   COLLAB_TEXT_RULES_VERSION,
   type OperationBody,
   type OperationPath,
@@ -24,6 +25,28 @@ let sessionsModule: SessionsModule | null = null;
 export const rulesForNewRoom = (textOn: boolean): number => (textOn ? COLLAB_TEXT_RULES_VERSION : COLLAB_RULES_VERSION);
 export const usesSharedText = (rules: number): boolean => rules >= COLLAB_TEXT_RULES_VERSION;
 
+/**
+ * Joins a room whose rules are unknown until it answers: first with the rules a new room would get here, then once
+ * with each other version this editor knows. `otherRules`: the room turned an attempt away for its rules; any other
+ * failure ends the join. An invitation is used up by the first attempt only (the person is a member from then on).
+ */
+export async function joinWithRules<T>(
+  preferred: number,
+  attempt: (rules: number) => Promise<T>,
+  otherRules: (error: unknown) => boolean,
+  known: readonly number[] = COLLAB_SUPPORTED_RULES,
+): Promise<T & { rules: number }> {
+  const order = [preferred, ...known.filter(rules => rules !== preferred)];
+  for (const [index, rules] of order.entries()) {
+    try {
+      return { ...(await attempt(rules)), rules };
+    } catch (error) {
+      if (!otherRules(error) || index === order.length - 1) throw error;
+      log.info(`The room does not run rules ${rules}; trying ${order[index + 1]}`);
+    }
+  }
+  throw new Error('No rules to join with');
+}
 /** Loads Yjs and the text sessions. Must finish before a room with the text rules opens or is joined. */
 export async function loadSharedText(): Promise<void> {
   await loadTextEngine();

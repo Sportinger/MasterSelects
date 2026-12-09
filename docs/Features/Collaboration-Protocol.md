@@ -190,6 +190,33 @@ and never stores it; `null` means the device left. A device sends
 the unfinished edit as an operation. That preview is only shown: it never enters the project, and own
 edits leave out values they picked up from it.
 
+### Shared text
+
+Behind the part `text` (`COLLAB_FEATURES`, unannounced, off by default) two people can type in the same text at once.
+Only the text of a text clip uses it so far; other text kinds are added as entries of `SHARED_TEXT_FIELDS`
+(`src/collab/text/sharedText.ts`), not as copies.
+
+- **Rules per room.** A room shared while the part is on runs rules version 2 (`COLLAB_TEXT_RULES_VERSION`); the version
+  is kept in the room record, so switching the part off later does not change running rooms. A room with rules 1 keeps the
+  later value for text, as before. Joining tries the version a new room would get here, then the other one.
+  Editors without rules 2 are turned away with "needs another MasterSelects version" and lose nothing.
+- **Step.** Typing travels as a `text` step: a Yjs update (Yjs 13.6.33, MIT, about 26 KB gzip, loaded only for such
+  rooms) for one field and one epoch, encrypted like every operation. The Yjs state is stored next to the plain text
+  (`textProperties.textCrdt`), so a project still opens as plain text everywhere. Updates merge in any order and twice;
+  the sequencer order only decides between a text step and a plain replacement of the text.
+- **Epochs.** A text that was replaced as a whole (undo of a style edit, an older device, a paste) starts a new epoch
+  seeded from the ordered text. Typing for an older epoch is not applied and its author is told.
+- **Size.** When the state grows past 32 KB and 8 times its text, the next step starts a new epoch from the text and keeps
+  the old state for 30 days, so typing still on its way (offline, slow line) is typed in again. After that it is lost
+  with a log entry. Measured: about 8 to 18 bytes of state per character of text when people type for real.
+- **Undo.** Each person's typing is taken back by its own `Y.UndoManager`, others' typing stays. Undo reaches it in the
+  order of the own work: the UndoStack holds a typing mark per uninterrupted run in one field.
+- **Carets.** Presence carries `text` (Yjs relative positions); `shareTextCaret` and `resolveTextCaret`
+  (`src/services/collab/text/collabText.ts`) set and read them. Nothing draws them yet.
+
+Tests: `collabText.test.ts` (merging, network faults, offline, epochs, size, undo, carets) and
+`collabTextEditor.test.ts` (the editor path with the real transaction coordinator).
+
 ### Tabs of one browser
 
 The writing tab speaks for the device. The others mirror its confirmed state and waiting list over a

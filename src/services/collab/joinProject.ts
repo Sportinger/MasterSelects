@@ -11,8 +11,7 @@ import { dialRoom, fetchSharingAvailable, RoomSocket, type Invitation, guestSecr
 import { joinLoad, type JoinLoad } from './media/joinLoad';
 import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import { getActiveProject, requireNetwork, roomJournal, sealFor } from './editorCollab';
-import { loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
-import { COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION } from '../../collab/protocol';
+import { joinWithRules, loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
 
 const JOIN_WAIT_MS = 60_000,
   JOIN_ANSWER_MS = 20_000,
@@ -39,15 +38,14 @@ export async function joinProject(
   const way = lan ? { lan } : { key: key! },
     deviceId = crypto.randomUUID(),
     // A room keeps the rules it was shared with: try the ones a new room would get here, then the other ones.
-    preferred = rulesForNewRoom(hasCollabFeature('text')),
-    attempt = async (rules: number) => {
-      if (usesSharedText(rules)) await loadSharedText();
-      return { rules, ...(await fetchState({ roomId, secret, ...way }, deviceId, choose, signal, rules)) };
-    },
-    state = await attempt(preferred).catch((error: unknown) => {
-      if (!(error instanceof OtherRules)) throw error;
-      return attempt(preferred === COLLAB_RULES_VERSION ? COLLAB_TEXT_RULES_VERSION : COLLAB_RULES_VERSION);
-    }),
+    state = await joinWithRules(
+      rulesForNewRoom(hasCollabFeature('text')),
+      async rules => {
+        if (usesSharedText(rules)) await loadSharedText();
+        return fetchState({ roomId, secret, ...way }, deviceId, choose, signal, rules);
+      },
+      error => error instanceof OtherRules,
+    ),
     { folder } = state;
   // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
   const { projectFileService } = await import('../project/ProjectFileService');

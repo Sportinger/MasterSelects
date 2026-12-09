@@ -18,12 +18,7 @@ import {
 } from '../../collab/operations/applyOperation';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
 import { overlapsBefore, planUndo, walkOverlaps } from '../../collab/operations/undoOperation';
-import {
-  COLLAB_RULES_VERSION,
-  type OperationAuthor,
-  type OperationBody,
-  type SubmitRefusal,
-} from '../../collab/protocol';
+import type { OperationAuthor, OperationBody, SubmitRefusal } from '../../collab/protocol';
 import type { ConfirmedOperation } from '../../collab/replica/Replica';
 import { TabMirror } from '../../collab/tabs/TabMirror';
 import type { StoredReferences, TabState } from '../../collab/tabs/tabProtocol';
@@ -393,7 +388,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
         label: edit.label,
         code: 'role',
         entities: [],
-        body: { rules: COLLAB_RULES_VERSION, label: edit.label, source: edit.source, createdAt: Date.now(), steps: [] },
+        body: { rules: this.client.rules, label: edit.label, source: edit.source, createdAt: Date.now(), steps: [] },
       });
       return;
     }

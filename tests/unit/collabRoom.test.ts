@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest';
-import { CollabClient, type CollabClientState } from '../../src/collab/client/CollabClient';
+import { CollabClient, type CollabClientEvents, type CollabClientState } from '../../src/collab/client/CollabClient';
 import { aggregateWrites } from '../../src/collab/operations/aggregate';
 import { deriveOperation } from '../../src/collab/operations/deriveOperation';
 import { HOST_GRACE_MS, Room, type RoomConnection, type RoomRecord } from '../../src/collab/room/Room';
@@ -13,6 +13,8 @@ import { contentHash } from '../helpers/collab/collabCluster';
 import { Draft, fieldOf, timelineProject } from '../helpers/collab/timelineFixture';
 import { encodeAggregate, entityKey } from '../../src/services/project/repository/domains/jsonBoundary';
 import { CLOUD_ROOM_STATE_PARTS } from '../../src/collab/room/roomProtocol';
+import { COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION } from '../../src/collab/protocol';
+import { joinWithRules } from '../../src/services/collab/text/collabText';
 
 /** Devices around one room; messages are copied and delivered in order, outside the sender's call. */
 class World {
@@ -32,9 +34,9 @@ class Device {
   private link: (RoomConnection & { open: boolean }) | null = null;
   readonly channels = new Set<{ open: boolean; ends: [PeerEvents, PeerChannel][] }>();
   private readonly world: World; readonly identity: RoomIdentity;
-  constructor(world: World, id: string, identity: RoomIdentity, base: ReadonlyMap<string, EntityDTO>, stored: Partial<CollabClientState> = {}) {
+  constructor(world: World, id: string, identity: RoomIdentity, base: ReadonlyMap<string, EntityDTO>, stored: Partial<CollabClientState> = {}, events: CollabClientEvents = {}) {
     this.world = world; this.identity = identity;
-    this.client = new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1, lineage: base.size ? [{ term: 'origin', at: 0 }] : [], ...stored });
+    this.client = new CollabClient(id, { sequence: 0, entities: base, outbox: [], nextOrdinal: 1, lineage: base.size ? [{ term: 'origin', at: 0 }] : [], ...stored }, events);
     this.room = new RoomClient(this.client, events => { world.lines.set(id, events); return { signal: () => {}, close: () => {}, connect: other => world.post(() => this.dial(id, other)) }; }, { seal: new RoomSeal(world.key, id), refused: code => { this.refused.push(code); }, later: action => { world.timers.push(action); } });
     world.devices.push(this);
   }
@@ -43,7 +45,8 @@ class Device {
     if (!mine || !theirs) return;
     const wire = { open: true, ends: [] as [PeerEvents, PeerChannel][] };
     const end = (index: 0 | 1, deviceId: string): PeerChannel => ({ deviceId,
-      send: message => { const copy = structuredClone(message); this.world.post(() => { if (wire.open) { const [events, channel] = wire.ends[1 - index]!; events.message(channel, copy); } }); },
+      // Like a data channel, what was sent before closing still arrives.
+      send: message => { if (!wire.open) return; const copy = structuredClone(message); this.world.post(() => { const [events, channel] = wire.ends[1 - index]!; events.message(channel, copy); }); },
       close: () => { if (wire.open) { wire.open = false; for (const [events, channel] of wire.ends) this.world.post(() => events.closed(channel)); } } });
     wire.ends = [[mine, end(0, other)], [theirs, end(1, id)]];
     this.channels.add(wire); this.world.devices.find(device => device.client.deviceId === other)!.channels.add(wire);
@@ -192,4 +195,36 @@ it('refuses a project too large for the cloud room before storing any of it, and
   expect(ann.room.getView().host).not.toBe(ROOM_HOST); expect(ann.room.hosting).toBe(true);
   expect(world.store.room()?.snapshot ?? null).toBeNull();
   ann.paint('still here'); expect(ann.color).toBe('still here');
+});
+it('lets devices with and without typing together join rooms of either rules, and an old device loses nothing', async () => {
+  class OtherRules extends Error {}
+  const open = (rules: number) => {
+    const world = new World(), ann = new Device(world, 'A', person('ann'), timelineProject([['a', 'v1', 0, 5]]), { rules });
+    world.room.create(ann.identity); ann.join();
+    ann.room.manage({ type: 'invite-create', invite: { inviteId: 'once', secretHash: 'once', role: 'edit', expiresAt: 1e9, usesLeft: 1 } });
+    world.settle();
+    return { world, ann };
+  };
+  /** One join of the editor: every attempt is a new connection of the same device with the same invitation. */
+  const join = (world: World, name: string, preferred: number, known?: number[]) => joinWithRules(preferred, async rules => {
+    let denied: string | null = null;
+    const device = new Device(world, name[0]!.toUpperCase(), person(name), new Map(), { rules }, {
+      status: status => { if (status.state === 'denied') denied ??= status.code; },
+    });
+    if (!device.join('once')) throw new Error('not let in');
+    // Like the join dialog, the first refusal ends the attempt and its connection.
+    if (denied) { device.vanish(); throw denied === 'rules' ? new OtherRules() : new Error(denied); }
+    return { device };
+  }, error => error instanceof OtherRules, known);
+  for (const [room, preferred] of [[COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION], [COLLAB_TEXT_RULES_VERSION, COLLAB_RULES_VERSION]]) {
+    const { world, ann } = open(room), { device: ben, rules } = await join(world, 'ben', preferred);
+    expect(rules).toBe(room); expect(ben.client.getStatus().state).toBe('live'); await same(ann, ben);
+    ben.paint('blue'); expect(ann.color).toBe('blue');
+    expect(world.store.invites()).toEqual([]); expect(world.store.members().map(member => member.memberId)).toEqual(['ann', 'ben']);
+  }
+  // A version from before typing together knows only rules 1: it is turned away and nothing changes on either side.
+  const { world, ann } = open(COLLAB_TEXT_RULES_VERSION), before = await contentHash(ann.client.replica.entities);
+  await expect(join(world, 'cleo', COLLAB_RULES_VERSION, [COLLAB_RULES_VERSION])).rejects.toBeInstanceOf(OtherRules);
+  expect(await contentHash(ann.client.replica.entities)).toBe(before);
+  ann.paint('red'); expect(ann.color).toBe('red'); expect(world.devices.at(-1)!.client.replica.entities.size).toBe(0);
 });
