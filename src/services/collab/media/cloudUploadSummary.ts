@@ -1,4 +1,4 @@
-import { readCloudUpload, uploadWaitsForWork, useCloudUpload, type CloudUploadStatus } from './cloudUpload';
+import { readCloudUpload, useCloudUpload, type CloudUploadStatus } from './cloudUpload';
 import { useDownloadPause } from './downloadPause';
 import { readCloudUploadFiles, useCloudUploadFiles, type CloudFileUpload } from './cloudUploadFiles';
 
@@ -53,7 +53,7 @@ export function summarizeCloudUpload(status: CloudUploadStatus, paused: boolean,
     case 'waiting':
       return { ...base, state: 'waiting', line: counting, why: status.why };
     default:
-      return { ...base, state: 'uploading', line: counting, why: troubles };
+      return { ...base, state: 'uploading', line: counting, why: troubles ?? status.slower ?? null };
   }
 }
 
@@ -68,12 +68,11 @@ export function useCloudUploadSummary(): CloudUploadSummary {
   const files = useCloudUploadFiles(state => state.files), updatedAt = useCloudUploadFiles(state => state.updatedAt);
   return summarizeCloudUpload(current, stopped, files, updatedAt);
 }
-/** Whether the window shows now: open, something to say, and the person not editing or playing. */
+/** Whether the window shows now: open and something to say. It stays while the person works; it only folds itself. */
 export function useCloudTransfersShown(): boolean {
   const summary = useCloudUploadSummary(), open = useCloudUploadFiles(state => state.open);
   const held = useDownloadPause(state => Object.keys(state.held).length > 0);
   // Copies held by the pause stay visible: the transfers of shared media end while nothing moves.
   if (held) return true;
-  if (!open || summary.state === 'off') return false;
-  return !(summary.state === 'waiting' && uploadWaitsForWork(summary.why));
+  return open && summary.state !== 'off';
 }

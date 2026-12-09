@@ -27,8 +27,10 @@ import { beginUploadFiles, clearUploadFiles, finishUploadFiles, showCloudTransfe
 const log = Logger.create('CloudUpload');
 /** A failure on this device that is not the cloud's answer; the details are in the log. */
 export const FAILED_HERE = 'Uploading stopped because of an error on this device. It is tried again in a minute.';
-/** No upload work while someone edited within this time, plays or exports. */
-const IDLE_MS = 4000,
+/** A pass starts this long after the project opened or its files changed, so a burst of imports is one pass. */
+const SETTLE_MS = 4000,
+  /** Between two pieces while the editor plays or exports: slower, never stopped (Roman, 2026-12-10). */
+  BREATHE_MS = 1500,
   AGAIN_MS = 5 * 60_000,
   FAILED_AGAIN_MS = 60_000;
 
@@ -48,6 +50,8 @@ export type CloudUploadStatus =
       unit?: 'MB';
       /** Time left at the speed so far. */
       left?: string;
+      /** Why it goes slower now (playing, a tab in the background); it never stops for that. */
+      slower?: string;
     }
   | { state: 'done'; files: number; skipped: string[] }
   | { state: 'refused' | 'failed'; message: string };
@@ -64,11 +68,12 @@ useCloudUpload.subscribe(next => {
 });
 export const readCloudUpload = (): CloudUploadStore => uploadNow;
 const say = (status: CloudUploadStatus): void => {
-  useCloudUpload.setState({ status });
+  const slower = status.state === 'uploading' ? slowerBecause() : null;
+  useCloudUpload.setState({ status: slower && status.state === 'uploading' ? { ...status, slower } : status });
   if (status.state === 'uploading' || status.state === 'refused' || status.state === 'failed') showCloudTransfersOnce();
 };
 
-/** The same as the store's `paused`, kept here so the idle check reads no store. */
+/** The same as the store's `paused`, kept here so the check before each piece reads no store. */
 let pausedHere = false;
 const pauseKey = (roomId: string): string => `ms.collab.cloud-upload-paused.${roomId}`;
 export function pauseCloudUpload(paused: boolean): void {
@@ -84,11 +89,7 @@ export function pauseCloudUpload(paused: boolean): void {
   if (!paused) wake?.();
 }
 
-let lastInput = 0,
-  wake: (() => void) | null = null;
-const noteInput = (): void => {
-  lastInput = Date.now();
-};
+let wake: (() => void) | null = null;
 
 /** Mobile data is not used for uploads; a phone that does not say its connection could be on it. */
 export function onMobileData(): boolean {
@@ -97,31 +98,43 @@ export function onMobileData(): boolean {
   return !line?.type && isPhoneSizedTouchDevice(readPhoneEntryEnvironment());
 }
 
-/** Why upload work waits. `working`: the person edits or plays; the transfers window keeps out of the way then. */
+/**
+ * Why upload work waits. Only the person's pause and mobile data stop it (Roman, 2026-12-10: "Es soll nur gepaust
+ * werden, wenn der User auf Pause drückt"); editing never does, playing and exporting only make it slower.
+ */
 export const UPLOAD_WAITS = {
   paused: 'Stopped on this device.',
   mobile: 'Waits for a connection without mobile data.',
-  playing: 'Waits until playback or the export ends.',
-  editing: 'Waits while you edit.',
 };
-export const uploadWaitsForWork = (why: string | null): boolean => why === UPLOAD_WAITS.playing || why === UPLOAD_WAITS.editing;
-/** Why upload work has to wait now, or null when the editor is idle. */
-function busyBecause(): string | null {
-  if (pausedHere) return UPLOAD_WAITS.paused;
-  if (onMobileData()) return UPLOAD_WAITS.mobile;
+/** Why uploading goes slower now; said in the window, never a stop. */
+export const UPLOAD_SLOWER = {
+  playing: 'Slower while playing or exporting.',
+  hidden: 'Slower while this tab is in the background: the browser holds it back.',
+};
+function slowerBecause(): string | null {
   const { isPlaying, isExporting } = readTimelineRuntimeState(useTimelineStore);
-  if (isPlaying || isExporting) return UPLOAD_WAITS.playing;
-  if (Date.now() - lastInput < IDLE_MS) return UPLOAD_WAITS.editing;
+  if (isPlaying || isExporting) return UPLOAD_SLOWER.playing;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return UPLOAD_SLOWER.hidden;
   return null;
 }
-/** Resolves once the editor is idle; false when the project closed meanwhile. */
-async function idle(roomId: string, progress: () => void): Promise<boolean> {
+/** Why upload work has to wait now, or null when it may go on. */
+function waitsBecause(): string | null {
+  if (pausedHere) return UPLOAD_WAITS.paused;
+  if (onMobileData()) return UPLOAD_WAITS.mobile;
+  return null;
+}
+/**
+ * Resolves when the next piece may go: at once while editing, after a short breath while playing or exporting, and
+ * only after the pause ends or Wi-Fi comes back. False when the project closed meanwhile.
+ */
+async function nextPiece(roomId: string, progress: () => void): Promise<boolean> {
   for (;;) {
     if (getActiveProject()?.record?.roomId !== roomId) return false;
-    const why = busyBecause();
+    const why = waitsBecause();
     if (!why) {
       progress();
-      return true;
+      if (slowerBecause() === UPLOAD_SLOWER.playing) await new Promise(resolve => setTimeout(resolve, BREATHE_MS));
+      return getActiveProject()?.record?.roomId === roomId;
     }
     say({ state: 'waiting', why });
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -139,7 +152,8 @@ export interface UploadContext {
   have: Set<string>;
   /** False once the project closed or another round began. */
   current(): boolean;
-  idle(progress: () => void): Promise<boolean>;
+  /** Waits until the next piece may go (pause, mobile data, a breath while playing); false once the project closed. */
+  nextPiece(progress: () => void): Promise<boolean>;
   say(status: CloudUploadStatus): void;
 }
 
@@ -182,7 +196,7 @@ async function uploadPreview(context: UploadContext, media: MediaFile, step: (do
   for (let index = 0; index < pieces; index++) {
     const name = await seal.pieceName(offer.version, index);
     if (have.has(name)) continue;
-    if (!(await context.idle(() => step(index, pieces)))) return null;
+    if (!(await context.nextPiece(() => step(index, pieces)))) return null;
     // Making a piece can fail for this file alone (a frame that does not decode); sending it is the cloud's answer.
     const tries = `${media.id}:${offer.version}:${index}`, tried = pieceTries.get(tries) ?? 0;
     if (tried >= PIECE_TRIES) throw new PreviewFailed(info, index, new Error('Given up after earlier tries'));
@@ -211,7 +225,7 @@ async function uploadArtifacts(context: UploadContext, skipped: string[]): Promi
   for (const [index, id] of ids.entries()) {
     const name = await context.seal.artifactName(id);
     if (context.have.has(name)) continue;
-    if (!(await context.idle(() => context.say({ state: 'uploading', what: 'Analyses', file: id, done: index, total: ids.length, files: 0, filesDone: 0 }))))
+    if (!(await context.nextPiece(() => context.say({ state: 'uploading', what: 'Analyses', file: id, done: index, total: ids.length, files: 0, filesDone: 0 }))))
       return;
     const reply = await answerMedia({ kind: 'artifact', id }, true);
     if (!reply?.bytes || !reply.data) continue;
@@ -262,7 +276,7 @@ export async function uploadCloudMediaNow(): Promise<number> {
       list,
       have: new Set(list.objects.filter(object => !object.parts).map(object => object.name)),
       current,
-      idle: progress => (current() ? idle(record.roomId, progress) : Promise.resolve(false)),
+      nextPiece: progress => (current() ? nextPiece(record.roomId, progress) : Promise.resolve(false)),
       say: status => {
         if (current()) say(status);
       },
@@ -307,8 +321,9 @@ export async function uploadCloudMediaNow(): Promise<number> {
 }
 
 /**
- * Keeps the media of a shared project in the cloud, from this device: in the background, only while the editor is
- * idle, never over mobile data, stoppable in the dialog. Runs while a project is edited together.
+ * Keeps the media of a shared project in the cloud, from this device: in the background while the person works,
+ * slower while playing or exporting, never over mobile data, stopped only by the pause in the window. Runs while a
+ * project is edited together.
  */
 export function startCloudUpload(): () => void {
   let stopped = false,
@@ -340,19 +355,17 @@ export function startCloudUpload(): () => void {
       });
   };
   wake = run;
-  for (const kind of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(kind, noteInput, { capture: true, passive: true });
   const unsubscribe = useMediaStore.subscribe(state => state.files.length, () => {
     if (timer) clearTimeout(timer);
-    timer = setTimeout(run, IDLE_MS);
+    timer = setTimeout(run, SETTLE_MS);
   });
-  timer = setTimeout(run, IDLE_MS);
+  timer = setTimeout(run, SETTLE_MS);
   return () => {
     stopped = true;
     round++;
     wake = null;
     if (timer) clearTimeout(timer);
     unsubscribe();
-    for (const kind of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(kind, noteInput, { capture: true });
     clearUploadFiles();
     say({ state: 'off' });
   };

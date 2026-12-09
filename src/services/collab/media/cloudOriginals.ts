@@ -61,7 +61,7 @@ export async function uploadOriginals(
             files: waiting.length, filesDone, unit: 'MB', ...(moved > 0 ? { left: minutes(left) } : {}),
           });
         };
-        if (!(await context.idle(progress))) return;
+        if (!(await context.nextPiece(progress))) return;
         await putCloudPart(room, name, number, await sealPart(file, info.fileKey, name, number));
         moved += partSize(sealed, number);
         here += partSize(sealed, number);

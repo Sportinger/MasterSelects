@@ -173,11 +173,33 @@ describe('uploading the media of a shared project', () => {
     expect(asked.filter(kind => kind.startsWith('piece'))).toEqual(['piece 0', 'piece 1', 'piece 2']);
   });
 
+  it('goes on while the person edits, and only goes slower while playing, saying so', async () => {
+    const { useTimelineStore } = await import('../../src/stores/timeline');
+    const seen: string[] = [];
+    const unsubscribe = useCloudUpload.subscribe(({ status }) => {
+      if (status.state === 'uploading' && status.slower) seen.push(status.slower);
+      if (status.state === 'waiting') seen.push(status.why);
+    });
+    useTimelineStore.setState({ isPlaying: true });
+    try {
+      const pass = uploadCloudMediaNow();
+      for (let key = 0; key < 5; key++) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+      await pass;
+    } finally {
+      useTimelineStore.setState({ isPlaying: false });
+      unsubscribe();
+    }
+    expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' });
+    expect(asked.filter(kind => kind.startsWith('piece'))).toEqual(['piece 0', 'piece 1', 'piece 2']);
+    expect(seen).toContain('Slower while playing or exporting.');
+    expect(seen.filter(why => why.startsWith('Waits'))).toEqual([]);
+  }, 20_000);
+
   it('looks again at once when woken (cloud or originals switched on), also while a pass runs', async () => {
     lists = 0;
     const stop = startCloudUpload();
     try {
-      // The first pass starts after the idle time; wakening during it asks for one more right after.
+      // The first pass starts after the files settled; wakening during it asks for one more right after.
       wakeCloudUpload();
       await vi.waitFor(() => expect(lists).toBe(1), { timeout: 5000 });
       wakeCloudUpload();
