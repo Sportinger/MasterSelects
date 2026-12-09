@@ -1,5 +1,5 @@
 import { CloudSeal, openPiece, type CloudInfo } from '../../../collab/media/cloudSeal';
-import { useCollabStore } from '../../../stores/collabStore';
+import { hasCollabFeature } from '../../../stores/collabStore';
 import { Logger } from '../../logger';
 import type { JsonValue } from '../../project/repository/contracts';
 import { getActiveProject } from '../editorCollab';
@@ -17,7 +17,7 @@ const infos = new Map<string, { at: number; info: Promise<CloudInfo | null> }>()
 /** The room this project is shared in, while its server keeps media in the cloud. */
 function cloudRoom(): { room: CloudRoom; key: string } | null {
   const record = getActiveProject()?.record;
-  if (!record?.key || !useCollabStore.getState().features.includes('cloud-media')) return null;
+  if (!record?.key || !hasCollabFeature('cloud-media')) return null;
   return { room: { roomId: record.roomId, ...(record.guest ? { guest: record.guest } : {}) }, key: record.key };
 }
 function seal(key: string): Promise<CloudSeal> {

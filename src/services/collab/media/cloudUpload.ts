@@ -2,12 +2,13 @@ import { create } from 'zustand';
 import { segmentCount, type StreamInfo } from '../../../collab/media/streamFile';
 import { MAX_OBJECT_BYTES, type CloudMediaList } from '../../../collab/media/cloudFormat';
 import { CloudSeal, sealPiece, type CloudInfo } from '../../../collab/media/cloudSeal';
-import { useCollabStore } from '../../../stores/collabStore';
+import { hasCollabFeature } from '../../../stores/collabStore';
 import { useMediaStore, type MediaFile } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../../routing/phoneEntry';
 import { Logger } from '../../logger';
 import { isStandIn } from '../../mediaRuntime/remoteFile';
+import { readMediaRuntimeState, readTimelineRuntimeState } from '../../timeline/timelineRuntimeCoordinator';
 import type { JsonValue } from '../../project/repository/contracts';
 import { getActiveProject } from '../editorCollab';
 import {
@@ -54,6 +55,8 @@ interface CloudUploadStore {
 export const useCloudUpload = create<CloudUploadStore>(() => ({ status: { state: 'off' }, paused: false }));
 const say = (status: CloudUploadStatus): void => useCloudUpload.setState({ status });
 
+/** The same as the store's `paused`, kept here so the idle check reads no store. */
+let pausedHere = false;
 const pauseKey = (roomId: string): string => `ms.collab.cloud-upload-paused.${roomId}`;
 export function pauseCloudUpload(paused: boolean): void {
   const roomId = getActiveProject()?.record?.roomId;
@@ -63,6 +66,7 @@ export function pauseCloudUpload(paused: boolean): void {
   } catch {
     /* Paused for this window only. */
   }
+  pausedHere = paused;
   useCloudUpload.setState({ paused });
   if (!paused) wake?.();
 }
@@ -82,9 +86,9 @@ export function onMobileData(): boolean {
 
 /** Why upload work has to wait now, or null when the editor is idle. */
 function busyBecause(): string | null {
-  if (useCloudUpload.getState().paused) return 'Stopped on this device.';
+  if (pausedHere) return 'Stopped on this device.';
   if (onMobileData()) return 'Waits for a connection without mobile data.';
-  const { isPlaying, isExporting } = useTimelineStore.getState();
+  const { isPlaying, isExporting } = readTimelineRuntimeState(useTimelineStore);
   if (isPlaying || isExporting) return 'Waits until playback or the export ends.';
   if (Date.now() - lastInput < IDLE_MS) return 'Waits while you edit.';
   return null;
@@ -105,7 +109,7 @@ async function idle(roomId: string, progress: () => void): Promise<boolean> {
 
 /** Files of this project this device has itself, so it can make their previews. */
 const ownMedia = (): MediaFile[] =>
-  useMediaStore.getState().files.filter(media => !media.liveInput && media.file && !isStandIn(media.file) && media.file.size > 0);
+  readMediaRuntimeState(useMediaStore).files.filter(media => !media.liveInput && media.file && !isStandIn(media.file) && media.file.size > 0);
 
 export interface UploadContext {
   room: CloudRoom;
@@ -176,7 +180,7 @@ let round = 0;
 export async function uploadCloudMediaNow(): Promise<number> {
   const active = getActiveProject(), record = active?.record;
   const mine = ++round, current = (): boolean => mine === round && getActiveProject()?.record?.roomId === record?.roomId;
-  if (!record?.key || active?.session.follower || !useCollabStore.getState().features.includes('cloud-media')) {
+  if (!record?.key || active?.session.follower || !hasCollabFeature('cloud-media')) {
     say({ state: 'off' });
     return AGAIN_MS;
   }
@@ -235,8 +239,10 @@ export function startCloudUpload(): () => void {
     timer: ReturnType<typeof setTimeout> | null = null,
     running = false;
   const roomId = getActiveProject()?.record?.roomId;
+  pausedHere = false;
   try {
-    useCloudUpload.setState({ paused: !!roomId && localStorage.getItem(pauseKey(roomId)) === '1' });
+    pausedHere = !!roomId && localStorage.getItem(pauseKey(roomId)) === '1';
+    useCloudUpload.setState({ paused: pausedHere });
   } catch {
     /* Not paused. */
   }
