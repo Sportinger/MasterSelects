@@ -116,6 +116,7 @@ export function ExportOutputInspectorSection({
       : []),
     ...(mode.ffmpegAvailable ? [{ label: 'FFmpeg CPU', value: 'ffmpeg' as const }] : []),
     { label: 'HAP GPU', value: 'hap' },
+    { label: 'DXV GPU', value: 'dxv' },
   ];
   const handleDeliverableChange = (value: string) => {
     const [kind, format] = value.split(':');

@@ -256,6 +256,15 @@ summary, size estimate, progress UI, persistent presets, and project settings
 all treat HAP as its own encoder; video exports use PCM audio when audio is
 included.
 
+**DXV GPU** runs through the same texture export runner
+(`src/components/export/runners/textureExportRunner.ts`; HAP and DXV each
+contribute a small codec description). It writes DXV 3 DXT1 ("Normal
+Quality") without alpha: HAP's BC1 block encoder (WebGPU, CPU worker
+fallback) compresses each frame, `src/workers/dxvEncodeWorker.ts` pads the
+blocks to a 16 × 16 pixel grid and packs them like FFmpeg's `dxv` encoder,
+and the shared QuickTime writer stores them as `DXD3`. Details:
+[DXV video](./DXV.md#technical-details).
+
 ## FFmpeg Export
 
 The FFmpeg path is a separate CPU-based export pipeline.

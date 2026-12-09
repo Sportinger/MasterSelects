@@ -29,7 +29,7 @@ export function ExportProgressView({
   onCancel,
   onFinishEarly,
 }: ExportProgressViewProps) {
-  const progressPercent = (encoder === 'webcodecs' || encoder === 'htmlvideo' || encoder === 'hap')
+  const progressPercent = (encoder === 'webcodecs' || encoder === 'htmlvideo' || encoder === 'hap' || encoder === 'dxv')
     ? (progress?.percent ?? 0)
     : (ffmpegProgress?.percent ?? 0);
 

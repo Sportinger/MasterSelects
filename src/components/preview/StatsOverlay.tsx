@@ -401,10 +401,16 @@ export function StatsOverlay({ stats, resolution, expanded, onToggle }: StatsOve
           </div>
           <div className="stats-row">
             <span>HW Accel</span>
-            <span style={{ color: stats.webCodecsInfo.hwAccel === 'prefer-hardware' ? '#4f4' : '#fa4' }}>
+            <span style={{ color: stats.webCodecsInfo.hwAccel === 'prefer-hardware' || stats.webCodecsInfo.hwAccel === 'webgpu-bc' ? '#4f4' : '#fa4' }}>
               {stats.webCodecsInfo.hwAccel}
             </span>
           </div>
+          {stats.webCodecsInfo.fallbackReason && (
+            <div className="stats-row">
+              <span>CPU because</span>
+              <span style={{ color: '#fa4' }}>{stats.webCodecsInfo.fallbackReason}</span>
+            </div>
+          )}
           <div className="stats-row">
             <span>Decode Queue</span>
             <span style={{ color: stats.webCodecsInfo.decodeQueueSize > 5 ? '#ff4' : '#aaa' }}>

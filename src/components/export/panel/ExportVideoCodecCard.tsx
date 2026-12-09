@@ -7,6 +7,7 @@ import {
   PRORES_PROFILES,
 } from '../../../engine/ffmpeg';
 import type { DnxhrProfile, FFmpegVideoCodec, HapFormat, ProResProfile } from '../../../engine/ffmpeg';
+import { DXV_EXPORT_CODEC_NOTE } from '../exportSettingsState';
 import type {
   ExportBasicsActions,
   ExportBasicsDisplayState,
@@ -38,7 +39,9 @@ export function ExportVideoCodecCard({
           <span className="export-chip export-chip-static">
             {mode.encoder === 'ffmpeg' ? 'FFmpeg palette' : 'Browser encoder'}
           </span>
-        ) : mode.encoder === 'hap'
+        ) : mode.encoder === 'dxv'
+          ? <span className="export-chip export-chip-static">{display.currentCodecLabel}</span>
+          : mode.encoder === 'hap'
           ? HAP_FORMATS.map((format) => (
               <button
                 key={format.id}
@@ -78,6 +81,10 @@ export function ExportVideoCodecCard({
           {HAP_FORMATS.find(({ id }) => id === video.hapFormat)?.description}
           {video.hapFormat === 'hap_alpha' && ' | Alpha'}
         </div>
+      )}
+
+      {mode.encoder === 'dxv' && !mode.isGifMode && (
+        <div className="export-inline-note">{DXV_EXPORT_CODEC_NOTE}</div>
       )}
 
       {(mode.encoder === 'ffmpeg' || mode.isGifMode) && display.ffmpegCodecInfo && (

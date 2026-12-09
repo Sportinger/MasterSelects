@@ -155,7 +155,7 @@ export function buildSummaryBadges(args: ExportSummaryStateArgs): ExportSummaryB
       { label: `${args.actualFps} fps`, target: 'video-fps' as const },
       ...(args.isGifMode
         ? [{ label: `${input.gifColors} colors`, target: 'gif-palette' as const }]
-        : input.encoder === 'ffmpeg' || input.encoder === 'hap'
+        : input.encoder === 'ffmpeg' || input.encoder === 'hap' || input.encoder === 'dxv'
           ? (args.showFFmpegQualityControl
               ? [{ label: `MJPEG Q${input.ffmpegQuality}`, target: 'video-rate' as const }]
               : [])

@@ -6,6 +6,10 @@
 //      packet bytes as FFmpeg's encoder.
 //   C. Movies written by our encoder (arguments `--written <file.mov>`) are
 //      read by ffprobe as DXV and decode in FFmpeg to our decoder's pixels.
+//   D. `--write <dir>` writes movies the way the editor export does (HAP's
+//      CPU BC1 encoder, the DXV encoder, the shared QuickTime writer) from a
+//      test picture and checks them as in C, plus how close they stay to the
+//      picture.
 // Demuxing uses mediabunny, the same path as the editor import.
 //
 // Sample files stay outside the repository; default directory
@@ -15,10 +19,10 @@
 //
 // Run: npx esbuild tools/dxv-probe/dxvProbe.ts --bundle --platform=node \
 //        --format=esm --packages=external --outfile=tools/dxv-probe/.build/dxvProbe.mjs
-//      node tools/dxv-probe/.build/dxvProbe.mjs [sample dir] [--written file.mov ...]
+//      node tools/dxv-probe/.build/dxvProbe.mjs [sample dir] [--written file.mov ...] [--write dir]
 
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { ALL_FORMATS, BlobSource, EncodedPacketSink, Input } from 'mediabunny';
@@ -29,6 +33,10 @@ import {
   isDxvFourCC,
   parseDxvFrame,
 } from '../../src/services/dxv/core';
+import { DxvDxt1Encoder } from '../../src/services/dxv/core/encoder';
+import { DXV_WRITE_FOURCC } from '../../src/services/dxv/core/formats';
+import { encodeTextureCpu } from '../../src/services/hap/dxtEncodeCpu';
+import { HapMovWriter } from '../../src/services/hap/hapMovMuxer';
 
 let failures = 0;
 
@@ -160,15 +168,71 @@ async function checkWritten(file: string): Promise<void> {
   await checkDecode(file);
 }
 
+/** A moving test picture: colour bars, a gradient and a square that moves per frame. */
+function testPicture(width: number, height: number, frame: number): Uint8Array {
+  const rgba = new Uint8Array(width * height * 4);
+  const bars = [[255, 255, 255], [255, 255, 0], [0, 255, 255], [0, 255, 0], [255, 0, 255], [255, 0, 0], [0, 0, 255]];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const color = y < height / 2
+        ? bars[Math.floor((x * bars.length) / width)]
+        : [Math.round((x * 255) / (width - 1)), Math.round((y * 255) / (height - 1)), 128];
+      const inSquare = Math.abs(x - (20 + frame * 7)) < 12 && Math.abs(y - height / 2) < 12;
+      rgba.set(inSquare ? [0, 0, 0] : color, i);
+      rgba[i + 3] = 255;
+    }
+  }
+  return rgba;
+}
+
+async function writeExportMovie(dir: string, width: number, height: number): Promise<string> {
+  const frames = 3;
+  const encoder = new DxvDxt1Encoder(width, height);
+  const writer = new HapMovWriter({ videoFourCC: DXV_WRITE_FOURCC, depth: 24, compressorName: 'DXV 3', width, height, fps: 25 });
+  for (let f = 0; f < frames; f++) {
+    writer.addVideoSample(encoder.encode(encodeTextureCpu('bc1', testPicture(width, height, f), width, height)));
+  }
+  const file = join(dir, `ms-dxv-${width}x${height}.mov`);
+  writeFileSync(file, new Uint8Array(await writer.finalize().arrayBuffer()));
+  return file;
+}
+
+async function checkWrittenAgainstPicture(file: string, width: number, height: number): Promise<void> {
+  const movie = await readMovie(file);
+  for (let f = 0; f < movie.samples.length; f++) {
+    const decoded = decodeDxvFrame(movie.samples[f], width, height).rgba;
+    const source = testPicture(width, height, f);
+    let sum = 0;
+    for (let i = 0; i < source.length; i += 4) {
+      for (let k = 0; k < 3; k++) sum += Math.abs(decoded[i + k] - source[i + k]);
+    }
+    const mean = sum / (width * height * 3);
+    check(`${file} frame ${f}: close to the test picture`, mean < 6, `mean difference ${mean.toFixed(2)}`);
+  }
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const written: string[] = [];
   const dirs: string[] = [];
+  let writeDir: string | null = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--written') written.push(args[++i]);
+    else if (args[i] === '--write') writeDir = args[++i];
     else dirs.push(args[i]);
   }
-  if (dirs.length === 0 && written.length === 0) dirs.push(join(homedir(), '.cache', 'ms-wk', 'dxv'));
+  if (writeDir) {
+    mkdirSync(writeDir, { recursive: true });
+    // 336x186: height padded to 192; 330x186 needs the width padding FFmpeg 8.0.1 does not read yet.
+    for (const [width, height] of [[320, 180], [336, 186], [330, 186]]) {
+      const file = await writeExportMovie(writeDir, width, height);
+      console.log(file);
+      await checkWritten(file);
+      await checkWrittenAgainstPicture(file, width, height);
+    }
+  }
+  if (dirs.length === 0 && written.length === 0 && !writeDir) dirs.push(join(homedir(), '.cache', 'ms-wk', 'dxv'));
   const files: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {

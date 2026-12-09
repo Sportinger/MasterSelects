@@ -29,6 +29,10 @@ import type {
 import type { EncoderType } from './useExportState';
 import { buildSummaryBadges } from './exportSummaryState';
 
+/** The one DXV flavour the browser writes: DXV 3 DXT1 ("Normal Quality" in Resolume), no alpha. */
+export const DXV_EXPORT_CODEC_LABEL = 'DXV 3 Normal Quality';
+export const DXV_EXPORT_CODEC_NOTE = 'DXT1, no alpha. Checked against FFmpeg, not yet in Resolume itself.';
+
 export const IMAGE_FORMATS: Array<{
   id: ImageFormat;
   label: string;
@@ -140,6 +144,9 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
   const showFFmpegQualityControl = input.visualMode !== 'gif' && input.ffmpegCodec === 'mjpeg';
   const isWebCodecsEncoder = input.encoder === 'webcodecs' || input.encoder === 'htmlvideo';
   const isHapEncoder = input.encoder === 'hap';
+  const isDxvEncoder = input.encoder === 'dxv';
+  // Texture codecs (HAP, DXV) write QuickTime with PCM sound from the browser.
+  const isTextureEncoder = isHapEncoder || isDxvEncoder;
   const selectedHapFormat = HAP_FORMATS.find(({ id }) => id === input.hapFormat) ?? HAP_FORMATS[0];
   const isXmlMode = input.specialContainer === 'xml';
   const isImageMode = !isXmlMode && input.videoEnabled && input.visualMode === 'image';
@@ -155,14 +162,14 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     ? 'fcpxml'
     : isGifMode
       ? 'gif'
-      : isHapEncoder
+      : isTextureEncoder
         ? 'mov'
         : (isWebCodecsEncoder ? input.containerFormat : input.ffmpegContainer);
   const currentContainerLabel = isXmlMode
     ? 'FCPXML'
     : isGifMode
       ? 'Animated GIF'
-      : isHapEncoder
+      : isTextureEncoder
         ? 'QuickTime (.mov)'
         : isWebCodecsEncoder
           ? FrameExporter.getContainerFormats().find(({ id }) => id === input.containerFormat)?.label ?? input.containerFormat.toUpperCase()
@@ -171,6 +178,8 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     ? (input.encoder === 'ffmpeg' ? 'FFmpeg GIF' : 'Browser GIF')
     : isHapEncoder
       ? selectedHapFormat.name
+      : isDxvEncoder
+        ? DXV_EXPORT_CODEC_LABEL
       : isWebCodecsEncoder
         ? FrameExporter.getVideoCodecs(input.containerFormat).find(({ id }) => id === input.videoCodec)?.label ?? input.videoCodec.toUpperCase()
         : ffmpegCodecInfo?.name ?? input.ffmpegCodec.toUpperCase();
@@ -200,7 +209,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
   const browserAudioUnavailable = isWebCodecsEncoder
     && !input.isAudioSupported
     && !(isAudioOnlyMode && (input.audioOnlyFormat === 'wav' || input.audioOnlyFormat === 'mp3'));
-  const currentAudioCodecLabel = isVideoMode && isHapEncoder
+  const currentAudioCodecLabel = isVideoMode && isTextureEncoder
     ? 'PCM'
     : isVideoMode && input.encoder === 'ffmpeg'
       ? ffmpegAudioCodecLabel
@@ -255,7 +264,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
   const showRangeInVideo = isVideoMode;
   const showRangeInAudio = isAudioOnlyMode && input.includeAudio;
   const gifContainerFormat = CONTAINER_FORMATS.find(({ id }) => id === 'gif');
-  const videoContainerFormats = isHapEncoder
+  const videoContainerFormats = isTextureEncoder
     ? CONTAINER_FORMATS.filter(({ id }) => id === 'mov')
     : isWebCodecsEncoder && gifContainerFormat
       ? [...FrameExporter.getContainerFormats(), gifContainerFormat]
@@ -300,7 +309,7 @@ export function buildExportSettingsState(input: ExportSettingsStateInput) {
     exportModeLabel,
     exportDisabled,
     primaryExportLabel: 'Export',
-    usesBrowserProgress: isImageSequenceMode || input.encoder === 'webcodecs' || input.encoder === 'htmlvideo' || isHapEncoder,
+    usesBrowserProgress: isImageSequenceMode || input.encoder === 'webcodecs' || input.encoder === 'htmlvideo' || isTextureEncoder,
     summaryBadges: buildSummaryBadges({
       input,
       isXmlMode,
@@ -382,6 +391,12 @@ function estimateOutputSize(
       : input.width * input.height;
     const bytesPerFrame = pixels * (input.hapFormat === 'hap' ? 0.5 : 1) * 0.65;
     estimatedBitrate = bytesPerFrame * 8 * actualFps;
+  } else if (input.encoder === 'dxv') {
+    // BC1 = 0.5 byte/px on the 16x16-padded grid; DXV packing typically keeps ~60%.
+    const exportWidth = input.useCustomResolution ? input.customWidth : input.width;
+    const exportHeight = input.useCustomResolution ? input.customHeight : input.height;
+    const paddedPixels = Math.ceil(exportWidth / 16) * 16 * Math.ceil(exportHeight / 16) * 16;
+    estimatedBitrate = paddedPixels * 0.5 * 0.6 * 8 * actualFps;
   } else if (input.encoder === 'webcodecs' || input.encoder === 'htmlvideo') {
     estimatedBitrate = input.bitrate;
   } else if (input.ffmpegRateControl === 'crf') {
@@ -438,6 +453,14 @@ function getMethodMeta(
       title: 'HTMLVideo Precise',
       badge: 'Precise',
       description: 'Explicit HTMLVideo seeking for difficult timing cases.',
+    };
+  }
+
+  if (encoder === 'dxv') {
+    return {
+      title: 'DXV GPU',
+      badge: 'GPU',
+      description: 'Texture codec for Resolume (DXV 3 Normal Quality, no alpha). Checked against FFmpeg, not yet in Resolume itself.',
     };
   }
 

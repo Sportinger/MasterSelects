@@ -91,6 +91,10 @@ export function ExportAdvancedVideoSection({
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
             {display.currentCodecLabel}
           </span>
+        ) : mode.encoder === 'dxv' ? (
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+            {display.currentCodecLabel}
+          </span>
         ) : mode.encoder === 'hap' ? (
           <select
             value={video.hapFormat}

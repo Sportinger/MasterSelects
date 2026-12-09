@@ -198,6 +198,15 @@ export function ExportWorkflowSection({
           <strong>HAP</strong>
           <span>GPU texture codec for VJ and media servers, encoded on WebGPU.</span>
         </button>
+        <button
+          type="button"
+          className={`export-method-card${encoder === 'dxv' ? ' is-active' : ''}`}
+          onClick={() => onSetEncoder('dxv')}
+        >
+          <span className="export-method-chip">GPU</span>
+          <strong>DXV</strong>
+          <span>Texture codec for Resolume, normal quality without alpha.</span>
+        </button>
       </div>
       <div className="control-row export-legacy-control">
         <label>Method</label>
@@ -217,6 +226,7 @@ export function ExportWorkflowSection({
             </option>
           )}
           <option value="hap">HAP (GPU)</option>
+          <option value="dxv">DXV (GPU)</option>
         </select>
       </div>
 

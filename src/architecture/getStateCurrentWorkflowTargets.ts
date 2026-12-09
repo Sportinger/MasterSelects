@@ -11,7 +11,7 @@ export const currentWorkflowGetStateHardTargets = [
   { path: 'src/App.tsx', maxCurrentHits: 1 },
   { path: 'src/components/common/EditorPlaybackRuntimeHost.tsx', maxCurrentHits: 1 },
   { path: 'src/components/dock/useMobilePreviewLayoutFit.ts', maxCurrentHits: 1 },
-  { path: 'src/components/export/runners/hapExportRunner.ts', maxCurrentHits: 1 },
+  { path: 'src/components/export/runners/textureExportRunner.ts', maxCurrentHits: 1 },
   { path: 'src/components/panels/annotations/AnnotationsPanel.tsx', maxCurrentHits: 3 },
   { path: 'src/components/panels/color-workspace/ColorClipStrip.tsx', maxCurrentHits: 12 },
   { path: 'src/components/panels/color-workspace/ColorWorkspaceTopBar.tsx', maxCurrentHits: 2 },

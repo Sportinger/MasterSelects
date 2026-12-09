@@ -1,4 +1,4 @@
-export type ProjectExportEncoderType = 'webcodecs' | 'htmlvideo' | 'ffmpeg' | 'hap';
+export type ProjectExportEncoderType = 'webcodecs' | 'htmlvideo' | 'ffmpeg' | 'hap' | 'dxv';
 export type ProjectExportVisualMode = 'video' | 'image' | 'gif';
 export type ProjectExportImageFormat = 'png' | 'jpg' | 'webp' | 'bmp';
 export type ProjectExportImageMode = 'frame' | 'sequence';

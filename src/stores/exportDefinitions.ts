@@ -5,7 +5,7 @@ import type { DnxhrProfile, FFmpegContainer, FFmpegVideoCodec, HapFormat, ProRes
 import type { GifDither, GifLoopMode, GifPaletteMode } from '../engine/gif/gifOptions';
 import type { BatchExportData, BatchExportJob, BatchExportMediaType, BatchExportSource, ExportAudioFormat, ExportEncoderType, ExportImageFormat, ExportImageMode, ExportPreset, ExportSettings, ExportSpecialContainer, ExportStoreData, ExportVisualMode } from './exportStore';
 
-const ENCODERS: ExportEncoderType[] = ['webcodecs', 'htmlvideo', 'ffmpeg', 'hap'];
+const ENCODERS: ExportEncoderType[] = ['webcodecs', 'htmlvideo', 'ffmpeg', 'hap', 'dxv'];
 const VIDEO_CODECS: VideoCodec[] = ['h264', 'h265', 'vp9', 'av1'];
 const WEB_CONTAINERS: ContainerFormat[] = ['mp4', 'webm'];
 const FFMPEG_CONTAINERS: FFmpegContainer[] = ['mov', 'mkv', 'avi', 'mxf', 'gif'];

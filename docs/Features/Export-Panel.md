@@ -91,6 +91,7 @@ While it runs, the preview shows the frame being written.
 | **HTMLVideo Precise** | a file that Fast cannot handle; slower |
 | **FFmpeg CPU** | ProRes, DNxHR and other files for further editing |
 | **HAP GPU** | media servers and VJ software |
+| **DXV GPU** | Resolume ([DXV](./DXV.md) Normal Quality, no transparency) |
 
 FFmpeg has to load first: click **Load FFmpeg Runtime**. The editor does not react while it encodes.
 

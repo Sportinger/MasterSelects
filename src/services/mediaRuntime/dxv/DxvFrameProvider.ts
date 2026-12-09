@@ -133,6 +133,9 @@ export class DxvFrameProvider extends CodecFrameProviderBase<TexturePacket, DxvF
 
   private decoder: DxvDecodeWorkerClient | null = null;
   private lastFrame: Omit<DecodedFrame, 'frame'> | null = null;
+  private gpuFrameCount = 0;
+  private cpuFrameCount = 0;
+  private reportedPath: 'gpu' | 'cpu' | null = null;
 
   protected async initializeResources(): Promise<CodecPacketReader<TexturePacket>> {
     const sourceFactory = this.options.packetSourceFactory
@@ -157,21 +160,43 @@ export class DxvFrameProvider extends CodecFrameProviderBase<TexturePacket, DxvF
       hwAccel: this.lastFrame?.path === 'gpu' ? 'webgpu-bc' : 'cpu-worker',
       decodeQueueSize: this.decoder?.queueSize ?? 0,
       lastFrameHadAlpha: this.lastFrame?.hasAlpha ?? false,
-      ...(this.decoder?.gpuFallbackReason ? { gpuFallbackReason: this.decoder.gpuFallbackReason } : {}),
+      gpuFrameCount: this.gpuFrameCount,
+      cpuFrameCount: this.cpuFrameCount,
+      ...(this.cpuFallbackReason() ? { fallbackReason: this.cpuFallbackReason() } : {}),
     };
+  }
+
+  /** Why frames decode on the CPU, or null while the GPU path is in use (or not yet tried). */
+  private cpuFallbackReason(): string | null {
+    if (!this.gpuRequested()) return 'GPU decode is switched off (flags.dxvGpuDecode)';
+    return this.decoder?.gpuFallbackReason ?? null;
+  }
+
+  private gpuRequested(): boolean {
+    return this.options.gpu ?? flags.dxvGpuDecode;
+  }
+
+  /** One log line per file and path, so a silent GPU failure is visible (Linux/Mesa rule). */
+  private notePath(path: 'gpu' | 'cpu', format: DxvTextureFormat): void {
+    if (path === 'gpu') this.gpuFrameCount++;
+    else this.cpuFrameCount++;
+    if (this.reportedPath === path) return;
+    this.reportedPath = path;
+    const name = this.options.file.name;
+    if (path === 'gpu') {
+      log.info(`DXV "${name}" (${format}) decodes on the GPU (BC textures, verified against the CPU decode)`);
+    } else {
+      log.info(`DXV "${name}" (${format}) decodes on the CPU: ${this.cpuFallbackReason() ?? 'unknown reason'}`);
+    }
   }
 
   protected async decodePacketToFrame(packet: TexturePacket): Promise<VideoFrame> {
     const decoder = this.decoder;
     const metadata = this.packetSource?.metadata;
     if (!decoder || !metadata) throw new Error('DXV decoder is unavailable');
-    const decoded = await decoder.decode(
-      packet,
-      metadata.width,
-      metadata.height,
-      this.options.gpu ?? flags.dxvGpuDecode,
-    );
+    const decoded = await decoder.decode(packet, metadata.width, metadata.height, this.gpuRequested());
     this.lastFrame = { format: decoded.format, hasAlpha: decoded.hasAlpha, path: decoded.path };
+    this.notePath(decoded.path, decoded.format);
     return decoded.frame;
   }
 

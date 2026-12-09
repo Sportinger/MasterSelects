@@ -18,6 +18,7 @@ describe('native export alpha support', () => {
     expect(supportsNativeVideoAlpha({ ...baseSelection, ffmpegCodec: 'ffv1' })).toBe(true);
     expect(supportsNativeVideoAlpha({ ...baseSelection, ffmpegCodec: 'dnxhd', dnxhrProfile: 'dnxhr_444' })).toBe(false);
     expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'hap', hapFormat: 'hap_alpha' })).toBe(true);
+    expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'dxv', hapFormat: 'hap_alpha' })).toBe(false);
     expect(supportsNativeVideoAlpha({ ...baseSelection, encoder: 'webcodecs', ffmpegCodec: 'utvideo' })).toBe(false);
   });
 
