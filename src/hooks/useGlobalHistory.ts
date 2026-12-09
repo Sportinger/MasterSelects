@@ -2,6 +2,7 @@ import { getEditorHistoryAvailability, subscribeEditorHistoryAvailability } from
 import { getEditorRepositorySession } from '../services/project/repository/transaction/editorMutationRuntime';
 import { createCompositionHistorySignature } from './historyContentSignatures';
 import { mediaFilesHistoryMatch, timelineClipsHistoryMatch, timelineMasksHistoryMatch } from './historyContentComparison';
+import { tracksMatchIgnoringView } from '../services/project/repository/domains/trackViewFields';
 export { createCompositionHistorySignature, createTimelineClipsHistorySignature, createMediaFilesHistorySignature } from './historyContentSignatures';
 // Global history hook - initializes undo/redo system and keyboard shortcuts
 
@@ -10,7 +11,7 @@ import { useTimelineStore } from '../stores/timeline';
 import { useMediaStore } from '../stores/mediaStore';
 import { useDockStore } from '../stores/dockStore';
 import { useFlashBoardStore } from '../stores/flashboardStore';
-import { useExportStore } from '../stores/exportStore';
+import { useExportStore, type ExportStoreData } from '../stores/exportStore';
 import {
   getStoryboardProjectSnapshot,
   hydrateStoryboardProjectState,
@@ -19,14 +20,11 @@ import {
 } from '../stores/storyboardStore';
 import type {
   FlashBoardActiveGenerationRecord,
-  FlashBoardComposerState,
   FlashBoardJobState,
   FlashBoardPromptHistoryEntry,
 } from '../stores/flashboardStore';
-import type { DockLayout, DockNode, DockPanel, FloatingPanel } from '../types/dock';
 import { getShortcutRegistry } from '../services/shortcutRegistry';
 import { claimShortcut } from '../services/shortcutFocusPolicy';
-import { isAIExecutionRunning } from '../services/aiTools/executionState';
 import { layerBuilder } from '../services/layerBuilder';
 import { renderHostPort } from '../services/render/renderHostPort';
 import {
@@ -97,27 +95,6 @@ function normalizeFlashBoardRecordsForHistory(records: FlashBoardActiveGeneratio
   }));
 }
 
-function normalizeFlashBoardComposerForHistory(composer: FlashBoardComposerState) {
-  return {
-    service: composer.service ?? null,
-    providerId: composer.providerId ?? null,
-    version: composer.version ?? null,
-    outputType: composer.outputType ?? null,
-    voiceId: composer.voiceId ?? null,
-    voiceName: composer.voiceName ?? null,
-    languageOverride: composer.languageOverride ?? false,
-    languageCode: composer.languageCode ?? null,
-    outputFormat: composer.outputFormat ?? null,
-    voiceSettings: composer.voiceSettings ?? null,
-    generateAudio: composer.generateAudio ?? false,
-    multiShots: composer.multiShots ?? false,
-    multiPrompt: composer.multiPrompt ?? [],
-    startMediaFileId: composer.startMediaFileId ?? null,
-    endMediaFileId: composer.endMediaFileId ?? null,
-    referenceMediaFileIds: composer.referenceMediaFileIds ?? [],
-  };
-}
-
 function normalizeFlashBoardPromptHistoryForHistory(promptHistory: FlashBoardPromptHistoryEntry[]) {
   return promptHistory.map((entry) => ({
     kind: entry.kind,
@@ -126,46 +103,9 @@ function normalizeFlashBoardPromptHistoryForHistory(promptHistory: FlashBoardPro
   }));
 }
 
-function normalizeDockPanelForHistory(panel: DockPanel) {
-  return {
-    id: panel.id,
-    type: panel.type,
-    title: panel.title,
-  };
-}
-
-function normalizeDockNodeForHistory(node: DockNode): unknown {
-  if (node.kind === 'tab-group') {
-    return {
-      kind: node.kind,
-      id: node.id,
-      panels: node.panels.map(normalizeDockPanelForHistory),
-    };
-  }
-
-  return {
-    kind: node.kind,
-    id: node.id,
-    direction: node.direction,
-    ratio: node.ratio,
-    children: node.children.map(normalizeDockNodeForHistory),
-  };
-}
-
-function normalizeFloatingPanelForHistory(panel: FloatingPanel) {
-  return {
-    id: panel.id,
-    panel: normalizeDockPanelForHistory(panel.panel),
-    position: panel.position,
-    size: panel.size,
-  };
-}
-
-export function createDockLayoutHistorySignature(layout: DockLayout): string {
-  return JSON.stringify({
-    root: normalizeDockNodeForHistory(layout.root),
-    floatingPanels: layout.floatingPanels.map(normalizeFloatingPanelForHistory),
-  });
+/** Batch export queues without the selected job: choosing a job is view state, no undo step. */
+function batchMatchesIgnoringSelection(next: ExportStoreData['batch'], previous: ExportStoreData['batch']): boolean {
+  return JSON.stringify({ ...next, selectedJobId: null }) === JSON.stringify({ ...previous, selectedJobId: null });
 }
 
 export function useGlobalHistory() {
@@ -368,7 +308,8 @@ export function useGlobalHistory() {
           }
         }
 
-        if (curr.tracks !== prev.tracks) {
+        // A track height (view state, TRACK_VIEW_FIELDS) is no undo step on its own.
+        if (!tracksMatchIgnoringView(curr.tracks, prev.tracks)) {
           debouncedCapture('Modify track');
         } else if (curr.trackGroups !== prev.trackGroups) {
           debouncedCapture('Modify track groups');
@@ -448,38 +389,18 @@ export function useGlobalHistory() {
       { fireImmediately: false },
     );
 
-    // Subscribe to dock changes
-    const unsubDock = useDockStore.subscribe(
-      (state) => state.layout,
-      (curr, prev) => {
-        if (isHistoryCaptureSuppressed()) return;
-        if (isAIExecutionRunning()) return;
-        if (
-          curr !== prev &&
-          createDockLayoutHistorySignature(curr) !== createDockLayoutHistorySignature(prev)
-        ) {
-          debouncedCapture('Change layout');
-        }
-      },
-      { fireImmediately: false }
-    );
+    // The dock layout is view state (historyViewState.ts): changing it is no undo step.
 
     const unsubFlashBoard = useFlashBoardStore.subscribe(
       (state) => ({
         activeGenerationRecords: state.activeGenerationRecords,
-        composer: state.composer,
         promptHistory: state.promptHistory,
       }),
       (curr, prev) => {
         if (isHistoryCaptureSuppressed()) return;
 
+        // The prompt draft (composer) is view state: typing is no undo step.
         if (
-          curr.composer !== prev.composer &&
-          JSON.stringify(normalizeFlashBoardComposerForHistory(curr.composer)) !==
-            JSON.stringify(normalizeFlashBoardComposerForHistory(prev.composer))
-        ) {
-          debouncedCapture('Modify composer');
-        } else if (
           curr.activeGenerationRecords !== prev.activeGenerationRecords &&
           JSON.stringify(normalizeFlashBoardRecordsForHistory(curr.activeGenerationRecords)) !==
             JSON.stringify(normalizeFlashBoardRecordsForHistory(prev.activeGenerationRecords))
@@ -518,7 +439,6 @@ export function useGlobalHistory() {
       (state) => ({
         settings: state.settings,
         presets: state.presets,
-        selectedPresetId: state.selectedPresetId,
         batch: state.batch,
       }),
       (curr, prev) => {
@@ -526,11 +446,10 @@ export function useGlobalHistory() {
 
         if (curr.presets !== prev.presets) {
           debouncedCapture('Modify export presets');
-        } else if (curr.selectedPresetId !== prev.selectedPresetId) {
-          debouncedCapture('Select export preset');
         } else if (curr.settings !== prev.settings) {
           debouncedCapture('Modify export settings');
-        } else if (curr.batch !== prev.batch) {
+        } else if (curr.batch !== prev.batch && !batchMatchesIgnoringSelection(curr.batch, prev.batch)) {
+          // Choosing the preset or a batch job is view state; only content of the queue is a step.
           debouncedCapture('Modify batch export queue');
         }
       },
@@ -545,7 +464,6 @@ export function useGlobalHistory() {
       unsubTimeline();
       unsubMedia();
       unsubTracking();
-      unsubDock();
       unsubFlashBoard();
       unsubStoryboard();
       unsubExport();

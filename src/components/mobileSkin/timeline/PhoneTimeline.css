@@ -254,7 +254,7 @@
   z-index: 4;
 }
 
-/* 44 px touch target centred on the clip edge; the visible bar sits just outside the edge. */
+/* 44 px touch target centred on the clip edge (inside capped at a third of a short clip, PhoneTrimHandles); the visible bar sits just outside the edge. */
 .mobile-skin .phone-trim-handle {
   position: absolute;
   display: flex;
