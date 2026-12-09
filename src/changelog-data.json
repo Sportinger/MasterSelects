@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10",
+    "type": "feature",
+    "title": "MasterSelects 3.8.0",
+    "description": "New sharing window: invite in three steps, people, cloud plans as cards with their price, and what the project uses. The top bar shows the project name and where it is saved, and Saved opens a list of every place that holds the project. Uploads to the cloud show file by file and can be paused, as can downloads. A device that is alone in a project now loads originals from the cloud. The new windows stay readable in the light theme."
+  },
+  {
+    "date": "2026-12-10",
     "type": "improvement",
     "title": "MasterSelects 3.7.9",
     "description": "New look for signing in, the account and the plans: a clear Sign in button at the top right, sign-in in three steps, credits in gold, and plans that show the credits you get in large numbers."
