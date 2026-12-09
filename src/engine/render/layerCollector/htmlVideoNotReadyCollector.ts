@@ -19,11 +19,13 @@ import {
   shouldGuardPausedHtmlTargetFrames,
 } from './htmlVideoPausedFrameGuard';
 import type { HtmlVideoCollectRequest } from './htmlVideoCollector';
+import { trackPresentedFrames } from '../../texture/presentedVideoFrames';
 
 export function collectNotReadyHtmlVideo(
   request: HtmlVideoCollectRequest
 ): LayerRenderData | null {
   const { layer, video, deps, layerReuseKey, controller } = request;
+  if (!deps.isExporting) trackPresentedFrames(video);
   const targetTime = getTargetVideoTime(layer, video);
   const isDragging = useTimelineStore.getState().isDraggingPlayhead;
   scheduleBackgroundScrubPreload(video, targetTime, deps, isDragging);

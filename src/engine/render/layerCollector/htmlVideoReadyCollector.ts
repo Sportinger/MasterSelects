@@ -26,6 +26,7 @@ import {
 import { collectExportHtmlVideo } from './htmlVideoExportCollector';
 import type { HtmlVideoCollectRequest } from './htmlVideoCollector';
 import { collectSurfaceVideoFrame } from '../surfaceVideoFrame';
+import { presentedFrameProof, trackPresentedFrames } from '../../texture/presentedVideoFrames';
 
 const PLAYBACK_CACHE_CAPTURE_INTERVAL_MS = 2000;
 
@@ -49,6 +50,7 @@ export function collectReadyHtmlVideo(
 
 function collectReadyHtmlVideoFallback(request: HtmlVideoCollectRequest): LayerRenderData | null {
   const { layer, video, deps, options, videoKey, layerReuseKey, controller } = request;
+  if (!deps.isExporting) trackPresentedFrames(video);
   const currentTime = video.currentTime;
   const targetTime = getTargetVideoTime(layer, video);
 
@@ -108,6 +110,8 @@ function collectReadyHtmlVideoFallback(request: HtmlVideoCollectRequest): LayerR
     !isSettling &&
     !video.seeking &&
     Number.isFinite(currentTime) &&
+    // 'seeked' can come before the decoder presents the frame (4K: seconds); until then it is not standing.
+    presentedFrameProof(video, currentTime) !== 'contradicted' &&
     (shouldGuardPausedTargetFrames
       ? isPausedHtmlTargetMediaTimeUsable(currentTime, targetTime, pausedFrameRate)
       : currentTimeDriftSeconds <= 0.12);

@@ -2,6 +2,7 @@ import { Logger } from '../../../services/logger';
 import { vfPipelineMonitor } from '../../../services/vfPipelineMonitor';
 import { fitTextureSize, mustCopyVideo } from '../gpuUploadGuard';
 import { shouldStageHtmlVideoFrame } from '../videoFrameCopyPolicy';
+import { mayLabelPausedCopy } from '../presentedVideoFrames';
 
 const log = Logger.create('ScrubbingCache');
 
@@ -31,6 +32,8 @@ export class LastFrameCache {
 
   captureVideoFrame(video: HTMLVideoElement, ownerId?: string): boolean {
     if (video.videoWidth === 0 || video.videoHeight === 0) return false;
+    // A paused preview element that has not presented its currentTime frame yet holds another picture.
+    if (!mayLabelPausedCopy(video, video.currentTime)) return false;
 
     // Android Chromium can report a successful copy from a paused decoder
     // surface while writing only black pixels. Preserve the last known-good
@@ -92,6 +95,7 @@ export class LastFrameCache {
     if (video.videoWidth === 0 || video.videoHeight === 0 || video.readyState < 2) {
       return false;
     }
+    if (!mayLabelPausedCopy(video, video.currentTime)) return false;
 
     const width = video.videoWidth;
     const height = video.videoHeight;
@@ -134,6 +138,7 @@ export class LastFrameCache {
   }
 
   captureVideoFrameAtTime(video: HTMLVideoElement, mediaTime: number, ownerId?: string): boolean {
+    if (Number.isFinite(mediaTime) && !mayLabelPausedCopy(video, mediaTime)) return false;
     const captured = this.captureVideoFrame(video, ownerId);
     if (captured && Number.isFinite(mediaTime)) {
       this.mediaTimes.set(video, mediaTime);

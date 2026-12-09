@@ -154,6 +154,10 @@ before or after it:
 - A warning `Paused seek: the decoder has not delivered the target frame` after 4 s points at the
   decoder or the media element, not at the preview.
 - `captureFrame` returns `frameReady`; `ready: false` names the missing clips and why.
+- The old picture or black stays although `seeked` fired: the decoder has not presented the frame
+  yet. `Logger.enable('PresentedVideoFrames')` shows refused copies (`Not caching a copy the
+  decoder has not presented yet`). Before the fix such copies landed in the scrub cache as the
+  target frame (path `not-ready-scrub-cache` with the target time while `seeking` was still true).
 
 ### Drift During Playback
 
