@@ -5,23 +5,14 @@ import { createKeyframeTransformInterpolationActions } from '../../../stores/tim
 import type { TimelineClip } from '../../../types/timeline';
 import type { Keyframe } from '../../../types/keyframes';
 import { freezeAudioParameterContext } from '../../../services/parameterSources/audioParameterContext';
-import { liveAudioParameterContext, prepareAudioParameterGraphs } from '../../../services/parameterSources/audioParameterRuntime';
+import { liveAudioParameterContext } from '../../../services/parameterSources/audioParameterRuntime';
+import { prepareAudioDrivenExport } from '../../../services/parameterSources/audioDrivenExport';
 import { freezeMarkerParameterContext, usesMarkerParameters } from '../../../services/parameterSources/markerParameterContext';
 import { liveMarkerParameterContext } from '../../../services/parameterSources/markerParameterRuntime';
-import type { EffectOperatorGraph } from '../../../types/operatorGraph';
 
 /** Freeze authored parameter inputs, not DOM/GPU/media runtime handles. */
 export async function captureExportParameterState() {
-  const graphs: EffectOperatorGraph[] = [];
-  const collect = (clips: readonly Pick<TimelineClip, 'nodeGraph' | 'nestedClips'>[]) => {
-    for (const clip of clips) {
-      if (clip.nodeGraph?.parameterSources) graphs.push(clip.nodeGraph.parameterSources.graph);
-      if (clip.nestedClips) collect(clip.nestedClips);
-    }
-  };
-  collect(useTimelineStore.getState().clips);
-  for (const comp of useMediaStore.getState().compositions) collect(comp.timelineData?.clips ?? []);
-  await prepareAudioParameterGraphs(graphs);
+  await prepareAudioDrivenExport();
   const state = useTimelineStore.getState(), media = useMediaStore.getState();
   const clipKeyframes = structuredClone(state.clipKeyframes);
   const copyClip = (clip: TimelineClip): TimelineClip => {

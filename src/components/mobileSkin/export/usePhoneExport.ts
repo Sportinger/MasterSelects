@@ -8,7 +8,7 @@ import { useExportScreenWakeLock } from '../../../hooks/useExportScreenWakeLock'
 import { AudioEncoderWrapper } from '../../../engine/audio';
 import { FrameExporter } from '../../../engine/export';
 import { Logger } from '../../../services/logger';
-import { adjustmentLayerExportNotes } from '../../../services/motionDesign/adjustment/adjustmentLayerExportNotes';
+import { useExportLayerNotes } from '../../export/useExportLayerNotes';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { PhoneExportRunSpec } from './phoneExportAdvancedPlan';
@@ -157,6 +157,7 @@ export function usePhoneExport(): UsePhoneExportResult {
     return () => { active = false; };
   }, [compositionSize, probeKey]);
 
+  const layerNotes = useExportLayerNotes(clips);
   const plan = useMemo<PhoneExportPlan | null>(() => {
     if (!composition) return buildPhoneExportPlan({
       composition: null, clips: [], tracks: [], inPoint: null, outPoint: null,
@@ -170,9 +171,9 @@ export function usePhoneExport(): UsePhoneExportResult {
       inPoint,
       outPoint,
       capabilities: probed.capabilities,
-      layerNotes: adjustmentLayerExportNotes(clips),
+      layerNotes,
     });
-  }, [clips, composition, inPoint, outPoint, probeKey, probed, tracks]);
+  }, [clips, composition, inPoint, layerNotes, outPoint, probeKey, probed, tracks]);
 
   useEffect(() => {
     mountedRef.current = true;

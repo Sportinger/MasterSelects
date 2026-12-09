@@ -9,7 +9,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useTimelineStore } from '../../stores/timeline';
 import { useMediaStore } from '../../stores/mediaStore';
 import { resolveExportRange } from './exportRange';
-import { adjustmentLayerExportNotes } from '../../services/motionDesign/adjustment/adjustmentLayerExportNotes';
+import { useExportLayerNotes } from './useExportLayerNotes';
 import { supportsNativeVideoAlpha } from './exportAlphaSupport';
 import { useExportState } from './useExportState';
 import { useExportCompositionMatch } from './useExportCompositionMatch';
@@ -198,10 +198,11 @@ export function ExportPanel() {
   // Batch source jobs always cover the full source file; timeline In/Out only
   // belongs to the composition export path.
   const compositionRange = resolveExportRange({ duration, inPoint, outPoint }, useInOut);
-  // Adjustment layers in the range that render without a property or effect (named on their cards too).
-  const adjustmentNotes = useMemo(() => adjustmentLayerExportNotes(clips).filter(note => (
+  // What clips in the range render without: adjustment layer properties or effects, sound-driven nodes.
+  const allLayerNotes = useExportLayerNotes(clips);
+  const layerNotes = useMemo(() => allLayerNotes.filter(note => (
     note.startTime < compositionRange.endTime && note.startTime + note.duration > compositionRange.startTime
-  )), [clips, compositionRange.endTime, compositionRange.startTime]);
+  )), [allLayerNotes, compositionRange.endTime, compositionRange.startTime]);
   const startTime = batchActive ? 0 : compositionRange.startTime;
   const endTime = batchActive
     ? Math.max(
@@ -723,6 +724,13 @@ export function ExportPanel() {
     );
   }
 
+  // Beside the Export button and during the run, so it is seen before, while and after exporting.
+  const layerNotesView = !batchActive && !isBatchRunning && (isVideoMode || isImageMode) && layerNotes.length > 0 && (
+    <div className="export-inline-note export-inline-note-warning" role="status" data-testid="export-layer-notes">
+      {layerNotes.map(note => <p key={`${note.clipId}:${note.note}`}>{note.note}</p>)}
+    </div>
+  );
+
   return (
     <div
       className="export-panel"
@@ -780,12 +788,6 @@ export function ExportPanel() {
 
               {(isVideoMode || isImageMode) && <ExportRenderQualitySection />}
 
-              {!batchActive && (isVideoMode || isImageMode) && adjustmentNotes.length > 0 && (
-                <div className="export-inline-note export-inline-note-warning" role="status" data-testid="export-adjustment-notes">
-                  {adjustmentNotes.map(note => <p key={note.clipId}>{note.note}</p>)}
-                </div>
-              )}
-
               <BatchExportQueue
                 jobs={batch.jobs}
                 selectedJobId={batch.selectedJobId}
@@ -805,6 +807,7 @@ export function ExportPanel() {
             </div>
           </div>
           <div className="export-bottom-stack">
+            {layerNotesView}
             {storageShortfall && <ExportStorageNotice shortfall={storageShortfall} />}
             {error && <div className="export-error" role="alert">{error}</div>}
             <ExportActionFooter
@@ -816,18 +819,21 @@ export function ExportPanel() {
           </div>
         </>
       ) : (
-        <ExportProgressView
-          encoder={encoder}
-          progress={progress}
-          ffmpegProgress={ffmpegProgress}
-          exportPhase={exportPhase}
-          usesBrowserProgress={usesBrowserProgress}
-          isImageSequenceMode={isImageSequenceMode}
-          isGifMode={isGifMode}
-          formatTime={formatTime}
-          onCancel={handleCancel}
-          onFinishEarly={handleFinishEarly}
-        />
+        <>
+          {layerNotesView}
+          <ExportProgressView
+            encoder={encoder}
+            progress={progress}
+            ffmpegProgress={ffmpegProgress}
+            exportPhase={exportPhase}
+            usesBrowserProgress={usesBrowserProgress}
+            isImageSequenceMode={isImageSequenceMode}
+            isGifMode={isGifMode}
+            formatTime={formatTime}
+            onCancel={handleCancel}
+            onFinishEarly={handleFinishEarly}
+          />
+        </>
       )}
     </div>
   );

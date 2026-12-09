@@ -50,13 +50,12 @@ export async function analyzeAudioParameterSource(audioClipId: string): Promise<
   await prepareSourceLoudness(availableClips().find(clip => clip.id === audioClipId), { explicit: true });
 }
 
-export async function prepareAudioParameterGraphs(graphs: readonly EffectOperatorGraph[]): Promise<void> {
-  const ids = new Set(graphs.flatMap(graph => graph.nodes).filter(node => node.operator === 'control.audio-envelope')
-    .map(node => String(node.constants?.audioClipId ?? '')).filter(Boolean));
+export async function prepareAudioParameterSources(audioClipIds: readonly string[]): Promise<void> {
+  const ids = new Set(audioClipIds.filter(Boolean));
   if (!ids.size) return;
   const clips = availableClips();
   await Promise.all([...ids].map(async id => {
     const loudness = await prepareSourceLoudness(clips.find(clip => clip.id === id));
-    if (loudness.status !== 'ready') log.warn('Export renders without an Audio Envelope source', { audioClipId: id, reason: loudness.message });
+    if (loudness.status !== 'ready') log.warn('Export renders without a sound-driven source', { audioClipId: id, reason: loudness.message });
   }));
 }

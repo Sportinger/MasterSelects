@@ -33,6 +33,7 @@ import {
   reportExportParallelDecodeResources,
   reportExportRunJob,
 } from '../../services/timeline/exportRuntimeReporting';
+import { prepareAudioDrivenExport } from '../../services/parameterSources/audioDrivenExport';
 import { readTimelineRuntimeState } from '../../services/timeline/timelineRuntimeCoordinator';
 
 const log = Logger.create('ExportHelpers');
@@ -105,6 +106,7 @@ export class FFmpegFrameRenderer {
       this.mediaCompositions = preparation.mediaCompositions;
       this.reportPreparedRuntimeResources(true);
       await prepareTransitionCompositionsForExport();
+      await prepareAudioDrivenExport();
 
       const { tracks, trackGroups } = readTimelineRuntimeState(useTimelineStore);
       initializeLayerBuilder(resolveEffectiveTracks(tracks, trackGroups));

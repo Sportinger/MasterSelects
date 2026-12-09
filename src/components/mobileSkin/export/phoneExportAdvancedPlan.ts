@@ -85,7 +85,7 @@ export interface PhoneAdvancedContext {
   selectedClipIds: ReadonlySet<string> | readonly string[];
   playhead: number;
   capabilities: PhoneExportBrowserCapabilities;
-  /** What layers render without (adjustment layers, adjustmentLayerExportNotes); notes overlapping the range are shown. */
+  /** What layers render without (useExportLayerNotes); notes overlapping the range are shown. */
   layerNotes?: readonly { startTime: number; duration: number; note: string }[];
 }
 

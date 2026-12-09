@@ -46,16 +46,20 @@ const failures = new Map<string, Failure>();
 const wanted = new Set<string>();
 const listeners = new Set<() => void>();
 let revision = 0;
+let changes = 0;
 let analysisQueue: Promise<unknown> = Promise.resolve();
 
 /** Counts analyses that became available. */
 export function getSourceLoudnessRevision(): number { return revision; }
+/** Counts every status change, failures included. */
+export function getSourceLoudnessChanges(): number { return changes; }
 export function subscribeSourceLoudness(listener: () => void): () => void {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
 
 function changed(): void {
+  changes += 1;
   for (const listener of listeners) listener();
   renderHostPort.requestRender();
 }

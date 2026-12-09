@@ -52,7 +52,7 @@ export interface PhoneExportPlanInput {
   inPoint: number | null;
   outPoint: number | null;
   capabilities: PhoneExportCapabilities;
-  /** What layers render without (adjustment layers, adjustmentLayerExportNotes); notes overlapping the range are shown. */
+  /** What layers render without (useExportLayerNotes); notes overlapping the range are shown. */
   layerNotes?: readonly { startTime: number; duration: number; note: string }[];
 }
 
