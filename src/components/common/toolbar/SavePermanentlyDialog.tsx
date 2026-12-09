@@ -8,6 +8,7 @@ import { FolderCopyUnverifiedError } from '../../../services/project/permanentSa
 import { canMoveTemporaryProjects, needsHomeScreenStep, resolvePermanentSaveDestinations } from '../../../services/project/permanentSave/permanentSaveOptions';
 import { HEADLINE, MESSAGES, PRIMARY, secondaryOption, whyLine, type ListedDestination, type Notice, type SavePermanentlyVariant } from './savePermanentlyCopy';
 import { SavePermanentlyHomeScreenStep } from './SavePermanentlyHomeScreenStep';
+import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import type { PermanentSaveStatus } from './usePermanentSaveStatus';
 import { useSavePermanentlyEnvironment } from './useSavePermanentlyEnvironment';
 import '../ProjectNameDialog.css';
@@ -197,6 +198,7 @@ export function SavePermanentlyDialog({ status, projectName, onClose, createProj
           <h2 id={titleId}>{HEADLINE[variant]}</h2>
         </div>
         {why && <p className="save-permanently-why">{why}</p>}
+        {(variant === 'temporary' || variant === 'not-safe') && <SharedCopyNote className="save-permanently-why" />}
         {status.activeTemporary && <label className="save-permanently-name">Name
           <input value={name} disabled={busy !== null} onChange={event => setName(event.target.value)} />
         </label>}
