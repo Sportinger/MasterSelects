@@ -77,6 +77,8 @@ export function projectSharedChanges(changes: readonly LogicalEntityChange[], en
     if (Object.keys(patch).length) getRepositoryStore('media')!.setState(patch);
     const active = media.activeCompositionId, next = active ? is.get(active) : undefined;
     if (active && next?.timelineData && focus.compositions.has(active)) patchTimeline(active, was.get(active)?.timelineData, next.timelineData, entities, reload, removed);
+    // Rendered frames (RAM preview, bakes) of the open composition show the state before this change.
+    if (focus.media.length || touched.some(id => id === active) || touched.length && timelineState().clips.some(clip => clip.isComposition)) timelineState().invalidateCache();
   });
   removed.forEach(releaseClipTreeRuntimeBindings);
   for (const clip of reload) void reloadClip(clip);
