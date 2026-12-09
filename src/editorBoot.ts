@@ -6,10 +6,13 @@ import { getStemSeparationService } from './services/audio/stemSeparation';
 import { startEditorAgentTimelinePersistence } from './services/agentTimeline/runtime/persistence/editorPersistenceBootstrap';
 import { ensureMetronomeScheduler } from './services/audio/metronomeScheduler';
 import { pruneExportSpills } from './engine/export/exportDiskSpill';
+import { installDiagnosticKnownNames } from './services/diagnostics/diagnosticKnownNames';
 
 // Runtime diagnostics and the error reporter are installed by
 // `src/bootDiagnostics.ts` (first import of main.tsx), before this chunk loads.
 startEditorAgentTimelinePersistence();
+// Error reports replace the project's own names exactly; the pattern rules cover what the stores do not know.
+installDiagnosticKnownNames();
 
 function warmNativeHelper(): void {
   if (typeof window === 'undefined') {

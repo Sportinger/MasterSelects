@@ -111,7 +111,7 @@ async function commitPremiereProjects(
       if (error instanceof DOMException && error.name === 'AbortError') {
         log.info(`Premiere project import cancelled: ${file.name}`);
       } else {
-        log.error(`Premiere project import failed: ${file.name}`, error);
+        log.error(`Premiere project import failed for file "${file.name}"`, error);
         analytics.trackFailure(error, 'project_processing');
       }
     } finally {
@@ -173,7 +173,7 @@ async function importSignalEntries(
       binding.run(() => commitSignalAsset(set, signalAsset));
       imported.push(signalAsset);
     } catch (err) {
-      log.error(`Signal import failed: ${entry.file.name}`, err);
+      log.error(`Signal import failed for file "${entry.file.name}"`, err);
       analytics.trackFailure(err, 'signal_processing');
     }
   }
@@ -208,7 +208,7 @@ async function importModelSequences(
       finalizeImportedMediaFile(set, get, sequenceId, result);
       imported.push(result);
     } catch (err) {
-      log.error(`Sequence import failed: ${sequence.displayName}`, err);
+      log.error(`Sequence import failed for sequence "${sequence.displayName}"`, err);
       analytics.trackFailure(err, 'sequence_processing', sequence.entries.length);
       set((state) => ({
         files: state.files.filter((f) => f.id !== sequenceId || f.file !== sequence.entries[0]?.file),
@@ -246,7 +246,7 @@ async function importGaussianSplatSequences(
       finalizeImportedMediaFile(set, get, sequenceId, result);
       imported.push(result);
     } catch (err) {
-      log.error(`Sequence import failed: ${sequence.displayName}`, err);
+      log.error(`Sequence import failed for sequence "${sequence.displayName}"`, err);
       analytics.trackFailure(err, 'sequence_processing', sequence.entries.length);
       set((state) => ({
         files: state.files.filter((f) => f.id !== sequenceId || f.file !== sequence.entries[0]?.file),

@@ -24,9 +24,14 @@ The user-facing disclosure lives in the privacy pages. The preference itself is 
 
 ## Operational diagnostics
 
-Operational diagnostics are the error-tracking channel. Unlike product
-analytics they are not opt-out and they carry the actual failure content,
-because their purpose is debugging real sessions. AI-generation lifecycle
+Operational diagnostics are the error-tracking channel. They carry the actual
+failure content, because their purpose is debugging real sessions, but they
+follow the same choice as product analytics: **Settings > General > Privacy >
+Share product usage and error reports**, Do Not Track and Global Privacy Control.
+While that is off, `diagnosticReporter` queues and sends nothing and drops what
+is already queued. Reports carry no device ID, only the tab's session ID; a
+device ID that older builds stored (`ms.diagnostics.device`) is deleted at
+install (`tests/unit/diagnosticReporterPrivacy.test.ts`). AI-generation lifecycle
 events additionally reference a provider task ID, but the Pages Function accepts
 them only when that task belongs to the signed-in account.
 
@@ -56,7 +61,7 @@ a cross-build fingerprint (normalized message plus top frame, with chunk hashes,
 line numbers, URLs, and IDs removed), a repeat count, page path (path only;
 query strings and fragments are dropped by the client and again by the server,
 the referrer is reduced to its origin), session ID
-(`sessionStorage`), device ID (`localStorage`), app version,
+(`sessionStorage`; no device ID), app version,
 browser/platform/device class, a context object (user agent, viewport, screen,
 CPU and RAM hints, JS heap, connection, online/visibility, uptime, WebGPU
 adapter, storage estimate) and the last 30 console/log breadcrumbs.
@@ -64,6 +69,30 @@ On Chromium the context also carries the user-agent client hints that the
 frozen user agent hides (`userAgentData.platformVersion`, `model`,
 `architecture`, `bitness`, `fullVersionList`), so Windows 10/11, the macOS
 version and the Android model are known.
+
+**No names.** Before a report is queued, the reporter masks message, stack, breadcrumbs and context
+(`src/services/diagnostics/diagnosticNameMask.ts`) in two layers:
+
+1. *Known names, exactly.* `installDiagnosticKnownNames` (`diagnosticKnownNames.ts`, started in
+   `editorBoot.ts`) supplies the names of media files and their paths, folders, compositions, clips, tracks and
+   the project. They are replaced as whole words, longest first, with and without extension (`<file>.mov`,
+   `<name>`); names under 3 characters and defaults such as "Video 1" are skipped. The list is cached and rebuilt
+   when the stores change; a failing supplier never stops a report.
+2. *Patterns, for what the project does not know.* A file token takes every word before it back to the last
+   word of the message ("decode", "write", "failed", "Datei", ...) or a separator, so `Failed to decode Mein
+   Interview 3.mp4` becomes `Failed to decode <file>.mp4`; prepositions and nouns are masked with the name.
+   Quoted names after clip, file, project, source and similar words become `"<name>"` even without extension;
+   paths (also with spaces and drive letters) become `<path>/`; `name`, `title`, `label`, `fileName`, `path`
+   and similar fields become `<name>` except error class names. Ids, numbers, stack frames, app assets under
+   `/assets/`, codec strings, mime types and the GPU startup data in `context.webgpu` stay.
+
+The interface and the local console keep the names. Log texts that reach reports quote a name after the word
+for it (`file "…"`), which the pattern layer always removes; `diagnosticNameMask.test.ts` checks this for
+the import, project storage and composition modules. `POST /api/analytics/diagnostics` applies the pattern
+layer again for older cached builds (it does not know the project). The fingerprint masks before its other
+normalization, so one failure is one group whatever file it hit, and a message without names keeps its old
+fingerprint. Measured on 2026-12-09 against the stored reports: after the pattern layer alone, no row had a
+word that is not part of the message directly in front of a masked file.
 
 `context.webgpu.startup` (`src/services/diagnostics/gpuStartupProbe.ts`) records
 what WebGPU startup tried: each adapter request with its result (`ok`, `null`,

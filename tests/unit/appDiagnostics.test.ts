@@ -315,3 +315,23 @@ describe('runtime device classification', () => {
     }, 412)).toEqual({ browser: 'chrome', deviceClass: 'mobile', platform: 'android' });
   });
 });
+
+// Older cached builds send names unmasked; the route masks them with the same rules before storing.
+describe('app diagnostics route without names', () => {
+  it('masks file names in message, stack, breadcrumbs and context sent by an older client', async () => {
+    const inserted: unknown[][] = [];
+    await onRequest(makeContext({ body: { events: [validRuntimeEvent({
+      breadcrumbs: [{ level: 'WARN', message: '[Import] {"fileName":"Anna 3.mov"} Raw/Anna 3.mov', source: 'console', t: '2026-09-02T10:00:00.000Z' }],
+      context: { extra: { clipName: 'Anna', mediaFileId: 'm-1' }, pageUrl: '/editor' },
+      message: "Export failed: 'Anna 3.mov' has no video track",
+      stack: "Error: Export failed: 'Anna 3.mov' has no video track\n    at run (https://www.masterselects.com/assets/index-D_85E1W0.js:1:2)",
+    })] } }, inserted));
+    const row = inserted[0] ?? [];
+    expect(row[COLUMN.message]).toBe("Export failed: '<file>.mov' has no video track");
+    expect(row[COLUMN.stack]).toContain("'<file>.mov'");
+    expect(row[COLUMN.stack]).toContain('/assets/index-D_85E1W0.js');
+    expect(String(row[COLUMN.contextJson])).not.toContain('Anna');
+    expect(String(row[COLUMN.contextJson])).toContain('m-1');
+  });
+});
+

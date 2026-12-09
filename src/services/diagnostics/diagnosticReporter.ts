@@ -28,12 +28,47 @@ import {
 import {
   collectDiagnosticBreadcrumbs,
   collectDiagnosticContext,
-  getDiagnosticDeviceId,
+  forgetDiagnosticDeviceId,
   getDiagnosticSessionId,
   primeDiagnosticContext,
   type DiagnosticBreadcrumb,
   type DiagnosticContext,
 } from './diagnosticContext';
+import { isProductAnalyticsEnabled, subscribeProductAnalyticsPreference } from '../productAnalytics/privacy';
+import { createKnownNameMatcher, maskDiagnosticText, maskDiagnosticValue, type KnownNameMatcher } from './diagnosticNameMask';
+
+/** Returns the names the editor knows right now; must be cheap and return the same array while nothing changed. */
+export type DiagnosticKnownNamesSupplier = () => readonly string[];
+
+let knownNamesSupplier: DiagnosticKnownNamesSupplier | null = null;
+let knownNamesSource: readonly string[] | null = null;
+let knownNamesMatcher: KnownNameMatcher | null = null;
+let knownNamesModuleCount = -1;
+
+/** Registered by the editor once its stores exist (src/services/diagnostics/diagnosticKnownNames.ts). */
+export function setDiagnosticKnownNamesSupplier(supplier: DiagnosticKnownNamesSupplier | null): void {
+  knownNamesSupplier = supplier;
+  knownNamesSource = null;
+  knownNamesMatcher = null;
+}
+
+/** The matcher for the current names. A failing supplier never stops a report: the pattern rules still run. */
+function currentKnownNames(): KnownNameMatcher | null {
+  if (!knownNamesSupplier) return null;
+  try {
+    const names = knownNamesSupplier();
+    // Log module names ("ExportRunController") stay readable even when a clip carries the same name.
+    const modules = Logger.modules?.() ?? [];
+    if (names !== knownNamesSource || modules.length !== knownNamesModuleCount) {
+      knownNamesSource = names;
+      knownNamesModuleCount = modules.length;
+      knownNamesMatcher = createKnownNameMatcher(names, modules);
+    }
+    return knownNamesMatcher;
+  } catch {
+    return null;
+  }
+}
 
 type DiagnosticKind = 'ai_generation' | 'client_runtime';
 type DiagnosticOutcome = 'started' | 'succeeded' | 'failed' | 'cancelled';
@@ -71,7 +106,6 @@ interface QueuedDiagnosticEvent extends DiagnosticEventInput {
   attempts: number;
   browser: string;
   deviceClass: string;
-  deviceId: string;
   id: string;
   occurredAt: string;
   pagePath?: string;
@@ -153,6 +187,15 @@ class DiagnosticReporter {
     if (this.installed || typeof window === 'undefined') return;
     this.installed = true;
     primeDiagnosticContext();
+    // Error reports carry only the tab's session id; a device id from older builds is deleted.
+    forgetDiagnosticDeviceId();
+    // They follow the same choice as product analytics (Settings > General > Privacy, Do Not Track,
+    // Global Privacy Control): while it is off nothing is queued or sent.
+    const applyPreference = () => {
+      if (!isProductAnalyticsEnabled()) this.queue.length = 0;
+    };
+    applyPreference();
+    subscribeProductAnalyticsPreference(applyPreference);
     setRuntimeDiagnosticSink((entry) => this.handleRuntimeEntry(entry));
     setLoggerDiagnosticErrorSink((entry) => this.handleLoggerEntry(entry, false));
     // Errors logged before this module was evaluated are still in the Logger
@@ -162,12 +205,14 @@ class DiagnosticReporter {
 
   reportRuntimeError(report: RuntimeErrorReport): void {
     if (typeof window === 'undefined') return;
-    const message = report.message.trim() || `[${report.stage}]`;
+    const known = currentKnownNames();
+    // Masked before grouping: one failure stays one group whatever file or clip it hit.
+    const message = maskDiagnosticText(report.message.trim(), known) || `[${report.stage}]`;
     const descriptor = {
       component: report.component,
       errorName: report.errorName,
       message,
-      stack: report.stack,
+      stack: report.stack && maskDiagnosticText(report.stack, known),
       stage: report.stage,
     };
     const fingerprint = buildRuntimeFingerprint(descriptor);
@@ -200,6 +245,10 @@ class DiagnosticReporter {
   }
 
   async flush(keepalive: boolean): Promise<void> {
+    if (!isProductAnalyticsEnabled()) {
+      this.queue.length = 0;
+      return Promise.resolve();
+    }
     if (this.queue.length === 0) return this.flushPromise ?? Promise.resolve();
     if (this.flushPromise && !keepalive) return this.flushPromise;
     if (this.flushTimer) clearTimeout(this.flushTimer);
@@ -243,14 +292,20 @@ class DiagnosticReporter {
   }
 
   private enqueue(input: DiagnosticEventInput): void {
+    if (!isProductAnalyticsEnabled()) return;
     const runtime = getRuntimeDeviceContext();
+    const known = currentKnownNames();
     this.queue.push({
       ...input,
+      // The one place names leave: the UI and the local console keep them, the report does not.
+      breadcrumbs: input.breadcrumbs && maskDiagnosticValue(input.breadcrumbs, known),
+      context: input.context && maskDiagnosticValue(input.context, known),
+      message: input.message && maskDiagnosticText(input.message, known),
+      stack: input.stack && maskDiagnosticText(input.stack, known),
       appVersion: APP_VERSION,
       attempts: 0,
       browser: runtime.browser,
       deviceClass: runtime.deviceClass,
-      deviceId: getDiagnosticDeviceId(),
       id: eventId(),
       occurredAt: new Date().toISOString(),
       // Path only; campaign and ad-click query parameters are not diagnostics.
