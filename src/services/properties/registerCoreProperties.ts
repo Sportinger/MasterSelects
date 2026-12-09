@@ -18,11 +18,14 @@ import { getVectorDescriptorForPath, getVectorDescriptorsForClip } from './vecto
 import { getMotionDescriptorForPath, getMotionDescriptorsForClip } from './motionDesignProperties';
 import { getFlockDescriptorForPath, getFlockDescriptorsForClip } from './flockProperties';
 import { getTextDescriptorForPath, getTextDescriptorsForClip } from './textProperties';
+import { getSceneObjectDescriptorForPath, getSceneObjectDescriptorsForClip } from './sceneObjectProperties';
 
 export function registerCoreProperties(registry: PropertyRegistry = propertyRegistry): PropertyRegistry {
   registerTransformProperties(registry);
   registry.registerResolver('camera', getCameraDescriptorForPath);
   registry.registerProvider('camera', getCameraDescriptorsForClip);
+  registry.registerResolver('scene-object', getSceneObjectDescriptorForPath);
+  registry.registerProvider('scene-object', getSceneObjectDescriptorsForClip);
   registry.registerResolver('text', getTextDescriptorForPath);
   registry.registerProvider('text', getTextDescriptorsForClip);
   registerEffectTemplates(registry);

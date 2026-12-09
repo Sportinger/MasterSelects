@@ -46,6 +46,28 @@ const frames = await agent.getFramesAtTimes({ times: [0, 1, 2] });
 | `schema(name)` | one tool with its parameters |
 | `call(name, args, options)` | the tool's result; `warnings` names arguments the tool does not know |
 
+### Build and change clips
+
+Four tools work the same way for every clip type: camera, light, model, shape, solid, text and video.
+
+```js
+const light = await agent.call('createClip', {
+  type: 'light', startTime: 0, duration: 4, properties: { 'light.intensity': 3, 'light.color': '#ffd2a0' },
+});
+const { data } = await agent.call('describeClip', { clipId: light.data.clipId, group: 'Light' });
+await agent.call('setClipProperties', { clipId: light.data.clipId, values: { 'light.kind': 'panel', opacity: 0.8 } });
+await agent.call('setKeyframes', { clipId: light.data.clipId, property: 'light.intensity', keyframes: [[0, 0], [1.5, 4, 'ease-out']] });
+```
+
+| Tool | What it does |
+|---|---|
+| `describeClip` | Lists every property of the clip with its unit, range, current value, keyframe count and whether you can set or animate it. |
+| `setClipProperties` | Sets several properties in one undo step. One unknown path or wrong value fails the whole call, names similar paths and changes nothing. |
+| `setKeyframes` | Replaces the whole animation of one property in one undo step; `[]` removes it. |
+| `createClip` | Creates the clip and sets its `properties` in one undo step. If a property is refused, the new clip does not stay. |
+
+A property that another tool owns (speed, colour correction, masks) says which tool to use instead. A value that has keyframes still changes, and the result warns that the keyframes decide it during playback.
+
 Every call answers within two minutes: a tool that takes longer comes back as an error saying it may still be running. Pass `{ timeoutMs }` as the third argument (up to 30 minutes) for longer work.
 
 The editor tab can stay in the background. The browser pauses drawing there, so `captureFrame` and `getFramesAtTimes` render their frames directly and add `hiddenTab: true` to the result; hidden tabs also run timers more slowly, so captures take a few seconds longer.
