@@ -47,13 +47,13 @@ migrations_dir = "migrations"
 binding = "KV"
 id = "5ff7a2132b3d4b4899702e0bd946fb6b"
 
-# Media of shared projects in the cloud (functions/lib/cloudMedia.ts), part `cloud-media` of COLLAB_FEATURES. Switched
-# on once the bucket exists (EU jurisdiction: `wrangler r2 bucket create masterselects-collab-media-preview --jurisdiction eu`);
-# a binding to a missing bucket would break the deploy, so it stays a comment until then. Needs migration 0033.
-# [[env.preview.r2_buckets]]
-# binding = "COLLAB_MEDIA"
-# bucket_name = "masterselects-collab-media-preview"
-# jurisdiction = "eu"
+# Media of shared projects in the cloud (functions/lib/cloudMedia.ts), sealed on the devices; used only while the part
+# `cloud-media` of COLLAB_FEATURES is on. The bucket is in the EU jurisdiction, its default rule aborts unfinished
+# multipart uploads after 7 days. Needs migration 0033.
+[[env.preview.r2_buckets]]
+binding = "COLLAB_MEDIA"
+bucket_name = "masterselects-collab-media-preview"
+jurisdiction = "eu"
 
 [env.preview.vars]
 ENVIRONMENT = "preview"
@@ -61,7 +61,8 @@ ENVIRONMENT = "preview"
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. The preview has the same ones as production.
 # Cloud storage (`cloud`): its daily run is the room worker's (workers/collab-room/wrangler.toml, PREVIEW_DB).
-COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud"
+# Media in the cloud (`cloud-media`) only here for now, not in production, until the phase 2 run passed.
+COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
@@ -94,13 +95,13 @@ migrations_dir = "migrations"
 binding = "KV"
 id = "daadda485425465791a1c83afc48be67"
 
-# Media of shared projects in the cloud (functions/lib/cloudMedia.ts), part `cloud-media` of COLLAB_FEATURES. Switched
-# on once the bucket exists (EU jurisdiction: `wrangler r2 bucket create masterselects-collab-media --jurisdiction eu`);
-# a binding to a missing bucket would break the deploy, so it stays a comment until then. Needs migration 0033.
-# [[env.production.r2_buckets]]
-# binding = "COLLAB_MEDIA"
-# bucket_name = "masterselects-collab-media"
-# jurisdiction = "eu"
+# Media of shared projects in the cloud (functions/lib/cloudMedia.ts), sealed on the devices; used only while the part
+# `cloud-media` of COLLAB_FEATURES is on. The bucket is in the EU jurisdiction, its default rule aborts unfinished
+# multipart uploads after 7 days. Needs migration 0033.
+[[env.production.r2_buckets]]
+binding = "COLLAB_MEDIA"
+bucket_name = "masterselects-collab-media"
+jurisdiction = "eu"
 
 [env.production.vars]
 ENVIRONMENT = "production"

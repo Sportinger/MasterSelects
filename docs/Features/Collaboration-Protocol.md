@@ -385,8 +385,9 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
 ### Media in the cloud
 
 Part `cloud-media` of `COLLAB_FEATURES`, needs `cloud`; unannounced like it. A project kept in the cloud also keeps the
-media of its devices there, in an R2 bucket per Pages project (binding `COLLAB_MEDIA`, EU jurisdiction, commented in
-`wrangler.toml` until the buckets exist; without the binding the route answers 404 and nothing goes up). The cloud
+media of its devices there, in an R2 bucket per Pages project (binding `COLLAB_MEDIA`: `masterselects-collab-media-preview` and
+`masterselects-collab-media`, both in the EU jurisdiction; without the binding the route answers 404 and nothing goes
+up). On in the preview only, not yet in production. The cloud
 acts like one more device of the room: `askAll` asks the devices first and the cloud after them (`cloudSource.ts`).
 
 - **What goes up:** for every shared file its info (the offer), the preview pieces of video and sound, pictures, and
@@ -416,8 +417,8 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   when the project left the cloud. The rest goes at least 30 days after the originals (`MEDIA_REST_DAYS`), and only
   once the room itself is removed. Each step only after a confirmed message to the operator (room id, size, step),
   24 h later, never while held, at most 20 deletions a run. An unpaid room is deleted only after its originals and
-  those 30 days, and the operator hears of it again the day before. The worker needs the bindings `MEDIA` and
-  `PREVIEW_MEDIA`; without them the run keeps everything and says so.
+  those 30 days, and the operator hears of it again the day before. The worker has the bindings `MEDIA` and
+  `PREVIEW_MEDIA`; without one the run keeps everything of that database and says so.
 - **Not proven yet (phase 2, real R2):** the body limit of Pages Functions with a 64-MiB part, two networks, an upload
   aborted at 40 %, no plain text in the bucket, and the removal order against real objects.
 - Tests: `cloudMediaRoute.test.ts` (Miniflare with real R2 and D1), `collabCloudMedia.test.ts` (sealing, upload,
