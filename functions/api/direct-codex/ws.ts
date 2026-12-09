@@ -27,7 +27,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
 
   const principal = getAiUser(context);
   if (!principal) {
-    return json({ error: 'authentication_required' }, { status: 401 });
+    return json({
+      error: 'authentication_required',
+      message: 'Sign in or load /api/me first: a WebSocket upgrade does not start a guest session.',
+    }, { status: 401 });
   }
 
   const token = context.env.KERNEL_AUTH_TOKEN?.trim();

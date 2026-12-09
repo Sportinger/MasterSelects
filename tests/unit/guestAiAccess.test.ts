@@ -160,6 +160,25 @@ describe('guest AI access', () => {
     expect(state.ledger).toHaveLength(1);
   });
 
+  it('a WebSocket upgrade lookup (mint: false) uses an existing cookie but never mints or spends the address budget', async () => {
+    const { env, state } = createEnv();
+    for (let attempt = 0; attempt < GUEST_MINT_RATE_LIMIT.limit + 5; attempt += 1) {
+      expect(await ensureGuestAccess(env, guestRequest('203.0.113.9'), { mint: false })).toBeNull();
+    }
+    expect(state.guests.size).toBe(0);
+    expect(state.ledger).toHaveLength(0);
+
+    const minted = await ensureGuestAccess(env, guestRequest('203.0.113.9'));
+    expect(minted?.setCookie).toBeTruthy();
+    const upgrade = await ensureGuestAccess(
+      env,
+      guestRequest('203.0.113.9', { Cookie: minted!.setCookie!.split(';')[0] }),
+      { mint: false },
+    );
+    expect(upgrade).toEqual({ setCookie: null, user: minted!.user });
+    expect(state.guests.size).toBe(1);
+  });
+
   it('refuses to mint a guest without an attributable client address outside local development', async () => {
     const { env, state } = createEnv();
 
