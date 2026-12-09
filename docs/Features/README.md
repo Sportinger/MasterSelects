@@ -251,7 +251,12 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [3D Layers](./3D-Layers.md) | Shared-scene path, native Gaussian splats, cameras, and splat effectors |
+| [3D layers](./3D-Layers.md) | Put clips into space: planes, models, 3D text, camera, lights and Gaussian splats in one scene |
+| [Pictures, models and text in 3D](./3D-Objects.md) | Clips on planes, imported models, shapes and 3D text, the handles in the preview, the projector track |
+| [Camera and lights](./3D-Camera-Lights.md) | Fly the camera, look from outside in Edit, Camera Shake, Physical Camera, point, panel and environment lights |
+| [Gaussian splats](./Gaussian-Splats.md) | 3D scans of soft dots: import, the Gaussian tab, 3D Effector, Splat Exploration, very large scans |
+| [3D internals](./3D-Internals.md) | Shared native scene, composition planes and source regions, projector, model import, gizmo, camera navigation, lights, export, key files |
+| [Gaussian splats: inside](./Gaussian-Splat-Internals.md) | Splat Exploration graph and operators, splat rendering, streamed LOD packages, effectors, budgets |
 | [Flock Clips](./Flock-Clips.md) | GPU particle swarms defined by an editable node graph: presets, Properties/Node Workspace editing, source-time keyframes, deterministic seek, precompute cache, links/trails/glyphs, and export |
 | [Weave](./Weave.md) | Curve-node fabric, knots and threading, fiber rendering (Hashed, 4x Coverage, Analytic), shadows and cloth |
 | [Path Tracing](./Path-Tracing.md) | Path traced 3D scene: fiber BVH, hair BSDF, ReSTIR, radiance cache, SVGF and upscaler preview, OIDN, export Render Quality, physical camera |

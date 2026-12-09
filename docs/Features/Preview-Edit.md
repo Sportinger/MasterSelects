@@ -38,7 +38,7 @@ One finger drags layers, masks and the arrows and rings of 3D objects. Two finge
 
 ## 3D scenes
 
-In a 3D composition, drag on the picture to fly the scene camera: left turns around, **Shift** + left or the middle button moves, right looks around. **W A S D Q E** fly. More: [3D layers](./3D-Layers.md#scene-camera).
+In a 3D composition, drag on the picture to fly the scene camera: left turns around, **Shift** + left or the middle button moves, right looks around. **W A S D Q E** fly. More: [Camera and lights](./3D-Camera-Lights.md#fly-the-camera).
 
 In Edit mode a 3D scene gets its own editor camera, so you can look at the timeline camera from outside without moving it.
 

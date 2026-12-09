@@ -7,6 +7,30 @@
     "/docs/features/scene-cut-detection/": "/docs/features/proxy-system/#scene-cuts"
   },
   "anchors": {
+    "/docs/features/3d-layers/": {
+      "3d-features": "/docs/features/3d-internals/#3d-features",
+      "3d-model-import": "/docs/features/3d-internals/#3d-model-import",
+      "3d-morph": "/docs/features/3d-internals/#3d-morph",
+      "3d-surface": "/docs/features/3d-internals/#3d-surface",
+      "additive-camera-shake": "/docs/features/3d-internals/#additive-camera-shake",
+      "composition-planes-and-source-regions": "/docs/features/3d-internals/#composition-planes-and-source-regions",
+      "export": "/docs/features/3d-internals/#export",
+      "gaussian-splats": "/docs/features/gaussian-splat-internals/#gaussian-splats",
+      "key-files": "/docs/features/3d-internals/#key-files",
+      "limitations": "/docs/features/3d-internals/#limitations",
+      "per-layer-3d-toggle": "/docs/features/3d-internals/#per-layer-3d-toggle",
+      "preview-scene-gizmo": "/docs/features/3d-internals/#preview-scene-gizmo",
+      "primitive-meshes-and-3d-text": "/docs/features/3d-internals/#primitive-meshes-and-3d-text",
+      "projector": "/docs/features/3d-internals/#projector",
+      "properties-tabs": "/docs/features/3d-internals/#properties-tabs",
+      "render-engine": "/docs/features/3d-internals/#render-engine",
+      "rendering-model": "/docs/features/3d-internals/#rendering-model",
+      "scene-camera": "/docs/features/3d-internals/#scene-camera",
+      "scene-lights": "/docs/features/3d-internals/#scene-lights",
+      "splat-effectors": "/docs/features/gaussian-splat-internals/#splat-effectors",
+      "splat-exploration-nodes": "/docs/features/gaussian-splat-internals/#splat-exploration-nodes",
+      "supported-formats": "/docs/features/3d-internals/#supported-formats"
+    },
     "/docs/features/ai-integration/": {
       "ai-editor-tools": "/docs/features/ai-integration-internals/#ai-editor-tools",
       "ai-segmentation-and-matanyone2": "/docs/features/ai-segmentation-internals/#ai-segmentation-and-matanyone2",
