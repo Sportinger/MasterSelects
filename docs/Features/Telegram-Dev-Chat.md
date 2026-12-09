@@ -24,6 +24,11 @@ storage. While the dialog is closed, the Info menu checks those saved
 conversations every 10 seconds while the page is visible and shows `+1` plus
 an unread reply indicator in the menu.
 
+In a shared project the chat window has a **Dev** tab with the same conversation (`DevThread.tsx`; both windows use
+`useDevChatConversation.ts`). An unread reply also counts on the chat bubble, and reading it in either place clears
+both. On the phone the bubble is the only notice outside the settings. Messages carry the page without its query and
+hash, because the link into a shared project has its key there. Test: `collabChat.test.tsx`.
+
 ```text
 MasterSelects dialog
   -> POST /api/support/chat

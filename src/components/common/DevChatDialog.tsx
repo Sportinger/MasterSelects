@@ -2,93 +2,16 @@ import {
   useEffect,
   useId,
   useRef,
-  useState,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import {
-  clearStoredDevChatConversationId,
-  fetchDevChatMessages,
-  getStoredDevChatConversationId,
-  getStoredDevChatConversations,
-  MAX_DEV_CHAT_PENDING_IDS_PER_REQUEST,
-  sendDevChatMessage,
-  storeDevChatConversationId,
-  type DevChatMessage,
-  type FetchDevChatMessagesResponse,
-  type SendDevChatMessageResponse,
-  type StoredDevChatConversation,
-} from '../../services/devChatService';
+import type { StoredDevChatConversation } from '../../services/devChatService';
+import { useDevChatConversation, type DevChatConversationOptions } from './useDevChatConversation';
 import { useDraggableDialog } from './settings/useDraggableDialog';
 import './DevChatDialog.css';
 
-const POLL_INTERVAL_MS = 3_000;
-
-interface DevChatDialogProps {
+interface DevChatDialogProps extends Omit<DevChatConversationOptions, 'kept'> {
   onClose: () => void;
-  onMessagesSeen?: (
-    conversationId: string,
-    messages: DevChatMessage[],
-    cursor: number,
-  ) => void;
-  fetchMessages?: (
-    conversationId: string,
-    after?: number,
-    signal?: AbortSignal,
-    pendingIds?: number[],
-  ) => Promise<FetchDevChatMessagesResponse>;
-  sendMessage?: (
-    message: string,
-    conversationId?: string,
-    clientMessageId?: string,
-  ) => Promise<SendDevChatMessageResponse>;
-}
-
-interface PendingClientMessage {
-  clientMessageId: string;
-  draft: string;
-}
-
-function getPendingMessageBatch(
-  pendingMessageIds: Set<number>,
-  offset: number,
-): { ids: number[]; nextOffset: number } {
-  const sortedIds = [...pendingMessageIds].sort((a, b) => a - b);
-  if (sortedIds.length <= MAX_DEV_CHAT_PENDING_IDS_PER_REQUEST) {
-    return { ids: sortedIds, nextOffset: 0 };
-  }
-
-  const start = offset % sortedIds.length;
-  const ids = Array.from(
-    { length: MAX_DEV_CHAT_PENDING_IDS_PER_REQUEST },
-    (_, index) => sortedIds[(start + index) % sortedIds.length],
-  );
-  return {
-    ids,
-    nextOffset: (start + MAX_DEV_CHAT_PENDING_IDS_PER_REQUEST) % sortedIds.length,
-  };
-}
-
-function mergeMessages(current: DevChatMessage[], incoming: DevChatMessage[]): DevChatMessage[] {
-  if (incoming.length === 0) return current;
-
-  const messagesById = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) {
-    const existing = messagesById.get(message.id);
-    const incomingStatus = message.deliveryStatus === 'pending' ? 'pending' : 'delivered';
-    messagesById.set(message.id, {
-      ...message,
-      deliveryStatus: existing?.deliveryStatus === 'delivered'
-        ? 'delivered'
-        : incomingStatus,
-    });
-  }
-  return [...messagesById.values()].sort((a, b) => a.id - b.id);
-}
-
-function getReadableError(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.message.trim()) return error.message;
-  return fallback;
 }
 
 function formatMessageTime(createdAt: string): string {
@@ -119,27 +42,28 @@ function formatConversationLabel(conversation: StoredDevChatConversation): strin
 export function DevChatDialog({
   onClose,
   onMessagesSeen,
-  fetchMessages = fetchDevChatMessages,
-  sendMessage = sendDevChatMessage,
+  fetchMessages,
+  sendMessage,
 }: DevChatDialogProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const pollGenerationRef = useRef(0);
-  const pendingClientMessageRef = useRef<PendingClientMessage | null>(null);
-  const [conversationId, setConversationId] = useState(getStoredDevChatConversationId);
-  const [storedConversations, setStoredConversations] = useState(
-    getStoredDevChatConversations,
-  );
-  const [messages, setMessages] = useState<DevChatMessage[]>([]);
-  const [draft, setDraft] = useState('');
-  const [pollError, setPollError] = useState<string | null>(null);
-  const [sendError, setSendError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(Boolean(conversationId));
-  const [isSending, setIsSending] = useState(false);
+  const {
+    conversationId,
+    storedConversations,
+    messages,
+    draft,
+    isLoading,
+    isSending,
+    sendError,
+    error: visibleError,
+    write,
+    send,
+    startConversation,
+    selectConversation,
+  } = useDevChatConversation({ onMessagesSeen, fetchMessages, sendMessage });
   const { position, isDragging, handleMouseDown } = useDraggableDialog(dialogRef);
-  const visibleError = sendError ?? pollError;
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -167,98 +91,6 @@ export function DevChatDialog({
     if (messageList) messageList.scrollTop = messageList.scrollHeight;
   }, [messages]);
 
-  useEffect(() => {
-    if (!conversationId) {
-      setIsLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    const pollGeneration = ++pollGenerationRef.current;
-    let cursor = 0;
-    let isActive = true;
-    let pollInFlight = false;
-    const pendingMessageIds = new Set<number>();
-    let pendingMessageOffset = 0;
-
-    const poll = async () => {
-      if (pollInFlight || !isActive) return;
-      pollInFlight = true;
-
-      try {
-        const pendingBatch = getPendingMessageBatch(
-          pendingMessageIds,
-          pendingMessageOffset,
-        );
-        pendingMessageOffset = pendingBatch.nextOffset;
-        const response = await fetchMessages(
-          conversationId,
-          cursor,
-          controller.signal,
-          pendingBatch.ids,
-        );
-        if (!isActive || pollGenerationRef.current !== pollGeneration) return;
-
-        cursor = Math.max(cursor, response.cursor);
-        onMessagesSeen?.(
-          response.conversationId,
-          response.messages,
-          response.cursor,
-        );
-        for (const message of response.messages) {
-          if (message.deliveryStatus === 'pending') {
-            pendingMessageIds.add(message.id);
-          } else {
-            pendingMessageIds.delete(message.id);
-          }
-        }
-        setMessages((current) => mergeMessages(current, response.messages));
-        setPollError(null);
-
-        if (response.messages.length > 0) {
-          const firstMessage = response.messages[0];
-          const firstUserMessage = response.messages.find(
-            (message) => message.sender === 'user',
-          );
-          storeDevChatConversationId(response.conversationId, {
-            createdAt: firstMessage.createdAt,
-            preview: firstUserMessage?.message,
-          });
-          setStoredConversations(getStoredDevChatConversations());
-        }
-
-        if (response.conversationId !== conversationId) {
-          setConversationId(response.conversationId);
-        }
-      } catch (pollError) {
-        if (
-          !controller.signal.aborted
-          && isActive
-          && pollGenerationRef.current === pollGeneration
-        ) {
-          setPollError(getReadableError(
-            pollError,
-            'Could not load the conversation. Please check your connection and try again.',
-          ));
-        }
-      } finally {
-        if (isActive && pollGenerationRef.current === pollGeneration) {
-          setIsLoading(false);
-        }
-        pollInFlight = false;
-      }
-    };
-
-    void poll();
-    const pollTimer = window.setInterval(() => void poll(), POLL_INTERVAL_MS);
-
-    return () => {
-      isActive = false;
-      controller.abort();
-      window.clearInterval(pollTimer);
-    };
-  }, [conversationId, fetchMessages, onMessagesSeen]);
-
   const handleDialogKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Tab') return;
 
@@ -278,81 +110,19 @@ export function DevChatDialog({
     }
   };
 
+  const focusField = () => window.requestAnimationFrame(() => textareaRef.current?.focus());
   const handleNewConversation = () => {
-    pollGenerationRef.current += 1;
-    pendingClientMessageRef.current = null;
-    clearStoredDevChatConversationId();
-    setStoredConversations(getStoredDevChatConversations());
-    setConversationId(undefined);
-    setMessages([]);
-    setDraft('');
-    setPollError(null);
-    setSendError(null);
-    setIsLoading(false);
-    window.requestAnimationFrame(() => textareaRef.current?.focus());
+    startConversation();
+    focusField();
   };
-
   const handleSelectConversation = (nextConversationId: string) => {
-    if (!nextConversationId) {
-      handleNewConversation();
-      return;
-    }
-    if (nextConversationId === conversationId) return;
-
-    pollGenerationRef.current += 1;
-    pendingClientMessageRef.current = null;
-    storeDevChatConversationId(nextConversationId);
-    setStoredConversations(getStoredDevChatConversations());
-    setConversationId(nextConversationId);
-    setMessages([]);
-    setDraft('');
-    setPollError(null);
-    setSendError(null);
-    setIsLoading(true);
-    window.requestAnimationFrame(() => textareaRef.current?.focus());
+    selectConversation(nextConversationId);
+    focusField();
   };
-
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (isSending) return;
-
-    const message = draft.trim();
-    if (!message) {
-      textareaRef.current?.focus();
-      return;
-    }
-
-    setSendError(null);
-    setIsSending(true);
-
-    try {
-      const pendingClientMessage = pendingClientMessageRef.current;
-      const clientMessageId = pendingClientMessage?.draft === draft
-        ? pendingClientMessage.clientMessageId
-        : crypto.randomUUID();
-      pendingClientMessageRef.current = { clientMessageId, draft };
-      const response = await sendMessage(message, conversationId, clientMessageId);
-      pendingClientMessageRef.current = null;
-      storeDevChatConversationId(response.conversationId, {
-        createdAt: response.message.createdAt,
-        preview: message,
-      });
-      setStoredConversations(getStoredDevChatConversations());
-      setMessages((current) => mergeMessages(current, [response.message]));
-      setDraft('');
-
-      if (response.conversationId !== conversationId) {
-        setConversationId(response.conversationId);
-      }
-    } catch (sendError) {
-      setSendError(getReadableError(
-        sendError,
-        'Could not send your message. Please check your connection and try again.',
-      ));
-    } finally {
-      setIsSending(false);
-      window.requestAnimationFrame(() => textareaRef.current?.focus());
-    }
+    await send();
+    focusField();
   };
 
   return (
@@ -489,11 +259,7 @@ export function DevChatDialog({
               disabled={isSending}
               aria-invalid={sendError ? 'true' : undefined}
               aria-describedby={visibleError ? `${titleId}-error` : undefined}
-              onChange={(event) => {
-                pendingClientMessageRef.current = null;
-                setDraft(event.target.value);
-                if (sendError) setSendError(null);
-              }}
+              onChange={(event) => write(event.target.value)}
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter'

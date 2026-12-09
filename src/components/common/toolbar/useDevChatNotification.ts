@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   fetchDevChatMessages,
+  getStoredDevChatConversationId,
   getStoredDevChatConversations,
+  storeDevChatConversationId,
   type DevChatMessage,
   type FetchDevChatMessagesResponse,
 } from '../../../services/devChatService';
@@ -18,13 +20,15 @@ interface UseDevChatNotificationOptions {
   ) => Promise<FetchDevChatMessagesResponse>;
 }
 
-interface DevChatNotificationState {
+export interface DevChatNotificationState {
   markMessagesSeen: (
     conversationId: string,
     messages: DevChatMessage[],
     cursor: number,
   ) => void;
   unreadCount: number;
+  /** Makes a conversation with an unread reply the current one. */
+  openUnread: () => void;
 }
 
 interface StoredConversationNotificationState {
@@ -253,7 +257,17 @@ export function useDevChatNotification({
     };
   }, [fetchMessages, getConversationState, paused, updateUnreadCount]);
 
+  const openUnread = useCallback(() => {
+    const unread = [...conversationStatesRef.current]
+      .filter(([, state]) => state.unreadDeveloperMessageIds.size > 0)
+      .map(([conversationId]) => conversationId);
+    if (unread.length > 0 && !unread.includes(getStoredDevChatConversationId() ?? '')) {
+      storeDevChatConversationId(unread[0]);
+    }
+  }, []);
+
   return {
+    openUnread,
     markMessagesSeen,
     unreadCount,
   };

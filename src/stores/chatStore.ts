@@ -3,6 +3,8 @@ import { subscribeWithSelector } from 'zustand/middleware';
 
 /** Chat with everyone in the project. Any other thread is named after the member at the other end. */
 export const EVERYONE = 'all';
+/** Not a thread of the project: the chat with the developer, which goes through the server. */
+export const DEV = 'dev';
 export interface ChatMessage {
   id: string; at: number; text: string;
   from: string; /** As the sender was called then. */ name: string;

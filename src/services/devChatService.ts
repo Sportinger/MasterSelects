@@ -200,7 +200,8 @@ export async function sendDevChatMessage(
       ...(conversationId ? { conversationId } : {}),
       ...(clientMessageId ? { clientMessageId } : {}),
       message,
-      page: window.location.href,
+      // No query and no hash: the link into a shared project carries its key there.
+      page: window.location.origin + window.location.pathname,
     }),
     method: 'POST',
   });
