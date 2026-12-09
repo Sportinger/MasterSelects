@@ -69,6 +69,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | Document | Description |
 |---|---|
 | [Using effects](./Effects.md) | Add, adjust, compare, reorder and animate effects; parameter sources, styles, presets and the node setup |
+| [Build your first node graph](./guides/first-node-graph.md) | Two effects, one control and one cable, step by step |
+| [Node ideas](./guides/node-ideas.md) | Three small graphs to rebuild: a look, a pulse on the beat and a walking figure |
 | [Working together](./guides/working-together.md) | Share a project with a link, edit it together, work offline, try variants and get feedback |
 
 <!-- planned:
@@ -112,7 +114,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [Using effects](./Effects.md) | Add, adjust, compare, reorder and animate effects (also under Guides) |
 | [Effect catalog](./effects/index.md) | Every effect of the app, by picker group, with a picture and a link to its page |
-| [Nodes basics](./Node-Workspace.md) | The Nodes canvas of a clip: nodes, cables, operators, effect order and execution boundaries |
 
 <!-- planned:
 | [How effects are built](./Effect-Nodes.md) | How to open, read and remix an effect's node setup |
@@ -136,6 +137,25 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Overview](./Effects-Glyph.md) | `text` | Which of the 18 character looks to choose and the controls they share |
 | [Overview](./Effects-Tracking.md) | `tracking` | Which overlay to choose and how to track the person they follow |
 | [Overview](./Effects-3D-Particles.md) | `scene` | Which 3D or particle effect to choose and how they build objects from the clip |
+
+### Nodes
+<!-- docs-sidebar: also -->
+
+| Document | Description |
+|---|---|
+| [Nodes basics](./Node-Workspace.md) | What the Nodes tab is for, a first example, ideas and the way to every other page |
+| [Build your first node graph](./guides/first-node-graph.md) | Two effects, one control and one cable, step by step (also under Guides) |
+| [Node ideas](./guides/node-ideas.md) | Three small graphs to rebuild (also under Guides) |
+| [The node canvas](./Node-Canvas.md) | Move around, choose the graph, group cards, lay and tidy cables |
+| [Adding nodes](./Node-Adding.md) | Nodes, node groups and effects, your own effect, math nodes and effect presets |
+| [Previews on the cards](./Node-Previews.md) | What the small pictures, numbers and signal dots show |
+| [Controls that drive settings](./Node-Parameter-Sources.md) | Oscillator, noise, markers and other controls that move a setting |
+| [Keyframe nodes](./Node-Keyframes.md) | Curves on cards and curves that several settings share |
+| [Stick figures and nodes](./Node-Stick-Figures.md) | Walk cycles, reaching, throwing and the Actions lane |
+| [The timeline as a graph](./Node-Timeline-View.md) | The whole composition with tracks, lanes and open clips |
+| [Face Cables and stabilization](./Node-Tracking.md) | What the graph shows after face tracking, and the source clip of time effects |
+| [Nodes for 3D scenes](./Node-3D-Scenes.md) | 3D Scene, Voxel Relief and Gaussian splat nodes |
+| [Nodes and the AI agent](./Node-AI.md) | Watch the agent build a graph, and make your own AI Node |
 
 ### Transitions
 <!-- docs-sidebar: collapsed -->
@@ -274,6 +294,14 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Media Runtime](./Media-Runtime.md) | Shared source/runtime registry, decode sessions, frame-provider reuse, and slot/background playback bindings |
 | [Signal IR](./Signal-IR.md) | Contract layer for universal media signals, capability-gated runtime providers, and the Wasm/WIT ABI |
 | [Operator Graph Compiler](./Operator-Graph-Compiler.md) | Initial local image DAG IR, fused Invert lowering, reuse decisions and current integration boundary |
+| [Node Workspace: inside](./Node-Workspace-Internals.md) | Ownership, projection, connections, bypass and write-through of the node graph |
+| [Node canvas: drawing](./Node-Canvas-Rendering.md) | Canvas worker, layout, motion, cables and pointer rules |
+| [Node previews: inside](./Node-Preview-Internals.md) | Card previews, budgets, tests and timing measures |
+| [Node controls: inside](./Node-Sources-Internals.md) | Parameter sources, rig nodes and keyframe node storage |
+| [Node timeline graph: inside](./Node-Timeline-Internals.md) | Strips, lanes, references and ownership of the composition graph |
+| [Node scenes: inside](./Node-Scene-Internals.md) | Tracking artifacts, bakes, the 3D scene graph and its execution boundary |
+| [AI nodes: inside](./Node-AI-Internals.md) | AI Node runtime, authoring context and agent edits |
+| [Node groups](./Node-Groups.md) | The bundled node groups and how the effects use them |
 | [Node Catalog](./Node-Catalog.md) | Registered building blocks, typed contracts, implementation ownership and reuse boundaries |
 | [Inspector Performance](./Inspector-Performance.md) | Worker-prepared image graph controls, bounded drag updates, and shared undo transactions |
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |

@@ -2,6 +2,7 @@ import { readTimelineRuntimeState } from '../timeline/timelineRuntimeCoordinator
 import { findClipOperatorEffect } from '../operators/clipOperatorGraphOwner';
 import { audioOperatorPreview } from './audioOperatorPreviews';
 import { useTimelineStore } from '../../stores/timeline';
+import type { TimelineClip } from '../../types/timeline';
 import type { AnimatableProperty } from '../../types/animationProperties';
 import { landmarkRuntime } from '../landmarkTracking/landmarkRuntime';
 import { faceTrackKey, samplePreciseFace } from '../landmarkTracking/preciseFaceSampling';
@@ -10,7 +11,7 @@ import { effectOperatorGraph, isComputeImageEffectType, isImageGraphEffectType }
 import { sampleOperatorParameter, graphInputNodes } from '../operators/effectGraph';
 import { clipLocalToKeyframeTime } from '../flock/time/flockKeyframeTime';
 import { interpolateKeyframes } from '../../utils/keyframeInterpolation';
-import { sourcePreview } from './sourcePreview';
+import { renderedSourcePreview, sourcePreview, withoutPicturePreview } from './sourcePreview';
 import { createParameterSourceEvaluator } from '../parameterSources/parameterSourceEvaluation';
 import { applyParameterSourcesToEffects } from '../parameterSources/parameterSourceRendering';
 import { TEXT_NODE_STAGES } from '../text/textNodeStages';
@@ -18,7 +19,7 @@ import { sampleTextProperties } from '../text/textAnimation';
 import { createCaptionFrameModel } from '../captions/captionRuntime';
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
 import type { PreviewArtifactReader } from './PreviewArtifactReader';
-import { nodePreviewTextureTap } from './NodePreviewTextureTap';
+import { NO_RENDERED_OUTPUT, nodePreviewTextureTap } from './NodePreviewTextureTap';
 import { getOrderedRuntimeNodes } from '../../types/colorCorrection';
 import { scenePreview } from './scenePreviews';
 import { sceneValuePreview } from './sceneValuePreviews';
@@ -37,7 +38,19 @@ import { memoryImageOperatorPreviewTap } from './memoryImageOperatorPreviews';
 
 /** Domain adapters read authoritative runtime data; opening a viewer never runs analysis or a bake. */
 export function produceNodePreview(request: PreviewRequest, artifacts?: PreviewArtifactReader): PreviewFrame | Promise<PreviewFrame> {
-  const state = readTimelineRuntimeState(useTimelineStore), clip = state.clips.find(value => value.id === (request.node.params?.targetClipId ?? request.clipId));
+  const clip = readTimelineRuntimeState(useTimelineStore).clips.find(value => value.id === (request.node.params?.targetClipId ?? request.clipId));
+  const frame = previewFrame(request, clip, artifacts);
+  return frame instanceof Promise && clip ? frame.then(value => explainEmptyRender(value, request, clip)) : frame;
+}
+
+/** A stage the renderer never reached usually means the playhead is elsewhere; say so on the card. */
+export function explainEmptyRender(frame: PreviewFrame, request: PreviewRequest, clip: Pick<TimelineClip, 'startTime' | 'duration'>): PreviewFrame {
+  const outside = request.time < clip.startTime || request.time >= clip.startTime + clip.duration;
+  return outside && frame.label === NO_RENDERED_OUTPUT ? { ...frame, label: 'Playhead is outside this clip' } : frame;
+}
+
+function previewFrame(request: PreviewRequest, clip: TimelineClip | undefined, artifacts?: PreviewArtifactReader): PreviewFrame | Promise<PreviewFrame> {
+  const state = readTimelineRuntimeState(useTimelineStore);
   const base = { key: request.key, revision: request.revision, time: request.time, aspectRatio: request.node.preview?.aspectRatio };
   const missing = (label: string): PreviewFrame => ({ ...base, status: 'missing', label });
   if (!clip) return missing('Clip unavailable');
@@ -180,6 +193,8 @@ export function produceNodePreview(request: PreviewRequest, artifacts?: PreviewA
       drawing: { kind: 'plot', values, cursor: localTime / Math.max(0.001, clip.duration), bipolar: true } };
   }
   if ((binding?.kind === 'clip-source' || operator === 'media.source' || operator === 'image.frame') && request.port?.type === 'texture' && !artifact && (!semantic || semantic === 'operator:image')) return sourcePreview(request, clip, sourceTime);
+  // Models, splats and flocks have no picture of their own; their card shows the rendered shared scene.
+  if (binding?.kind === 'clip-source' && request.port?.type === 'geometry' && !artifact) return renderedSourcePreview(request, clip);
   if (binding?.kind === 'scene-operator') return scenePreview(request, clip, localTime, sourceTime, artifacts);
   if (binding?.kind === 'scene-node' || binding?.kind === 'clip-transform' || binding?.kind === 'clip-stabilization') return sceneValuePreview(request, clip);
   if (binding?.kind === 'effect-operator' && operator === 'scene.transform') return sceneValuePreview(request, clip);
@@ -205,7 +220,7 @@ export function produceNodePreview(request: PreviewRequest, artifacts?: PreviewA
     }
     return nodePreviewTextureTap.request(`${input ? 'color-input' : 'color'}:${clip.id}`, request);
   }
-  if (binding?.kind === 'clip-output') return nodePreviewTextureTap.request(`output:${clip.id}`, request);
+  if (binding?.kind === 'clip-output') return withoutPicturePreview(request, clip) ?? nodePreviewTextureTap.request(`output:${clip.id}`, request);
   if (binding?.kind === 'effect-operator') {
     if (operator === 'depth.estimate') return missing('Raw depth is not retained after baking');
     const effect = clip.effects.find(value => value.id === binding.effectId), spec = getEffectOperator(operator);

@@ -50,6 +50,25 @@
       "voxel-relief-as-a-true-3d-scene-object": "/docs/features/effect-system/#voxel-relief-as-a-true-3d-scene-object",
       "voxel-relief-camera--orbit-mode": "/docs/features/effect-system/#voxel-relief-camera--orbit-mode",
       "wave-lines": "/docs/effects/wave-lines/"
+    },
+    "/docs/features/node-workspace/": {
+      "3d-effects-and-execution-boundary": "/docs/features/node-scene-internals/#effects-and-execution-boundary",
+      "adding-nodes-node-groups-and-effects": "/docs/features/node-adding/",
+      "cable-branch-points": "/docs/features/node-canvas/#branch-points",
+      "canvas-navigation": "/docs/features/node-canvas/#move-around",
+      "composition-workspace": "/docs/features/node-timeline-view/",
+      "connection-flow": "/docs/features/node-previews/#options",
+      "graph-projection": "/docs/features/node-workspace-internals/#architecture",
+      "inline-previews": "/docs/features/node-previews/",
+      "keyframe-nodes": "/docs/features/node-keyframes/",
+      "math-and-voxel-relief": "/docs/features/node-adding/#math-and-value-nodes",
+      "procedural-parameter-sources": "/docs/features/node-parameter-sources/",
+      "reusable-coordinate-nodes": "/docs/features/node-groups/#kaleidoscope-coordinates",
+      "saved-effect-presets": "/docs/features/node-adding/#save-your-own-effects",
+      "shared-scene-outputs-in-the-timeline": "/docs/features/node-3d-scenes/#put-one-branch-on-its-own-track",
+      "source-clip-for-time-effects": "/docs/features/node-tracking/#time-effects-and-the-source-clip",
+      "stabilization-bake": "/docs/features/node-tracking/#steady-a-face-or-lips",
+      "stick-figures-and-rig-nodes": "/docs/features/node-stick-figures/"
     }
   }
 }

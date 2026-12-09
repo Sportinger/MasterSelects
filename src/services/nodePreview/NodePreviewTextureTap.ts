@@ -1,5 +1,10 @@
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
-import { prefersSoftwareTimelineCanvas } from '../../utils/canvasPlatform';
+import { Logger } from '../logger';
+import { createPreviewAtlasSurface, type PreviewAtlasPixels, type PreviewAtlasSurface } from './previewAtlasSurfaces';
+
+const log = Logger.create('NodePreviewTextureTap');
+/** The render loop never reached the requested stage (clip outside the playhead, hidden or culled). */
+export const NO_RENDERED_OUTPUT = 'No rendered output at this time';
 
 const SHADER = `
 struct V { @builtin(position) position: vec4f, @location(0) uv: vec2f }
@@ -16,15 +21,18 @@ interface Demand { request: PreviewRequest; consumers: Consumer[]; timeout: Retu
 interface Captured { demand: Demand; x: number; y: number; width: number; height: number; aspectRatio: number }
 
 /** Same-device GPU downsampling, followed by a bounded batch of transferable thumbnails.
- * Texture views stay with their device. No full-resolution readPixels/mapAsync path.
+ * Texture views stay with their device. No full-resolution readPixels/mapAsync path; only the small
+ * atlas leaves the GPU, through a GPU canvas or, on Linux, a buffer readback (previewAtlasSurfaces).
  */
 export class NodePreviewTextureTap {
   private demands = new Map<string, Demand>();
   private device?: GPUDevice;
-  private canvas?: OffscreenCanvas;
-  private context?: GPUCanvasContext;
+  private surface?: PreviewAtlasSurface;
   private pipeline?: GPURenderPipeline;
   private preparing = false;
+  /** Why thumbnails cannot be captured on this device; shown on the cards. */
+  private failure?: string;
+  private lastWarning?: string;
   private batch: Captured[] = [];
   private batchView?: GPUTextureView;
   private busy = false;
@@ -49,7 +57,7 @@ export class NodePreviewTextureTap {
         const demand = this.demands.get(stage);
         if (!demand) return;
         this.demands.delete(stage);
-        this.resolveEmpty(demand, 'No rendered output at this time');
+        this.resolveEmpty(demand, this.failure ?? (this.preparing ? 'Preview is starting' : NO_RENDERED_OUTPUT));
         this.releaseWhenIdle();
       }, 350);
       this.demands.set(stage, { request, consumers: [{ request, resolve }], timeout }); this.wake();
@@ -64,25 +72,37 @@ export class NodePreviewTextureTap {
   private wake() {
     void import('../render/renderHostPort').then(({ renderHostPort }) => renderHostPort.requestRender()).catch(() => {});
   }
+  /** Cards show the reason; the log names the error once, not per retry. */
+  private warn(message: string, error: unknown) {
+    const warning = `${message}: ${error instanceof Error ? error.message : String(error)}`;
+    if (warning === this.lastWarning) return;
+    this.lastWarning = warning;
+    log.warn(message, error);
+  }
   private prepare(device: GPUDevice) {
-    if (this.preparing || prefersSoftwareTimelineCanvas() || typeof OffscreenCanvas === 'undefined') return;
     if (this.device && this.device !== device) this.releaseGraphics();
+    if (this.preparing) return;
     this.device = device; this.preparing = true;
     const generation = this.generation;
+    const fail = (error: unknown) => {
+      if (generation !== this.generation) return;
+      this.preparing = false; this.failure = 'GPU preview could not start';
+      this.warn('Node previews cannot start', error);
+      for (const demand of this.demands.values()) { clearTimeout(demand.timeout); this.resolveEmpty(demand, this.failure); }
+      this.demands.clear();
+    };
     try {
       const shader = device.createShaderModule({ label: 'node-preview-downsample', code: SHADER });
       void device.createRenderPipelineAsync({ label: 'node-preview-downsample', layout: 'auto',
         vertex: { module: shader, entryPoint: 'vs' }, fragment: { module: shader, entryPoint: 'fs', targets: [{ format: 'rgba8unorm' }] },
         primitive: { topology: 'triangle-list' } }).then(pipeline => {
         if (generation !== this.generation) return;
-        const canvas = new OffscreenCanvas(1024, 512), context = canvas.getContext('webgpu');
-        if (!context) throw new Error('Preview GPU canvas unavailable');
-        context.configure({ device, format: 'rgba8unorm', alphaMode: 'premultiplied' });
-        this.canvas = canvas; this.context = context; this.pipeline = pipeline; this.preparing = false;
+        this.surface = createPreviewAtlasSurface(device);
+        this.pipeline = pipeline; this.preparing = false; this.failure = undefined;
         void device.lost.then(() => { if (this.device === device) this.releaseGraphics(); });
         this.wake();
-      }).catch(() => { this.preparing = false; });
-    } catch { this.preparing = false; }
+      }).catch(fail);
+    } catch (error) { fail(error); }
   }
 
   capture(stage: string, device: GPUDevice, encoder: GPUCommandEncoder, sampler: GPUSampler,
@@ -95,13 +115,13 @@ export class NodePreviewTextureTap {
   draw(stage: string, device: GPUDevice, encoder: GPUCommandEncoder, sourceWidth: number, sourceHeight: number, draw: (pass: GPURenderPassEncoder) => void) {
     const demand = this.demands.get(stage);
     if (!demand || this.busy || this.batch.length >= 8) return;
-    if (this.device !== device || !this.pipeline || !this.context) { this.prepare(device); return; }
+    if (this.device !== device || !this.pipeline || !this.surface) { this.prepare(device); return; }
     try {
       const index = this.batch.length, x = index % 4 * 256, y = Math.floor(index / 4) * 256;
       const aspectRatio = sourceWidth / Math.max(1, sourceHeight);
       const scale = Math.min(demand.request.width / Math.max(1, sourceWidth), demand.request.height / Math.max(1, sourceHeight), 256 / Math.max(1, sourceWidth, sourceHeight));
       const width = Math.max(1, Math.round(sourceWidth * scale)), height = Math.max(1, Math.round(sourceHeight * scale));
-      this.batchView ??= this.context.getCurrentTexture().createView();
+      this.batchView ??= this.surface.view();
       const pass = encoder.beginRenderPass({ colorAttachments: [{ view: this.batchView, loadOp: index ? 'load' : 'clear', storeOp: 'store', clearValue: { r: 0, g: 0, b: 0, a: 0 } }] });
       try { pass.setViewport(x, y, width, height, 0, 1); pass.setScissorRect(x, y, width, height); draw(pass); }
       finally { pass.end(); }
@@ -111,28 +131,39 @@ export class NodePreviewTextureTap {
         // The owner's synchronous render submits the encoder before this microtask.
         queueMicrotask(() => this.flush());
       }
-    } catch { this.demands.delete(stage); clearTimeout(demand.timeout); this.resolveEmpty(demand, 'Preview unavailable'); }
+    } catch (error) {
+      this.warn(`Node preview of ${stage.split(':')[0]} failed`, error);
+      this.demands.delete(stage); clearTimeout(demand.timeout); this.resolveEmpty(demand, 'Preview render failed');
+    }
   }
 
   private async flush() {
-    if (!this.batch.length || this.busy || !this.device || !this.canvas) return;
+    if (!this.batch.length || this.busy || !this.device || !this.surface) return;
     this.busy = true;
     const batch = this.batch; this.batch = []; this.batchView = undefined;
     const generation = this.generation;
-    let atlas: ImageBitmap | undefined;
+    let pixels: PreviewAtlasPixels | undefined;
     try {
       await this.device.queue.onSubmittedWorkDone();
-      if (generation !== this.generation || !this.canvas) throw new Error('Preview device changed');
-      atlas = this.canvas.transferToImageBitmap();
+      if (generation !== this.generation || !this.surface) throw new Error('Preview device changed');
+      pixels = await this.surface.read(batch);
       for (const tile of batch) {
         for (const consumer of tile.demand.consumers) {
           const request = consumer.request;
-          const bitmap = await createImageBitmap(atlas, tile.x, tile.y, tile.width, tile.height);
+          const bitmap = await pixels.tile(tile);
           consumer.resolve({ key: request.key, revision: request.revision, time: request.time, status: 'live', label: 'Rendered output', bitmap, aspectRatio: tile.aspectRatio });
         }
       }
-    } catch { for (const tile of batch) this.resolveEmpty(tile.demand, 'Preview unavailable'); }
-    finally { atlas?.close(); this.busy = false; this.releaseWhenIdle(); }
+    } catch (error) {
+      // A released or lost device is expected; the next request starts over on the current one.
+      const current = generation === this.generation;
+      if (current) this.warn('Node preview readback failed', error);
+      for (const tile of batch) this.resolveEmpty(tile.demand, current ? 'Preview readback failed' : 'Waiting for render');
+    } finally {
+      pixels?.close(); this.busy = false; this.releaseWhenIdle();
+      // Stages that rendered while this batch was read were skipped; a paused editor renders no more on its own.
+      if (this.demands.size) this.wake();
+    }
   }
   private idleTimer?: ReturnType<typeof setTimeout>;
   private releaseWhenIdle() {
@@ -146,7 +177,10 @@ export class NodePreviewTextureTap {
     this.releaseWhenIdle();
   }
   private releaseGraphics() {
-    this.generation++; this.context?.unconfigure(); this.canvas = undefined; this.context = undefined; this.pipeline = undefined; this.device = undefined; this.preparing = false;
+    // Tiles drawn but not yet read belong to the released surface.
+    for (const tile of this.batch) this.resolveEmpty(tile.demand, 'Waiting for render');
+    this.batch = []; this.batchView = undefined;
+    this.generation++; this.surface?.dispose(); this.surface = undefined; this.failure = undefined; this.pipeline = undefined; this.device = undefined; this.preparing = false;
     this.transparent?.destroy(); this.transparent = undefined;
   }
 }

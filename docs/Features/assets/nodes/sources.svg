@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 260" width="860" height="260" font-family="system-ui, sans-serif" font-size="17" fill="#f0f2f4">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffd54a"/></marker></defs>
+<rect width="860" height="260" rx="12" fill="#14161a"/>
+<g fill="#22262b" stroke="#7d8894" stroke-width="2"><rect x="24" y="24" width="300" height="60" rx="8"/><rect x="24" y="100" width="300" height="60" rx="8"/><rect x="24" y="176" width="300" height="60" rx="8" stroke="#ffd54a"/><rect x="560" y="90" width="270" height="80" rx="8" stroke="#e08a50"/></g>
+<g font-weight="600"><text x="44" y="60">Fixed number</text><text x="44" y="136">Keyframes</text><text x="44" y="212">Node</text><text x="580" y="124">Scale</text></g>
+<text x="300" y="60" text-anchor="end">100 %</text><path d="M180 146C210 146 210 114 240 114S270 140 300 128" fill="none" stroke="#f0f2f4" stroke-width="2.5"/><path d="M150 206q12 -30 25 0t25 0t25 0t25 0t25 0t25 0" fill="none" stroke="#ffd54a" stroke-width="2.5"/>
+<g fill="none" stroke-width="3"><path d="M326 54H440" stroke="#7d8894" stroke-dasharray="3 7"/><path d="M326 130H440" stroke="#7d8894" stroke-dasharray="3 7"/><path d="M326 206H480V130H554" stroke="#ffd54a" marker-end="url(#a)"/></g>
+<g font-size="15" fill="#b9c2cc"><text x="450" y="59">resting</text><text x="346" y="120">resting</text><text x="346" y="232">connected: this one counts</text><text x="580" y="150">the setting you see</text></g></svg>

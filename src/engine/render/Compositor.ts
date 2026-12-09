@@ -315,6 +315,8 @@ export class Compositor {
 
       const colorPreview = !!layer.sourceClipId && (nodePreviewTextureTap.has(`color-input:${layer.sourceClipId}`)
         || nodePreviewTextureTap.has(`color:${layer.sourceClipId}`) || nodePreviewTextureTap.matching(`color-node:${layer.sourceClipId}:`).length > 0);
+      // Source cards without a borrowable frame (compositions, shapes, proxies) show the layer before its effects.
+      const sourcePreview = !!layer.sourceClipId && nodePreviewTextureTap.has(`source:${layer.sourceClipId}`);
       const requestedTerrainProjection = !isAdjustmentLayer
         ? layer.terrainProjection
         : undefined;
@@ -332,7 +334,7 @@ export class Compositor {
       if (requestedTerrainProjection && !terrainProjection) continue;
       if (requestedTrackingProjection && !trackingProjection) continue;
       const needsSourcePreprocess =
-        (hasColorCorrection || colorPreview ||
+        (hasColorCorrection || colorPreview || sourcePreview ||
           !!(complexEffects && complexEffects.length > 0) ||
           !!(renderEffects && renderEffects.length > 0) ||
           (!!(terrainProjection || trackingProjection) && !!data.externalTexture)) &&
@@ -431,6 +433,7 @@ export class Compositor {
             useExternalTexture = false;
             sourceExternalTexture = null;
 
+            if (sourcePreview) nodePreviewTextureTap.capture(`source:${layer.sourceClipId}`, state.device, commandEncoder, state.sampler, sourceTextureView, sourceWidth, sourceHeight);
             const applyComplexEffects = (effects: typeof complexEffects, compare: boolean) => {
               if (!effects.length || !sourceTextureView) return;
               const inputView = sourceTextureView;

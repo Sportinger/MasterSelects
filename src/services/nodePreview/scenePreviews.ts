@@ -4,7 +4,7 @@ import type { TimelineClip } from '../../types/timeline';
 import type { PreviewArtifactReader } from './PreviewArtifactReader';
 import type { PreviewDrawing, PreviewFrame, PreviewRequest } from './previewTypes';
 import { sceneGraphForClip, compileSceneGraph } from '../operators/sceneGraph';
-import { sourcePreview } from './sourcePreview';
+import { sourcePreview, withoutPicturePreview } from './sourcePreview';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
 import { useTimelineStore } from '../../stores/timeline';
 import { resolveSceneClipTransform } from '../../engine/scene/SceneTimelineUtils';
@@ -18,7 +18,7 @@ export function scenePreview(request: PreviewRequest, clip: TimelineClip, localT
   const definition = sceneGraphForClip(clip), graph = definition.graph;
   const node = graph.nodes.find(value => value.id === binding.nodeId);
   if (!node) return missing('Node unavailable');
-  if (node.operator === 'scene.render') return nodePreviewTextureTap.request(`scene:${clip.id}`, request);
+  if (node.operator === 'scene.render') return withoutPicturePreview(request, clip) ?? nodePreviewTextureTap.request(`scene:${clip.id}`, request);
   const input = (id: string, port: string) => graph.nodes.find(value => value.id === graph.edges.find(edge => edge.to === id && edge.input === port)?.from);
   const param = (id: string, name: string, fallback: number) => {
     const key = graph.nodes.find(value => value.id === id)?.bindings[name];
