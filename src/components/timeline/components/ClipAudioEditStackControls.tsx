@@ -1,8 +1,7 @@
 import { memo, useState } from 'react';
 
-/** Below this clip height the bar would cover the clip, so it folds into its count. */
-export const AUDIO_EDIT_STACK_MIN_CLIP_HEIGHT = 56;
 import type { ClipAudioEditOperation } from '../../../types';
+import { isCompactClipHeight } from '../utils/timelineNarrowClip';
 
 interface ClipAudioEditStackControlsProps {
   operations: readonly ClipAudioEditOperation[];
@@ -32,7 +31,7 @@ export const ClipAudioEditStackControls = memo(function ClipAudioEditStackContro
   onClear,
 }: ClipAudioEditStackControlsProps) {
   const [expanded, setExpanded] = useState(false);
-  const compact = clipHeight < AUDIO_EDIT_STACK_MIN_CLIP_HEIGHT;
+  const compact = isCompactClipHeight(clipHeight);
   const count = `${activeCount}/${operations.length}`;
   if (compact && !expanded) {
     return (

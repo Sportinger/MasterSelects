@@ -8,6 +8,8 @@ import type {
 
 import type { TimelineTrackProps } from '../types';
 import { isTimelineActiveTarget } from '../utils/timelineActiveTargets';
+import { elementUnderTouch } from '../utils/timelineTouchTarget';
+import type { ClipTrimEdge } from '../utils/timelineNarrowClip';
 
 interface TimelineTrackClipTouchRowEventArgs {
   handleTimelineToolPointerClick: (
@@ -19,6 +21,13 @@ interface TimelineTrackClipTouchRowEventArgs {
   onClipMouseDown: TimelineTrackProps['onClipMouseDown'];
   onTouchPointerHandled?: (clientX: number, clientY: number) => void;
   setHoveredClipId: Dispatch<SetStateAction<string | null>>;
+  touchTrim?: ClipTouchTrim;
+}
+
+/** Trim from the row: which edge a finger or pen at this point trims (null moves the clip), and the trim start. */
+export interface ClipTouchTrim {
+  edgeAt: (clientX: number, rowEl: HTMLElement, clipId: string, pointerType: string) => ClipTrimEdge | null;
+  start: TimelineTrackProps['onTrimStart'];
 }
 
 interface CompletedClipTouchTap {
@@ -54,6 +63,7 @@ export function useTimelineTrackClipTouchRowEvent({
   onClipMouseDown,
   onTouchPointerHandled,
   setHoveredClipId,
+  touchTrim,
 }: TimelineTrackClipTouchRowEventArgs) {
   const previousTapRef = useRef<CompletedClipTouchTap | null>(null);
   const cancelTapTrackingRef = useRef<(() => void) | null>(null);
@@ -64,8 +74,11 @@ export function useTimelineTrackClipTouchRowEvent({
     // Touch and pen do not produce a usable mousemove stream on iPad Safari.
     // Mouse input stays on the row's mouse handler for secondary-button tools.
     if (event.pointerType === 'mouse' || event.button !== 0) return;
-    const target = event.target as HTMLElement;
+    // The touch point decides, not the element the browser adjusted the touch onto (timelineTouchTarget.ts).
+    const target = elementUnderTouch(event);
     if (isTimelineActiveTarget(target)) return;
+    // The row handles this touch: a control the browser moved it onto must not also get the tap's mouse events.
+    if (isTimelineActiveTarget(event.target)) event.preventDefault();
     const hit = hitTestClipAtClientX(event.clientX, event.currentTarget);
     if (!hit) return;
     const clipId = hit;
@@ -127,6 +140,14 @@ export function useTimelineTrackClipTouchRowEvent({
     cancelTapTrackingRef.current = cleanup;
 
     if (handleTimelineToolPointerClick(event, clipId)) return;
+    // A finger has no hover, so the edge handles may not be mounted yet: decide trim or move here, at the
+    // touch itself, by the same reach the handles use (see trimEdgeAtClipOffset).
+    const edge = touchTrim?.edgeAt(event.clientX, event.currentTarget, clipId, event.pointerType);
+    if (touchTrim && edge) {
+      event.stopPropagation();
+      touchTrim.start(event as unknown as ReactMouseEvent, clipId, edge);
+      return;
+    }
     onClipMouseDown(event, clipId);
   }, [
     handleTimelineToolPointerClick,
@@ -135,5 +156,6 @@ export function useTimelineTrackClipTouchRowEvent({
     onClipMouseDown,
     onTouchPointerHandled,
     setHoveredClipId,
+    touchTrim,
   ]);
 }

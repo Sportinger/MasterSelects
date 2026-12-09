@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type {
   ClipInteractionShellCommandContext,
   ClipInteractionShellCommands,
@@ -8,6 +8,7 @@ import type {
 import { FadeCurve } from '../components/FadeCurve';
 import { computeTrimTiming } from '../utils/clipTrimTiming';
 import { retimeKeyframesForEdgeTrim } from '../../../utils/keyframeTrimAnchoring';
+import { touchIsOnControl } from '../utils/timelineTouchTarget';
 
 const FADE_EDGES = ['left', 'right'] as const satisfies readonly ClipInteractionShellEdge[];
 
@@ -85,6 +86,15 @@ export function ClipFadeHandles({ context, commands }: ClipFadeHandlesProps) {
             onMouseDown={(event: ReactMouseEvent<HTMLElement>) => {
               if (event.button !== 0) return;
               event.stopPropagation();
+              commands?.onFadeStart?.(event, context, edge);
+            }}
+            onPointerDown={(event: ReactPointerEvent<HTMLElement>) => {
+              // A finger or pen fades from here (no mousemove stream follows a touch). A touch the browser only
+              // moved onto the handle belongs to the clip row (timelineTouchTarget.ts).
+              if (event.pointerType === 'mouse' || event.button !== 0) return;
+              if (!touchIsOnControl(event, event.currentTarget)) return;
+              event.stopPropagation();
+              event.preventDefault();
               commands?.onFadeStart?.(event, context, edge);
             }}
           />

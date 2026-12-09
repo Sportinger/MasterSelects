@@ -14,6 +14,19 @@ cancels an Undo or Redo that is running, and it does not take away your Redo. Th
 lists them. Planner: `transaction/historyNavigationPlan.ts`; background writers wait for a running
 navigation with `coordinator.whenNavigationIdle()`. Test: `tests/unit/repositorySystemRevisionUndo.test.ts`.
 
+**A drag is one Undo step, from the press on.** A fade drag opens its step when the handle is pressed, before the first change (`historyStore/historyDragStep.ts`: an explicit gesture in a repository session, a history batch without one), so the first few pixels of the drag do not stay behind after Ctrl+Z, also for a finger and for the volume effect an audio fade adds. A lost window ends the drag like a release. Trim and move write once at the release; the curve keyframe drag already joins one step. Test: `tests/unit/dragGestureUndo.test.ts` (fade-in and fade-out with the mouse, fade-in with a finger, without a repository, curve keyframe).
+
+**Undo leaves your view alone.** What the repository stores per device (`workspace` in the field
+classification) never comes back through Undo or Redo, and changing it alone is no Undo step: track
+heights, zoom and scroll position, the panel layout, open media folders, the FlashBoard prompt draft, and
+the chosen export preset and batch job. Selections (clips, layer, keyframes, media, tracking asset) do
+come back with the edit, because they help after an Undo. In a repository session, activating the undone
+revision keeps the current track heights of the composition on screen (`editorProjectionActivation.ts`);
+without a repository, snapshot restore drops the same fields (`historyStore/historyViewState.ts`, track
+fields derived from `ProjectTrackFields` in `domains/trackViewFields.ts`), and `useGlobalHistory` records
+no step for them. Test: `tests/unit/undoViewState.test.ts` (both paths, plus a check that every captured
+workspace field is bound).
+
 ## Saving and recovery
 
 Content changes are saved continuously. **Ctrl/Cmd+S** waits for the current
@@ -60,10 +73,13 @@ result arrives in phases after awaits runs them through `runEditorAsyncAction`
 (`transaction/editorTransactionBinding.ts`): the phases form one revision that opens with the first
 phase and commits when the action ends, edits made meanwhile keep their own, and importing the rendered
 media is one of the phases (bake audio edits, remove silence, soften transients, room tone, sync via
-audio). Loading results stay background writes (`runLate`). Baking a video region writes only runtime
+audio, create a subcomposition: the new composition, the removed clips and the composition clip). Loading results stay background writes (`runLate`). Baking a video region writes only runtime
 status and creates no Undo step. `tests/unit/repositoryActionUndo.test.ts` runs every listed action in a
 repository session and checks: no write outside the action, exactly one new revision, one Ctrl+Z restores
-the project.
+the project (clips, tracks, media and the composition list), and redo brings it back. It also covers reverse,
+split at the playhead, delete a gap, duplicate a composition, convert a solid to a motion shape and unlink a
+clip group. Undo and loading restore clip links for every clip kind: a solid or text clip linked to an audio
+clip used to lose that link on the next undo or reload.
 
 Consecutive revisions from one AI assistant request (source `agent-request:<id>`) form a single
 Undo/Redo step, however many tool calls the request makes; a user revision in between splits the
