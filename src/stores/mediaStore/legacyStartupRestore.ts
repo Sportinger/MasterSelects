@@ -63,7 +63,7 @@ export async function restoreLegacyStartupMediaState(
               log.debug('Restored file from project RAW copy:', stored.name);
             }
           } catch (e) {
-            log.warn(`Failed to restore file from project RAW copy: ${stored.name}`, e);
+            log.warn(`Failed to restore file "${stored.name}" from the project RAW copy`, e);
           }
         }
 
@@ -87,7 +87,7 @@ export async function restoreLegacyStartupMediaState(
                 }
               }
             } catch (e) {
-              log.warn(`Failed to restore file from handle: ${stored.name}`, e);
+              log.warn(`Failed to restore file "${stored.name}" from its handle`, e);
             }
           }
         }

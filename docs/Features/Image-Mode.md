@@ -33,7 +33,7 @@ The factory layout `factory-image-edit`
 bottom workspace bar:
 
 - **Left edge:** the Tools strip (Move, Hand, Zoom, Text, mask tools, AI
-  Segment). See [UI Panels](./UI-Panels.md#tools-panel).
+  Segment). See [The Tools strip](./UI-Layouts.md#the-tools-strip).
 - **Left:** Media, AI Studio, AI Segment.
 - **Center:** Preview as the canvas. It opens in 2D edit mode with the
   transparency grid. A preview with `initialEditMode` and no

@@ -34,5 +34,5 @@ it('reports an undecodable MXF essence instead of failing silently in a video el
 
   expect(createElement).not.toHaveBeenCalledWith('video');
   expect(sources.clipSources.size).toBe(0);
-  expect(mocks.warn).toHaveBeenCalledWith('Composition video cannot be decoded: Jonas1.MXF', expect.objectContaining({ clipId: 'clip' }));
+  expect(mocks.warn).toHaveBeenCalledWith('Composition video cannot be decoded: file "Jonas1.MXF"', expect.objectContaining({ clipId: 'clip' }));
 });

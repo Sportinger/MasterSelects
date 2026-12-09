@@ -4,6 +4,11 @@ import type { GaussianSplatParticleSettings, GaussianSplatTemporalSettings } fro
 /** Optional parameters for temporal + particle pipeline steps */
 export interface SplatRenderOptions {
   graphBranch?: import('../../../../types/splatGraph').SplatGraphBranch;
+  /**
+   * Render target (view) this draw belongs to, e.g. the canvas id of an edit view. Each view
+   * keeps its own depth order, cull count and sort cadence; omitted means the main output.
+   */
+  sortViewKey?: string;
   /** Clip-local time in seconds (for particle effects) */
   clipLocalTime?: number;
   /** Clear color for the render target. Use "transparent" to preserve alpha. */

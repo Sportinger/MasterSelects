@@ -12,6 +12,8 @@ interface GaussianSplatTabProps {
   clipId: string;
 }
 
+const NEAR_FAR_HINT = "Cuts splats by distance from the camera view's eye. Not applied in the orthographic Front, Side and Top edit views.";
+
 export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
   const clip = useTimelineStore((state) => state.clips.find((c) => c.id === clipId));
   const settings: GaussianSplatSettings = clip?.source?.gaussianSplatSettings ?? DEFAULT_GAUSSIAN_SPLAT_SETTINGS;
@@ -197,6 +199,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
           <MIDIParameterLabel
             as="label"
             style={{ width: '80px', color: '#999', flexShrink: 0 }}
+            title={NEAR_FAR_HINT}
             target={{
               clipId,
               property: 'gaussian.render.nearPlane',
@@ -226,6 +229,7 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
           <MIDIParameterLabel
             as="label"
             style={{ width: '80px', color: '#999', flexShrink: 0 }}
+            title={NEAR_FAR_HINT}
             target={{
               clipId,
               property: 'gaussian.render.farPlane',
@@ -249,6 +253,9 @@ export function GaussianSplatTab({ clipId }: GaussianSplatTabProps) {
             sensitivity={20}
             decimals={0}
           />
+        </div>
+        <div style={{ color: '#8d99a6', fontSize: '10px', lineHeight: 1.4 }}>
+          Near and Far apply to the camera view, not to the Front, Side and Top edit views.
         </div>
       </div>
     </div>
