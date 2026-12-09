@@ -1,3 +1,3 @@
 // App version
 // Format: MAJOR.MINOR.PATCH
-export const APP_VERSION = '3.6.9';
+export const APP_VERSION = '3.7.0';
