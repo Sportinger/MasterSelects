@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { DevChatNotificationState } from '../common/toolbar/useDevChatNotification';
 import { useDevChatConversation, type UnsentDevMessage } from '../common/useDevChatConversation';
+import { countMessageSent } from '../../services/collab/collabAnalytics';
 import { ChatField, DEV_COLOR, tint } from './ChatParts';
 
 /** Unfinished text stays when the window closes or the recipient changes. */
@@ -60,7 +61,10 @@ export function DevThread({
         maxLength={2000}
         busy={isSending}
         onWrite={write}
-        onSend={() => void send()}
+        onSend={() => {
+          if (draft.trim()) countMessageSent('dev');
+          void send();
+        }}
       />
     </div>
   );

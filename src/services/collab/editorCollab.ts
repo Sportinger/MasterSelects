@@ -6,6 +6,7 @@ import { useMediaStore } from '../../stores/mediaStore';
 import { isStandIn } from '../mediaRuntime/remoteFile';
 import { isBrowserStorageFallbackActive } from '../project/core/browserStorageRoot';
 import { connectChat, hearChat, isChatSignal, sendChat } from './chat';
+import { countJoined, countProjectShared, type CollabLine } from './collabAnalytics';
 import { mediaNeedsRelink } from '../project/relinkMedia';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../routing/phoneEntry';
 import { RemotePicture } from './stage/remotePicture';
@@ -256,6 +257,7 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
   await untilNoOpenEdits(session);
   start(session, record, (hooks, events) => SharedProject.open(session.coordinator, record.deviceId, record.start, { outbox: [], nextOrdinal: 1 }, hooks, events));
   await session.coordinator.flush(session.coordinator.appendJournal(id, value));
+  countProjectShared(where === 'network' ? 'lan' : 'cloud');
 }
 export async function inviteToProject(role: CollabRole): Promise<string> {
   const writer = active?.session.follower;
@@ -308,6 +310,7 @@ export async function joinProject({ roomId, secret, lan, key }: Invitation, sign
   const name = (state.entities.get(PROJECT_ENTITY_KEY)?.value as { name?: unknown } | undefined)?.name;
   const label = (typeof name === 'string' ? name : '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'Shared project';
   await projectFileService.createSharedProject(`${label} (${deviceId.slice(0, 6)})`, folder, state.entities, repositoryId => roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way, guest: guestSecret() }));
+  countJoined(state.joined.guest ? 'guest' : 'account', state.joined.line);
   if (!folder) useCollabStore.setState(store => ({ messages: [...store.messages, { id: crypto.randomUUID(), ...(isBrowserStorageFallbackActive()
     ? { text: 'Your copy is not kept on this device', detail: 'It can be gone when you close this window. What the others received stays with them.' }
     : { text: 'Your copy is stored in this browser', detail: 'Clearing the data of this website removes it. The project stays with the others.' }) }] }));
@@ -320,23 +323,25 @@ function joinFailure({ online, host }: RoomView, lan: boolean): string {
   return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
 }
 /** Stays connected while the person decides, so leaving the dialog can also end the new membership. */
-function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, choose: ChoosePlace, signal?: AbortSignal): Promise<{ folder: NewProjectParent | null; entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition }> {
+function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, choose: ChoosePlace, signal?: AbortSignal): Promise<{ folder: NewProjectParent | null; entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition; joined: { guest: boolean; line: CollabLine } }> {
   return new Promise((resolve, reject) => {
     let asked = false, done = false;
+    const joined: { guest: boolean; line: CollabLine } = { guest: false, line: 'alone' };
     const finish = (error: Error | null, folder: NewProjectParent | null = null): void => {
       if (done) return;
       done = true; clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
       const { lineage, devices } = client.order, entities = client.replica.confirmedEntities(), { sequence } = client.replica;
       queueMicrotask(() => { links.dispose(); socket.close(); room.close(); });
-      if (error) reject(error); else resolve({ folder, entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) } });
+      if (error) reject(error); else resolve({ folder, entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) }, joined });
     };
     const cancel = (): void => { room.withdraw(); finish(new DOMException('Joining was cancelled', 'AbortError')); };
     const arrived = (): void => {
       if (asked || done) return;
       asked = true; clearTimeout(timer); clearTimeout(unreadable);
-      const { host } = room.getView();
+      const { host, members, peers } = room.getView(), own = peers.find(peer => peer.deviceId === deviceId)?.memberId, direct = !!host && links.has(host);
+      joined.guest = !!members.find(member => member.memberId === own)?.guest;
       // Less travels through the relay. The always reachable room says nothing about the lines to people.
-      void (host && links.has(host) ? links.usesRelay(host).catch(() => false) : Promise.resolve(false)).then(relayed => choose(joinLoad(client.replica.confirmedEntities(), relayed))).then(folder => finish(null, folder), error => finish(error as Error));
+      void (direct ? links.usesRelay(host).catch(() => false) : Promise.resolve(false)).then(relayed => { joined.line = lan ? 'lan' : !direct ? 'alone' : relayed ? 'relay' : 'direct'; return choose(joinLoad(client.replica.confirmedEntities(), relayed)); }).then(folder => finish(null, folder), error => finish(error as Error));
     };
     const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') arrived(); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
     let links!: PeerLinks, unreadable: ReturnType<typeof setTimeout> | undefined;

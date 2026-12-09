@@ -144,6 +144,7 @@ The allowlist in `src/services/productAnalytics/catalog.ts` currently covers:
 | Workspace | panel opened |
 | Billing | pricing viewed, checkout started, redirected, failed, returned |
 | Export | started, completed, failed, cancelled |
+| Collaboration | project shared, joined, chat opened, messages sent, original fetched |
 
 `gpu_init_outcome` is sent once per page and render host when WebGPU startup
 ends (`src/services/productAnalytics/gpuInitOutcome.ts`, called from
@@ -179,6 +180,20 @@ gaps of that render count too.
 Durations are rounded to 10 ms below 1 s, 100 ms below 10 s and whole seconds
 above, capped at 10 minutes. No project name, path or ID is sent. The phases
 are described in [Project Repository](./Project-Repository.md#saving-and-recovery).
+
+## Collaboration
+
+Five counts show how sharing is used (`src/services/collab/collabAnalytics.ts`). They carry only these choices:
+
+| Event | Fields |
+|---|---|
+| `collab_project_shared` | `room`: `cloud` or `lan` |
+| `collab_joined` | `as`: `guest` or `account`; `line`: `direct`, `relay`, `lan`, or `alone` (no line to another person when the project arrived) |
+| `collab_chat_opened` | `tab`: `everyone`, `person`, or `dev` |
+| `collab_messages_sent` | `tab` as above; `count`: 1 to 500 |
+| `collab_original_fetched` | `size`: `under_10mb`, `10_100mb`, `100mb_1gb`, `over_1gb`; `outcome`: `done`, `failed`, `cancelled`; `line`: `direct` or `relay` (left out when another tab of the browser fetched it) |
+
+No room ID, key, member or file name, and no message text leaves the device. Messages are only counted: at most one event per tab and minute, sent early when the page is hidden. Messages to the developer are counted the same way; their text goes only to the developer chat. The opt-out, Do Not Track and GPC apply as for every event. `tests/unit/collabAnalytics.test.ts` checks the sent fields against this list, so a later field needs a new approval.
 
 Committed timeline edits carry fixed `action`, `operation`, `origin`, and `target` dimensions. This distinguishes, for example, a user moving a clip from an agent trimming a clip, without retaining the free-form history label.
 

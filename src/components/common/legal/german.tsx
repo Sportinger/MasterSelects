@@ -56,7 +56,8 @@ export function PrivacyDE() {
       <h3>4. Produktanalysen</h3>
       <p>
         Wir verarbeiten einen festen, selbst betriebenen Katalog grober Produktereignisse, etwa App-Aufruf, Setup- und
-        Tutorial-Fortschritt, abgeschlossene Importe, Edit-Kategorien, Wiedergabe, geöffnete Panels, Checkout-Status und
+        Tutorial-Fortschritt, abgeschlossene Importe, Edit-Kategorien, Wiedergabe, geöffnete Panels, Checkout-Status,
+        Zusammenarbeit (Teilen, Beitreten, Chat-Nutzung als Anzahl) und
         Exportergebnisse. Bei angemeldeten Personen können Ereignisse mit der internen Konto-ID verknüpft werden;
         anonyme Ereignisse verwenden nur eine flüchtige Sitzungs-ID im Arbeitsspeicher. Dateinamen, Pfade, Projekt- oder
         Timeline-Inhalte, Medien, Prompts, Chat- oder Transkripttexte, rohe Fehlermeldungen und eine dauerhafte

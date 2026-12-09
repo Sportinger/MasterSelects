@@ -70,6 +70,8 @@ export class MediaExchange {
   }
   /** A line to this device is open. */
   reaches(device: string): boolean { return this.open.has(device); }
+  /** True when the line to this device runs through the relay. */
+  relayed(device: string): boolean { return this.links.isRelayed(device); }
   private send(channel: PeerChannel, message: Message): void { channel.send(message as never); }
   private settle(device: string, channel: PeerChannel | null): void { const calls = this.opening.get(device); this.opening.delete(device); for (const call of calls ?? []) call(channel); }
   private line(device: string): Promise<PeerChannel | null> {
