@@ -66,6 +66,20 @@ frozen user agent hides (`userAgentData.platformVersion`, `model`,
 `architecture`, `bitness`, `fullVersionList`), so Windows 10/11, the macOS
 version and the Android model are known.
 
+**No file names.** Before a report is queued, `maskDiagnosticValue` / `maskDiagnosticText`
+(`src/services/diagnostics/diagnosticNameMask.ts`) mask file names in message, stack,
+breadcrumbs and context: `'Anna 3.mov'` becomes `'<file>.mov'` (the extension stays),
+paths become `<path>/`, a quoted name after clip, project, track, composition and similar
+words becomes `'<name>'`, and fields such as `fileName`, `path`, `clipName` or `projectName`
+are replaced with `<name>`; ids such as `clipId` stay. Stack frames, app assets under
+`/assets/`, codec strings and numbers are left alone. The interface and the local console keep
+the names. `POST /api/analytics/diagnostics` applies the same module again, so older cached builds
+store no names either. The fingerprint masks names before its other normalization: one failure
+is one group whatever file it hit, and a message without names keeps its old fingerprint.
+A clip or project name without extension in unquoted free text is not reliably detectable, which is
+why the privacy policy promises removal of file names and paths but only "not deliberately collected"
+for project and clip names.
+
 `context.webgpu.startup` (`src/services/diagnostics/gpuStartupProbe.ts`) records
 what WebGPU startup tried: each adapter request with its result (`ok`, `null`,
 `timeout`, `rejected:<name>`) and duration, the adapter's vendor, architecture,

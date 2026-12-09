@@ -77,7 +77,8 @@ export function PrivacyEN() {
         size, processor and memory hints, storage space, connection type, graphics card), the country derived from the
         request, a random session identifier of the browser tab (section 9), and for signed-in users the internal
         account ID. No persistent device identifier is used. The IP address is not stored. Project, media, prompt, and chat content is not
-        deliberately collected, but error messages and log lines may contain file names or paths. Credentials are
+        deliberately collected. File names and paths are removed before sending, keeping only the file extension;
+        project and clip names are not deliberately collected and are removed from known fields. Credentials are
         removed before sending.
       </p>
       <p>

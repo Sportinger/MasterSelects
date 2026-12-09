@@ -35,6 +35,7 @@ import {
   type DiagnosticContext,
 } from './diagnosticContext';
 import { isProductAnalyticsEnabled, subscribeProductAnalyticsPreference } from '../productAnalytics/privacy';
+import { maskDiagnosticText, maskDiagnosticValue } from './diagnosticNameMask';
 
 type DiagnosticKind = 'ai_generation' | 'client_runtime';
 type DiagnosticOutcome = 'started' | 'succeeded' | 'failed' | 'cancelled';
@@ -260,6 +261,11 @@ class DiagnosticReporter {
     const runtime = getRuntimeDeviceContext();
     this.queue.push({
       ...input,
+      // The one place names leave: the UI and the local console keep them, the report does not.
+      breadcrumbs: input.breadcrumbs && maskDiagnosticValue(input.breadcrumbs),
+      context: input.context && maskDiagnosticValue(input.context),
+      message: input.message && maskDiagnosticText(input.message),
+      stack: input.stack && maskDiagnosticText(input.stack),
       appVersion: APP_VERSION,
       attempts: 0,
       browser: runtime.browser,

@@ -80,8 +80,9 @@ export function PrivacyDE() {
         Verbindungsart, Grafikkarte), das aus der Anfrage abgeleitete Land, eine zufällige Sitzungskennung des Browser-Tabs
         (Abschnitt 9) und bei angemeldeten Personen die interne Konto-ID. Eine dauerhafte Gerätekennung wird nicht
         verwendet. Die IP-Adresse wird
-        nicht gespeichert. Projekt-, Medien-, Prompt- und Chatinhalte werden nicht gezielt erfasst; Fehlermeldungen und
-        Protokollzeilen können aber Dateinamen oder Pfade enthalten. Zugangsdaten werden vor dem Senden entfernt.
+        nicht gespeichert. Projekt-, Medien-, Prompt- und Chatinhalte werden nicht gezielt erfasst. Dateinamen und Pfade
+        werden vor dem Senden entfernt, nur die Dateiendung bleibt; Projekt- und Clipnamen werden nicht gezielt erfasst
+        und aus bekannten Feldern entfernt. Zugangsdaten werden vor dem Senden entfernt.
       </p>
       <p>
         Unabhängig von dieser Einstellung meldet Ihr Browser selbst Verstöße gegen unsere Sicherheitsrichtlinie

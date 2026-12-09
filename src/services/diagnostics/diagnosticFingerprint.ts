@@ -5,6 +5,7 @@
  * view can rank failures instead of listing every occurrence. Chunk hashes,
  * line/column numbers, URLs, IDs, and numbers are normalized away first.
  */
+import { maskDiagnosticText } from './diagnosticNameMask';
 
 export type RuntimeFailureCode =
   | 'cancelled'
@@ -92,7 +93,8 @@ export function classifyRuntimeFailure(descriptor: RuntimeFailureDescriptor): Ru
 }
 
 export function normalizeErrorMessage(message: string): string {
-  return message
+  // Names first: one failure stays one group whatever file it hit. A message without names is unchanged.
+  return maskDiagnosticText(message)
     .replace(/https?:\/\/[^\s)'"]+/gi, '<url>')
     .replace(/blob:[^\s)'"]+/gi, '<blob>')
     .replace(/data:[a-z0-9/+.-]+;base64,[a-z0-9+/=]+/gi, '<data>')
