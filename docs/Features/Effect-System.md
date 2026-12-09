@@ -13,11 +13,12 @@ effects, and the `EffectsPipeline` runs them in stack order: one fullscreen pass
 pointwise effect alone on a clip inline in the composite shader, compute and particle effects in
 their own runtimes. Preview and export share this path.
 
-Color numeric channels, Hue Shift's Shift and Gaussian Blur's Radius share
+Color numeric channels, Transform, Hue Shift's Shift, Gaussian Blur's Radius, Slit Scan's
+Delay, Map mix and Noise amount, Stick Figure and parameters of effect graphs share
 [parameter sources](./Node-Workspace.md#procedural-parameter-sources): local
 values/keyframes or connected Value, Time, Oscillator, Math and Remap nodes. The
 normal compact effect inspector retains its design and shows the effective value
-and source. Other effects and structural settings are not implicitly enabled.
+and source. Structural settings are not implicitly enabled.
 
 - 37 blend modes are implemented in `src/shaders/composite.wgsl`.
 - The registry in `src/effects/` holds fullscreen
@@ -1659,14 +1660,14 @@ RMS or loudness analysis for a selected audio/video clip. Timeline seconds follo
 that source's placement, trim and speed; Source seconds require an explicit time
 input. Linear/nearest sampling and floor/ceiling normalization are deterministic.
 Missing analysis is reported as unavailable. Export snapshots copy the analysis
-and source placement; full live audio/export verification remains pending.
+and source placement.
 
 Time fields support input/external Luma, Alpha, RGB and HSV channels, deterministic
 smooth/cell noise and independent clip masks. Shaping and an optional noise
 combination feed the existing bands and protection stages. External sources also
 offer **Bake and use as time map** through the shared [Depth controls](Depth-Estimation.md#slit-scan-time-maps).
 Depth source alignment validates provenance and coverage; freely aligned external
-videos retain the timeline offset. End-to-end validation of these additions is pending.
+videos retain the timeline offset.
 
 **Source motion** is also available as a time-field source. It samples a fixed
 1/30-source-second pair at analysis delay zero, independently of Scan smoothing.
@@ -1793,8 +1794,6 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   delay wiring; old time-gradient bindings remain available to custom consumers.
   Motion estimates remain approximate, particularly at occlusions or weak texture.
   This filter blends existing pixels; it does not synthesize intermediate frames.
-  Build, targeted regression execution and live DIS quality/performance checks
-  are currently paused at the user's request. No measured speedup is claimed.
 - **History memory** appears for resident GPU history: 640 MiB, 1 GiB, 2 GiB or
   4 GiB. This is the history allocation budget, not a measurement of free device
   memory; the rest of the editor and decoder need additional memory. Allocation
@@ -1848,8 +1847,7 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   memory ceiling with that render. Presentation snapshots own complete effect images,
   independent of cache slots being recycled, and use a separate bounded GPU cache
   (up to four images / 64 MiB, with one oversized image allowed).
-  Initial decoding is still required. Performance
-  has not yet been benchmarked.
+  Initial decoding is still required.
 - **Export processing** (Sampling): `Shared source frames (Hybrid)` is the default
   block renderer for full-size Hybrid exports (including resident-mode fallback) of the standard linear scan,
   including arbitrary scan angles. Block size follows the remaining GPU memory
@@ -1931,7 +1929,9 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   frames and resident frames. Higher sample counts do not invent missing video
   frames: at 24 fps, a 2.5-second window has only about 60 distinct source frames.
 - **Source-frame cache**: historical samples use an absolute clip-time grid,
-  with **Samples** selectable from 2 to 256 (default 32). Higher counts retain
+  with **Samples** from 2 to 256. The default of 1920 is meant for GPU history and
+  Hybrid, which allow as many samples as the source's longer side has pixels, at most
+  8192; the source-frame cache uses 256 of them. Higher counts retain
   the same source-PTS reuse, including duplicate grid samples of one decoded frame.
   The 640 MiB budget and GPU array-layer limit still apply; 256 is available at
   small preview sizes, while full-size sources may require fewer samples.
@@ -1989,8 +1989,8 @@ its radial/rings profile branch, returning to the upstream linear/center/wave pr
   current time and white for the maximum delay; white in the protection preview
   means full protection. Both previews expose the actual graph signals.
 
-The requested output time determines up to 64 source samples across the delay
-window. Seeking reconstructs that window rather than starting the effect again.
+The requested output time determines the source samples across the delay window
+(**Samples**, see above). Seeking reconstructs that window rather than starting the effect again.
 At clip boundaries the first or last available source frame holds. During
 preparation, resident GPU preview holds the last complete image and shows loading progress; export
 waits for the complete requested window. A large seek can require an initial load.
@@ -2523,16 +2523,12 @@ field, applies a complex-equivalent terrestrial channel, passes the recovered
 signal through an optional VHS transport, measures horizontal sync and color
 burst per line, decodes PAL, and resolves an optional CRT display stage.
 
-PAL Encode averages the source over each sample's footprint (21 half-sample taps,
-two sub-rows), low-passes luma by Luma Bandwidth (Gaussian σ 1.0 to 0.55 samples)
-and chroma to about 1.3 MHz, and traps luma in the subcarrier band with a
-[1 2 3 2 1] / 9 kernel over whole samples, except for the Y/C Crosstalk share. PAL
-Decode separates chroma as the composite minus its 3-sample mean (exactly zero for
-flat areas), demodulates it with the burst-locked phase and low-passes U/V with a
-Gaussian window (σ 2.6 to 1.1 samples, about 0.7 to 1.6 MHz, by Chroma Bandwidth). Flat colours therefore
+PAL Decode separates chroma as the composite minus its 3-sample mean (exactly zero for
+flat areas) and demodulates it with the burst-locked phase. Flat colours therefore
 decode without colour from luma, Chroma Level 0 stays monochrome, and only fine
 stripes near 4.43 MHz show cross-colour, in proportion to Y/C Crosstalk. PAL Encode
-reads Luma Bandwidth and Y/C Crosstalk from the PAL Decode it feeds.
+reads Luma Bandwidth and Y/C Crosstalk from the PAL Decode it feeds. The filters and
+their cutoffs are described with the realtime path below.
 
 VHS Transport models colour-under recording: it separates luma and chroma around
 the jittered tape position with taps on whole samples (a fractional read would

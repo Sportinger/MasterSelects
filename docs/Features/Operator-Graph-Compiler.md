@@ -53,13 +53,14 @@ Their graphs reuse scalar/vector math, normalized UV, Rec.709 luminance and RGB
 composition. The added reusable operations are timeline time, scalar sine, Vec2
 addition and Vec2 dot product. Grain draws its noise with Random (Cell) nodes,
 including an explicit Seed parameter (default `0`); it is not a noise black box.
-Both preserve alpha and remain one fullscreen pass. Existing parameter IDs,
-bounds and defaults remain unchanged.
+Film Grain blends three turned layers of smooth noise, measured in pixels of a
+1080p frame, with optional color grain; Scanlines fades lines that would alias.
+Both preserve alpha and remain one fullscreen pass.
 
 This intentionally replaces the previous wall-clock animation of these two
 effects with deterministic timeline animation, including legacy effects loaded
-without a graph. A paused frame no longer changes with elapsed wall time. Seed
-`0` retains the original Grain formula when evaluated at the same supplied time;
+without a graph. A paused frame no longer changes with elapsed wall time. Effects
+saved before 2026-10-21 keep their earlier graph and look (`stylizeRecipes.ts`);
 the old browser-clock epoch cannot be reproduced during export or project reload.
 
 ## Sampling image expressions
@@ -82,9 +83,16 @@ reads them lexically. Results are unchanged; Acuarela's two 7 x 7 washes now tak
 3 ms per 1080p frame together, where one wash with its noise fields per tap took about 9 ms.
 
 Image resolution is an explicit runtime context value, independent of parameter
-storage and pipeline keys. Pixelate builds a cell-center coordinate from pixel
-size and resolution; Mirror uses typed boolean controls and component selection;
-RGB Split samples offset red and blue while keeping green and alpha at the center.
-Their original parameter IDs, ranges and defaults remain authoritative. All three
-stay on the existing fullscreen path; invalid or cyclic graphs remain errors
-instead of silently restoring the legacy shader.
+storage and pipeline keys. All three recipes read a premultiplied rgba16float copy of
+the frame, cached in its own pass, and unpremultiply the result, so transparent pixels
+do not bleed into visible ones (`cellGridRecipes.ts`, `mirrorRecipes.ts`):
+
+- **Pixelate** averages each cell in two more cached passes, first its row, then its
+  column. Cells are measured in pixels of a 1080p frame and anchored at the frame centre.
+- **Mirror** folds the offset from its centre along the on-screen angle.
+- **RGB Split** reads red and blue at opposite offsets, or scaled about the frame centre
+  in Lens mode, and green at the pixel. Alpha is the largest of the three reads.
+
+Frame Edges sets what Mirror and RGB Split read outside the frame: mirrored, clamped or
+transparent. Invalid or cyclic graphs remain errors instead of silently restoring the
+legacy shader.

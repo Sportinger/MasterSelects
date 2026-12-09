@@ -29,7 +29,7 @@ The fenced text protocol is optional: Codex Direct can also call the atomic edit
 
 Each subsequent `tool` record has a consecutive `seq` starting at 1, a unique `ref` (optional; defaults to `s<seq>`), an allowed `tool` and `args`. The browser supplies the pinned `clipId`. Earlier scalar tool results can be referenced with `{"$ref":"alias","field":"effectId"}` or `nodeId`. `{"op":"end","lastSeq":N}` and a closing fence terminate the stream. Partial lines never execute, and ordinary prose/code fences do not trigger graph changes.
 
-Supported operations are visual-effect add/update/remove, effect keyframes (`addKeyframe { effectId, param, keys: [{ time, value, easing? }] }` animates one effect parameter or exposed `<nodeId>_value` as one undoable sequence; `effectId` may reference an effect created earlier in the block), Flock node add/update/remove/connect/disconnect, `createImageNodeGraph` and `editOperatorGraph`, using deterministic handlers, policy, audit and undo boundaries. Color and parameter-source graph authoring are not yet supported by this stream. The Fast/kernel route still uses its normal operation plans. Malformed or disallowed operation records and failed steps are skipped: later records still run, and each skipped step is reported to the model with its next tool result. A missing `ref` defaults to `s<seq>`, and `seq`/`lastSeq` written as numeric strings are accepted. Lost clip ownership or cancellation stops later work; completed steps remain visible and undoable. A reload does not replay streamed mutations. Limits are 128 operations, 64 KiB per line and 1 MiB per block.
+Supported operations are visual-effect add/update/remove, effect keyframes (`addKeyframe { effectId, param, keys: [{ time, value, easing? }] }` animates one effect parameter or exposed `<nodeId>_value` as one undoable sequence; `effectId` may reference an effect created earlier in the block), Flock node add/update/remove/connect/disconnect, `createImageNodeGraph` and `editOperatorGraph`, using deterministic handlers, policy, audit and undo boundaries. Color and parameter-source graph authoring are not yet supported by this stream. The Fast/kernel route still uses its normal operation plans. Malformed or disallowed operation records and failed steps are skipped: later records still run, and each skipped step is reported to the model with its next tool result. A missing `ref` defaults to `s<seq>`, and `seq`/`lastSeq` written as numeric strings are accepted. Lost clip ownership or cancellation stops later work; completed steps remain visible and undoable. A reload does not replay streamed mutations.
 
 `createImageNodeGraph({ clipId, name? })` creates a neutral source-to-output graph using the existing image-effect runtime. `editOperatorGraph` adds/removes/moves registered operators, sets parameters, connects/disconnects ports and configures local numeric sliders. Each call is one atomic edit, also usable in node-code records. The same tool edits existing effect-owned graphs. Incomplete intermediate wiring is explicitly reported and execution pauses until repaired. Native domains retain their existing owner restrictions.
 
@@ -67,7 +67,7 @@ it does not use live FFT or the playback AudioContext. The selected clip ID,
 time basis, interpolation and dB normalization are stored in the control graph.
 Slit Scan exposes Delay, Map mix and Noise amount as scalar targets. Use Remap
 to convert the normalized audio value into a desired delay range. Audio source
-and export integration have unit coverage; live end-to-end verification is pending.
+and export integration have unit coverage.
 
 Timing and rig controls in the same menu: **Smooth Noise** (`control.noise`),
 **Envelope** (`control.envelope`) and **Marker Trigger** (`control.marker-trigger`)
@@ -101,8 +101,6 @@ are sampled at each output pixel's source time. The original local estimator
 remains the default for existing consumers. Slit Scan enables DIS for its stretch
 mask and disables the red overlay during export. These estimates can fail at
 occlusions, weak texture or large motion; they do not reconstruct missing frames.
-Earlier local-estimator probes do not validate DIS. Build/test execution is paused;
-live DIS quality and performance have not yet been verified.
 
 The catalog includes the 15 Fisheye processing groups, the shared coordinate
 compositions, the colour recipe blocks of the colour effects and the HSV-based Hue
