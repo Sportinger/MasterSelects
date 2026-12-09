@@ -54,7 +54,8 @@ you deal with it.
 ## Seeing each other
 
 [How to use it](./guides/working-together.md#see-where-the-others-are). Selections, pointers and playheads appear in every
-panel you both have open. Clips and values move on your screen while the other person still drags them.
+panel you both have open. In the timeline and the preview you see them only while you are both in the same composition
+or variant. Clips and values move on your screen while the other person still drags them.
 
 ## Watching and commenting
 
