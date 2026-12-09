@@ -66,10 +66,9 @@ from aborting the turn. Explicit Stop/New actions still interrupt or reset the
 session.
 
 Transcription modes are
-`local`, `openai`, `assemblyai`, `deepgram`, and the `hybrid` Deepgram + OpenAI
-fusion path.
+`local`, `openai`, `deepgram`, and the `hybrid` Deepgram + OpenAI fusion path.
 
-FlashBoard Chat includes a `PromptBook` button for provider-specific system prompt overrides, generation prompts, generated media, chat history, and tool-call history. Prompts can be saved into the current project folder under `Prompts/*.prompt.json`, reloaded from the saved prompt list, reset to the built-in prompt, imported from a text/Markdown file, and exported as a `.txt` file. The active override and its `Send current MasterSelects context` setting are mirrored in app settings so the chat can use them immediately. The floating FlashBoard Chat is the primary AI editing surface.
+FlashBoard Chat includes a `Prompt Book` button for generation prompts, generated media, chat history, and tool-call history. The floating FlashBoard Chat is the primary AI editing surface.
 
 ### Hosted route choices
 
@@ -86,7 +85,7 @@ the actual backend mapping.
 For Hosted V2 editor work:
 - Includes timeline context in prompts
 - Builds the pinned, versioned atomic editor-tool catalog from
-  `src/services/aiTools/editorToolCatalog`
+  `src/services/aiTools/editorToolCatalog.ts`
 - Validates operation plans, revisions, results, and settlement bindings before
   they reach the shared dispatcher
 - Applies the normal public policy, authorization, confirmation, transaction,
@@ -104,7 +103,7 @@ window.aiTools.list()
 window.aiTools.status()
 ```
 
-That console surface is dev-only. The Vite dev bridge and the Native Helper HTTP bridge both route into the same dispatcher, so chat, browser-console use, and external local agents all execute against the same shared tool registry.
+That console surface is dev-only. The Vite dev bridge routes into the same dispatcher, so chat, browser-console use, and external local agents all execute against the same shared tool registry.
 
 ---
 
@@ -125,13 +124,13 @@ Generation launches from Media so generated results land directly beside importe
 - Media Panel image, video, and audio files can be referenced by right-clicking them or dragging them onto the expanded prompt composer
 - Hosted Kie.ai-backed image generation includes Nano Banana 2, Nano Banana Pro, GPT Image 2, Flux 2 Pro, Seedream 5 Lite, and Flux Kontext Pro/Max through the shared async image-provider adapter. GPT Image 2 Edit, Flux 2 Pro Edit, Seedream 5 Lite Edit, Recraft Remove Background, Recraft Crisp Upscale, and Topaz Image Upscale require at least one reference image before generation is enabled.
 - Kie.ai utility image/video models are exposed in the same Image and Video category chips. Recraft and Topaz image utilities can run without a prompt but require image input; Topaz Video Upscale can run without a prompt but requires a video reference and uses the mode button for `2x` / `4x`.
-- Kie.ai video generation includes hosted Kling 3.0, Seedance 2.0 / Fast, Veo 3.1, and Runway through MasterSelects Cloud. Veo and Runway use their dedicated Kie endpoints and polling schemas rather than the generic Market `recordInfo` schema.
+- Kie.ai video generation includes hosted Kling 3.0, Seedance 2.5, Seedance 2.0 / Fast, Veo 3.1, and Runway through MasterSelects Cloud. Veo and Runway use their dedicated Kie endpoints and polling schemas rather than the generic Market `recordInfo` schema.
 - The compact composer shows empty dashed capability slots for the selected video model's available inputs (`IN`, `OUT`, `REF`, `VID`, `AUD`) next to real reference cards. Resolution-capable models label their mode control with actual outputs such as `720p`, `1080p`, and `4K`; Runway hides `1080p` when `10s` is selected because Kie.ai does not allow that combination.
-- Nano Banana 2 and Nano Banana Pro accept up to 14 ordered reference images through the hosted Kie.ai route. Kie.ai and Cloud Seedance 2.0 / Fast accept multimodal image/video/audio references and send audio references as `reference_audio_urls` for lip-sync / performance timing; the composer labels generic references as `REF 1`, `REF 2`, ... so prompts can refer to them explicitly
-- Seedance 2.0 standard and Fast cannot combine strict `first_frame_url` / `last_frame_url` with multimodal references in the same Kie.ai request, so IN / OUT cards are converted to image references when REF media is present. Audio references are passed separately as input drivers through `reference_audio_urls`; adding one to Seedance automatically enables the `Sound` toggle so the Kie.ai request also sends `generate_audio: true`. Audio-only Seedance references are blocked locally because Seedance requires audio references to be paired with at least one image or video anchor.
+- Nano Banana 2 and Nano Banana Pro accept up to 14 ordered reference images through the hosted Kie.ai route. Seedance 2.5 accepts multimodal image/video/audio references (up to 30 images, 10 videos and 10 audio files, 50 in total) and sends audio references as `reference_audio_urls` for lip-sync / performance timing; the composer labels generic references as `REF 1`, `REF 2`, ... so prompts can refer to them explicitly
+- Seedance 2.5 cannot combine exact IN / OUT frames with multimodal references; the composer asks to remove one set. Adding an audio reference automatically enables the `Sound` toggle so the Kie.ai request also sends `generate_audio: true`. Seedance 2.0 and Fast accept exact IN / OUT frames only; their multimodal references are temporarily disabled.
 - Suno Music and Suno Sounds are separate Music-category targets. Suno Music keeps the lyrics/style/negative-tags controls; Suno Sounds uses the normal prompt box plus the mode button for one-shot/loop sounds. Both run through hosted Cloud credits from the Media generator tray.
 - The wand button in the composer refines the current prompt with GPT 5.6 Luna through the hosted Kie.ai route. It requires hosted access and has no direct-key fallback. The Original and Magic prompt boxes expand on focus for full reading/editing, and the Original text remains selectable for copying. The Magic prompt opens at full height briefly after refinement, then collapses to a compact scrollable height so the Generate controls stay anchored. Suno Music, Suno Sounds, Nano Banana, GPT Image, Flux, Flux Kontext, Recraft/Topaz utilities, Seedream, Imagen, Kling, Seedance, Veo, and Runway targets use model-specific guidance so the refined prompt follows the selected model's input style and constraints.
-- The collapsed Media tray shows separate `Chat` and `Generate` launch buttons. `Chat` opens a compact hosted-chat prompt window with model selection, reasoning effort for supported GPT models, a visible per-round credit estimate, a prompt-history view, and a temperature slider when the selected model accepts temperature. The selected hosted model survives minimize/reopen, app restart, and HMR remount.
+- The collapsed Media tray shows separate `Chat` and `Generate` launch buttons. `Chat` opens a compact hosted-chat prompt window with model selection and the Prompt Book. The selected hosted model survives minimize/reopen, app restart, and HMR remount.
 - Compact chat requests include the fixed Media-chat prompt, current timeline summary, and callable editor tools. After a hosted-agent tool batch changes the timeline, the editor automatically captures one current preview frame and returns it as a validated multimodal tool result; explicit `getFramesAtTimes` remains available for comparing 3-8 moments. For visual questions and content-aware edits such as funny, highlight, storytelling, or scene-based cuts, captured frame grids are returned to the hosted provider as real multimodal image inputs instead of being reduced to text metadata. Transcript remixes convert source-word timestamps through the clip's placement, trim, speed, and reverse state, then continue from `splitClipAtTimes` through a fresh timeline read to `reorderClips` in the same turn because the split creates the IDs needed for the final arrangement. Tool calls route through the shared dispatcher and approval policy.
 - Queued and running generations appear as Media Panel preview cards with output type, status, elapsed timer, prompt, metadata, and progress when the provider reports it. The tray can keep 100 local jobs active; hosted Kie.ai task starts are globally paced through a Cloudflare Durable Object at 19 starts per 10 seconds, so image, video, and Suno bursts share one provider-safe lane instead of producing 429s.
 - The tray reuses the FlashBoard queue/import runtime without showing the full node canvas
@@ -351,7 +350,7 @@ See [MuScriptor Music-to-MIDI](./MuScriptor.md) for the complete runtime, mappin
 
 ### Tool Registry (parity-gated)
 
-The exported registry holds 240 tool definitions. Hosted chat uses
+The exported registry holds 256 tool definitions. Hosted chat uses
 the policy-eligible definitions, prioritized and capped at 128; the dev bridge
 can additionally reach explicitly registered diagnostics-only tools.
 `tests/unit/aiToolRegistryParity.test.ts` checks coverage; non-chat asymmetries are explicit.
@@ -378,7 +377,7 @@ The exported tool groups are:
 - Multicam: audio sync and multicam cut mode
 - Stick figure rigs: `createRig` (Blank clip with a Stick Figure), `addActionClip`, `setActionTarget`, `listRigs` and the read-only `validateChoreography`
 
-The chat and bridge code call the shared dispatcher, so the same registry is used in-chat, through the Vite dev bridge, and through the Native Helper bridge. Approval behavior is enforced in the chat UI before execution, while the dispatcher policy is the actual execution gate.
+The chat and bridge code call the shared dispatcher, so the same registry is used in-chat and through the Vite dev bridge. Approval behavior is enforced in the chat UI before execution, while the dispatcher policy is the actual execution gate.
 
 ### Composition Graph And Beat Rules
 
@@ -620,26 +619,15 @@ Granularity: word
 - Signed-in accounts can choose hosted OpenAI Whisper or Deepgram through
   MasterSelects credits. OpenAI costs 6 credits per minute and Deepgram costs
   13 credits per minute; both are rounded up to the next whole credit.
-- On the plain Vite dev server, if the hosted `/api/ai/audio` route is not
-  available, clip transcription falls back to the configured provider, or to
-  local Whisper when no BYO provider key is configured.
 - Backend-free dev-login mocks do not enable hosted AI; local hosted-AI testing
   with `.dev.vars` or environment secrets requires `npm run dev:full` or
   `npm run dev:api` beside `npm run dev`.
-- Signed-out users can still use the configured local/BYO transcription
-  provider selection.
+- Signed-out users can transcribe with Local Whisper only; the hosted providers
+  ask them to sign in.
 - Timeline clip context menus show the active transcription provider in the
   `Transcribe (...)` label so the current model path is visible before work
   starts, and include `Transcription Settings...` directly below it for one-click
   provider changes from the editing workflow.
-
-#### AssemblyAI
-```
-Upload: /v2/upload
-Transcribe: /v2/transcript
-Features: Speaker diarization
-Polling: 2-minute timeout
-```
 
 #### Deepgram
 ```
@@ -649,9 +637,8 @@ Features: Smart formatting, word timestamps/confidence, automatic language detec
 ```
 
 - Signed-in Deepgram requests use the Cloudflare `DEEPGRAM_API_KEY` secret and
-  the Nova-3 model, so the key never reaches the browser. Signed-out BYO
-  requests use the same Nova-3 quality settings with the locally stored key.
-- Both paths request `diarize_model=latest`, currently Deepgram's v2 batch
+  the Nova-3 model, so the key never reaches the browser.
+- Requests use `diarize_model=latest`, currently Deepgram's v2 batch
   diarizer, which enables diarization by itself, plus utterance detection.
   Per-word
   speaker labels, transcription confidence, speaker
@@ -683,11 +670,11 @@ responses have been combined. Project transcript artifacts retain both raw
 provider runs and deterministic speaker-assignment patches for provenance, but
 the displayed words stay purely Deepgram.
 
-Signed-out Best Quality use requires both Deepgram and OpenAI keys. Signed-in use
-routes both transcription requests through hosted credits; Kie.ai is not part of
+Best Quality requires a signed-in account and routes both transcription requests
+through hosted credits; Kie.ai is not part of
 this pipeline. The live header shows Deepgram, OpenAI, and speaker application as
 three compact stages. One abort controller owns the complete run and is
-forwarded to direct provider fetches and hosted Cloudflare requests. Cancelling
+forwarded to the hosted Cloudflare requests. Cancelling
 restores the pre-run transcript/artifact snapshot and prevents late responses
 from overwriting a newer run.
 

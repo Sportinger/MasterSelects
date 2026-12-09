@@ -69,11 +69,11 @@ Generation nodes can include:
 
 The composer uses the hosted Cloud catalog from `FlashBoardModelCatalog`:
 
-- Kling, Seedance 2.0, Seedance 2.0 Fast, Veo 3.1, Runway, and Topaz Video Upscale video entries
-- Nano Banana 2/Pro, GPT Image 2 and GPT Image 2 Edit, Flux 2 Pro and Flux 2 Pro Edit, Seedream 5 Lite and Seedream 5 Lite Edit, Flux Kontext Pro/Max, Recraft utilities, and Topaz Image Upscale image entries
+- Kling, Seedance 2.5, Seedance 2.0, Seedance 2.0 Fast, Veo 3.1, Runway, and Topaz Video Upscale video entries
+- Nano Banana 2/Pro, [GPT Image 2.5](./AI-Studio.md#gpt-image-25), GPT Image 2 and GPT Image 2 Edit, Flux 2 Pro and Flux 2 Pro Edit, Seedream 5 Lite and Seedream 5 Lite Edit, Flux Kontext Pro/Max, Recraft utilities, and Topaz Image Upscale image entries
 - ElevenLabs text-to-speech, Suno music, and Suno Sounds audio entries
 
-Seedance 2.0 entries support exact IN/OUT frame inputs only.
+Seedance 2.0 entries support exact IN/OUT frame inputs only. Seedance 2.5 accepts either IN/OUT frames or multimodal image, video and audio references.
 
 The compact composer exposes the richer FlashBoard catalog.
 
@@ -105,7 +105,7 @@ Suno controls follow the provider request matrix. The composer shows the availab
 - the duration slider is available only for custom `V5_5` music and clamps whole seconds to Kie.ai's documented 10–360 second range
 - the small Magic Wand lives inside the active dark input: inside lyrics/song description for vocal modes and inside style for instrumental mode
 
-Image generation is handled alongside video generation. The code path resolves previewable reference images from media files, including thumbnails for video sources or a captured frame when needed. The compact composer accepts Media Panel image, video, and audio references through right-click or drag-and-drop; supported hosted routes resolve and upload those inputs server-side. Seedance 2.0 standard exposes 480p, 720p, and 1080p; Seedance 2.0 Fast exposes 480p and 720p. Seedance uses the IN and OUT frame slots for its exact first/last-frame mode.
+Image generation is handled alongside video generation. The code path resolves previewable reference images from media files, including thumbnails for video sources or a captured frame when needed. The compact composer accepts Media Panel image, video, and audio references through right-click or drag-and-drop; supported hosted routes resolve and upload those inputs server-side. Seedance 2.0 standard exposes 480p, 720p, and 1080p; Seedance 2.5 and Seedance 2.0 Fast expose 480p and 720p. Seedance uses the IN and OUT frame slots for its exact first/last-frame mode.
 
 The composer wand has Seedance-specific prompt-refiner guidance. When Seedance is selected it asks the refiner to write concise cinematic motion, camera, continuity, and final-state instructions while preserving explicit reference labels.
 
@@ -152,7 +152,7 @@ Hosted Suno music uses the Cloudflare `KIEAI_API_KEY` secret and is charged as M
 - Suno music depends on Kie.ai's polling API. Kie.ai commonly returns multiple variations but does not contractually guarantee an exact count, so FlashBoard accepts and imports an arbitrary number of returned tracks.
 - Suno covers and streaming URLs are treated as optional provider data. Completed playback prefers the imported project-local audio before falling back to provider URLs.
 - Feature support is provider-specific in the catalog.
-- Reference behavior remains model-specific: Nano Banana accepts image references, Kling accepts image/video references, and Seedance currently accepts exact IN/OUT frame inputs only.
+- Reference behavior remains model-specific: Nano Banana accepts image references, Kling accepts image/video references, Seedance 2.5 accepts image/video/audio references, and Seedance 2.0 currently accepts exact IN/OUT frame inputs only.
 
 ---
 

@@ -32,7 +32,7 @@ Pointer activation avoids stuck focus rings; keyboard navigation retains visible
 
 ### Audio Math Graph
 
-In a clip's **Audio FX Stack**, add **Audio Math Graph** and choose **Open Nodes**.
+In a clip's **Audio FX Stack**, add **Audio Math** and choose **Open Nodes**.
 The default graph is Audio Input → Multiply → Audio Output, with a local Value of
 1. Changing it to 0.5 multiplies the actual samples by 0.5; this is sample processing,
 not an audio-analysis value controlling a visual effect.
@@ -121,16 +121,15 @@ See [MuScriptor Music-to-MIDI](./MuScriptor.md) for model setup, licensing, prov
 ## Audio Effects
 
 Audio clip controls live in the Properties panel under `CLIP Effects`; clip
-edit-stack operations live under `CLIP Audio Edits`. `CLIP Transcript` remains
-the full transcript-control surface, while `CLIP Analysis` presents the same
-linked transcript as word-synchronized scene blobs in the shared analysis
-workspace. Visual channels are marked unavailable rather than synthesized.
+edit-stack operations live under `CLIP Audio Edits`. `CLIP Analysis` holds the
+transcript controls in its settings and presents the linked transcript as
+word-synchronized scene blobs in the shared analysis workspace. Visual channels are marked unavailable rather than synthesized.
 Linked video/audio companions resolve one transcript source, so selecting
 either side reads the same words. The Analysis workspace remains useful with
 audio only: its scene list, text search, active-word sync, speaker state, and
 click-to-seek use source time without requiring video frames. Provider,
-language, continuation, clear, and advanced review/search controls remain in
-`CLIP Transcript`. Selecting Scope/Profile in `CLIP Analysis` is a read-only
+language, continuation, clear, and search controls are in the Analysis
+settings. Selecting Scope/Profile in `CLIP Analysis` is a read-only
 estimate for audio.
 Selecting
 an audio track/layer switches the

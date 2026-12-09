@@ -182,15 +182,15 @@ Preview, Nodes, Color Controls, Curves and Slot Grid can be open more than once;
 - Parameter mappings on a button (note) choose what a press does: `Toggle` (each press flips Min/Max, default for new button mappings), `Momentary` (Max while held) or `Set` (the press value stays); see [MIDI Controller Panel › Buttons](./MIDI-Controller-Panel.md#buttons-toggle-momentary-set)
 - `Learn` and `Clear` remain available directly from the panel
 - Marker bindings support `Jump To Marker`, `Play From Marker`, and `Jump To Marker And Stop`
+- Slot bindings can be created from the Slot Grid filled-slot context menu, which opens this panel with a pending `Listening...` mapping
+- Slot Grid layer opacity bindings (`Layer A opacity` ... `Slot Grid master opacity`) are listed as parameter mappings with range, invert and damping
+- Knobs of a Slot Grid slot (learned while the slot is focused) show `focused slot only` and, with soft takeover, `pickup` in their behavior; see [Slot Grid › Knobs Per Slot](./Slot-Grid.md#knobs-per-slot)
 
 ### MIDI Controller Panel
 
 - Open from **View → Panels → MIDI Controller**; the same picture is the Controller section of the MIDI Mapping panel
 - Shows the controller as a picture (Akai MIDImix built in, any other device as a grid) with what every knob, fader and button drives, moving live
 - Details: [MIDI Controller Panel](./MIDI-Controller-Panel.md)
-- Slot bindings can be created from the Slot Grid filled-slot context menu, which opens this panel with a pending `Listening...` mapping
-- Slot Grid layer opacity bindings (`Layer A opacity` ... `Slot Grid master opacity`) are listed as parameter mappings with range, invert and damping
-- Knobs of a Slot Grid slot (learned while the slot is focused) show `focused slot only` and, with soft takeover, `pickup` in their behavior; see [Slot Grid › Knobs Per Slot](./Slot-Grid.md#knobs-per-slot)
 
 ### Capture Panel
 
@@ -339,6 +339,7 @@ same source-handle edges.
 | **Effects** | Applied video effects and an expandable Color grade; Video / Audio switch exposes clip or linked-audio effects (hidden by default for visual clips). |
 | **Masks** | Mask shapes with mode and feather controls |
 | **Analysis** | Shared analysis map, transcript controls, and compact scene blobs with faces, synchronized dialogue, cuts, metrics, quality, and descriptions |
+| **Tracking** | Surface tracking for the clip |
 
 The Resolve inspector keeps the clip-level Color tab, presented as **Image** in
 the Resolve tab design. The dockable Color Controls panel is
@@ -413,7 +414,7 @@ The transcript workspace header uses one compact surface for language, quality
 mode, actions, progress, coverage, and search. An active run
 replaces the completed-result summary instead of stacking contradictory states.
 Best Quality shows Deepgram, OpenAI, and Speakers as three compact stages beneath
-one overall progress rail. Cancel aborts local, direct-provider, hosted
+one overall progress rail. Cancel aborts local and hosted
 Cloudflare requests and restores the most recently completed
 transcript when re-transcription is stopped.
 
@@ -462,32 +463,32 @@ gray and cannot be opened until it has an implementation.
 
 | Clip Type | Tabs |
 |-----------|------|
-| **Text** | Text, Transform, Effects, Masks |
-| **3D Text** | 3D Text, Transform, Effects, Masks |
+| **Text** | Text, Transform, Color, Effects, Masks, Tracking |
+| **3D Text** | 3D Text, Transform, Color, Effects, Masks |
 
 ### Specialized Clip Tabs
 
 | Clip Type | Tabs |
 |-----------|------|
-| **Vector Animation** | Lottie/Rive, Transform, Effects, Masks |
-| **Gaussian avatar** | Blendshapes, Transform, Effects, Masks |
-| **Gaussian splat** | Transform, Gaussian Splat, Effects, Masks |
+| **Vector Animation** | Lottie/Rive, Transform, Color, Effects, Masks, Tracking |
+| **Gaussian avatar** | Transform, Color, Blendshapes, Effects, Masks, Analysis |
+| **Gaussian splat** | Transform, Color, Gaussian, Effects, Masks, Analysis |
 | **Camera** | Transform |
-| **Splat effector** | Transform, Effector |
+| **Splat effector** | Transform, Effector, Effects, Masks, Analysis |
 | **Slot Grid clip** | Slot Clip |
 
 ### Camera Transform Controls
 
-- Camera clips expose `Nav Mode` controls at the top of the Transform tab.
+- Camera clips expose a **Navigation** section (Controls, Mode, Touch Overlay, Move Speed) in the Transform tab.
 - Camera lens and gate controls also live in the Transform tab: FOV, full-frame-equivalent millimeters, Near, Far, and Resolution X/Y.
 - In Scene Nav, mouse wheel over the preview moves the real camera position along the current view direction, so X/Y/Z can all change. It does not change FOV or the mm lens field.
 - Camera Position X/Y/Z is the camera eye position in world space and is edited independently from lens FOV/mm; changing the lens does not rewrite or recalculate the position fields.
 - Camera Resolution X/Y sets the edit-view gate aspect used to draw the camera frame; it is stored with the camera clip and has keyframe controls like the other camera settings.
 - Camera Edit mode uses its own 35 mm free-camera lens by default, independent of the timeline camera clip's lens or keyframes.
-- `FPS` switches preview navigation between orbit-style look and FPS-style look.
-- `NO KF` keeps existing camera keyframes active during playback, but routes preview navigation and MIDI camera-look input into temporary live offsets instead of writing new camera keyframes.
-- Live `NO KF` offsets are added on top of the keyframed camera pose for preview control and are cleared when `NO KF` is turned off.
-- Live `NO KF` offsets are not saved to the project and are ignored for export renders, so the stored camera animation remains the source of truth.
+- **Mode** switches preview navigation between **Orbit** and **FPS** look.
+- The crossed-out keyframe button in the **Controls** row (live camera override) keeps existing camera keyframes active during playback, but routes preview navigation and MIDI camera-look input into temporary live offsets instead of writing new camera keyframes.
+- These live offsets are added on top of the keyframed camera pose for preview control and are cleared when the override is turned off.
+- They are not saved to the project and are ignored for export renders, so the stored camera animation remains the source of truth.
 
 ### Solid Clip Behavior
 
@@ -608,12 +609,6 @@ directly to its neighbor without running the normal composition-change animation
 - MIDI device connected
 - Permission granted
 
-### Status Display
-
-```
-MIDI Control (N devices)
-```
-
 ### Mapping Overview
 
 - **View → Panels → MIDI Mapping** opens the dedicated mapping panel
@@ -708,7 +703,7 @@ Initializing WebGPU... during preview initialization
 ### Native Helper Status
 
 - Shows connection state when Native Helper is enabled
-- Used for downloads, project file operations, and local AI bridge access
+- Used for downloads, project file operations, and local AI features (MatAnyone2, MuScriptor)
 
 ---
 
