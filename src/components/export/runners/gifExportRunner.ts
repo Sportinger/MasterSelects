@@ -1,6 +1,6 @@
 import { Logger } from '../../../services/logger';
 import { checkBrowserGifExportSize, encodeBrowserGif } from '../../../engine/export/BrowserGifExporter';
-import type { GifDither, GifLoopMode, GifPaletteMode } from '../../../engine/gif/gifOptions';
+import { clampGifAlphaThreshold, type GifDither, type GifLoopMode, type GifPaletteMode } from '../../../engine/gif/gifOptions';
 import { createExportRunId } from '../../../services/timeline/exportRuntimeReporting';
 import { FFmpegFrameRenderer } from '../exportHelpers';
 import {
@@ -8,7 +8,7 @@ import {
   disposeRenderSession,
   exportKeepsAlpha,
   getReadbackPixels,
-  straightenExportAlpha,
+  applyGifOneBitAlpha,
   type ExportRenderSessionFactory,
   type ExportRenderSessionRef,
 } from './runnerUtils';
@@ -123,7 +123,7 @@ export async function runBrowserGifExport(
         frameCopy.set(pixels);
         // The readback is premultiplied; GIF transparency keeps the remaining pixels with straight colour.
         if (exportKeepsAlpha({ gif: true, includeAlpha: false, gifTransparency: input.gifTransparency })) {
-          straightenExportAlpha(frameCopy);
+          applyGifOneBitAlpha(frameCopy, clampGifAlphaThreshold(input.gifAlphaThreshold));
         }
         frames.push(frameCopy);
 
