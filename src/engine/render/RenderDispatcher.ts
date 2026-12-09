@@ -374,6 +374,7 @@ export class RenderDispatcher {
       layers,
       layerData,
     );
+    debugSnapshot.timelineTimeSeconds = frameTimelineTime;
     this.lastRenderDebugSnapshot = debugSnapshot;
     this.debugSnapshotFacet.recordSceneRenderInputChanged(layers, layerData);
 
@@ -393,6 +394,7 @@ export class RenderDispatcher {
       });
       this.lastRenderHadContent = held;
       this.lastPreviewTimelineTimeSeconds = held ? frameTimelineTime : null;
+      debugSnapshot.pausedSeekHold = this.previewCompositeHold.getPausedSeekHoldStatus() ?? undefined;
       return;
     }
     this.lastRenderHadContent = true;
