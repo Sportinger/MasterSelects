@@ -43,7 +43,7 @@ A 3D video or image clip has a gold **3D Scene** group:
 
 ### Put one branch on its own track
 
-1. Select a Gaussian Surface, a Mesh node or a group that contains one.
+1. In the Splat Exploration graph, select a Gaussian Surface, a Mesh Object or a group that contains one.
 2. Choose **Show output in timeline** in the toolbar or the right-click menu.
 
 You get a new track with a linked clip. Both clips share the same nodes, and nothing is drawn twice.

@@ -17,15 +17,15 @@ Stop the agent and it makes no more changes. What is already there stays, and yo
 
 ## Make your own AI Node
 
-An AI Node changes the picture with a small program that the AI writes for you. You need to be signed in with hosted AI switched on.
+An AI Node changes the picture with a small program that the AI writes for you. You need to be signed in and have AI credits or a plan.
 
-1. Right-click the canvas and choose the AI node, under **Nodes → Inputs**.
+1. Right-click the canvas and choose **Nodes → Inputs → AI**.
 2. Describe the effect in its inspector and choose **Send**.
 3. The answer is either a question or plan, or a finished node. Keep writing to change it.
 
 The AI can give the node settings. They appear under **Parameters**; numbers and colours can have keyframes.
 
-**React to sound:** on the Source card, click **AI** beside an audio output such as loudness, beats or frequency bands. You get an AI Node that is already connected to it.
+**React to sound:** select the Source card. In the inspector, click **AI** beside an audio output such as loudness, beats or frequency bands. You get an AI Node that is already connected to it.
 
 ## Limits
 
