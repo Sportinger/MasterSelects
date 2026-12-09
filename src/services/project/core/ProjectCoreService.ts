@@ -109,6 +109,12 @@ export class ProjectCoreService {
     const handle = await folder.root.getDirectoryHandle(path, { create: true });
     await createSharedRepository({ kind: 'fsa', handle }, ...content); await this.adoptSession(handle, true, folder.folderPickerId); return true;
   }
+  /** The open browser project continues in a folder as the same project, also in its shared room. Resolves with the folder name. */
+  async moveToFolder(folder: NewProjectParent, onFile?: (files: number) => void): Promise<string> {
+    const { moveActiveProjectToFolder } = await import('../permanentSave/moveProjectToFolder');
+    await rememberProjectParent(folder.root);
+    return moveActiveProjectToFolder(folder.root, async handle => { await openRepositoryProject({ kind: 'fsa', handle }); await this.adoptSession(handle, true, folder.folderPickerId); }, onFile);
+  }
   async listStoredProjects(): Promise<string[]> {
     const root = await acquireProjectRoot('opfs', { throwOnFailure: true }); return root ? listProjectFolderNames(root) : [];
   }
