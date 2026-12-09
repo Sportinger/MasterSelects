@@ -35,6 +35,8 @@ const { pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload,
   '../../src/services/collab/media/cloudUpload'
 );
 const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab/media/cloudSource');
+const { readCloudUploadSummary } = await import('../../src/services/collab/media/cloudUploadSummary');
+const { openCloudTransfers, readCloudUploadFiles } = await import('../../src/services/collab/media/cloudUploadFiles');
 
 /** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
@@ -139,14 +141,21 @@ describe('uploading the media of a shared project', () => {
       expect(contains(bytes, 'Interview')).toBe(false);
     }
     expect(puts).toBe(5);
+    // The toolbar line and the transfers window: done, file by file, and the window opened when pieces went up.
+    expect(readCloudUploadSummary()).toMatchObject({ state: 'done', line: 'In the cloud', files: 1, filesDone: 1, bytesDone: null });
+    expect(readCloudUploadSummary().updatedAt).toEqual(expect.any(Number));
+    expect(readCloudUploadFiles()).toMatchObject({ open: true, files: [{ id: 'm1', stage: 'done', done: 3, total: 3 }] });
   });
 
   it('does not make or send again what the cloud has', async () => {
     await uploadCloudMediaNow();
     asked.length = 0; puts = 0;
+    openCloudTransfers(false);
     await uploadCloudMediaNow();
     expect(puts).toBe(0);
     expect(asked).toEqual(['info']);
+    // Nothing went up: the closed window stays closed.
+    expect(readCloudUploadFiles().open).toBe(false);
   });
 
   it('waits while stopped on this device, and goes on when continued', async () => {
@@ -276,6 +285,8 @@ describe('originals in the cloud', () => {
     expect(contains(stored.get(name)!.bytes.subarray(0, 4096), String.fromCharCode(...plain.subarray(0, 64)))).toBe(false);
     // Part 1 was not sent again: info, three pieces, the analysis, part 2, and the info naming the original.
     expect(puts).toBe(7);
+    const sealed = stored.get(name)!.bytes.length;
+    expect(readCloudUploadSummary()).toMatchObject({ state: 'done', files: 1, filesDone: 1, bytesDone: sealed, bytesTotal: sealed });
     const boundary = PART_BLOCKS * BLOCK;
     const read = await askCloud({ kind: 'original', media: 'm5', start: boundary - 100, end: boundary + 100 });
     expect(read!.bytes).toEqual(plain.subarray(boundary - 100, boundary + 100));

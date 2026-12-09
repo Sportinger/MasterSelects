@@ -3,6 +3,7 @@ import { sealBlock, type CloudInfo } from '../../../collab/media/cloudSeal';
 import type { MediaFile } from '../../../stores/mediaStore';
 import { completeCloudOriginal, putCloudObject, putCloudPart, startCloudOriginal } from './cloudMediaClient';
 import type { UploadContext } from './cloudUpload';
+import { updateUploadFile } from './cloudUploadFiles';
 
 const MB = 1024 * 1024;
 
@@ -41,16 +42,20 @@ export async function uploadOriginals(
     const name = await seal.originalName((info.offer as { version: string }).version);
     const sealed = sealedSize(file.size), parts = partCount(sealed);
     const known = list.objects.find(object => object.name === name);
+    let here = 0;
     if (!known || known.parts) {
       const open = await startCloudOriginal(room, name, sealed);
       const there = new Set(open.done ? Array.from({ length: parts }, (_, index) => index + 1) : (known?.parts ?? []));
       for (let number = 1; number <= parts; number++) {
         if (there.has(number)) {
           moved += partSize(sealed, number);
+          here += partSize(sealed, number);
           continue;
         }
         const progress = () => {
           const rate = moved / Math.max(1, (Date.now() - started) / 1000), left = rate > 0 ? (total - moved) / rate : 0;
+          const fileLeft = rate > 0 ? (sealed - here) / rate : 0;
+          updateUploadFile(media.id, { stage: 'original', original: true, done: here, total: sealed, ...(moved > 0 ? { left: minutes(fileLeft) } : {}) });
           context.say({
             state: 'uploading', what: 'Originals', file: media.name, done: Math.floor(moved / MB), total: Math.ceil(total / MB),
             files: waiting.length, filesDone, unit: 'MB', ...(moved > 0 ? { left: minutes(left) } : {}),
@@ -59,6 +64,8 @@ export async function uploadOriginals(
         if (!(await context.idle(progress))) return;
         await putCloudPart(room, name, number, await sealPart(file, info.fileKey, name, number));
         moved += partSize(sealed, number);
+        here += partSize(sealed, number);
+        updateUploadFile(media.id, { stage: 'original', original: true, done: here, total: sealed });
       }
       await completeCloudOriginal(room, name);
     }
@@ -66,5 +73,6 @@ export async function uploadOriginals(
     const infoName = await seal.infoName(media.id);
     await putCloudObject(room, infoName, 'info', seal.sealInfo(infoName, next));
     infos.set(media.id, next);
+    updateUploadFile(media.id, { stage: 'done', original: true, done: sealed, total: sealed, left: undefined });
   }
 }

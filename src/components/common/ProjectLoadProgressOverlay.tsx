@@ -2,6 +2,8 @@ import { useCollabStore } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { continueProjectSwitchWithoutCopies } from '../../services/project/mediaCopy/projectSwitchCopyWait';
 import { MediaTransfers } from '../collab/MediaTransfers';
+import { CloudTransfers } from '../collab/CloudTransfers';
+import { useCloudTransfersShown } from '../../services/collab/media/cloudUploadSummary';
 import { LiveInputReconnectPrompt } from './LiveInputReconnectPrompt';
 import { PremiereSequenceImportDialog } from './PremiereSequenceImportDialog';
 
@@ -9,6 +11,7 @@ export function ProjectLoadProgressOverlay() {
   const progress = useMediaStore((state) => state.projectLoadProgress);
 
   const transferring = useCollabStore((state) => state.transfers.length > 0);
+  const cloud = useCloudTransfersShown();
 
   const percent = Math.max(0, Math.min(100, progress.percent));
   const itemText = progress.itemsTotal && progress.itemsTotal > 0
@@ -17,7 +20,7 @@ export function ProjectLoadProgressOverlay() {
 
   return (
     <>
-      {(progress.active || transferring) && (
+      {(progress.active || transferring || cloud) && (
         <div className="project-load-progress">
           {progress.active && <div role="status" aria-live="polite">
           <div className="project-load-progress-head">
@@ -48,6 +51,7 @@ export function ProjectLoadProgressOverlay() {
           )}
           </div>}
           <MediaTransfers />
+          <CloudTransfers />
         </div>
       )}
       <LiveInputReconnectPrompt />

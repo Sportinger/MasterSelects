@@ -401,6 +401,20 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   this device is idle (no input for 4 s, no playback, no export), not over mobile data, only from the leading tab of a
   browser, and can be stopped per room on this device. The dialog shows the file, the progress in MB and the time
   left; every refusal says why (`CLOUD_MEDIA_REFUSALS`). Uploader: `src/services/collab/media/cloudUpload.ts`.
+- **Seeing and pausing transfers:** a line beside "Saved" in the toolbar says how far this device is ("Uploading to
+  cloud: 3 of 12 files", "In the cloud", "Cloud upload paused", or "Cloud upload refused" with the sentence); a click
+  opens the transfers window in the status card at the bottom. It lists every file of this device with its stage
+  (previews x of y, original MB of MB with the time left, waiting, in the cloud, or why it stays on the devices) and
+  has "Pause uploading" and "Pause downloading". The window opens by itself when something really goes up or the
+  cloud refuses, stays closed for the rest of a pass once closed, and hides while the person edits or plays. One
+  readable state serves all of them: `readCloudUploadSummary()` / `useCloudUploadSummary()` in
+  `src/services/collab/media/cloudUploadSummary.ts` (state, files, filesDone, line, why, updatedAt, bytesDone,
+  bytesTotal), fed per file by the uploader through `cloudUploadFiles.ts`.
+- **Pausing downloads:** "Pause downloading" (also in the transfers of shared media) holds the originals coming to
+  this device, from the cloud or from other devices (`downloadPause.ts`). It is no abort: the next byte range waits,
+  what arrived stays in browser storage, and the copy goes on at the same place. The pause is kept per project and
+  outlives a reload; a held file says "Paused" in the Media panel, and an export that needs such an original says to
+  continue the downloads first. Previews for playback are never paused.
 - **Sealed:** the server never sees names or content. Object names are HMACs under a key from the room key, each
   object is sealed with XChaCha20-Poly1305 and bound to its name and place; a file key per version sits in the info,
   which is sealed with the room key (`src/collab/media/cloudSeal.ts`). Originals are sealed in blocks of 1 MiB, so any

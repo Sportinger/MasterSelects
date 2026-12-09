@@ -77,6 +77,12 @@
   .media-transfers small { opacity: 0.7; }
   .phone-load-status .media-transfers button { min-height: 44px; margin: -10px 0; padding: 10px 0; }
   .project-load-progress .media-transfers { color: var(--text-primary); font-size: 12px; }
+  .media-transfers + .cloud-transfers { margin-top: 8px; }
+  .cloud-transfers p { margin: 4px 0 0; font-weight: 400; }
+  .cloud-transfers-why { opacity: 0.7; }
+  .cloud-transfers .cloud-transfers-close { display: inline-block; width: auto; padding: 0 4px; font-size: 14px; line-height: 1; }
+  .cloud-transfers-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; pointer-events: auto; }
+  :is(.cloud-transfers, .media-transfers) .cloud-transfers-actions button { display: inline-block; width: auto; padding: 3px 8px; border: 1px solid var(--border-subtle); border-radius: 4px; font-weight: 500; }
   :is(.project-load-progress, .phone-load-status) > div + div > .media-transfers, .project-load-progress > div + .media-transfers { margin-top: 8px; }
   .collab-guide { display: inline-block; padding: 4px 0; color: var(--text-secondary); text-decoration: underline; -webkit-tap-highlight-color: transparent; }
   .collab-guide:focus { outline: none; }
