@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "fix",
+    "title": "MasterSelects 3.6.2",
+    "description": "Node Workspace on Linux: the cards show their preview pictures again, also during playback; they were empty with No rendered output at this time. Source cards now show their picture for still images, shapes, compositions and 3D models, and a card without a picture says why, for example A camera has no picture or Playhead is outside this clip. A thin line at the edge of some card previews is gone. The Node documentation is new: a short illustrated start page, the guides Build your first node graph and Node ideas, and one page per topic instead of one very long page; old links lead to the right place.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "improve",
     "title": "MasterSelects 3.6.1",
     "description": "The project chat has a Dev tab on the right: it is the same conversation as Chat with dev in the Info menu, your message goes to the developer of MasterSelects and the answer appears in the chat window, also for guests and on the phone. The tab says that these messages are not end-to-end encrypted, and Chat with dev no longer sends the part of the page address behind ? and #. The save status of a browser project now says Browser local, may be cleared when the browser has not granted permanent storage, and points to Save As and Move to a folder. Shortcuts: the clip menu shows the shortcut of the active preset for Split at Playhead, Shift+A and Shift+T step backwards through the tools, C no longer selects the Blade tool in the After Effects preset, and Reset sets the face tracking smoothing to its start value 0.",
