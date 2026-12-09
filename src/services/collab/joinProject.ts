@@ -11,6 +11,8 @@ import { dialRoom, fetchSharingAvailable, RoomSocket, type Invitation, guestSecr
 import { joinLoad, type JoinLoad } from './media/joinLoad';
 import type { NewProjectParent } from '../project/core/ProjectCoreService';
 import { getActiveProject, requireNetwork, roomJournal, sealFor } from './editorCollab';
+import { loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
+import { COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION } from '../../collab/protocol';
 
 const JOIN_WAIT_MS = 60_000,
   JOIN_ANSWER_MS = 20_000,
@@ -36,7 +38,16 @@ export async function joinProject(
   if (!lan && !(await fetchSharingAvailable())) throw new Error('Sharing is not available on this server yet.');
   const way = lan ? { lan } : { key: key! },
     deviceId = crypto.randomUUID(),
-    state = await fetchState({ roomId, secret, ...way }, deviceId, choose, signal),
+    // A room keeps the rules it was shared with: try the ones a new room would get here, then the other ones.
+    preferred = rulesForNewRoom(hasCollabFeature('text')),
+    attempt = async (rules: number) => {
+      if (usesSharedText(rules)) await loadSharedText();
+      return { rules, ...(await fetchState({ roomId, secret, ...way }, deviceId, choose, signal, rules)) };
+    },
+    state = await attempt(preferred).catch((error: unknown) => {
+      if (!(error instanceof OtherRules)) throw error;
+      return attempt(preferred === COLLAB_RULES_VERSION ? COLLAB_TEXT_RULES_VERSION : COLLAB_RULES_VERSION);
+    }),
     { folder } = state;
   // Not through the shim `../projectFileService`: the bundle would then read the service before it exists.
   const { projectFileService } = await import('../project/ProjectFileService');
@@ -51,7 +62,7 @@ export async function joinProject(
     folder,
     state.entities,
     repositoryId =>
-      roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way, guest: guestSecret() }),
+      roomJournal({ repositoryId, roomId, deviceId, start: state.position, ...way, guest: guestSecret(), rules: state.rules }),
   );
   countJoined(state.joined.guest ? 'guest' : 'account', state.joined.line);
   if (!folder)
@@ -82,6 +93,12 @@ function joinFailure({ online, host }: RoomView, lan: boolean): string {
   if (!host) return 'Nobody has this project open right now. Ask them to open it, keep the tab open, and try again.';
   return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
 }
+/** The room runs other rules than this attempt; the join tries the other version this editor knows once. */
+class OtherRules extends Error {
+  constructor() {
+    super('This project needs another MasterSelects version. Reload the page and try again.');
+  }
+}
 /** Stays connected while the person decides, so leaving the dialog can also end the new membership. */
 interface FetchedState {
   folder: NewProjectParent | null;
@@ -94,7 +111,8 @@ function fetchState(
   { roomId, secret, lan, key }: Invitation,
   deviceId: string,
   choose: ChoosePlace,
-  signal?: AbortSignal,
+  signal: AbortSignal | undefined,
+  rules: number,
 ): Promise<FetchedState> {
   return new Promise((resolve, reject) => {
     let asked = false,
@@ -153,10 +171,11 @@ function fetchState(
     };
     const client = new CollabClient(
       deviceId,
-      { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 },
+      { rules, sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 },
       {
         status: status => {
           if (status.state === 'live') arrived();
+          else if (status.state === 'denied' && status.code === 'rules') finish(new OtherRules());
           else if (status.state === 'denied')
             finish(
               new Error(

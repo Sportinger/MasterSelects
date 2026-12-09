@@ -44,6 +44,8 @@ import type {
 } from '../project/repository/transaction/ProjectTransactionCoordinator';
 import { isAgentRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
 import { UndoStack } from './UndoStack';
+import { compactedOwnSteps, openSharedText, splitTyping } from './text/collabText';
+import type { TextSessions } from '../../collab/text/textSessions';
 
 const log = Logger.create('SharedProject');
 
@@ -153,6 +155,8 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   private readonly coordinator: ProjectTransactionCoordinator;
   private hooks: SharedProjectHooks;
   private readonly undoStack = new UndoStack();
+  /** Typing together in text fields (rooms with the text rules); its undo is per field, apart from `undoStack`. */
+  textSessions: TextSessions | null = null;
   private ownOrdinal: number;
   /** Contained operations at the last published revision. */
   private devices: Map<string, string>;
@@ -189,7 +193,8 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     coordinator: ProjectTransactionCoordinator,
     deviceId: string,
     position: SharedRevisionPosition,
-    stored: StoredOutbox,
+    /** `rules`: of the room (RoomRecord.rules). */
+    stored: StoredOutbox & { rules?: number },
     hooks: SharedProjectHooks,
     events: CollabClientEvents = {},
     mode: 'device' | 'local' = 'device',
@@ -271,6 +276,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   }
   private bind(): void {
     const { pending: outbox, replica } = this.client;
+    this.textSessions = openSharedText(this);
     this.coordinator.bindShared(this);
     if (this.mode !== 'mirror')
       for (const step of walkOverlaps(
@@ -296,10 +302,12 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       confirmed: (operations, visible) => {
         this.confirmed(operations);
         this.show(visible.map(write => write.entityKey));
+        this.textSessions?.refresh(compactedOwnSteps(operations));
         events.confirmed?.(operations, visible);
       },
       changed: visible => {
         this.show(visible.map(write => write.entityKey));
+        this.textSessions?.refresh();
         events.changed?.(visible);
       },
       references: references => {
@@ -310,6 +318,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
         this.storedBlocks.clear();
         this.storeOutbox(this.client.pending, this.nextOrdinal);
         this.show(visible.map(write => write.entityKey));
+        this.textSessions?.refresh();
         if (this.client.isMine(entry.operationId))
           this.hooks.notice({ kind: 'rejected', label: entry.body.label, code, entities: [], body: entry.body });
         events.refused?.(entry, code, visible);
@@ -327,6 +336,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
           sequence,
         );
         this.show(visible.map(write => write.entityKey));
+        this.textSessions?.refresh();
         events.reset?.(sequence, visible, confirmed);
       },
       retained: entries => {
@@ -359,6 +369,7 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   close(): void {
     this.client.disconnect();
     this.coordinator.bindShared(null);
+    this.textSessions?.dispose();
   }
 
   current(key: EntityKey): EntityDTO | null {
@@ -390,14 +401,21 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       label: edit.label,
       source: edit.source,
       createdAt: Date.now(),
+      rules: this.client.rules,
+      ...(this.textSessions ? { text: this.textSessions.maker } : {}),
     });
     if (!derived) return;
-    const body = this.hooks.ownPart?.(derived.body) ?? derived.body;
-    if (!body.steps.length) return;
-    if (!derived.intentful)
+    const { typing, rest } = splitTyping(this.hooks.ownPart?.(derived.body) ?? derived.body),
+      body = rest ?? { ...derived.body, steps: [] };
+    if (body.steps.length) this.submitEdit(edit, body, derived.intentful);
+    if (typing) this.submitTyping(typing, true);
+  }
+  private submitEdit(edit: { label: string; source: string }, body: OperationBody, intentful: boolean): void {
+    if (!intentful)
       log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
     const operationId = crypto.randomUUID(),
       outcome = this.client.submit(operationId, body, this.scope());
+    if (outcome.status === 'applied') this.textSessions?.interrupt();
     if (outcome.status === 'applied')
       this.undoStack.edited(
         operationId,
@@ -407,6 +425,19 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
       );
     this.report(operationId, body, outcome);
   }
+  /**
+   * Typing in shared text: merged with the others' typing and taken back by its text session (per field and
+   * person). `ownStep`: a person's input, which `undoStack` marks so Undo reaches it in the right order.
+   */
+  submitTyping(body: OperationBody, ownStep = false): void {
+    const operationId = crypto.randomUUID(),
+      outcome = this.client.submit(operationId, body, this.scope(), writes => this.showEdited(writes));
+    this.lastTyping = operationId;
+    if (ownStep && outcome.status === 'applied')
+      for (const step of body.steps) if (step.kind === 'text') this.undoStack.typed({ entity: step.entity, path: step.path });
+    this.report(operationId, body, outcome);
+  }
+  private lastTyping = '';
   /** Puts back own values someone replaced. An ordinary edit: the timeline rules apply and it can be undone. */
   restoreValues(values: readonly OverwrittenValue[], label: string): void {
     const entities = this.client.replica.entities,
@@ -500,6 +531,13 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   async navigate(direction: 'undo' | 'redo'): Promise<CheckoutResult | null> {
     const step = this.undoStack.take(direction);
     if (!step) return null;
+    this.textSessions?.interrupt();
+    if (step.typing) {
+      // Nothing left to take back there (the text was replaced meanwhile): the next step is tried instead.
+      if (!this.textSessions?.undo(step.typing.entity, step.typing.path, direction)) return this.navigate(direction);
+      this.undoStack.reversedTyping(direction, step.typing);
+      return { status: 'applied', revisionId: this.lastTyping };
+    }
     const label = direction === 'undo' ? 'Undo' : 'Redo',
       last = step.operations.at(-1)!;
     const plan = planUndo(this.client.replica.entities, step.operations, {

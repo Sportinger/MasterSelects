@@ -10,7 +10,7 @@ import {
 } from '../client/CollabClient';
 import type { EntityWrite } from '../operations/aggregate';
 import type { OperationOutcome } from '../operations/applyOperation';
-import type { CollabMember, OperationBody, OrderLineage, SubmittedOperation } from '../protocol';
+import { COLLAB_RULES_VERSION, type CollabMember, type OperationBody, type OrderLineage, type SubmittedOperation } from '../protocol';
 import { Replica } from '../replica/Replica';
 import type { StoredReferences, TabEntry, TabHubMessage, TabMirrorMessage, TabState } from './tabProtocol';
 
@@ -37,8 +37,10 @@ export class TabMirror implements ProjectClient {
   private readonly mine = new Set<string>();
   private retained: RetainedOperation[] = [];
   private readonly people = new Map<string, string>();
+  rules: number;
   constructor(state: TabState, events: CollabClientEvents = {}) {
     this.events = events;
+    this.rules = state.rules ?? COLLAB_RULES_VERSION;
     this.deviceId = state.deviceId;
     this.member = state.member;
     this.lineage = state.lineage;
@@ -171,6 +173,7 @@ export class TabMirror implements ProjectClient {
   handover(): CollabClientState & { retained: RetainedOperation[] } {
     const sent = this.sent.map((entry, index) => ({ ...entry, ordinal: this.nextOrdinal + index }));
     return {
+      rules: this.rules,
       lineage: this.lineage,
       devices: [...this.devices],
       retained: this.retained,
@@ -183,6 +186,7 @@ export class TabMirror implements ProjectClient {
   private takeState(state: TabState): void {
     this.asking = false;
     const known = new Set([...state.known, ...state.pending.map(entry => entry.operationId)]);
+    this.rules = state.rules ?? COLLAB_RULES_VERSION;
     this.deviceId = state.deviceId;
     this.member = state.member;
     this.lineage = state.lineage;

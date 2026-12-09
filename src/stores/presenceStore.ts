@@ -1,3 +1,4 @@
+import type { TextCursor } from '../collab/text/textSessions';
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 import type { Stroke } from '../collab/comments/reviewComments';
@@ -26,6 +27,8 @@ export interface PresenceState {
   cue?: ShowCue;
   /** This computer shows the output of a show. `cue`: the last one it followed; `incomplete`: files without the original. */ output?: { cue: number; incomplete: number };
   /** Being drawn on the picture of `sketchOn` right now. */ sketch?: Stroke[]; sketchOn?: string | null;
+  /** Caret or selection in a shared text field; resolve it with resolveTextCaret (services/collab/text/collabText.ts). */
+  text?: TextCursor;
 }
 /** What an operator last told the output computers. The highest number counts. */
 export interface ShowCue { number: number; action: 'go' | 'show' | 'pause'; compositionId: string | null; time: number }

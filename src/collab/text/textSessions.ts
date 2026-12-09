@@ -67,7 +67,9 @@ class FieldSession {
     this.doc = doc;
     this.own = [];
     this.collected = [];
-    this.undo = new Y.UndoManager(this.text, { trackedOrigins: new Set([LOCAL]), captureTimeout: 500 });
+    // One group per uninterrupted run of typing in this field, not per time: the project's UndoStack holds one step
+    // for such a run (UndoStack.typed), and TextSessions.interrupt ends the run.
+    this.undo = new Y.UndoManager(this.text, { trackedOrigins: new Set([LOCAL]), captureTimeout: Number.POSITIVE_INFINITY });
     doc.on('update', (update: Uint8Array, origin: unknown) => {
       if (origin === LOCAL || origin === this.undo) this.collected.push(update);
     });
@@ -103,6 +105,9 @@ export class TextSessions {
     const field = sharedTextField(entity, path),
       session = field && this.session(entity, field);
     if (!session) return null;
+    const key = sessionKey(entity, path);
+    if (this.lastTyped !== key) session.undo.stopCapturing();
+    this.lastTyped = key;
     const current = textOf(session.doc);
     let { edits } = textEdits(before, after);
     // Others typed while this input was made: its edits move with the text they were made in.
@@ -117,11 +122,17 @@ export class TextSessions {
     return session.take();
   };
 
+  private lastTyped: string | null = null;
+  /** Something other than typing happened here (another edit, undo): the next typing starts a new undo group. */
+  interrupt(): void {
+    this.lastTyped = null;
+  }
   /** Takes back this person's last typing in the field; others' typing stays. False when there is none. */
   undo(entity: EntityKey, path: OperationPath, direction: 'undo' | 'redo' = 'undo'): boolean {
     const field = sharedTextField(entity, path),
       session = field && this.session(entity, field);
     if (!session) return false;
+    this.interrupt();
     if (direction === 'undo') session.undo.undo();
     else session.undo.redo();
     const step = session.take();

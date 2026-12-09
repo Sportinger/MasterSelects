@@ -32,6 +32,7 @@ import {
   showPreview,
 } from './editorCollab';
 import { GesturePreview } from './gesturePreview';
+import { ownTextCaret } from './text/collabText';
 import { jumpPlayhead } from '../layerBuilder/jumpPlayhead';
 import { tickShowOutput } from './showOutput';
 import { isStagePage } from './stage/stageProtocol';
@@ -182,6 +183,7 @@ function agentPeople(key: string, memberId: string, state: PresenceState): Prese
       following: null,
       layout: null,
       sketch: undefined,
+      text: undefined,
     },
   }));
 }
@@ -197,6 +199,7 @@ function ownState(): PresenceState {
     ...place,
     ...show,
     ...(hasCollabFeature('chat') ? { chat: true } : {}),
+    ...ownTextCaret(),
     ...(strokes.length ? { sketch: liveSketch(strokes), sketchOn: media.activeCompositionId } : {}),
     id: OWN,
     object: named(place.object),

@@ -75,7 +75,7 @@ export class TabHub {
   }
   private state(): TabState {
     const { client } = this, { lineage, devices } = client.order, pending = client.pending.map(plain), open = new Set(pending.map(entry => entry.operationId));
-    return { deviceId: client.deviceId, member: client.member, lineage, devices, sequence: client.replica.sequence, entities: [...client.replica.confirmedEntities()],
+    return { rules: client.rules, deviceId: client.deviceId, member: client.member, lineage, devices, sequence: client.replica.sequence, entities: [...client.replica.confirmedEntities()],
       pending, nextOrdinal: client.upcomingOrdinal, known: [...this.known].filter(id => !open.has(id)) };
   }
   private post(message: TabHubMessage): void { for (const tab of this.tabs.values()) tab.send(message); }

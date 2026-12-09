@@ -105,6 +105,8 @@ export interface CollabClientObserver {
 /** What a project needs from its connection to the others: this device's own one, or the tab that writes the files. */
 export interface ProjectClient {
   readonly deviceId: string;
+  /** Rules of the room, see COLLAB_TEXT_RULES_VERSION. */
+  readonly rules: number;
   readonly replica: Replica;
   readonly member: CollabMember | null;
   readonly pending: readonly OutboxEntry[];

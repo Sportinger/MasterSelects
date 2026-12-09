@@ -10,6 +10,7 @@ export type TabEntry = Omit<OutboxEntry, 'body'>;
 /** Where results are stored in the project files, which all tabs share. Other devices have their own. */
 export type StoredReferences = [EntityKey, RecordReference[]][];
 export interface TabState {
+  /** Rules of the room (COLLAB_RULES_VERSION when absent). */ rules?: number;
   deviceId: string; member: CollabMember | null; lineage: OrderLineage; devices: ContainedOperations;
   sequence: number; /** Confirmed state at `sequence`. */ entities: [EntityKey, EntityDTO][];
   pending: TabEntry[]; nextOrdinal: number;

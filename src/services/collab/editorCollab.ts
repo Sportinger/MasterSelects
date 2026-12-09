@@ -1,5 +1,5 @@
 import { type CollabClientEvents, type ProjectClient, type RetainedOperation } from '../../collab/client/CollabClient';
-import type { CollabRole, OperationBody } from '../../collab/protocol';
+import { COLLAB_RULES_VERSION, type CollabRole, type OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
 import type { DialRoom } from './roomLine';
 import { useMediaStore } from '../../stores/mediaStore';
@@ -49,6 +49,7 @@ import { keepPendingProjectVersion } from './keepVersion';
 import { cloudRoomRefusal } from './cloudRoomRefusal';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
+import { connectSharedText, loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
 
 const log = Logger.create('EditorCollab');
 let tabsChanged = (): void => {},
@@ -90,6 +91,7 @@ export interface RoomRecord {
   /** The room is in the local network: on this computer, or where to reach it. */ lan?: 'here' | LanAccess;
   /** Encrypts what passes through a room on the server. */ key?: string;
   /** Proves to the room that the same guest comes back, also after the browser data was cleared. */ guest?: string;
+  /** Rules of the room (COLLAB_RULES_VERSION when absent); text rules where people type together. */ rules?: number;
 }
 export const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({
   id: ROOM_JOURNAL,
@@ -116,6 +118,7 @@ interface ActiveProject {
 let active: ActiveProject | null = null;
 export const getActiveProject = (): ActiveProject | null => active;
 connectChat(getActiveProject);
+connectSharedText(() => active?.project.textSessions ?? null);
 export function setActiveProject(next: ActiveProject | null): void {
   active = next;
   useCollabStore.setState({ together: next !== null });
@@ -129,7 +132,8 @@ export async function prepareSharedEditor(
   const record = (await readJournal(ROOM_JOURNAL)) as unknown as RoomRecord | null;
   if (!record || record.repositoryId !== session.descriptor.repositoryId) return null;
   const position = (await readPosition(session)) ?? record.start,
-    stored = await readOutbox(readJournal, position.ownOrdinal);
+    stored = { ...(await readOutbox(readJournal, position.ownOrdinal)), rules: record.rules };
+  if (usesSharedText(record.rules ?? COLLAB_RULES_VERSION)) await loadSharedText();
   return {
     session,
     start: () =>
@@ -556,7 +560,9 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
     deviceId: crypto.randomUUID(),
     start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] },
     ...(where === 'network' ? { lan: 'here' as const } : { key: createRoomKey() }),
+    rules: rulesForNewRoom(hasCollabFeature('text')),
   };
+  if (usesSharedText(record.rules!)) await loadSharedText();
   // Says what is missing before the project changes.
   if (where === 'network') (await openLanLine(record.roomId)).helper.close();
   else await openRoom(record.roomId);
@@ -572,7 +578,7 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
       session.coordinator,
       record.deviceId,
       record.start,
-      { outbox: [], nextOrdinal: 1 },
+      { outbox: [], nextOrdinal: 1, rules: record.rules },
       hooks,
       events,
     ),

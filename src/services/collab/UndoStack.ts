@@ -1,5 +1,7 @@
 import { rootKey, type EntityWrite } from '../../collab/operations/aggregate';
 import { canonicalJson } from '../project/repository/segments/canonical';
+import type { EntityKey } from '../project/repository/contracts';
+import type { OperationPath } from '../../collab/protocol';
 import type { UndoableOperation } from '../../collab/operations/undoOperation';
 import {
   isAgentRequestRevisionSource,
@@ -13,6 +15,12 @@ export interface UndoStep {
   source: string;
   operations: OwnOperation[];
   /** Could not be taken back; the next try passes over it. */ refused?: boolean;
+  /** Typing in a shared text field, without operations: its text session takes it back (Y.UndoManager). */
+  typing?: TypingPlace;
+}
+export interface TypingPlace {
+  entity: EntityKey;
+  path: OperationPath;
 }
 const MAX_STEPS = 200;
 
@@ -37,6 +45,22 @@ export class UndoStack {
     else this.undo.push({ source, operations: [{ operationId, writes, overlaps }] });
     if (this.undo.length > MAX_STEPS) this.undo.shift();
     this.redo = [];
+  }
+  /**
+   * Typing in a shared text field. Consecutive typing in one field is one step, as its text session groups it.
+   * True when a new step began: the session then starts a new group too.
+   */
+  typed(place: TypingPlace): boolean {
+    const last = this.undo.at(-1)?.typing;
+    this.redo = [];
+    if (last && last.entity === place.entity && JSON.stringify(last.path) === JSON.stringify(place.path)) return false;
+    this.undo.push({ source: 'user', operations: [], typing: place });
+    if (this.undo.length > MAX_STEPS) this.undo.shift();
+    return true;
+  }
+  /** Typing taken back or restored: the opposite direction holds it now. */
+  reversedTyping(direction: 'undo' | 'redo', place: TypingPlace): void {
+    this[direction === 'undo' ? 'redo' : 'undo'].push({ source: 'user', operations: [], typing: place });
   }
   /**
    * A background result of this device (media load, waveform, proxy) that writes to what an own step wrote finishes that
@@ -74,8 +98,8 @@ export class UndoStack {
     for (const list of [this.undo, this.redo])
       for (const step of list)
         step.operations = step.operations.filter(operation => operation.operationId !== operationId);
-    this.undo = this.undo.filter(step => step.operations.length);
-    this.redo = this.redo.filter(step => step.operations.length);
+    this.undo = this.undo.filter(step => step.typing || step.operations.length);
+    this.redo = this.redo.filter(step => step.typing || step.operations.length);
   }
   take(direction: 'undo' | 'redo'): UndoStep | null {
     return this[direction].pop() ?? null;

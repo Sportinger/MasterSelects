@@ -1,4 +1,4 @@
-import type { CollabMember } from '../../collab/protocol';
+import { COLLAB_RULES_VERSION, type CollabMember } from '../../collab/protocol';
 import { orderHere } from '../../collab/sequencer/orderHere';
 import { TabHub } from '../../collab/tabs/TabHub';
 import type { TabEntry, TabHubMessage, TabMirrorMessage, TabState } from '../../collab/tabs/tabProtocol';
@@ -30,6 +30,7 @@ import {
 } from './editorCollab';
 import { getCollabName } from './roomSocket';
 import { SharedProject } from './SharedProject';
+import { loadSharedText, sharedTextLoaded, usesSharedText } from './text/collabText';
 import { isStagePage } from './stage/stageProtocol';
 
 const log = Logger.create('TabCollab');
@@ -257,6 +258,23 @@ function startLocal(
 }
 
 function follow(session: RepositorySession): () => void {
+  const { rules } = (session.follower!.first as { state: TabState }).state;
+  if (!usesSharedText(rules ?? COLLAB_RULES_VERSION) || sharedTextLoaded()) return followNow(session);
+  // This tab applies the typing of the others at once, so Yjs has to be there before it mirrors anything.
+  let stop: (() => void) | null = null,
+    cancelled = false;
+  void loadSharedText().then(
+    () => {
+      if (!cancelled) stop = followNow(session);
+    },
+    error => log.error('Shared text could not be loaded; this tab does not follow the project', error),
+  );
+  return () => {
+    cancelled = true;
+    stop?.();
+  };
+}
+function followNow(session: RepositorySession): () => void {
   let stopServing: (() => void) | null = null,
     stopped = false;
   const seat = session.follower!,
