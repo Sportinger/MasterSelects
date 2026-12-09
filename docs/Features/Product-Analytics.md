@@ -39,7 +39,8 @@ before any other module evaluates. Sources:
   error-level Logger entries (`logger_error`, module as component; errors
   logged before the reporter existed are replayed once at install);
 - React 19 root hooks (`react_render`, `react_caught`, `react_recoverable`)
-  including the component stack;
+  including the component stack, and the root error screen (`react_root_screen`),
+  which reports its crash once instead of a second `react_caught`;
 - failed loads of our own scripts and stylesheets (`resource_error`) and chunk-load
   reloads (`chunk_load`); media, `modulepreload` hints and third-party scripts such as
   the ad-blocked analytics beacon stay warning breadcrumbs;

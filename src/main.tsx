@@ -7,6 +7,7 @@ import './styles/tokens.css'
 import './styles/themes/resolve.css'
 import './styles/base.css'
 import RootApp from './RootApp.tsx'
+import { AppErrorBoundary } from './components/common/AppErrorScreen'
 import { preloadEditorRuntime, preloadPhoneRuntime } from './editorEntryLoader'
 import {
   canonicalEntryPath,
@@ -65,6 +66,13 @@ if (
   void preloadPhoneRuntime();
 }
 
+/** Playback and audio run outside React and would keep going behind the error screen. */
+function stopPlaybackAfterCrash(): void {
+  void import('./services/timeline/timelineRuntimeCoordinator')
+    .then(({ pauseTimelinePlaybackIfRunning }) => pauseTimelinePlaybackIfRunning())
+    .catch(() => undefined)
+}
+
 // Note: StrictMode disabled for WebGPU compatibility in development
 // StrictMode causes double-mounting which breaks external texture references
 const rootErrorHandlers = createReactRootErrorHandlers()
@@ -75,4 +83,8 @@ createRoot(document.getElementById('root')!, {
     recoverFromChunkRenderError(error)
   },
 })
-  .render(<RootApp initialExperience={initialExperience} />)
+  .render(
+    <AppErrorBoundary onFailure={stopPlaybackAfterCrash}>
+      <RootApp initialExperience={initialExperience} />
+    </AppErrorBoundary>,
+  )
