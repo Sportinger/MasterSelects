@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE,
+  DIRECT_CODEX_OPEN_TIMEOUT_MS,
   DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE,
   directCodexUnavailableMessage,
   isDirectCodexUnavailableMessage,
@@ -73,6 +74,25 @@ describe('Direct socket unavailable', () => {
     stubRefusedSocket(['close']);
     await expect(sendDirectCodexChat(request)).rejects.toThrow(DIRECT_CODEX_SERVICE_UNREACHABLE_MESSAGE);
   }, 5_000);
+
+  it('an upgrade nobody answers fails after the open timeout instead of thinking forever', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubEnv('DEV', true);
+      stubRefusedSocket([]);
+      const result = sendDirectCodexChat(request);
+      const settled = expect(result).rejects.toThrow(DIRECT_CODEX_DEV_UNAVAILABLE_MESSAGE);
+      await vi.advanceTimersByTimeAsync(DIRECT_CODEX_OPEN_TIMEOUT_MS - 1);
+      let pending = true;
+      void result.catch(() => { pending = false; });
+      await Promise.resolve();
+      expect(pending).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      await settled;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('Direct reload snapshot Undo group', () => {
