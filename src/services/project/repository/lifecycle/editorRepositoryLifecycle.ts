@@ -21,6 +21,7 @@ import { decodeAggregate, entityKey } from '../domains/jsonBoundary';
 import { PROJECT_FOLDERS } from '../../core/constants';
 import type { ProjectFile } from '../../types/project.types';
 import { directoryForOpfs } from './repositoryLocations';
+import { getActiveRepositorySession, registerActiveRepositorySource } from './activeRepositorySession';
 import { splitProjectWorkspace, readProjectWorkspace } from './workspaceProjection';
 import { retryTransientStorage } from '../../core/browserStorageFailure';
 import { finishProjectMediaCopiesBeforeSwitch } from '../../mediaCopy/projectSwitchCopyWait';
@@ -173,8 +174,8 @@ const lifecycle = createLifecycle({
     else { setRepositoryDomainPublication(null); activeDirectory = null; }
   },
 });
-export function getActiveRepositoryDirectory(): FileSystemDirectoryHandle | null { return activeDirectory; }
-export function getActiveRepositorySession(): RepositorySession | null { return lifecycle.getSession(); }
+registerActiveRepositorySource({ session: () => lifecycle.getSession(), directory: () => activeDirectory });
+export { getActiveRepositoryDirectory, getActiveRepositorySession } from './activeRepositorySession';
 export function subscribeRepositoryLifecycle(listener: () => void): () => void { return lifecycle.subscribe(listener); }
 export const getRepositoryLifecycleState = () => lifecycle.getState();
 export async function openEditorRepository(prepare: PrepareRepository, kind: RepositoryOpenKind = 'open', signal?: AbortSignal, options: RepositoryOpenOptions = {}): Promise<RepositorySession> {

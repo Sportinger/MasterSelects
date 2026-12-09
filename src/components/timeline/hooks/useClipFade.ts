@@ -15,6 +15,7 @@ import type {
   TimelineEditResult,
 } from '../../../stores/timeline/editOperations/types';
 import type { ClipFadeState } from '../types';
+import { beginHistoryDragStep, type HistoryDragStep } from '../../../stores/historyStore/historyDragStep';
 
 type ApplyTimelineEditOperation = (
   operation: TimelineEditOperation,
@@ -75,6 +76,8 @@ export function useClipFade({
     property: AnimatableProperty;
     currentFadeDuration: number;
     hasAppliedUpdate: boolean;
+    /** The drag's undo step, opened at the press (historyDragStep.ts). */
+    drag: HistoryDragStep;
   } | null>(null);
 
   // Helper to check if clip is on an audio track
@@ -267,9 +270,12 @@ export function useClipFade({
       if (!clip) return;
       if (tracks.find(track => track.id === clip.trackId)?.locked) return;
 
+      // The whole drag is one undo step, opened now: the volume effect an audio fade needs, every update and
+      // the commit. Opened at the first update instead, the first update stayed behind after Undo.
+      const drag = beginHistoryDragStep('Edit clip fade');
       // For audio clips, ensure the volume effect exists
       const fadeProperty = isAudioClip(clipId)
-        ? ensureAudioVolumeEffect(clipId)
+        ? drag.run(() => ensureAudioVolumeEffect(clipId))
         : 'opacity' as AnimatableProperty;
 
       // Get existing fade duration
@@ -315,8 +321,9 @@ export function useClipFade({
         property: fadeProperty,
         currentFadeDuration: originalFadeDuration,
         hasAppliedUpdate: false,
+        drag,
       };
-      applyTimelineEditOperation({
+      drag.run(() => applyTimelineEditOperation({
         id: `${transactionId}:begin`,
         type: 'fade-transaction-begin',
         transactionId,
@@ -328,7 +335,7 @@ export function useClipFade({
         originalFadeDuration,
         clipDuration: clip.duration,
         property: fadeProperty,
-      }, { source: 'ui', historyLabel: 'Begin fade transaction' });
+      }, { source: 'ui', historyLabel: 'Begin fade transaction' }));
 
       const initialFade: ClipFadeState = {
         clipId,
@@ -341,7 +348,15 @@ export function useClipFade({
       setClipFade(initialFade);
       clipFadeRef.current = initialFade;
 
+      // A finger or pen drags by pointer events (a touch sends no mousemove), only its own pointer counts.
+      const native = e.nativeEvent as Partial<PointerEvent>;
+      const fingerPointerId = native.pointerType && native.pointerType !== 'mouse' ? native.pointerId ?? null : null;
+      const ownPointer = (event: Event) => fingerPointerId === null || (event as PointerEvent).pointerId === fingerPointerId;
+      const moveType = fingerPointerId === null ? 'mousemove' : 'pointermove';
+      const upType = fingerPointerId === null ? 'mouseup' : 'pointerup';
+
       const handleMouseMove = (moveEvent: MouseEvent) => {
+        if (!ownPointer(moveEvent)) return;
         const fade = clipFadeRef.current;
         if (!fade) return;
 
@@ -362,7 +377,7 @@ export function useClipFade({
           const updateIndex = session.updateIndex;
           session.updateIndex += 1;
           session.currentFadeDuration = newFadeDuration;
-          const result = applyTimelineEditOperation({
+          const result = session.drag.run(() => applyTimelineEditOperation({
             id: `${session.transactionId}:update:${updateIndex}`,
             type: 'fade-transaction-update',
             transactionId: session.transactionId,
@@ -379,7 +394,7 @@ export function useClipFade({
               currentFadeProperty,
               newFadeDuration,
             ),
-          }, { source: 'ui', historyLabel: 'Update fade transaction', deferHistoryCommit: true });
+          }, { source: 'ui', historyLabel: 'Update fade transaction', deferHistoryCommit: true }));
           if (result.success) {
             session.hasAppliedUpdate = true;
             refreshFadeKeyframeIds(fade.clipId, fade.edge, currentFadeProperty, currentClip.duration);
@@ -395,13 +410,14 @@ export function useClipFade({
         clipFadeRef.current = updated;
       };
 
-      const handleMouseUp = () => {
+      const handleMouseUp = (upEvent?: Event) => {
+        if (upEvent && upEvent.type !== 'blur' && !ownPointer(upEvent)) return;
         const fade = clipFadeRef.current;
         const session = fadeDragSessionRef.current;
         if (fade && session?.hasAppliedUpdate) {
           const currentClip = clipMap.get(fade.clipId);
           if (currentClip) {
-            applyTimelineEditOperation({
+            session.drag.run(() => applyTimelineEditOperation({
               id: `${session.transactionId}:commit`,
               type: 'fade-transaction-commit',
               transactionId: session.transactionId,
@@ -417,20 +433,27 @@ export function useClipFade({
                 session.property,
                 session.currentFadeDuration,
               ),
-            }, { source: 'ui', historyLabel: 'Edit clip fade' });
+            }, { source: 'ui', historyLabel: 'Edit clip fade' }));
             refreshFadeKeyframeIds(fade.clipId, fade.edge, session.property, currentClip.duration);
           }
         }
+        session?.drag.finish();
         setClipFade(null);
         clipFadeRef.current = null;
         fadeKeyframeIdsRef.current = {};
         fadeDragSessionRef.current = null;
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener(moveType, handleMouseMove);
+        document.removeEventListener(upType, handleMouseUp);
+        document.removeEventListener('pointercancel', handleMouseUp);
+        window.removeEventListener('blur', handleMouseUp);
       };
 
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener(moveType, handleMouseMove);
+      document.addEventListener(upType, handleMouseUp);
+      // The browser taking a finger over (scroll, long press) ends the fade with what it reached so far.
+      if (fingerPointerId !== null) document.addEventListener('pointercancel', handleMouseUp);
+      // A lost window (app switch, file dialog) ends the drag like a release, so its undo step never stays open.
+      window.addEventListener('blur', handleMouseUp);
     },
     [
       clipMap,

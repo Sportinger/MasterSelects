@@ -27,6 +27,7 @@ After a page reload, your composition and your selection come back.
 Drag a clip. On a touch screen, hold it briefly first.
 
 - **Sound stays in sync:** linked sound moves along. To move a clip alone, hold **Alt** and drag.
+- **Another track:** drag the clip up or down and left or right at the same time; it lands wherever you let go. With snapping on, its old time position catches it like a clip edge, so it is easy to move it straight up or down.
 - **Several clips** keep their distance, also when you drag them to other tracks.
 - **Snapping** is off at first. Hold **Shift** to snap while you drag, or switch it on with the magnet. **Alt** turns it off for a moment.
 - **Onto another clip:** the dragged clip overwrites the part it covers. Its own sound stays on its track when there is room; otherwise it moves to a free audio track.
@@ -36,6 +37,10 @@ Drag a clip. On a touch screen, hold it briefly first.
 Drag the left or right edge. A video or sound clip ends where its file ends. Texts, pictures, colours and other clips without an end can be as long as you like.
 
 Both edges stop at the next clip. A move or trim that would put two clips on top of each other is not applied: the editor shows **Not applied** and names both clips.
+
+With a finger, touch the edge: about 10 px into the clip it trims, further in it moves the clip. On very short clips each edge keeps a third of the clip and the middle third moves it. Where the finger really touches decides: a finger next to the track divider or the yellow fade handle still moves or trims the clip (on the yellow fade handle itself the finger drags the fade). Move the finger promptly: one held almost still for about half a second opens the context menu instead, and the drag stops.
+
+On low tracks, such as in Audio Focus, the edge always trims. The yellow fade handle then sits a little inside the clip and shows a ramp cursor; fades can also be set in the clip menu and the inspector.
 
 More ways to trim: [Timeline tools](./Timeline-Tools.md).
 
