@@ -19,11 +19,15 @@ function Costs({ view, thisMonth }: { view: CloudView; thisMonth: boolean }) {
   );
 }
 
+/**
+ * Only what is true today: stage 1 neither locks nor deletes an unpaid project (docs/Features/Collaboration-Protocol.md,
+ * Cloud storage), so no notice threatens a deadline that nothing enforces yet.
+ */
 const STANDING: Partial<Record<NonNullable<CloudView['standing']>, string>> = {
   warning: 'The credits of the paying person last less than two weeks.',
-  grace: 'This month could not be paid. Everything keeps working for now.',
-  'read-only': 'This month could not be paid. The project stays readable in the cloud.',
-  'deletion-due': 'This month could not be paid for a long time.',
+  grace: 'This month could not be paid. Everything keeps working; the paying person needs more credits.',
+  'read-only': 'This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.',
+  'deletion-due': 'This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.',
 };
 
 /**

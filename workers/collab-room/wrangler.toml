@@ -15,6 +15,22 @@ class_name = "RelayUsage"
 # `wrangler secret put TURN_KEY_ID` and `wrangler secret put TURN_KEY_TOKEN`, never here.
 [vars]
 RELAY_ROOM_LIMIT_MB = "2000"
+# Cloud storage (docs/Features/Collaboration-Protocol.md, Cloud storage). This one worker serves the production and
+# the preview Pages project, which keep cloud_projects and the credits in different D1 databases. Its daily run
+# handles each database only while its part `cloud` is on: COLLAB_FEATURES with DB (production), and
+# PREVIEW_COLLAB_FEATURES with PREVIEW_DB (preview). The production binding follows in its own commit.
+PREVIEW_COLLAB_FEATURES = "cloud"
+
+# The preview database (same as [env.preview] of the Pages project). Needs migration 0030; migrations are applied
+# through the Pages config in the repository root, never through this one.
+[[d1_databases]]
+binding = "PREVIEW_DB"
+database_name = "masterselects-preview"
+database_id = "68479789-056a-474a-90d1-1527adf967dd"
+
+# The daily cloud storage run (scheduled() in src/index.ts), 03:17 UTC.
+[triggers]
+crons = ["17 3 * * *"]
 
 [[migrations]]
 tag = "v1"

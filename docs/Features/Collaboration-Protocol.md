@@ -301,7 +301,8 @@ without internet may have a wrong clock. Someone who has or had a link can still
 In the works and off in production (part `cloud` of `COLLAB_FEATURES`). Unlike other parts it is not listed under
 "In the works" while off (`UNANNOUNCED_FEATURES`), until prices and deadlines are confirmed. A shared project can be kept in the cloud, so it can be opened while nobody else is online: stage 1 the edit,
 stage 2 also the original media. Built: measurement, monthly charge, the switch in the dialog and the room's part
-(`functions/lib/cloudStorage.ts`, table `cloud_projects`, migration `0030`, not applied remotely).
+(`functions/lib/cloudStorage.ts`, table `cloud_projects`, migration `0030`). On in the preview; production follows after
+the preview run.
 
 - **Price:** 40 credits per GB (2^30 bytes) and month, at least 20 per project and month. All amounts and deadlines are
   settings (`CLOUD_STORAGE_TERMS`).
@@ -322,11 +323,19 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
 - **Charge:** once a month in advance, after the higher of those two levels, through `spendCredits` with source
   `cloud-storage` and source id `<room>:<YYYY-MM>`, so a month is charged once. Without enough credits the room gets
   `unpaid_since` and is charged on a later day once credits are back. Months the job missed are not charged afterwards.
-- **Daily trigger:** `scheduled` of the room worker (`workers/collab-room/src/cloudStorageCron.ts`); the Cron Trigger
-  and the D1 binding of that worker are not wired yet. Without the binding it says so in the log.
+- **Daily trigger:** `scheduled` of the room worker (`workers/collab-room/src/cloudStorageCron.ts`), Cron Trigger
+  03:17 UTC. The one room worker serves the production and the preview Pages project, whose `cloud_projects` and
+  credits live in different D1 databases, so it runs each on its own: `DB` with `COLLAB_FEATURES` (production) and
+  `PREVIEW_DB` with `PREVIEW_COLLAB_FEATURES` (preview). A database whose part `cloud` is off is not read at all, and
+  the log says so; a switched-on one without its binding is an error in the log; one failing database does not stop
+  the other, and the trigger run is marked failed. The rooms themselves share one Durable Object namespace.
+- **Run by hand (admin):** `GET /api/admin/cloud-storage` lists the operator report of this deployment's database,
+  `POST` (admin session and CSRF) runs the same daily job at once and returns its result. Test:
+  `cloudStorageAdminRoute.test.ts`.
 - **Unpaid (Roman, 9.12.: warned step by step, the operator too):** `cloudStorageStanding` reports `warning` (credits
   last fewer than 14 days), `grace` (30 days after the first failed charge), `read-only` (60 days more) and
-  `deletion-due`. The dialog shows it to all members. Nothing is locked or deleted yet. The operator gets a separate
+  `deletion-due`. The dialog shows it to all members only as "not paid, the paying person needs more credits", without
+  deadlines, because nothing is locked or deleted yet. The operator gets a separate
   report with each run (`operatorDeletionReport`: room id, size, unpaid since, deletion date; no names or content):
   rooms whose deletion comes within 30 days, rooms that may be deleted, and rooms held because the operator was not
   told. A room may only be deleted after the operator channel stored a successful message (`recordOperatorNotified`);

@@ -19,7 +19,7 @@ const CLOSE_REFUSED = 4403;
 
 export default {
   fetch(): Response { return new Response('Not found', { status: 404 }); },
-  /** Daily cloud storage measurement and charge; needs a Cron Trigger and the DB binding (not wired yet). */
+  /** Daily cloud storage measurement and charge (Cron Trigger and D1 bindings in wrangler.toml), per database whose part `cloud` is on. */
   async scheduled(controller: { scheduledTime: number }, env: CloudStorageCronEnv): Promise<void> { await runCloudStorageCron(controller.scheduledTime, env); },
 };
 

@@ -19,6 +19,7 @@ import {
   transferCloudProjectPayer,
 } from '../../functions/lib/cloudStorage';
 import type { AppD1Database } from '../../functions/lib/env';
+import { runCloudStorageCron } from '../../workers/collab-room/src/cloudStorageCron';
 import worker from '../../workers/collab-room/src/index';
 import { d1 } from './support/cloudStorageDb';
 
@@ -184,9 +185,48 @@ describe('cloud storage: measurement and monthly charge', () => {
     const error = vi.spyOn(console, 'error').mockImplementation((...args) => { errors.push(args); });
     await worker.scheduled({ scheduledTime: Date.parse('2027-01-01T03:00:00Z') }, { COLLAB_FEATURES: 'review,cloud', COLLAB_ROOM: COLLAB_ROOM as never, DB: db });
     expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -80]]);
-    expect(logs.at(-1)?.[1]).toMatchObject({ month: '2027-01', measured: 1, charged: 1, unpaid: [] });
+    expect(logs.find(line => String(line[0]).startsWith('Cloud storage (production): daily run'))?.[1])
+      .toMatchObject({ month: '2027-01', measured: 1, charged: 1, unpaid: [], deletionUpcoming: 0, deletable: 0, held: 0 });
+    // The preview part is off here: said in the log, its database untouched.
+    expect(logs.some(line => String(line[0]).startsWith('Cloud storage (preview): off'))).toBe(true);
     await worker.scheduled({ scheduledTime: Date.parse('2027-01-02T03:00:00Z') }, { COLLAB_FEATURES: 'review,cloud' });
-    expect(errors.at(-1)?.[0]).toMatch(/no DB binding/);
+    expect(errors.at(-1)?.[0]).toMatch(/\(production\): the daily run has no DB binding/);
+    log.mockRestore(); error.mockRestore();
+  });
+
+  it('runs the preview database from the same worker with its own switch, and leaves production alone while its part is off', async () => {
+    grant('ann', 1000);
+    await enableCloudProject(db, 'room-1', 'ann', 'edit', 1 * GB, at('2026-12-01T10:00:00Z'));
+    const production = d1(), touched: string[] = [];
+    const spy = (target: AppD1Database, name: string) => ({ prepare: (query: string) => { touched.push(name); return target.prepare(query); } }) as AppD1Database;
+    const COLLAB_ROOM = { idFromName: (name: string) => name, get: () => ({ fetch: async () => Response.json({ bytes: 1 * GB }) }) };
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const result = await runCloudStorageCron(Date.parse('2027-01-01T03:17:00Z'), {
+      COLLAB_ROOM: COLLAB_ROOM as never, COLLAB_FEATURES: 'review,guests', DB: spy(production.db, 'production'),
+      PREVIEW_COLLAB_FEATURES: 'review,cloud', PREVIEW_DB: spy(db, 'preview'),
+    });
+    expect(result.production).toEqual({ skipped: 'disabled' });
+    expect(result.preview).toMatchObject({ measured: 1, billing: { month: '2027-01', results: [{ roomId: 'room-1', status: 'charged', credits: 40 }] } });
+    expect(touched.every(name => name === 'preview')).toBe(true);
+    expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -40]]);
+    // Both off (a worker deploy without the part): nothing is read anywhere.
+    touched.length = 0;
+    expect(await runCloudStorageCron(Date.parse('2027-01-02T03:17:00Z'), { COLLAB_ROOM: COLLAB_ROOM as never, DB: spy(production.db, 'production'), PREVIEW_DB: spy(db, 'preview') }))
+      .toEqual({ production: { skipped: 'disabled' }, preview: { skipped: 'disabled' } });
+    expect(touched).toEqual([]);
+    log.mockRestore();
+  });
+
+  it('still runs the other database when one fails, and reports the failure to the trigger', async () => {
+    grant('ann', 1000);
+    await enableCloudProject(db, 'room-1', 'ann', 'edit', 1 * GB, at('2026-12-01T10:00:00Z'));
+    const broken = { prepare: () => { throw new Error('D1 down'); } } as unknown as AppD1Database;
+    const COLLAB_ROOM = { idFromName: (name: string) => name, get: () => ({ fetch: async () => Response.json({ bytes: 1 * GB }) }) };
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {}), error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(runCloudStorageCron(Date.parse('2027-01-01T03:17:00Z'), { COLLAB_ROOM: COLLAB_ROOM as never, COLLAB_FEATURES: 'cloud', DB: broken, PREVIEW_COLLAB_FEATURES: 'cloud', PREVIEW_DB: db }))
+      .rejects.toThrow('D1 down');
+    expect(error).toHaveBeenCalledWith('Cloud storage (production): the daily run failed', expect.any(Error));
+    expect(spent('ann')).toEqual([['room-1:2026-12', -40], ['room-1:2027-01', -40]]);
     log.mockRestore(); error.mockRestore();
   });
 });

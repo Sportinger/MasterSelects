@@ -91,6 +91,13 @@ describe('Keep in the cloud, in the dialog', () => {
   it('switches off and moves the room back to the devices; shows nothing to people who cannot manage it while off', async () => {
     await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
     expect(screen.getByRole('alert').textContent).toContain('could not be paid');
+    // Stage 1 locks and deletes nothing: no notice may claim it does.
+    for (const standing of ['read-only', 'deletion-due'] as const) {
+      cleanup(); await show({ ...base, tier: 'edit', payer: 'someone', standing });
+      expect(screen.getByRole('alert').textContent).toMatch(/needs more credits/);
+      expect(screen.getByRole('alert').textContent).not.toMatch(/readable|read-only|deleted|locked/i);
+    }
+    cleanup(); await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
     answers.push({ status: 200, body: { ok: true, view: base } });
     fireEvent.click(screen.getByRole('button', { name: /Stop keeping it in the cloud/ })); await flush();
     expect(posted).toEqual([{ action: 'disable' }]);
