@@ -401,6 +401,13 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   this device is idle (no input for 4 s, no playback, no export), not over mobile data, only from the leading tab of a
   browser, and can be stopped per room on this device. The dialog shows the file, the progress in MB and the time
   left; every refusal says why (`CLOUD_MEDIA_REFUSALS`). Uploader: `src/services/collab/media/cloudUpload.ts`.
+- **What a project uses:** the cloud view (`GET …/cloud`) carries `usage` for the sharing dialog
+  (`functions/lib/cloudUsage.ts`): storage by kind (the project itself, previews with pictures, analyses and infos,
+  originals with parts still going up), the credits charged for this room in this and the last month (ledger source
+  `cloud-storage`, source ids `<room>:<month>` and `<room>:<month>:grew:<day>`, whoever paid), and the traffic of
+  its media per month: bytes that went up and bytes read out through the media route. Traffic is counted in one row
+  per room and month (`cloud_media_traffic`, migration 0034), never per request and without who moved it; it costs
+  no credits (`trafficCharged: false`). A database without 0034 counts nothing and shows zero traffic.
 - **Sealed:** the server never sees names or content. Object names are HMACs under a key from the room key, each
   object is sealed with XChaCha20-Poly1305 and bound to its name and place; a file key per version sits in the info,
   which is sealed with the room key (`src/collab/media/cloudSeal.ts`). Originals are sealed in blocks of 1 MiB, so any

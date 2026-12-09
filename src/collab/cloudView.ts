@@ -33,4 +33,24 @@ export interface CloudView {
    * the cloud now. `originalsOffAt`: originals were switched off then; they are removed later, after the other media.
    */
   media?: { bytes: number | null; originalsOffAt: string | null };
+  /** What the project uses (functions/lib/cloudUsage.ts); null where the database cannot tell. */
+  usage?: CloudUsage | null;
+}
+/**
+ * What one project in the cloud uses, for the sharing dialog: storage by kind, the credits charged for it in this and
+ * the last month (from the ledger, whoever paid), and the traffic of its media per month. Traffic costs no credits.
+ */
+export interface CloudUsage {
+  storage: {
+    /** The project itself (timeline, history, comments), as the room measures it. Null while it cannot be measured. */
+    project: number | null;
+    /** Previews, pictures, analyses and file infos. */
+    previews: number;
+    /** Originals, with the parts of originals still going up. */
+    originals: number;
+  };
+  credits: { thisMonth: number; lastMonth: number };
+  /** This month first, then the last one. */
+  traffic: { month: string; up: number; down: number }[];
+  trafficCharged: false;
 }
