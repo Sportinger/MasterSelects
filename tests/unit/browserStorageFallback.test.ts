@@ -165,6 +165,34 @@ describe('browser storage fallback when OPFS is refused', () => {
   });
 });
 
+describe('browser storage that opens but refuses new files', () => {
+  const refused = () => new DOMException('The operation failed for an unknown transient reason (e.g. out of memory).', 'UnknownError');
+  /** Opens and lists; creating fails, as in an in-app browser on a phone. */
+  function openButRefusing(folders: string[]) {
+    const project = { getFileHandle: async () => ({ kind: 'file' }) };
+    vi.stubGlobal('FileSystemFileHandle', class { createWritable() {} });
+    vi.stubGlobal('navigator', { userAgent: 'test', platform: '', storage: { getDirectory: async () => ({
+      async *values() { for (const name of folders) yield { kind: 'directory', name, ...project }; },
+      getDirectoryHandle: async () => { throw refused(); }, removeEntry: async () => { throw refused(); },
+    }) } });
+  }
+
+  it('moves the tab to the temporary store, where creating works', async () => {
+    const store = memoryStore(); openStore = async () => store; openButRefusing([]);
+    const rescue = await import('../../src/services/project/core/browserStorageRescue'), root = await import('../../src/services/project/core/browserStorageRoot');
+    await rescue.proveBrowserStorage();
+    expect([root.getBrowserStorageKind(), root.getBrowserStorageFallbackReason()]).toEqual(['indexeddb', 'refused']);
+    expect(await store.children('')).toEqual([]);
+  });
+
+  it('never hides projects that are already stored', async () => {
+    const store = memoryStore(); openStore = async () => store; openButRefusing(['My film']);
+    const rescue = await import('../../src/services/project/core/browserStorageRescue'), root = await import('../../src/services/project/core/browserStorageRoot');
+    await expect(rescue.proveBrowserStorage()).rejects.toMatchObject({ name: 'UnknownError' });
+    expect(root.getBrowserStorageKind()).toBe('opfs');
+  });
+});
+
 describe('browser storage on browsers without OPFS', () => {
   it('stores projects in the temporary fallback as a last resort and says why', async () => {
     const store = memoryStore(); openStore = async () => store;
@@ -193,4 +221,11 @@ describe('browser storage on browsers without OPFS', () => {
     expect(root.isBrowserProjectStorageAvailable()).toBe(false);
     await expect(root.getBrowserStorageRoot()).rejects.toMatchObject({ code: 'unsupported' });
   });
+});
+
+it('a failed project load explains the storage failure instead of showing the browser text', async () => {
+  vi.doUnmock('../../src/stores/mediaStore'); vi.doUnmock('../../src/services/fileSystemService');
+  const { failProjectLoadProgress } = await import('../../src/services/project/load/loadProgress'), { useMediaStore } = await import('../../src/stores/mediaStore');
+  failProjectLoadProgress(new Error('The operation failed for an unknown transient reason (e.g. out of memory).'));
+  expect(useMediaStore.getState().projectLoadProgress.detail).toContain('could not open its project storage');
 });

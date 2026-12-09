@@ -10,6 +10,8 @@ import { useAccountStore } from '../../src/stores/accountStore';
 import { useEngineStore } from '../../src/stores/engineStore';
 import { useCollabStore } from '../../src/stores/collabStore';
 
+const storage = vi.hoisted(() => ({ prove: vi.fn(async () => {}) }));
+vi.mock('../../src/services/project/core/browserStorageRescue', async load => ({ ...await load<object>(), proveBrowserStorage: storage.prove }));
 const roomId = 'a'.repeat(30), secret = 'b'.repeat(48), key = createRoomKey(), link = `https://editor.test/editor?join#join=${roomId}.${secret}.${key}`;
 const session = (authenticated: boolean) => ({ authenticated, provider: null }) as never;
 const host = () => render(<CollabHost quiet={false} onProjectOpened={() => {}} />);
@@ -91,4 +93,16 @@ it.each([
   vi.stubGlobal('RTCPeerConnection', class { createDataChannel() { return {}; } createOffer() { return new Promise(() => {}); } close() {} });
   const failed = expect(editorCollab.joinProject({ roomId, secret, key })).rejects.toThrow(text);
   await vi.advanceTimersByTimeAsync(after as number); await failed;
+});
+it('says in plain words that an in-app browser cannot keep a project, and puts the invitation back for its menu', async () => {
+  const here = `${window.location.origin}/m?join#join=${roomId}.${secret}.${key}`, copy = vi.fn(async () => {}), join = vi.spyOn(editorCollab, 'joinProject');
+  vi.stubGlobal('navigator', { clipboard: { writeText: copy }, gpu: {}, platform: 'Linux', maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) Chrome/140 Telegram-Android/12' });
+  storage.prove.mockRejectedValueOnce(new DOMException('The operation failed for an unknown transient reason (e.g. out of memory).', 'UnknownError')); useAccountStore.setState({ session: session(true) });
+  host(); act(() => useCollabStore.getState().setDialog('join', here));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Ben' } }); fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect((await screen.findByRole('alert')).textContent).toBe('This in-app browser cannot keep a project. Open the link in Chrome or Safari.');
+  expect(join).not.toHaveBeenCalled(); expect(window.location.href).toBe(here);
+  expect(screen.getByRole('link', { name: 'Open in browser' }).getAttribute('href')).toBe(`${here.replace(/^http:/, 'intent:')}#Intent;scheme=http;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`);
+  fireEvent.click(screen.getByRole('button', { name: 'Copy link' })); await screen.findByRole('button', { name: 'Copied' }); expect(copy).toHaveBeenCalledWith(here);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' })); expect(window.location.href).not.toContain('#join='); join.mockRestore();
 });

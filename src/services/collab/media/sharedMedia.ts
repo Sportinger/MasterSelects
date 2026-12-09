@@ -7,6 +7,7 @@ import type { ArtifactManifest } from '../../../artifacts/types';
 import { Logger } from '../../logger';
 import { runEditorOwnRevision } from '../../project/repository/transaction/editorMutationRuntime';
 import { RemoteFile, isStandIn, markStandIn, prepareRemoteFiles, type RemoteBytes } from '../../mediaRuntime/remoteFile';
+import { isBrowserStorageFallbackActive } from '../../project/core/browserStorageRoot';
 import { createRenderablePrimaryMediaObjectUrl } from '../../project/mediaObjectUrlManager';
 import { applyRelinkMatch, mediaNeedsRelink } from '../../project/relinkMedia';
 import { connectMissingArtifacts } from '../../project/repository/artifacts/missingArtifacts';
@@ -142,6 +143,16 @@ async function keepInProjectFolder(source: FileSystemFileHandle, file: File): Pr
 async function loadOriginal(id: string): Promise<boolean> {
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))?.data as unknown as MediaOffer | undefined;
   if (!offer?.original) return false;
+  // Without private storage the file lives in memory, as long as this window.
+  if (isBrowserStorageFallbackActive()) {
+    const { name, size, type } = offer.original, parts: Uint8Array<ArrayBuffer>[] = [];
+    for (let at = 0; at < size;) {
+      const bytes = (await askAll({ kind: 'original', media: id, start: at, end: Math.min(size, at + RANGE), size }, reply => !!reply.bytes?.length))?.bytes;
+      if (!bytes) return false;
+      parts.push(bytes); at += bytes.length;
+    }
+    return applyRelinkMatch(id, { kind: 'single', candidate: { name, file: new File(parts, name, { type }) } });
+  }
   const { name, size } = offer.original, folder = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('collab-originals', { create: true })).getDirectoryHandle(offer.version.replace(/[^\w-]/gu, '_'), { create: true });
   const handle = await folder.getFileHandle(name.replace(/[/\\:]/gu, '_'), { create: true }), worker = new Worker(new URL('../../../workers/originalDownload.worker.ts', import.meta.url), { type: 'module' });
   const tell = (message: object): Promise<number> => new Promise((resolve, reject) => { worker.onmessage = ({ data }: MessageEvent<{ size?: number; error?: string }>) => { if (data.error) reject(new Error(data.error)); else resolve(data.size!); }; worker.onerror = event => reject(new Error(event.message)); worker.postMessage(message); });

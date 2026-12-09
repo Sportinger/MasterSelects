@@ -432,6 +432,9 @@ The guests see your preview while you edit. If nobody has the project open, ther
 Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**. If the phone is too slow for
 the project, choose a computer under **Preview picture**. For watching and commenting, a review link is easier.
 
+Open the link in Chrome or Safari itself. Apps such as Telegram or Instagram open links in a small browser of their own, which
+often cannot keep a project. The join dialog then says so and offers **Copy link** and, on Android, **Open in browser**.
+
 <figure class="docs-shot docs-shot--detail">
 
 ![The phone editor with the shared project Opera Night: the opera house in the preview and the same clips on the timeline.](../assets/workflows/together-phone.webp)
@@ -459,6 +462,8 @@ the project, choose a computer under **Preview picture**. For watching and comme
 - **Relay.** Without a direct connection, edits, previews and smaller 3D models go through our relay. It carries up to
   2 GB per project and month.
 - **Browsers.** Use a current Chrome or Edge. Safari and Firefox are not tested for working together yet.
+- **In-app browsers and private windows.** Where the browser gives no permanent storage, your copy can be gone when you close
+  the window. What the others received stays with them.
 - **Private.** Edits are encrypted, and only people with a link can read them. Our server sees names, roles and when
   someone edits, not the project.
 
