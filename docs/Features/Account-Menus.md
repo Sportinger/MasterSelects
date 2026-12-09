@@ -17,9 +17,20 @@ There is no password. If the email has no account yet, one is created. Three sma
 
 **Tip:** no email after a minute? Look in the spam folder, then use **Send again**.
 
+## Account
+
+Click the gold credits pill or your initial to open **Account**. It shows your name and email, your credits big in gold and your plan next to them, with the state of your subscription.
+
+- **Get more credits** opens the plans. It is the one blue button.
+- **Gift code** opens a field for a six-digit gift code. A gift link opens it already filled in.
+- **Billing** opens the payment portal. It appears once you have paid for something.
+- **Usage** lists your recent AI runs and what they cost.
+- **Sign out** sits at the bottom. A guest sees **Sign in** there instead.
+
 ## Technical details
 
 - The toolbar corner is `src/components/common/toolbar/ToolbarAccount.tsx`; the credits pill is the [Live Credit Burn Meter](./Credit-Burn-Meter.md). Guests with welcome credits see the pill next to **Sign in** ([Guest Hosted AI Access](./Guest-Hosted-AI-Access.md)).
 - The sign-in window is `src/components/common/AuthDialog.tsx`. It shows step 2 when the server answers that the email was sent (`notice` in the account store) and no error is shown. The sign-in flow itself (`accountStore.login`) is unchanged.
 - The shared look is `src/components/common/menuDialogs.css` with the header `MenuDialogHeader.tsx`. The windows stay dark in the light theme; credits use the `--credit-gold` tokens from `src/styles/tokens.css`.
 - In the Android app the window offers **Open email sign-in link** instead of Google.
+- The account window is `src/components/common/AccountDialog.tsx`. In the Android app it shows no purchase buttons, only a short note; gift codes and usage stay.

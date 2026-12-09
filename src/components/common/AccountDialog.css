@@ -1,0 +1,143 @@
+@layer overlays {
+  /* Account (AccountDialog): the parts the shared menu look (menuDialogs.css) does not cover. */
+  .account-person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin-right: 8px;
+  }
+
+  .account-person-avatar {
+    display: inline-grid;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .account-person-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 240px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .account-person-text strong,
+  .account-person-text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .account-person-text span {
+    color: var(--ms-menu-muted);
+  }
+
+  .account-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .account-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .account-card .ms-menu-big {
+    font-size: 40px;
+  }
+
+  .account-card .account-plan-name {
+    font-size: 30px;
+  }
+
+  .account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .account-actions-main {
+    flex: 1 1 220px;
+  }
+
+  .account-gift,
+  .account-usage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .account-gift-input {
+    max-width: 200px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-align: center;
+  }
+
+  .account-usage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .account-usage-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .account-usage-rows li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--ms-menu-line);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .account-usage-feature {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .account-signout {
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 640px) {
+    .account-person-text {
+      display: none;
+    }
+
+    .account-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .account-actions > * {
+      flex: 1 1 auto;
+    }
+  }
+}

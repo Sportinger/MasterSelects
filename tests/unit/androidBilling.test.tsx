@@ -21,8 +21,9 @@ describe('Android beta purchases', () => {
     render(<AccountDialogHost />);
     act(() => useAccountStore.getState().openPricingDialog());
     expect(useAccountStore.getState().dialog).toBe('account');
-    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Manage billing' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Get more credits' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Billing' })).toBeNull();
+    expect(screen.getByText(/Purchases are not available in this Android beta/, { selector: '.ms-menu-note' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Pricing' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
   });
