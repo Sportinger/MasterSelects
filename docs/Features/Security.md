@@ -25,7 +25,7 @@ External services are contacted only when their feature is used, including hoste
 
 The directly addressable legal pages at `/impressum`, `/datenschutz`, `/imprint`, and `/privacy` render in all eight supported UI languages. Imprint and privacy content share centrally maintained postal, email, and telephone contact details so every localized version stays consistent. The website free-credit offer is requested only after the user activates it. Its browser-binding cookie expires with the offer, up to one hour.
 
-Hosted AI requests go through Cloudflare Functions, require an authenticated session and credits, and use server-managed provider credentials. The current chat UI exposes the Kie-hosted model catalog.
+Hosted AI requests go through Cloudflare Functions, require an account session or a [guest identity](./Guest-Hosted-AI-Access.md) with credits, and use server-managed provider credentials. The current chat UI exposes the Kie-hosted model catalog.
 
 Credit-claim links contain high-entropy codes, while D1 stores only their SHA-256 hashes. Public claim routes expose claim metadata; redemption is a same-origin POST that requires a signed-in session, checks the supplied email, and honours any recipient lock. The website offer additionally uses a six-digit redeem code whose domain-separated hash is stored in D1. A signed, HttpOnly, SameSite cookie binds that offer to the browser that acquired it.
 
@@ -167,7 +167,7 @@ Judge delivery only with mails from the live site. Links to `*.pages.dev` previe
 ## Known Limitations
 
 1. IndexedDB encryption protects the optional YouTube credential from casual inspection only. Same-origin code or browser extensions with storage access can still read it.
-2. The development server sets cross-origin isolation headers but does not set a general CSP. The deployed middleware sets a CSP only for the admin page.
+2. The development server sets cross-origin isolation headers but does not set a general CSP. The deployed site enforces only `frame-ancestors 'self'` on HTML pages; the full policy in `public/_headers` is report-only.
 3. Browser log redaction is pattern-based; unrecognised secret formats can still leak through logged data.
 4. The dev bridge token is written to `.ai-bridge-token` in the repository by default, so local processes that can read that file can use the bridge.
 5. Launching Native Helper with `--no-auth` disables its HTTP and WebSocket authentication boundary.

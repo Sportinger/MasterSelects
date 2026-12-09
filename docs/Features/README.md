@@ -10,6 +10,9 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Capability | Description |
 |---|---|
+| **Working Together** | [Share a project with a link](./guides/working-together.md) and edit it at the same time, with variants, review links and work offline |
+| **Phone Editor** | [The touch editor](./Phone-Editor.md) that opens on phones, with the same timeline, effects and project format |
+| **Live Notes And MIDI Control** | [Played notes, drums and tempo](./Live-Notes.md) or the knobs of a [MIDI controller](./MIDI-Controller-Panel.md) drive parameters live |
 | **Notebook** | [Write project notes, mark scenes and link passages](Documents.md), with document import, original views and screenplay layout |
 | **Time Stack** | [Blend delayed video instances](./effects/time-stack.md) in a compact editable node group with deterministic source sampling |
 | **AI Depth Map** | [Local depth estimation](Depth-Estimation.md), live source preview and reusable depth-video baking |
@@ -221,7 +224,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [AI chat](./AI-Integration.md) | Hosted kernel chat, public editor-tool boundary, segmentation, transcription, and bridge behavior |
 | [Generate media](./AI-Studio.md) | Parallel AI workspaces with Media-drop references, local dictation, fitted result tiles, Source Monitor opening, and direct timeline drag-out |
-| [FlashBoard](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with default Codex Direct and optional hosted Fast |
+| [FlashBoard](./FlashBoard.md) | Media Panel generation plus Auto/Story prompt paths with the chat models Fast, Medium and Slow |
 | [Story Workflow](./Seedance-Preproduction.md) | Docked preproduction workflow for directions, treatment, sources, master looks, keyframes, progress, and review |
 | [Editable Motion Graphics](./Editable-Motion-Graphics.md) | Native animated lower thirds compiled from chat into editable text, Motion shapes, keyframes, and six-frame temporal review |
 | [AI Depth Map](./Depth-Estimation.md) | Local Depth Anything V2 depth estimation for the current frame or live playback, and reusable depth-video baking |
@@ -241,7 +244,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Editor and panels](./UI-Panels.md) | Menus, the panels and how to add them, built-in layouts, properties tabs, settings, and touch support |
 | [Keyboard Shortcuts](./Keyboard-Shortcuts.md) | Current shortcut registry, playback controls, and preset behavior |
 | [Android App](./Android-App.md) | Bundled offline editor, Android file import and export, build/signing instructions, and device limits |
-| [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split, greyed-out tools by milestone |
+| [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split; tools a phone cannot use stay greyed out |
 | [App updates](./App-Updates.md) | The glowing brand when a new version is live, and the one-click update that saves first |
 
 <!-- planned:

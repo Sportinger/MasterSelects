@@ -43,7 +43,7 @@ Pick one in the **Preset** row of the effect card. It sets all controls at once,
 
 <div class="docs-shot-stage">
 
-![Properties, Effects with a Quadtree Zoom card: Preset menu showing Big Tiles, then Minimum Cell 16 px, Detail Threshold 0.015, Amount 1 and Speed 0, beside a strip of the preview with the harbour rebuilt from chunky tiles, large over the sky and smaller over the houses](assets/effects/editor/quadtree-zoom-inspector.webp)
+![Properties, Effects with a Quadtree Zoom card: Preset menu showing Big Tiles, then Minimum Cell 16 px, Detail Threshold 0.015, Amount 1 and Speed 0, beside a strip of the preview with the harbour rebuilt from chunky tiles, large over the sky and smaller over the houses](../assets/effects/editor/quadtree-zoom-inspector.webp)
 
 <svg class="docs-shot-overlay" viewBox="0 0 1017 715" aria-hidden="true" focusable="false">
 <defs><marker id="quadtree-zoom-inspector-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>

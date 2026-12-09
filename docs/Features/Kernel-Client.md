@@ -3,11 +3,13 @@
 ## Purpose
 
 FlashBoard exposes the general-purpose prompt path as **Auto**. Its Model menu
-contains exactly `Codex Direct` and `Fast`, with Direct selected by default in
-development and production. Both run the Direct workflow described below and
-use the same browser-owned atomic editor-tool catalog and execution boundary;
-`Fast` swaps only the app-server model to DeepSeek V4.1 Flash
-(`modelProvider: "deepseek"`, `model: "deepseek-flash"`, effort `high`).
+contains `Fast`, `Medium` and `Slow`, with `Slow` selected by default. All three
+run the Direct workflow (`Codex Direct`) described below and use the same
+browser-owned atomic editor-tool catalog and execution boundary; only the
+app-server model differs (`FlashBoardDirectModelProfile.ts`): `Fast` is DeepSeek
+V4.1 Flash (`modelProvider: "deepseek"`, `model: "deepseek-flash"`, effort `low`),
+`Medium` is GPT-5.6 Terra (effort `medium`, priority processing) and `Slow` is
+GPT-5.6 Sol (effort `high`).
 
 The kernel-owned Normal Path (Hosted Agent V2) remains available to other
 callers such as the bridge. It can inspect an editor snapshot, plan work, call
@@ -48,9 +50,9 @@ for the binding architectural rule.
 
 ## Public HTTP catalog
 
-The Cloudflare boundary exposes **14 method/path shapes**. Five are the
-signed-in browser Normal Path, seven are private service callbacks, and two
-are the generic health and Seedance relays.
+The Cloudflare boundary exposes **22 method/path shapes**. Five are the
+browser Normal Path, seven are private service callbacks, one is the health
+relay, and nine are the Seedance preproduction relay.
 
 ### Browser and generic routes
 
@@ -58,8 +60,13 @@ are the generic health and Seedance relays.
 |---|---|---|
 | `GET /api/kernel/health` | Public | Relays private service readiness. |
 | `POST /api/kernel/preproduction/seedance` | Signed-in user | Relays the special Seedance preproduction stage with the authenticated principal. |
-| `GET /api/kernel/normal/capabilities` | Signed-in user | Advertises Standard/Logic availability and the single Normal Path execution profile. |
-| `POST /api/kernel/normal/turns` | Signed-in user | Validates the bounded request, binds it to the user and page in D1, signs the private envelope, and starts or replays the turn. |
+| `GET`, `POST /api/kernel/preproduction/seedance/source-frames` | Signed-in user | Relays source-frame requests of the preproduction. |
+| `POST /api/kernel/preproduction/seedance/runs` | Signed-in user | Relays the start of a preproduction run. |
+| `GET /api/kernel/preproduction/seedance/runs/:runId` | Signed-in user | Relays the state of a run. |
+| `GET /api/kernel/preproduction/seedance/runs/:runId/events` | Signed-in user | Relays the events of a run. |
+| `POST /api/kernel/preproduction/seedance/runs/:runId/selection`, `/cancel`, `/resume` | Signed-in user | Relays a selection, or cancels or resumes a run. |
+| `GET /api/kernel/normal/capabilities` | Signed-in user or [guest](./Guest-Hosted-AI-Access.md) | Advertises Standard/Logic availability and the single Normal Path execution profile. |
+| `POST /api/kernel/normal/turns` | Signed-in user or guest | Validates the bounded request, binds it to the user and page in D1, signs the private envelope, and starts or replays the turn. |
 | `GET /api/kernel/normal/turns/:turnId/events` | Owning user and page binding | Relays ordered SSE events and renews the open-page lease. |
 | `POST /api/kernel/normal/turns/:turnId/operation-results` | Owning user and page binding | Validates and relays one deterministic atomic-operation result. |
 | `POST /api/kernel/normal/turns/:turnId/cancel` | Owning user and page binding | Marks the D1 turn terminal first, then best-effort cancels the private run. |
@@ -87,8 +94,8 @@ result posting, and deferred operation settlements are removed and return
 ### Codex Direct relay
 
 `GET /api/direct-codex/ws` is a separate WebSocket boundary rather than one of
-the 14 Normal Path method/path shapes. Cloudflare requires an allowed Origin
-and a signed-in session, binds the authenticated user principal, injects the
+the 22 method/path shapes. Cloudflare requires an allowed Origin
+and a signed-in session or verified guest identity, binds that principal, injects the
 server-side kernel credential, and relays to `/kernel/direct-codex/ws`. The
 private relay validates that credential, bounds message and connection counts,
 and is the only component allowed to connect to the loopback Codex app-server.
@@ -112,7 +119,7 @@ relay, using a local development principal and the connecting socket address.
 
 ## Auto lifecycle (internal Normal Path)
 
-1. The signed-in browser reads `GET /api/kernel/normal/capabilities`.
+1. The signed-in or guest browser reads `GET /api/kernel/normal/capabilities`.
 2. It captures one revision-bound semantic snapshot and a digest-pinned flat
    catalog of allowed atomic tools.
 3. `POST /api/kernel/normal/turns` creates the D1 billing/session binding and
@@ -152,10 +159,10 @@ committing a mutation; `read-only` forbids mutation locally.
 
 ## Failure and security rules
 
-- The browser can select only the two relay-pinned Direct model routes. The
-  editor UI exposes only `Codex Direct` and `Fast`; compatibility model-class
+- The browser can select only the relay-pinned Direct model routes. The
+  editor UI exposes only `Fast`, `Medium` and `Slow`; compatibility model-class
   and Logic fields are not presented as user-facing routes.
-- Production Direct requires an allowed Origin and a signed-in session at the
+- Production Direct requires an allowed Origin and a signed-in or guest identity at the
   public relay, then a server-injected kernel credential and bounded principal
   at the private relay. The browser never receives either server credential.
 - Every mutation is checked again by the editor; a kernel assertion never

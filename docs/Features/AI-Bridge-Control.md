@@ -46,7 +46,7 @@ Environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `MASTERSELECTS_BRIDGE_URL` | `http://localhost:5173` | Vite bridge base URL |
+| `MASTERSELECTS_BRIDGE_URL` | origin in `.ai-bridge-url`, else `http://localhost:5173` | Vite bridge base URL |
 | `MASTERSELECTS_BRIDGE_SURFACE` | `chat` | Default execution surface: `chat` or `devBridge` |
 | `MASTERSELECTS_BRIDGE_SESSION_ID` | none | Initial target session |
 | `MASTERSELECTS_BRIDGE_TOKEN_FILE` | project `.ai-bridge-token` | Alternate token file |
@@ -64,6 +64,7 @@ The MCP server publishes the current FlashBoard Chat tools with their exact live
 | `bridge_get_tool_schema` | Inspect one live schema and policy |
 | `bridge_call_tool` | Execute a named tool, optionally as a dry run |
 | `bridge_send_chat_message` | Submit a prompt through the real visible FlashBoard chat and wait for its terminal result |
+| `bridge_new_chat` | Clear the visible chat and start a new one, like the New button |
 | `bridge_set_chat_model_class` | Switch the visible chat speed selector between Very Fast, Fast, and Slow without sending a prompt |
 | `bridge_get_history` | Merge current project chat calls, browser audit calls, and bridge traces |
 | `bridge_get_tool_result` | Read the stored details of one call |
@@ -98,6 +99,7 @@ All routes are under `/api/agent-control` and require the same bridge token acce
 | `GET` | `/calls/:callId?sessionId=...` | One stored result |
 | `POST` | `/call` | Execute or dry-run a tool |
 | `POST` | `/chat` | Submit a prompt through the visible chat controller |
+| `POST` | `/chat/new` | Clear the visible chat and start a new one |
 | `POST` | `/chat/model-class` | Switch the visible chat speed selector |
 | `POST` | `/replay` | Replay a stored call |
 
