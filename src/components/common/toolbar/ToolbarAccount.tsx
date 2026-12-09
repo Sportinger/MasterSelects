@@ -17,11 +17,12 @@ function accountInitial(name: string): string {
 
 /**
  * Top-right account corner of the toolbar.
- * Signed out: a clear "Sign in" button, plus the guest credits when the browser has a guest balance.
+ * Signed out: a clear "Sign in" button, plus the guest credits only while the guest balance is above zero.
  * Signed in: the gold credits pill and a round account button; both open the account dialog.
  */
 export function ToolbarAccount() {
   const {
+    hasCredits,
     isAuthenticated,
     isGuest,
     isInitialized,
@@ -29,6 +30,7 @@ export function ToolbarAccount() {
     openAccountDialog,
     openAuthDialog,
   } = useAccountStore(useShallow((state) => ({
+    hasCredits: state.creditBalance > 0,
     isAuthenticated: state.session?.authenticated === true,
     isGuest: state.session?.guest === true,
     isInitialized: state.isInitialized,
@@ -43,7 +45,7 @@ export function ToolbarAccount() {
   if (!isAuthenticated) {
     return (
       <div className="toolbar-account">
-        {isGuest && <CreditBurnMeter />}
+        {isGuest && hasCredits && <CreditBurnMeter />}
         <button
           className="toolbar-sign-in"
           onClick={(event) => {

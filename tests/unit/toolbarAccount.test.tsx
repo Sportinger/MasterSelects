@@ -62,6 +62,14 @@ describe('ToolbarAccount', () => {
     expect(useAccountStore.getState().dialog).toBe('account');
   });
 
+  it('shows no credits pill when signed out without guest credits', () => {
+    setAccount({ creditBalance: 0, creditMeterReference: 400, session: { authenticated: false, guest: true } });
+    render(<ToolbarAccount />);
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /credits available/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('credits')).not.toBeInTheDocument();
+  });
+
   it('shows the credits pill and a round account button when signed in', () => {
     setAccount({
       creditBalance: 42_083,
