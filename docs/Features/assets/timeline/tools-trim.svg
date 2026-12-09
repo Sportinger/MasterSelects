@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 548" width="820" height="548" role="img" aria-label="Six trim tools, each with a row before and a row after" font-family="system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd54a"/></marker></defs>
+<rect width="820" height="548" rx="14" fill="#15171a"/>
+<text x="24" y="40" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Normal Edge Trim</text>
+<text x="24" y="81" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="80" y="58" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="58" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="240.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="300" y="58" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="345.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="24" y="133" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="80" y="110" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="110" width="80" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="220.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="300" y="110" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="345.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<line x1="298" y1="127" x2="264" y2="127" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+<text x="426" y="40" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Ripple Trim</text>
+<text x="426" y="81" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="482" y="58" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="58" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="642.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="702" y="58" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="747.0" y="81.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="426" y="133" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="482" y="110" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="110" width="80" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="622.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="662" y="110" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="707.0" y="133.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<line x1="794" y1="127" x2="758" y2="127" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+<text x="24" y="218" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Rolling Edit</text>
+<text x="24" y="259" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="80" y="236" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="236" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="240.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="300" y="236" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="345.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="24" y="311" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="80" y="288" width="140" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="150.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="220" y="288" width="80" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="260.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="300" y="288" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="345.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<line x1="182" y1="279" x2="216" y2="279" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+<text x="426" y="218" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Slip</text>
+<text x="426" y="259" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="482" y="236" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="236" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="642.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B 1–4</text>
+<rect x="702" y="236" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="747.0" y="259.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="426" y="311" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="482" y="288" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="288" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="642.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B 3–6</text>
+<rect x="702" y="288" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="747.0" y="311.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<line x1="612" y1="279" x2="672" y2="279" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="24" y="396" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Slide</text>
+<text x="24" y="437" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="80" y="414" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="130.0" y="437.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="180" y="414" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="240.0" y="437.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="300" y="414" width="90" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="345.0" y="437.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<text x="24" y="489" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="80" y="466" width="135" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="147.5" y="489.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="215" y="466" width="120" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="275.0" y="489.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<rect x="335" y="466" width="55" height="34" rx="4" fill="#c9952f" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="362.5" y="489.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">C</text>
+<line x1="220" y1="457" x2="260" y2="457" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+<text x="426" y="396" font-size="20" fill="#e8eaed" font-weight="700" text-anchor="start">Rate Stretch</text>
+<text x="426" y="437" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">before</text>
+<rect x="482" y="414" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="437.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="414" width="90" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="627.0" y="437.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B</text>
+<text x="426" y="489" font-size="14" fill="#9aa0a6" font-weight="400" text-anchor="start">after</text>
+<rect x="482" y="466" width="100" height="34" rx="4" fill="#3b6ea5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="532.0" y="489.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">A</text>
+<rect x="582" y="466" width="180" height="34" rx="4" fill="#3f8f63" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1" opacity="1"/>
+<text x="672.0" y="489.0" font-size="17" fill="#e8eaed" font-weight="600" text-anchor="middle">B slower</text>
+<line x1="676" y1="431" x2="758" y2="431" stroke="#ffd54a" stroke-width="3" marker-end="url(#a)"/>
+</svg>

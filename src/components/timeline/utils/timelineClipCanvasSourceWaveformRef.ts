@@ -32,7 +32,7 @@ export function buildSourceWaveformPyramidIdMap(
 // live on the media file and/or only on the sibling clips, so collect from both.
 // Non-destructive (render-time only); fixes existing and future clips regardless
 // of how the per-clip ref went missing.
-// See docs/Features/Timeline.md "Audio" -> waveform pyramid resolution.
+// See docs/Features/Timeline-Edit-Internals.md "Audio clips and regions" -> waveform pyramid resolution.
 export function enrichClipsWithSourceWaveformRef(
   clips: readonly TimelinePaintSourceClip[],
   sourcePyramidIdByMediaFileId: ReadonlyMap<string, string>,

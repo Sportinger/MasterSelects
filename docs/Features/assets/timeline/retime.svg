@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 262" width="820" height="262" role="img" aria-label="Five small curves: which moment of the source shows while the clip plays" font-family="system-ui, -apple-system, Segoe UI, Noto Sans, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd54a"/></marker></defs>
+<rect width="820" height="262" rx="14" fill="#15171a"/>
+<text x="94" y="36" font-size="19" fill="#e8eaed" font-weight="700" text-anchor="middle">Normal</text>
+<rect x="26" y="52" width="136" height="130" rx="6" fill="#1e2126" stroke="#3a3f46"/>
+<polyline points="34,174 154,60" fill="none" stroke="#ffd54a" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="94" y="208" font-size="15" fill="#bdc1c6" font-weight="400" text-anchor="middle">forward</text>
+<text x="250" y="36" font-size="19" fill="#e8eaed" font-weight="700" text-anchor="middle">Reverse</text>
+<rect x="182" y="52" width="136" height="130" rx="6" fill="#1e2126" stroke="#3a3f46"/>
+<polyline points="190,60 310,174" fill="none" stroke="#ffd54a" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="250" y="208" font-size="15" fill="#bdc1c6" font-weight="400" text-anchor="middle">backward</text>
+<text x="406" y="36" font-size="19" fill="#e8eaed" font-weight="700" text-anchor="middle">Freeze</text>
+<rect x="338" y="52" width="136" height="130" rx="6" fill="#1e2126" stroke="#3a3f46"/>
+<polyline points="346,122.7 466,122.7" fill="none" stroke="#ffd54a" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="406" y="208" font-size="15" fill="#bdc1c6" font-weight="400" text-anchor="middle">one frame</text>
+<text x="562" y="36" font-size="19" fill="#e8eaed" font-weight="700" text-anchor="middle">Loop</text>
+<rect x="494" y="52" width="136" height="130" rx="6" fill="#1e2126" stroke="#3a3f46"/>
+<polyline points="502,174 541.6,60 541.6,174 581.2,60 581.2,174 622,60" fill="none" stroke="#ffd54a" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="562" y="208" font-size="15" fill="#bdc1c6" font-weight="400" text-anchor="middle">again and again</text>
+<text x="718" y="36" font-size="19" fill="#e8eaed" font-weight="700" text-anchor="middle">Warp</text>
+<rect x="650" y="52" width="136" height="130" rx="6" fill="#1e2126" stroke="#3a3f46"/>
+<polyline points="658,174 694.0,82.8 730.0,134.1 778,60" fill="none" stroke="#ffd54a" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="718" y="208" font-size="15" fill="#bdc1c6" font-weight="400" text-anchor="middle">your own curve</text>
+<text x="410" y="244" font-size="15" fill="#9aa0a6" font-weight="400" text-anchor="middle">across: time on the timeline · up: moment of the source</text>
+</svg>

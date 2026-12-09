@@ -1,0 +1,62 @@
+[Back to Timeline](./Timeline.md)
+
+# Select, move and copy clips
+
+The everyday moves: pick clips, shift them, copy them, and keep picture and sound together.
+
+<figure class="docs-shot docs-clip">
+<video src="./assets/timeline/edit-loop.mp4" poster="./assets/timeline/edit-loop.webp" width="1280" height="336" autoplay muted loop playsinline preload="none" aria-label="A pointer drags the edge of a clip to shorten it, then moves the next clip up to it"></video>
+<figcaption>Drag an edge to trim, drag the middle to move.</figcaption>
+</figure>
+
+## Select
+
+| I want to… | Do this |
+|---|---|
+| select a clip with its sound | click it |
+| select only the picture or only the sound | **Shift**+click |
+| add or remove a clip | **Ctrl**+click |
+| select several | drag a frame from an empty spot |
+| select nothing | click an empty spot |
+
+A second click keeps a clip selected. To change that, switch on **Settings → General → Timeline → Deselect selected clips on repeat click**.
+
+After a page reload, your composition and your selection come back.
+
+## Move
+
+Drag a clip. On a touch screen, hold it briefly first.
+
+- **Sound stays in sync:** linked sound moves along. To move a clip alone, **Shift**-click it first, then hold **Alt** and drag.
+- **Several clips** keep their distance, also when you drag them to other tracks.
+- **Snapping** is off at first. Hold **Shift** to snap while you drag, or switch it on with the magnet. **Alt** turns it off for a moment.
+
+## Trim
+
+Drag the left or right edge. A video or sound clip ends where its file ends. Texts, pictures, colours and other clips without an end can be as long as you like.
+
+More ways to trim: [Timeline tools](./Timeline-Tools.md).
+
+## Copy, paste, delete
+
+| Keys | What happens |
+|---|---|
+| **Ctrl+C**, **Ctrl+V** | copy and paste clips, with their sound |
+| **Delete** | removes the clip and leaves a gap |
+| **Ctrl+Z** | undoes the last step |
+
+Selected keyframes go first: while some are selected, these keys copy and delete them, not the clip. Copied keyframes land on the selected clip.
+
+To paste at a certain spot, right-click an empty place on a track and choose Paste.
+
+## Right-click menus
+
+**On a clip:** split, copy, label colour, freeze, loop, warp, reverse, link and unlink, sync by sound, subcomposition, export the current frame.
+
+**On an empty spot:** **Paste**, **Add Layer**, three ways to **Erase Space** between clips, and **Fit Comp to Window**. A new layer starts right after the clip before it.
+
+Drag with the right button to scrub instead.
+
+## Technical details
+
+[How timeline edits run](./Timeline-Edit-Internals.md) · [Keyboard shortcuts](./Keyboard-Shortcuts.md)
