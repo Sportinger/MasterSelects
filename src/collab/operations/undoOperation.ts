@@ -37,7 +37,14 @@ const allowing = (body: OperationBody, allowed: ReadonlySet<string>): OperationB
   const { overlaps, ...rest } = body, kept = overlaps?.filter(pair => allowed.has(pairId(...pair))) ?? [];
   return kept.length ? { ...rest, overlaps: kept } : rest;
 };
-const guarded = (body: OperationBody): OperationBody => ({ ...body, steps: body.steps.map(step => ({ ...step, guard: true as const })) });
+/**
+ * Guarded, with deletions first: a guarded list removal keeps the entry while its object still exists, and steps
+ * come in key order, where `membership/…` sorts before `track/…`. Without this, undoing a paste that made a track
+ * deleted the track but kept it in the track list, and the project could no longer be shown.
+ */
+const guarded = (body: OperationBody): OperationBody => ({ ...body, steps: [
+  ...body.steps.filter(step => step.kind === 'delete'), ...body.steps.filter(step => step.kind !== 'delete'),
+].map(step => ({ ...step, guard: true as const })) });
 const overlay = (base: EntityReader, writes: readonly EntityWrite[], side: 'before' | 'after'): EntityReader => {
   const values = new Map<EntityKey, EntityDTO | null>(writes.map(write => [write.entityKey, write[side]]));
   return { get: key => values.has(key) ? values.get(key) ?? undefined : base.get(key) };
