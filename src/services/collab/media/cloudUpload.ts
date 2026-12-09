@@ -22,6 +22,7 @@ import {
 } from './cloudMediaClient';
 import { answerMedia, type MediaOffer } from './mediaOffer';
 import { uploadOriginals } from './cloudOriginals';
+import { beginUploadFiles, clearUploadFiles, finishUploadFiles, showCloudTransfersOnce, updateUploadFile } from './cloudUploadFiles';
 
 const log = Logger.create('CloudUpload');
 /** No upload work while someone edited within this time, plays or exports. */
@@ -54,7 +55,16 @@ interface CloudUploadStore {
   paused: boolean;
 }
 export const useCloudUpload = create<CloudUploadStore>(() => ({ status: { state: 'off' }, paused: false }));
-const say = (status: CloudUploadStatus): void => useCloudUpload.setState({ status });
+/** The store as it is now, for readers outside React. */
+let uploadNow: CloudUploadStore = { status: { state: 'off' }, paused: false };
+useCloudUpload.subscribe(next => {
+  uploadNow = next;
+});
+export const readCloudUpload = (): CloudUploadStore => uploadNow;
+const say = (status: CloudUploadStatus): void => {
+  useCloudUpload.setState({ status });
+  if (status.state === 'uploading' || status.state === 'refused' || status.state === 'failed') showCloudTransfersOnce();
+};
 
 /** The same as the store's `paused`, kept here so the idle check reads no store. */
 let pausedHere = false;
@@ -85,13 +95,21 @@ export function onMobileData(): boolean {
   return !line?.type && isPhoneSizedTouchDevice(readPhoneEntryEnvironment());
 }
 
+/** Why upload work waits. `working`: the person edits or plays; the transfers window keeps out of the way then. */
+export const UPLOAD_WAITS = {
+  paused: 'Stopped on this device.',
+  mobile: 'Waits for a connection without mobile data.',
+  playing: 'Waits until playback or the export ends.',
+  editing: 'Waits while you edit.',
+};
+export const uploadWaitsForWork = (why: string | null): boolean => why === UPLOAD_WAITS.playing || why === UPLOAD_WAITS.editing;
 /** Why upload work has to wait now, or null when the editor is idle. */
 function busyBecause(): string | null {
-  if (pausedHere) return 'Stopped on this device.';
-  if (onMobileData()) return 'Waits for a connection without mobile data.';
+  if (pausedHere) return UPLOAD_WAITS.paused;
+  if (onMobileData()) return UPLOAD_WAITS.mobile;
   const { isPlaying, isExporting } = readTimelineRuntimeState(useTimelineStore);
-  if (isPlaying || isExporting) return 'Waits until playback or the export ends.';
-  if (Date.now() - lastInput < IDLE_MS) return 'Waits while you edit.';
+  if (isPlaying || isExporting) return UPLOAD_WAITS.playing;
+  if (Date.now() - lastInput < IDLE_MS) return UPLOAD_WAITS.editing;
   return null;
 }
 /** Resolves once the editor is idle; false when the project closed meanwhile. */
@@ -197,6 +215,7 @@ export async function uploadCloudMediaNow(): Promise<number> {
     const list = await listCloudMedia(room);
     const refused = list?.upload.refused;
     if (!list || refused === 'not_in_cloud' || refused === 'role' || refused === 'account_required') {
+      clearUploadFiles();
       say({ state: 'off' });
       return AGAIN_MS;
     }
@@ -205,6 +224,7 @@ export async function uploadCloudMediaNow(): Promise<number> {
       return AGAIN_MS;
     }
     const files = ownMedia(), skipped: string[] = [];
+    beginUploadFiles(files.map(({ id, name }) => ({ id, name })));
     const context: UploadContext = {
       room,
       seal: await CloudSeal.create(record.key),
@@ -218,16 +238,23 @@ export async function uploadCloudMediaNow(): Promise<number> {
     };
     const infos = new Map<string, CloudInfo>();
     for (const [filesDone, media] of files.entries()) {
-      const info = await uploadPreview(context, media, (done, total) =>
-        context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone }),
-      );
+      const info = await uploadPreview(context, media, (done, total) => {
+        updateUploadFile(media.id, { stage: 'previews', done, total });
+        // The last call only closes the count: a file already in the cloud does not open the window.
+        if (done < total) context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone });
+      });
       if (!current()) return AGAIN_MS;
       if (info) infos.set(media.id, info);
-      else if (media.modelSequence || media.gaussianSplatSequence) skipped.push(`${media.name}: sequences stay on the devices`);
+      else if (media.modelSequence || media.gaussianSplatSequence) {
+        skipped.push(`${media.name}: sequences stay on the devices`);
+        updateUploadFile(media.id, { stage: 'skipped', note: 'Sequences stay on the devices.' });
+      } else updateUploadFile(media.id, { stage: 'skipped', note: 'This file has no preview for the cloud.' });
     }
     await uploadArtifacts(context, skipped);
     if (current() && list.upload.kinds.includes('original')) await uploadOriginals(context, files, infos);
-    if (current()) say({ state: 'done', files: files.length, skipped });
+    if (!current()) return AGAIN_MS;
+    finishUploadFiles();
+    say({ state: 'done', files: files.length, skipped });
     return AGAIN_MS;
   } catch (error) {
     log.warn('Uploading media to the cloud stopped', error);
@@ -285,6 +312,7 @@ export function startCloudUpload(): () => void {
     if (timer) clearTimeout(timer);
     unsubscribe();
     for (const kind of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(kind, noteInput, { capture: true });
+    clearUploadFiles();
     say({ state: 'off' });
   };
 }

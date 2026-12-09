@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useCollabStore, type MediaTransfer } from '../../stores/collabStore';
 import { useMediaStore } from '../../stores/mediaStore';
+import { pauseDownloads } from '../../services/collab/media/downloadPause';
 import { formatBytes } from './formatBytes';
 
 const sum = (transfers: MediaTransfer[]): number => transfers.reduce((total, { perSecond }) => total + perSecond, 0);
@@ -72,6 +73,13 @@ export function MediaTransfers() {
             </li>
           ))}
         </ul>
+      )}
+      {open && lines.some(({ direction }) => direction === 'in') && (
+        <div className="cloud-transfers-actions">
+          <button type="button" onPointerUp={event => event.currentTarget.blur()} onClick={() => pauseDownloads(true)}>
+            Pause downloading
+          </button>
+        </div>
       )}
     </div>
   );

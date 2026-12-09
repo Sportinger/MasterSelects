@@ -53,6 +53,7 @@ import { bringOriginalsAlong, findInProjectFolder, findOriginalHere, sharedFolde
 import { countOriginalFetched } from '../collabAnalytics';
 import { askCloud, cloudOriginalWaits } from './cloudSource';
 import { startCloudUpload } from './cloudUpload';
+import { DOWNLOADS_PAUSED, downloadsPaused, setDownloadPauseRoom, waitWhileDownloadsPaused } from './downloadPause';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000,
@@ -515,6 +516,8 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
     name,
     size,
     read: async (start: number, end: number) => {
+      // Paused here: what came stays, this range waits for the person to continue.
+      await waitWhileDownloadsPaused(id, media.name, () => explainPreview(id, DOWNLOADS_PAUSED.label, DOWNLOADS_PAUSED.detail));
       const part = offer.frames
         ? { frame: index, before: list.slice(0, index).reduce((sum, frame) => sum + frame.size, 0) }
         : {};
@@ -594,11 +597,13 @@ export async function loadOriginalsForExport(ids: Iterable<string>): Promise<voi
   for (const id of ids) {
     const media = files().find(item => item.id === id);
     if (!media || !isStandIn(media.file)) continue;
+    if (downloadsPaused()) throw new Error(`The export needs the original of ${media.name}. ${DOWNLOADS_PAUSED.export}`);
     if (!(await loadOriginal(id))) missing.push(media.name);
   }
   if (missing.length)
     throw new Error(
-      `The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.`,
+      `The export needs the original of ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. ` +
+        'Originals only travel over a direct connection to a device that has them. Try again when one is online, or link the file here.',
     );
 }
 
@@ -685,6 +690,7 @@ function look(): void {
 }
 /** Gives media that only other devices have a picture and sound here. Runs while a project is edited together. */
 export function startSharedMedia(): () => void {
+  setDownloadPauseRoom(collab().roomId);
   const timer = setInterval(look, LOOK_MS),
     stopCloudUpload = startCloudUpload();
   connectTabFiles();
@@ -699,6 +705,7 @@ export function startSharedMedia(): () => void {
   return () => {
     clearInterval(timer);
     stopCloudUpload();
+    setDownloadPauseRoom(null);
     tabFiles?.files.close();
     tabFiles = null;
     connectMissingArtifacts(null);
