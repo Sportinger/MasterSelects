@@ -29,6 +29,7 @@ Switch with the three buttons beside the search field.
 | I want to… | Do this |
 |---|---|
 | add one more | **Ctrl**+click or **Shift**+click |
+| take one out | **Ctrl**+click it again |
 | select many | drag a frame from an empty spot, in Classic or Icons |
 
 ## Colours
