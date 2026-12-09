@@ -68,7 +68,8 @@ describe('ModelRuntimeCache', () => {
   });
 
   it('preloads OBJ runtimes with centering, normalization, and computed normals', async () => {
-    const cache = new ModelRuntimeCache();
+    const redraw = vi.fn();
+    const cache = new ModelRuntimeCache(redraw);
     const obj = [
       'v 0 0 0',
       'v 2 0 0',
@@ -84,6 +85,7 @@ describe('ModelRuntimeCache', () => {
     const loaded = await cache.preload('https://example.com/triangle.obj', 'triangle.obj');
 
     expect(loaded).toBe(true);
+    expect(redraw).toHaveBeenCalledOnce();
     const runtime = cache.get('https://example.com/triangle.obj');
     expect(runtime).toMatchObject({
       format: 'obj',

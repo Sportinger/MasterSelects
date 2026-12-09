@@ -23,6 +23,12 @@ export class ModelRuntimeCache {
   private runtimes = new Map<string, ModelRuntimeData>();
   private loading = new Map<string, Promise<ModelRuntimeData | null>>();
   private normalizationBounds = new Map<string, ModelRuntimeBounds>();
+  private readonly onLoaded: () => void;
+
+  /** `onLoaded`: a paused preview draws nothing by itself once a model is ready. */
+  constructor(onLoaded: () => void = () => {}) {
+    this.onLoaded = onLoaded;
+  }
 
   touch(url: string, fileName?: string): void {
     if (!url) {
@@ -104,6 +110,7 @@ export class ModelRuntimeCache {
           if (options.normalizationKey && runtime.sourceBounds && !this.normalizationBounds.has(options.normalizationKey)) {
             this.normalizationBounds.set(options.normalizationKey, runtime.sourceBounds);
           }
+          this.onLoaded();
         }
         return runtime;
       })
