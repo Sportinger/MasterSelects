@@ -8,12 +8,13 @@ import { resumeFolderAccess } from '../../../services/project/folderAccess/folde
 import { isRepositoryFilesMissingError } from '../../../services/project/repository/contracts';
 import type { StoragePersistence } from '../../../services/project/permanentSave/permanentSaveOptions';
 import { readStoragePersistence } from '../../../services/project/permanentSave/storagePersistence';
+import { describeLowStorage, describeStorageFull, isStorageFullError, readFreeStorage } from '../../../services/project/permanentSave/storageSpace';
 import './ToolbarSaveStatus.css';
 
 /** The browser refused to protect its storage, so it may clear projects when the disk is full. */
 const MAY_BE_CLEARED = ' The browser may clear this project when the disk is nearly full.';
 
-function readStatus(protectedStorage: StoragePersistence) {
+function readStatus(protectedStorage: StoragePersistence, freeStorage: number | null = null) {
   const session = getActiveRepositorySession();
   const lifecycle = getRepositoryLifecycleState();
   if (!session) return lifecycle.error
@@ -37,8 +38,13 @@ function readStatus(protectedStorage: StoragePersistence) {
   if (isRepositoryFilesMissingError(error)) return { phase: 'failed', label: 'Project files missing', saveAs: true,
     detail: 'Files of this project were moved or deleted on disk while it was open, so changes cannot be saved there. '
       + 'Your work is still in this tab: click to save it as a new project.' };
+  // A full disk or browser storage: say so and what helps, not the browser's raw message.
+  if (isStorageFullError(error)) return { phase: 'failed', label: 'Storage full' + local, detail: describeStorageFull(session.location.kind) };
   if (error || lifecycle.error) return { phase: 'failed', label: 'Save failed' + local, detail: error?.message ?? lifecycle.error ?? 'Click to retry saving.' };
   if (state.confirmedSequence < state.appliedSequence || state.queuedBytes > 0) return { phase: 'saving', label: 'Saving\u2026' + local, detail: 'Saving your project changes.' };
+  // Warned before a browser-local save fails for lack of space.
+  const low = session.location.kind === 'opfs' ? describeLowStorage(freeStorage) : null;
+  if (low) return { phase: 'unsaved', label: (isScratchRepository() ? 'Browser recovery' : 'Saved') + ' - storage almost full', detail: low, saveAs: true };
   if (temporary) return { phase: 'unsaved', label: (isScratchRepository() ? 'Browser recovery' : 'Saved') + local, detail: FALLBACK_STORAGE_NOTICE + ' Click to save it permanently.', exportArchive: true };
   if (isScratchRepository()) return { phase: 'saved', label: 'Browser recovery', detail: 'Your project is saved in this browser.' + (mayBeCleared ? MAY_BE_CLEARED : '') + ' Choose Save to select a project folder.' };
   if (mayBeCleared) return { phase: 'saved', label: 'Saved' + local, detail: 'Your changes are saved in this browser.' + MAY_BE_CLEARED
@@ -49,10 +55,13 @@ function readStatus(protectedStorage: StoragePersistence) {
 export function ToolbarSaveStatus({ onSave, onSaveAs, onExportArchive }: { onSave: () => void; onSaveAs: () => void; onExportArchive: () => void }) {
   const [status, setStatus] = useState(() => readStatus(null));
   useEffect(() => {
-    let protectedStorage: StoragePersistence = null;
-    const check = () => { void readStoragePersistence().then(value => { protectedStorage = value; }); };
+    let protectedStorage: StoragePersistence = null, freeStorage: number | null = null;
+    const check = () => {
+      void readStoragePersistence().then(value => { protectedStorage = value; });
+      void readFreeStorage().then(value => { freeStorage = value; });
+    };
     const refresh = () => {
-      const next = readStatus(protectedStorage);
+      const next = readStatus(protectedStorage, freeStorage);
       setStatus(previous => previous.label === next.label && previous.detail === next.detail ? previous : next);
     };
     const timer = setInterval(refresh, 500);
