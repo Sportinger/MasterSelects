@@ -4,7 +4,8 @@
 
 The public creation-mode chooser is currently disabled in development and
 production. `/`, `/landing`, `/landing-preview`, and the legacy
-`landing.localhost` entry canonicalize to `/editor`. Closing the legal dialog
+`landing.localhost` entry canonicalize to `/editor`; a phone that opens `/` or
+`/editor` goes to the [Phone Editor](./Phone-Editor.md) at `/m`. Closing the legal dialog
 also returns to `/editor`, and direct editor/chat/medium entries no longer add a
 landing return entry to browser history.
 
@@ -19,7 +20,7 @@ AGPL editor source, documentation, and the editor.
 The page is ordinary HTML and CSS, available without JavaScript or WebGPU.
 Vite builds `about/index.html` as a second entry, without loading the editor
 runtime. The editor's **Info → About MasterSelects** link opens it separately,
-preserving the current project. The README and docs homepage also link to it.
+preserving the current project. The docs homepage also links to it.
 Pages middleware allows only `/about`, `/about/`, and `/about/index.html`;
 unknown child routes continue to return 404.
 

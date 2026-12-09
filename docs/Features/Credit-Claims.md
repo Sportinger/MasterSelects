@@ -4,7 +4,7 @@
 
 Cloudflare-backed reward links are created with the operator script. The
 globally reserved website-gift backend is available, but
-its in-app promotional banner is not mounted.
+the app has no promotional banner for it.
 
 ---
 
@@ -21,7 +21,7 @@ one-hour chance to claim 3,000 credits.
 Create a locked claim from the command line:
 
 ```bash
-npm run credits:create-claim -- --amount 3000 --email schickdenkram@gmail.com --description "Reward for 3 reported issues"
+npm run credits:create-claim -- --amount 3000 --email name@example.com --description "Reward for 3 reported issues"
 ```
 
 The script requires `CLOUDFLARE_API_TOKEN` unless `--dry-run` is used. It talks directly to the Cloudflare D1 API and prints a public `/credits/claim?code=...` URL.
@@ -39,7 +39,7 @@ Useful options:
 
 ### Automatic website gift
 
-> **Disabled in the app:** the automatic `FREE FOR YOU` banner component is not mounted,
+> **Disabled in the app:** the app has no `FREE FOR YOU` banner,
 > so visitors are not prompted to check or claim this offer.
 
 Arm the automatic offer for the next eligible visitor:
@@ -72,7 +72,7 @@ Every successful free-offer claim sends that recipient an email with the claiman
 4. On success, the claim page shows the granted amount and returned current balance. Replaying an already claimed code is rejected.
 
 The automatic website-offer flow currently has no in-app entry point because
-its promotional banner is disabled.
+the app has no promotional banner for it.
 
 ---
 
@@ -118,5 +118,4 @@ Ledger entries use:
 - `functions/lib/websiteFreeCreditOffer.ts`
 - `src/creditClaims/CreditClaimPage.tsx`
 - `src/components/common/AccountDialog.tsx`
-- `src/components/common/FreeOfferNotice.tsx`
 - `migrations/0007_credit_claims.sql`

@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.5.7",
+    "description": "Working together: pictures that were already computed for the RAM preview are thrown away when someone else changes the composition or when you undo in a shared project, so the preview no longer shows an outdated state. The README and several documentation pages were checked against the editor and corrected, among them the keyboard shortcuts for cutting and the pages on chat models and guest access.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.5.6",
     "description": "Working together: the pointer of a person who is in another composition or variant no longer shows in your timeline and preview. Save as, Duplicate and Save permanently say for a shared project that the copy is separate and no longer follows the others. An editor now keeps project fields it does not know yet when it changes a clip, track, composition or media item, so that a setting made in a newer version is not lost when someone with an older tab edits the same item.",
     "section": "Release"

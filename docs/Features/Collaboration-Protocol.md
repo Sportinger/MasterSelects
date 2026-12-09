@@ -69,6 +69,8 @@ Comments also work in a project that is not shared.
 
 ## Assistants
 
+This part is built, but not switched on yet on masterselects.com.
+
 Others see the assistant of a person like a person: with an own circle and colour, and marks on the clips it edits.
 Several can work at once. Assistants in one window share its open composition.
 
@@ -86,6 +88,8 @@ Tabs with different editor versions (right after an update) do not edit together
 until you press **Take over editing**. The other tabs then become read-only. Reload old tabs to edit together again.
 
 ## Working in a network without internet
+
+This part is built, but not switched on yet on masterselects.com.
 
 On a stage or on location, one computer can share a project with the devices in the same network. Nobody needs an
 account or internet.
@@ -116,6 +120,8 @@ other person's playhead and view stay as they are. After **Stop** the person has
 devices need no question. Animatics and FFmpeg exports always run on your own device.
 
 ## Running a show together
+
+This part is built, but not switched on yet on masterselects.com.
 
 On the computer at the projector, open the list of people and tick **This computer shows the output**. Everyone who
 may edit then has three buttons in the top bar:

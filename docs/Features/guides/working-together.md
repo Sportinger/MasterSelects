@@ -139,7 +139,8 @@ Open the link, best in a current Chrome or Edge on a computer. It also works [on
 **In a folder you choose** is safer for longer work. Files you receive from others are then kept there too, under
 `Shared media`. Browsers that cannot open folders only offer the first way.
 
-Someone who can edit must have the project open while you join. If you wait for more than 20 seconds, ask them to open it.
+Someone with an account who can edit must have the project open while you join. If you wait for more than 20 seconds, ask them
+to open it.
 
 ## See where the others are
 
