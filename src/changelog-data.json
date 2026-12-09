@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.6.9",
+    "description": "Timeline: a new clip that has no room on its track keeps its time and goes to the next free track instead of covering clips; this applies to paste, duplicating on the phone, all Add actions and the AI agent, which is told where the clip went. Ripple delete with a kept clip between two deleted ones shifts that clip only by the time removed before it. Linked sound in inserts and gap deletes, synced clips and finished downloads move to a free track instead of covering something. Paste is one undo step, also in browser projects, including a track it creates. The Audio documentation is new: a short illustrated start page and one page per topic.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.6.8",
     "description": "Starting the editor is more robust when the browser refuses the first graphics request: every further attempt asks for a fresh graphics adapter, and a loss right after the start waits longer before trying again. This addresses editors that lost the GPU within seconds of loading, mostly on Windows. When the graphics cannot be recovered, the notice in the preview now has a Reload editor button; it reloads only after saving has finished. The Preview documentation is new: a short illustrated start page and one page per topic. The repository has a What is where map in the README, and three small top-level folders moved to where they belong.",
     "section": "Release"
