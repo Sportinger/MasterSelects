@@ -1,4 +1,5 @@
 import { renderHostPort } from '../render/renderHostPort';
+import { HIDDEN_TAB_NOT_RENDERING, isEditorTabHidden, renderDirectlyIfHidden } from './hiddenTabRender';
 
 export type PreviewCaptureMode = 'auto' | 'gpu' | 'dom';
 
@@ -23,6 +24,8 @@ export interface StablePreviewCaptureResult {
   readonly attempts: number;
   readonly stable: boolean;
   readonly waitedMs: number;
+  /** The tab was hidden, so frames were rendered directly instead of by the render loop. */
+  readonly hiddenTab?: boolean;
 }
 
 export interface StablePreviewCaptureOptions {
@@ -143,8 +146,16 @@ export async function captureStableRenderHostFrame(
     error: 'Failed to capture a stable frame',
   };
 
-  await wait(settleMs);
-  waitedMs += settleMs;
+  // A hidden tab throttles timers to a second or more, so there the wait budget counts real time.
+  const startedAt = performance.now();
+  let hiddenTab = false;
+  const advance = async (milliseconds: number) => {
+    await wait(milliseconds);
+    waitedMs += milliseconds;
+    if (isEditorTabHidden()) waitedMs = Math.max(waitedMs, Math.round(performance.now() - startedAt));
+  };
+
+  await advance(settleMs);
 
   while (true) {
     try {
@@ -152,23 +163,28 @@ export async function captureStableRenderHostFrame(
     } catch {
       // Capture can still succeed through the currently presented canvas.
     }
+    const direct = renderDirectlyIfHidden();
+    if (direct === false) {
+      // The loop is paused and nothing can draw: the canvas would show an old frame.
+      return { capture: { success: false, error: HIDDEN_TAB_NOT_RENDERING }, attempts, stable: false, waitedMs, hiddenTab: true };
+    }
+    hiddenTab ||= direct === true;
     latestCapture = await captureRenderHostFrame(modeInput);
     attempts += 1;
+    const extra = hiddenTab ? { hiddenTab } : {};
 
     if (
       latestCapture.success
       && latestCapture.dataUrl === previousDataUrl
       && waitedMs >= minimumStableWindowMs
     ) {
-      return { capture: latestCapture, attempts, stable: true, waitedMs };
+      return { capture: latestCapture, attempts, stable: true, waitedMs, ...extra };
     }
     previousDataUrl = latestCapture.success ? latestCapture.dataUrl : null;
 
     if (waitedMs >= maximumWaitMs) {
-      return { capture: latestCapture, attempts, stable: false, waitedMs };
+      return { capture: latestCapture, attempts, stable: false, waitedMs, ...extra };
     }
-    const nextWait = Math.min(pollIntervalMs, maximumWaitMs - waitedMs);
-    await wait(nextWait);
-    waitedMs += nextWait;
+    await advance(Math.min(pollIntervalMs, maximumWaitMs - waitedMs));
   }
 }

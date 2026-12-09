@@ -685,6 +685,17 @@ export class RenderLoop {
     this.serveLateRequest();
   }
 
+  /**
+   * Renders one frame right away, outside requestAnimationFrame. Captures use it in a hidden tab,
+   * where the browser pauses animation frames. False when the loop is stopped or nothing was drawn.
+   */
+  renderNow(): boolean {
+    if (!this.isRunning) return false;
+    this.contentEpoch++;
+    this.requestEpoch++;
+    return this.invokeRender({ newFrameReady: true, requested: true }, performance.now(), false);
+  }
+
   // Called by RVFC when a new decoded video frame is ready.
   // Bypasses the scrub rate limiter so the fresh frame is displayed immediately.
   requestNewFrameRender(): void {
