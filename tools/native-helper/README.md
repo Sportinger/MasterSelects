@@ -1,15 +1,14 @@
 # MasterSelects Native Helper
 
-Cross-platform local runtime companion for MasterSelects. It provides Firefox project storage, external AI control, and yt-dlp-powered downloads.
+Cross-platform local runtime companion for MasterSelects. It provides Firefox project storage, yt-dlp-powered downloads, and local AI runtimes.
 
 ## Features
 
-- **External AI Control**: Local HTTP bridge for Claude Code, curl, and other agents
 - **Firefox Project Storage**: Native file system backend for project save/load when FSA is unavailable
 - **Video Downloads**: yt-dlp integration for YouTube, TikTok, Instagram, Twitter, etc.
 - **Local AI Runtimes**: isolated MatAnyone2 video matting and MuScriptor audio-to-MIDI sidecars
 - **WebSocket Protocol**: Local command channel between the browser app and helper
-- **HTTP Server**: File serving plus AI tool bridge on port `port + 1`
+- **HTTP Server**: File serving and uploads on port `port + 1`
 
 ## Prerequisites
 
