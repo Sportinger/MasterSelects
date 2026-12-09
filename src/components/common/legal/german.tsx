@@ -77,8 +77,9 @@ export function PrivacyDE() {
         die letzten 30 Protokollzeilen des Editors, den Seitenpfad ohne Query, App-Version und Quellstand, Browser-,
         Betriebssystem- und Geräteklasse, den User-Agent und in Chromium-Browsern Betriebssystemversion und Gerätemodell,
         technische Gerätewerte (etwa Bildschirm- und Fenstergröße, Prozessor- und Arbeitsspeicherhinweise, Speicherplatz,
-        Verbindungsart, Grafikkarte), das aus der Anfrage abgeleitete Land, eine zufällige Sitzungskennung, eine
-        zufällige Gerätekennung (Abschnitt 9) und bei angemeldeten Personen die interne Konto-ID. Die IP-Adresse wird
+        Verbindungsart, Grafikkarte), das aus der Anfrage abgeleitete Land, eine zufällige Sitzungskennung des Browser-Tabs
+        (Abschnitt 9) und bei angemeldeten Personen die interne Konto-ID. Eine dauerhafte Gerätekennung wird nicht
+        verwendet. Die IP-Adresse wird
         nicht gespeichert. Projekt-, Medien-, Prompt- und Chatinhalte werden nicht gezielt erfasst; Fehlermeldungen und
         Protokollzeilen können aber Dateinamen oder Pfade enthalten. Zugangsdaten werden vor dem Senden entfernt.
       </p>
@@ -92,8 +93,7 @@ export function PrivacyDE() {
         Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (stabiler, sicherer Betrieb und Fehlerbehebung). Fehlerberichte
         werden nach 90 Tagen automatisch gelöscht. Sie können Fehlerberichten jederzeit unter Einstellungen &gt;
         Allgemein &gt; Datenschutz widersprechen (gemeinsamer Schalter mit den Produktanalysen); Do Not Track und Global
-        Privacy Control werden ebenfalls beachtet. Dann sendet der Editor keine Fehlerberichte mehr und löscht die
-        gespeicherte Gerätekennung.
+        Privacy Control werden ebenfalls beachtet. Dann sendet der Editor keine Fehlerberichte mehr.
       </p>
 
       <h3>6. Konten, Anmeldung, E-Mail und Zahlung</h3>
@@ -147,10 +147,9 @@ export function PrivacyDE() {
         (höchstens zehn Minuten), Account-Sitzungen und Gast-Sitzungen für gehostete KI (höchstens 30 Tage). Erst wenn Sie aktiv nach dem kostenlosen Credit-Angebot
         fragen, bindet ein notwendiger Cookie das angeforderte Angebot für höchstens eine Stunde an diesen Browser.
         Die serverseitige Besuchsüberwachung speichert dafür nichts auf Ihrem Endgerät. Für Fehlerberichte (Abschnitt 5)
-        legt der Editor eine zufällige Sitzungskennung im Sitzungsspeicher des Tabs (sessionStorage) und, solange
-        Fehlerberichte eingeschaltet sind, eine zufällige Gerätekennung im lokalen Speicher (localStorage,
-        „ms.diagnostics.device“) an. Die Gerätekennung erlaubt es, wiederkehrende Fehler desselben Browsers zu erkennen;
-        sie wird gelöscht, wenn Sie Fehlerberichte ausschalten.
+        legt der Editor eine zufällige Sitzungskennung im Sitzungsspeicher des Tabs (sessionStorage) an; sie endet mit
+        dem Tab. Eine von früheren Versionen im lokalen Speicher abgelegte Gerätekennung („ms.diagnostics.device“) wird
+        beim nächsten Start gelöscht.
       </p>
 
       <h3>10. Drittlandübermittlungen</h3>

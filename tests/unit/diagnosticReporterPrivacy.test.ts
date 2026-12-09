@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Error reports used to ignore the privacy switch, Do Not Track and Global Privacy Control, and kept a
-// durable device id in localStorage regardless. They now follow the same choice as product analytics.
+// durable device id in localStorage regardless. They now follow the same choice as product analytics and
+// carry only the tab's session id (variant B).
 
 const DEVICE_KEY = 'ms.diagnostics.device';
 const PREFERENCE_KEY = 'ms.productAnalytics.enabled';
@@ -32,12 +33,16 @@ describe('error reports follow the privacy choice', () => {
     localStorage.clear();
   });
 
-  it('sends a report with a device id while sharing is on', async () => {
+  it('sends a report with only the session id while sharing is on, and deletes a device id of older builds', async () => {
+    localStorage.setItem(DEVICE_KEY, 'device:older-build-0001');
     const { reportRuntimeError } = await freshReporter();
     reportRuntimeError({ message: 'shared failure', stage: 'privacy_test' });
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(sent(fetchMock).map(event => event.message)).toEqual(['shared failure']);
-    expect(localStorage.getItem(DEVICE_KEY)).toBeTruthy();
+    const [event] = sent(fetchMock);
+    expect(event.message).toBe('shared failure');
+    expect(event.sessionId).toEqual(expect.any(String));
+    expect(event).not.toHaveProperty('deviceId');
+    expect(localStorage.getItem(DEVICE_KEY)).toBeNull();
   });
 
   it('sends nothing and removes the stored device id when sharing is switched off', async () => {

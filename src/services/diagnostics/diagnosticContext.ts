@@ -18,7 +18,6 @@ const BREADCRUMB_MESSAGE_LENGTH = 240;
 const BOOT_AT_MS = Date.now();
 
 let memorySessionId: string | null = null;
-let memoryDeviceId: string | null = null;
 let storageEstimate: { quotaMb?: number; usageMb?: number } | null = null;
 let highEntropyUserAgent: HighEntropyUserAgent | null = null;
 
@@ -119,17 +118,6 @@ export function getDiagnosticSessionId(): string {
   return memorySessionId;
 }
 
-/** Stable per browser profile (localStorage) so recurring failures can be correlated. */
-export function getDiagnosticDeviceId(): string {
-  if (memoryDeviceId) return memoryDeviceId;
-  memoryDeviceId = readStoredId(
-    typeof localStorage !== 'undefined' ? localStorage : undefined,
-    DEVICE_STORAGE_KEY,
-    'device',
-  );
-  return memoryDeviceId;
-}
-
 function roundMb(bytes: number | undefined): number | undefined {
   return typeof bytes === 'number' && Number.isFinite(bytes)
     ? Math.round(bytes / 1024 / 1024)
@@ -141,9 +129,11 @@ export function getHighEntropyUserAgent(): Readonly<HighEntropyUserAgent> | null
   return highEntropyUserAgent;
 }
 
-/** Deletes the stored device id (diagnostics switched off or blocked by a privacy signal). */
+/**
+ * Error reports carry no device id, only the tab's session id: deletes a device id that older builds
+ * stored in localStorage, so none stays behind.
+ */
 export function forgetDiagnosticDeviceId(): void {
-  memoryDeviceId = null;
   try {
     if (typeof localStorage !== 'undefined') localStorage.removeItem(DEVICE_STORAGE_KEY);
   } catch {
@@ -151,10 +141,7 @@ export function forgetDiagnosticDeviceId(): void {
   }
 }
 
-/**
- * Kicks off the asynchronous probes whose results later events should carry. The device id is not
- * created here: only a report that may actually be sent creates it (diagnosticReporter's enqueue).
- */
+/** Kicks off the asynchronous probes whose results later events should carry. */
 export function primeDiagnosticContext(): void {
   if (typeof navigator === 'undefined') return;
   getDiagnosticSessionId();

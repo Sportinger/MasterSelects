@@ -28,10 +28,10 @@ Operational diagnostics are the error-tracking channel. They carry the actual
 failure content, because their purpose is debugging real sessions, but they
 follow the same choice as product analytics: **Settings > General > Privacy >
 Share product usage and error reports**, Do Not Track and Global Privacy Control.
-While that is off, `diagnosticReporter` queues and sends nothing, drops what is
-already queued, and deletes the stored device ID (`ms.diagnostics.device`); a
-device ID is only created by a report that may be sent
-(`tests/unit/diagnosticReporterPrivacy.test.ts`). AI-generation lifecycle
+While that is off, `diagnosticReporter` queues and sends nothing and drops what
+is already queued. Reports carry no device ID, only the tab's session ID; a
+device ID that older builds stored (`ms.diagnostics.device`) is deleted at
+install (`tests/unit/diagnosticReporterPrivacy.test.ts`). AI-generation lifecycle
 events additionally reference a provider task ID, but the Pages Function accepts
 them only when that task belongs to the signed-in account.
 
@@ -57,7 +57,7 @@ a cross-build fingerprint (normalized message plus top frame, with chunk hashes,
 line numbers, URLs, and IDs removed), a repeat count, page path (path only;
 query strings and fragments are dropped by the client and again by the server,
 the referrer is reduced to its origin), session ID
-(`sessionStorage`), device ID (`localStorage`), app version,
+(`sessionStorage`; no device ID), app version,
 browser/platform/device class, a context object (user agent, viewport, screen,
 CPU and RAM hints, JS heap, connection, online/visibility, uptime, WebGPU
 adapter, storage estimate) and the last 30 console/log breadcrumbs.

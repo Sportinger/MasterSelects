@@ -75,8 +75,8 @@ export function PrivacyEN() {
         without query, app version and source revision, browser, operating system and device class, the user agent and,
         in Chromium browsers, the operating system version and device model, technical device values (such as screen and window
         size, processor and memory hints, storage space, connection type, graphics card), the country derived from the
-        request, a random session identifier, a random device identifier (section 9), and for signed-in users the
-        internal account ID. The IP address is not stored. Project, media, prompt, and chat content is not
+        request, a random session identifier of the browser tab (section 9), and for signed-in users the internal
+        account ID. No persistent device identifier is used. The IP address is not stored. Project, media, prompt, and chat content is not
         deliberately collected, but error messages and log lines may contain file names or paths. Credentials are
         removed before sending.
       </p>
@@ -90,7 +90,7 @@ export function PrivacyEN() {
         Legal basis: Art. 6(1)(f) GDPR (stable, secure operation and fixing failures). Error reports are automatically
         erased after 90 days. You can object to error reports at any time under Settings &gt; General &gt; Privacy
         (one switch together with product analytics); Do Not Track and Global Privacy Control signals are also honored.
-        The editor then sends no error reports and deletes the stored device identifier.
+        The editor then sends no error reports.
       </p>
 
       <h3>6. Accounts, Login, Email, and Payments</h3>
@@ -140,9 +140,8 @@ export function PrivacyEN() {
         sessions, and guest hosted-AI sessions (up to 30 days). Only after you actively check the free-credit offer does a necessary cookie bind the
         requested offer to that browser for up to one hour. Server-side visit monitoring stores nothing on the device.
         For error reports (section 5) the editor keeps a random session identifier in the tab's session storage
-        (sessionStorage) and, while error reports are on, a random device identifier in local storage (localStorage,
-        "ms.diagnostics.device"). The device identifier lets us recognize recurring failures of the same browser; it is
-        deleted when you switch error reports off.
+        (sessionStorage); it ends with the tab. A device identifier that earlier versions stored in local storage
+        ("ms.diagnostics.device") is deleted at the next start.
       </p>
 
       <h3>10. International Transfers</h3>

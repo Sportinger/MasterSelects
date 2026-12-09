@@ -29,7 +29,6 @@ import {
   collectDiagnosticBreadcrumbs,
   collectDiagnosticContext,
   forgetDiagnosticDeviceId,
-  getDiagnosticDeviceId,
   getDiagnosticSessionId,
   primeDiagnosticContext,
   type DiagnosticBreadcrumb,
@@ -73,7 +72,6 @@ interface QueuedDiagnosticEvent extends DiagnosticEventInput {
   attempts: number;
   browser: string;
   deviceClass: string;
-  deviceId: string;
   id: string;
   occurredAt: string;
   pagePath?: string;
@@ -155,12 +153,12 @@ class DiagnosticReporter {
     if (this.installed || typeof window === 'undefined') return;
     this.installed = true;
     primeDiagnosticContext();
-    // Error reports follow the same choice as product analytics (Settings > General > Privacy, Do Not
-    // Track, Global Privacy Control): while it is off nothing is queued or sent and no device id is kept.
+    // Error reports carry only the tab's session id; a device id from older builds is deleted.
+    forgetDiagnosticDeviceId();
+    // They follow the same choice as product analytics (Settings > General > Privacy, Do Not Track,
+    // Global Privacy Control): while it is off nothing is queued or sent.
     const applyPreference = () => {
-      if (isProductAnalyticsEnabled()) return;
-      this.queue.length = 0;
-      forgetDiagnosticDeviceId();
+      if (!isProductAnalyticsEnabled()) this.queue.length = 0;
     };
     applyPreference();
     subscribeProductAnalyticsPreference(applyPreference);
@@ -266,7 +264,6 @@ class DiagnosticReporter {
       attempts: 0,
       browser: runtime.browser,
       deviceClass: runtime.deviceClass,
-      deviceId: getDiagnosticDeviceId(),
       id: eventId(),
       occurredAt: new Date().toISOString(),
       // Path only; campaign and ad-click query parameters are not diagnostics.
