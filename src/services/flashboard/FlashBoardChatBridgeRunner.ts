@@ -1,4 +1,5 @@
 import { hasHostedAiSession, useAccountStore } from '../../stores/accountStore';
+import { HostedChatAccessError, type HostedChatAccessReason } from './hostedChatAccess';
 import { useMediaStore } from '../../stores/mediaStore';
 import {
   useFlashBoardStore,
@@ -107,9 +108,9 @@ export async function runFlashBoardBridgeChatTurn(
 
   try {
     const account = resolveAccount();
-    const hostedAvailable = account.hostedAvailable;
-    if (input.agentPath !== 'direct-codex' && !hostedAvailable) {
-      throw new Error('Free AI credits are unavailable. Choose a plan to continue.');
+    const hostedAvailable = account.accessBlocker === null;
+    if (input.agentPath !== 'direct-codex' && account.accessBlocker) {
+      throw new HostedChatAccessError(account.accessBlocker);
     }
 
     const visualReferences = await prepareFlashBoardChatVisualReferences({
@@ -246,10 +247,14 @@ function resolveModel(requestedModel: string | undefined): string {
   return model;
 }
 
-function resolveAccount(): { hostedAvailable: boolean; signedIn: boolean } {
+/**
+ * Why hosted chat cannot run now (no session means sign in, a session without hosted AI means a plan), and
+ * whether the account is signed in (a guest session is not), which lets Direct move on to another model.
+ */
+function resolveAccount(): { accessBlocker: HostedChatAccessReason | null; signedIn: boolean } {
   const account = useAccountStore.getState();
   return {
-    hostedAvailable: hasHostedAiSession(account.session) && account.hostedAIEnabled,
+    accessBlocker: !hasHostedAiSession(account.session) ? 'sign-in' : account.hostedAIEnabled ? null : 'plan',
     signedIn: isDirectFallbackAccountSignedIn(account.session),
   };
 }

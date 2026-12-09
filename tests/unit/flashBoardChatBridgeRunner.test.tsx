@@ -9,7 +9,7 @@ import { useMediaStore } from '../../src/stores/mediaStore';
 import { DirectModelUnavailableError } from '../../src/services/flashboard/FlashBoardDirectModelAvailability';
 import { resetFlashBoardChatAgentAvailabilityForTests } from '../../src/components/panels/flashboard/FlashBoardChatAgentAvailability';
 
-const mocks = vi.hoisted(() => ({ send: vi.fn(), session: {} as Record<string, unknown> }));
+const mocks = vi.hoisted(() => ({ send: vi.fn(), hasSession: true, session: {} as Record<string, unknown> }));
 vi.mock('../../src/services/flashboard/FlashBoardChatService', () => ({
   sendFlashBoardChatMessage: mocks.send,
 }));
@@ -17,7 +17,7 @@ vi.mock('../../src/services/flashboard/FlashBoardChatVisualReferences', () => ({
   prepareFlashBoardChatVisualReferences: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('../../src/stores/accountStore', () => ({
-  hasHostedAiSession: () => true,
+  hasHostedAiSession: () => mocks.hasSession,
   useAccountStore: {
     getState: () => ({ session: mocks.session, hostedAIEnabled: true }),
     subscribe: () => () => {},
@@ -53,6 +53,17 @@ describe('bridge chat live tool history', () => {
       files: [], setSourceMonitorFile: vi.fn(),
     } as unknown as ReturnType<typeof useMediaStore.getState>));
     vi.mocked(useMediaStore.getState).mockReturnValue({ files: [] } as unknown as ReturnType<typeof useMediaStore.getState>);
+  });
+
+  it('tells a visitor without a session to sign in, with a typed reason the start page can act on', async () => {
+    mocks.hasSession = false;
+    try {
+      await expect(runFlashBoardBridgeChatTurn({ prompt: 'Cut it.', includeHistory: false }))
+        .rejects.toMatchObject({ name: 'HostedChatAccessError', reason: 'sign-in', message: 'Sign in to use AI chat.' });
+      expect(mocks.send).not.toHaveBeenCalled();
+    } finally {
+      mocks.hasSession = true;
+    }
   });
 
   it('shows each result in an already-open Prompt Book while the turn is still pending', async () => {
