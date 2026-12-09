@@ -109,9 +109,9 @@ const effectsOf = (id: string) => T().clips.find(candidate => candidate.id === i
 /** What a user sees of the project: clips with their timing, effects, links, grades and audio state, and the media files' settings. */
 function shown(): string {
   const clips = T().clips.map(item => ({ ...item, mask: (item.masks ?? []).length, masks: undefined, runtime: undefined }))
-    .map(({ id, trackId, startTime, duration, effects, linkedClipId, linkedGroupId, colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, compositionId, isComposition, reversed }) =>
+    .map(({ id, trackId, startTime, duration, effects, linkedClipId, linkedGroupId, colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, compositionId, isComposition, reversed, source }) =>
       ({ id, trackId, startTime, duration, compositionId, isComposition, effects: effects?.map(effect => [effect.type, effect.enabled, effect.params]), linkedClipId, linkedGroupId,
-        colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, reversed: reversed === true }))
+        colorCorrection, colorGradeMode, localColorCorrection, audioState, mask, parentClipId, reversed: reversed === true, sourceType: source?.type }))
     .toSorted((first, second) => first.id.localeCompare(second.id));
   const files = useMediaStore.getState().files.map(({ id, dataLevels, remoteColorGrade }) => ({ id, dataLevels, remoteColorGrade }));
   const folders = useMediaStore.getState().folders.map(({ id, name }) => ({ id, name }));
@@ -159,6 +159,11 @@ const cases: UndoCase[] = [
   { action: 'split at the playhead', prepare: () => T().selectClip('v'), run: () => T().splitClipAtPlayhead() },
   { action: 'delete the gap before a clip', run: () => T().deleteGapAtTime?.(6) },
   { action: 'duplicate a composition', run: () => useMediaStore.getState().duplicateComposition('scene') },
+  { action: 'convert a solid to a motion shape', prepare: () => T().updateClip('w', { source: { type: 'solid', naturalDuration: 5 }, solidColor: '#ff0000' } as Partial<TimelineClip>),
+    run: () => { expect(T().convertSolidToMotionShape('w')).toBe('w'); } },
+  { action: 'a later edit keeps a solid linked to its audio', prepare: () => { T().unlinkClips(['w']); T().updateClip('w', { source: { type: 'solid', naturalDuration: 5 }, solidColor: '#ff0000' } as Partial<TimelineClip>); T().linkClips(['w', 'b']); },
+    run: () => { expect(T().clips.find(item => item.id === 'w')?.linkedClipId).toBe('b'); T().addClipEffect('v', 'blur'); } },
+  { action: 'unlink a clip group', prepare: () => T().linkClips(['v', 'w', 'a']), run: () => { expect(T().clips.find(item => item.id === 'v')?.linkedGroupId).toBeTruthy(); T().unlinkGroup('v'); } },
 ];
 
 

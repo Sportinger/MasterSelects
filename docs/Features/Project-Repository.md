@@ -77,7 +77,9 @@ audio, create a subcomposition: the new composition, the removed clips and the c
 status and creates no Undo step. `tests/unit/repositoryActionUndo.test.ts` runs every listed action in a
 repository session and checks: no write outside the action, exactly one new revision, one Ctrl+Z restores
 the project (clips, tracks, media and the composition list), and redo brings it back. It also covers reverse,
-split at the playhead, delete a gap and duplicate a composition.
+split at the playhead, delete a gap, duplicate a composition, convert a solid to a motion shape and unlink a
+clip group. Undo and loading restore clip links for every clip kind: a solid or text clip linked to an audio
+clip used to lose that link on the next undo or reload.
 
 Consecutive revisions from one AI assistant request (source `agent-request:<id>`) form a single
 Undo/Redo step, however many tool calls the request makes; a user revision in between splits the
