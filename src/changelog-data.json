@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "improve",
+    "title": "MasterSelects 3.6.6",
+    "description": "The Export and Media panel documentation is new: short illustrated start pages with first steps, a table of what to choose for which result, a quality comparison, and one page per topic; old links lead to the right place. The Export page explains why a film can end in black and how In and Out markers set its length.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "fix",
     "title": "MasterSelects 3.6.5",
     "description": "On the desktop you can mark a piece of sound again: Ctrl+drag in the waveform or the spectral view, double-click for the whole clip, Alt+R, or Mark Region in the clip menu; the same works for the bake region of a video clip, with mouse, pen and touch. Markers of existing sound edits are visible again, and clips with a region can be dragged by their body. Every export waits for sound-driven nodes, and the Export panel names clips that would render without their loudness. The Timeline documentation is corrected after a live check: selecting clips, stop markers, free run and multicam.",
