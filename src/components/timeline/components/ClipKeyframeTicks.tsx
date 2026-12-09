@@ -10,6 +10,9 @@ export interface ClipKeyframeTickGroupView {
 interface ClipKeyframeTicksProps {
   groups: readonly ClipKeyframeTickGroupView[];
   displayDuration: number;
+  /** Clip width in pixels; with edgeGuardPx, ticks this close to an edge let the trim edge take the pointer. */
+  clipWidthPx?: number;
+  edgeGuardPx?: number;
   draggingKeyframeIds?: readonly string[] | null;
   bypassedKeyframeIds?: ReadonlySet<string>;
   isTrackLocked: boolean;
@@ -20,6 +23,8 @@ interface ClipKeyframeTicksProps {
 export const ClipKeyframeTicks = memo(function ClipKeyframeTicks({
   groups,
   displayDuration,
+  clipWidthPx = 0,
+  edgeGuardPx = 0,
   draggingKeyframeIds,
   bypassedKeyframeIds,
   isTrackLocked,
@@ -40,12 +45,14 @@ export const ClipKeyframeTicks = memo(function ClipKeyframeTicks({
         const bypassedCount = group.keyframeIds.filter(id => bypassedKeyframeIds?.has(id)).length;
         const bypassed = bypassedCount === keyframeCount;
         const bypassTitle = bypassedCount ? ` · ${bypassedCount} transform keyframes bypassed` : '';
+        const tickX = (xPercent / 100) * clipWidthPx;
+        const yieldsToEdge = edgeGuardPx > 0 && (tickX < edgeGuardPx || clipWidthPx - tickX < edgeGuardPx);
 
         return (
           <button
             type="button"
             key={`${group.time}:${group.keyframeIds.join('|') || i}`}
-            className={`keyframe-tick${isDraggingKeyframeGroup ? ' dragging' : ''}${group.hasStateChange ? ' state-change' : ''}${bypassed ? ' bypassed' : ''}`}
+            className={`keyframe-tick${isDraggingKeyframeGroup ? ' dragging' : ''}${group.hasStateChange ? ' state-change' : ''}${bypassed ? ' bypassed' : ''}${yieldsToEdge ? ' yields-to-edge' : ''}`}
             style={{ left: `${xPercent}%` }}
             onMouseDown={isTrackLocked ? undefined : (e) => onTickMouseDown(e, group)}
             onClick={(e) => e.stopPropagation()}

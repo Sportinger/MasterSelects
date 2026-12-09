@@ -8,7 +8,7 @@ import type { TimelineTrackProps } from '../types';
 import { isTimelineActiveTarget } from '../utils/timelineActiveTargets';
 import { hitTestTimelineClipRowHover } from '../utils/timelineClipRowHoverHitTest';
 import { useTimelineTrackClipDoubleClick } from './useTimelineTrackClipDoubleClick';
-import { useTimelineTrackClipTouchRowEvent } from './useTimelineTrackClipTouchRowEvent';
+import { useTimelineTrackClipTouchRowEvent, type ClipTouchTrim } from './useTimelineTrackClipTouchRowEvent';
 import { useTouchCompatibilityMouseSuppression } from './useTouchCompatibilityMouseSuppression';
 
 type UseTimelineTrackClipRowEventsArgs = Pick<
@@ -32,6 +32,7 @@ type UseTimelineTrackClipRowEventsArgs = Pick<
   hitTestClipAtClientX: (clientX: number, rowEl: HTMLElement) => string | null;
   setHoveredClipId: Dispatch<SetStateAction<string | null>>;
   trackId: string;
+  touchTrim?: ClipTouchTrim;
 };
 
 export function useTimelineTrackClipRowEvents({
@@ -47,6 +48,7 @@ export function useTimelineTrackClipRowEvents({
   pixelToTime,
   setHoveredClipId,
   trackId,
+  touchTrim,
 }: UseTimelineTrackClipRowEventsArgs) {
   const { onTouchPointerHandled, suppressCompatibilityMouseEvent } = useTouchCompatibilityMouseSuppression();
 
@@ -101,6 +103,7 @@ export function useTimelineTrackClipRowEvents({
     onClipMouseDown,
     onTouchPointerHandled,
     setHoveredClipId,
+    touchTrim,
   });
 
   const onDoubleClick = useTimelineTrackClipDoubleClick({
@@ -120,13 +123,7 @@ export function useTimelineTrackClipRowEvents({
     const rect = event.currentTarget.getBoundingClientRect();
     const time = Math.max(0, pixelToTime(event.clientX - rect.left));
     onEmptyContextMenu(event, trackId, time);
-  }, [
-    hitTestClipAtClientX,
-    onClipContextMenu,
-    onEmptyContextMenu,
-    pixelToTime,
-    trackId,
-  ]);
+  }, [hitTestClipAtClientX, onClipContextMenu, onEmptyContextMenu, pixelToTime, trackId]);
 
   return {
     onContextMenu,

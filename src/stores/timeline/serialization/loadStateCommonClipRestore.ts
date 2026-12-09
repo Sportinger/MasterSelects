@@ -37,6 +37,8 @@ export function applyCommonRestoredClipFields(serializedClip: SerializableClip):
   | 'sourceRect'
   | 'transitionRender'
   | 'parentClipId'
+  | 'linkedClipId'
+  | 'linkedGroupId'
   | 'editableHook'
 > {
   return {
@@ -72,6 +74,9 @@ export function applyCommonRestoredClipFields(serializedClip: SerializableClip):
     sourceRect: serializedClip.sourceRect ? { ...serializedClip.sourceRect } : undefined,
     transitionRender: serializedClip.transitionRender ? structuredClone(serializedClip.transitionRender) : undefined,
     parentClipId: serializedClip.parentClipId,
+    // Links belong to every clip kind: a solid or text clip linked to audio kept its link only until the next undo or reload.
+    linkedClipId: serializedClip.linkedClipId,
+    linkedGroupId: serializedClip.linkedGroupId,
     editableHook: serializedClip.editableHook ? { ...serializedClip.editableHook } : undefined,
   };
 }
