@@ -31,6 +31,7 @@ import type {
 } from './exportBasicsTypes';
 import { InspectorSelect } from '../../inspector/InspectorSelect';
 import { isLinuxCodecNoticePlatform, reportLinuxCodecSupport } from '../../../services/codecNotices/linuxCodecNotices';
+import { DXV_EXPORT_VARIANTS, dxvExportVariant } from '../exportSettingsState';
 import {
   ExportInspectorMatchCheckbox,
   ExportInspectorNote,
@@ -64,6 +65,23 @@ function CodecControl({
     Array.isArray(state.dismissedCodecNotices) && state.dismissedCodecNotices.includes('h265-encode')
   ));
   if (mode.isGifMode) return <span className="export-inspector-static">{display.currentCodecLabel}</span>;
+
+  if (mode.encoder === 'dxv') {
+    return (
+      <InspectorSelect
+        ariaLabel="DXV codec"
+        groups={[{
+          options: DXV_EXPORT_VARIANTS.map(variant => ({
+            label: variant.label,
+            supportsAlpha: variant.alpha,
+            value: variant.alpha ? 'alpha' : 'opaque',
+          })),
+        }]}
+        onChange={value => setNativeAlphaDefault(actions, value === 'alpha')}
+        value={video.includeAlpha ? 'alpha' : 'opaque'}
+      />
+    );
+  }
 
   if (mode.encoder === 'hap') {
     return (
@@ -180,6 +198,9 @@ export function ExportVideoInspectorSection({
           <ExportInspectorRow label="Codec" target="video-codec">
             <CodecControl actions={actions} display={display} mode={mode} video={video} />
           </ExportInspectorRow>
+          {mode.encoder === 'dxv' && !mode.isGifMode && (
+            <ExportInspectorNote>{dxvExportVariant(video.includeAlpha).note}</ExportInspectorNote>
+          )}
 
           {mode.encoder === 'ffmpeg' && !mode.isGifMode && video.ffmpegCodec === 'prores' && (
             <ExportInspectorRow label="Profile">

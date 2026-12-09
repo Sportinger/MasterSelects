@@ -30,6 +30,7 @@ import { ExportActionFooter } from './panel/ExportActionFooter';
 import { ExportPresetSection } from './panel/ExportPresetSection';
 import { useLinuxAacExportNotice } from './useLinuxAacExportNotice';
 import { useExportStorageCheck } from './useExportStorageCheck';
+import { reportExportStartFailure } from './exportStartFailure';
 import { ExportStorageNotice } from './ExportStorageNotice';
 import { GlyphArtifactExportSection } from './panel/GlyphArtifactExportSection';
 import type {
@@ -176,7 +177,7 @@ export function ExportPanel() {
     specialContainer, setSpecialContainer,
     isExporting, progress,
     ffmpegProgress, exportPhase,
-    error,
+    error, setError,
     isSupported, isAudioSupported, audioCodec,
     isFFmpegSupported, isFFmpegMultiThreaded,
     handleResolutionChange, loadFFmpeg,
@@ -317,7 +318,7 @@ export function ExportPanel() {
     gifTransparency,
     gifAlphaThreshold,
     gifBayerScale,
-    stackedAlpha,
+    includeAlpha, stackedAlpha,
     includeAudio,
     audioOnlyFormat,
     audioSampleRate,
@@ -690,8 +691,8 @@ export function ExportPanel() {
       void runBatch();
       return;
     }
-    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); });
-  }, [batchActive, confirmExportFits, containerFormat, filename, handlePrimaryExport, runBatch]);
+    void confirmExportFits(filename, containerFormat).then(fits => { if (fits) handlePrimaryExport(); }, failure => reportExportStartFailure(failure, setError));
+  }, [batchActive, confirmExportFits, containerFormat, filename, handlePrimaryExport, runBatch, setError]);
 
   const handleToggleBatchMode = useCallback(() => {
     if (isBatchRunning) return;

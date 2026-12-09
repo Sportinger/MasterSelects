@@ -27,6 +27,8 @@ A file appears at once and gets ready in the background. The same file is not ad
 
 Any other file can come in too. A CSV becomes a table, everything else is kept as data.
 
+Media-server movies in HAP and [DXV](./DXV.md) play without any plug-in.
+
 Not every browser can play every video inside these files. **Cannot decode** in the list means the browser cannot read a picture.
 
 ## Photos from a Canon camera

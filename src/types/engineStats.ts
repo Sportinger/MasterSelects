@@ -59,6 +59,8 @@ export interface EngineStats {
     decodeQueueSize: number;
     samplesLoaded: number;
     sampleIndex: number;
+    /** Why a decoder that can use the GPU runs on the CPU (e.g. DXV); absent when it does not. */
+    fallbackReason?: string;
   };
   // Audio status
   audio: {

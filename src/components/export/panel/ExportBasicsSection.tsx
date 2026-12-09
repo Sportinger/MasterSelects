@@ -253,6 +253,14 @@ export function ExportBasicsSection({
                 >
                   HAP
                 </button>
+                <button
+                  type="button"
+                  className={`export-chip${mode.encoder === 'dxv' ? ' is-active' : ''}`}
+                  onClick={() => actions.setEncoder('dxv')}
+                  aria-pressed={mode.encoder === 'dxv'}
+                >
+                  DXV
+                </button>
               </div>
 
               {mode.encoder === 'ffmpeg' && (

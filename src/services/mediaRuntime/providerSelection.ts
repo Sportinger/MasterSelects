@@ -6,6 +6,7 @@ import {
   getHapVideoFourCC,
   type HapVideoFourCC,
 } from '../hap/hapCodecIdentity';
+import { dxvFourCC, type DxvFourCC } from '../dxv/core/formats';
 import type { CodecProviderBackend } from './types';
 import { getMxfUnsupportedReason, isMxfCodecId } from '../mediaMetadata/mxf/mxfMediaMetadata';
 export type { CodecProviderBackend };
@@ -14,12 +15,13 @@ export type RuntimeFrameProviderPlan =
   | { backend: 'hevc'; codecId: string }
   | { backend: 'turbores'; fourCC: TurboResProResFourCC }
   | { backend: 'hap'; fourCC: HapVideoFourCC }
+  | { backend: 'dxv'; fourCC: DxvFourCC }
   | { backend: 'mxf-avc'; codecId: MxfAvcCodecId }
   | { backend: 'mxf-libav'; codecId: MxfLibavCodecId }
   | { backend: 'default'; reason: 'not-prores' | 'turbores-disabled' }
   | { backend: 'unsupported'; reason: 'prores-raw' | 'mxf-unsupported-essence' | 'mxf-decoder-unavailable' };
 
-const CODEC_PROVIDER_BACKENDS: readonly CodecProviderBackend[] = ['turbores', 'hap', 'mxf-avc', 'mxf-libav', 'hevc'];
+const CODEC_PROVIDER_BACKENDS: readonly CodecProviderBackend[] = ['turbores', 'hap', 'dxv', 'mxf-avc', 'mxf-libav', 'hevc'];
 
 export type MxfAvcCodecId = 'mxf:avc-intra' | 'mxf:avc-lgop';
 /** Intra essence decoded by the LGPL libavcodec WASM worker pool. */
@@ -78,6 +80,11 @@ export function selectRuntimeFrameProviderPlan(options: {
   const hapFourCC = getHapVideoFourCC(options.videoCodecId);
   if (hapFourCC) {
     return { backend: 'hap', fourCC: hapFourCC };
+  }
+  // DXV has no browser decoder either: its provider is the only path.
+  const dxv = dxvFourCC(options.videoCodecId);
+  if (dxv) {
+    return { backend: 'dxv', fourCC: dxv };
   }
   const decision = decideTurboResCodec(options.videoCodecId, options.turboResEnabled);
   switch (decision.kind) {

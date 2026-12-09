@@ -55,6 +55,9 @@ packets nor the finished file have to fit into memory.
   nothing is downloaded afterwards. Only when no file can be picked, or the dialog is cancelled, does a
   short notice above the Export button name the size, the granted storage and the highest video bitrate
   that fits. The notice disappears as soon as the export settings change.
+- If that check or the save dialog fails (the browser refuses `showSaveFilePicker` outside a click,
+  for example), the panel shows "Export did not start: …" and logs it (`ExportStart`,
+  `src/components/export/exportStartFailure.ts`); it used to be dropped without a word.
 - A private window cannot be told apart beforehand: Chrome reports 10 GB of storage there and refuses
   writes at about 1 GB (measured). When the disk fills up during the export, one that fits into memory
   starts over there; a larger one stops at once and suggests a normal window.
@@ -143,6 +146,7 @@ The export readback is the compositor's result: colour premultiplied by alpha, w
 | Format | Expects | Writes now | Before this fix |
 |---|---|---|---|
 | HAP Alpha | straight colour | straight | premultiplied, soft edges too dark |
+| DXV with alpha | premultiplied DXT5 | straight input, which the DXV encoder premultiplies itself | (new) |
 | ProRes 4444, FFV1, UT Video with **Alpha Channel** | straight | straight | premultiplied |
 | PNG / WebP still and image sequence | straight | straight | premultiplied |
 | JPEG / BMP still and sequence (no alpha) | picture over black | picture over black | too dark: the encoder mattes over black, which multiplied the colour by alpha a second time |
@@ -273,6 +277,30 @@ HAP, HAP Alpha, and HAP Q formats for VJ and media-server playback. The export
 summary, size estimate, progress UI, persistent presets, and project settings
 all treat HAP as its own encoder; video exports use PCM audio when audio is
 included.
+
+The block encoder (`src/engine/hap/hapBlockEncode.wgsl`, CPU twin
+`src/services/hap/dxtEncodeCpu.ts`) is ported from hap-web: bounding box with
+a 1/16 inset, the diagonal chosen from the colour covariance, then two
+least-squares passes for colour and single-channel endpoints, all in integers.
+GPU and CPU therefore write the same bytes (checked on seven 1080p and two
+synthetic pictures in all three formats), and `tests/unit/hapBlockEncode.test.ts`
+pins them to hap-web's own digests. Against FFmpeg's `-c:v hap` on the Effect
+Lab pictures (`tools/hap-probe/hapQuality.ts`, both decoded by FFmpeg): HAP
+39.05 dB (FFmpeg 40.00, before the port 37.60), HAP Q 44.14 dB (FFmpeg 43.80,
+before 42.02). Photos come out 0.1 to 0.4 dB above FFmpeg; flat title
+graphics stay below it.
+
+**DXV GPU** runs through the same texture export runner
+(`src/components/export/runners/textureExportRunner.ts`; HAP and DXV each
+contribute a small codec description). It writes DXV 3 "Normal Quality":
+DXT1 without alpha, or DXT5 when the Alpha Channel switch is on (the codec
+choice "with Alpha" sets it; no extra stored setting). HAP's block encoder
+(WebGPU, CPU worker fallback) compresses each frame as BC1 or as BC3 with
+premultiplied colour (`bc3-premultiplied`), `src/workers/dxvEncodeWorker.ts`
+pads the blocks to a 16 × 16 pixel grid and packs them (DXT1 like FFmpeg's
+`dxv` encoder), and the shared QuickTime writer stores them as `DXD3`
+(depth 24, with alpha 32). Details:
+[DXV video](./DXV.md#technical-details).
 
 ## FFmpeg Export
 
