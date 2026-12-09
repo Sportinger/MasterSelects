@@ -59,7 +59,6 @@ import {
 import { ensureTransitionCompositionsForActiveTimeline } from '../../stores/timeline/editOperations/transitionCompositionMaintenance';
 import { buildLayerBuilderTransitionCompositionLayers } from './layerBuilderTransitionComposition';
 import { bindTerrainLayer } from '../planarTracking/terrainLayerBindings';
-import { ProjectorTrackCollector } from '../projectorTrack/projectorTrackLayers';
 import { clipsContainSlotOutput, isSlotOutputClip } from '../layerPlayback/slotOutput';
 const log = Logger.create('LayerBuilder');
 /**
@@ -331,13 +330,7 @@ export class LayerBuilderService {
 
     // Tracks of free-run groups build at their group clock (services/freeRun).
     return buildFreeRunAwareTrackLayers(ctx, (trackId, layerIndex, trackCtx, layers) => {
-      if (!isVideoTrackRenderVisible(ctx, trackId)) return;
-      const track = ctx.videoTracks[layerIndex];
-      if (!track.projector) return this.buildTrackLayersAt(trackId, layerIndex, trackCtx, layers);
-      const projector = new ProjectorTrackCollector();
-      projector.begin(track, layers);
-      this.buildTrackLayersAt(trackId, layerIndex, trackCtx, layers);
-      projector.finish(layers, { compositionId: ctx.activeCompId, time: trackCtx.playheadPosition, frameRate: ctx.frameRate, clips: ctx.clips });
+      if (isVideoTrackRenderVisible(ctx, trackId)) this.buildTrackLayersAt(trackId, layerIndex, trackCtx, layers);
     });
   }
 

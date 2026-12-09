@@ -15,9 +15,10 @@ const SLIDERS: { key: keyof TrackProjectorSettings; label: string; min: number; 
 
 export function TrackProjectorMenuItem({ trackId, onClose }: { trackId: string; onClose: () => void }) {
   const track = useTimelineStore(state => state.tracks.find(candidate => candidate.id === trackId));
+  const setTrackProjector = useTimelineStore(state => state.setTrackProjector);
   if (track?.type !== 'video') return null;
   const projector = track.projector;
-  const set = (patch: Partial<TrackProjectorSettings> | null) => useTimelineStore.getState().setTrackProjector(trackId, patch);
+  const set = (patch: Partial<TrackProjectorSettings> | null) => setTrackProjector(trackId, patch);
   const toggle = () => { set(projector ? null : {}); onClose(); };
   const title = 'Everything on this track becomes the picture of a projector that lights 3D models with baked light paths';
   if (!projector) return <div className="context-menu-item" title={title} onClick={toggle}>Use as Projector</div>;

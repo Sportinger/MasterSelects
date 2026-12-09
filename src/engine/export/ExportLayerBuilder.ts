@@ -396,5 +396,5 @@ export function buildLayersAtTime(
   }
 
   return projectors.finish(layers, { compositionId: 'export', time: ctx.time, frameRate: ctx.fps,
-    clips: ctx.compositionClips ?? useTimelineStore.getState().clips });
+    clips: ctx.compositionClips ?? ctx.clipsAtTime });
 }
