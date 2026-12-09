@@ -22,6 +22,7 @@ import {
   attachRenderSession,
   disposeRenderSession,
   forceOpaqueAlpha,
+  straightenExportAlpha,
   getReadbackPixels,
   type ExportRenderSessionFactory,
   type ExportRenderSessionRef,
@@ -202,7 +203,9 @@ export async function runFfmpegDirectExport(
 
         if (i === 0) log.debug(`Frame 0: Got pixels: ${pixels ? pixels.length : 'null'}`);
         const frameSlot = await stream.writeFrame(pixels);
+        // Opaque targets keep colour over black; alpha targets store straight colour.
         if (!input.includeAlpha) forceOpaqueAlpha(frameSlot);
+        else straightenExportAlpha(frameSlot);
 
         if (i < 3 || i % 30 === 0) {
           const sample = [pixels[0], pixels[1], pixels[2], pixels[3], pixels[1000], pixels[2000]];

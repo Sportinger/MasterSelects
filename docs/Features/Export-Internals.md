@@ -136,6 +136,22 @@ Chrome on Linux has no AAC encoder and usually cannot encode H.265; H.265 decodi
 
 The banner appears only when the browser's own check (`VideoEncoder`/`AudioEncoder`/`VideoDecoder.isConfigSupported()` with the configuration the export or clip actually uses) says no; never on Windows or macOS, never when the check passes. Opening the panel with saved MP4 settings stays quiet until you change them or start the export. The fallback is logged once per session under `LinuxCodecNotice`, also after the banner was closed. Code: `src/services/codecNotices/` (decision and texts), `src/components/common/LinuxCodecNotices.tsx`; closed notices are stored in `uiSettingsStore.dismissedCodecNotices`.
 
+## Colour of transparent pixels
+
+The export readback is the compositor's result: colour premultiplied by alpha, which is the picture over black. Formats that keep alpha store straight colour, so the runners turn it straight before encoding (`straightenExportAlpha` in `src/components/export/runners/runnerUtils.ts`; alpha 0 becomes transparent black, opaque pixels stay bit for bit).
+
+| Format | Expects | Writes now | Before this fix |
+|---|---|---|---|
+| HAP Alpha | straight colour | straight | premultiplied, soft edges too dark |
+| ProRes 4444, FFV1, UT Video with **Alpha Channel** | straight | straight | premultiplied |
+| PNG / WebP still and image sequence | straight | straight | premultiplied |
+| JPEG / BMP still and sequence (no alpha) | picture over black | picture over black | too dark: the encoder mattes over black, which multiplied the colour by alpha a second time |
+| WebM VP9 with alpha | not offered for export | — | — |
+| Stacked Alpha (MP4) | picture over black on top, alpha below | unchanged | unchanged |
+| Video without **Alpha Channel** | picture over black | unchanged | unchanged |
+
+Opaque exports are bit-identical before and after (checked with PNG, HAP and ProRes 4444 of an H.264 source).
+
 ## Stacked Alpha Export
 
 `stackedAlpha` is supported in the WebCodecs / HTMLVideo export path.

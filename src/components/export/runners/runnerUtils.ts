@@ -12,6 +12,25 @@ export interface RunnerImageFormatOption {
   lossless: boolean;
 }
 
+/**
+ * The export readback is the compositor's accumulator: colour premultiplied by
+ * alpha, i.e. colour over black. Formats that keep alpha (PNG, HAP Alpha,
+ * ProRes 4444, FFV1, UT Video, DXV with alpha) store straight colour, and the
+ * image encoders matte straight colour over black themselves, so this turns the
+ * readback straight in place. Opaque pixels stay bit for bit; alpha 0 becomes
+ * transparent black.
+ */
+export function straightenExportAlpha<T extends Uint8Array | Uint8ClampedArray>(pixels: T): T {
+  for (let index = 0; index < pixels.length; index += 4) {
+    const alpha = pixels[index + 3];
+    if (alpha === 255) continue;
+    for (let channel = index; channel < index + 3; channel++) {
+      pixels[channel] = alpha === 0 ? 0 : Math.min(255, Math.floor((pixels[channel] * 255 + (alpha >> 1)) / alpha));
+    }
+  }
+  return pixels;
+}
+
 export function forceOpaqueAlpha(pixels: Uint8Array): Uint8Array {
   for (let index = 3; index < pixels.length; index += 4) {
     pixels[index] = 255;
@@ -128,9 +147,11 @@ function encodeBmp(imageData: ImageData): Blob {
   for (let y = height - 1; y >= 0; y--) {
     for (let x = 0; x < width; x++) {
       const pixelOffset = (y * width + x) * 4;
-      view.setUint8(offset++, data[pixelOffset + 2]);
-      view.setUint8(offset++, data[pixelOffset + 1]);
-      view.setUint8(offset++, data[pixelOffset]);
+      // BMP has no alpha: matte the straight colour over black, like the canvas formats.
+      const alpha = data[pixelOffset + 3];
+      view.setUint8(offset++, Math.round((data[pixelOffset + 2] * alpha) / 255));
+      view.setUint8(offset++, Math.round((data[pixelOffset + 1] * alpha) / 255));
+      view.setUint8(offset++, Math.round((data[pixelOffset] * alpha) / 255));
     }
     offset += rowPadding;
   }
