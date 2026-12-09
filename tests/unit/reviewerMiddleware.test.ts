@@ -72,3 +72,21 @@ describe('reviewer cloud isolation', () => {
     expect(logout.next).toHaveBeenCalledOnce();
   });
 });
+
+describe('WebSocket upgrades through the middleware', () => {
+  beforeEach(() => vi.clearAllMocks());
+  it('passes a Direct upgrade through unchanged when a new guest cookie was minted (was Cloudflare 1101)', async () => {
+    mocks.loadUser.mockResolvedValue(null);
+    mocks.guest.mockResolvedValue({ user: { id: 'guest_1' }, setCookie: '__ms_guest=new; Path=/' });
+    const upgrade = { status: 101, statusText: 'Switching Protocols', headers: new Headers(), body: null, webSocket: {} } as unknown as Response;
+    const ctx = context('/api/direct-codex/ws');
+    (ctx as { request: Request }).request = new Request('https://www.masterselects.com/api/direct-codex/ws', { headers: { Upgrade: 'websocket' } });
+    ctx.next = vi.fn(async () => upgrade);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(() => new Response(null, { status: 101 })).toThrow();
+    await expect(onRequest(ctx)).resolves.toBe(upgrade);
+    expect(mocks.guest).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('guest cookie not attached'));
+    warn.mockRestore();
+  });
+});

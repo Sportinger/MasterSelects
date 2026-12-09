@@ -8,8 +8,12 @@ import { ReviewerAccessRevokedError } from './lib/reviewerAccess';
 
 const VISIT_RETENTION_TTL_SECONDS = 180 * 24 * 60 * 60;
 
+function isUpgradeResponse(response: Response): boolean {
+  return response.status === 101 || Boolean((response as { webSocket?: unknown }).webSocket);
+}
+
 function withHeaders(response: Response, request: Request): Response {
-  if (response.status === 101 || (response as { webSocket?: unknown }).webSocket) return response;
+  if (isUpgradeResponse(response)) return response;
 
   const headers = new Headers(response.headers);
   const { pathname } = new URL(request.url);
@@ -266,7 +270,14 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   }
 
   const response = await context.next();
-  const responseWithGuestCookie = guestSetCookie
+  // A WebSocket upgrade (101) cannot be rebuilt: the Response constructor throws for status 101,
+  // which surfaced as Cloudflare error 1101 on /api/direct-codex/ws. The editor gets its guest
+  // cookie from /api/me before it opens the socket, so the upgrade goes out unchanged.
+  const isUpgrade = isUpgradeResponse(response);
+  if (guestSetCookie && isUpgrade) {
+    console.warn(`[middleware] guest cookie not attached to the WebSocket upgrade of ${pathname}; the client should call /api/me first`);
+  }
+  const responseWithGuestCookie = guestSetCookie && !isUpgrade
     ? new Response(response.body, {
         headers: (() => {
           const headers = new Headers(response.headers);
