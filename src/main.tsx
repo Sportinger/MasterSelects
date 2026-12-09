@@ -73,6 +73,14 @@ function stopPlaybackAfterCrash(): void {
     .catch(() => undefined)
 }
 
+/** A saved state that crashes on every open can be left by opening the project one version earlier. */
+const previousProjectVersion = {
+  available: () => import('./services/project/repository/lifecycle/previousVersion')
+    .then(({ canOpenPreviousProjectVersion }) => canOpenPreviousProjectVersion()),
+  open: () => import('./services/project/repository/lifecycle/previousVersion')
+    .then(({ openPreviousProjectVersion }) => openPreviousProjectVersion()),
+}
+
 // Note: StrictMode disabled for WebGPU compatibility in development
 // StrictMode causes double-mounting which breaks external texture references
 const rootErrorHandlers = createReactRootErrorHandlers()
@@ -84,7 +92,7 @@ createRoot(document.getElementById('root')!, {
   },
 })
   .render(
-    <AppErrorBoundary onFailure={stopPlaybackAfterCrash}>
+    <AppErrorBoundary onFailure={stopPlaybackAfterCrash} previousVersion={previousProjectVersion}>
       <RootApp initialExperience={initialExperience} />
     </AppErrorBoundary>,
   )

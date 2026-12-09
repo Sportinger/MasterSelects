@@ -147,3 +147,37 @@ describe('pauseTimelinePlaybackIfRunning', () => {
     expect(pauseTimelinePlaybackIfRunning()).toBe(false);
   });
 });
+
+describe('Open previous version on the error screen', () => {
+  function renderWith(previousVersion: { available: () => Promise<boolean>; open: () => Promise<'reloading' | 'no-older-version' | 'no-project'> }) {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <AppErrorBoundary onReload={vi.fn()} previousVersion={previousVersion}>
+        <BrokenPanel />
+      </AppErrorBoundary>,
+    );
+  }
+
+  it('offers the earlier version when a project is open and keeps focus on Reload', async () => {
+    const open = vi.fn(async () => 'reloading' as const);
+    renderWith({ available: async () => true, open });
+    const button = await screen.findByRole('button', { name: 'Open previous version' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Reload' }));
+    fireEvent.click(button);
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(screen.getByText(/one step earlier\. Nothing is deleted/)).toBeTruthy();
+  });
+
+  it('says so when the project has no older version instead of doing nothing', async () => {
+    renderWith({ available: async () => true, open: async () => 'no-older-version' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open previous version' }));
+    expect(await screen.findByText('This project has no older version to open.')).toBeTruthy();
+  });
+
+  it('shows no such button without an open project', async () => {
+    const available = vi.fn(async () => false);
+    renderWith({ available, open: vi.fn() });
+    await waitFor(() => expect(available).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'Open previous version' })).toBeNull();
+  });
+});

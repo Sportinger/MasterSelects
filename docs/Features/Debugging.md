@@ -506,6 +506,13 @@ reports the crash once as `react_root_screen` with the component stack, logs a
 `recoverFromChunkRenderError()`. It does not save: a crashed render can leave
 half-updated state, so the last save stays as it is and Reload opens it again.
 
+When a project is open, the screen also offers **Open previous version**: for a saved
+state that crashes again on every Reload. It opens the project one revision earlier and
+reloads; each further press goes one revision further back. Nothing newer is deleted.
+Details are in [Project Repository](Project-Repository.md#open-previous-version). A press
+is counted as the diagnostic `project_previous_version` (steps and whether the project is
+shared, no names or ids).
+
 ### Keeping old chunks available across deploys
 
 Cloudflare Pages serves only the files of the active deployment, so a tab opened

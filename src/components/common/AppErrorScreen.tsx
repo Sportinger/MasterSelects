@@ -16,6 +16,16 @@ interface AppErrorBoundaryProps {
   onFailure?: () => void;
   /** Reload action; defaults to reloading the page. */
   onReload?: () => void;
+  /** Opens the project one version earlier, for a saved state that crashes every time it opens. */
+  previousVersion?: PreviousVersionAction;
+}
+
+/** What "Open previous version" did: `reloading` when the page reloads into the older version. */
+export type PreviousVersionOutcome = 'reloading' | 'no-older-version' | 'no-project';
+export interface PreviousVersionAction {
+  /** Whether a project is open whose earlier version could be opened. */
+  available(): Promise<boolean>;
+  open(): Promise<PreviousVersionOutcome>;
 }
 
 interface AppErrorBoundaryState {
@@ -84,6 +94,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
         error={this.state.error}
         componentStack={this.state.componentStack}
         onReload={this.props.onReload ?? (() => window.location.reload())}
+        previousVersion={this.props.previousVersion}
       />
     );
   }
@@ -93,18 +104,48 @@ interface AppErrorScreenProps {
   error: unknown;
   componentStack: string | null;
   onReload: () => void;
+  previousVersion?: PreviousVersionAction;
 }
+
+const PREVIOUS_VERSION_NOTES: Record<Exclude<PreviousVersionOutcome, 'reloading'>, string> = {
+  'no-older-version': 'This project has no older version to open.',
+  'no-project': 'No project is open.',
+};
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
-export function AppErrorScreen({ error, componentStack, onReload }: AppErrorScreenProps) {
+export function AppErrorScreen({ error, componentStack, onReload, previousVersion }: AppErrorScreenProps) {
   const reloadRef = useRef<HTMLButtonElement>(null);
   const [copyState, setCopyState] = useState<CopyState>('idle');
+  const [canOpenPrevious, setCanOpenPrevious] = useState(false);
+  const [previousNote, setPreviousNote] = useState('');
   const { message } = describeError(error);
 
   useEffect(() => {
     reloadRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    let current = true;
+    previousVersion?.available().then(
+      available => current && setCanOpenPrevious(available),
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [previousVersion]);
+
+  const openPrevious = () => {
+    if (!previousVersion) return;
+    setPreviousNote('');
+    previousVersion.open().then(
+      outcome => {
+        if (outcome !== 'reloading') setPreviousNote(PREVIOUS_VERSION_NOTES[outcome]);
+      },
+      () => setPreviousNote('The older version could not be opened. Copy details and send them to us.'),
+    );
+  };
 
   const copyDetails = () => {
     const details = formatAppErrorDetails(error, componentStack);
@@ -125,15 +166,26 @@ export function AppErrorScreen({ error, componentStack, onReload }: AppErrorScre
         <h1 id="app-error-screen-title" className="app-error-title">Something went wrong</h1>
         <p className="app-error-message" title={message}>{message}</p>
         <p className="app-error-note">Reload opens your project again from its last save.</p>
+        {canOpenPrevious && (
+          <p className="app-error-note">
+            If it fails again, Open previous version opens the project as it was one step earlier. Nothing is
+            deleted.
+          </p>
+        )}
         <div className="app-error-actions">
           <button ref={reloadRef} type="button" className="app-error-button is-primary" onClick={onReload}>
             Reload
           </button>
+          {canOpenPrevious && (
+            <button type="button" className="app-error-button" onClick={openPrevious}>
+              Open previous version
+            </button>
+          )}
           <button type="button" className="app-error-button" onClick={copyDetails}>
             Copy details
           </button>
           <span className="app-error-copy-state" aria-live="polite">
-            {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : ''}
+            {previousNote || (copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : '')}
           </span>
         </div>
       </div>

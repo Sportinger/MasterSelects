@@ -549,6 +549,13 @@ export class ProjectTransactionCoordinator {
     if (changes.length) this.appendRevision(crypto.randomUUID(), 'Keep background changes', 'background', changes,
       new TextEncoder().encode(JSON.stringify(changes)).byteLength);
   }
+  /** Stores the current revision as this workspace's position, e.g. after opening an older version (like a saved Undo). */
+  persistPosition(): void {
+    const target = this.revisionId;
+    if (!target) return;
+    const sequence = ++this.sequence, redo = { ...this.redo };
+    this.enqueue(sequence, 256, () => this.storage.publishNavigation(target, this.workspaceId, redo, sequence));
+  }
   restore(projection: RepositoryProjection, sequence: number, redo: Record<string, string> = {}): void {
     if (this.transactions.size || this.pending.size) throw new RepositoryError('ownership', 'Cannot restore over pending project operations');
     this.cancelNavigation(); this.entities = new Map(projection.entities); this.revisionId = projection.revisionId;
