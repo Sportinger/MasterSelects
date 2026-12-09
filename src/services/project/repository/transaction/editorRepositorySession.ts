@@ -3,7 +3,8 @@ import type { ArtifactManifest } from '../../../../artifacts/types';
 import type { RepositorySession } from '../RepositorySession';
 import type { RecordReference } from '../contracts';
 import { decodeAggregate, domainJson, entityKey } from '../domains/jsonBoundary';
-import { encodeProjectDomains } from '../domains/projectDomains';
+import { decodeProjectDomains, encodeProjectDomains } from '../domains/projectDomains';
+import { decodeEntities } from './editorDomainProjection';
 import type { ProjectFile } from '../../types/project.types';
 import { queueEditorRepositoryView, getEditorRepositorySession, getEditorTransactionToken } from './editorMutationRuntime';
 import { object } from './domainAdapters/aggregatePlan';
@@ -18,6 +19,14 @@ export { activateRepositoryProjection, createEditorRepositoryActivation } from '
 
 export function captureEditorProjectDomains(project: ProjectFile): ReturnType<typeof encodeProjectDomains> {
   return normalizeEditorStructuredDomains(encodeProjectDomains(project));
+}
+/**
+ * The project as the editor sees it: without repository-internal adjuncts such as the `$sourceIdentity`
+ * proof of verified media, which belong to the stored entities only. Encoding them again failed with
+ * "Unclassified persisted field" (Save As of a project whose folder was removed while open).
+ */
+export function decodeEditorProject(entities: Parameters<typeof decodeEntities>[0], workspace: import('../contracts').JsonValue): ProjectFile {
+  return decodeProjectDomains(decodeEntities(entities), workspace);
 }
 export async function readEditorRepositoryWorkspace(session: RepositorySession, baseWorkspace: import('../contracts').JsonValue): Promise<import('../contracts').JsonValue> {
   const result = { ...object(baseWorkspace) };

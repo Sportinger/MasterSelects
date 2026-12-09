@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { useCallback, useRef, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { useToolbarMenuDismiss } from '../../src/components/timeline/hooks/useToolbarMenuDismiss';
+import { useMenuDismiss } from '../../src/hooks/useMenuDismiss';
 import { MetronomeButton } from '../../src/components/timeline/MetronomeButton';
 import { RulerLanesMenu } from '../../src/components/timeline/RulerLanesMenu';
 
@@ -13,7 +13,7 @@ function Menu() {
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  useToolbarMenuDismiss(open, close, containerRef, triggerRef);
+  useMenuDismiss(open, close, containerRef, triggerRef);
   return (
     <div>
       <div ref={containerRef}>
@@ -25,7 +25,7 @@ function Menu() {
   );
 }
 
-describe('useToolbarMenuDismiss', () => {
+describe('useMenuDismiss', () => {
   it('closes on Escape and returns focus to the trigger', () => {
     render(<Menu />);
     fireEvent.click(screen.getByText('Open'));

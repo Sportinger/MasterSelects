@@ -96,6 +96,23 @@ function lanRootCaPlugin(rootCaPath: string): Plugin {
   };
 }
 
+// Without the kernel token no proxy answers /api/direct-codex/ws, and Vite leaves an unknown
+// WebSocket upgrade open forever: the chat would think until it times out. Refuse it right away,
+// so the client shows its "Codex Direct is unavailable" message at once.
+function directCodexUnavailablePlugin(): Plugin {
+  return {
+    name: 'direct-codex-unavailable',
+    apply: 'serve',
+    configureServer(server) {
+      server.config.logger.warn('Codex Direct is off: MASTERSELECTS_DIRECT_CODEX_KERNEL_TOKEN is not set (npm run dev:full sets it).');
+      server.httpServer?.on('upgrade', (request, socket) => {
+        if (!request.url?.startsWith('/api/direct-codex/ws')) return;
+        socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+      });
+    },
+  };
+}
+
 function devHostedMediaDownloadPlugin(apiTarget: string): Plugin {
   return {
     name: 'dev-hosted-media-download',
@@ -259,6 +276,7 @@ export default defineConfig(({ command, mode }) => {
       } },
       react(),
       devHostedMediaDownloadPlugin(hostedApiProxyTarget),
+      ...(directCodexKernelToken ? [] : [directCodexUnavailablePlugin()]),
       createDevBridgePlugin({ enableAiToolsBridge: enableDevBridge }),
       splatTransformWebpWasmPathFix(),
       ffmpegCoreAssets(FFMPEG_CORE_DIRECTORY),

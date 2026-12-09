@@ -1,0 +1,76 @@
+# Agent access
+
+Agent access lets a coding agent that controls your browser read and edit the open project through a fixed interface in the page, on www.masterselects.com just as in development.
+
+## Switch it on
+
+1. Open **Preferences > General** and tick **Let agents use the editor tools in this browser** under **Agent access**.
+2. A marker **Agent access is on** now stays in the middle of the menu bar and counts the agent's calls.
+3. Press **Close** on the marker, or untick the switch, when the agent is done. The interface disappears at once.
+
+The agent then works in the open project with the same tools the in-app assistant uses: every change is one undo step, so **Undo** takes it back. An `undo` or `redo` call waits until the step is restored and answers with an error when there was nothing to take back.
+
+**Tip:** let the agent create its own project first (`createLocalProject` in a folder you granted), so its work never lands in a project you already have open.
+
+## Options
+
+**Let agents use the editor tools in this browser** – opens `window.masterselects.agent` for scripts in this page. Only a real click or key press switches it on: a URL, a project, a setting file or a script cannot. It counts for this browser profile and every editor tab in it, and it stays on after a reload until you switch it off. On or off, default off.
+
+**Close** – the button on the marker. It switches agent access off for every tab of the profile. The marker cannot be hidden in any other way.
+
+## For agents
+
+The interface exists only while agent access is on. Every method returns a promise of `{ success, data, error, warnings }`; a refused or failed call comes back with `success: false` and a readable `error`, never as an empty result.
+
+```js
+const agent = window.masterselects?.agent;
+if (!agent) throw new Error('Agent access is off: Preferences > General > Agent access');
+
+const { data: catalog } = await agent.list();          // tools of this version; list({ schemas: true }) adds parameters
+console.log(catalog.appVersion, catalog.tools.length, catalog.blocked.length);
+const { data: split } = await agent.schema('splitClip'); // one tool with its parameters
+
+const state = await agent.call('getTimelineState', {});
+const track = await agent.call('createTrack', { type: 'video', name: 'Agent track' });
+if (!track.success) throw new Error(track.error);
+await agent.call('undo', {});                           // takes the new track back
+
+const frame = await agent.captureFrame({ time: 2 });    // frame.data.dataUrl is a PNG of the preview
+const frames = await agent.getFramesAtTimes({ times: [0, 1, 2] });
+```
+
+| Method | Returns |
+|---|---|
+| `info()` | version of the app and of the interface, number of open and closed tools |
+| `list(options)` | every open tool with its description, and every closed tool with the reason |
+| `schema(name)` | one tool with its parameters |
+| `call(name, args)` | the tool's result; `warnings` names arguments the tool does not know |
+
+The page also sends a `masterselects:agent-access` event with `detail.enabled` whenever the interface appears or goes away.
+
+## What stays closed
+
+| Kind | Examples |
+|---|---|
+| Credits and hosted AI | AI node prompts, transcription |
+| Other services | YouTube search, video downloads |
+| Files by path | `importLocalFiles`, `listLocalFiles` |
+| Controls of the app itself | clicking or filling any control, account requests, app screenshots |
+| Development harnesses | test fixtures and render probes of the development bridge |
+
+`list()` names each closed tool with its reason. Projects open only inside a folder you granted with the folder picker (`grantWorkspaceRoot`); you confirm that grant with a click in the editor.
+
+## Limits
+
+- While agent access is on, every script in the page can use it, browser extensions included. Switch it on in a browser profile you use for agent work, and close it when the agent is done.
+- The interface gives no access to sign-in tokens, cookies or keys, and it reads no files by path. Media comes in through the Media panel or a granted folder.
+- A frame captured right after a jump in a long 4K video can be black for a moment while the video layer decodes. Check the picture, or capture again.
+
+## Technical details
+
+- The door is a transport like the development bridge: `call` runs `executeAITool` with the caller context `agentAccess`. Schemas, policy, transactions, undo and the AI tool audit apply unchanged; each call appears in the audit with `callerContext: 'agentAccess'`.
+- The open surface is the development bridge surface minus the closed kinds above. A tool that is sensitive, touches local files or is closed to the chat opens only after review in `OPENED_SPECIAL_TOOLS`; anything new stays closed. `tests/unit/agentAccess.test.ts` lists the reviewed openings.
+- Agent access shows existing tools only: the hosted agent's pinned tool catalog does not change.
+- The choice is stored in `localStorage` under `masterselects.agentAccess.enabled`. Switching it on requires a trusted browser event (`isTrusted`), so a click dispatched by a script is ignored.
+- The interface carries `apiVersion` 1; it changes only when the methods or the result shape change.
+- Code: `src/services/aiTools/agentAccess/`, `src/services/aiTools/policy/agentAccessPolicy.ts`, `src/components/common/AgentAccessIndicator.tsx`, `src/components/common/settings/AgentAccessSettings.tsx`. Development transport: [AI Bridge Control](./AI-Bridge-Control.md). Trust boundaries: [Security](./Security.md).

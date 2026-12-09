@@ -8,7 +8,7 @@
 // metronome is never part of the project.
 
 import { useCallback, useRef, useState } from 'react';
-import { useToolbarMenuDismiss } from './hooks/useToolbarMenuDismiss';
+import { useMenuDismiss } from '../../hooks/useMenuDismiss';
 import { useTimelineStore } from '../../stores/timeline';
 import {
   selectMetronomeEnabled,
@@ -30,7 +30,7 @@ export function MetronomeButton() {
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeMenu = useCallback(() => setOpen(false), []);
-  useToolbarMenuDismiss(open, closeMenu, containerRef, triggerRef);
+  useMenuDismiss(open, closeMenu, containerRef, triggerRef);
 
   return (
     <div className="view-dropdown metronome-menu" ref={containerRef}>

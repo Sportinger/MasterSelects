@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { onRequest } from '../../functions/api/stripe/webhook';
 import type { AppContext, AppD1Database, AppD1Statement, Env } from '../../functions/lib/env';
+import { createMigratedD1 } from '../helpers/migratedD1';
 
 const encoder = new TextEncoder();
 const WEBHOOK_SECRET = 'whsec_test_secret';
@@ -35,7 +36,9 @@ function createFixture(): Fixture {
           statements.push(sql);
           return statement;
         },
-        first: async () => null,
+        // The claim reads the stored row back after a skipped insert: present means duplicate.
+        first: async <T>() => (sql.startsWith('SELECT id FROM webhook_events') && claimed.has(String(bound[0]))
+          ? { id: 'first-delivery' } as T : null),
         raw: async () => [],
         run: async () => {
           if (sql.startsWith('INSERT OR IGNORE INTO webhook_events')) {
@@ -142,5 +145,52 @@ describe('Stripe webhook dedupe', () => {
 
     expect(response.status).toBe(400);
     expect(fixture.claimed.size).toBe(0);
+  });
+
+  // INSERT OR IGNORE skips a row the schema refuses just like a duplicate. Acknowledging that with 200 would
+  // drop the payment event for good; it must be a 5xx so Stripe delivers it again, and a server error report.
+  describe('against the real schema', () => {
+    function realContext(db: AppD1Database, payload: string, signature: string) {
+      const waitUntil = vi.fn();
+      const context = {
+        data: { requestId: 'req-webhook' },
+        env: { DB: db, KV: {} as Env['KV'], MEDIA: {} as Env['MEDIA'], STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET } as Env,
+        next: vi.fn(async () => new Response()),
+        params: {},
+        request: new Request('https://www.masterselects.com/api/stripe/webhook', {
+          body: payload,
+          headers: { 'Content-Type': 'application/json', 'Stripe-Signature': signature },
+          method: 'POST',
+        }),
+        waitUntil,
+      } as AppContext;
+      return { context, waitUntil };
+    }
+    const payload = JSON.stringify({ data: { object: { id: 'cus_9', object: 'customer' } }, id: 'evt_real', type: 'customer.updated' });
+
+    it('still answers a real duplicate with 200', async () => {
+      const { db, sqlite } = createMigratedD1();
+      const signature = await signPayload(payload);
+      expect((await onRequest(realContext(db, payload, signature).context)).status).toBe(200);
+      const second = await onRequest(realContext(db, payload, signature).context);
+      expect(second.status).toBe(200);
+      expect(await second.json()).toMatchObject({ duplicate: true, eventId: 'evt_real' });
+      expect(sqlite.prepare('SELECT COUNT(*) AS n FROM webhook_events').get()).toEqual({ n: 1 });
+    });
+
+    it('answers a row the database skipped with 500 and reports it, instead of calling it a duplicate', async () => {
+      const { db, sqlite } = createMigratedD1();
+      // RAISE(IGNORE) skips the row without an error, the way INSERT OR IGNORE skips a constraint violation.
+      sqlite.exec('CREATE TRIGGER refuse_webhook_rows BEFORE INSERT ON webhook_events BEGIN SELECT RAISE(IGNORE); END');
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { context, waitUntil } = realContext(db, payload, await signPayload(payload));
+      const response = await onRequest(context);
+      expect(response.status).toBe(500);
+      expect(await response.json()).toMatchObject({ error: 'event_not_recorded' });
+      expect(waitUntil).toHaveBeenCalledTimes(1);
+      expect(error).toHaveBeenCalledWith('[stripe] webhook event not recorded', expect.stringContaining('evt_real'));
+      expect(sqlite.prepare("SELECT COUNT(*) AS n FROM stripe_customers").get()).toEqual({ n: 0 });
+      error.mockRestore();
+    });
   });
 });

@@ -20,7 +20,7 @@ beforeEach(() => {
     id TEXT, session_id TEXT, event_name TEXT, properties_json TEXT, received_at TEXT);
     CREATE TABLE app_diagnostic_events (
     kind TEXT, received_at TEXT, context_json TEXT, session_id TEXT, fingerprint TEXT,
-    repeat_count INTEGER, message TEXT, component TEXT, user_agent TEXT);`);
+    repeat_count INTEGER, message TEXT, component TEXT, user_agent TEXT, failure_code TEXT);`);
   db = { prepare(sql: string) {
     let values: Array<string | number | null> = [];
     const statement = {
@@ -154,7 +154,7 @@ describe('diagnostic build comparison', () => {
 
 describe('runtime traffic separation', () => {
   it('separates automation consistently in totals, groups, trends and recent errors', async () => {
-    for (const name of ['id', 'stage', 'failure_code', 'error_name', 'app_version', 'country',
+    for (const name of ['id', 'stage', 'error_name', 'app_version', 'country',
       'device_class', 'platform', 'browser', 'occurred_at', 'user_id', 'stack', 'device_id', 'page_path']) {
       sqlite.exec(`ALTER TABLE app_diagnostic_events ADD COLUMN ${name} TEXT`);
     }
@@ -187,7 +187,7 @@ describe('runtime traffic separation', () => {
     expect(sqlite.prepare('SELECT COUNT(*) AS n FROM app_diagnostic_events').get()?.n).toBe(9);
   });
   it('starts every runtime window at an operations cut and reports it', async () => {
-    for (const name of ['id', 'stage', 'failure_code', 'error_name', 'app_version', 'country',
+    for (const name of ['id', 'stage', 'error_name', 'app_version', 'country',
       'device_class', 'platform', 'browser', 'occurred_at', 'user_id', 'stack', 'device_id', 'page_path']) {
       sqlite.exec(`ALTER TABLE app_diagnostic_events ADD COLUMN ${name} TEXT`);
     }
