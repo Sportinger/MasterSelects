@@ -37,6 +37,8 @@ Drag the left or right edge. A video or sound clip ends where its file ends. Tex
 
 Both edges stop at the next clip. A move or trim that would put two clips on top of each other is not applied: the editor shows **Not applied** and names both clips.
 
+On low tracks, such as in Audio Focus, the edge always trims. The yellow fade handle then sits a little inside the clip and shows a ramp cursor; fades can also be set in the clip menu and the inspector.
+
 More ways to trim: [Timeline tools](./Timeline-Tools.md).
 
 ## Copy, paste, delete
