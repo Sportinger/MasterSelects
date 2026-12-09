@@ -433,7 +433,8 @@ geometry are rejected instead of silently executing another graph.
 `texture.image` maps the frame to a texture. `material.surface` applies tint and
 opacity or a solid color; its Roughness, Metallic and Emission (color, strength,
 from texture) are used by the path tracer, where a plane with roughness or metallic
-becomes a lit surface instead of showing its texture unlit. `geometry.plane` creates a sized plane;
+becomes a lit surface instead of showing its texture unlit. On meshes the raster uses them
+too (a GGX highlight per light, metals tinted by their color); a plane stays unlit there. `geometry.plane` creates a sized plane;
 `geometry.source` references the clip's baked geometry. `scene.mesh` pairs geometry
 with material. `scene.clip-transform` applies the clip matrix and keyframes once;
 `scene.render` outputs the object using timeline camera/light references.

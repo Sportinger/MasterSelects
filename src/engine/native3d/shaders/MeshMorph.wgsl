@@ -158,7 +158,7 @@ fn fragmentMorph(input: MorphVertexOutput) -> @location(0) vec4f {
 
   let own = uniforms.color * mix(vec4f(1.0), sampledTextureColor, uniforms.shading.w);
   let tint = mix(morph.baseColor.rgb, morph.peakColor.rgb, input.heat);
-  let lit = meshLitColor(vec4f(mix(own.rgb, tint, morph.baseColor.w), own.a), normal, input.worldPosition);
+  let lit = meshLitColor(vec4f(mix(own.rgb, tint, morph.baseColor.w), own.a), normal, input.worldPosition, sampledTextureColor.rgb);
 
   // Lines about one pixel wide that thin out instead of filling small, far-away triangles.
   let fine = max(width, vec3f(0.00001));
