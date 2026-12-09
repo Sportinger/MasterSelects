@@ -72,12 +72,12 @@ and export integration have unit coverage.
 Timing and rig controls in the same menu: **Smooth Noise** (`control.noise`),
 **Envelope** (`control.envelope`) and **Marker Trigger** (`control.marker-trigger`)
 under Time & Motion, **Two-Bone IK** (`control.ik-two-bone`, seven outputs) under
-Geometry. They also drive the clip Transform; see Node-Workspace.md.
+Geometry. They also drive the clip Transform; see [Controls that drive settings](./Node-Parameter-Sources.md).
 
 Rig and motion controls: **Ballistic** (`control.ballistic`) and **Gait Cycle**
 (`rig.gait-cycle`) under Time & Motion, **Limb IK** (`rig.limb-ik`) and **Attach to
 Joint** (`rig.attach`) under Geometry. They drive the **Stick Figure** effect
-(`effect:stick-figure`, Generate) and clip transforms; see Node-Workspace.md.
+(`effect:stick-figure`, Generate) and clip transforms; see [Stick figures and nodes](./Node-Stick-Figures.md).
 **Contact Trigger** (`rig.contact-trigger`, Time & Motion) times effects to a figure's
 action contacts.
 

@@ -14,7 +14,7 @@ Each wheel heading includes a grouped keyframe toggle for its R, G, B and lumina
 
 Every colour edit is one undo step: a wheel or slider drag, a reset, a curve-point drag, add or reset, and each colour graph action. A stopwatch press that keys several properties at once (a wheel keys four) is one undo step too, so one Undo removes all of its keys.
 
-Numeric Corrector/Wheels parameters also accept [procedural parameter sources](./Node-Workspace.md#procedural-parameter-sources).
+Numeric Corrector/Wheels parameters also accept [procedural parameter sources](./Node-Parameter-Sources.md).
 Choose a source in the ordinary Properties/Nodes inspector; the dedicated Color
 tab keeps its wheel layout and displays effective driven values. A driven channel
 locks the wheel's puck/group actions, while unconnected channels remain editable
@@ -123,7 +123,7 @@ The toolbar provides List/Nodes switching, grade bypass, a button that sets keyf
 
 The Color layout opens the node graph automatically. New color state starts as `Input -> Primary -> Output`; Input and Output are fixed anchors. Image ports carry the picture, key ports the key/matte (alpha) signal, not an extra RGB image channel.
 
-The view uses the same canvas as the Node Workspace, so zooming, selecting and cabling work as described in [Canvas navigation](./Node-Workspace.md#canvas-navigation): the wheel zooms around the pointer and a right-button drag draws a selection marquee. **Add color node…** above the canvas, or a right-click, adds Primaries, Color Wheels, mixers, Splitter, Combiner, External Source and Alpha Output; right-clicking a node also offers **Delete Node**. Right-clicking a connection removes it. Each action is one undo step, and an action that fails says why above the canvas.
+The view uses the same canvas as the Node Workspace, so zooming, selecting and cabling work as described in [Canvas navigation](./Node-Canvas.md#move-around): the wheel zooms around the pointer and a right-button drag draws a selection marquee. **Add color node…** above the canvas, or a right-click, adds Primaries, Color Wheels, mixers, Splitter, Combiner, External Source and Alpha Output; right-clicking a node also offers **Delete Node**. Right-clicking a connection removes it. Each action is one undo step, and an action that fails says why above the canvas.
 
 ### List View
 

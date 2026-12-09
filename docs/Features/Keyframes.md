@@ -309,7 +309,7 @@ The row-height constant is 18 px.
 
 ## Nodes, bypass and hold
 
-The [Node Workspace](./Node-Workspace.md#keyframe-nodes) shows independent curves
+The [Node Workspace](./Node-Keyframes.md) shows independent curves
 in a compact **Animation** area on their parameter's owning node. Existing
 projects appear this way automatically, including previously saved independent
 keyframe nodes. The area shows a curve count, mini curve, current value and time

@@ -15,7 +15,7 @@ their own runtimes. Preview and export share this path.
 
 Color numeric channels, Transform, Hue Shift's Shift, Gaussian Blur's Radius, Slit Scan's
 Delay, Map mix and Noise amount, Stick Figure and parameters of effect graphs share
-[parameter sources](./Node-Workspace.md#procedural-parameter-sources): local
+[parameter sources](./Node-Parameter-Sources.md): local
 values/keyframes or connected Value, Time, Oscillator, Math and Remap nodes. The
 normal compact effect inspector retains its design and shows the effective value
 and source. Structural settings are not implicitly enabled.
@@ -202,7 +202,7 @@ grades that have not stored their default values yet.
 - `distort` (12): Transform, Pixelate, Kaleidoscope, Mirror, RGB Split, Twirl, Wave, Bulge & Pinch, Fisheye Lens, Lens Correction, Guided Perspective, AI Edge Fill. The **Lens & Distort** menu shows these (Pixelate sits under Pixel & Mosaic) plus Crystal Glass, Glass Dispersion, Film Prism and Holo; see [Lens & Distort](./Effects-Distort.md) and, for Pixelate, [Pixel & Mosaic](./Effects-Pixel.md)
 - `stylize` (13): Vignette, Grain, Sharpen, Posterize, Glow, Sheen, Edge Detect, Scanlines, Threshold, Acuarela, Rom1, Voxel Relief, Pixel Particle Disintegrate; for Acuarela, Rom1, Sheen, Voxel Relief and Pixel Particle Disintegrate see their pages: [Acuarela](./effects/acuarela.md), [Rom1](./effects/rom1.md), [Sheen](./effects/sheen.md), [Voxel Relief](./effects/voxel-relief.md) and [Pixel Particle Disintegrate](./effects/pixel-particle-disintegrate.md)
 - `keying` (1): Chroma Key
-- `generate` (6, see [Generate Effects](./Effects-Generate.md)): **Color Wheel** (an HSV wheel filling the layer or drawn as an anti-aliased disc), **Perspective Grid** (a scrolling vanishing-point floor grid with filtered lines whose width is set in 1080p pixels at the front edge), **Stick Figure** (a posable stick figure whose joints are keyframeable and node-drivable; best on a Blank Clip, see [Node Workspace](./Node-Workspace.md#stick-figures-and-rig-nodes)), **Flocking** (a node-graph swarm drawn in 3D above any clip; see [Flock Clips](./Flock-Clips.md#flocking-is-an-effect)), **Weave** (curve-node yarn and fabric in 3D; see [Weave](./Weave.md)) and Memory Leak
+- `generate` (6, see [Generate Effects](./Effects-Generate.md)): **Color Wheel** (an HSV wheel filling the layer or drawn as an anti-aliased disc), **Perspective Grid** (a scrolling vanishing-point floor grid with filtered lines whose width is set in 1080p pixels at the front edge), **Stick Figure** (a posable stick figure whose joints are keyframeable and node-drivable; best on a Blank Clip, see [Node Workspace](./Node-Stick-Figures.md)), **Flocking** (a node-graph swarm drawn in 3D above any clip; see [Flock Clips](./Flock-Clips.md#flocking-is-an-effect)), **Weave** (curve-node yarn and fabric in 3D; see [Weave](./Weave.md)) and Memory Leak
 - `halftone` (13): dithering, halftone, Riso, print, poster, stitch, and animated mosaic treatments
 - `analog` (16): CRT Screen, Glitch, Block Dissolve, Block Silhouette, Data HUD, Pixel Sort Bands, Block Cloud, Flow Mosh, Film Prism, Analog Signal Lab, Crystal Glass, Glass Dispersion, Holo, Ribbon Scan, Wave Lines and compute Pixel Sort (user guide: [Analog & Glitch](./Effects-Analog.md))
 - `pixel` (2): Blockify and Block Mosaic; see [Pixel & Mosaic](./Effects-Pixel.md)

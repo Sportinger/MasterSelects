@@ -221,7 +221,7 @@ The figure itself is drawn in one built-in step, so there is no graph inside it 
 
 **Remix:** select the Gait Cycle card and raise its **Stride** from 1 to 1.6: the same walk turns into long, striding steps. A **Lean** of 15° makes it hurried.
 
-Other rig nodes work the same way: **Limb IK** bends an arm or a leg so the hand or foot reaches a point, **Attach to Joint** lets another clip ride on a hand or a foot, and **Ballistic** throws something along an arc. How they work: [Stick figures and rig nodes](../Node-Workspace.md#stick-figures-and-rig-nodes).
+Other rig nodes work the same way: **Limb IK** bends an arm or a leg so the hand or foot reaches a point, **Attach to Joint** lets another clip ride on a hand or a foot, and **Ballistic** throws something along an arc. How they work: [Stick figures and rig nodes](../Node-Stick-Figures.md).
 
 ## Technical details
 
@@ -231,4 +231,4 @@ Other rig nodes work the same way: **Limb IK** bends an arm or a leg so the hand
 - **Limits.** Positions and lengths stay within ±100 000 figure pixels, also after Scale. The card and the tool results, `createRig` included, say when a value is clamped, when lines are thinner than a pixel, when Pelvis Y cannot move a planted figure, and when the whole figure lies outside its layer.
 - **Travel.** Actions add their travel to Pelvis X in the facing direction and keep it afterwards. Actions you add now travel and jump in proportion to the figure's legs and Scale, measured where each action starts, so a Scale keyframe after a finished walk does not move the figure; action lanes from older projects keep their distances in pixels. With Ground Plant, the feet of Walk and Run slip a little on the floor.
 - **Saved projects.** Figures saved before the walking stance keep their saved pose; a figure without pose values shows the rig's rest pose.
-- **More:** [Node Workspace](../Node-Workspace.md#stick-figures-and-rig-nodes) · [Effect system](../Effect-System.md) · [Styles and presets](../Effects.md#styles-and-presets).
+- **More:** [Node Workspace](../Node-Stick-Figures.md) · [Effect system](../Effect-System.md) · [Styles and presets](../Effects.md#styles-and-presets).
