@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-09",
+    "type": "new",
+    "title": "MasterSelects 3.5.8",
+    "description": "Projector tracks: right-click a video track and choose Use as Projector, and everything on it is projected onto your 3D model, with soft room light in the gaps; the Projector effect has the new control Room light. Joining a shared project from a browser inside another app, such as a messenger, now works: the editor checks whether the browser can store a project, falls back to temporary storage and says that the copy is not kept on this device, or tells you to open the link in Chrome or Safari, with Copy link. The message Project load failed now says what happened in plain words. The documentation was checked against the editor page by page and corrected.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
     "type": "fix",
     "title": "MasterSelects 3.5.7",
     "description": "Working together: pictures that were already computed for the RAM preview are thrown away when someone else changes the composition or when you undo in a shared project, so the preview no longer shows an outdated state. The README and several documentation pages were checked against the editor and corrected, among them the keyboard shortcuts for cutting and the pages on chat models and guest access.",
