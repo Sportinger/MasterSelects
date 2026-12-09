@@ -418,7 +418,7 @@ describe('TimelineContextMenu regenerate menu', () => {
 
     fireEvent.click(screen.getByText('Copy Effects'));
     fireEvent.click(screen.getByText('Copy Color'));
-    fireEvent.click(screen.getByText('Split at Playhead (C)'));
+    fireEvent.click(screen.getByText(/^Split at Playhead/));
     fireEvent.click(screen.getByText('Ripple Delete'));
     fireEvent.click(screen.getByText('Create Subcomposition'));
     fireEvent.click(screen.getByText('Delete Clip From Timeline'));
