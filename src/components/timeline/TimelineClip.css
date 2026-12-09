@@ -356,6 +356,7 @@
     touch-action: none;
   }
 
+  /* A finger's trim target; TRIM_TOUCH_SLOP_PX in utils/timelineNarrowClip.ts mirrors the 10 px. */
   .clip-interaction-shell .shell-trim-handle::before {
     content: "";
     position: absolute;

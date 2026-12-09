@@ -3,7 +3,7 @@ import { ClipKeyframeTicks as ClipKeyframeTickList } from '../components/ClipKey
 import { useClipKeyframeTickDrag } from '../hooks/useClipKeyframeTickDrag';
 import { retimeKeyframesForEdgeTrim } from '../../../utils/keyframeTrimAnchoring';
 import { computeTrimTiming } from '../utils/clipTrimTiming';
-import { compactClipEdgeGuardPx } from '../utils/timelineNarrowClip';
+import { compactClipEdgeGuardPx, trimEdgeTouchSlopPx } from '../utils/timelineNarrowClip';
 import { getClipShellKeyframeGroups } from '../utils/timelineTrackInteractionShellState';
 import type { ClipInteractionShellCommandContext, ClipInteractionShellCommands } from './types';
 import { isClipKeyframeBypassed } from '../../../services/nodeGraph/keyframePlaybackState';
@@ -82,7 +82,7 @@ export function ClipKeyframeTicks({ context, commands }: ClipKeyframeTicksProps)
       bypassedKeyframeIds={new Set((keyframe.keyframes ?? []).filter(kf => isClipKeyframeBypassed(ownerClip, kf)).map(kf => kf.id))}
       displayDuration={displayDuration}
       clipWidthPx={context.geometry.clip.width}
-      edgeGuardPx={compactClipEdgeGuardPx(context.geometry.clip.height, context.geometry.trimHandles?.left?.width ?? 0)}
+      edgeGuardPx={compactClipEdgeGuardPx(context.geometry.clip.height, context.geometry.trimHandles?.left?.width ?? 0, trimEdgeTouchSlopPx())}
       draggingKeyframeIds={keyframeGroupDrag?.keyframeIds}
       isTrackLocked={context.track.locked === true}
       formatTime={formatShellKeyframeTime}

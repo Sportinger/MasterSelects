@@ -227,6 +227,7 @@ export function buildTimelineTrackClipShellGeometry({
   clipVerticalInsetPx,
   shellHandleWidthPx,
   fadeHandleSizePx,
+  trimTouchSlopPx = 0,
   fade,
 }: {
   clip: Pick<TimelineTrackGeometryClip, 'startTime' | 'duration'>;
@@ -239,6 +240,8 @@ export function buildTimelineTrackClipShellGeometry({
   clipVerticalInsetPx: number;
   shellHandleWidthPx: number;
   fadeHandleSizePx: number;
+  /** Extra trim reach of a finger (`trimEdgeTouchSlopPx()`); 0 or omitted for mouse and pen. */
+  trimTouchSlopPx?: number;
   fade: TimelineTrackGeometryFadeState;
 }): ClipInteractionShellGeometry {
   const clipRect = clipGeometry
@@ -267,7 +270,7 @@ export function buildTimelineTrackClipShellGeometry({
   const { leftFadeHandleX, rightFadeHandleX } = keepFadeHandlesOffLowClipEdges({
     left: left + (fade.fadeInDuration > 0 ? fadeInPx - fadeHandleOffset : 0),
     right: left + width - (fade.fadeOutDuration > 0 ? fadeOutPx + fadeHandleOffset : fadeHandleSize),
-  }, { left, width, height, trimHandleWidth: trimW, fadeHandleSize });
+  }, { left, width, height, trimHandleWidth: trimW, fadeHandleSize, touchSlopPx: trimTouchSlopPx });
 
   return {
     clip: clipRect,

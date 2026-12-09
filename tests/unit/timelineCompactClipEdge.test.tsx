@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClipKeyframeTicks } from '../../src/components/timeline/components/ClipKeyframeTicks';
 import { buildTimelineTrackClipShellGeometry } from '../../src/components/timeline/utils/timelineTrackGeometryAdapter';
-import { COMPACT_CLIP_HEIGHT_PX, compactClipEdgeGuardPx } from '../../src/components/timeline/utils/timelineNarrowClip';
+import { COMPACT_CLIP_HEIGHT_PX, TRIM_TOUCH_SLOP_PX, compactClipEdgeGuardPx } from '../../src/components/timeline/utils/timelineNarrowClip';
 import type { ClipInteractionShellRect } from '../../src/components/timeline/interactionShell/types';
 
 // On low tracks (Audio Focus) the left edge of a clip was covered by the fade handle and keyframe
@@ -11,7 +11,7 @@ import type { ClipInteractionShellRect } from '../../src/components/timeline/int
 afterEach(cleanup);
 
 const INSET = 2;
-const geometry = (clipHeight: number, options: { width?: number; fadeIn?: number } = {}) => buildTimelineTrackClipShellGeometry({
+const geometry = (clipHeight: number, options: { width?: number; fadeIn?: number; touchSlop?: number } = {}) => buildTimelineTrackClipShellGeometry({
   clip: { startTime: 1, duration: (options.width ?? 300) / 60 },
   timeToPixel: time => time * 60,
   baseHeight: clipHeight + INSET * 2,
@@ -21,6 +21,7 @@ const geometry = (clipHeight: number, options: { width?: number; fadeIn?: number
   clipVerticalInsetPx: INSET,
   shellHandleWidthPx: 8,
   fadeHandleSizePx: 12,
+  trimTouchSlopPx: options.touchSlop ?? 0,
   fade: { fadeInDuration: options.fadeIn ?? 0, fadeOutDuration: 0 },
 });
 
@@ -34,6 +35,18 @@ describe('clip edges on low tracks', () => {
       expect(low.fadeHandles[edge], `${edge} fade handle`).toBeDefined();
       expect(overlaps(low.fadeHandles[edge], low.trimHandles[edge]), `${edge} fade covers the trim edge`).toBe(false);
     }
+  });
+
+  it('keeps the fade handles out of the wider trim target of a finger (TRIM_TOUCH_SLOP_PX) on low clips', () => {
+    const low = geometry(30, { touchSlop: TRIM_TOUCH_SLOP_PX });
+    const reach = (rect?: ClipInteractionShellRect) => rect && { ...rect, x: rect.x - TRIM_TOUCH_SLOP_PX, width: rect.width + 2 * TRIM_TOUCH_SLOP_PX };
+    for (const edge of ['left', 'right'] as const) {
+      expect(low.fadeHandles[edge], `${edge} fade handle`).toBeDefined();
+      expect(overlaps(low.fadeHandles[edge], reach(low.trimHandles[edge])), `${edge} fade covers the finger target`).toBe(false);
+    }
+    const narrow = geometry(30, { width: 80, touchSlop: TRIM_TOUCH_SLOP_PX });
+    expect(overlaps(narrow.fadeHandles.left, narrow.fadeHandles.right)).toBe(false);
+    expect(compactClipEdgeGuardPx(30, 8, TRIM_TOUCH_SLOP_PX)).toBe(22);
   });
 
   it('leaves fade handles of tall clips at the corners, where they never took the whole edge', () => {

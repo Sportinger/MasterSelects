@@ -32,9 +32,17 @@ export function isCompactClipHeight(clipHeightPx: number): boolean {
 /** Half the width of a keyframe tick's hit area (16 px). */
 const KEYFRAME_TICK_HALF_WIDTH_PX = 8;
 
+/** How far a finger's trim target reaches past the handle; keep in sync with `.shell-trim-handle::before` in TimelineClip.css. */
+export const TRIM_TOUCH_SLOP_PX = 10;
+
+/** The extra trim reach of the current primary pointer: TRIM_TOUCH_SLOP_PX for a finger, 0 for a mouse or pen. */
+export function trimEdgeTouchSlopPx(): number {
+  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? TRIM_TOUCH_SLOP_PX : 0;
+}
+
 /** How close to a clip edge a keyframe tick yields to the trim edge, in pixels; 0 on clips of normal height. */
-export function compactClipEdgeGuardPx(clipHeightPx: number, trimHandleWidthPx: number): number {
-  return isCompactClipHeight(clipHeightPx) ? trimHandleWidthPx / 2 + KEYFRAME_TICK_HALF_WIDTH_PX : 0;
+export function compactClipEdgeGuardPx(clipHeightPx: number, trimHandleWidthPx: number, touchSlopPx = 0): number {
+  return isCompactClipHeight(clipHeightPx) ? trimHandleWidthPx / 2 + touchSlopPx + KEYFRAME_TICK_HALF_WIDTH_PX : 0;
 }
 
 /**
@@ -43,10 +51,11 @@ export function compactClipEdgeGuardPx(clipHeightPx: number, trimHandleWidthPx: 
  */
 export function keepFadeHandlesOffLowClipEdges(
   fadeHandleX: { left: number; right: number },
-  clip: { left: number; width: number; height: number; trimHandleWidth: number; fadeHandleSize: number },
+  clip: { left: number; width: number; height: number; trimHandleWidth: number; fadeHandleSize: number; touchSlopPx?: number },
 ): { leftFadeHandleX: number; rightFadeHandleX: number } {
   if (!isCompactClipHeight(clip.height)) return { leftFadeHandleX: fadeHandleX.left, rightFadeHandleX: fadeHandleX.right };
-  const edgeZone = clip.trimHandleWidth / 2;
+  // With a finger the trim target reaches TRIM_TOUCH_SLOP_PX further into the clip; the fade handle starts after it.
+  const edgeZone = clip.trimHandleWidth / 2 + (clip.touchSlopPx ?? 0);
   return {
     leftFadeHandleX: Math.max(clip.left + edgeZone, fadeHandleX.left),
     rightFadeHandleX: Math.min(clip.left + clip.width - edgeZone - clip.fadeHandleSize, fadeHandleX.right),

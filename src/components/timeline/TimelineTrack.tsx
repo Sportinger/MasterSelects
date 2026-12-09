@@ -37,6 +37,7 @@ import {
   buildTimelineTrackHostGeometrySnapshot,
   buildTimelineTrackRangeShellRect,
 } from './utils/timelineTrackGeometryAdapter';
+import { trimEdgeTouchSlopPx } from './utils/timelineNarrowClip';
 import {
   type TimelinePaintFadeVisuals,
 } from '../../timeline';
@@ -425,6 +426,7 @@ function TimelineTrackComponent({
       activeShellSlotCounts,
     });
   }, [activeShellSlotCounts, domControlClips.length, track.id]);
+  const trimTouchSlopPx = trimEdgeTouchSlopPx();
   const getClipShellGeometry = (clip: typeof clips[number]): ClipInteractionShellGeometry => {
     return buildTimelineTrackClipShellGeometry({
       clip,
@@ -437,6 +439,7 @@ function TimelineTrackComponent({
       clipVerticalInsetPx: CLIP_SHELL_VERTICAL_INSET_PX,
       shellHandleWidthPx: CLIP_SHELL_HANDLE_WIDTH_PX,
       fadeHandleSizePx: CLIP_SHELL_FADE_HANDLE_SIZE_PX,
+      trimTouchSlopPx,
       fade: getClipFadeVisualState(clip),
     });
   };
