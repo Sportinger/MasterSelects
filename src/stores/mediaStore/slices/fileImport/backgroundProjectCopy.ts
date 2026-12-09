@@ -64,7 +64,7 @@ async function rebindReturnedClips(id: string, file: File, url: string, media: {
       restoreLinkedTimelineMedia(id, file, url, media);
     } else {
       const { updateTimelineClips } = await import('../fileManage/timelineClipReload');
-      await updateTimelineClips(id, file, { invalidateCaches: false, generateThumbnails: false });
+      await updateTimelineClips(id, file, { invalidateCaches: false, generateThumbnails: false, sameSource: true });
     }
   } catch (error) {
     log.warn('The timeline clips of media switched to their project copy could not be rebound; they reconnect on reload', { id, error });
