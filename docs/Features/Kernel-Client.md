@@ -210,6 +210,27 @@ socket, which issues or renews the cookie, so no retry is needed. A 101 response
 passed through unchanged; rebuilding it to attach a cookie threw for status 101 and showed
 up as Cloudflare error 1101.
 
+Which OpenAI models the app-server may use depends on the Codex account it is signed in
+with; the relay allows any OpenAI model. Production 3.7.1 answered Slow with "The
+'gpt-5.6-sol' model is not supported when using Codex with a ChatGPT account"
+(`model_not_found`, `model_not_in_accessible_catalog`). Such an answer, and a model
+provider the app-server lacks (Fast without `deepseek`), becomes one readable sentence
+(`FlashBoardDirectModelAvailability.ts`): the raw provider JSON stays in the log, a
+production build counts one diagnostic (`DirectModelUnavailable`, profile, model and
+provider codes, never the prompt), and the turn's reload snapshot is cleared. If no tool
+has run yet and the account is signed in, the chat sends the same request once to the next
+available choice (Slow, then Medium, then Fast; `flashBoardDirectModelFallback.ts`), greys
+the failed one for the session in every chat surface, and starts the answer with one
+sentence such as "Slow is not available on this server, so Medium answered." A guest
+session or a visitor without an account is never moved to another (possibly paid) model by
+itself: it gets "Slow is not available on this server right now. Sign in to use another
+model." as a `HostedChatAccessError`, so the chat and the start page show their Sign in
+action. For a signed-in account with nothing left to move on to, the sentence names what to
+use instead (`tests/unit/flashboardDirectModelFallback.test.ts`). The start page's Direct
+prompt always asks Slow and follows the same rule; its failure shows once, as the error
+message in the conversation, and counts only the transport's one diagnostic
+(`tests/unit/flashBoardChatBridgeRunner.test.tsx`, `tests/unit/landingChatFailure.test.tsx`).
+
 ## Public source boundary
 
 The editor carries bounded user requests, context, and deterministic tool contracts.

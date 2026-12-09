@@ -303,6 +303,7 @@ export function LandingPanel() {
       await runFlashBoardBridgeChatTurn({
         agentPath: 'direct-codex',
         conversationRef: directConversationRef,
+        directModelFallback: { advice: 'Choose another model in the chat of the editor.' },
         includeHistory: false,
         onKernelProgress: (progress) => onStatus?.({
           detail: progress.detail,

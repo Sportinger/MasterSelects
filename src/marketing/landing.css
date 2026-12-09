@@ -393,7 +393,36 @@
   overflow: hidden;
   padding: 0.32rem 0.62rem;
   text-overflow: ellipsis;
+  vertical-align: top;
   white-space: nowrap;
+}
+
+.landing-chat-failure-action {
+  background: rgba(255, 252, 245, 0.86);
+  border: 1px solid rgba(239, 86, 47, 0.34);
+  border-radius: 999px;
+  color: var(--landing-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin: 0.55rem 0 0 0.4rem;
+  padding: 0.32rem 0.8rem;
+  vertical-align: top;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.landing-chat-failure-action:hover {
+  background: rgba(255, 252, 245, 0.98);
+}
+
+.landing-chat-failure-action:focus {
+  outline: none;
+}
+
+.landing-chat-failure-action:focus-visible {
+  outline: 3px solid rgba(14, 124, 134, 0.3);
+  outline-offset: 3px;
 }
 
 .landing-review-prompt-mode {
