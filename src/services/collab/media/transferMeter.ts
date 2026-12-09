@@ -5,7 +5,7 @@ const TICK_MS = 500, LINGER_MS = 2000, SMOOTHING = 0.3;
 interface Entry extends Omit<MediaTransfer, 'perSecond'> { perSecond: number | null; fresh: number; lastAt: number }
 
 const describe = (ask: MediaAsk): Pick<MediaTransfer, 'kind' | 'media'> & { start?: number; total: number | null } =>
-  ask.kind === 'original' ? { kind: 'original', media: ask.media, start: ask.start, total: ask.size ?? null }
+  ask.kind === 'original' ? { kind: 'original', media: ask.media, start: ask.start + (ask.before ?? 0), total: ask.size ?? null }
     : ask.kind === 'piece' ? { kind: 'preview', media: ask.media, total: null }
       : ask.kind === 'export-part' ? { kind: 'export', media: null, start: ask.start, total: null }
         : { kind: 'data', media: null, total: null };

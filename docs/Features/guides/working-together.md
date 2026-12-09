@@ -201,8 +201,8 @@ If the original cannot come, the entry says why. Click it to read more:
 | **Tap to load** | you may be on mobile data; one tap loads the originals of this project |
 | **No space** | your device has too little free space |
 
-**3D models** have no preview. Up to 100 MB they also come through our relay. Numbered 3D sequences are not sent; point to
-them on your own disk with **Relink**.
+**3D models** have no preview. Up to 100 MB they also come through our relay. Numbered 3D sequences come with
+all their files, in a folder of their own.
 
 A card shows what is on its way and how fast. Click it to see each file and whose computer it comes from.
 

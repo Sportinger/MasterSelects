@@ -9,6 +9,7 @@ import { getEditorRepositorySession } from '../../project/repository/transaction
 import { isExportAsk, type MediaAnswerer } from './mediaExchange';
 import { RELAY_FILE } from './joinLoad';
 import { readPiece } from './pieceCache';
+import { frameFiles, framesOf, type FrameOffer } from './sequenceFrames';
 import { StreamMaker } from './streamMaker';
 
 const log = Logger.create('MediaOffer');
@@ -17,6 +18,7 @@ export interface MediaOffer {
   /** Pieces with the same version fit together. */ version: string;
   stream: (Omit<StreamInfo, 'video'> & { video: (Omit<NonNullable<StreamInfo['video']>, 'description'> & { description: number[] | null }) | null }) | null;
   /** Null where this line may not carry it. */ original: { name: string; type: string; size: number } | null;
+  /** Of a numbered 3D sequence; `original.size` is the sum. */ frames?: FrameOffer[];
   /** Size of the original, also when it cannot be sent. */ size?: number;
 }
 const makers = new Map<string, { file: File; maker: Promise<StreamMaker> }>();
@@ -70,8 +72,23 @@ export const answerMedia: MediaAnswerer = async (ask, direct, device) => {
     if (!file) return null;
     return { bytes: media.type === 'image' ? await still(file) : await (await makerFor(media, file)).make(ask.index) };
   }
-  const file = await ownFile(media);
+  let file = await ownFile(media);
   if (!file) return null;
+  if (framesOf(media)) {
+    const frames = frameFiles(media);
+    const size = frames?.reduce((sum, frame) => sum + frame.size, 0) ?? 0;
+    const allowed = direct || size <= RELAY_FILE;
+    if (!frames) return null;
+    if (ask.kind === 'info') {
+      const original = allowed ? { name: media.name, type: '', size } : null;
+      const offer: MediaOffer = { version: mediaVersion(media), stream: null, size, original, frames: frames.map(frame => ({ name: frame.name, size: frame.size })) };
+      return { data: offer as unknown as JsonValue };
+    }
+    // Editors up to 3.6.0 do not ask for frames.
+    file = allowed ? frames[ask.frame ?? -1] ?? null : null;
+    if (!file || ask.start < 0 || ask.start >= file.size) return null;
+    return { bytes: new Uint8Array(await file.slice(ask.start, Math.min(ask.end, ask.start + MAX_RANGE)).arrayBuffer()) };
+  }
   if (ask.kind === 'original') return (direct || mayUseRelay(media.type, file)) && ask.start >= 0 && ask.start < file.size ? { bytes: new Uint8Array(await file.slice(ask.start, Math.min(ask.end, ask.start + MAX_RANGE)).arrayBuffer()) } : null;
   let stream: MediaOffer['stream'] = null;
   if (media.type === 'video' || media.type === 'audio') {

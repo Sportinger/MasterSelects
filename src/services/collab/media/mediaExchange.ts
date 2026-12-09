@@ -8,7 +8,7 @@ import { PeerLinks, type RelayEvents } from '../peerLinks';
 /** `info`: what a device can offer. `piece`: a preview piece. `original`: bytes of the file itself; through the relay only small files without a preview version. */
 export type MediaAsk =
   | { kind: 'info'; media: string } | { kind: 'piece'; media: string; version: string; index: number }
-  | { kind: 'original'; media: string; start: number; end: number; /** Of the whole file, so both sides can show how far it is. */ size?: number } | { kind: 'artifact'; id: string } | ExportAsk;
+  | { kind: 'original'; media: string; start: number; end: number; /** Of the whole file, so both sides can show how far it is. */ size?: number; /** Of a numbered 3D sequence. */ frame?: number; /** Bytes of the frames before this one. */ before?: number } | { kind: 'artifact'; id: string } | ExportAsk;
 export const isExportAsk = (ask: MediaAsk): ask is ExportAsk => ask.kind.startsWith('export');
 export interface MediaReply { data?: JsonValue; bytes?: Uint8Array<ArrayBuffer> }
 /** `direct` is false when the line runs through the relay. */

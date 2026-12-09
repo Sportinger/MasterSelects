@@ -33,10 +33,10 @@ it.each([['desktop', ProjectLoadProgressOverlay], ['phone', PhoneBackgroundLoadS
   expect(screen.getByText('Loading 40 %')).toBeTruthy();
 });
 it('counts what comes at once apart from what comes while playing', () => {
-  const media = (value: object) => ({ type: 'media-aggregate', value }), files = [{ type: 'video', duration: 40, fileSize: 900 * MB }, { type: 'model', fileSize: 25 * MB }, { type: 'model', fileSize: 400 * MB }, { type: 'model', modelSequence: {} }, { type: 'video', liveInput: {} }];
+  const media = (value: object) => ({ type: 'media-aggregate', value }), files = [{ type: 'video', duration: 40, fileSize: 900 * MB }, { type: 'model', fileSize: 25 * MB }, { type: 'model', fileSize: 400 * MB }, { type: 'model', modelSequence: {}, fileSize: 120 * MB }, { type: 'video', liveInput: {} }];
   const load = (list: object[]) => joinLoad(new Map(list.map((value, index) => [String(index), media(value)])) as never);
   const relayed = joinLoad(new Map(files.map((value, index) => [String(index), media(value)])) as never, true);
-  expect(load(files)).toEqual({ files: 3, now: 1325 * MB, about: false, playing: 0, originals: true });
+  expect(load(files)).toEqual({ files: 4, now: 1445 * MB, about: false, playing: 0, originals: true });
   expect(relayed).toEqual({ files: 2, now: 25 * MB, about: false, playing: 40 * 2_096_000 / 8, originals: false });
   expect(load([{ type: 'image' }])).toMatchObject({ files: 1, about: true });
 });

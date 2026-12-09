@@ -26,7 +26,7 @@ export function joinLoad(entities: ReadonlyMap<string, EntityDTO>, relayed = fal
     if (type !== 'media-aggregate') continue;
     const media = value as unknown as Partial<ProjectMediaFile>,
       size = media.fileSize;
-    if (media.liveInput || media.modelSequence || media.gaussianSplatSequence) continue;
+    if (media.liveInput) continue;
     if (!relayed && size !== undefined && size <= DIRECT_FILE) load.now += size;
     else if (media.type === 'video' || media.type === 'audio')
       load.playing += ((media.duration ?? 0) * ((media.type === 'video' ? VIDEO_BITS : 0) + AUDIO_BITS)) / 8;

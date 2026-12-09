@@ -45,9 +45,13 @@ export function createInitialRestoredMediaSource(
     naturalDuration: serializedClip.naturalDuration,
     vectorAnimationSettings: serializedClip.vectorAnimationSettings,
     threeDEffectorsEnabled: serializedClip.threeDEffectorsEnabled ?? true,
-    modelSequence: restoredModelSource?.modelSequence,
-    modelPrimitiveIndex: restoredModelSource?.modelPrimitiveIndex,
-    modelMaterialSettings: restoredModelSource?.modelMaterialSettings,
+    // Without its file yet, a 3D clip keeps what was saved: the next save would otherwise drop it.
+    modelSequence: (restoredModelSource ?? serializedClip).modelSequence,
+    modelPrimitiveIndex: (restoredModelSource ?? serializedClip).modelPrimitiveIndex,
+    modelMaterialSettings: (restoredModelSource ?? serializedClip).modelMaterialSettings,
+    ...(serializedClip.gaussianSplatSequence ? { gaussianSplatSequence: serializedClip.gaussianSplatSequence } : {}),
+    ...(serializedClip.gaussianSplatSettings ? { gaussianSplatSettings: serializedClip.gaussianSplatSettings } : {}),
+    ...(serializedClip.gaussianBlendshapes ? { gaussianBlendshapes: serializedClip.gaussianBlendshapes } : {}),
   };
 }
 

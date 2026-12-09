@@ -95,7 +95,7 @@ export class NativeSceneRuntime {
   private strandPass = new StrandPass(() => this.host.requestRender?.());
   private flockPass: FlockPass;
   private readonly effectorCompute = new EffectorCompute();
-  private readonly modelRuntimeCache = new ModelRuntimeCache();
+  private readonly modelRuntimeCache = new ModelRuntimeCache(() => this.host.requestRender?.());
   private readonly lastRenderableModelSequenceUrls = new Map<string, string>();
   private readonly layerSpaceEffectRenderer = new LayerSpaceEffectRenderer();
   private slitScanSurfaces?: SlitScanSceneSurfaces;

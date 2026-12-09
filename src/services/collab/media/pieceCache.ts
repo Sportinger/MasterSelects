@@ -64,8 +64,12 @@ export async function hasAllPieces(version: string, pieces: number): Promise<boo
 export interface KeptOffer {
   offer: MediaOffer;
   from: string | null;
+  /** The project folder could not take the file: it stays in browser storage. */
+  browserOnly?: boolean;
 }
-export async function keepOffer(media: string, kept: KeptOffer): Promise<void> {
+export async function keepOffer(media: string, next: KeptOffer): Promise<void> {
+  const browserOnly = next.browserOnly ?? (await readOffer(media))?.browserOnly;
+  const kept: KeptOffer = { ...next, browserOnly };
   if (typeof caches !== 'undefined')
     await caches
       .open(LASTING)
