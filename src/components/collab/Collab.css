@@ -51,8 +51,8 @@
   .collab-dialog .collab-later { margin: 12px 0 0; }
   .collab-cloud { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; }
   .collab-cloud p { margin: 0 0 8px; }
-  .collab-cloud-accept { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .collab-cloud-handover { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .collab-dialog :is(.collab-cloud-accept, .collab-cloud-handover) { flex-direction: row; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .collab-dialog .collab-cloud-accept input { width: 14px; height: 14px; margin: 0; padding: 0; accent-color: var(--accent); }
   .collab-cloud-offer { margin-bottom: 8px; }
   .collab-network { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .collab-code { justify-self: center; width: 240px; max-width: 100%; border-radius: 4px; }

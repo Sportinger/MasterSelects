@@ -430,7 +430,13 @@ export function start(
         setState(state => ({
           messages: [
             ...state.messages,
-            { id: crypto.randomUUID(), text: 'The always-on cloud room is not available for this account.' },
+            {
+              id: crypto.randomUUID(),
+              text: 'The always-on cloud room is not available for this project.',
+              ...(hasCollabFeature('cloud')
+                ? { detail: 'Someone who manages it can switch on Keep in the cloud in People in this project.' }
+                : {}),
+            },
           ],
         }));
       },
