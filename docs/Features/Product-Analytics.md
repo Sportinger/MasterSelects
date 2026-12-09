@@ -45,7 +45,11 @@ before any other module evaluates. Sources:
   the ad-blocked analytics beacon stay warning breadcrumbs;
 - WebGPU uncaptured errors and device loss (`webgpu_uncapturederror`,
   `webgpu_device_lost`);
-- AI-generation lifecycle: provider processing/result, download, import.
+- AI-generation lifecycle: provider processing/result, download, import;
+- a production Codex Direct socket that fails before it opens (`direct_socket`,
+  component `direct-codex`, `reportDirectCodexUnavailable`): a fixed message
+  and the socket event only, never the prompt, so an outage of
+  `/api/direct-codex/ws` is one counted group instead of silent chat errors.
 
 Every runtime event carries message, error name, stack, `filename:line:column`,
 a cross-build fingerprint (normalized message plus top frame, with chunk hashes,
