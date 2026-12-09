@@ -5,6 +5,7 @@ import { resolveSceneClipCameraSettings, resolveSceneClipTransform } from '../..
 import { getInterpolatedClipLightSettings } from '../../utils/keyframeInterpolation';
 import { mergeLightClipSettings } from '../../types/light';
 import { nodePreviewTextureTap } from './NodePreviewTextureTap';
+import { withoutPicturePreview } from './sourcePreview';
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
 
 export function sceneValuePreview(request: PreviewRequest, clip: TimelineClip): PreviewFrame | Promise<PreviewFrame> {
@@ -14,7 +15,7 @@ export function sceneValuePreview(request: PreviewRequest, clip: TimelineClip): 
   const target = binding?.kind === 'scene-node' ? state.clips.find(value => value.id === binding.clipId) ?? clip : clip;
   const localTime = Math.max(0, request.time - target.startTime);
   const role = binding?.kind === 'scene-node' ? binding.role : 'transform';
-  if (role === 'render') return nodePreviewTextureTap.request(`scene:${target.id}`, request);
+  if (role === 'render') return withoutPicturePreview(request, target) ?? nodePreviewTextureTap.request(`scene:${target.id}`, request);
   const transform = resolveSceneClipTransform(target, localTime, request.time, state);
   const vector = (value: { x: number; y: number; z?: number }) => [value.x, value.y, value.z ?? 0].map(n => n.toFixed(2)).join(', ');
   let lines = [`Position ${vector(transform.position)}`, `Rotation ${vector(transform.rotation)}`, `Scale ${vector(transform.scale)}`];

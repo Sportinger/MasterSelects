@@ -1,5 +1,8 @@
 import type { NodeGraphNode, NodeGraphPort } from '../../types/nodeGraph';
 
+/** Card background behind every thumbnail; the Linux readback flattens transparent pixels onto it. */
+export const PREVIEW_BACKGROUND = { css: '#101214', rgb: [16, 18, 20] } as const;
+
 /** Runtime-only drawing messages. None of these resources enter project/history state. */
 export type PreviewDrawing =
   | { kind: 'material'; color: number[]; opacity: number; textured: boolean }
