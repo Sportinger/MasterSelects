@@ -228,6 +228,7 @@ export function MediaClassicListCell({
       return (
         <div
           className="media-col media-col-name"
+          data-import-waiting={mediaFile?.isImporting && mediaFile.importWaitingOn?.length ? mediaFile.importWaitingOn.join(', ') : undefined}
           style={{
             paddingLeft: `${4 + depth * 16}px`,
             width: nameColumnWidth,

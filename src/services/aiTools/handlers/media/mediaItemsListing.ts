@@ -100,6 +100,7 @@ export async function handleGetMediaItems(
           container: f.container,
           isImporting: f.isImporting === true,
           importProgress: f.importProgress ?? null,
+          ...(f.importWaitingOn?.length ? { importWaitingOn: [...f.importWaitingOn] } : {}),
           fileSize: f.fileSize ?? null,
           hasAudio: f.hasAudio ?? null,
           analysisStatus: f.analysisStatus ?? 'none',

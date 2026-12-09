@@ -200,6 +200,8 @@ export interface MediaFile extends MediaItem, MediaVideoTrackMetadata {
   externalOrigin?: ExternalMediaOrigin;
   // Import loading state
   isImporting?: boolean;
+  // Transient: import phases this import has waited on for too long right now (shown in the media panel).
+  importWaitingOn?: string[];
   // Transient: a copy into the project still running in the background ('copying') or failed ('failed',
   // reported through the project media copy notice). Never persisted; absent once the copy is durable.
   projectCopy?: 'copying' | 'failed';
