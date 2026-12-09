@@ -39,9 +39,14 @@ const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab
 /** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
 const opened = new Map<string, Map<number, Uint8Array>>();
-let refused: string | null = null, puts = 0, originals = false, lists = 0;
+let refused: string | null = null, puts = 0, originals = false, lists = 0, mediaOff = 0;
 vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
   const url = new URL(input, 'https://editor.test'), name = url.searchParams.get('name');
+  if (mediaOff) {
+    // Only reads and lists count: a pass of an earlier test may still be finishing its uploads.
+    if ((init.method ?? 'GET') === 'GET' && url.pathname.endsWith('/media')) mediaOff++;
+    return Response.json({ error: 'cloud_media_unavailable' }, { status: 404 });
+  }
   if ((init.method ?? 'GET') === 'GET' && !name) {
     lists++;
     const objects = [
@@ -167,10 +172,30 @@ describe('uploading the media of a shared project', () => {
       await vi.waitFor(() => expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' }), { timeout: 5000 });
       wakeCloudUpload();
       await vi.waitFor(() => expect(lists).toBe(3), { timeout: 5000 });
+      await vi.waitFor(() => expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' }), { timeout: 5000 });
     } finally {
       stop();
     }
   }, 20_000);
+
+  it('asks a server without media for this room once, not for every file, until it is woken', async () => {
+    mediaOff = 1;
+    try {
+      expect(await askCloud({ kind: 'info', media: 'other-1' })).toBeNull();
+      expect(await askCloud({ kind: 'info', media: 'other-2' })).toBeNull();
+      expect(await uploadCloudMediaNow()).toBeGreaterThan(0);
+      // One request in all: the first answer said this room has no media in the cloud.
+      expect(mediaOff).toBe(2);
+      expect(useCloudUpload.getState().status).toEqual({ state: 'off' });
+      // Switched on here: the server is asked again at once.
+      wakeCloudUpload();
+      await uploadCloudMediaNow();
+      expect(mediaOff).toBe(3);
+    } finally {
+      mediaOff = 0;
+      wakeCloudUpload();
+    }
+  });
 
   it('says why the cloud takes nothing, and stays quiet for people who do not upload', async () => {
     refused = 'credits_short';

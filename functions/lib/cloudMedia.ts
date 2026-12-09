@@ -37,6 +37,12 @@ export interface CloudMultipartUpload {
 }
 export interface CloudMediaEnv {
   COLLAB_FEATURES?: string;
+  /**
+   * While media in the cloud are tried out: comma-separated account ids (a secret, never in wrangler.toml). Only rooms
+   * paid by one of them use media in the cloud; for every other room everything behaves as if the part were off.
+   * Unset or empty: every room.
+   */
+  CLOUD_MEDIA_ACCOUNTS?: string;
   /** Upper limit per room in GB (default 1000), so one project cannot fill the bucket by mistake. */
   CLOUD_MEDIA_MAX_GB?: string;
 }
@@ -49,6 +55,27 @@ export const cloudMediaKey = (roomId: string, kind: CloudMediaKind, name: string
 export function isCloudMediaEnabled(env: Pick<Env, 'COLLAB_FEATURES'>): boolean {
   const features = readCollabFeatures(env.COLLAB_FEATURES);
   return features.includes('cloud') && features.includes('cloud-media');
+}
+/** The accounts of CLOUD_MEDIA_ACCOUNTS, or null when every room may use media in the cloud. */
+export function cloudMediaAccounts(env: Pick<CloudMediaEnv, 'CLOUD_MEDIA_ACCOUNTS'>): Set<string> | null {
+  const ids = (env.CLOUD_MEDIA_ACCOUNTS ?? '').split(',').map(id => id.trim()).filter(Boolean);
+  return ids.length ? new Set(ids) : null;
+}
+/**
+ * Whether this room uses media in the cloud: the part is on and, with CLOUD_MEDIA_ACCOUNTS set, the room is paid by an
+ * account on it. A room not kept in the cloud yet asks for `userId`, the person who would pay when switching it on.
+ */
+export async function cloudMediaFor(
+  env: Pick<Env, 'COLLAB_FEATURES'> & Pick<CloudMediaEnv, 'CLOUD_MEDIA_ACCOUNTS'>,
+  db: AppD1Database,
+  roomId: string,
+  userId?: string,
+): Promise<boolean> {
+  if (!isCloudMediaEnabled(env)) return false;
+  const accounts = cloudMediaAccounts(env);
+  if (!accounts) return true;
+  const row = await readCloudProject(db, roomId);
+  return row ? accounts.has(row.payer_user_id) : userId !== undefined && accounts.has(userId);
 }
 export function maxRoomBytes(env: CloudMediaEnv): number {
   const gb = Number(env.CLOUD_MEDIA_MAX_GB);

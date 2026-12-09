@@ -18,7 +18,7 @@ import {
   storedMediaBytes,
 } from '../../../../lib/cloudStorage';
 import { LEFT_CONTENT_DAYS, readEnforcement, readOnlyDate } from '../../../../lib/cloudEnforcement';
-import { isCloudMediaEnabled } from '../../../../lib/cloudMedia';
+import { cloudMediaFor } from '../../../../lib/cloudMedia';
 import { getCreditBalance } from '../../../../lib/credits';
 import { getCurrentUser, json, methodNotAllowed } from '../../../../lib/db';
 import type { AppContext, AppRouteHandler, Env } from '../../../../lib/env';
@@ -52,7 +52,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   const role = asked.ok ? (await asked.json() as { role?: string | null }).role ?? null : null;
   if (!role) return json({ error: 'not_a_member' }, { status: 403 });
 
-  const mediaOn = isCloudMediaEnabled(env);
+  const mediaOn = await cloudMediaFor(env, env.DB, roomId, user.id);
   const view = async (): Promise<CloudView> => {
     const row = await readCloudProject(env.DB, roomId);
     const measured = await measureCloudBytes(env, env.DB, roomId).catch(() => null);

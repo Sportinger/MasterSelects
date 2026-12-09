@@ -61,7 +61,7 @@ ENVIRONMENT = "preview"
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. The preview has the same ones as production.
 # Cloud storage (`cloud`): its daily run is the room worker's (workers/collab-room/wrangler.toml, PREVIEW_DB).
-# Media in the cloud (`cloud-media`) only here for now, not in production, until the phase 2 run passed.
+# Media in the cloud (`cloud-media`): here for every room (the secret CLOUD_MEDIA_ACCOUNTS stays unset).
 COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
@@ -109,7 +109,10 @@ ENVIRONMENT = "production"
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. Sharing by link, editing together, presence and preview media are always on.
 # Cloud storage (`cloud`) after its preview run; its daily run is the room worker's (workers/collab-room/wrangler.toml, DB).
-COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud"
+# Media in the cloud (`cloud-media`) while tried out: only for rooms paid by an account in the secret CLOUD_MEDIA_ACCOUNTS
+# (comma-separated account ids, `wrangler pages secret put CLOUD_MEDIA_ACCOUNTS`, never here). Unset, it is on for every
+# room. Needs migrations 0032 and 0033 on this database first.
+COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"

@@ -65,6 +65,8 @@ export interface Env {
   /** Media of shared projects in the cloud (functions/lib/cloudMedia.ts): R2 bucket with EU jurisdiction. */
   COLLAB_MEDIA?: CloudMediaBucket;
   CLOUD_MEDIA_MAX_GB?: string;
+  /** Secret: account ids that may use media in the cloud while it is tried out (functions/lib/cloudMedia.ts). */
+  CLOUD_MEDIA_ACCOUNTS?: string;
   COLLAB_RELAY_USAGE?: AppDurableObjectNamespace;
   /** 'on' lets people share projects. Absent: the editor offers no sharing. */
   COLLAB_SHARING?: string;

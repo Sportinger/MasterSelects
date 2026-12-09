@@ -19,8 +19,9 @@ RELAY_ROOM_LIMIT_MB = "2000"
 # the preview Pages project, which keep cloud_projects and the credits in different D1 databases. Its daily run
 # handles each database only while its part `cloud` is on: COLLAB_FEATURES with DB (production), and
 # PREVIEW_COLLAB_FEATURES with PREVIEW_DB (preview).
-# `cloud-media` (media in the cloud) only in the preview for now, like the Pages project.
-COLLAB_FEATURES = "cloud"
+# `cloud-media` (media in the cloud), like the Pages project. The daily run only measures and (with `delete`) removes
+# what is there; who may upload is decided by the Pages project (CLOUD_MEDIA_ACCOUNTS), so the worker needs no list.
+COLLAB_FEATURES = "cloud,cloud-media"
 PREVIEW_COLLAB_FEATURES = "cloud,cloud-media"
 # Enforcing the deadlines, per database (functions/lib/cloudEnforcement.ts): parts lock, notify, delete, mail.
 # All off. `delete` stays off everywhere until the large tests of phase 2 have passed. The operator message needs the

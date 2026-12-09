@@ -39,9 +39,27 @@ async function failure(response: Response | null): Promise<CloudMediaError> {
   return new CloudMediaError(body.error ?? 'failed', response.status);
 }
 
+/**
+ * Rooms whose server keeps no media in the cloud (the part is off, or the room is not on the list of accounts that try
+ * it out): asked again only after a while, so a project without them sends no request for every file it misses.
+ */
+const UNAVAILABLE_MS = 5 * 60_000;
+const unavailable = new Map<string, number>();
+const isUnavailable = ({ roomId }: CloudRoom): boolean => (unavailable.get(roomId) ?? 0) > Date.now();
+async function noteUnavailable(room: CloudRoom, response: Response): Promise<boolean> {
+  const body = (await response.clone().json().catch(() => ({}))) as { error?: string };
+  if (body.error !== 'cloud_media_unavailable') return false;
+  unavailable.set(room.roomId, Date.now() + UNAVAILABLE_MS);
+  return true;
+}
+/** Asks the server again at once (the cloud or the originals were switched on here). */
+export const forgetCloudMediaUnavailable = (roomId: string): boolean => unavailable.delete(roomId);
+
 /** Null when this server keeps no media in the cloud, or this person is no member. */
 export async function listCloudMedia(room: CloudRoom): Promise<CloudMediaList | null> {
+  if (isUnavailable(room)) return null;
   const response = await fetch(base(room), { credentials: 'same-origin', cache: 'no-store', headers: headersOf(room) }).catch(() => null);
+  if (response?.status === 404) await noteUnavailable(room, response);
   if (response?.status === 404 || response?.status === 403) return null;
   if (!response?.ok) throw await failure(response);
   return (await response.json()) as CloudMediaList;
@@ -49,9 +67,13 @@ export async function listCloudMedia(room: CloudRoom): Promise<CloudMediaList | 
 
 /** One object, or the bytes `start` to `end` (exclusive) of it. Null when it is not in the cloud. */
 export async function readCloudObject(room: CloudRoom, name: string, start?: number, end?: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (isUnavailable(room)) return null;
   const headers = headersOf(room, start === undefined ? {} : { Range: `bytes=${start}-${end === undefined ? '' : end - 1}` });
   const response = await fetch(`${base(room)}?name=${name}`, { credentials: 'same-origin', headers }).catch(() => null);
-  if (response?.status === 404) return null;
+  if (response?.status === 404) {
+    await noteUnavailable(room, response);
+    return null;
+  }
   if (!response?.ok) throw await failure(response);
   return new Uint8Array(await response.arrayBuffer());
 }

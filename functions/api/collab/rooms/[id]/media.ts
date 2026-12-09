@@ -11,6 +11,7 @@ import {
   abortOriginal,
   cloudMediaKey,
   completeOriginal,
+  cloudMediaFor,
   isCloudMediaEnabled,
   listCloudMedia,
   putOriginalPart,
@@ -59,6 +60,8 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   if (!isRoomId(roomId)) return json({ error: 'invalid_room' }, { status: 400 });
   const bucket = env.COLLAB_MEDIA;
   if (!isCloudMediaEnabled(env) || !env.COLLAB_ROOM || !bucket) return json({ error: 'cloud_media_unavailable' }, { status: 404 });
+  // While tried out, only rooms paid by an account of CLOUD_MEDIA_ACCOUNTS: for all others as if the part were off.
+  if (!(await cloudMediaFor(env, env.DB, roomId))) return json({ error: 'cloud_media_unavailable' }, { status: 404 });
   if (request.method !== 'GET' && request.headers.get('Origin') !== new URL(request.url).origin) {
     return json({ error: 'forbidden_origin' }, { status: 403 });
   }

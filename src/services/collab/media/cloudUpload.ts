@@ -14,6 +14,7 @@ import { getActiveProject } from '../editorCollab';
 import {
   CLOUD_MEDIA_REFUSALS,
   CloudMediaError,
+  forgetCloudMediaUnavailable,
   listCloudMedia,
   putCloudObject,
   readCloudObject,
@@ -177,6 +178,8 @@ async function uploadArtifacts(context: UploadContext, skipped: string[]): Promi
 
 /** What may go up changed (the cloud or the originals were switched on here): look now, not at the next round. */
 export function wakeCloudUpload(): void {
+  const roomId = getActiveProject()?.record?.roomId;
+  if (roomId) forgetCloudMediaUnavailable(roomId);
   wake?.();
 }
 

@@ -23,8 +23,9 @@ beforeAll(async () => {
       const role = user ? ROLES[user] ?? null : request.headers.get('X-Collab-Guest') ? 'view' : null;
       const COLLAB_ROOM = { idFromName: id => id, get: () => ({ fetch: async () => Response.json({ role }) }) };
       const features = request.headers.get('X-Test-Features') ?? env.COLLAB_FEATURES;
+      const accounts = request.headers.get('X-Test-Accounts') ?? '';
       const id = new URL(request.url).pathname.split('/').at(-2);
-      return onRequest({ request, env: { ...env, COLLAB_ROOM, COLLAB_FEATURES: features }, params: { id },
+      return onRequest({ request, env: { ...env, COLLAB_ROOM, COLLAB_FEATURES: features, CLOUD_MEDIA_ACCOUNTS: accounts }, params: { id },
         data: { user: user ? { id: user, email: user + '@test.invalid' } : null } });
     } };`;
   const { outputFiles } = await build({
@@ -72,6 +73,20 @@ describe('media of a shared project in the cloud', () => {
   beforeEach(async () => {
     for (const table of ['cloud_media_parts', 'cloud_media_objects', 'cloud_projects', 'credit_ledger']) await sql(`DELETE FROM ${table}`);
     await credits('ann', 1000);
+  });
+
+  it('is there only for rooms paid by an account on CLOUD_MEDIA_ACCOUNTS, while that list is set', async () => {
+    await inCloud('originals');
+    expect((await put('ann', 'p', 'preview', filled(64, 1))).status).toBe(200);
+    const only = (accounts: string) => ({ headers: { 'X-Test-Accounts': accounts } });
+    // Paid by ann: on the list, or no list at all.
+    expect((await call('cleo', only('ann, zoe'))).status).toBe(200);
+    expect((await call('cleo', { ...only('ann'), query: `?name=${name('p')}` })).status).toBe(200);
+    expect((await call('cleo', only(''))).status).toBe(200);
+    // Not on the list: as if the part were off, for reading and uploading alike.
+    expect(await call('ann', only('zoe'))).toMatchObject({ status: 404, body: { error: 'cloud_media_unavailable' } });
+    expect((await call('cleo', { ...only('zoe'), query: `?name=${name('p')}` })).status).toBe(404);
+    expect((await call('ann', { ...only('zoe'), method: 'PUT', query: `?name=${name('q')}&kind=preview`, body: filled(8, 2) })).status).toBe(404);
   });
 
   it('is not there while the part is off, and only members read', async () => {
