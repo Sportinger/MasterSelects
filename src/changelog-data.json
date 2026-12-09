@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "fix",
+    "title": "MasterSelects 3.6.5",
+    "description": "On the desktop you can mark a piece of sound again: Ctrl+drag in the waveform or the spectral view, double-click for the whole clip, Alt+R, or Mark Region in the clip menu; the same works for the bake region of a video clip, with mouse, pen and touch. Markers of existing sound edits are visible again, and clips with a region can be dragged by their body. Every export waits for sound-driven nodes, and the Export panel names clips that would render without their loudness. The Timeline documentation is corrected after a live check: selecting clips, stop markers, free run and multicam.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "fix",
     "title": "MasterSelects 3.6.4",
     "description": "The Timeline documentation is new: a short illustrated start page, the guides Your first edit and Editing ideas, and one page per topic instead of one very long page; old links lead to the right place. A 3D model clip keeps its image sequence when a composition is stored, also when the clip was opened before its file had arrived. Text in the project chat stays readable with every Custom and Crazy theme color and in the Resolve theme.",
     "section": "Release"
