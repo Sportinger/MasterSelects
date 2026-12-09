@@ -17,7 +17,7 @@ vi.mock('../../src/services/project/ProjectFileService', () => ({
     requiresProjectLocalMediaCopies: () => state.requiresCopies,
   },
 }));
-vi.mock('../../src/services/project/repository/lifecycle/editorRepositoryLifecycle', () => ({
+vi.mock('../../src/services/project/repository/lifecycle/activeRepositorySession', () => ({
   getActiveRepositorySession: () => state.session,
 }));
 vi.mock('../../src/services/project/repository/artifacts/RepositoryDomainPublication', () => ({

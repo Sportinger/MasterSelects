@@ -44,7 +44,12 @@ export async function captureFrameGrid(
   times: number[],
   columns: number,
   timelineStore: ReturnType<typeof useTimelineStore.getState>,
-  options: { settleMs?: number; mode?: PreviewCaptureMode } = {}
+  options: {
+    settleMs?: number;
+    mode?: PreviewCaptureMode;
+    /** Waits until every video layer shows `time` (e.g. waitForPreviewFrameReady); its answer is reported per frame. */
+    waitForFrame?: (time: number) => Promise<{ ready: boolean; missingLayers: readonly { clipId: string; reason: string }[]; reason?: string }>;
+  } = {}
 ): Promise<ToolResult> {
   // Cells follow the composition's aspect (a 9:16 frame is not squeezed into 16:9) within 320 px.
   const composition = useMediaStore.getState().getActiveComposition();
@@ -71,6 +76,7 @@ export async function captureFrameGrid(
 
   const originalPosition = timelineStore.playheadPosition;
   let hiddenTab = false;
+  const frameReady: { time: number; ready: boolean; missingLayers: readonly { clipId: string; reason: string }[]; reason?: string }[] = [];
 
   try {
     // Capture each frame
@@ -84,6 +90,7 @@ export async function captureFrameGrid(
       timelineStore.setPlayheadPosition(Math.max(0, time));
       renderHostPort.requestRender();
       const first = await nextPreviewFrame();
+      if (options.waitForFrame) frameReady.push({ time, ...(await options.waitForFrame(time)) });
       await waitForTimeout(settleMs);
       renderHostPort.requestRender();
       const second = await nextPreviewFrame();
@@ -146,6 +153,13 @@ export async function captureFrameGrid(
         gridSize: `${columns}x${rows}`,
         requestedMode: mode,
         ...(hiddenTab ? { hiddenTab } : {}),
+        ...(options.waitForFrame ? { frameReady } : {}),
+        ...(frameReady.some(frame => !frame.ready) ? {
+          warning: 'Not every video layer showed its moment in these frames: '
+            + frameReady.filter(frame => !frame.ready)
+              .map(frame => `${frame.time.toFixed(2)}s (${frame.reason ?? frame.missingLayers.map(layer => `${layer.clipId} ${layer.reason}`).join(', ')})`)
+              .join('; '),
+        } : {}),
         dataUrl,
       },
     };
