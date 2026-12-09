@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { segmentCount, type StreamInfo } from '../../../collab/media/streamFile';
+import { SEGMENT_SECONDS, segmentCount, type StreamInfo } from '../../../collab/media/streamFile';
 import { MAX_OBJECT_BYTES, type CloudMediaList } from '../../../collab/media/cloudFormat';
 import { CloudSeal, sealPiece, type CloudInfo } from '../../../collab/media/cloudSeal';
 import { hasCollabFeature } from '../../../stores/collabStore';
@@ -25,6 +25,8 @@ import { uploadOriginals } from './cloudOriginals';
 import { beginUploadFiles, clearUploadFiles, finishUploadFiles, showCloudTransfersOnce, updateUploadFile } from './cloudUploadFiles';
 
 const log = Logger.create('CloudUpload');
+/** A failure on this device that is not the cloud's answer; the details are in the log. */
+export const FAILED_HERE = 'Uploading stopped because of an error on this device. It is tried again in a minute.';
 /** No upload work while someone edited within this time, plays or exports. */
 const IDLE_MS = 4000,
   AGAIN_MS = 5 * 60_000,
@@ -141,6 +143,26 @@ export interface UploadContext {
   say(status: CloudUploadStatus): void;
 }
 
+/** A preview piece of one file could not be made. The info is in the cloud, so the original can still go up. */
+class PreviewFailed extends Error {
+  readonly info: CloudInfo;
+  readonly index: number;
+  readonly reason: unknown;
+  constructor(info: CloudInfo, index: number, reason: unknown) {
+    super(`Preview piece ${index + 1} could not be made`);
+    this.info = info;
+    this.index = index;
+    this.reason = reason;
+  }
+}
+/** Tries per preview piece in this tab: one each pass, then the file keeps its "could not be made" until a reload. */
+const PIECE_TRIES = 3;
+const pieceTries = new Map<string, number>();
+const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+/** What the person reads when a preview of one file could not be made. */
+export const previewProblem = (name: string, index: number): string =>
+  `A preview of ${name} could not be made at ${clock(index * SEGMENT_SECONDS)}. The other files continue.`;
+
 /** Info and preview pieces of one file. Returns the info, or null when the file has none to give. */
 async function uploadPreview(context: UploadContext, media: MediaFile, step: (done: number, total: number) => void): Promise<CloudInfo | null> {
   const { room, seal, have } = context;
@@ -161,8 +183,17 @@ async function uploadPreview(context: UploadContext, media: MediaFile, step: (do
     const name = await seal.pieceName(offer.version, index);
     if (have.has(name)) continue;
     if (!(await context.idle(() => step(index, pieces)))) return null;
-    const bytes = (await answerMedia({ kind: 'piece', media: media.id, version: offer.version, index }, true))?.bytes;
-    if (!bytes) throw new Error(`No preview piece ${index + 1} of ${media.name} could be made`);
+    // Making a piece can fail for this file alone (a frame that does not decode); sending it is the cloud's answer.
+    const tries = `${media.id}:${offer.version}:${index}`, tried = pieceTries.get(tries) ?? 0;
+    if (tried >= PIECE_TRIES) throw new PreviewFailed(info, index, new Error('Given up after earlier tries'));
+    let bytes: Uint8Array | undefined;
+    try {
+      bytes = (await answerMedia({ kind: 'piece', media: media.id, version: offer.version, index }, true))?.bytes;
+      if (!bytes) throw new Error('No bytes');
+    } catch (error) {
+      pieceTries.set(tries, tried + 1);
+      throw new PreviewFailed(info, index, error);
+    }
     await putCloudObject(room, name, 'preview', sealPiece(info.fileKey, name, bytes));
     have.add(name);
   }
@@ -238,11 +269,20 @@ export async function uploadCloudMediaNow(): Promise<number> {
     };
     const infos = new Map<string, CloudInfo>();
     for (const [filesDone, media] of files.entries()) {
-      const info = await uploadPreview(context, media, (done, total) => {
-        updateUploadFile(media.id, { stage: 'previews', done, total });
-        // The last call only closes the count: a file already in the cloud does not open the window.
-        if (done < total) context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone });
-      });
+      let info: CloudInfo | null;
+      try {
+        info = await uploadPreview(context, media, (done, total) => {
+          updateUploadFile(media.id, total ? { stage: 'previews', done, total } : { stage: 'previews', done: 0, total: 0, note: 'No preview needed' });
+          // The last call only closes the count: a file already in the cloud does not open the window.
+          if (done < total) context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone });
+        });
+      } catch (error) {
+        if (!(error instanceof PreviewFailed)) throw error;
+        // This file only: its line says so, the raw reason goes to the log, the others and its original go on.
+        log.warn(`A preview piece of ${media.name} could not be made (piece ${error.index + 1})`, error.reason);
+        updateUploadFile(media.id, { stage: 'waiting', problem: previewProblem(media.name, error.index) });
+        info = error.info;
+      }
       if (!current()) return AGAIN_MS;
       if (info) infos.set(media.id, info);
       else if (media.modelSequence || media.gaussianSplatSequence) {
@@ -253,14 +293,15 @@ export async function uploadCloudMediaNow(): Promise<number> {
     await uploadArtifacts(context, skipped);
     if (current() && list.upload.kinds.includes('original')) await uploadOriginals(context, files, infos);
     if (!current()) return AGAIN_MS;
-    finishUploadFiles();
+    finishUploadFiles(list.upload.kinds.includes('original'));
     say({ state: 'done', files: files.length, skipped });
     return AGAIN_MS;
   } catch (error) {
     log.warn('Uploading media to the cloud stopped', error);
-    const message =
-      error instanceof CloudMediaError ? error.message : `Uploading stopped: ${error instanceof Error ? error.message : String(error)}`;
-    if (current()) say({ state: error instanceof CloudMediaError && error.status === 0 ? 'failed' : 'refused', message });
+    // Only the cloud refuses (an answer with a reason); everything else is a failure here, said without internals.
+    const refused = error instanceof CloudMediaError && error.status > 0;
+    const message = error instanceof CloudMediaError ? error.message : FAILED_HERE;
+    if (current()) say({ state: refused ? 'refused' : 'failed', message });
     return FAILED_AGAIN_MS;
   }
 }

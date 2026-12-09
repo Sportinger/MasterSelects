@@ -18,6 +18,7 @@ describe('the line about media going into the cloud', () => {
     const status = { state: 'uploading', what: 'Originals', file: 'b.mov', done: 0, total: 1, files: 3, filesDone: 1 } as const;
     expect(summarizeCloudUpload(status, false, files, 123)).toEqual({
       state: 'uploading', files: 3, filesDone: 1, line: 'Uploading to cloud: 1 of 3 files', why: null, updatedAt: 123, bytesDone: 40, bytesTotal: 100,
+      percent: 40, problems: 0,
     });
     expect(summarizeCloudUpload({ state: 'waiting', why: 'Waits while you edit.' }, false, files, null)).toMatchObject({
       state: 'waiting', line: 'Uploading to cloud: 1 of 3 files', why: 'Waits while you edit.',

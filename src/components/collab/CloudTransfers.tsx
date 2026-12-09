@@ -8,13 +8,15 @@ import { formatBytes } from './formatBytes';
 const blurOnPointer = (event: PointerEvent<HTMLButtonElement>): void => event.currentTarget.blur();
 
 const stageText = (file: CloudFileUpload): string => {
+  const original = `Original ${formatBytes(file.done)} of ${formatBytes(file.total)}${file.left ? `, ${file.left} left` : ''}`;
+  if (file.problem) return file.stage === 'original' ? `${original}. Preview could not be made` : 'Preview could not be made';
   switch (file.stage) {
     case 'previews':
-      return `Previews ${file.done} of ${file.total}`;
+      return file.total ? `Previews ${file.done} of ${file.total}` : file.note ?? 'No preview needed';
     case 'original':
-      return `Original ${formatBytes(file.done)} of ${formatBytes(file.total)}${file.left ? `, ${file.left} left` : ''}`;
+      return original;
     case 'done':
-      return 'In the cloud';
+      return file.note ?? 'In the cloud';
     case 'skipped':
       return file.note ?? 'Stays on the devices';
     default:
@@ -22,6 +24,7 @@ const stageText = (file: CloudFileUpload): string => {
   }
 };
 const ORDER: Record<CloudFileUpload['stage'], number> = { original: 0, previews: 0, waiting: 1, skipped: 2, done: 3 };
+const rank = (file: CloudFileUpload): number => (file.problem ? -1 : ORDER[file.stage]);
 
 /**
  * The transfers window of a shared project: what goes into the cloud from this device, file by file, what waits and
@@ -37,7 +40,7 @@ export function CloudTransfers() {
   const waiting = Object.values(held);
   const problem = summary.state === 'refused' || summary.state === 'failed';
   if (!shown) return null;
-  const sorted = files.toSorted((a, b) => ORDER[a.stage] - ORDER[b.stage]);
+  const sorted = files.toSorted((a, b) => rank(a) - rank(b));
   return (
     <section className="media-transfers cloud-transfers" aria-label="Cloud transfers" data-testid="cloud-transfers">
       <div className="media-transfers-line">
@@ -55,7 +58,7 @@ export function CloudTransfers() {
       {summary.state !== 'off' && sorted.length > 0 && (
         <ul>
           {sorted.map(file => (
-            <li key={file.id}>
+            <li key={file.id} title={file.problem}>
               <span className="media-transfers-line">
                 <span className="media-transfers-name">{file.name}</span>
                 <small>{stageText(file)}</small>

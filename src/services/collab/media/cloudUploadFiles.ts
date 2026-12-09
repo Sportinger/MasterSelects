@@ -16,8 +16,10 @@ export interface CloudFileUpload {
   original?: boolean;
   /** Time left for the original at the speed so far. */
   left?: string;
-  /** Why a file is skipped. */
+  /** Why a file is skipped, or what holds for it (e.g. "No preview needed"). */
   note?: string;
+  /** Something went wrong with this file only, said as a sentence; the other files go on. */
+  problem?: string;
 }
 interface CloudUploadFilesStore {
   files: CloudFileUpload[];
@@ -27,10 +29,14 @@ interface CloudUploadFilesStore {
   open: boolean;
   /** The person closed the window during this pass: it does not open by itself again until the next one. */
   closedInPass: boolean;
+  /** The window shows only its one line; it folds itself after opening, until someone unfolds it in this pass. */
+  collapsed: boolean;
+  unfoldedInPass: boolean;
 }
-export const useCloudUploadFiles = create<CloudUploadFilesStore>(() => ({ files: [], updatedAt: null, open: false, closedInPass: false }));
+const EMPTY: CloudUploadFilesStore = { files: [], updatedAt: null, open: false, closedInPass: false, collapsed: false, unfoldedInPass: false };
+export const useCloudUploadFiles = create<CloudUploadFilesStore>(() => EMPTY);
 /** The store as it is now, for readers outside React (no store reads outside the sanctioned adapters). */
-let now: CloudUploadFilesStore = { files: [], updatedAt: null, open: false, closedInPass: false };
+let now: CloudUploadFilesStore = EMPTY;
 useCloudUploadFiles.subscribe(next => {
   now = next;
 });
@@ -41,9 +47,10 @@ export function beginUploadFiles(files: { id: string; name: string }[]): void {
   const before = new Map(now.files.map(file => [file.id, file]));
   useCloudUploadFiles.setState({
     closedInPass: false,
+    unfoldedInPass: false,
     files: files.map(({ id, name }) => {
       const known = before.get(id);
-      return known?.stage === 'done' ? { ...known, name } : { id, name, stage: 'waiting', done: 0, total: 0 };
+      return known?.stage === 'done' && !known.problem ? { ...known, name } : { id, name, stage: 'waiting', done: 0, total: 0 };
     }),
   });
 }
@@ -55,14 +62,26 @@ export function updateUploadFile(id: string, next: Partial<Omit<CloudFileUpload,
   const moved = after.stage === 'done' ? before.stage !== 'done' : after.done > before.done && after.stage === before.stage;
   useCloudUploadFiles.setState({ files: files.toSpliced(at, 1, after), updatedAt: moved ? Date.now() : updatedAt });
 }
-/** Every file whose previews are up and whose original is not asked for, or already there. */
-export function finishUploadFiles(): void {
+/**
+ * The end of a pass. With originals kept in the cloud every file is there now. Without them a file with previews is
+ * there as a preview, and one without (a 3D model, a document) stays on the devices: said, not "In the cloud".
+ */
+export function finishUploadFiles(originalsKept = true): void {
   for (const file of now.files) {
-    if (file.stage === 'waiting' || file.stage === 'previews' || file.stage === 'original') updateUploadFile(file.id, { stage: 'done', left: undefined });
+    if (file.stage !== 'waiting' && file.stage !== 'previews' && file.stage !== 'original') continue;
+    if (originalsKept || file.original) updateUploadFile(file.id, { stage: 'done', left: undefined });
+    else if (file.total > 0) updateUploadFile(file.id, { stage: 'done', note: 'Previews in the cloud; the original stays on the devices.' });
+    else updateUploadFile(file.id, { stage: 'skipped', note: 'Stays on the devices: originals are not kept in the cloud.' });
   }
 }
 export function clearUploadFiles(): void {
-  useCloudUploadFiles.setState({ files: [], open: false, closedInPass: false });
+  useCloudUploadFiles.setState({ files: [], open: false, closedInPass: false, collapsed: false, unfoldedInPass: false });
+}
+/** Folds the window to its line, or unfolds it; unfolding by hand keeps it open for the rest of the pass. */
+export function foldCloudTransfers(collapsed: boolean, byHand = true): void {
+  if (!collapsed && byHand) useCloudUploadFiles.setState({ collapsed: false, unfoldedInPass: true });
+  else if (!collapsed) useCloudUploadFiles.setState({ collapsed: false });
+  else if (byHand || !now.unfoldedInPass) useCloudUploadFiles.setState({ collapsed: true });
 }
 
 export function openCloudTransfers(open = true): void {
@@ -71,5 +90,5 @@ export function openCloudTransfers(open = true): void {
 /** Opens the window when an upload begins, unless the person closed it during this pass. */
 export function showCloudTransfersOnce(): void {
   const { open, closedInPass } = now;
-  if (!open && !closedInPass) useCloudUploadFiles.setState({ open: true });
+  if (!open && !closedInPass) useCloudUploadFiles.setState({ open: true, collapsed: false });
 }

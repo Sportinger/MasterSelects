@@ -11,13 +11,17 @@ vi.mock('../../src/services/collab/editorCollab', () => ({
   getActiveProject: () => ({ record, session: { follower: null, coordinator: { getEntities: () => entities } } }),
 }));
 const asked: string[] = [];
+/** A file whose second preview piece cannot be made, like a video whose decoder ends early. */
+const broken = vi.hoisted(() => ({ media: '' }));
 vi.mock('../../src/services/collab/media/mediaOffer', () => ({
-  answerMedia: async (ask: { kind: string; index?: number }) => {
+  answerMedia: async (ask: { kind: string; index?: number; media?: string }) => {
     asked.push(ask.kind === 'piece' ? `piece ${ask.index}` : ask.kind);
     if (ask.kind === 'info') {
       const original = { name: 'Interview.mp4', type: 'video/mp4', size: 9 };
-      return { data: { version: 'v1', stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original } };
+      const version = ask.media === broken.media ? 'v-broken' : 'v1';
+      return { data: { version, stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original } };
     }
+    if (ask.kind === 'piece' && ask.media === broken.media && ask.index === 1) throw new Error('No decoded source frame at 46.46666666666667.');
     if (ask.kind === 'piece') return { bytes: new TextEncoder().encode(`secret piece ${ask.index}`) };
     if (ask.kind === 'artifact') return { data: { artifactId: 'waves-1', mimeType: 'application/json' }, bytes: new TextEncoder().encode('secret waves') };
     return null;
@@ -31,11 +35,11 @@ vi.mock('../../src/stores/mediaStore', async () => {
 });
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
-const { pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
+const { FAILED_HERE, pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
   '../../src/services/collab/media/cloudUpload'
 );
 const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab/media/cloudSource');
-const { readCloudUploadSummary } = await import('../../src/services/collab/media/cloudUploadSummary');
+const { readCloudUploadSummary, summarizeCloudUpload } = await import('../../src/services/collab/media/cloudUploadSummary');
 const { openCloudTransfers, readCloudUploadFiles } = await import('../../src/services/collab/media/cloudUploadFiles');
 
 /** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
@@ -306,3 +310,42 @@ describe('originals in the cloud', () => {
   }, 60_000);
 });
 
+
+describe('one file whose preview cannot be made', () => {
+  it('keeps its own problem, while the other files, the analyses and every original go up', async () => {
+    stored.clear(); opened.clear(); refused = null; puts = 0; originals = true; asked.length = 0;
+    broken.media = 'bad';
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const bad = new NodeFile([new Uint8Array(3000)], 'Broken.mp4') as unknown as File;
+    const good = new NodeFile([new Uint8Array(2000)], 'Good.mp4') as unknown as File;
+    useMediaStore.setState({ files: [
+      { id: 'bad', name: 'Broken.mp4', type: 'video', file: bad, fileSize: 3000 },
+      { id: 'good', name: 'Good.mp4', type: 'video', file: good, fileSize: 2000 },
+    ] as never });
+    try {
+      await uploadCloudMediaNow();
+      const seal = await CloudSeal.create(record.key);
+      expect(stored.get(await seal.originalName('v-broken'))?.kind).toBe('original');
+      expect(stored.get(await seal.originalName('v1'))?.kind).toBe('original');
+      expect(stored.has(await seal.pieceName('v1', 2))).toBe(true);
+      expect(stored.has(await seal.artifactName('waves-1'))).toBe(true);
+      const summary = readCloudUploadSummary();
+      expect(summary).toMatchObject({ state: 'done', problems: 1, line: 'In the cloud, 1 with a problem' });
+      expect(summary.why).toContain('A preview of Broken.mp4 could not be made at 0:02. The other files continue.');
+      expect(summary.why).not.toMatch(/decoded|46\./);
+      expect(readCloudUploadFiles().files.find(file => file.id === 'bad')?.problem).toBeTruthy();
+      // Tried again in later passes, but not for ever.
+      for (let pass = 0; pass < 4; pass++) await uploadCloudMediaNow();
+      expect(asked.filter(kind => kind === 'piece 1').length).toBeLessThanOrEqual(4);
+    } finally {
+      broken.media = '';
+    }
+  });
+  it('says a failure on this device as a failure, without its internals, and a refusal only when the cloud refuses', () => {
+    const files = [{ id: 'a', name: 'a.mp4', stage: 'done' as const, done: 1, total: 1 }];
+    expect(summarizeCloudUpload({ state: 'failed', message: FAILED_HERE }, false, files, null)).toMatchObject({
+      state: 'failed', line: 'Cloud upload failed', why: FAILED_HERE,
+    });
+  });
+});

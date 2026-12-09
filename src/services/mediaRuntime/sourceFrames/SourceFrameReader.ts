@@ -2,6 +2,9 @@ import { createHevcFrameProvider, type HevcFrameProvider } from '../hevc/HevcFra
 import { ALL_FORMATS, BlobSource, EncodedPacketSink, Input, UrlSource, VideoSampleSink } from 'mediabunny';
 import type { VideoSample } from 'mediabunny';
 import { surfaceFrameIndex, type SurfaceFrameStamp } from '../../planarTracking/surfaceFrameReader';
+import { Logger } from '../../logger';
+
+const log = Logger.create('SourceFrames');
 
 export interface SourceFrameAsset { id: string; url: string; file?: File }
 /** Borrowed only for the synchronous frame callback. */
@@ -65,19 +68,41 @@ export async function openSourceFrameReader(asset: SourceFrameAsset, signal: Abo
       };
     }
     const sink = new VideoSampleSink(track);
+    // The packet index can list frames the decoder never presents: packets past the end of the edit list, or a last
+    // frame a decoder drops when it flushes. Once the decoder ends before such a frame, the last frame it did present
+    // stands in for everything after it, and the log says so once.
+    let decodedEnd = Infinity;
+    /** The last frame the decoder presents before `time`, looking back up to two seconds; null when there is none. */
+    const lastPresentedBefore = async (time: number): Promise<number | null> => {
+      await stop();
+      let found: number | null = null;
+      for await (const sample of sink.samples(Math.max(0, time - 2))) {
+        if (sample.timestamp < time - 0.6e-6) found = sample.timestamp;
+        sample.close();
+      }
+      return found;
+    };
     return {
       frames, rotation: track.rotation, width: track.displayWidth, height: track.displayHeight, close, idle: stop,
       async *read(times: readonly number[]): AsyncGenerator<SourceFrameSurface> {
         for (const time of times) {
           signal.throwIfAborted();
-          const target = frames[Math.max(0, surfaceFrameIndex(frames, time))].time;
+          let target = Math.min(frames[Math.max(0, surfaceFrameIndex(frames, time))].time, decodedEnd);
           // A distant seek must not decode everything between the two windows.
           if (!cursor || target <= lastTime + 0.6e-6 || target - lastTime > 1) {
             await stop(); cursor = sink.samples(target - 0.6e-6);
           }
           while (cursor) {
             const next = await cursor.next();
-            if (next.done) throw new Error(`No decoded source frame at ${target}.`);
+            if (next.done) {
+              const presented = decodedEnd === Infinity ? await lastPresentedBefore(target) : null;
+              if (presented === null) throw new Error(`No decoded source frame at ${target}.`);
+              decodedEnd = presented;
+              log.warn(`${asset.id}: the decoder ends at ${presented}s, before the indexed frame at ${target}s; later frames show the last decoded one.`);
+              target = presented;
+              await stop(); cursor = sink.samples(target - 0.6e-6);
+              continue;
+            }
             const sample = next.value;
             let frame: VideoFrame | undefined;
             try {
