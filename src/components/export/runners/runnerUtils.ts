@@ -13,6 +13,15 @@ export interface RunnerImageFormatOption {
 }
 
 /**
+ * Whether an export writes alpha. GIF follows its own Transparency switch (the
+ * video codec picked elsewhere in the panel has nothing to do with it); every
+ * other format keeps alpha only where it was asked for and is supported.
+ */
+export function exportKeepsAlpha(target: { gif: boolean; includeAlpha: boolean; gifTransparency?: boolean }): boolean {
+  return target.gif ? target.gifTransparency !== false : target.includeAlpha;
+}
+
+/**
  * The export readback is the compositor's accumulator: colour premultiplied by
  * alpha, i.e. colour over black. Formats that keep alpha (PNG, HAP Alpha,
  * ProRes 4444, FFV1, UT Video, DXV with alpha) store straight colour, and the

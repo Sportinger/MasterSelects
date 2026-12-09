@@ -11,6 +11,7 @@ import {
   getCodecsForContainer,
 } from '../../src/engine/ffmpeg';
 import { buildEncodeArgs } from '../../src/engine/ffmpeg/bridge/ffmpegEncodeArgs';
+import { exportKeepsAlpha } from '../../src/components/export/runners/runnerUtils';
 import {
   clampGifAlphaThreshold,
   clampGifBayerScale,
@@ -196,5 +197,14 @@ describe('Browser GIF encoder', () => {
     expect(isBrowserGifPaletteMode('global')).toBe(true);
     expect(isBrowserGifPaletteMode('per-frame')).toBe(true);
     expect(isBrowserGifPaletteMode('scene')).toBe(false);
+  });
+});
+
+describe('GIF transparency', () => {
+  it('follows the GIF Transparency switch, not the video codec picked elsewhere in the panel', () => {
+    expect(exportKeepsAlpha({ gif: true, includeAlpha: false, gifTransparency: true })).toBe(true);
+    expect(exportKeepsAlpha({ gif: true, includeAlpha: true, gifTransparency: false })).toBe(false);
+    expect(exportKeepsAlpha({ gif: false, includeAlpha: false, gifTransparency: true })).toBe(false);
+    expect(exportKeepsAlpha({ gif: false, includeAlpha: true })).toBe(true);
   });
 });
