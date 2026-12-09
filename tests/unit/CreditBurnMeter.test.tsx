@@ -55,8 +55,8 @@ describe('CreditBurnMeter', () => {
     expect(button).toHaveAttribute('data-credit-level', 'normal');
     expect(container.querySelector('.credit-burn-track')).toBeInTheDocument();
     expect(container.querySelector('.credit-burn-fill')).toHaveStyle({ transform: 'scaleX(0.5)' });
-    expect(container.querySelector('.credit-burn-status-default')).toHaveTextContent('user');
-    expect(container.querySelector('.credit-burn-status-account')).not.toBeInTheDocument();
+    expect(container.querySelector('.credit-burn-unit')).toHaveTextContent('credits');
+    expect(button).not.toHaveTextContent('user');
     expect(button).toHaveTextContent('100');
     expect(button).not.toHaveTextContent('RUN');
 
@@ -64,7 +64,7 @@ describe('CreditBurnMeter', () => {
     expect(useAccountStore.getState().dialog).toBe('account');
   });
 
-  it('keeps signed-out credits compact and opens Account', () => {
+  it('shows guest credits without a plan label and opens Account', () => {
     useAccountStore.setState({
       creditBalance: 400,
       creditMeterReference: 400,
@@ -76,7 +76,7 @@ describe('CreditBurnMeter', () => {
     const button = screen.getByRole('button', { name: /400 credits available.*open account/i });
 
     expect(button).toHaveTextContent('400');
-    expect(button).toHaveTextContent('Free');
+    expect(button).not.toHaveTextContent('Free');
     expect(button).not.toHaveTextContent('Sign in');
     fireEvent.click(button);
     expect(useAccountStore.getState().dialog).toBe('account');

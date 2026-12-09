@@ -1,29 +1,34 @@
 @layer components {
 .credit-burn-meter {
-  --credit-accent: rgba(89, 179, 255, 0.92);
-  --credit-accent-soft: rgba(65, 155, 235, 0.22);
+  --credit-accent: var(--credit-gold);
+  --credit-accent-soft: var(--credit-gold-dim);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   width: auto;
-  height: 28px;
+  height: 24px;
   min-width: 50px;
-  padding: 0 12px 2px;
+  padding: 0 11px 1px;
   overflow: visible;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid var(--credit-gold-border);
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
-  color: var(--text-primary);
+  background: var(--credit-gold-dim);
+  color: var(--credit-gold);
   cursor: pointer;
   isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
   transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .credit-burn-meter:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.055));
+  border-color: var(--credit-gold);
+  background: color-mix(in srgb, var(--credit-gold) 22%, transparent);
+}
+
+.credit-burn-meter:focus {
+  outline: none;
 }
 
 .credit-burn-meter:focus-visible {
@@ -57,41 +62,30 @@
   text-shadow: 0 0 7px rgba(255, 28, 64, 0.82);
 }
 
-.credit-burn-status {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  min-width: 0;
-  max-width: 96px;
-  align-items: center;
-  overflow: hidden;
-  color: rgba(255, 255, 255, 0.52);
-  font-size: 9px;
-  font-weight: 680;
-  letter-spacing: 0.055em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.credit-burn-status-default {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .credit-burn-value {
   position: relative;
   z-index: 2;
   display: flex;
   justify-content: center;
   min-width: 2ch;
-  padding: 0 2px;
-  color: rgba(255, 255, 255, 0.93);
-  font-size: var(--font-sm);
+  padding: 0 1px;
+  color: var(--credit-gold);
+  font-size: var(--font-md);
   font-variant-numeric: tabular-nums;
-  font-weight: 690;
+  font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 16px;
+}
+
+.credit-burn-unit {
+  position: relative;
+  z-index: 2;
+  color: var(--credit-gold);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  line-height: 16px;
+  opacity: 0.86;
+  white-space: nowrap;
 }
 
 .credit-burn-readable {
@@ -332,9 +326,9 @@
 }
 
 @keyframes credit-meter-heat {
-  0% { border-color: rgba(255, 255, 255, 0.11); box-shadow: 0 0 0 transparent; }
+  0% { border-color: var(--credit-gold-border); box-shadow: 0 0 0 transparent; }
   34% { border-color: var(--credit-accent); box-shadow: 0 0 14px var(--credit-accent-soft); }
-  100% { border-color: rgba(255, 255, 255, 0.11); box-shadow: 0 0 0 transparent; }
+  100% { border-color: var(--credit-gold-border); box-shadow: 0 0 0 transparent; }
 }
 
 @keyframes credit-edge-travel {
@@ -388,6 +382,10 @@
     min-width: 46px;
     padding-right: 10px;
     padding-left: 10px;
+  }
+
+  .credit-burn-unit {
+    display: none;
   }
 }
 

@@ -150,6 +150,11 @@
   --warning-light: var(--amber-400);
   --warning-dim: rgba(245, 158, 11, 0.15);
 
+  /* Credits (gold): toolbar credit pill, account and plans */
+  --credit-gold: #e7c873;
+  --credit-gold-dim: rgba(231, 200, 115, 0.14);
+  --credit-gold-border: rgba(231, 200, 115, 0.42);
+
   --info: var(--blue-300);
   --info-dim: rgba(96, 165, 250, 0.15);
 
@@ -366,6 +371,11 @@
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 [data-theme="light"] {
+  /* Credits (gold), darker for light backgrounds */
+  --credit-gold: #8a6a12;
+  --credit-gold-dim: rgba(138, 106, 18, 0.12);
+  --credit-gold-border: rgba(138, 106, 18, 0.4);
+
   /* Backgrounds */
   --bg-primary: #f5f5f5;
   --bg-secondary: #e8e8e8;

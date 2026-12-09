@@ -61,7 +61,7 @@ import { useToolbarViewActions } from './toolbar/useToolbarViewActions';
 import { useDevChatNotification } from './toolbar/useDevChatNotification';
 import { screenCaptureService } from '../../services/capture/ScreenCaptureService';
 import { ToolbarLiveStatus } from './toolbar/ToolbarLiveStatus';
-import { CreditBurnMeter } from './CreditBurnMeter';
+import { ToolbarAccount } from './toolbar/ToolbarAccount';
 import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
@@ -468,7 +468,7 @@ export function Toolbar({
         {!isEngineReady && !engineInitFailed && (
           <span className="status loading">{'\u25cb Loading...'}</span>
         )}
-        <CreditBurnMeter />
+        <ToolbarAccount />
       </div>
 
       {isSettingsOpen && <SettingsDialog onClose={closeSettings} />}
