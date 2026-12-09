@@ -75,9 +75,8 @@ export function useTimelineTrackClipTouchRowEvent({
     // Mouse input stays on the row's mouse handler for secondary-button tools.
     if (event.pointerType === 'mouse' || event.button !== 0) return;
     // The touch point decides, not the element the browser adjusted the touch onto (timelineTouchTarget.ts).
-    // A fade handle follows the mouse only, so a finger on it trims or moves like the clip under it.
     const target = elementUnderTouch(event);
-    if (isTimelineActiveTarget(target) && !target?.closest('[data-shell-fade-edge]')) return;
+    if (isTimelineActiveTarget(target)) return;
     // The row handles this touch: a control the browser moved it onto must not also get the tap's mouse events.
     if (isTimelineActiveTarget(event.target)) event.preventDefault();
     const hit = hitTestClipAtClientX(event.clientX, event.currentTarget);

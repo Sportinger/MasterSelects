@@ -14,6 +14,8 @@ cancels an Undo or Redo that is running, and it does not take away your Redo. Th
 lists them. Planner: `transaction/historyNavigationPlan.ts`; background writers wait for a running
 navigation with `coordinator.whenNavigationIdle()`. Test: `tests/unit/repositorySystemRevisionUndo.test.ts`.
 
+**A drag is one Undo step, from the press on.** A fade drag opens its step when the handle is pressed, before the first change (`historyStore/historyDragStep.ts`: an explicit gesture in a repository session, a history batch without one), so the first few pixels of the drag do not stay behind after Ctrl+Z, also for a finger and for the volume effect an audio fade adds. A lost window ends the drag like a release. Trim and move write once at the release; the curve keyframe drag already joins one step. Test: `tests/unit/dragGestureUndo.test.ts` (fade-in and fade-out with the mouse, fade-in with a finger, without a repository, curve keyframe).
+
 **Undo leaves your view alone.** What the repository stores per device (`workspace` in the field
 classification) never comes back through Undo or Redo, and changing it alone is no Undo step: track
 heights, zoom and scroll position, the panel layout, open media folders, the FlashBoard prompt draft, and

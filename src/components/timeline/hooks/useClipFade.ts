@@ -348,7 +348,15 @@ export function useClipFade({
       setClipFade(initialFade);
       clipFadeRef.current = initialFade;
 
+      // A finger or pen drags by pointer events (a touch sends no mousemove), only its own pointer counts.
+      const native = e.nativeEvent as Partial<PointerEvent>;
+      const fingerPointerId = native.pointerType && native.pointerType !== 'mouse' ? native.pointerId ?? null : null;
+      const ownPointer = (event: Event) => fingerPointerId === null || (event as PointerEvent).pointerId === fingerPointerId;
+      const moveType = fingerPointerId === null ? 'mousemove' : 'pointermove';
+      const upType = fingerPointerId === null ? 'mouseup' : 'pointerup';
+
       const handleMouseMove = (moveEvent: MouseEvent) => {
+        if (!ownPointer(moveEvent)) return;
         const fade = clipFadeRef.current;
         if (!fade) return;
 
@@ -402,7 +410,8 @@ export function useClipFade({
         clipFadeRef.current = updated;
       };
 
-      const handleMouseUp = () => {
+      const handleMouseUp = (upEvent?: Event) => {
+        if (upEvent && upEvent.type !== 'blur' && !ownPointer(upEvent)) return;
         const fade = clipFadeRef.current;
         const session = fadeDragSessionRef.current;
         if (fade && session?.hasAppliedUpdate) {
@@ -433,13 +442,16 @@ export function useClipFade({
         clipFadeRef.current = null;
         fadeKeyframeIdsRef.current = {};
         fadeDragSessionRef.current = null;
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener(moveType, handleMouseMove);
+        document.removeEventListener(upType, handleMouseUp);
+        document.removeEventListener('pointercancel', handleMouseUp);
         window.removeEventListener('blur', handleMouseUp);
       };
 
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener(moveType, handleMouseMove);
+      document.addEventListener(upType, handleMouseUp);
+      // The browser taking a finger over (scroll, long press) ends the fade with what it reached so far.
+      if (fingerPointerId !== null) document.addEventListener('pointercancel', handleMouseUp);
       // A lost window (app switch, file dialog) ends the drag like a release, so its undo step never stays open.
       window.addEventListener('blur', handleMouseUp);
     },

@@ -352,7 +352,8 @@
 }
 
 @media (pointer: coarse) {
-  .clip-interaction-shell .shell-trim-handle {
+  .clip-interaction-shell .shell-trim-handle,
+  .clip-interaction-shell .shell-fade-handle {
     touch-action: none;
   }
 

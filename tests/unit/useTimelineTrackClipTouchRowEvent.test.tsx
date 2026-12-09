@@ -106,11 +106,11 @@ describe('timeline clip touch target', () => {
     t.done();
   });
 
-  it('a finger really on the fade handle acts on the clip (the handle follows the mouse only)', () => {
+  it('leaves a finger really on the fade handle to the handle (it fades by finger)', () => {
     const t = setup();
     document.elementFromPoint = () => t.fade;
     t.down(t.fade);
-    expect(t.onClipMouseDown).toHaveBeenCalledTimes(1);
+    expect(t.onClipMouseDown).not.toHaveBeenCalled();
     t.done();
   });
 
