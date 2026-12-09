@@ -126,12 +126,14 @@ console.log(`media: ${wavName} ${wavSize} bytes (${parts} parts), ${pngName}, ma
 // --- People and the editor (as in check-cloud-storage.mjs) -----------------------------------------------------------
 const profiles = {};
 const open = new Set();
-async function person(name, login, { mobile = false } = {}) {
+async function person(name, login, { mobile = false, touch = false } = {}) {
   profiles[name] ??= mkdtempSync(path.join(tmpdir(), 'ms-cloud-media-'));
   const context = await chromium.launchPersistentContext(profiles[name], {
     channel: 'chrome',
     headless: true,
     viewport: { width: 1400, height: 850 },
+    // A tablet: touch and a phone-sized screen, in the full editor.
+    ...(touch ? { hasTouch: true, screen: { width: 390, height: 844 } } : {}),
     args: ['--mute-audio', '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'],
   });
   open.add(context);
@@ -155,11 +157,12 @@ async function person(name, login, { mobile = false } = {}) {
     }).catch(() => { entry.status = 0; });
   });
   page.on('pageerror', error => console.log(`      ${name} pageerror ${String(error).slice(0, 160)}`));
-  await context.addInitScript((onMobile) => {
+  await context.addInitScript(([onMobile, onTouch]) => {
     delete window.showDirectoryPicker;
     localStorage.setItem('ms.announcement.sharing', '1');
+    if (onTouch) localStorage.setItem('ms.phoneEditor.preferFullEditor', '1');
     if (onMobile) Object.defineProperty(navigator, 'connection', { value: { type: 'cellular', saveData: false }, configurable: true });
-  }, mobile);
+  }, [mobile, touch]);
   if (!login.cookies) {
     if (new URL(login.link).origin !== new URL(url).origin) throw new Error('The sign-in link belongs to another address than --url');
     await page.goto(login.link);
@@ -198,6 +201,20 @@ const section = async (who) => {
   return region;
 };
 const text = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ');
+/** Since 3.8.0 a cloud option is a card that is chosen first; before, its confirmation was open at once. */
+const choose = async (region, index) => {
+  const button = region.locator('.ms-share-tiers > li').nth(index).getByRole('button', { name: 'Choose' });
+  if (await button.count()) await button.click();
+};
+/** Pausing uploads: a switch "Upload from this device" since 3.8.0, before a button pair. */
+const uploads = async (who, on) => {
+  const box = await dialog(who), toggle = box.getByRole('switch', { name: /Upload from this device/ });
+  if (await toggle.count()) {
+    if ((await toggle.getAttribute('aria-checked')) !== String(on)) await toggle.click();
+  } else {
+    await box.getByRole('button', { name: on ? 'Continue uploading from this device' : 'Stop uploading from this device' }).click();
+  }
+};
 const newProject = async (who, title) => {
   await who.page.getByRole('button', { name: /New project/ }).first().click();
   await who.page.locator('form input').first().fill(title);
@@ -210,9 +227,18 @@ const share = async (who, access) => {
   const box = await dialog(who);
   if (await box.getByLabel(/Your name/).count()) await box.getByLabel(/Your name/).fill(who.name);
   await box.getByRole('button', { name: 'Share project' }).click();
-  await box.getByLabel('Access for the invitation').selectOption(access, { timeout: 30_000 });
-  await box.getByRole('button', { name: 'Create link' }).click({ timeout: 30_000 });
-  return box.getByLabel('Invitation link').inputValue();
+  const radio = box.locator(`input[name="ms-share-access"][value="${access}"]`);
+  // Since 3.8.0 the access is a choice of cards and the link is made by "Copy link".
+  if (await radio.waitFor({ timeout: 30_000 }).then(() => true, () => false)) {
+    await radio.check({ force: true });
+    await box.getByRole('button', { name: 'Copy link' }).click({ timeout: 30_000 });
+  } else {
+    await box.getByLabel('Access for the invitation').selectOption(access, { timeout: 30_000 });
+    await box.getByRole('button', { name: 'Create link' }).click({ timeout: 30_000 });
+  }
+  const field = box.getByLabel('Invitation link');
+  await field.waitFor({ timeout: 30_000 });
+  return field.inputValue();
 };
 const join = async (who, link) => {
   await editor(who);
@@ -267,11 +293,13 @@ try {
   // Editing access: a viewing link opens the review page, which loads no originals.
   link = await share(ann, 'edit');
   let region = await section(ann);
+  await choose(region, 1);
   await region.getByLabel('I accept these costs').check();
   await region.getByRole('button', { name: 'Keep in the cloud' }).click();
   await must('kept in the cloud, paid by Ann', async () => /Kept in the cloud/.test(await text(region)) && /paid by you/.test(await text(region)));
   room = ann.room;
   console.log(`      room ${room}`);
+  await choose(region, 2);
   await must('the dialog offers the originals with their costs', async () => /Keep the originals too\./.test(await text(region)));
   const offer = await text(region);
   check(/I hold the rights to this material/.test(offer) && /this month/.test(offer), 'rights and this month\'s cost are asked', offer.slice(0, 300));
@@ -284,13 +312,13 @@ try {
 
   console.log('2. previews and the original go up; stopping and editing hold the parts');
   await must('the first part of the original is stored', async () => partsDone(ann).length >= 1, 600_000);
-  await until('the dialog shows the progress in MB', async () => /of \d+ MB/.test(await text(region)), 20_000);
+  await until('the dialog shows the progress in MB', async () => /of \d+ MB/.test(await text(await dialog(ann))), 20_000);
   await shot(ann, 'media-2-progress');
-  await region.getByRole('button', { name: 'Stop uploading from this device' }).click();
+  await uploads(ann, false);
   const stoppedAt = performance.now() + 1500;
   await sleep(15_000);
   check(partsOf(ann).filter(entry => entry.at > stoppedAt).length === 0, 'no part starts while stopped', partsOf(ann).length);
-  await region.getByRole('button', { name: 'Continue uploading from this device' }).click();
+  await uploads(ann, true);
   await must('parts go on after continuing', async () => lastPartStart(ann) > stoppedAt, 60_000);
   // Typing: no new part starts while someone edits (one already running may finish).
   const typingFrom = performance.now() + 1500;
@@ -394,6 +422,23 @@ try {
   check(phoneKinds.includes('preview'), 'previews came from the cloud', [...new Set(phoneKinds)]);
   await shot(phone, 'media-4-phone');
   await leave(phone);
+
+  console.log('7b. Ben on a tablet without a known connection, alone: "Tap to load" brings the original from the cloud');
+  const tablet = await person('Ben tablet', accounts[1], { touch: true });
+  await join(tablet, link);
+  await must('the tablet has both files', async () => (await mediaFiles(tablet)).length >= 2, 120_000);
+  await closeGuide(tablet);
+  const coarse = await tablet.page.evaluate(() => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
+  if (check(coarse, 'the tablet counts as a phone-sized touch device', coarse)) {
+    const tap = tablet.page.getByRole('button', { name: /Tap to load/ }).or(tablet.page.getByText('Tap to load')).first();
+    await must('the WAV says "Tap to load"', async () => tap.isVisible(), 120_000);
+    const tabletRanges = () => tablet.requests.filter(entry => entry.method === 'GET' && entry.range).reduce((sum, entry) => sum + entry.bytes, 0);
+    check(tabletRanges() === 0, 'nothing of the original came before the tap', tabletRanges());
+    await shot(tablet, 'media-5-tablet-tap');
+    await tap.click();
+    await until('after the tap the whole original came from the cloud', async () => tabletRanges() >= wavSize, 900_000);
+  }
+  await leave(tablet);
 
   console.log('8. size and charge');
   ann = await person('Ann', accounts[0]);
