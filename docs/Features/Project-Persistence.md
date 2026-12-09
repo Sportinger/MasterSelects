@@ -224,7 +224,7 @@ writer lock (`lifecycle/movedProject.ts`). Renaming (also inside Save As and Kee
 browser) rewrites only the project root, so media carrying repository-internal
 source-identity proofs no longer abort these moves.
 
-Save As and Backup write every changed view to disk before they copy the project,
+Save As and Backup (on the phone, in the project tools) write every changed view to disk before they copy the project,
 and a copy gets its name before the editor opens it. A panel change or the guided
 tour running at that moment therefore cannot stop them.
 

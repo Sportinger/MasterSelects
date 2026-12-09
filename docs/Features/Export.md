@@ -48,7 +48,7 @@ FCPXML is a container choice of its own, under **Timeline**.
 From top to bottom:
 
 1. **Presets**: the **Preset** list holds the project's saved export settings; choosing one loads it. **Save** stores the current settings under a name, **Update** overwrites the selected preset. For a video export whose range holds storyboard scenes, a **Storyboard output** row follows (not while a batch is queued): **Normal video** (blocked while a scene has no accepted media) or **Animatic (slates + stills)**, which renders empty scenes as labelled slates.
-2. **Output**: **Same as composition** keeps resolution and frame rate in step with the active composition: open another composition and the export takes its size and frame rate. It is on in a new project. **Name** is the file name, **Container** chooses the deliverable, grouped as Video, Image, Audio and Timeline (`.fcpxml`), and **Method** chooses how a video is encoded.
+2. **Output**: **Same as composition** keeps resolution and frame rate in step with the active composition: open another composition and the export takes its size and frame rate. It is on in a new project. **Name** is the file name, **Container** chooses the deliverable, grouped as Video, Image, Audio and Timeline (`.fcpxml`), and **Method** chooses how a video is encoded. While others work on a shared project, **Render on** lets one of their computers render a video export; that person is asked first (**Allow** or **Not now**), and the finished file comes to you ([Working together](./guides/working-together.md#export)).
 3. **Video** (**Image** for a still or image sequence, **GIF** for an animated GIF): the switch in its header turns the picture off for an audio-only export. Below it: codec, resolution, frame rate, rate control and bitrate, and under **Alpha** the **Alpha Channel** and **Stacked Alpha** options. Animated GIF shows its palette controls here.
 4. **Audio**: the switch in its header turns sound off for a silent video. Below it: codec, sample rate, bitrate for compressed audio and **Normalize** under Processing. MP4 uses AAC; where the browser cannot encode AAC (Chrome on Linux, as in the picture), it falls back to Opus and the codec reads **OPUS (fallback)**. On Linux a banner also says so ([Linux: H.265 and AAC](#linux-h265-and-aac)).
 5. **Range & Summary** (closed at first): **Range** is **Full timeline** or **In / Out markers**, followed by the timecode, duration, frame count, output size and the estimated file size.
@@ -453,13 +453,14 @@ FCPXML export is available through the container chooser as `.fcpxml`.
 ### What It Exports
 
 - Timeline structure
-- Clip timing and track layout
-- Basic audio placement
+- Clip timing
+- Basic audio placement, with lanes for audio
 
 ### What It Does Not Export
 
 - Compositions are skipped
 - Text clips are skipped
+- Video track layout: the video clips of all tracks go into one spine without lanes, so overlapping clips do not keep their tracks
 - The XML points back to media by file reference, so it is an interchange file, not a self-contained rendered deliverable
 
 ### Limitation
