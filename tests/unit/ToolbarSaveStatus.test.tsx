@@ -108,6 +108,16 @@ describe('toolbar persistent save status', () => {
     expect(button().title).toContain('Choose Save to select a project folder');
   });
 
+  it('says when the browser may clear a project, because it refused to protect its storage', async () => {
+    vi.stubGlobal('navigator', { storage: { persisted: async () => false } });
+    openSession('opfs');
+    render(<ToolbarSaveStatus onSave={vi.fn()} onSaveAs={vi.fn()} onExportArchive={vi.fn()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(label()).toBe('Saved - Browser local, may be cleared');
+    expect(button().title).toContain('Move to a folder');
+    vi.unstubAllGlobals();
+  });
+
   it('disables saving for a read-only tab', () => {
     openSession('fsa', false);
     render(<ToolbarSaveStatus onSave={vi.fn()} />);
