@@ -436,7 +436,7 @@ copied into every project-context snapshot.
   surface; it is not yet part of the kernel's digest-pinned Fast V2 catalog
   (`KERNEL_PIN_PENDING_EDITOR_TOOL_NAMES`), which needs a lockstep kernel pin
   update, and it does not take one of the 128 provider slots of the FlashBoard
-  chat path. Details: [Media Panel](./Media-Panel.md#duplicating-compositions).
+  chat path. Details: [Media Panel](./Media-Internals.md#duplicating-compositions).
 - `getMediaItems` lists the whole media panel, subfolders included, with each
   file's `folderPath` and per-type `fileCounts`; `folderId` narrows it to one
   subtree, `recursive: false` restores the one-folder listing, and

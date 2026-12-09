@@ -868,7 +868,7 @@ This mode runs the existing tracking compute pass against the already prepared G
 
 Opaque WebCodecs/HTMLVideo export now matches preview coverage on GPU readback:
 soft dust and thin yarn RGB are not attenuated again by residual compositor alpha.
-See [Export](./Export.md) for the readback and stacked-alpha contracts.
+See [Export](./Export-Decoding-Internals.md) for the readback and stacked-alpha contracts.
 
 ### Sequential camera locks
 

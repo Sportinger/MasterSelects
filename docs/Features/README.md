@@ -200,14 +200,21 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 
 | Document | Description |
 |---|---|
-| [Media Panel](./Media-Panel.md) | Import flow, RAW-copy promotion, folders, compositions, and relinking |
+| [Media panel](./Media-Panel.md) | What the panel is for, three views, ideas and the way to the other media pages |
+| [Bring files in](./Media-Import.md) | Every way to import, the file types, Premiere projects and where files are kept |
+| [Sort and find](./Media-Organize.md) | Views, folders, colours, the letters in the list, Source Monitor and deleting |
+| [Missing files](./Media-Missing-Files.md) | Get files back that the browser cannot reach |
+| [Composition settings](./Media-Compositions.md) | Create a composition and change its size, frame rate and length |
 | [Proxies](./Proxy-System.md) | Proxy generation, on-disk frame layout, audio proxies, and warmup behavior |
 | [Scene-Cut Detection](./Scene-Cut-Detection.md) | Frame-accurate hard-cut detection during proxy generation and its timeline display |
 | [Media Discovery](./Media-Discovery.md) | Open-media catalogs, meme templates, source attribution, and local Native Helper web downloads |
 | [Media Downloads](./Download-Panel.md) | yt-dlp-backed downloads, platform mapping, and cookie retry behavior |
 | [Screen Capture](./Screen-Capture.md) | Screen/window/tab recording, audio mixing, recovery, and diagnostics; the WebCodecs crop/scale tier is currently disabled |
 | [Projects and saving](./Project-Persistence.md) | Continuous saving, project handoff, storage backends, media relinking, archives and recovery |
-| [Export](./Export.md) | The Export panel: WebCodecs Fast, HTMLVideo Precise, FFmpeg CPU and HAP GPU video, animated GIF, stills and image sequences, audio-only, FCPXML, and project presets |
+| [Export](./Export.md) | Your first video file, which file for what, and the way to the other export pages |
+| [The Export panel](./Export-Panel.md) | Every control from presets to the Export button, the four methods and batch export |
+| [Formats](./Export-Formats.md) | Video, transparent video, GIF, pictures, sound and FCPXML |
+| [When an export goes wrong](./Export-Problems.md) | Common problems, very long films and Linux codecs |
 | [Native Helper](./Native-Helper.md) | Local HTTP/WebSocket APIs, auth startup token, and helper-backed flows |
 
 <!-- planned:
@@ -313,6 +320,10 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Timeline internals](./Timeline-Internals.md) | Store, components, canvas drawing, large compositions and playback |
 | [Timeline edits: inside](./Timeline-Edit-Internals.md) | Clip types, edit operations, tools, multicam and parenting |
 | [Freeze, loop and warp: inside](./Timeline-Retiming-Internals.md) | The contracts of the three retiming modes |
+| [Export internals](./Export-Internals.md) | Panel behavior, disk exports, codecs, GIF, audio, image, HAP, FFmpeg and FCPXML paths |
+| [Fast and Precise export: inside](./Export-Decoding-Internals.md) | How the browser export reads, renders and encodes frames |
+| [Media panel internals](./Media-Internals.md) | Media store, views, compositions, proxies, context menu and drag types |
+| [Media import: inside](./Media-Import-Internals.md) | Import pipeline, project copies, saving and relinking |
 | [Timeline Rulers](./Timeline-Rulers.md) | Stacked multi-ruler lanes (time/timecode/frames/bars/tempo) via the **Rulers** checklist, TempoMap-driven bars+beats, and per-composition persistence |
 | [Transition Compositions](./Transition-Compositions.md) | Mapped-v3 transition source layout, templates, parity, and explicit legacy upgrades |
 | [Audio architecture](./Audio-Workstation.md) | Audio architecture, timeline detail mode, docked mixer, artifact refs, and analysis efficiency |
@@ -331,10 +342,6 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Playback Debugging](./Playback-Debugging.md) | Focused workflow for preview stalls, drift, and decode/render mismatches |
 | [LAN Device Testing](./LAN-Device-Testing.md) | HTTPS dev server for real iPad/phone testing over Wi-Fi — certificate rules (Apple's 398-day limit), device trust setup, and bridge access |
 | [Documentation Website](./Documentation-Site.md) | The /docs site: page sync, sidebar, page templates, media rules, build and hosting |
-
-<!-- planned:
-| [Media panel internals](./Media-Internals.md) | Import pipeline, media store and relinking internals |
--->
 
 ### Unpublished
 <!-- docs-sidebar: unpublished -->
