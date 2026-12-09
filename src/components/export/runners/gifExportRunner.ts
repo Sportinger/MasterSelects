@@ -6,7 +6,9 @@ import { FFmpegFrameRenderer } from '../exportHelpers';
 import {
   attachRenderSession,
   disposeRenderSession,
+  exportKeepsAlpha,
   getReadbackPixels,
+  straightenExportAlpha,
   type ExportRenderSessionFactory,
   type ExportRenderSessionRef,
 } from './runnerUtils';
@@ -119,6 +121,10 @@ export async function runBrowserGifExport(
 
         const frameCopy = new Uint8Array(pixels.length);
         frameCopy.set(pixels);
+        // The readback is premultiplied; GIF transparency keeps the remaining pixels with straight colour.
+        if (exportKeepsAlpha({ gif: true, includeAlpha: false, gifTransparency: input.gifTransparency })) {
+          straightenExportAlpha(frameCopy);
+        }
         frames.push(frameCopy);
 
         const percent = ((i + 1) / totalFrames) * 60;

@@ -1,7 +1,7 @@
 // Texture creation and caching for images and video frames
 
 import { Logger } from '../../services/logger';
-import { copyVideoFrameUpright, fitTextureSize, mustCopyVideo } from './gpuUploadGuard';
+import { cannotImportVideo, copyVideoFrameUpright, fitTextureSize, mustCopyVideo } from './gpuUploadGuard';
 import { SourceTextureCache } from './sourceTextureCache';
 import { getCanvasVersion } from '../../services/canvasVersion';
 import {
@@ -399,7 +399,11 @@ export class TextureManager {
       }
       entry.usedAt = now;
       if (entry.frame !== frame) {
-        copyVideoFrameUpright(this.device, frame, entry.texture, rotation);
+        // Importable apart from its alpha (externalTextureAlpha.ts): a straight GPU copy suffices.
+        const gpuCopy = rotation % 360 === 0 && !cannotImportVideo(this.device, frame)
+          && width === frame.displayWidth && height === frame.displayHeight;
+        if (gpuCopy) this.device.queue.copyExternalImageToTexture({ source: frame }, { texture: entry.texture }, [width, height]);
+        else copyVideoFrameUpright(this.device, frame, entry.texture, rotation);
         entry.frame = frame;
       }
     } catch (error) {

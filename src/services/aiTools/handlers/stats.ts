@@ -1,6 +1,7 @@
 import { useEngineStore } from '../../../stores/engineStore';
 import { slitScanPlaybackDiagnostics } from '../../../effects/time/slit-scan/playbackDiagnostics';
 import { getFlockGpuTimingSnapshot } from '../../../engine/flock/gpu/FlockGpuTimings';
+import { lastExternalTextureAlphaReport } from '../../../engine/texture/externalTextureAlpha';
 import { collectFlockGpuStats } from '../../render/flockGpuStats';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useMediaStore } from '../../../stores/mediaStore';
@@ -433,7 +434,9 @@ export async function handleGetStats(): Promise<ToolResult> {
   return {
     success: true,
     data: { ...collectSnapshot(), slitScanPlayback: slitScanPlaybackDiagnostics(),
-      flockGpu: collectFlockGpuStats(renderHostPort.getTelemetry(), useMediaStore.getState().activeCompositionId, getFlockGpuTimingSnapshot) },
+      flockGpu: collectFlockGpuStats(renderHostPort.getTelemetry(), useMediaStore.getState().activeCompositionId, getFlockGpuTimingSnapshot),
+      // How imported video frames deliver alpha on this device; frames with alpha are copied unless 'straight'.
+      externalTextureAlpha: lastExternalTextureAlphaReport() },
   };
 }
 

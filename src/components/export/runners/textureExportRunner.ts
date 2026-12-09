@@ -15,6 +15,7 @@ import {
   attachRenderSession,
   disposeRenderSession,
   forceOpaqueAlpha,
+  straightenExportAlpha,
   type ExportRenderSessionFactory,
   type ExportRenderSessionRef,
 } from './runnerUtils';
@@ -174,30 +175,34 @@ export async function runTextureExport(
       const layers = await frameRenderer.buildLayersAtTime(frameTime);
       const capture = await renderSession.renderFrame({ time: frameTime, layers });
 
-      let opaquePixels: Uint8Array | null = null;
-      if (!input.includeAlpha) {
+      // Own copy of the readback: opaque (colour over black), or with alpha straight
+      // colour (the readback is premultiplied; HAP Alpha stores straight colour and
+      // the DXV encoder premultiplies straight input itself).
+      let preparedPixels: Uint8Array | null = null;
+      if (!input.includeAlpha || capture.kind === 'rgba-pixels') {
         if (capture.kind === 'video-frame') {
-          opaquePixels = new Uint8Array(input.width * input.height * 4);
+          preparedPixels = new Uint8Array(input.width * input.height * 4);
           try {
-            await capture.frame.copyTo(opaquePixels, { format: 'RGBA' });
+            await capture.frame.copyTo(preparedPixels, { format: 'RGBA' });
           } finally {
             capture.frame.close();
           }
         } else {
-          opaquePixels = new Uint8Array(
+          preparedPixels = new Uint8Array(
             capture.pixels.buffer.slice(
               capture.pixels.byteOffset,
               capture.pixels.byteOffset + capture.pixels.byteLength,
             ),
           );
         }
-        forceOpaqueAlpha(opaquePixels);
+        if (input.includeAlpha) straightenExportAlpha(preparedPixels);
+        else forceOpaqueAlpha(preparedPixels);
       }
 
       if (gpuEncoder) {
         let blocks: Uint8Array;
-        if (opaquePixels) {
-          blocks = await gpuEncoder.encode({ pixels: opaquePixels });
+        if (preparedPixels) {
+          blocks = await gpuEncoder.encode({ pixels: preparedPixels });
         } else if (capture.kind === 'video-frame') {
           try {
             blocks = await gpuEncoder.encode(capture.frame);
@@ -210,8 +215,8 @@ export async function runTextureExport(
         pendingSamples.push(workerPool.packBlocks(blocks));
       } else {
         let pixels: Uint8Array;
-        if (opaquePixels) {
-          pixels = opaquePixels;
+        if (preparedPixels) {
+          pixels = preparedPixels;
         } else if (capture.kind === 'video-frame') {
           const frame = capture.frame;
           try {

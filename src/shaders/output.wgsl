@@ -59,8 +59,8 @@ fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
     let bg = select(dark, light, checker == 0u);
     let checkerColor = vec3f(bg);
 
-    // Blend composited content over checkerboard using alpha
-    let result = mix(checkerColor, color.rgb, color.a);
+    // The composited colour is premultiplied (colour over black): add it over the checkerboard.
+    let result = checkerColor * (1.0 - color.a) + color.rgb;
     return vec4f(result, 1.0);
   }
 
