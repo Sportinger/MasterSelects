@@ -1768,6 +1768,13 @@
   opacity: 1;
 }
 
+/* The file comes from another device: nothing is wrong. */
+.media-reconnect-button.noted {
+  border-color: var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
 .media-reconnect-button:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--danger) 76%, var(--border-color));
   background: color-mix(in srgb, var(--bg-hover) 74%, var(--danger) 26%);

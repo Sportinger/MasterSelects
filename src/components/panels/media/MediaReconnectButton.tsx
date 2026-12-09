@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 
-import { useCollabStore, useMediaNote } from '../../../stores/collabStore';
+import { TAP_TO_LOAD, useCollabStore, useMediaNote } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 
 type ReconnectState = 'idle' | 'reconnecting' | 'restored' | 'unavailable';
@@ -52,6 +52,12 @@ export function MediaReconnectButton({
     event.preventDefault();
     event.stopPropagation();
     if (state === 'reconnecting') return;
+    if (note?.preview || note?.label === TAP_TO_LOAD) {
+      event.currentTarget.blur();
+      if (note.label !== TAP_TO_LOAD) useCollabStore.setState((store) => ({ messages: [...store.messages, { id: crypto.randomUUID(), text: note.label, detail: note.detail }] }));
+      void import('../../../services/collab/media/sharedMedia').then(({ fetchOriginal }) => fetchOriginal(mediaFileId));
+      return;
+    }
 
     setState('reconnecting');
     try {
@@ -81,7 +87,7 @@ export function MediaReconnectButton({
   return (
     <button
       type="button"
-      className={`media-reconnect-button ${variant === 'overlay' ? 'overlay' : 'inline'} ${state}`}
+      className={`media-reconnect-button ${variant === 'overlay' ? 'overlay' : 'inline'} ${state}${note ? ' noted' : ''}`}
       aria-label={`${label} media file`}
       title={title}
       disabled={state === 'reconnecting'}

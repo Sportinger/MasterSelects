@@ -86,7 +86,7 @@ export function JoinDialog({ link, onClose, onSignIn, onJoined }: { link: string
       <form onSubmit={event => { void join(event); }}>
         <div className="collab-load">
           <span><strong>{load.files}</strong>{load.files === 1 ? 'file' : 'files'}</span>
-          {load.now > 0 && <span><strong>{load.about && '~'}{formatBytes(load.now)}</strong>now</span>}
+          {load.now > 0 && <span><strong>{load.about && '~'}{formatBytes(load.now)}</strong>{load.originals ? 'original files' : 'now'}</span>}
           {load.playing > 0 && <span><strong>~{formatBytes(load.playing)}</strong>while playing</span>}
         </div>
         {onMobileData() && <small>You are on mobile data.</small>}

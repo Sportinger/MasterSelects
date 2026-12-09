@@ -1,3 +1,4 @@
+import { useCollabStore } from '../../../../stores/collabStore';
 import type { DragEvent, MouseEvent, PointerEvent } from 'react';
 
 import type { Composition, MediaFile, ProjectItem } from '../../../../stores/mediaStore';
@@ -50,6 +51,7 @@ export function MediaGridItem({
   const isFolder = 'isExpanded' in item;
   const isMediaFile = isImportedMediaFileItem(item);
   const mediaFile = isMediaFile ? item : null;
+  const hasNote = useCollabStore(state => !!mediaFile && !!state.mediaNotes[mediaFile.id]);
   const isComposition = !isFolder && 'type' in item && item.type === 'composition';
   const isTrackingAsset = !isFolder && 'type' in item && item.type === 'tracking';
   const composition = isComposition ? (item as Composition) : null;
@@ -122,7 +124,7 @@ export function MediaGridItem({
               <span>{waveformProgress}%</span>
             </span>
           )}
-          {needsRelink && mediaFile ? (
+          {mediaFile && (needsRelink || hasNote) ? (
             <MediaReconnectButton mediaFileId={mediaFile.id} variant="overlay" />
           ) : null}
           {isTrackingAsset ? <TrackingAssetActions asset={item} /> : null}

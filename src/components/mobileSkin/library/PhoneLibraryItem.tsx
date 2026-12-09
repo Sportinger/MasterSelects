@@ -210,7 +210,8 @@ export function PhoneLibraryItem({ id, onBack, onDelete }: PhoneLibraryItemProps
               data-testid={IDS.relinkItem} onClick={() => relinkInput.current?.click()}>
               {mediaNeedsRelink(file) ? 'Missing – pick the file' : 'Replace the source file'}
             </button>
-            {shared && mediaNeedsRelink(file) && <p>{shared.label}. {shared.detail}</p>}
+            {shared && <p>{shared.label}. {shared.detail}</p>}
+            {shared && <button type="button" className="phone-lib__button" onPointerUp={event => event.currentTarget.blur()} onClick={() => { void import('../../../services/collab/media/sharedMedia').then(({ fetchOriginal }) => fetchOriginal(id)); }}>Load original</button>}
             <input ref={relinkInput} className="phone-lib__hidden-input" type="file" data-testid={IDS.relinkItemInput} onChange={(event) => void onRelinkFile(event)} />
             <div className="phone-lib__bar">
               <button type="button" className="phone-lib__button" data-testid={IDS.saveFile} onClick={() => void run(() => savePhoneSourceFile(id))}>
