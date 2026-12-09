@@ -185,13 +185,24 @@ at the same moment, the later one counts. The other person gets a note and can p
 
 You do not have to send your media around first.
 
-**Videos, sound and images** appear as a light preview, up to 1280 pixels wide. It is loaded piece by piece from the computer
-that has the file, as you play.
+**Everyone gets the original files.** They come by themselves over a direct connection, small ones first, and stay on your
+device: in the folder `Shared media` of your project, or in the browser if your copy is there. If someone leaves, loading goes
+on when they are back.
 
-**3D models** and other files without a preview come as a whole: up to 300 MB each over a direct connection, up to 100 MB
-through our relay. If one cannot come, its entry in the Media panel says why, for example **Needs direct line** or
-**Too large**. Point to the file on your own disk with
-**Relink** instead.
+**Until then you see a preview** of videos, sound and images, so you can start at once. The entry in the Media panel says
+**Preview** or, for example, **Original 40 %**. When nothing is written there, the original is here.
+
+If the original cannot come, the entry says why. Click it to read more:
+
+| Entry | Meaning |
+|---|---|
+| **From Ben** | Ben has the file and is not here right now |
+| **Needs direct line** | your networks allow no direct connection at the moment |
+| **Tap to load** | you may be on mobile data; one tap loads the originals of this project |
+| **No space** | your device has too little free space |
+
+**3D models** have no preview. Up to 100 MB they also come through our relay. Numbered 3D sequences are not sent; point to
+them on your own disk with **Relink**.
 
 A card shows what is on its way and how fast. Click it to see each file and whose computer it comes from.
 
@@ -467,7 +478,7 @@ often cannot keep a project. The join dialog then says so and offers **Copy link
 
 - **Someone must be there.** The project lives on your computers, not on a server. To receive new edits, one person who can
   edit and has an account must have it open. Alone, a guest can keep editing; the edits are sent later.
-- **Direct connection.** Original videos, the live picture and finished exports only travel directly between two computers.
+- **Direct connection.** Original videos, sound and images, the live picture and finished exports only travel directly between two computers.
   Some company and mobile networks do not allow that. Being in the same Wi-Fi usually helps.
 - **Relay.** Without a direct connection, edits, previews and smaller 3D models go through our relay. It carries up to
   2 GB per project and month.

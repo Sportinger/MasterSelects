@@ -1,3 +1,4 @@
+import { useCollabStore } from '../../../../stores/collabStore';
 import React from 'react';
 import type { Composition, MediaFile, ProjectItem, SolidItem, TextItem } from '../../../../stores/mediaStore';
 import { mediaNeedsRelink } from '../../../../services/project/relinkMedia';
@@ -84,6 +85,7 @@ export function MediaBoardNode({
   const isSelected = selectedIdSet.has(item.id);
   const isMediaFile = isImportedMediaFileItem(item);
   const mediaFile = isMediaFile ? item : null;
+  const hasNote = useCollabStore(state => !!mediaFile && !!state.mediaNotes[mediaFile.id]);
   const isLiveInput = Boolean(mediaFile?.liveInput);
   const [isVideoHoverPreviewActive, setIsVideoHoverPreviewActive] = React.useState(false);
   const [isVideoPosterReady, setIsVideoPosterReady] = React.useState(false);
@@ -433,7 +435,7 @@ export function MediaBoardNode({
             <span>{waveformProgress}%</span>
           </span>
         ) : null}
-        {mediaFile && mediaNeedsRelink(mediaFile) ? (
+        {mediaFile && (mediaNeedsRelink(mediaFile) || hasNote) ? (
           <MediaReconnectButton mediaFileId={mediaFile.id} variant="overlay" />
         ) : null}
       </div>

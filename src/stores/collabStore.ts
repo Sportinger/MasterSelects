@@ -12,7 +12,9 @@ export interface Rendering { device: string; name: string; kind: 'picture' | 'ex
 /** Someone wants this computer to work for them. */
 export interface RenderQuestion { id: string; name: string; kind: Rendering['kind']; guest: boolean }
 /** Why shared media is not here yet: a short label for the item and a sentence with what helps. */
-export interface MediaNote { label: string; detail: string }
+/** `preview`: a preview stands in for the file meanwhile. */
+export interface MediaNote { label: string; detail: string; preview?: boolean }
+export const TAP_TO_LOAD = 'Tap to load';
 /** Shared media on its way right now. `total` is null where nobody knows it, as for previews that come piece by piece. `media`: id in the project. */
 export interface MediaTransfer { id: string; direction: 'in' | 'out'; device: string; kind: 'preview' | 'original' | 'export' | 'data'; media: string | null; done: number; total: number | null; perSecond: number; relayed: boolean }
 interface CollabStore {
@@ -47,6 +49,8 @@ interface CollabStore {
   exportOn: string | null;
   /** By media id. */
   mediaNotes: Record<string, MediaNote>;
+  /** Missing files that were linked on this device, not received: only here can somebody find them. */
+  ownMissing: string[];
   renderQuestions: RenderQuestion[];
   rendering: Rendering[];
   /** Empty while no media moves. */
@@ -60,7 +64,7 @@ interface CollabStore {
   setDialog: (dialog: 'share' | 'join' | null, invitation?: string | null) => void;
   dismissMessage: (id: string) => void;
 }
-export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, mediaNotes: {}, transfers: [], renderQuestions: [], rendering: [], messages: [] } satisfies Partial<CollabStore>;
+export const COLLAB_IDLE = { roomId: null, connection: 'offline', member: null, waiting: 0, room: null, lanRoom: null, relayed: false, watchers: [], remotePicture: null, deviceId: null, pictureFrom: null, exportOn: null, mediaNotes: {}, ownMissing: [], transfers: [], renderQuestions: [], rendering: [], messages: [] } satisfies Partial<CollabStore>;
 export const ROLE_LABELS: Record<CollabRole, string> = { view: 'Can view', comment: 'Can comment', edit: 'Can edit', manage: 'Can manage' };
 
 const FEATURES_KEY = 'ms.collab.features';
@@ -79,9 +83,9 @@ export const useCollabStore = create<CollabStore>()(subscribeWithSelector(set =>
   dismissMessage: id => set(state => ({ messages: state.messages.filter(message => message.id !== id) })),
 })));
 
-/** What the Media panel says about a file that is not here yet, with the progress of its transfer. */
+/** What the Media panel says about a file whose original is not here yet, with the progress of its transfer. */
 export function useMediaNote(id: string): MediaNote | undefined {
   const note = useCollabStore(state => state.mediaNotes[id]);
   const percent = useCollabStore(state => { const loading = state.transfers.find(transfer => transfer.direction === 'in' && transfer.kind === 'original' && transfer.media === id); return loading?.total ? Math.floor(loading.done / loading.total * 100) : null; });
-  return note && percent !== null ? { ...note, label: `Loading ${percent} %` } : note;
+  return note && percent !== null ? { ...note, label: `${note.preview ? 'Original' : 'Loading'} ${percent} %` } : note;
 }

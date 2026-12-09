@@ -111,8 +111,9 @@ often block connections between devices.
 
 ## Media
 
-[How to use it](./guides/working-together.md#videos-sound-and-3d-models). Originals travel only over a direct connection;
-before an export the editor says which ones are missing. Files without a preview version, such as 3D models, also come
+[How to use it](./guides/working-together.md#videos-sound-and-3d-models). Every device ends up with the originals, which
+travel only over a direct connection; previews bridge the time until then. Before an export the editor says which originals
+are missing. Files without a preview version, such as 3D models, also come
 through the relay up to 100 MB.
 
 With a picture from another computer, moving pictures are small; as soon as you stop, the exact full picture follows. The
@@ -196,9 +197,12 @@ Only one tab computes the waveform of a source; the others read the saved one (`
 - Tabs of one browser hand each other the file itself (`media/tabFiles.ts`). Without sharing nothing else is used, also no service worker.
 - Media use WebRTC lines of their own, so they never delay edits. Any device of the room can answer.
 - A preview is an MP4 whose layout is fixed in advance: one slot of 1.5 MB per 2 seconds (`src/collab/media/streamFile.ts`). Only the filled part of a slot travels. `public/collab-media-sw.js` lets media elements read it and touches no other request.
+- Originals of all media come in the background (`bringOriginals`), small ones first, without a size limit (`DIRECT_FILE`), and not while a picture from another computer is shown. On mobile data, or on a phone that does not tell its kind of connection, files above 10 MB (`MOBILE_FILE`) wait for one tap per project. Free space is checked first. A copy for a folder goes through browser storage, so it briefly needs double space.
+- A received original is linked on this device only (`link`). A normal relink would reset the waveform and scene cuts for everybody.
+- The cache `collab-media-kept` holds received pictures and what was offered by whom. After a reload without the other person, pictures and completely received previews are shown again, and the item says whose file it is. The reconnect dialog only asks for files that were linked on this device (`ownMissing`).
 - Received pieces stay in the cache `collab-media-pieces` and are passed on. Originals go to `collab-originals` in browser storage; an interrupted copy continues.
 - The status card that shows project loading, also on the phone, names shared media on its way in both directions: file, speed and, for originals, percent; opened, it lists each file with preview or original, size, person and direct line or relay. `TransferMeter` measures at the media line and is the only source, also for the percentage in the Media panel. Other tabs get the list from the tab that holds the line. Previews come piece by piece and have no total. Test: `collabTransfers.test.tsx`.
-- 3D models and other files without a preview version only travel as originals: by themselves up to 300 MB over a direct line and up to 100 MB through the relay (`mayUseRelay`), never numbered sequences. If one cannot come, a message says why and what helps, and the item in the Media panel keeps the reason or the loading progress. Test: `collabMediaNotes.test.tsx`.
+- 3D models and other files without a preview version only travel as originals: by themselves over a direct line and up to 100 MB through the relay (`mayUseRelay`), never numbered sequences. If one cannot come, a message says why and what helps, and the item in the Media panel keeps the reason or the loading progress. Test: `collabMediaNotes.test.tsx`.
 - A file that exists only on another device so far does not stop the search for the other media, on opening or in the relink dialog. Test: `repositoryFilesMissing.test.ts`.
 - `isStandIn(file)` marks previews. Nothing may hash, copy, analyse or export them as the original.
 - Analyses and transcripts are fetched by artifact id and checked by hash. Files of the project's media folders are excluded.

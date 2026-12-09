@@ -1,3 +1,4 @@
+import { useCollabStore } from '../../../../stores/collabStore';
 import type { MouseEvent } from 'react';
 
 import type { MediaFile, ProjectItem } from '../../../../stores/mediaStore';
@@ -197,6 +198,7 @@ export function MediaClassicListCell({
   getProjectItemIconType,
   isProxyFrameCountComplete,
 }: MediaClassicListCellProps) {
+  const hasNote = useCollabStore(state => !!mediaFile && !!state.mediaNotes[mediaFile.id]);
   const importProgress = getItemImportProgress(item);
   const waveformProgress = getItemWaveformProgress(item);
 
@@ -283,7 +285,7 @@ export function MediaClassicListCell({
             isProxyFrameCountComplete={isProxyFrameCountComplete}
             longDashTitles
           />
-          {needsRelink && mediaFile ? (
+          {mediaFile && (needsRelink || hasNote) ? (
             <MediaReconnectButton mediaFileId={mediaFile.id} />
           ) : null}
         </div>

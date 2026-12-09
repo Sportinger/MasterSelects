@@ -33,7 +33,9 @@ function namePreview(names: string[]): string {
  * Allowed folders are searched without asking.
  */
 export function MediaReconnectHost() {
-  const offlineNames = useMediaStore(state => state.files.filter(mediaNeedsRelink).map(file => file.name).join('\n'));
+  // In a shared project, media of other people come by themselves; only files that were linked on this device are searched for.
+  const ownMissing = useCollabStore(state => state.roomId ? state.ownMissing : null);
+  const offlineNames = useMediaStore(state => state.files.filter(file => mediaNeedsRelink(file) && (!ownMissing || ownMissing.includes(file.id))).map(file => file.name).join('\n'));
   const offline = offlineNames ? offlineNames.split('\n').length : 0;
   const [session, setSession] = useState(getEditorRepositorySession());
   const [connecting, setConnecting] = useState(isLinkedMediaConnectionRunning());
