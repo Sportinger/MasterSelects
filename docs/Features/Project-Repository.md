@@ -14,6 +14,17 @@ cancels an Undo or Redo that is running, and it does not take away your Redo. Th
 lists them. Planner: `transaction/historyNavigationPlan.ts`; background writers wait for a running
 navigation with `coordinator.whenNavigationIdle()`. Test: `tests/unit/repositorySystemRevisionUndo.test.ts`.
 
+**Undo leaves your view alone.** What the repository stores per device (`workspace` in the field
+classification) never comes back through Undo or Redo, and changing it alone is no Undo step: track
+heights, zoom and scroll position, the panel layout, open media folders, the FlashBoard prompt draft, and
+the chosen export preset and batch job. Selections (clips, layer, keyframes, media, tracking asset) do
+come back with the edit, because they help after an Undo. In a repository session, activating the undone
+revision keeps the current track heights of the composition on screen (`editorProjectionActivation.ts`);
+without a repository, snapshot restore drops the same fields (`historyStore/historyViewState.ts`, track
+fields derived from `ProjectTrackFields` in `domains/trackViewFields.ts`), and `useGlobalHistory` records
+no step for them. Test: `tests/unit/undoViewState.test.ts` (both paths, plus a check that every captured
+workspace field is bound).
+
 ## Saving and recovery
 
 Content changes are saved continuously. **Ctrl/Cmd+S** waits for the current
