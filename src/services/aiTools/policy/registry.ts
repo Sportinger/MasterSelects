@@ -9,7 +9,7 @@ import type {
   ToolPolicyEntry,
 } from './types';
 import { isKernelEditorToolName } from '../editorToolCatalog';
-import { checkAgentAccessTool } from './agentAccessPolicy';
+import { checkAgentAccessTool, checkAgentRelayTool } from './agentAccessPolicy';
 const allCallers: CallerContext[] = ['chat', 'devBridge', 'console', 'internal'];
 const localFileCallers: CallerContext[] = ['chat', 'devBridge', 'console', 'internal'];
 const bridgeTelemetryCallers: CallerContext[] = ['chat', 'devBridge', 'console', 'internal'];
@@ -699,6 +699,7 @@ export function checkToolAccess(
     return { allowed: false, reason: `Unknown tool: ${name}` };
   }
   if (caller === 'agentAccess') return checkAgentAccessTool(name, policy);
+  if (caller === 'agentRelay') return checkAgentRelayTool(name, policy);
   const kernelEditorAccess = caller === 'kernel'
     && policy.allowedCallers.includes('chat')
     && isKernelEditorToolName(name);

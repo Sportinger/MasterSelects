@@ -5,6 +5,7 @@
 // path are read only through the Native Helper, which limits them to its allowed folders. A tool that is sensitive, touches local files or is closed to the chat stays shut until
 // it is reviewed and named in OPENED_SPECIAL_TOOLS, so a new diagnostic never opens by accident.
 import { AI_TOOLS } from '../definitions';
+import { getAgentRelayGrants, type AgentRelayGrant } from './agentRelayGrants';
 import type { ToolPolicyEntry } from './types';
 
 export type AgentAccessBlockCategory =
@@ -13,7 +14,10 @@ export type AgentAccessBlockCategory =
   | 'app-control'
   | 'development'
   | 'hosted-assistant'
-  | 'no-schema';
+  | 'no-schema'
+  | 'relay-local-files'
+  | 'relay-local-projects'
+  | 'relay-diagnostic-logs';
 
 export interface AgentAccessBlock {
   category: AgentAccessBlockCategory;
@@ -80,5 +84,62 @@ export function checkAgentAccessTool(name: string, policy: ToolPolicyEntry): { a
   const block = getAgentAccessBlock(name, policy);
   return block
     ? { allowed: false, reason: `Tool "${name}" is closed for agent access. ${block.reason}` }
+    : { allowed: true };
+}
+
+/**
+ * The relay (caller `agentRelay`) reaches the tab from the internet with a key that can leak. On top of
+ * the door's list it keeps shut what reads this computer or its logs, unless the person ticked the
+ * matching box when connecting: files by path through the Native Helper, project folders, logs. A
+ * leaked key alone never reads a local file.
+ */
+const RELAY_GRANTED_TOOLS: ReadonlyMap<string, AgentRelayGrant> = new Map([
+  ['listLocalFiles', 'localFiles'],
+  ['importLocalFiles', 'localFiles'],
+  ['listWorkspaceRoots', 'localProjects'],
+  ['grantWorkspaceRoot', 'localProjects'],
+  ['createLocalProject', 'localProjects'],
+  ['openLocalProject', 'localProjects'],
+  ['saveLocalProjectAs', 'localProjects'],
+  ['getLogs', 'diagnosticLogs'],
+  ['getRuntimeDiagnostics', 'diagnosticLogs'],
+  ['clearRuntimeDiagnostics', 'diagnosticLogs'],
+]);
+
+const RELAY_BLOCKS: Record<AgentRelayGrant, AgentAccessBlock> = {
+  localFiles: {
+    category: 'relay-local-files',
+    reason: 'Over the relay it stays shut: it reads files of this computer by path. The person can allow it when connecting the agent.',
+  },
+  localProjects: {
+    category: 'relay-local-projects',
+    reason: 'Over the relay it stays shut: it reaches project folders on this computer. The person can allow it when connecting the agent.',
+  },
+  diagnosticLogs: {
+    category: 'relay-diagnostic-logs',
+    reason: 'Over the relay it stays shut: logs can name files and projects of this computer. The person can allow it when connecting the agent.',
+  },
+};
+
+export function getAgentRelayToolGrant(name: string): AgentRelayGrant | null {
+  return RELAY_GRANTED_TOOLS.get(name) ?? null;
+}
+
+/** Why the relay keeps a tool shut, or null when it may run with the grants of the current connection. */
+export function getAgentRelayBlock(
+  name: string,
+  policy: ToolPolicyEntry,
+  grants: ReadonlySet<AgentRelayGrant> = getAgentRelayGrants(),
+): AgentAccessBlock | null {
+  const doorBlock = getAgentAccessBlock(name, policy);
+  if (doorBlock) return doorBlock;
+  const grant = RELAY_GRANTED_TOOLS.get(name);
+  return grant && !grants.has(grant) ? RELAY_BLOCKS[grant] : null;
+}
+
+export function checkAgentRelayTool(name: string, policy: ToolPolicyEntry): { allowed: boolean; reason?: string } {
+  const block = getAgentRelayBlock(name, policy);
+  return block
+    ? { allowed: false, reason: `Tool "${name}" is closed for the agent relay. ${block.reason}` }
     : { allowed: true };
 }

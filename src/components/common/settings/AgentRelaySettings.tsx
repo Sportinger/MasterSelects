@@ -1,0 +1,102 @@
+import { useState, useSyncExternalStore, type MouseEvent } from 'react';
+import {
+  connectAgentRelay,
+  disconnectAgentRelay,
+  getAgentRelaySnapshot,
+  hideAgentRelayKey,
+  subscribeAgentRelay,
+} from '../../../services/aiTools/agentAccess/relayConnector';
+import type { AgentRelayGrant } from '../../../services/aiTools/policy/agentRelayGrants';
+import './AgentRelaySettings.css';
+
+const releasePointerFocus = (event: { currentTarget: HTMLElement }) => event.currentTarget.blur();
+
+function CopyRow({ label, value, testId }: { label: string; value: string; testId: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    void navigator.clipboard?.writeText(value).then(() => setCopied(true), () => setCopied(false));
+  };
+  return (
+    <div className="settings-row agent-relay-copy-row">
+      <span className="settings-label">{label}</span>
+      <code className="agent-relay-value" data-testid={testId}>{value}</code>
+      <button type="button" className="settings-button" onClick={copy} onPointerUp={releasePointerFocus}>
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+  );
+}
+
+function expiryText(expiresAt: number | null): string {
+  if (expiresAt === null) return '';
+  return ` The key ends at ${new Date(expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} at the latest.`;
+}
+
+/** Connect an agent that is not in this browser: over the relay on masterselects.com, with a key. */
+export function AgentRelaySettings() {
+  const relay = useSyncExternalStore(subscribeAgentRelay, getAgentRelaySnapshot, getAgentRelaySnapshot);
+  const [grants, setGrants] = useState<ReadonlySet<AgentRelayGrant>>(new Set());
+  const active = relay.status === 'connecting' || relay.status === 'connected' || relay.status === 'reconnecting';
+
+  const toggleGrant = (grant: AgentRelayGrant, on: boolean) => {
+    const next = new Set(grants);
+    if (on) next.add(grant); else next.delete(grant);
+    setGrants(next);
+  };
+  // The browser's own click travels along: a script cannot connect an agent by clicking this.
+  const connect = (event: MouseEvent<HTMLButtonElement>) => { void connectAgentRelay(event.nativeEvent, grants); };
+
+  return (
+    <div className="agent-relay-settings" data-testid="agent-relay-settings">
+      <div className="settings-row">
+        <span className="settings-label">Connect an agent from anywhere</span>
+        {active
+          ? <button type="button" className="settings-button" data-testid="agent-relay-disconnect" onClick={() => disconnectAgentRelay()} onPointerUp={releasePointerFocus}>Disconnect</button>
+          : <button type="button" className="settings-button" data-testid="agent-relay-connect" onClick={connect} onPointerUp={releasePointerFocus}>Connect agent</button>}
+      </div>
+      {!active && (
+        <>
+          <label className="settings-row">
+            <span className="settings-label">Also allow files on this computer (Native Helper)</span>
+            <input type="checkbox" className="settings-checkbox" checked={grants.has('localFiles')}
+              onChange={(event) => toggleGrant('localFiles', event.target.checked)} />
+          </label>
+          <label className="settings-row">
+            <span className="settings-label">Also allow project folders on this computer</span>
+            <input type="checkbox" className="settings-checkbox" checked={grants.has('localProjects')}
+              onChange={(event) => toggleGrant('localProjects', event.target.checked)} />
+          </label>
+          <label className="settings-row">
+            <span className="settings-label">Also allow logs and runtime diagnostics</span>
+            <input type="checkbox" className="settings-checkbox" checked={grants.has('diagnosticLogs')}
+              onChange={(event) => toggleGrant('diagnosticLogs', event.target.checked)} />
+          </label>
+        </>
+      )}
+      {relay.mcpUrl && <CopyRow label="MCP address" value={relay.mcpUrl} testId="agent-relay-url" />}
+      {relay.agentKey && (
+        <>
+          <CopyRow label="Agent key" value={relay.agentKey} testId="agent-relay-key" />
+          <CopyRow
+            label="Claude Code"
+            value={`claude mcp add --transport http masterselects ${relay.mcpUrl ?? ''} --header "Authorization: Bearer ${relay.agentKey}"`}
+            testId="agent-relay-snippet"
+          />
+          <div className="settings-row">
+            <span className="settings-hint">Shown once. Copy it now; the relay keeps only a fingerprint of it.</span>
+            <button type="button" className="settings-button" onClick={hideAgentRelayKey} onPointerUp={releasePointerFocus}>Hide key</button>
+          </div>
+        </>
+      )}
+      <p className="settings-hint" data-testid="agent-relay-status">
+        {relay.status === 'connected' && `Connected. ${relay.callCount === 1 ? '1 call' : `${relay.callCount} calls`} so far.${expiryText(relay.expiresAt)}`}
+        {relay.status === 'connecting' && 'Connecting…'}
+        {relay.status === 'reconnecting' && 'The connection dropped; reconnecting…'}
+        {relay.message && ` ${relay.message}`}
+        {relay.status === 'idle' && !relay.message && 'An agent anywhere, also in the cloud, gets the editor tools of this tab with the key. '
+          + 'Signed-in accounts only. Local files, project folders and logs stay closed unless you tick them. '
+          + 'The key ends when you disconnect, close this tab, after 15 minutes without a call, or after 8 hours.'}
+      </p>
+    </div>
+  );
+}

@@ -9,7 +9,7 @@ import { Logger } from '../../logger';
 import { AI_TOOLS } from '../definitions';
 import { executeAITool } from '../index';
 import { getToolPolicy, normalizeToolName } from '../policy';
-import { getAgentAccessBlock, type AgentAccessBlockCategory } from '../policy/agentAccessPolicy';
+import { getAgentAccessBlock, getAgentRelayBlock, type AgentAccessBlockCategory } from '../policy/agentAccessPolicy';
 import type { ToolDefinition, ToolResult } from '../types';
 import { isAgentAccessEnabled, noteAgentAccessCall, subscribeAgentAccess } from './agentAccessState';
 
@@ -68,6 +68,7 @@ function timeoutError(toolName: string, timeoutMs: number): string {
     ? ' The editor tab is hidden, and the browser slows hidden tabs down.'
     : '';
   return `Tool "${toolName}" did not answer within ${Math.round(timeoutMs / 1000)} s and may still be running.${hidden} `
+    + 'If the editor shows a confirmation, the person at the editor has to answer it there. '
     + 'Check the state (getTimelineState) before you repeat it, or pass { timeoutMs } as the third argument for longer work.';
 }
 
@@ -96,20 +97,25 @@ function isToolResult(value: unknown): value is ToolResult {
   return isPlainObject(value) && typeof value.success === 'boolean';
 }
 
-function blockOf(definition: ToolDefinition): AgentAccessBlockedTool | null {
+/** Who knocks: the page door itself, or the agent relay, which keeps more shut. */
+export type AgentDoorCaller = 'agentAccess' | 'agentRelay';
+
+function blockOf(definition: ToolDefinition, caller: AgentDoorCaller): AgentAccessBlockedTool | null {
   const name = definition.function.name;
   const policy = getToolPolicy(name);
   if (!policy) return { name, category: 'no-schema', reason: 'It has no policy entry, so it cannot run.' };
-  const block = getAgentAccessBlock(name, policy);
+  const block = caller === 'agentRelay' ? getAgentRelayBlock(name, policy) : getAgentAccessBlock(name, policy);
   return block ? { name, ...block } : null;
 }
 
 /** What this build offers through the door, and what it keeps shut and why. */
-export function describeAgentAccessSurface(): { tools: ToolDefinition[]; blocked: AgentAccessBlockedTool[] } {
+export function describeAgentAccessSurface(
+  caller: AgentDoorCaller = 'agentAccess',
+): { tools: ToolDefinition[]; blocked: AgentAccessBlockedTool[] } {
   const tools: ToolDefinition[] = [];
   const blocked: AgentAccessBlockedTool[] = [];
   for (const definition of AI_TOOLS) {
-    const block = blockOf(definition);
+    const block = blockOf(definition, caller);
     if (block) blocked.push(block);
     else tools.push(definition);
   }
@@ -131,17 +137,17 @@ function findDefinition(name: string): ToolDefinition | undefined {
   return AI_TOOLS.find((tool) => tool.function.name === name);
 }
 
-function similarToolNames(name: string): string[] {
+function similarToolNames(name: string, caller: AgentDoorCaller): string[] {
   const wanted = name.toLowerCase();
   if (wanted.length < 3) return [];
-  return describeAgentAccessSurface().tools
+  return describeAgentAccessSurface(caller).tools
     .map((tool) => tool.function.name)
     .filter((candidate) => candidate.toLowerCase().includes(wanted) || wanted.includes(candidate.toLowerCase()))
     .slice(0, 5);
 }
 
-function unknownToolError(name: string): string {
-  const similar = similarToolNames(name);
+function unknownToolError(name: string, caller: AgentDoorCaller): string {
+  const similar = similarToolNames(name, caller);
   return `Unknown tool: ${name}.${similar.length > 0 ? ` Similar: ${similar.join(', ')}.` : ''} list() names every tool of this version.`;
 }
 
@@ -155,9 +161,9 @@ function unknownArgumentWarnings(definition: ToolDefinition | undefined, args: R
   return [`${definition.function.name} does not know the argument${unknown.length > 1 ? 's' : ''} ${names}; schema("${definition.function.name}") lists the accepted ones.`];
 }
 
-async function list(options?: { schemas?: boolean }): Promise<AgentAccessResult> {
+async function list(options?: { schemas?: boolean }, caller: AgentDoorCaller = 'agentAccess'): Promise<AgentAccessResult> {
   if (!isAgentAccessEnabled()) return { success: false, error: SWITCHED_OFF };
-  const surface = describeAgentAccessSurface();
+  const surface = describeAgentAccessSurface(caller);
   return {
     success: true,
     data: {
@@ -168,18 +174,23 @@ async function list(options?: { schemas?: boolean }): Promise<AgentAccessResult>
   };
 }
 
-async function schema(name: string): Promise<AgentAccessResult> {
+async function schema(name: string, caller: AgentDoorCaller = 'agentAccess'): Promise<AgentAccessResult> {
   if (!isAgentAccessEnabled()) return { success: false, error: SWITCHED_OFF };
   if (typeof name !== 'string' || !name.trim()) return { success: false, error: 'schema(name) needs a tool name.' };
   const toolName = normalizeToolName(name);
   const definition = findDefinition(toolName);
-  if (!definition) return { success: false, error: unknownToolError(toolName) };
-  const block = blockOf(definition);
-  if (block) return { success: false, error: `Tool "${toolName}" is closed for agent access. ${block.reason}`, data: block };
+  if (!definition) return { success: false, error: unknownToolError(toolName, caller) };
+  const block = blockOf(definition, caller);
+  if (block) return { success: false, error: `Tool "${toolName}" is closed for ${caller === 'agentRelay' ? 'the agent relay' : 'agent access'}. ${block.reason}`, data: block };
   return { success: true, data: { ...versionInfo(), ...summarize(definition, true) } };
 }
 
-async function call(name: string, args: Record<string, unknown> = {}, options?: AgentAccessCallOptions): Promise<AgentAccessResult> {
+async function call(
+  name: string,
+  args: Record<string, unknown> = {},
+  options?: AgentAccessCallOptions,
+  caller: AgentDoorCaller = 'agentAccess',
+): Promise<AgentAccessResult> {
   if (!isAgentAccessEnabled()) return { success: false, error: SWITCHED_OFF };
   if (typeof name !== 'string' || !name.trim()) return { success: false, error: 'call(name, args) needs a tool name.' };
   if (!isPlainObject(args)) return { success: false, error: 'call(name, args) needs args as a plain object, for example {}.' };
@@ -189,12 +200,12 @@ async function call(name: string, args: Record<string, unknown> = {}, options?: 
   noteAgentAccessCall(toolName);
   try {
     // Unknown and closed tools go through as well: the policy gate refuses them and the audit records the attempt.
-    const result: unknown = await withinTimeLimit(executeAITool(toolName, args, 'agentAccess'), toolName, callTimeoutMs(options));
+    const result: unknown = await withinTimeLimit(executeAITool(toolName, args, caller), toolName, callTimeoutMs(options));
     if (!isToolResult(result)) {
       return { success: false, error: `Tool "${toolName}" returned no result.`, ...(warnings.length > 0 ? { warnings } : {}) };
     }
     if (!result.success && !definition && getToolPolicy(toolName) === undefined) {
-      return { success: false, error: unknownToolError(toolName) };
+      return { success: false, error: unknownToolError(toolName, caller) };
     }
     return warnings.length > 0 ? { ...result, warnings } : result;
   } catch (error) {
@@ -203,21 +214,29 @@ async function call(name: string, args: Record<string, unknown> = {}, options?: 
   }
 }
 
-async function info(): Promise<AgentAccessResult> {
+async function info(caller: AgentDoorCaller = 'agentAccess'): Promise<AgentAccessResult> {
   if (!isAgentAccessEnabled()) return { success: false, error: SWITCHED_OFF };
-  const surface = describeAgentAccessSurface();
+  const surface = describeAgentAccessSurface(caller);
   return { success: true, data: { ...versionInfo(), toolCount: surface.tools.length, blockedCount: surface.blocked.length } };
 }
 
 export const agentAccessApi: AgentAccessApi = Object.freeze({
   apiVersion: AGENT_ACCESS_API_VERSION,
   appVersion: APP_VERSION,
-  info,
-  list,
-  schema,
-  call,
+  info: () => info(),
+  list: (options?: { schemas?: boolean }) => list(options),
+  schema: (name: string) => schema(name),
+  call: (name: string, args?: Record<string, unknown>, options?: AgentAccessCallOptions) => call(name, args, options),
   captureFrame: (args: Record<string, unknown> = {}, options?: AgentAccessCallOptions) => call('captureFrame', args, options),
   getFramesAtTimes: (args: Record<string, unknown>, options?: AgentAccessCallOptions) => call('getFramesAtTimes', args, options),
+});
+
+/** The same door for the agent relay: stricter block list, caller `agentRelay` in policy and audit. */
+export const agentRelayDoor = Object.freeze({
+  info: () => info('agentRelay'),
+  list: (options?: { schemas?: boolean }) => list(options, 'agentRelay'),
+  schema: (name: string) => schema(name, 'agentRelay'),
+  call: (name: string, args?: Record<string, unknown>, options?: AgentAccessCallOptions) => call(name, args, options, 'agentRelay'),
 });
 
 type AgentAccessHost = typeof globalThis & { masterselects?: { agent?: AgentAccessApi } };

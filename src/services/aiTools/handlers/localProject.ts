@@ -30,7 +30,7 @@ export async function handleOpenLocalProject(args: Record<string, unknown>, call
   const viaWorkspace = await import('../../workspaceRoots')
     .then((module) => module.isWorkspacePath(directory))
     .catch(() => false);
-  if (!viaWorkspace && callerContext === 'agentAccess') {
+  if (!viaWorkspace && (callerContext === 'agentAccess' || callerContext === 'agentRelay')) {
     // Agent access reads no files by path: only folders the user granted in the folder picker.
     return { success: false, error: 'Agent access opens projects only inside a folder you granted. Call grantWorkspaceRoot for a parent folder first.' };
   }
