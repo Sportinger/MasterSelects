@@ -56,3 +56,21 @@ export function findSweptClipSnap(params: {
 
   return latestSnap;
 }
+
+/**
+ * On another track the clip's old time position is one more snap point, with the same radius as clip edges
+ * and the playhead: near it the clip catches there (and the usual hysteresis and snap line apply), anywhere
+ * else it moves freely. The nearer candidate wins. It only exists while snapping is active, like every other.
+ */
+export function withOriginalPositionSnap(
+  getSnappedPosition: GetSnappedPosition,
+  originalStartTime: number,
+): GetSnappedPosition {
+  return (clipId, desiredStartTime, trackId) => {
+    const result = getSnappedPosition(clipId, desiredStartTime, trackId);
+    const distance = Math.abs(desiredStartTime - originalStartTime);
+    if (distance >= SNAP_THRESHOLD_SECONDS) return result;
+    if (result.snapped && Math.abs(result.startTime - desiredStartTime) <= distance) return result;
+    return { startTime: originalStartTime, snapped: true, snapEdgeTime: originalStartTime };
+  };
+}
