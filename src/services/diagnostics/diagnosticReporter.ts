@@ -28,12 +28,14 @@ import {
 import {
   collectDiagnosticBreadcrumbs,
   collectDiagnosticContext,
+  forgetDiagnosticDeviceId,
   getDiagnosticDeviceId,
   getDiagnosticSessionId,
   primeDiagnosticContext,
   type DiagnosticBreadcrumb,
   type DiagnosticContext,
 } from './diagnosticContext';
+import { isProductAnalyticsEnabled, subscribeProductAnalyticsPreference } from '../productAnalytics/privacy';
 
 type DiagnosticKind = 'ai_generation' | 'client_runtime';
 type DiagnosticOutcome = 'started' | 'succeeded' | 'failed' | 'cancelled';
@@ -153,6 +155,15 @@ class DiagnosticReporter {
     if (this.installed || typeof window === 'undefined') return;
     this.installed = true;
     primeDiagnosticContext();
+    // Error reports follow the same choice as product analytics (Settings > General > Privacy, Do Not
+    // Track, Global Privacy Control): while it is off nothing is queued or sent and no device id is kept.
+    const applyPreference = () => {
+      if (isProductAnalyticsEnabled()) return;
+      this.queue.length = 0;
+      forgetDiagnosticDeviceId();
+    };
+    applyPreference();
+    subscribeProductAnalyticsPreference(applyPreference);
     setRuntimeDiagnosticSink((entry) => this.handleRuntimeEntry(entry));
     setLoggerDiagnosticErrorSink((entry) => this.handleLoggerEntry(entry, false));
     // Errors logged before this module was evaluated are still in the Logger
@@ -200,6 +211,10 @@ class DiagnosticReporter {
   }
 
   async flush(keepalive: boolean): Promise<void> {
+    if (!isProductAnalyticsEnabled()) {
+      this.queue.length = 0;
+      return Promise.resolve();
+    }
     if (this.queue.length === 0) return this.flushPromise ?? Promise.resolve();
     if (this.flushPromise && !keepalive) return this.flushPromise;
     if (this.flushTimer) clearTimeout(this.flushTimer);
@@ -243,6 +258,7 @@ class DiagnosticReporter {
   }
 
   private enqueue(input: DiagnosticEventInput): void {
+    if (!isProductAnalyticsEnabled()) return;
     const runtime = getRuntimeDeviceContext();
     this.queue.push({
       ...input,

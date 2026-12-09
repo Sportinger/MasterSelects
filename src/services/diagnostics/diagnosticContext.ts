@@ -141,11 +141,23 @@ export function getHighEntropyUserAgent(): Readonly<HighEntropyUserAgent> | null
   return highEntropyUserAgent;
 }
 
-/** Kicks off the asynchronous probes whose results later events should carry. */
+/** Deletes the stored device id (diagnostics switched off or blocked by a privacy signal). */
+export function forgetDiagnosticDeviceId(): void {
+  memoryDeviceId = null;
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(DEVICE_STORAGE_KEY);
+  } catch {
+    // An inaccessible storage holds nothing we could remove.
+  }
+}
+
+/**
+ * Kicks off the asynchronous probes whose results later events should carry. The device id is not
+ * created here: only a report that may actually be sent creates it (diagnosticReporter's enqueue).
+ */
 export function primeDiagnosticContext(): void {
   if (typeof navigator === 'undefined') return;
   getDiagnosticSessionId();
-  getDiagnosticDeviceId();
   try {
     void navigator.storage?.estimate?.().then((estimate) => {
       storageEstimate = { quotaMb: roundMb(estimate.quota), usageMb: roundMb(estimate.usage) };

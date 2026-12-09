@@ -24,9 +24,14 @@ The user-facing disclosure lives in the privacy pages. The preference itself is 
 
 ## Operational diagnostics
 
-Operational diagnostics are the error-tracking channel. Unlike product
-analytics they are not opt-out and they carry the actual failure content,
-because their purpose is debugging real sessions. AI-generation lifecycle
+Operational diagnostics are the error-tracking channel. They carry the actual
+failure content, because their purpose is debugging real sessions, but they
+follow the same choice as product analytics: **Settings > General > Privacy >
+Share product usage and error reports**, Do Not Track and Global Privacy Control.
+While that is off, `diagnosticReporter` queues and sends nothing, drops what is
+already queued, and deletes the stored device ID (`ms.diagnostics.device`); a
+device ID is only created by a report that may be sent
+(`tests/unit/diagnosticReporterPrivacy.test.ts`). AI-generation lifecycle
 events additionally reference a provider task ID, but the Pages Function accepts
 them only when that task belongs to the signed-in account.
 
