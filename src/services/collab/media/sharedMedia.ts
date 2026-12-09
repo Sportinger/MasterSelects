@@ -51,7 +51,7 @@ import { frameName, framesOf, sequenceVersion, withFrameFiles } from './sequence
 import { TabFiles } from './tabFiles';
 import { bringOriginalsAlong, findInProjectFolder, findOriginalHere, sharedFolder, type LinkHere } from './originalsHere';
 import { countOriginalFetched } from '../collabAnalytics';
-import { askCloud, cloudOriginalWaits } from './cloudSource';
+import { askCloud, cloudKeepsMedia, cloudOriginalWaits } from './cloudSource';
 import { startCloudUpload } from './cloudUpload';
 import { DOWNLOADS_PAUSED, downloadsPaused, setDownloadPauseRoom, waitWhileDownloadsPaused } from './downloadPause';
 
@@ -559,7 +559,10 @@ async function copyOriginal(id: string, background: boolean): Promise<boolean> {
     else note(id, { label: 'No space', detail });
     return false;
   }
-  if (background) explainPreview(id, 'Preview', 'You see a preview while the original is loading.');
+  if (background) {
+    const alone = (collab().room?.peers.length ?? 0) < 2;
+    explainPreview(id, 'Preview', `You see a preview while the original is loading${alone ? ' from the cloud' : ''}.`);
+  }
   const received: Downloaded[] = [];
   for (const { plan, read } of plans) {
     const done = await download(plan, read);
@@ -625,14 +628,14 @@ function bringOriginals(): void {
   const active = getActiveProject(),
     now = Date.now(),
     { room, remotePicture } = collab();
-  // With the picture of another computer, the media stay there.
+  // With the picture of another computer, the media stay there. Alone, originals can only come from the cloud.
   if (
     bringing > 1 ||
     !active?.media ||
     active.session.follower ||
     isBrowserStorageFallbackActive() ||
     remotePicture ||
-    (room?.peers.length ?? 0) < 2
+    ((room?.peers.length ?? 0) < 2 && !cloudKeepsMedia())
   )
     return;
   const media = files()

@@ -431,7 +431,9 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   (`PART_BYTES` in `src/collab/media/cloudFormat.ts`, the one place for the part size). The server keeps the parts in
   D1 (`cloud_media_parts`), so an interrupted upload goes on with the parts not yet there, from any device. Aborted
   uploads are removed by R2 after 7 days. Others read an original from the cloud only once all of it is there, and
-  never over mobile data; the media note then says "Waiting for Wi-Fi".
+  never over mobile data; the media note then says "Waiting for Wi-Fi". A device alone in the room fetches originals
+  too (`bringOriginals` asks while `cloudKeepsMedia()`), and its note says "loading from the cloud"; without media in
+  the cloud it does not look, since nobody could send them (`collabCloudAlone.test.ts`).
 - **Route:** `functions/api/collab/rooms/[id]/media.ts`. GET lists the objects and what this person may upload, GET
   `?name` reads an object (with `Range`), PUT stores an object up to 64 MiB or a part, POST `start`, `complete`,
   `abort` for originals. Members only; uploads need an account and the role edit or manage. Refusals:

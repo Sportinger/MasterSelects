@@ -20,6 +20,10 @@ function cloudRoom(): { room: CloudRoom; key: string } | null {
   if (!record?.key || !hasCollabFeature('cloud-media')) return null;
   return { room: { roomId: record.roomId, ...(record.guest ? { guest: record.guest } : {}) }, key: record.key };
 }
+/** True while this project's server keeps media in the cloud: originals may come from there with nobody else online. */
+export function cloudKeepsMedia(): boolean {
+  return cloudRoom() !== null;
+}
 function seal(key: string): Promise<CloudSeal> {
   if (sealFor?.key !== key) sealFor = { key, seal: CloudSeal.create(key) };
   return sealFor.seal;
