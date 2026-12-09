@@ -5,6 +5,11 @@
   --chat-soft: color-mix(in srgb, var(--text-primary) 88%, var(--chat-surface));
 }
 [data-theme="light"] :is(.chat-window, .chat-news) { --chat-surface: var(--bg-elevated); }
+/* Any accent can come up here, also yellow. */
+:is([data-theme="custom"], [data-theme="crazy"]) .chat-window { --chat-own: 45%; }
+[data-theme="custom"] :is(.chat-window, .chat-news) { --chat-surface: color-mix(in srgb, var(--bg-elevated) 92%, var(--text-primary)); --chat-tab: 12%; --chat-name: 15%; }
+/* Random colors: white text on the dark surface stays readable with every one of them. */
+[data-theme="crazy"] :is(.chat-window, .chat-news) { --text-primary: white; --chat-surface: var(--bg-elevated); --chat-tab: 8%; --chat-name: 0%; }
 
 @layer overlays {
   .presence-people .presence-avatar { position: relative; transition: transform 0.15s ease, box-shadow 0.15s ease; }
@@ -23,16 +28,16 @@
   .chat-to { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
   .presence-people .chat-to button { flex-shrink: 0; max-width: 120px; height: 22px; padding: 0 9px; overflow: hidden; border-radius: 11px; color: var(--chat-soft); text-overflow: ellipsis; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease; }
   .presence-people .chat-to button:hover { color: var(--text-primary); }
-  .presence-people .chat-to button[aria-pressed="true"] { background: color-mix(in srgb, var(--person) 20%, transparent); color: var(--text-primary); }
+  .presence-people .chat-to button[aria-pressed="true"] { background: color-mix(in srgb, var(--person) var(--chat-tab, 20%), transparent); color: var(--text-primary); }
   .chat-to button[data-unread]::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: #ff4d5e; vertical-align: middle; }
   .chat-list { display: flex; flex-direction: column; gap: 3px; min-height: 60px; max-height: min(260px, 45vh); margin: 8px 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   .chat-list > :first-child { margin-top: auto; }
   .chat-list p { margin: auto; color: var(--chat-soft); text-align: center; }
   .chat-message { display: flex; flex-direction: column; align-items: flex-start; max-width: 85%; }
-  .chat-message small { margin: 5px 0 2px 9px; color: color-mix(in srgb, var(--person) 35%, var(--text-primary)); font-size: 10px; }
+  .chat-message small { margin: 5px 0 2px 9px; color: color-mix(in srgb, var(--person) var(--chat-name, 35%), var(--text-primary)); font-size: 10px; }
   .chat-message span { padding: 5px 10px; border-radius: 12px 12px 12px 4px; background: color-mix(in srgb, var(--person) 24%, var(--bg-primary)); line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
   .chat-message[data-own] { align-self: flex-end; align-items: flex-end; }
-  .chat-message[data-own] span { border-radius: 12px 12px 4px 12px; background: color-mix(in srgb, var(--accent) 75%, black); color: #fff; }
+  .chat-message[data-own] span { border-radius: 12px 12px 4px 12px; background: color-mix(in srgb, var(--accent) var(--chat-own, 75%), black); color: #fff; }
   .chat-message[data-new] { transform-origin: 0 100%; animation: chat-arrive 0.28s cubic-bezier(0.2, 1.4, 0.4, 1); }
   .chat-message[data-new][data-own] { transform-origin: 100% 100%; }
   .chat-typing span { display: flex; gap: 3px; padding: 9px 10px; }
@@ -82,6 +87,6 @@
 .mobile-skin .phone-chat .chat-write textarea { padding: 5px 0; font-size: 16px; line-height: 22px; }
 .mobile-skin .phone-chat .chat-send { width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 17px; }
 .mobile-skin .phone-chat .chat-to button { height: 34px; min-height: 0; padding: 0 14px; border-radius: 17px; font-size: 14px; }
-.mobile-skin .phone-chat .chat-to button[aria-pressed="true"] { background: color-mix(in srgb, var(--person) 20%, transparent); }
+.mobile-skin .phone-chat .chat-to button[aria-pressed="true"] { background: color-mix(in srgb, var(--person) var(--chat-tab, 20%), transparent); }
 .mobile-skin .phone-chat .chat-news { padding: 8px 13px; border: 1px solid var(--chat-edge); border-radius: 4px 12px 12px 12px; background: var(--chat-surface); color: var(--text-primary); text-align: left; }
 .mobile-skin .phone-chat .chat-news strong { font-size: 12px; }

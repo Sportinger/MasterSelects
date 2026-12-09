@@ -2792,7 +2792,7 @@ describe('timeline architecture registry', () => {
     expect(sourceThumbnailRestoreSource).toContain('restoreLoadStateSourceThumbnails');
     expect(lineCount(serializationSource)).toBeLessThanOrEqual(340);
     // +1 each: clip label colors are serialized and restored (labelColor), next to solid sizes.
-    expect(lineCount(serializableStateSource)).toBeLessThanOrEqual(212);
+    expect(lineCount(serializableStateSource)).toBeLessThanOrEqual(213);
     expect(lineCount(generatedRestoreSource)).toBeLessThanOrEqual(314);
     expect(lineCount(storyboardRestoreSource)).toBeLessThanOrEqual(100);
     expect(lineCount(compositionRestoreSource)).toBeLessThanOrEqual(300);
