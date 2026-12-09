@@ -36,6 +36,8 @@ interface AnalysisAction {
 interface AnalysisActionCenterProps {
   actions: readonly AnalysisAction[];
   advancedControls?: ReactNode;
+  /** Shown right under the action bar, e.g. why a transcription did not start. */
+  notice?: ReactNode;
   configuration?: AnalysisActionConfiguration;
   analyzeAllDisabled?: boolean;
   analyzeAllRunning?: boolean;
@@ -170,6 +172,7 @@ function AnalysisConfigurationControls({ configuration }: { configuration: Analy
 export function AnalysisActionCenter({
   actions,
   advancedControls,
+  notice,
   configuration,
   analyzeAllDisabled = false,
   analyzeAllRunning = false,
@@ -204,6 +207,7 @@ export function AnalysisActionCenter({
           <IconSettings aria-hidden="true" size={16} stroke={1.9} />
         </button>
       </div>
+      {notice}
       {advancedOpen && (
         <div className="analysis-action-advanced">
           {configuration && <AnalysisConfigurationControls configuration={configuration} />}

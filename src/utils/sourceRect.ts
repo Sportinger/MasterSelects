@@ -3,7 +3,7 @@ import type { LayerSourceRect } from '../types/layers';
 /**
  * Normalized source region of a clip (`clip.sourceRect`): x/y/width/height from 0 to 1,
  * origin at the top left of the source. In 2D the compositor stretches the region over the
- * unchanged layer; a 3D plane takes the region's size (see docs/Features/3D-Layers.md).
+ * unchanged layer; a 3D plane takes the region's size (see docs/Features/3D-Internals.md).
  */
 
 /** Smallest side a source region may have, as a fraction of the source. */

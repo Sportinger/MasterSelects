@@ -1,13 +1,7 @@
 import type { MediaFile } from '../../../../stores/mediaStore';
 import { useSettingsStore } from '../../../../stores/settingsStore';
-import type { TranscriptionProvider } from '../../../../stores/settingsStore';
 
-const TRANSCRIPT_PROVIDER_LABELS: Record<TranscriptionProvider, string> = {
-  local: 'Local Whisper',
-  openai: 'OpenAI',
-  deepgram: 'Deepgram',
-  hybrid: 'Best Quality',
-};
+import { TRANSCRIPTION_PROVIDER_LABELS as TRANSCRIPT_PROVIDER_LABELS } from '../../../../services/transcription/effectiveTranscriptionProvider';
 import { handleSubmenuHover, handleSubmenuLeave } from '../submenuPosition';
 
 export interface MediaContextRegenerateSubmenuProps {

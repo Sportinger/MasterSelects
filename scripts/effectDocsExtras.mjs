@@ -187,7 +187,7 @@ export const EFFECT_DOC_EXTRAS = {
       { section: 'Protection mask', label: 'Mask feather', range: '0 to 200 px', default: '30 px' },
     ],
   },
-  'splat-exploration': { deeper: [['3D Layers: Splat Exploration nodes', '../3D-Layers.md#splat-exploration-nodes']] },
+  'splat-exploration': { deeper: [['Gaussian splats: Splat Exploration nodes', '../Gaussian-Splat-Internals.md#splat-exploration-nodes']] },
   'hand-particles': { deeper: [LANDMARK_EFFECTS] },
   'hud-tracker': { deeper: [LANDMARK_EFFECTS] },
   cctv: { deeper: [LANDMARK_EFFECTS] },
