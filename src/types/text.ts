@@ -1,3 +1,4 @@
+import type { SharedTextState } from '../collab/text/sharedText';
 import type { TextBoundsPath } from './masks';
 
 export type TextNodeStage = 'content' | 'typography' | 'layout' | 'fill' | 'stroke' | 'shadow' | 'render';
@@ -15,6 +16,8 @@ export type TextRevealMode = 'typewriter' | 'decode' | 'fade' | 'rise';
 export interface TextClipProperties {
   // Content
   text: string;                 // may contain {value}/{time} tokens (see textValueTemplate)
+  /** Merge state for typing together in a shared project (collab/text/sharedText.ts); only `text` steps write it. */
+  textCrdt?: SharedTextState;
   value?: number;               // keyframeable number substituted into {value} tokens
   valueLink?: TextValueLink;    // when set, {value} follows another clip's numeric property
 

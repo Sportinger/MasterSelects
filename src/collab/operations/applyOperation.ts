@@ -1,7 +1,9 @@
 import type { EntityDTO, EntityKey, JsonValue } from '../../services/project/repository/contracts';
 import { canonicalJson } from '../../services/project/repository/segments/canonical';
+import { applyTextStep } from '../text/applyTextStep';
 import {
-  COLLAB_RULES_VERSION,
+  COLLAB_SUPPORTED_RULES,
+  COLLAB_TEXT_RULES_VERSION,
   type OperationBody,
   type OperationPath,
   type OperationStep,
@@ -44,7 +46,8 @@ export interface LostStep {
   step: number;
   entity: EntityKey;
   path?: OperationPath;
-  reason: 'deleted' | 'changed';
+  /** `compacted`: a shared text was snapshot first; the author's editor types the input in again, nobody is told. */
+  reason: 'deleted' | 'changed' | 'compacted';
 }
 /** A value of someone else this operation replaced although its author had not seen it. */
 export interface OverwrittenValue {
@@ -203,6 +206,12 @@ function applyContentStep(
   }
   if (step.kind === 'blobs') {
     work.write(entity, { ...current, blobs: step.blobs });
+    return;
+  }
+  if (step.kind === 'text') {
+    const result = applyTextStep(current.value, step);
+    if ('lost' in result) lost.push({ step: index, entity, path: step.path, reason: result.lost });
+    else work.write(entity, { ...current, value: result.value });
     return;
   }
   const target = readPath(current.value, step.path);
@@ -410,7 +419,10 @@ function timelineViolation(
  * operations in the same order reaches the same state and the same verdicts. Changes `entities` in no way.
  */
 export function applyOperation(entities: EntityReader, body: OperationBody): OperationOutcome {
-  if (body.rules !== COLLAB_RULES_VERSION) return { status: 'rejected', code: 'rules', entities: [] };
+  if (!COLLAB_SUPPORTED_RULES.includes(body.rules)) return { status: 'rejected', code: 'rules', entities: [] };
+  // Typing together exists only in rooms that run the text rules; elsewhere such a step is malformed.
+  if (body.rules < COLLAB_TEXT_RULES_VERSION && body.steps.some(step => step.kind === 'text'))
+    return { status: 'rejected', code: 'invalid', entities: [] };
   const work = new Workspace(entities),
     lost: LostStep[] = [],
     overwritten: OverwrittenValue[] = [];

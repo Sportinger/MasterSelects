@@ -1,3 +1,4 @@
+import type { SharedTextState } from '../../../collab/text/sharedText';
 export type ProjectEasingType =
   | 'linear'
   | 'ease-in'
@@ -25,6 +26,8 @@ export interface ProjectTextBoundsPath {
 
 export interface ProjectTextClipProperties {
   text: string;
+  /** Merge state for typing together in a shared project (collab/text/sharedText.ts). */
+  textCrdt?: SharedTextState;
   fontFamily: string;
   fontSize: number;
   fontWeight: number;

@@ -617,6 +617,8 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   }
   private report(operationId: string, body: OperationBody, outcome: ConfirmedOperation['outcome']): void {
     if (isSystemRevisionSource(body.source)) return;
+    // Typing laid over a text snapshot is typed in again by the text session (collabText.ts), nothing is lost.
+    if (outcome.status === 'applied') outcome = { ...outcome, lost: outcome.lost.filter(step => step.reason !== 'compacted') };
     const told = JSON.stringify(outcome.status === 'applied' ? outcome.lost : outcome.status);
     if (this.reported.get(operationId) === told) return;
     this.reported.set(operationId, told);

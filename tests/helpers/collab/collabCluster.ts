@@ -1,7 +1,7 @@
 import { CollabClient, type CollabClientEvents, type CollabClientState, type ContainedOperations, type OutboxEntry, type RetainedOperation } from '../../../src/collab/client/CollabClient';
 import { aggregateWrites, type Aggregate, type EntityWrite } from '../../../src/collab/operations/aggregate';
 import type { OperationOutcome } from '../../../src/collab/operations/applyOperation';
-import { deriveOperation } from '../../../src/collab/operations/deriveOperation';
+import { deriveOperation, type OperationMeta } from '../../../src/collab/operations/deriveOperation';
 import { COLLAB_RULES_VERSION, type CollabRole, type CollabServerMessage, type OperationBody, type OrderLineage } from '../../../src/collab/protocol';
 import type { ConfirmedOperation } from '../../../src/collab/replica/Replica';
 import { MemorySequencerStore } from '../../../src/collab/sequencer/MemorySequencerStore';
@@ -22,7 +22,8 @@ export class TestDevice {
   readonly refused: string[] = [];
   /** Ids of every edit this device made, with the immediate local verdict. */
   readonly submitted = new Map<string, OperationOutcome>();
-  private disk: { entities: Map<EntityKey, EntityDTO>; sequence: number; outbox: OutboxEntry[]; nextOrdinal: number; lineage: OrderLineage; devices: ContainedOperations; retained: RetainedOperation[] };
+  private disk: { rules: number;
+    entities: Map<EntityKey, EntityDTO>; sequence: number; outbox: OutboxEntry[]; nextOrdinal: number; lineage: OrderLineage; devices: ContainedOperations; retained: RetainedOperation[] };
   private previousOutbox: { outbox: OutboxEntry[]; nextOrdinal: number } | null = null;
   private ownOrdinal = 0;
   private connection: { open: boolean; server: SequencerConnection } | null = null;
@@ -31,7 +32,8 @@ export class TestDevice {
   private readonly cluster: CollabCluster;
   constructor(cluster: CollabCluster, deviceId: string, memberId: string, state: CollabClientState) {
     this.cluster = cluster; this.deviceId = deviceId; this.memberId = memberId;
-    this.disk = { entities: new Map(state.entities), sequence: state.sequence, outbox: [...state.outbox], nextOrdinal: state.nextOrdinal, lineage: state.lineage ?? [], devices: [], retained: [] };
+    this.disk = { rules: cluster.rules,
+      entities: new Map(state.entities), sequence: state.sequence, outbox: [...state.outbox], nextOrdinal: state.nextOrdinal, lineage: state.lineage ?? [], devices: [], retained: [] };
     this.client = this.start();
   }
   private start(): CollabClient {
@@ -71,11 +73,11 @@ export class TestDevice {
     this.client = this.start();
   }
   /** Changes whole objects the way an editor transaction does; the intent is derived from the result. */
-  edit(label: string, change: ReadonlyMap<EntityKey, Aggregate | null>): OperationOutcome | null {
+  edit(label: string, change: ReadonlyMap<EntityKey, Aggregate | null>, meta: Partial<OperationMeta> = {}): OperationOutcome | null {
     const after = new Map(this.entities), writes: EntityWrite[] = [];
     for (const [key, aggregate] of change) writes.push(...aggregateWrites(this.entities, key, aggregate));
     for (const { entityKey, after: value } of writes) if (value) after.set(entityKey, value); else after.delete(entityKey);
-    const operation = deriveOperation(writes, after, { label, source: 'user', createdAt: this.cluster.network.now });
+    const operation = deriveOperation(writes, after, { label, source: 'user', createdAt: this.cluster.network.now, rules: this.client.rules, ...meta });
     return operation ? this.submit(operation.body) : null;
   }
   submit(body: OperationBody, scope: 'edit' | 'comment' = 'edit'): OperationOutcome {
@@ -93,9 +95,11 @@ export class CollabCluster {
   private readonly base: ReadonlyMap<EntityKey, EntityDTO>;
   /** Sharing a project stores its first term with it. */
   private readonly origin: OrderLineage;
-  constructor(network: SimulatedNetwork, base: ReadonlyMap<EntityKey, EntityDTO>, store: SequencerStore = new MemorySequencerStore()) {
-    this.store = store; this.network = network; this.base = base; this.sequencer = new Sequencer(this.store, () => network.now);
-    this.sequencer.create({ memberId: 'owner', name: 'Owner', kind: 'person' }, COLLAB_RULES_VERSION); this.origin = this.store.room()!.lineage;
+  /** Rules the room was shared with. */
+  readonly rules: number;
+  constructor(network: SimulatedNetwork, base: ReadonlyMap<EntityKey, EntityDTO>, store: SequencerStore = new MemorySequencerStore(), rules = COLLAB_RULES_VERSION) {
+    this.store = store; this.network = network; this.base = base; this.rules = rules; this.sequencer = new Sequencer(this.store, () => network.now);
+    this.sequencer.create({ memberId: 'owner', name: 'Owner', kind: 'person' }, rules); this.origin = this.store.room()!.lineage;
   }
   addDevice(name: string, role: CollabRole = 'edit', base: ReadonlyMap<EntityKey, EntityDTO> = this.base): TestDevice {
     if (!this.sequencer.member(name)) this.store.saveMember({ memberId: name, name, kind: 'person', role });
@@ -109,7 +113,7 @@ export class CollabCluster {
     const members = this.sequencer.members();
     for (const device of this.devices) device.disconnect();
     this.store = new MemorySequencerStore(); this.sequencer = new Sequencer(this.store, () => this.network.now);
-    this.sequencer.takeOver(COLLAB_RULES_VERSION, successor.client.order.lineage, members, successor.client.createSnapshot());
+    this.sequencer.takeOver(successor.client.rules, successor.client.order.lineage, members, successor.client.createSnapshot());
   }
   settle(): void { for (const device of this.devices) device.connect(); this.network.settle(); }
   hashes(): Promise<string[]> { return Promise.all(this.devices.map(device => contentHash(device.entities))); }

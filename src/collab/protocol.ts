@@ -7,6 +7,13 @@ import type { BlobReference, EntityKey, JsonValue } from '../services/project/re
 export const COLLAB_PROTOCOL_VERSION = 1;
 /** Version of the deterministic rules in `operations/`. Every replica of a room must run the same one. */
 export const COLLAB_RULES_VERSION = 1;
+/**
+ * Rules 1 plus `text` steps: several people type in the same text (Yjs). A room keeps the rules it was shared with;
+ * only rooms shared while the `text` part is on use these. See docs/Features/Collaboration-Protocol.md, "Shared text".
+ */
+export const COLLAB_TEXT_RULES_VERSION = 2;
+/** Rule versions this build can run. A room runs exactly one of them. */
+export const COLLAB_SUPPORTED_RULES: readonly number[] = [COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION];
 
 /** A field name, or the item with this id inside an identified list. */
 export type PathSegment = string | { id: string };
@@ -40,9 +47,15 @@ export type OperationStep =
    * moves by `delta`. `exact` lists [clip, seen start, new start] where adding delta is off by float rounding.
    */
   | StepBase & { kind: 'ripple'; trackId: string; clips: EntityKey[]; delta: number; exact?: [EntityKey, number, number][];
-    /** Deleted clips and durations whose gap this ripple closes. */ closes?: [EntityKey, number][] };
+    /** Deleted clips and durations whose gap this ripple closes. */ closes?: [EntityKey, number][] }
+  /**
+   * Typing in a shared text field (rules 2): a Yjs update (base64) for the text at `path`, made against `epoch`.
+   * Updates of one epoch merge in any order; an update of another epoch is lost, see collab/text/applyTextStep.ts.
+   */
+  | StepBase & { kind: 'text'; path: OperationPath; epoch: string; update: string };
 export type PlaceStep = Extract<OperationStep, { kind: 'place' }>;
 export type RippleStep = Extract<OperationStep, { kind: 'ripple' }>;
+export type TextStep = Extract<OperationStep, { kind: 'text' }>;
 
 export interface OperationBody {
   rules: number; label: string; source: string; createdAt: number; steps: OperationStep[];

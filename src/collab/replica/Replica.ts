@@ -3,6 +3,7 @@ import { canonicalJson } from '../../services/project/repository/segments/canoni
 import type { OperationAuthor, OperationBody } from '../protocol';
 import { contentPrint, sameContent, type EntityWrite } from '../operations/aggregate';
 import { applyOperation, type OperationOutcome } from '../operations/applyOperation';
+import { digestValue } from '../text/sharedText';
 
 export interface PendingOperation {
   operationId: string;
@@ -35,7 +36,7 @@ export class StateDigest {
   }
   toggle(key: EntityKey, entity: EntityDTO | null): void {
     if (!entity) return;
-    const print = contentPrint(`${key}\n${canonicalJson({ ...entity, references: [] })}`);
+    const print = contentPrint(`${key}\n${canonicalJson({ ...entity, value: digestValue(entity.value), references: [] })}`);
     for (let lane = 0; lane < 4; lane++) this.lanes[lane]! ^= Number.parseInt(print.slice(lane * 7, lane * 7 + 7), 16);
   }
   change(writes: readonly EntityWrite[]): void {

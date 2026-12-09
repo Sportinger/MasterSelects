@@ -1,6 +1,5 @@
 import type { CollabClient } from '../client/CollabClient';
 import {
-  COLLAB_RULES_VERSION,
   type CollabClientMessage,
   type CollabInvite,
   type CollabMember,
@@ -181,7 +180,7 @@ export class RoomClient {
       case 'state-wanted': {
         const { lineage } = this.client.order;
         for (const chunk of this.client.createSnapshot())
-          this.sendToRoom?.({ type: 'state', rules: COLLAB_RULES_VERSION, lineage, chunk });
+          this.sendToRoom?.({ type: 'state', rules: this.client.rules, lineage, chunk });
         break;
       }
       case 'signal':

@@ -338,6 +338,7 @@ export const ProjectTextClipPropertiesFields = {
   "revealCursor": { class: 'content', owner: 'timeline' },
   "pathEnabled": { class: 'content', owner: 'timeline' },
   "pathPoints": { class: 'content', owner: 'timeline' },
+  "textCrdt": { class: 'content', owner: 'timeline' },
 } as const satisfies FieldOwnershipMap<ProjectTextClipProperties>;
 
 export const ProjectTextItemFields = {

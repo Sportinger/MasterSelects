@@ -10,7 +10,9 @@ import {
   type PlaceStep,
   type PlacementWitness,
   type RippleStep,
+  type TextStep,
 } from '../protocol';
+import { isSharedTextState, sharedTextField, withoutTextStates } from '../text/sharedText';
 import {
   isObject,
   readAggregate,
@@ -42,7 +44,15 @@ export interface OperationMeta {
   source: string;
   createdAt: number;
   undoes?: string;
+  /** Rules of the room; COLLAB_RULES_VERSION when absent. */
+  rules?: number;
+  /**
+   * Turns a change of a shared text field into a `text` step (rules 2), or null for a plain `set`. Where it is
+   * given, merge states are never written by steps: only `text` steps change them.
+   */
+  text?: TextStepMaker;
 }
+export type TextStepMaker = (entity: EntityKey, path: OperationPath, before: string, after: string) => TextStep | null;
 export interface DerivedOperation {
   body: OperationBody;
   /** False when the timeline intent could not be expressed exactly, so clip times are sent as plain values. */
@@ -60,15 +70,24 @@ function diffValue(
   before: JsonValue | undefined,
   after: JsonValue | undefined,
   steps: OperationStep[],
+  text?: TextStepMaker,
 ): void {
   if (sameJson(before, after)) return;
+  if (text && isSharedTextState(entity, path)) return;
+  if (text && typeof before === 'string' && typeof after === 'string' && sharedTextField(entity, path)) {
+    const step = text(entity, path, before, after);
+    if (step) {
+      steps.push(step);
+      return;
+    }
+  }
   if (isObject(before) && isObject(after) && !isMarker(before) && !isMarker(after)) {
     for (const key of [...new Set([...Object.keys(before), ...Object.keys(after)])].toSorted())
-      diffValue(entity, [...path, key], before[key], after[key], steps);
+      diffValue(entity, [...path, key], before[key], after[key], steps, text);
     return;
   }
   if (isIdentifiedList(before) && isIdentifiedList(after)) {
-    diffList(entity, path, before, after, steps);
+    diffList(entity, path, before, after, steps, text);
     return;
   }
   steps.push({ kind: 'set', entity, path, seen: seenValue(before), ...(after === undefined ? {} : { value: after }) });
@@ -79,6 +98,7 @@ function diffList(
   before: JsonValue[],
   after: JsonValue[],
   steps: OperationStep[],
+  text?: TextStepMaker,
 ): void {
   const beforeById = new Map(before.map(item => [itemId(item)!, item])),
     ids = after.map(item => itemId(item)!),
@@ -95,7 +115,7 @@ function diffList(
       return;
     }
     if (!stable.has(id)) steps.push({ kind: 'move', entity, path, id, ...place });
-    diffValue(entity, [...path, { id }], previous, item, steps);
+    diffValue(entity, [...path, { id }], previous, item, steps, text);
   });
 }
 
@@ -119,6 +139,7 @@ function diffAggregate(
   state: EntityReader,
   intent: boolean,
   steps: OperationStep[],
+  text?: TextStepMaker,
 ): void {
   if (!after) {
     if (before) steps.push({ kind: 'delete', entity: key, seen: seenValue(before.value) });
@@ -144,6 +165,7 @@ function diffAggregate(
     split ? withoutTiming(before.value) : before.value,
     split ? withoutTiming(after.value) : after.value,
     steps,
+    text,
   );
   if (canonicalJson(before.blobs) !== canonicalJson(after.blobs))
     steps.push({ kind: 'blobs', entity: key, blobs: after.blobs });
@@ -313,7 +335,7 @@ export function buildOperation(
   for (const key of keys) {
     const previous = readAggregate(before, key),
       next = readAggregate(after, key);
-    diffAggregate(key, previous, next, after, intent, steps);
+    diffAggregate(key, previous, next, after, intent, steps, meta.text);
     if (isClipKey(key) && !sameTiming(timingOf(previous?.value), timingOf(next?.value)))
       compositions.add(compositionOf(key)!);
   }
@@ -322,7 +344,7 @@ export function buildOperation(
     if (intent) steps.push(...timeline);
   }
   return {
-    rules: COLLAB_RULES_VERSION,
+    rules: meta.rules ?? COLLAB_RULES_VERSION,
     label: meta.label,
     source: meta.source,
     createdAt: meta.createdAt,
@@ -338,6 +360,15 @@ export function stateBefore(after: EntityReader, changes: readonly EntityWrite[]
   return { get: key => (previous.has(key) ? (previous.get(key) ?? undefined) : after.get(key)) };
 }
 
+/** A `text` step as the plain value it leads to in the edited state. */
+function asPlainValue(step: OperationStep, after: EntityReader): OperationStep {
+  if (step.kind !== 'text') return step;
+  const value = readPathValue(readAggregate(after, step.entity)?.value, step.path);
+  return { kind: 'set', entity: step.entity, path: step.path, seen: {}, ...(value === undefined ? {} : { value }) };
+}
+const readPathValue = (root: JsonValue | undefined, path: OperationPath): JsonValue | undefined =>
+  path.reduce<JsonValue | undefined>((value, segment) => (typeof segment === 'string' && isObject(value) ? value[segment] : undefined), root);
+
 /** Whether applying `body` on `before` gives exactly the edited objects (physical record references aside). */
 function reproduces(
   body: OperationBody,
@@ -345,7 +376,9 @@ function reproduces(
   before: EntityReader,
   after: EntityReader,
 ): boolean {
-  const outcome = applyOperation(before, body);
+  // Typing is checked by its session; here its result counts as a plain value, merge states aside.
+  const plain = body.steps.some(step => step.kind === 'text');
+  const outcome = applyOperation(before, plain ? { ...body, steps: body.steps.map(step => asPlainValue(step, after)) } : body);
   if (outcome.status !== 'applied' || outcome.lost.length) return false;
   const written = new Map(outcome.writes.map(write => [write.entityKey, write.after]));
   const result: EntityReader = { get: key => (written.has(key) ? (written.get(key) ?? undefined) : before.get(key)) };
@@ -357,7 +390,7 @@ function reproduces(
       (!!a &&
         !!b &&
         a.type === b.type &&
-        sameJson(a.value, b.value) &&
+        (plain ? sameJson(withoutTextStates(key, a.value), withoutTextStates(key, b.value)) : sameJson(a.value, b.value)) &&
         canonicalJson(a.blobs) === canonicalJson(b.blobs))
     );
   });

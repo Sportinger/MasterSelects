@@ -57,6 +57,8 @@ interface SnapshotState {
 }
 /** `lineage` and `devices` belong to exactly the state at `sequence` and are stored together with it. */
 export interface CollabClientState {
+  /** Rules of the room (COLLAB_RULES_VERSION when absent). A room keeps the rules it was shared with. */
+  rules?: number;
   lineage?: OrderLineage;
   devices?: ContainedOperations;
   retained?: readonly RetainedOperation[];
@@ -154,8 +156,11 @@ export class CollabClient implements ProjectClient {
   private readonly observers = new Set<CollabClientObserver>();
   /** Unconfirmed operations another tab of this device made. */
   private readonly foreign = new Set<string>();
+  /** Rules this device runs the room with; edits are made under them. */
+  readonly rules: number;
   constructor(deviceId: string, state: CollabClientState, events: CollabClientEvents = {}) {
     this.deviceId = deviceId;
+    this.rules = state.rules ?? COLLAB_RULES_VERSION;
     this.events = events;
     this.outbox = [...state.outbox];
     this.nextOrdinal = state.nextOrdinal;
@@ -209,7 +214,7 @@ export class CollabClient implements ProjectClient {
     send({
       type: 'hello',
       protocol: COLLAB_PROTOCOL_VERSION,
-      rules: COLLAB_RULES_VERSION,
+      rules: this.rules,
       deviceId: this.deviceId,
       since: this.replica.sequence,
       lineage: this.lineage,
