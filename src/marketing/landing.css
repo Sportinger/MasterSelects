@@ -393,6 +393,7 @@
   overflow: hidden;
   padding: 0.32rem 0.62rem;
   text-overflow: ellipsis;
+  vertical-align: top;
   white-space: nowrap;
 }
 
@@ -407,6 +408,7 @@
   font-weight: 700;
   margin: 0.55rem 0 0 0.4rem;
   padding: 0.32rem 0.8rem;
+  vertical-align: top;
   -webkit-tap-highlight-color: transparent;
 }
 
