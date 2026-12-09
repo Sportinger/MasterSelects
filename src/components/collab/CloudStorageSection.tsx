@@ -92,16 +92,23 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
         </>
       ) : (
         <>
-          <p><strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}{view.paidThrough ? ` through ${view.paidThrough}` : ''}.</p>
+          <p>
+            <strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
+            {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
+          </p>
           {standingText(view) && <p className="collab-error" role="alert">{standingText(view)}</p>}
           {view.payNow ? (
             <p>
-              <button type="button" className="collab-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>Pay now ({view.payNow} credits)</button>
+              <button type="button" className="collab-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>
+                Pay now ({view.payNow} credits)
+              </button>
               {' '}Paying again charges this month; months that stayed unpaid are not charged.
             </p>
           ) : null}
           {view.lockedAt && view.manages && (
-            <button type="button" className="collab-link" disabled={busy} onClick={() => moveRoom(false)}>Back to the devices (keep editing between the devices)</button>
+            <button type="button" className="collab-link" disabled={busy} onClick={() => moveRoom(false)}>
+              Back to the devices (keep editing between the devices)
+            </button>
           )}
           {view.offeredToYou && (
             <div className="collab-cloud-offer">
@@ -111,7 +118,10 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
             </div>
           )}
           {view.payer === 'you' && others.length > 0 && (offeredTo ? (
-            <p>Offered to {offeredTo}; you pay until they accept. <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button></p>
+            <p>
+              Offered to {offeredTo}; you pay until they accept.{' '}
+              <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button>
+            </p>
           ) : (
             <label className="collab-cloud-handover">Hand the payment to
               <select value="" disabled={busy} onChange={event => { if (event.target.value) void change({ action: 'offer', memberId: event.target.value }); }}>

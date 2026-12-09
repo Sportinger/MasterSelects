@@ -34,6 +34,8 @@ export async function changeCloud(roomId: string, change: CloudChange): Promise<
   const response = await fetch(url(roomId), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) });
   const body = await response.json().catch(() => ({})) as { ok?: boolean; view?: CloudView; error?: string; needed?: number; charged?: number };
   if (response.ok && body.ok && body.view) return { ok: true, view: body.view, ...(body.charged ? { charged: body.charged } : {}) };
-  const message = body.error === 'insufficient_credits' && body.needed ? `Your credits do not cover this month: ${body.needed} credits are needed.` : MESSAGES[body.error ?? ''] ?? 'That did not work. Try again.';
+  const message = body.error === 'insufficient_credits' && body.needed
+    ? `Your credits do not cover this month: ${body.needed} credits are needed.`
+    : MESSAGES[body.error ?? ''] ?? 'That did not work. Try again.';
   return { ok: false, view: body.view ?? null, message };
 }
