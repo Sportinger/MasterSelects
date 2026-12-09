@@ -29,10 +29,13 @@ Drag a clip. On a touch screen, hold it briefly first.
 - **Sound stays in sync:** linked sound moves along. To move a clip alone, **Shift**-click it first, then hold **Alt** and drag.
 - **Several clips** keep their distance, also when you drag them to other tracks.
 - **Snapping** is off at first. Hold **Shift** to snap while you drag, or switch it on with the magnet. **Alt** turns it off for a moment.
+- **Onto another clip:** the dragged clip overwrites the part it covers. Its own sound stays on its track when there is room; otherwise it moves to a free audio track.
 
 ## Trim
 
 Drag the left or right edge. A video or sound clip ends where its file ends. Texts, pictures, colours and other clips without an end can be as long as you like.
+
+Both edges stop at the next clip. A move or trim that would put two clips on top of each other is not applied: the editor shows **Not applied** and names both clips.
 
 More ways to trim: [Timeline tools](./Timeline-Tools.md).
 
