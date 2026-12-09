@@ -188,7 +188,9 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Move layers in the picture](./Preview-Edit.md) | Edit mode: select, move, scale and snap layers, tools, touch and 3D camera |
 | [Overlays, rulers and guides](./Preview-Overlays.md) | Handles, grids, safe areas, rulers and guides, per mode and per preview |
 | [More previews and screens](./Preview-Screens.md) | Several previews, Multi Preview, output windows and the Source Monitor |
-| [Keyframes](./Keyframes.md) | Animated properties, shared keyframe nodes, effect params, masks, fades, easing, and visibility rules |
+| [Keyframes](./Keyframes.md) | Animate any value: the keyframe diamond, keys on the timeline, copy and paste, speed ramps |
+| [Curves and easing](./Keyframes-Curves.md) | Ease In and Out, Motion Curves, Graph mode with Bezier handles, the Curves panel, rotation path, hold |
+| [Keyframes internals](./Keyframes-Internals.md) | Property paths, recording, AI tools, copy and paste rules, speed integration, dense rows, curve editing performance |
 | [Masks](./Masks.md) | Overlay mask editing, whole-path keyframes, feathering, and stored modes |
 | [Text Clips](./Text-Clips.md) | Canvas-backed text rendering, typography controls, and timeline text items |
 | [Dynamic Captions](./Captions.md) | Transcript-driven text clips, cut-aware grouping, strict line paging, highlights, direct word correction, and preview/export parity |

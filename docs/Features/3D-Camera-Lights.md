@@ -41,7 +41,7 @@ Click into the 3D picture. That selects the camera at the playhead, and the same
 - A whole flight is one step for **Ctrl+Z**.
 - Lock the camera track to keep clicks and keys in the preview from moving the camera.
 - **Properties → Navigation** holds the settings for flying: **Move Speed** sets how fast **W A S D Q E** move. On a touch screen, choose **FPS** and turn **Touch Overlay** on: the preview then shows a pad to move, buttons for up and down, and an area to look around.
-- **Continuous / Orbit** on a rotation keyframe makes the camera circle instead of taking the short way. See [Rotation path](./Keyframes.md#rotation-path).
+- **Continuous / Orbit** on a rotation keyframe makes the camera circle instead of taking the short way. See [Rotation path](./Keyframes-Curves.md#rotation-path).
 
 ## Look from outside
 

@@ -63,6 +63,7 @@ export const HAND_MADE = [
   { path: `${ASSET_DIR}/preview/transport.webp`, reason: 'the playback buttons below the Preview, cropped from the same test project and numbered by hand' },
   { path: `${ASSET_DIR}/preview/overlay-menu.webp`, reason: 'the preview\'s overlay menu open in a 3D edit view, remade by scripts/ui-shots/overlay-menu.mjs against a running editor; the ui-shot tooling will give it a shot-list recipe' },
   { path: `${ASSET_DIR}/keyframes/graph-mode.webp`, reason: 'the timeline in Graph mode, made by scripts/ui-shots/keyframes-graph.mjs against a running editor (a solid with Bezier keys set through the timeline store); the ui-shot tooling will give it a shot-list recipe' },
+  { path: `${ASSET_DIR}/keyframes/keyframes-main.webp`, reason: 'the editor with a keyed picture-in-picture over the shared Effect Lab harbour picture, the expanded track and the clip hovered, numbered by hand' },
   { path: `${ASSET_DIR}/app-updates/update-glow.webp`, reason: 'the glowing MasterSelects brand at the bottom left, captured from the app-update journey (tests/playwright/platform/app-update.spec.ts) with a routed newer build-info.json; the ui-shot tooling will give it a shot-list recipe' },
   { path: `${ASSET_DIR}/effects/graphs/glitch-stages.svg`, reason: 'a stage diagram of Glitch drawn by hand as SVG' },
   { path: `${ASSET_DIR}/effects/graphs/flocking.webp`, reason: 'the Free Swarm\'s Flock group in the Nodes tab (a clip node graph, which effect-graph-shot cannot show), taken by hand with Expand all; its callouts are placed by hand' },
