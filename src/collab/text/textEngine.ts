@@ -3,11 +3,11 @@
  * Applying a `text` step needs it synchronously, so collab code calls `loadTextEngine` before it joins a room
  * that runs the text rules. Without it a `text` step fails loudly instead of merging differently on one device.
  */
-import type { SharedTextState } from './sharedText';
+import type { SharedTextState, TextSnapshot } from './sharedText';
 
 export interface TextEngine {
   /** A state with `text` as its content, made the same way on every device (fixed Yjs client 0). */
-  seed(text: string, epoch: string, compacted?: Pick<SharedTextState, 'epoch' | 'state'>): SharedTextState;
+  seed(text: string, epoch: string, compacted?: TextSnapshot): SharedTextState;
   /** Text of a stored state, or null when its bytes are damaged or incomplete. */
   read(state: SharedTextState): string | null;
   /** `state` with one update merged. Throws a TypeError for a damaged update or one that lacks what it builds on. */

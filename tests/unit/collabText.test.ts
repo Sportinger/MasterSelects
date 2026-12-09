@@ -129,12 +129,32 @@ describe('size of the merge state', () => {
     }
     settle();
     const state = readSharedTextState(stateOf(ben.device) as never)!;
-    expect(state.compacted).toBeTruthy();
+    expect(state.compacted?.previous).toBeTruthy();
+    // Bound per text field: the new state and the kept old one, each at most one input over the limit.
+    expect(JSON.stringify(stateOf(ben.device)).length).toBeLessThan(2 * (TEXT_COMPACTION.bytes + 200) * (4 / 3) + 400);
     expect(textOf(anna.device)).toBe(textOf(ben.device));
     // Ben typed x, y and z around and deleted some of Probe; Anna's offline typing is all there, in place.
     expect(textOf(ben.device).replace(/[xyz]/g, '')).toMatch(/^\[A\] P?r?o?b?e? offline$/);
     expect(lostOf(anna).filter(step => typeof step === 'string' || step.reason !== 'compacted')).toEqual([]);
     expect(anna.device.client.replica.digest()).toBe(ben.device.client.replica.digest());
+  });
+
+  it('drops the kept old state after the grace period; typing of that epoch arriving later is lost with a notice', () => {
+    Object.assign(TEXT_COMPACTION, { bytes: 2000, ratio: 4 });
+    const { anna, ben, settle, network } = pair('Probe');
+    anna.device.disconnect();
+    anna.insert(5, ' offline');
+    const random = seededRandom(5);
+    for (let round = 0; round < 300; round++) ben.insert(Math.floor(random() * (textOf(ben.device).length + 1)), 'xyz'[round % 3]!);
+    expect(readSharedTextState(stateOf(ben.device) as never)!.compacted?.previous).toBeTruthy();
+    network.now += TEXT_COMPACTION.keepPreviousMs + 1;
+    ben.insert(0, '>');
+    expect(readSharedTextState(stateOf(ben.device) as never)!.compacted).toEqual({ from: expect.any(String), at: expect.any(Number) });
+    settle();
+    expect(textOf(anna.device)).toBe(textOf(ben.device));
+    expect(textOf(ben.device)).not.toContain('offline');
+    expect(lostOf(anna)).toEqual([expect.objectContaining({ reason: 'changed' })]);
+    expect(anna.logs.some(line => line.includes('it is lost'))).toBe(true);
   });
 
   it('stays bounded over a long typing session', () => {

@@ -1,6 +1,6 @@
 /** Shared text on Yjs. Loaded on demand through textEngine.ts; nothing else in collab/ imports Yjs directly. */
 import * as Y from 'yjs';
-import { textPrint, type SharedTextState } from './sharedText';
+import { textPrint, type SharedTextState, type TextSnapshot } from './sharedText';
 import type { TextEngine } from './textEngine';
 
 /** Name of the one text type in every shared text document. */
@@ -30,14 +30,14 @@ export const textOf = (doc: Y.Doc): string => doc.getText(TEXT_TYPE).toString();
 export const isIncomplete = (doc: Y.Doc): boolean => doc.store.pendingStructs !== null || doc.store.pendingDs !== null;
 
 /** Stored form of a document. */
-export function encodeState(doc: Y.Doc, epoch: string, from?: Pick<SharedTextState, 'compacted' | 'previous'>): SharedTextState {
+export function encodeState(doc: Y.Doc, epoch: string, compacted?: TextSnapshot): SharedTextState {
   const vector = [...Y.decodeStateVector(Y.encodeStateVector(doc))].toSorted(([a], [b]) => a - b);
   return {
     epoch,
     print: textPrint(textOf(doc)),
     vector,
     state: toBase64(Y.encodeStateAsUpdate(doc)),
-    ...(from?.compacted && from.previous ? { compacted: from.compacted, previous: from.previous } : {}),
+    ...(compacted ? { compacted } : {}),
   };
 }
 
@@ -69,7 +69,7 @@ export const yjsTextEngine: TextEngine = {
   seed(text, epoch, compacted) {
     const doc = seedDoc(text);
     try {
-      return encodeState(doc, epoch, compacted && { compacted: compacted.epoch, previous: compacted.state });
+      return encodeState(doc, epoch, compacted);
     } finally {
       doc.destroy();
     }
@@ -93,7 +93,7 @@ export const yjsTextEngine: TextEngine = {
         throw new TypeError(`A shared text update is damaged: ${(error as Error)?.message ?? error}`);
       }
       if (isIncomplete(doc)) throw new TypeError('A shared text update builds on text this state does not hold');
-      return { state: encodeState(doc, state.epoch, state), text: textOf(doc) };
+      return { state: encodeState(doc, state.epoch, state.compacted), text: textOf(doc) };
     } finally {
       doc.destroy();
     }

@@ -156,6 +156,7 @@ function applyContentStep(
   index: number,
   lost: LostStep[],
   overwritten: OverwrittenValue[],
+  createdAt: number,
 ): void {
   const { entity } = step,
     current = work.read(entity);
@@ -209,7 +210,7 @@ function applyContentStep(
     return;
   }
   if (step.kind === 'text') {
-    const result = applyTextStep(current.value, step);
+    const result = applyTextStep(current.value, step, createdAt);
     if ('lost' in result) lost.push({ step: index, entity, path: step.path, reason: result.lost });
     else work.write(entity, { ...current, value: result.value });
     return;
@@ -435,7 +436,8 @@ export function applyOperation(entities: EntityReader, body: OperationBody): Ope
     )
       return { status: 'redundant' };
     body.steps.forEach((step, index) => {
-      if (step.kind !== 'place' && step.kind !== 'ripple') applyContentStep(work, step, index, lost, overwritten);
+      if (step.kind !== 'place' && step.kind !== 'ripple')
+        applyContentStep(work, step, index, lost, overwritten, body.createdAt);
       else if (step.kind === 'place' && !work.get(step.entity))
         lost.push({ step: index, entity: step.entity, reason: 'deleted' });
     });

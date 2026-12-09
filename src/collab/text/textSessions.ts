@@ -233,7 +233,7 @@ export class TextSessions {
       // An empty document stood for typing of an older epoch that is waiting to be laid on again.
       const placeholder = !session.doc.store.clients.size;
       session.reset(valid.epoch, docOf(valid.state));
-      if (old && valid.compacted === old) this.layOnAgain(session, valid, own);
+      if (old && valid.compacted?.from === old) this.layOnAgain(session, valid, own);
       else if (old && !placeholder)
         this.host.log(`Shared text of ${entity} started over (${old} -> ${valid.epoch}); its undo history ends`);
       return true;
@@ -268,8 +268,12 @@ export class TextSessions {
     const alreadyLaid = this.host
       .pending()
       .some(body => body.label === RELAY_LABEL && body.steps.some(step => step.kind === 'text' && step.epoch === state.epoch && step.entity === session.entity));
-    if (alreadyLaid || !own.length || !state.previous) return;
-    const previous = docOf(state.previous),
+    if (alreadyLaid || !own.length) return;
+    if (!state.compacted?.previous) {
+      this.host.log(`Typing in ${session.entity} came after the text snapshot kept its old state; it is lost`);
+      return;
+    }
+    const previous = docOf(state.compacted.previous),
       base = textOf(previous);
     for (const update of own)
       try {

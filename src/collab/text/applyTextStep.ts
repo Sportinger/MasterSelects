@@ -58,7 +58,11 @@ export function needsCompaction(state: SharedTextState, text: string): boolean {
  * The value of the object after the step, or why the step was lost. Throws a TypeError for a malformed step,
  * which rejects the operation identically everywhere.
  */
-export function applyTextStep(value: JsonValue, step: TextStep): { value: JsonValue } | { lost: TextStepLoss } {
+export function applyTextStep(
+  value: JsonValue,
+  step: TextStep,
+  createdAt: number,
+): { value: JsonValue } | { lost: TextStepLoss } {
   const field = sharedTextField(step.entity, step.path);
   if (!field || typeof step.epoch !== 'string' || typeof step.update !== 'string')
     throw new TypeError('Not a shared text field');
@@ -70,9 +74,18 @@ export function applyTextStep(value: JsonValue, step: TextStep): { value: JsonVa
   const stored = readSharedTextState(readAt(value, field.state)),
     valid = validState(engine, stored, text),
     epoch = valid ? valid.epoch : seedEpoch(stored?.epoch ?? null, text);
-  if (step.epoch !== epoch) return { lost: valid?.compacted === step.epoch ? 'compacted' : 'changed' };
+  if (step.epoch !== epoch) {
+    const snapshot = valid?.compacted;
+    // Typing of the epoch before a size snapshot is laid on again by its author, as long as the old state is kept.
+    return { lost: snapshot?.from === step.epoch && snapshot.previous !== undefined ? 'compacted' : 'changed' };
+  }
   let next = engine.apply(valid ?? engine.seed(text, epoch), step.update);
-  if (needsCompaction(next.state, next.text))
-    next = { state: engine.seed(next.text, seedEpoch(next.state.epoch, next.text), next.state), text: next.text };
+  const snapshot = next.state.compacted;
+  if (snapshot?.previous !== undefined && createdAt - snapshot.at > TEXT_COMPACTION.keepPreviousMs)
+    next = { ...next, state: { ...next.state, compacted: { from: snapshot.from, at: snapshot.at } } };
+  if (needsCompaction(next.state, next.text)) {
+    const compacted = { from: next.state.epoch, at: createdAt, previous: next.state.state };
+    next = { state: engine.seed(next.text, seedEpoch(next.state.epoch, next.text), compacted), text: next.text };
+  }
   return { value: writeAt(writeAt(value, field.text, next.text), field.state, next.state as unknown as JsonValue) };
 }
