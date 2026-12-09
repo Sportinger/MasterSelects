@@ -729,8 +729,9 @@ export async function handleCreateMotionShapeClip(
     return {
       success: true,
       data: {
-        ...describeMotionDesignForAi(finalClip),
+        // First, so a shortened result still says where the clip went.
         ...describeTrackReroute(trackResult.track.id, clipId),
+        ...describeMotionDesignForAi(finalClip),
         commonEditablePaths: getCommonEditablePaths(finalClip),
         ...describeMutationEntities(
           mutationSnapshot,

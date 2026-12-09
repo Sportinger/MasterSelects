@@ -149,8 +149,9 @@ export async function handleCreateTextClip(
   return {
     success: true,
     data: {
-      ...describeTextClip(finalClip),
+      // First, so a shortened result still says where the clip went.
       ...describeTrackReroute(track.id, clipId),
+      ...describeTextClip(finalClip),
       ...describeMutationEntities(mutationSnapshot, useTimelineStore.getState().clips),
     },
   };
