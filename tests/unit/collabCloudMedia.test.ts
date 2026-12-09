@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CloudSeal, openBlock, openPiece, sealBlock, sealPiece } from '../../src/collab/media/cloudSeal';
-import type { CloudMediaKind } from '../../src/collab/media/cloudFormat';
+import { BLOCK, SEALED_BLOCK, type CloudMediaKind } from '../../src/collab/media/cloudFormat';
 import { createRoomKey } from '../../src/collab/room/seal';
 
 const ROOM = 'room-0123456789-abcdefgh';
@@ -28,6 +28,7 @@ vi.mock('../../src/stores/mediaStore', async () => {
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
 const { pauseCloudUpload, uploadCloudMediaNow, useCloudUpload } = await import('../../src/services/collab/media/cloudUpload');
+const { askCloud } = await import('../../src/services/collab/media/cloudSource');
 
 /** The media route in memory: what was stored, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
@@ -44,7 +45,9 @@ vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
     return Response.json({ ok: true });
   }
   const found = stored.get(name!);
-  return found ? new Response(found.bytes as BodyInit) : Response.json({ error: 'not_found' }, { status: 404 });
+  if (!found) return Response.json({ error: 'not_found' }, { status: 404 });
+  const range = /bytes=(\d+)-(\d+)/.exec(new Headers(init.headers).get('Range') ?? '');
+  return new Response((range ? found.bytes.slice(Number(range[1]), Number(range[2]) + 1) : found.bytes) as BodyInit, { status: range ? 206 : 200 });
 });
 const contains = (haystack: Uint8Array, text: string) => new TextDecoder('latin1').decode(haystack).includes(text);
 
@@ -130,5 +133,52 @@ describe('uploading the media of a shared project', () => {
     await uploadCloudMediaNow();
     expect(useCloudUpload.getState().status).toEqual({ state: 'off' });
     expect(puts).toBe(0);
+  });
+});
+
+describe('playing from the cloud while no device is online', () => {
+  beforeEach(async () => {
+    stored.clear(); refused = null;
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const file = new File(['original bytes'], 'Interview.mp4', { type: 'video/mp4' });
+    useMediaStore.setState({ files: [{ id: 'm2', name: 'Interview.mp4', type: 'video', file, fileSize: file.size } as never] });
+    await uploadCloudMediaNow();
+  });
+
+  it('answers the info, preview pieces and analyses like a device, opened in the browser', async () => {
+    const info = (await askCloud({ kind: 'info', media: 'm2' }))?.data as Record<string, unknown>;
+    expect(info).toMatchObject({ version: 'v1', original: null });
+    const piece = await askCloud({ kind: 'piece', media: 'm2', version: 'v1', index: 2 });
+    expect(new TextDecoder().decode(piece!.bytes)).toBe('secret piece 2');
+    expect(await askCloud({ kind: 'piece', media: 'm2', version: 'v0', index: 2 })).toBeNull();
+    expect(await askCloud({ kind: 'piece', media: 'm2', version: 'v1', index: 3 })).toBeNull();
+    const waves = await askCloud({ kind: 'artifact', id: 'waves-1' });
+    expect(waves).toMatchObject({ data: { artifactId: 'waves-1' } });
+    expect(new TextDecoder().decode(waves!.bytes)).toBe('secret waves');
+    useCollabStore.setState({ features: ['cloud'] });
+    expect(await askCloud({ kind: 'piece', media: 'm2', version: 'v1', index: 2 })).toBeNull();
+  });
+
+  it('reads any range of an original in sealed blocks, also across blocks, and refuses a changed block', async () => {
+    const size = 2 * BLOCK + 1000, plain = Uint8Array.from({ length: size }, (_, index) => (index * 7) % 256);
+    const putOriginal = async (media: string, version: string, change?: number) => {
+      const seal = await CloudSeal.create(record.key), infoName = await seal.infoName(media), name = await seal.originalName(version);
+      const fileKey = await seal.fileKey(version), sealed = new Uint8Array(size + 3 * (SEALED_BLOCK - BLOCK));
+      for (let at = 0, index = 0; at < size; at += BLOCK, index++)
+        sealed.set(sealBlock(fileKey, name, index, plain.subarray(at, Math.min(size, at + BLOCK))), index * SEALED_BLOCK);
+      if (change !== undefined) sealed[change] ^= 1;
+      stored.set(name, { kind: 'original', bytes: sealed });
+      const offer = { version, stream: null, size, original: { name: 'Take.mov', type: 'video/quicktime', size } };
+      stored.set(infoName, { kind: 'info', bytes: seal.sealInfo(infoName, { offer, fileKey, pieces: 0, original: { name, size } }) });
+    };
+    await putOriginal('m3', 'v3');
+    expect((await askCloud({ kind: 'info', media: 'm3' }))?.data).toMatchObject({ original: { name: 'Take.mov', size } });
+    const across = await askCloud({ kind: 'original', media: 'm3', start: BLOCK - 10, end: BLOCK + 10 });
+    expect(across!.bytes).toEqual(plain.subarray(BLOCK - 10, BLOCK + 10));
+    const tail = await askCloud({ kind: 'original', media: 'm3', start: 2 * BLOCK, end: 3 * BLOCK });
+    expect(tail!.bytes).toEqual(plain.subarray(2 * BLOCK));
+    await putOriginal('m4', 'v4', SEALED_BLOCK + 100);
+    expect(await askCloud({ kind: 'original', media: 'm4', start: 0, end: 10 })).toBeNull();
   });
 });

@@ -21,6 +21,8 @@ export interface CloudInfo {
   fileKey: string;
   /** Preview pieces of the file: 2-s pieces of a video or sound, one picture of an image, none otherwise. */
   pieces: number;
+  /** The original, once all of it is in the cloud (only where originals are switched on). `size`: of the file itself. */
+  original?: { name: string; size: number };
 }
 
 /**

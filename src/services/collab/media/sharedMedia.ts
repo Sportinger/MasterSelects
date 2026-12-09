@@ -50,6 +50,7 @@ import {
 import { frameName, framesIn, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
 import { TabFiles } from './tabFiles';
 import { countOriginalFetched } from '../collabAnalytics';
+import { askCloud } from './cloudSource';
 import { startCloudUpload } from './cloudUpload';
 
 const log = Logger.create('SharedMedia');
@@ -89,7 +90,7 @@ async function askAll(ask: MediaAsk, usable: (reply: MediaReply) => boolean = ()
   // Another tab of this browser speaks for this device.
   if (active.session.follower)
     return active.session.follower.call('collab', ['media', ask]) as Promise<MediaReply | null>;
-  if (!active.media) return null;
+  if (!active.media) return askCloudFor(ask, usable);
   const key = 'media' in ask ? ask.media : '',
     { room } = collab(),
     self = active.record!.deviceId;
@@ -104,7 +105,12 @@ async function askAll(ask: MediaAsk, usable: (reply: MediaReply) => boolean = ()
       return reply;
     }
   }
-  return null;
+  return askCloudFor(ask, usable);
+}
+/** No device could answer: the cloud copy of the project's media, where its server keeps one. */
+async function askCloudFor(ask: MediaAsk, usable: (reply: MediaReply) => boolean): Promise<MediaReply | null> {
+  const reply = await askCloud(ask);
+  return reply && usable(reply) ? reply : null;
 }
 /** For another tab of this browser: what this tab has, then what other devices have. */
 export const askForTab = async (ask: MediaAsk): Promise<MediaReply | null> =>
