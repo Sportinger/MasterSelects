@@ -273,3 +273,24 @@ describe('agent relay connection in the tab', () => {
     expect(second.requests.some((request) => request.init.method === 'DELETE')).toBe(true);
   });
 });
+
+describe('agent relay MCP translation', () => {
+  it('hands frames to the agent as images and failures as errors with their reason', async () => {
+    const { handleMcpMessage } = await import('../../workers/collab-room/src/agentRelay/mcp');
+    const frame = 'data:image/png;base64,iVBORw0KGgo=';
+    const ask = vi.fn(async () => ({ success: true, data: { time: 1, dataUrl: frame } }));
+    const reply = await handleMcpMessage({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'captureFrame', arguments: { time: 1 }, _meta: { 'masterselects/timeoutMs': 5000 } } }, ask, '3.7.3');
+    expect(ask).toHaveBeenCalledWith({ type: 'call', tool: 'captureFrame', args: { time: 1 }, timeoutMs: 5000 });
+    const result = (reply.body as { result: { content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean } }).result;
+    expect(result.isError).toBe(false);
+    expect(result.content[0].text).toContain('[image 1]');
+    expect(result.content[0].text).not.toContain('base64');
+    expect(result.content[1]).toEqual({ type: 'image', mimeType: 'image/png', data: 'iVBORw0KGgo=' });
+
+    const failed = await handleMcpMessage({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'x' } },
+      async () => ({ success: false, error: 'Tool "x" is closed for the agent relay.' }), null);
+    expect((failed.body as { result: { isError: boolean; content: Array<{ text: string }> } }).result).toMatchObject({ isError: true, content: [{ text: 'Tool "x" is closed for the agent relay.' }] });
+    expect((await handleMcpMessage([{ jsonrpc: '2.0', id: 3, method: 'ping' }], ask, null)).body).toMatchObject({ error: { code: -32600 } });
+    expect((await handleMcpMessage({ jsonrpc: '2.0', id: 4, method: 'resources/list' }, ask, null)).body).toMatchObject({ error: { code: -32601 } });
+  });
+});

@@ -94,6 +94,26 @@ The page also sends a `masterselects:agent-access` event with `detail.enabled` w
 - The switch is not a barrier against a script that already runs in the page: such a script can set the stored choice itself. The marker in the menu bar is the safeguard, so close agent access when you see it and did not switch it on.
 - A frame captured right after a jump in a long 4K video can be black for a moment while the video layer decodes. Check the picture, or capture again.
 
+## Connect an agent from anywhere (relay)
+
+An agent that does not control this browser, for example one in the cloud, reaches the open tab through the agent relay on masterselects.com. The relay is built but not switched on yet; until it is, **Connect agent** answers that the relay is not available on this server.
+
+1. Switch agent access on, then press **Connect agent** in Preferences > General > Agent access. Only signed-in accounts can connect; guests cannot.
+2. Copy the MCP address and the agent key. The key is shown once and lives only in the tab's memory; the relay keeps a fingerprint of it.
+3. Give both to the agent, for Claude Code: `claude mcp add --transport http masterselects https://www.masterselects.com/api/agent-relay/mcp --header "Authorization: Bearer msa_…"`.
+
+While an agent is connected, the marker in the menu bar reads **Agent connected**, flashes with every call and names the last tool. **Disconnect** there or in the preferences ends the key at once. It also ends when the tab closes, after 15 minutes without a call, after 8 hours at the latest, and when agent access is switched off.
+
+Over the relay more stays closed than in the page. Three boxes, all off by default and valid for this one connection only, open more:
+
+| Box | Opens |
+|---|---|
+| Files on this computer (Native Helper) | `listLocalFiles`, `importLocalFiles` |
+| Project folders on this computer | `listWorkspaceRoots`, `grantWorkspaceRoot`, `createLocalProject`, `openLocalProject`, `saveLocalProjectAs` |
+| Logs and runtime diagnostics | `getLogs`, `getRuntimeDiagnostics`, `clearRuntimeDiagnostics` |
+
+A tool call waits at most 2 minutes by default; an agent can ask for up to 10 minutes with `_meta: { "masterselects/timeoutMs": … }` in `tools/call`. Frames come back as MCP images.
+
 ## Technical details
 
 - The door is a transport like the development bridge: `call` runs `executeAITool` with the caller context `agentAccess`. Schemas, policy, transactions, undo and the AI tool audit apply unchanged; each call appears in the audit with `callerContext: 'agentAccess'`.
@@ -101,4 +121,6 @@ The page also sends a `masterselects:agent-access` event with `detail.enabled` w
 - Agent access shows existing tools only: the hosted agent's pinned tool catalog does not change.
 - The choice is stored in `localStorage` under `masterselects.agentAccess.enabled`. Switching it on requires a trusted browser event (`isTrusted`), so a click dispatched by a script is ignored.
 - The interface carries `apiVersion` 1; it changes only when the methods or the result shape change.
+- Relay: the tab calls the door with the caller context `agentRelay`, which adds the relay blocks in `getAgentRelayBlock` (`agentAccessPolicy.ts`) to the door's list; grants live in memory only (`agentRelayGrants.ts`). Tab and relay speak `relayProtocol.ts` over one WebSocket (`masterselects-agent-relay.v1`, tab secret as a second subprotocol). The routes under `functions/api/agent-relay/` check origin, account and key form and count wrong keys per address (20 per 10 minutes); the Durable Object `AgentRelay` (`workers/collab-room/src/agentRelay/`) keeps only SHA-256 hashes of key and tab secret, compares them in constant time, limits a session to 120 calls a minute and translates MCP (`mcp.ts`). It logs no key, argument or project name. The MCP route takes only POST with a Bearer key, sets no CORS header and refuses a foreign `Origin`.
+- Switching the relay on needs: the class `AgentRelay` exported from the collab-room worker entry with a migration (`new_sqlite_classes`), the Pages binding `AGENT_RELAY`, and `AGENT_RELAY_ENABLED=on`; `AGENT_RELAY_IDLE_MINUTES` and `AGENT_RELAY_MAX_HOURS` change the times. Without them every relay route answers `disabled`. `tests/unit/agentRelayWorker.test.ts` runs the routes and the Durable Object in workerd with the tab's real connector.
 - Code: `src/services/aiTools/agentAccess/`, `src/services/aiTools/policy/agentAccessPolicy.ts`, `src/components/common/AgentAccessIndicator.tsx`, `src/components/common/settings/AgentAccessSettings.tsx`. Development transport: [AI Bridge Control](./AI-Bridge-Control.md). Trust boundaries: [Security](./Security.md).
