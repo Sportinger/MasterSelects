@@ -403,6 +403,11 @@ export function getLazyImageElementForClip(ctx: LazyImageLookupContext, clip: Ti
   return record?.status === 'ready' ? record.element : null;
 }
 
+/** Load state of a clip's lazy image; undefined when no record exists (no source, or not admitted). */
+export function getLazyImageStatus(clipId: string): LazyImageStatus | undefined {
+  return lazyImageRecords.get(getRecordKey(clipId))?.status;
+}
+
 export function releaseAllLazyTimelineImageElements(): void {
   for (const record of lazyImageRecords.values()) {
     detachRecord(record);

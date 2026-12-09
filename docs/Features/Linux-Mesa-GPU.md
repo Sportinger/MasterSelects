@@ -108,6 +108,9 @@ Use the AI debug bridge (see [Debugging](./Debugging.md)):
   on WebGPU and present through `SoftwareOutputCanvas` on Linux, like the
   preview; one presentation context per canvas survives a remount.
 
+- `src/services/nodePreview/previewAtlasSurfaces.ts` — node card thumbnails leave
+  the GPU by buffer readback on Linux (see [Node card previews](#node-card-previews)).
+
 ## Linux WebGPU warning
 
 The Vulkan troubleshooting banner appears only after WebGPU initialization
@@ -176,6 +179,24 @@ stays the default because native canvases on Mesa may never be composited
 (transparent or blank preview, stale window contents) even though every draw
 call succeeds. If the preview stays blank with the opt-in, switch it off and
 reload. Timeline canvases are not affected.
+
+## Node card previews
+
+Thumbnails on node cards are captured during the normal WebGPU render: each requested
+stage draws a small tile (at most 256 px) into one 1024x512 atlas. Only the way out of the
+GPU differs by platform:
+
+- **Linux desktop:** the atlas is a plain texture. `copyTextureToBuffer` and `mapAsync` read
+  the used rows (at most 2 MiB per batch of eight tiles), and each tile becomes an
+  `ImageBitmap` made from software pixels. No GPU canvas takes part.
+- **Other platforms:** the atlas is a WebGPU `OffscreenCanvas` and leaves through
+  `transferToImageBitmap()`. Mesa can return a blank bitmap from that call without an error,
+  the same class of failure as in export capture below.
+
+Transparent pixels look the same on both paths. The capture keeps its usual limits: 3 Hz per
+card in the software node canvas, and one shared budget during playback. If the capture
+cannot start, render or read back, the card names that step and the log module
+`NodePreviewTextureTap` has the error.
 
 ## Video export capture
 

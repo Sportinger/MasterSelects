@@ -5,7 +5,7 @@ import { createMockClip } from '../helpers/mockData';
 import type { PreviewRequest } from '../../src/services/nodePreview/previewTypes';
 import { sourcePreview } from '../../src/services/nodePreview/sourcePreview';
 import { nodePreviewTextureTap } from '../../src/services/nodePreview/NodePreviewTextureTap';
-vi.mock('../../src/services/nodePreview/sourcePreview', () => ({ sourcePreview: vi.fn(() => ({ label: 'Source' })) }));
+vi.mock('../../src/services/nodePreview/sourcePreview', () => ({ sourcePreview: vi.fn(() => ({ label: 'Source' })), withoutPicturePreview: () => undefined }));
 vi.mock('../../src/services/nodePreview/NodePreviewTextureTap', () => ({ nodePreviewTextureTap: { request: vi.fn(() => ({ label: 'Scene' })) } }));
 vi.mock('../../src/stores/timeline', () => ({ useTimelineStore: { getState: () => ({ clips: [], clipKeyframes: new Map() }) } }));
 const request = (id: string, operator: string): PreviewRequest => ({ key: id, revision: '1', clipId: 'clip', time: 1,

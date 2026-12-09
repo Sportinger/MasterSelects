@@ -1,5 +1,5 @@
 import type { PreviewFrame } from '../../../../services/nodePreview/previewTypes';
-import { releasePreviewFrame } from '../../../../services/nodePreview/previewTypes';
+import { PREVIEW_BACKGROUND, releasePreviewFrame } from '../../../../services/nodePreview/previewTypes';
 import type { CanvasScene, CanvasView, Rect } from '../canvas/rendering/nodeCanvasTypes';
 import type { DrawContext } from '../canvas/rendering/paintNodeCanvas';
 import { paintPreviewDrawing } from './paintPreviewDrawing';
@@ -92,7 +92,7 @@ export class NodePreviewPainter {
         const ctx = this.atlas, x = slot.index % this.columns * this.tile, y = Math.floor(slot.index / this.columns) * this.tile;
         ctx.save(); ctx.setTransform(1, 0, 0, 1, x, y);
         ctx.beginPath(); ctx.rect(0, 0, this.tile, this.tile); ctx.clip();
-        ctx.fillStyle = '#101214'; ctx.fillRect(0, 0, this.tile, this.tile);
+        ctx.fillStyle = PREVIEW_BACKGROUND.css; ctx.fillRect(0, 0, this.tile, this.tile);
         const ratio = frame.bitmap ? frame.bitmap.width / frame.bitmap.height : frame.aspectRatio ?? 16 / 9;
         const contentWidth = Math.min(this.tile, this.tile * ratio), contentHeight = contentWidth / ratio;
         slot.content = { x: (this.tile - contentWidth) / 2, y: (this.tile - contentHeight) / 2, width: contentWidth, height: contentHeight };
@@ -148,12 +148,13 @@ export class NodePreviewPainter {
         ctx.restore();
         continue;
       }
-      ctx.fillStyle = '#101214'; ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+      ctx.fillStyle = PREVIEW_BACKGROUND.css; ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
       if (slot && this.atlas) {
         const content = slot.content, scale = Math.min(rect.width / content.width, (rect.height - 32) / content.height);
         const width = content.width * scale, height = content.height * scale;
-        ctx.drawImage(this.atlas.canvas, slot.index % this.columns * this.tile + content.x, Math.floor(slot.index / this.columns) * this.tile + content.y,
-          content.width, content.height, rect.x + (rect.width - width) / 2, rect.y + 16 + (rect.height - 32 - height) / 2, width, height);
+        // Half a pixel inside the tile: smoothing would otherwise draw the neighbouring thumbnail as a thin edge line.
+        ctx.drawImage(this.atlas.canvas, slot.index % this.columns * this.tile + content.x + 0.5, Math.floor(slot.index / this.columns) * this.tile + content.y + 0.5,
+          Math.max(1, content.width - 1), Math.max(1, content.height - 1), rect.x + (rect.width - width) / 2, rect.y + 16 + (rect.height - 32 - height) / 2, width, height);
         slot.used = ++this.sequence;
       }
       ctx.font = '9px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
