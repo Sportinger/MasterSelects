@@ -1,7 +1,7 @@
 import { liveSketch } from '../../collab/comments/reviewComments';
 import { deriveOperation } from '../../collab/operations/deriveOperation';
 import type { OperationBody } from '../../collab/protocol';
-import { useCollabStore } from '../../stores/collabStore';
+import { hasCollabFeature, useCollabStore } from '../../stores/collabStore';
 import { useDockStore } from '../../stores/dockStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { usePresenceStore, type PresenceAgent, type PresenceObject, type PresencePerson, type PresenceState } from '../../stores/presenceStore';
@@ -89,7 +89,7 @@ function ownState(): PresenceState {
   const { strokes } = useReviewStore.getState(), show = tickShowOutput();
   const layout = followed ? useDockStore.getState().layout : null;
   return {
-    ...place, ...show, ...(strokes.length ? { sketch: liveSketch(strokes), sketchOn: media.activeCompositionId } : {}), id: OWN, object: named(place.object), compositionId: media.activeCompositionId,
+    ...place, ...show, ...(hasCollabFeature('chat') ? { chat: true } : {}), ...(strokes.length ? { sketch: liveSketch(strokes), sketchOn: media.activeCompositionId } : {}), id: OWN, object: named(place.object), compositionId: media.activeCompositionId,
     playhead: playheadState.isUsingInternalPosition ? playheadState.position : timeline.playheadPosition, playing: timeline.isPlaying,
     clips: [...timeline.selectedClipIds].slice(0, MARKED), media: media.selectedIds.slice(0, MARKED), pointer, gesture: ownGesture(), agents: ownAgents(),
     drag: Object.entries(timeline.clipDragPreview?.patches ?? {}).slice(0, MARKED).flatMap(([id, patch]) => { const clip = timeline.clips.find(candidate => candidate.id === id); return clip ? [{ clip: id, track: patch.trackId ?? clip.trackId, start: patch.startTime ?? clip.startTime, duration: clip.duration }] : []; }),

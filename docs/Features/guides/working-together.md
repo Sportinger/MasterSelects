@@ -428,6 +428,14 @@ stays with its moment in the clip, also when you move or trim the clip.
 
 The guests see your preview while you edit. If nobody has the project open, there is nothing to watch.
 
+## Chat
+
+Click the circle of a person to write to them, or the speech bubble to write to everyone. The cursor is already in the
+field: type, press **Enter**, done. **Esc** closes the chat. At the top of the chat you switch between people.
+
+When someone writes to you, their circle wobbles and shows a number. **Go there** and **Follow** are below the messages.
+Who is away gets the message as soon as you are both in the project again.
+
 ## On a phone
 
 Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**. If the phone is too slow for
@@ -449,7 +457,8 @@ often cannot keep a project. The join dialog then says so and offers **Copy link
 |---|---|
 | invite someone | **Share**, then **Create link** |
 | let someone only watch | pick **Can view** before you create the link |
-| see what someone is doing | click their circle, or choose **Follow** |
+| write to someone | click their circle |
+| see what someone is doing | **▾** next to the circles, then the name or **Follow** |
 | remove someone | **Share**, list next to the name, **Remove** |
 | find an edit that got lost | **History**, then **Not applied** |
 | export without having the files | **Export**, then **Render on** the other computer |

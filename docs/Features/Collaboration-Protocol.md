@@ -292,6 +292,15 @@ transaction coordinator (`contentEdit.ts`), so it is a normal operation for ever
 The list of open edits is personal and not project content: `editReviewStore` keeps up to 300 entries per room in
 the browser's local storage. More than three messages at once collapse into one that opens the list.
 
+### Chat
+
+Needs `chat` in `COLLAB_FEATURES`. Messages are not part of the project. They travel as `signal` messages through the room
+to single devices, sealed with the room key, and only to editors whose presence says `chat` (`src/services/collab/chat.ts`).
+The audience is fixed when a message is written, so people who join later do not see it. The sender repeats a message until
+each device of the audience confirms it, also after a reload. Every device keeps the last 200 messages per room in
+`localStorage` and forgets rooms after 30 days without chat; all tabs of a browser share that list. Private messages reach only the devices
+of both people, but the room key is shared: whoever runs the room and also has a link could read them. Review pages have no chat.
+
 ### Comments and the live picture
 
 Each comment is one object `comments/<member>/<id>`, outside the references of the project root, so older editors

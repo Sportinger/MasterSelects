@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { PHONE_SKIN_ROOT_CLASS, PHONE_TEST_IDS } from './contracts';
 import { CollabHost } from '../collab/CollabHost';
+import { PresencePeople } from '../collab/PresencePeople';
 import { PhoneHome } from './home/PhoneHome';
 import { PhonePreview } from './preview/PhonePreview';
 import { subscribePhoneHomeRequests } from './shell/phoneHomeRequests';
@@ -55,6 +56,7 @@ function PhoneWorkspace() {
         home={showHome ? <PhoneHome showBack={status.projectOpen} onClose={() => setHomeRequested(false)} /> : null}
       />
       <PhoneSheetHost />
+      {!showHome && !sheetOpen && <div className="phone-chat"><PresencePeople phone /></div>}
       <PhoneProjectLoadingView booting={false} coverOtherLoads={!showHome} />
       <PhoneBootStatus />
       <CollabHost quiet={!showHome && !sheetOpen} onProjectOpened={() => { markProjectSelected(); setHomeRequested(false); }} />

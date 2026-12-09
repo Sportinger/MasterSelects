@@ -9,6 +9,7 @@ export const COLLAB_FEATURES = {
   assistants: 'assistant suggestions',
   picture: 'editing and exporting without the media',
   network: 'sharing in the own network without internet',
+  chat: 'chat',
   show: 'running a show together',
 } as const;
 export type CollabFeature = keyof typeof COLLAB_FEATURES;
