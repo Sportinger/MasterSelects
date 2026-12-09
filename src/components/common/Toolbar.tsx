@@ -62,6 +62,7 @@ import { useDevChatNotification } from './toolbar/useDevChatNotification';
 import { screenCaptureService } from '../../services/capture/ScreenCaptureService';
 import { ToolbarLiveStatus } from './toolbar/ToolbarLiveStatus';
 import { ToolbarAccount } from './toolbar/ToolbarAccount';
+import { ToolbarProjectPath } from './toolbar/ToolbarProjectPath';
 import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
@@ -438,7 +439,9 @@ export function Toolbar({
         />
       </div>
 
-      <div className="toolbar-spacer" />
+      <div className="toolbar-spacer has-project-path">
+        <ToolbarProjectPath isProjectOpen={isProjectOpen && !needsPermission} projectName={projectName} />
+      </div>
 
       <div className="toolbar-section toolbar-right">
         <ToolbarSavePermanently status={permanentSave} onOpen={() => setShowSavePermanently(true)} />
