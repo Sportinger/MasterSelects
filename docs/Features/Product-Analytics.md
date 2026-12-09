@@ -92,6 +92,18 @@ dimension, and the detail columns (`message`, `error_name`, `stack`,
 `user_agent`, `country`, `context_json`). Apply `0027` before deploying the
 Pages Functions that write these columns.
 
+Unhandled exceptions in any Pages Function (the middleware or the route behind it)
+are caught in `functions/_middleware.ts`: the request gets `500` JSON
+(`internal_error`, with the request ID) instead of Cloudflare error 1101, and
+`functions/lib/serverFunctionDiagnostics.ts` records one row in the background
+(`waitUntil`; writing it never throws or delays the answer), at most once per
+route and error per minute (KV). The row has component `pages-function`, stage
+`server_function`, failure code `function_exception`, the route path with id-like
+segments masked as `:id` and no query, method, status, error name, the message
+shortened to 300 characters, and the `sourceRevision` read from the deployed
+`build-info.json`. It holds no user agent, IP, country, account, cookies, headers
+or bodies. Successful upgrades (101) and streamed responses pass through untouched.
+
 Fassandra's Stats view shows the aggregates (sources, codes, components,
 platforms, browsers, builds, pages, 14-day trend), the top fingerprints of the
 last seven days with occurrences, sessions, and users, and the 30 most recent
