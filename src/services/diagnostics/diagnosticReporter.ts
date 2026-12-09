@@ -35,7 +35,36 @@ import {
   type DiagnosticContext,
 } from './diagnosticContext';
 import { isProductAnalyticsEnabled, subscribeProductAnalyticsPreference } from '../productAnalytics/privacy';
-import { maskDiagnosticText, maskDiagnosticValue } from './diagnosticNameMask';
+import { createKnownNameMatcher, maskDiagnosticText, maskDiagnosticValue, type KnownNameMatcher } from './diagnosticNameMask';
+
+/** Returns the names the editor knows right now; must be cheap and return the same array while nothing changed. */
+export type DiagnosticKnownNamesSupplier = () => readonly string[];
+
+let knownNamesSupplier: DiagnosticKnownNamesSupplier | null = null;
+let knownNamesSource: readonly string[] | null = null;
+let knownNamesMatcher: KnownNameMatcher | null = null;
+
+/** Registered by the editor once its stores exist (src/services/diagnostics/diagnosticKnownNames.ts). */
+export function setDiagnosticKnownNamesSupplier(supplier: DiagnosticKnownNamesSupplier | null): void {
+  knownNamesSupplier = supplier;
+  knownNamesSource = null;
+  knownNamesMatcher = null;
+}
+
+/** The matcher for the current names. A failing supplier never stops a report: the pattern rules still run. */
+function currentKnownNames(): KnownNameMatcher | null {
+  if (!knownNamesSupplier) return null;
+  try {
+    const names = knownNamesSupplier();
+    if (names !== knownNamesSource) {
+      knownNamesSource = names;
+      knownNamesMatcher = createKnownNameMatcher(names);
+    }
+    return knownNamesMatcher;
+  } catch {
+    return null;
+  }
+}
 
 type DiagnosticKind = 'ai_generation' | 'client_runtime';
 type DiagnosticOutcome = 'started' | 'succeeded' | 'failed' | 'cancelled';
@@ -172,12 +201,14 @@ class DiagnosticReporter {
 
   reportRuntimeError(report: RuntimeErrorReport): void {
     if (typeof window === 'undefined') return;
-    const message = report.message.trim() || `[${report.stage}]`;
+    const known = currentKnownNames();
+    // Masked before grouping: one failure stays one group whatever file or clip it hit.
+    const message = maskDiagnosticText(report.message.trim(), known) || `[${report.stage}]`;
     const descriptor = {
       component: report.component,
       errorName: report.errorName,
       message,
-      stack: report.stack,
+      stack: report.stack && maskDiagnosticText(report.stack, known),
       stage: report.stage,
     };
     const fingerprint = buildRuntimeFingerprint(descriptor);
@@ -259,13 +290,14 @@ class DiagnosticReporter {
   private enqueue(input: DiagnosticEventInput): void {
     if (!isProductAnalyticsEnabled()) return;
     const runtime = getRuntimeDeviceContext();
+    const known = currentKnownNames();
     this.queue.push({
       ...input,
       // The one place names leave: the UI and the local console keep them, the report does not.
-      breadcrumbs: input.breadcrumbs && maskDiagnosticValue(input.breadcrumbs),
-      context: input.context && maskDiagnosticValue(input.context),
-      message: input.message && maskDiagnosticText(input.message),
-      stack: input.stack && maskDiagnosticText(input.stack),
+      breadcrumbs: input.breadcrumbs && maskDiagnosticValue(input.breadcrumbs, known),
+      context: input.context && maskDiagnosticValue(input.context, known),
+      message: input.message && maskDiagnosticText(input.message, known),
+      stack: input.stack && maskDiagnosticText(input.stack, known),
       appVersion: APP_VERSION,
       attempts: 0,
       browser: runtime.browser,

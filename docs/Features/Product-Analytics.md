@@ -66,19 +66,29 @@ frozen user agent hides (`userAgentData.platformVersion`, `model`,
 `architecture`, `bitness`, `fullVersionList`), so Windows 10/11, the macOS
 version and the Android model are known.
 
-**No file names.** Before a report is queued, `maskDiagnosticValue` / `maskDiagnosticText`
-(`src/services/diagnostics/diagnosticNameMask.ts`) mask file names in message, stack,
-breadcrumbs and context: `'Anna 3.mov'` becomes `'<file>.mov'` (the extension stays),
-paths become `<path>/`, a quoted name after clip, project, track, composition and similar
-words becomes `'<name>'`, and fields such as `fileName`, `path`, `clipName` or `projectName`
-are replaced with `<name>`; ids such as `clipId` stay. Stack frames, app assets under
-`/assets/`, codec strings and numbers are left alone. The interface and the local console keep
-the names. `POST /api/analytics/diagnostics` applies the same module again, so older cached builds
-store no names either. The fingerprint masks names before its other normalization: one failure
-is one group whatever file it hit, and a message without names keeps its old fingerprint.
-A clip or project name without extension in unquoted free text is not reliably detectable, which is
-why the privacy policy promises removal of file names and paths but only "not deliberately collected"
-for project and clip names.
+**No names.** Before a report is queued, the reporter masks message, stack, breadcrumbs and context
+(`src/services/diagnostics/diagnosticNameMask.ts`) in two layers:
+
+1. *Known names, exactly.* `installDiagnosticKnownNames` (`diagnosticKnownNames.ts`, started in
+   `editorBoot.ts`) supplies the names of media files and their paths, folders, compositions, clips, tracks and
+   the project. They are replaced as whole words, longest first, with and without extension (`<file>.mov`,
+   `<name>`); names under 3 characters and defaults such as "Video 1" are skipped. The list is cached and rebuilt
+   when the stores change; a failing supplier never stops a report.
+2. *Patterns, for what the project does not know.* A file token takes every word before it back to the last
+   word of the message ("decode", "write", "failed", "Datei", ...) or a separator, so `Failed to decode Mein
+   Interview 3.mp4` becomes `Failed to decode <file>.mp4`; prepositions and nouns are masked with the name.
+   Quoted names after clip, file, project, source and similar words become `"<name>"` even without extension;
+   paths (also with spaces and drive letters) become `<path>/`; `name`, `title`, `label`, `fileName`, `path`
+   and similar fields become `<name>` except error class names. Ids, numbers, stack frames, app assets under
+   `/assets/`, codec strings, mime types and the GPU startup data in `context.webgpu` stay.
+
+The interface and the local console keep the names. Log texts that reach reports quote a name after the word
+for it (`file "…"`), which the pattern layer always removes; `diagnosticNameMask.test.ts` checks this for
+the import, project storage and composition modules. `POST /api/analytics/diagnostics` applies the pattern
+layer again for older cached builds (it does not know the project). The fingerprint masks before its other
+normalization, so one failure is one group whatever file it hit, and a message without names keeps its old
+fingerprint. Measured on 2026-12-09 against the stored reports: after the pattern layer alone, no row had a
+word that is not part of the message directly in front of a masked file.
 
 `context.webgpu.startup` (`src/services/diagnostics/gpuStartupProbe.ts`) records
 what WebGPU startup tried: each adapter request with its result (`ok`, `null`,

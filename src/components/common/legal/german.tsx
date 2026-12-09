@@ -80,9 +80,11 @@ export function PrivacyDE() {
         Verbindungsart, Grafikkarte), das aus der Anfrage abgeleitete Land, eine zufällige Sitzungskennung des Browser-Tabs
         (Abschnitt 9) und bei angemeldeten Personen die interne Konto-ID. Eine dauerhafte Gerätekennung wird nicht
         verwendet. Die IP-Adresse wird
-        nicht gespeichert. Projekt-, Medien-, Prompt- und Chatinhalte werden nicht gezielt erfasst. Dateinamen und Pfade
-        werden vor dem Senden entfernt, nur die Dateiendung bleibt; Projekt- und Clipnamen werden nicht gezielt erfasst
-        und aus bekannten Feldern entfernt. Zugangsdaten werden vor dem Senden entfernt.
+        nicht gespeichert. Projekt-, Medien-, Prompt- und Chatinhalte werden nicht gezielt erfasst. Vor dem Senden entfernt
+        der Editor die Namen, die er aus dem Projekt kennt (Dateien, Ordner, Clips, Kompositionen, Spuren und das
+        Projekt selbst), außerdem Pfade und alles, was wie ein Dateiname aussieht; nur die Dateiendung bleibt.
+        Berichte älterer Editor-Versionen bereinigt unser Server auf dieselbe Weise, soweit Namen ohne das Projekt
+        erkennbar sind. Zugangsdaten werden vor dem Senden entfernt.
       </p>
       <p>
         Unabhängig von dieser Einstellung meldet Ihr Browser selbst Verstöße gegen unsere Sicherheitsrichtlinie

@@ -14,7 +14,7 @@ export const createGaussianImportActions: MediaSliceCreator<Pick<
 >> = (baseSet, baseGet) => ({
   importGaussianAvatar: async (file: File, parentId?: string | null) => {
     void parentId;
-    log.warn(`Blocked legacy gaussian-avatar import: ${file.name}`);
+    log.warn(`Blocked legacy gaussian-avatar import of file "${file.name}"`);
     throw new Error('Legacy gaussian-avatar import is disabled. Import a gaussian-splat scene file instead.');
 
   },
@@ -64,7 +64,7 @@ export const createGaussianImportActions: MediaSliceCreator<Pick<
       log.info('Gaussian splat import complete:', result.mediaFile.name);
       return result.mediaFile;
     } catch (err) {
-      log.error(`Gaussian splat import failed: ${file.name}`, err);
+      log.error(`Gaussian splat import failed for file "${file.name}"`, err);
       set((state) => ({
         files: state.files.filter((f) => f.id !== id || f.file !== file),
       }));
