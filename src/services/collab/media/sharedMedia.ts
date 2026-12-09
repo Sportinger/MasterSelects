@@ -27,14 +27,14 @@ import { isBrowserStorageFallbackActive } from '../../project/core/browserStorag
 import { isLinkedMediaDeferred, requestLinkedMedia } from '../../project/linkedMediaDemand';
 import { getProjectMediaSourceRootStates } from '../../project/mediaSourceRoots';
 import { createRenderablePrimaryMediaObjectUrl } from '../../project/mediaObjectUrlManager';
-import { getMediaSourceMismatch, readMediaSourceFingerprint } from '../../project/mediaSourceValidation';
+import { getMediaSourceMismatch } from '../../project/mediaSourceValidation';
 import { mediaNeedsRelink } from '../../project/relinkMedia';
 import { connectMissingArtifacts } from '../../project/repository/artifacts/missingArtifacts';
 import type { RepositorySession } from '../../project/repository/RepositorySession';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../../routing/phoneEntry';
 import { getActiveProject } from '../editorCollab';
 import type { MediaAsk, MediaReply } from './mediaExchange';
-import { NEEDS_LINE, RELAY_USED_UP, waitingFor, whyNotHere } from './mediaNotes';
+import { CLOUD_WAITS_FOR_WIFI, NEEDS_LINE, RELAY_USED_UP, waitingFor, whyNotHere } from './mediaNotes';
 import { answerMedia, mediaVersion, ownFile, type MediaOffer } from './mediaOffer';
 import { DIRECT_FILE, MOBILE_FILE } from './joinLoad';
 import { hasAllPieces, keepOffer, keepPicture, keepPiece, readOffer, readPiece, type KeptOffer } from './pieceCache';
@@ -47,9 +47,12 @@ import {
   storedName,
   type Downloaded,
 } from './originalDownload';
-import { frameName, framesIn, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
+import { frameName, framesOf, sequenceVersion, withFrameFiles } from './sequenceFrames';
 import { TabFiles } from './tabFiles';
+import { bringOriginalsAlong, findInProjectFolder, findOriginalHere, sharedFolder, type LinkHere } from './originalsHere';
 import { countOriginalFetched } from '../collabAnalytics';
+import { askCloud, cloudOriginalWaits } from './cloudSource';
+import { startCloudUpload } from './cloudUpload';
 
 const log = Logger.create('SharedMedia');
 const LOOK_MS = 1000,
@@ -88,7 +91,7 @@ async function askAll(ask: MediaAsk, usable: (reply: MediaReply) => boolean = ()
   // Another tab of this browser speaks for this device.
   if (active.session.follower)
     return active.session.follower.call('collab', ['media', ask]) as Promise<MediaReply | null>;
-  if (!active.media) return null;
+  if (!active.media) return askCloudFor(ask, usable);
   const key = 'media' in ask ? ask.media : '',
     { room } = collab(),
     self = active.record!.deviceId;
@@ -103,7 +106,12 @@ async function askAll(ask: MediaAsk, usable: (reply: MediaReply) => boolean = ()
       return reply;
     }
   }
-  return null;
+  return askCloudFor(ask, usable);
+}
+/** No device could answer: the cloud copy of the project's media, where its server keeps one. */
+async function askCloudFor(ask: MediaAsk, usable: (reply: MediaReply) => boolean): Promise<MediaReply | null> {
+  const reply = await askCloud(ask);
+  return reply && usable(reply) ? reply : null;
 }
 /** For another tab of this browser: what this tab has, then what other devices have. */
 export const askForTab = async (ask: MediaAsk): Promise<MediaReply | null> =>
@@ -239,6 +247,10 @@ async function showKept(media: MediaFile): Promise<boolean> {
       ? state
       : { ownMissing: own ? [...state.ownMissing, media.id] : state.ownMissing.filter(id => id !== media.id) },
   );
+  if (!own && (await cloudOriginalWaits(media.id))) {
+    note(media.id, CLOUD_WAITS_FOR_WIFI);
+    return false;
+  }
   note(
     media.id,
     own
@@ -277,7 +289,7 @@ async function attach(media: MediaFile): Promise<boolean> {
   if (
     !media.modelSequence &&
     !media.gaussianSplatSequence &&
-    (await findInProjectFolder(media).catch(error => {
+    (await findInProjectFolder(media, linkHere).catch(error => {
       log.warn(`Shared media could not be searched for ${media.name}`, error);
       return false;
     }))
@@ -287,7 +299,7 @@ async function attach(media: MediaFile): Promise<boolean> {
   if (!collab().roomId) return false;
   if (!searched.has(media.id)) {
     searched.add(media.id);
-    if (await findOriginalHere(media).catch(() => false)) return true;
+    if (await findOriginalHere(media, linkHere).catch(() => false)) return true;
   }
   // A device that has the file but may not send it over this line still explains why it is missing.
   let held: MediaOffer | undefined;
@@ -390,6 +402,26 @@ async function link(
   note(id, null);
   return true;
 }
+/** Links received frames of a 3D sequence on this device only. */
+async function linkFrames(
+  id: string,
+  frames: readonly { file: File; handle?: FileSystemFileHandle }[],
+): Promise<boolean> {
+  const media = files().find(item => item.id === id);
+  if (!media || framesOf(media)?.length !== frames.length) return false;
+  for (const [index, { handle }] of frames.entries()) {
+    if (!handle) continue;
+    fileSystemService.storeFileHandle(`${id}_frame_${index}`, handle);
+    await projectDB.storeHandle(`media_${id}_frame_${index}`, handle).catch(() => {});
+  }
+  const patch = withFrameFiles(
+    media,
+    frames.map(({ file }) => file),
+  );
+  return link(id, frames[0]!.file, frames[0]!.handle, patch);
+}
+/** What finding a received original here (originalsHere.ts) links with. */
+const linkHere: LinkHere = { link, linkFrames };
 /** Says why a preview still stands in for the file. A missing file has its own notes. */
 function explainPreview(id: string, label: string, detail: string): void {
   if (isStandIn(files().find(item => item.id === id)?.file)) note(id, { label, detail, preview: true });
@@ -417,121 +449,6 @@ export function fetchOriginal(id: string): void {
   originalTried.clear();
   tried.delete(id);
   look();
-}
-/** A project in a folder keeps received originals beside it, where cleared browser data does not reach them. */
-async function sharedFolder(create = true): Promise<FileSystemDirectoryHandle | null> {
-  const location = getActiveProject()?.session.location;
-  return location?.kind === 'fsa' ? location.handle.getDirectoryHandle('Shared media', { create }) : null;
-}
-/** Links received frames of a 3D sequence on this device only. */
-async function linkFrames(
-  id: string,
-  frames: readonly { file: File; handle?: FileSystemFileHandle }[],
-): Promise<boolean> {
-  const media = files().find(item => item.id === id);
-  if (!media || framesOf(media)?.length !== frames.length) return false;
-  for (const [index, { handle }] of frames.entries()) {
-    if (!handle) continue;
-    fileSystemService.storeFileHandle(`${id}_frame_${index}`, handle);
-    await projectDB.storeHandle(`media_${id}_frame_${index}`, handle).catch(() => {});
-  }
-  const patch = withFrameFiles(
-    media,
-    frames.map(({ file }) => file),
-  );
-  return link(id, frames[0]!.file, frames[0]!.handle, patch);
-}
-/** After cleared browser data the link to a received original is gone, but the file still lies beside the project. */
-async function findInProjectFolder({ id, fileSize, fileHash }: MediaFile): Promise<boolean> {
-  const session = getActiveProject()?.session,
-    location = session?.location;
-  if (location?.kind !== 'fsa' || session!.follower || !fileSize || !fileHash) return false;
-  const folder = await location.handle.getDirectoryHandle('Shared media').catch(() => null);
-  if (!folder) return false;
-  for await (const handle of (
-    folder as FileSystemDirectoryHandle & { values(): AsyncIterable<FileSystemHandle> }
-  ).values()) {
-    if (handle.kind !== 'file') continue;
-    const file = await (handle as FileSystemFileHandle).getFile();
-    if (file.size !== fileSize || (await readMediaSourceFingerprint(file)) !== fileHash.toLowerCase()) continue;
-    return getActiveProject()?.session === session && link(id, file, handle as FileSystemFileHandle);
-  }
-  return false;
-}
-type Iterated = FileSystemDirectoryHandle & { values(): AsyncIterable<FileSystemHandle> };
-/** A received 3D sequence that is already here as a whole. */
-async function findSequenceHere(media: MediaFile): Promise<boolean> {
-  const offered = (await readOffer(media.id))?.offer;
-  if (!offered?.frames || getActiveProject()?.session.follower || isBrowserStorageFallbackActive()) return false;
-  const shared = await sharedFolder(false).catch(() => null);
-  for await (const folder of (shared as Partial<Iterated> | null)?.values?.() ?? []) {
-    if (folder.kind !== 'directory' || !folder.name.startsWith(storedName(media.name))) continue;
-    const frames = await framesIn(folder as FileSystemDirectoryHandle, offered.frames, ({ name }) => storedName(name));
-    const same = frames && (!media.fileHash || (await readMediaSourceFingerprint(frames[0]!.file)) === media.fileHash);
-    if (same) return linkFrames(media.id, frames);
-  }
-  const store = await originalFolder(sequenceVersion(media, offered)).catch(() => null);
-  const frames = store && (await framesIn(store, offered.frames, ({ name }, index) => frameName(index, name)));
-  return !!frames && linkFrames(media.id, frames);
-}
-/** A received original that is already on this device. Some browsers cannot remember the link to it. */
-async function findOriginalHere(media: MediaFile): Promise<boolean> {
-  if (framesOf(media)) return findSequenceHere(media);
-  if (await findInProjectFolder(media)) return true;
-  const offer = (await readOffer(media.id))?.offer;
-  if (!offer?.original || isBrowserStorageFallbackActive()) return false;
-  const handle = await originalFolder(offer.version)
-      .then(folder => folder.getFileHandle(storedName(offer.original!.name)))
-      .catch(() => null),
-    file = await handle?.getFile();
-  return (
-    !!file &&
-    file.size === offer.original.size &&
-    !(await getMediaSourceMismatch(media, file)) &&
-    link(media.id, file, handle!)
-  );
-}
-/**
- * After a project moved into a folder: originals it received before still lie in browser storage. The browser's
- * file stays, because another project here can use the same one.
- */
-async function bringOriginalsAlong(): Promise<void> {
-  const session = getActiveProject()?.session,
-    location = session?.location;
-  if (location?.kind !== 'fsa' || session!.follower) return;
-  const originals = await navigator.storage
-    ?.getDirectory()
-    .then(root => root.getDirectoryHandle('collab-originals'))
-    .catch(() => null);
-  if (!originals) return;
-  for (const media of files()) {
-    const { id, name } = media;
-    const sequence = framesOf(media);
-    const keys = sequence ? sequence.map((_, index) => `${id}_frame_${index}`) : [id];
-    const parts: FileSystemFileHandle[] = [];
-    for (const key of keys) {
-      const handle =
-        fileSystemService.getFileHandle(key) ?? (await projectDB.getStoredHandle(`media_${key}`).catch(() => null));
-      if (handle?.kind !== 'file' || !(await originals.resolve(handle).catch(() => null))) break;
-      parts.push(handle as FileSystemFileHandle);
-    }
-    if (parts.length !== keys.length) continue;
-    if (getActiveProject()?.session !== session) return;
-    try {
-      const shared = await sharedFolder();
-      if (!shared) return;
-      const target = sequence ? await newSubfolder(shared, storedName(name)) : shared;
-      const kept: { file: File; handle: FileSystemFileHandle }[] = [];
-      for (const [index, part] of parts.entries()) {
-        const wanted = sequence ? storedName(sequence[index]!.name) : part.name;
-        kept.push(await placeFile(target, wanted, { file: await part.getFile(), parts: [part] }));
-      }
-      if (getActiveProject()?.session !== session) return;
-      await (sequence ? linkFrames(id, kept) : link(id, kept[0]!.file, kept[0]!.handle));
-    } catch (error) {
-      log.warn(`The original of ${name} stays in browser storage`, error);
-    }
-  }
 }
 /** Copies the original here and links it like a file the person chose. Goes on where an interrupted copy stopped. */
 function loadOriginal(id: string, background = false): Promise<boolean> {
@@ -561,10 +478,14 @@ function loadOriginal(id: string, background = false): Promise<boolean> {
 }
 async function copyOriginal(id: string, background: boolean): Promise<boolean> {
   const media = files().find(item => item.id === id);
-  if (media && (await findOriginalHere(media).catch(() => false))) return true;
+  if (media && (await findOriginalHere(media, linkHere).catch(() => false))) return true;
   const offer = (await askAll({ kind: 'info', media: id }, ({ data }) => !!(data as unknown as MediaOffer)?.original))
     ?.data as unknown as MediaOffer | undefined;
   if (!offer?.original || (background && offer.original.size > DIRECT_FILE)) {
+    if (!offer?.original && (await cloudOriginalWaits(id))) {
+      explainPreview(id, CLOUD_WAITS_FOR_WIFI.label, `You see a preview. ${CLOUD_WAITS_FOR_WIFI.detail}`);
+      return false;
+    }
     const kept = await readOffer(id),
       online = (collab().room?.peers.length ?? 0) > 1,
       waiting = waitingFor(kept?.from ?? null, online);
@@ -764,9 +685,10 @@ function look(): void {
 }
 /** Gives media that only other devices have a picture and sound here. Runs while a project is edited together. */
 export function startSharedMedia(): () => void {
-  const timer = setInterval(look, LOOK_MS);
+  const timer = setInterval(look, LOOK_MS),
+    stopCloudUpload = startCloudUpload();
   connectTabFiles();
-  void bringOriginalsAlong();
+  void bringOriginalsAlong(files(), linkHere);
   connectMissingArtifacts(async id => {
     if (Date.now() - (artifactsAsked.get(id) ?? 0) < AGAIN_MS * 3) return null;
     artifactsAsked.set(id, Date.now());
@@ -776,6 +698,7 @@ export function startSharedMedia(): () => void {
   });
   return () => {
     clearInterval(timer);
+    stopCloudUpload();
     tabFiles?.files.close();
     tabFiles = null;
     connectMissingArtifacts(null);

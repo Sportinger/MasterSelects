@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CollabMember } from '../../collab/protocol';
 import { CLOUD_ROOM_STATE_PARTS } from '../../collab/room/roomProtocol';
 import { changeCloud, fetchCloudView, type CloudChange, type CloudView } from '../../services/collab/cloudStorage';
+import { CloudMediaSection } from './CloudMediaSection';
 import { formatBytes } from './formatBytes';
 
 const collab = () => import('../../services/collab/editorCollab');
@@ -19,16 +20,25 @@ function Costs({ view, thisMonth }: { view: CloudView; thisMonth: boolean }) {
   );
 }
 
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 /**
- * Only what is true today: stage 1 neither locks nor deletes an unpaid project (docs/Features/Collaboration-Protocol.md,
- * Cloud storage), so no notice threatens a deadline that nothing enforces yet.
+ * Only what is true on this server: dates appear only for the steps it enforces (`readOnlyOn`, `deleteOn` and
+ * `lockedAt` come from CLOUD_ENFORCE, docs/Features/Collaboration-Protocol.md, Cloud storage). Without them nothing is
+ * locked or deleted, so no notice threatens a deadline.
  */
-const STANDING: Partial<Record<NonNullable<CloudView['standing']>, string>> = {
-  warning: 'The credits of the paying person last less than two weeks.',
-  grace: 'This month could not be paid. Everything keeps working; the paying person needs more credits.',
-  'read-only': 'This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.',
-  'deletion-due': 'This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.',
-};
+function standingText(view: CloudView): string | null {
+  const deletes = view.deleteOn ? ` The cloud copy is deleted on ${day(view.deleteOn)} unless it is paid.` : '';
+  if (view.lockedAt) return `Read-only in the cloud since ${day(view.lockedAt)}: nothing new is stored there until it is paid.${deletes}`;
+  switch (view.standing) {
+    case 'warning': return 'The credits of the paying person last less than two weeks.';
+    case 'grace': return view.readOnlyOn
+      ? `This month could not be paid. Everything keeps working until ${day(view.readOnlyOn)}, then the cloud copy becomes read-only.${deletes}`
+      : 'This month could not be paid. Everything keeps working; the paying person needs more credits.';
+    case 'read-only': return `This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.${deletes}`;
+    case 'deletion-due': return `This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.${deletes}`;
+    default: return null;
+  }
+}
 
 /**
  * "Keep in the cloud" in the dialog "People in this project" (part `cloud`): the project stays reachable while
@@ -50,6 +60,10 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
       if (result.view) setView(result.view);
       setAccepted(false);
       if (!result.ok) { setMessage(result.message); return; }
+      // Media go up as soon as the room is in the cloud or originals are switched on (part cloud-media).
+      if (result.view.media && (next.action === 'enable' || next.action === 'accept' || next.action === 'originals')) {
+        void import('../../services/collab/media/cloudUpload').then(({ wakeCloudUpload }) => wakeCloudUpload());
+      }
       after?.(result.view.tier !== 'off');
     } finally { setBusy(false); }
   };
@@ -68,7 +82,11 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
       {view.tier === 'off' ? (
         <>
           <p><strong>Keep in the cloud.</strong> The project stays reachable when nobody has it open, encrypted like now.</p>
-          <p>Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.</p>
+          {view.media ? (
+            <p>Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.</p>
+          ) : (
+            <p>Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.</p>
+          )}
           {parts !== null && parts > CLOUD_ROOM_STATE_PARTS ? (
             <p className="collab-error" role="alert">
               This project is too large to keep in the cloud: it has more than {CLOUD_ROOM_STATE_PARTS / 4} MB of project data.
@@ -87,7 +105,21 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
             <strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
             {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
           </p>
-          {view.standing && STANDING[view.standing] && <p className="collab-error" role="alert">{STANDING[view.standing]}</p>}
+          {standingText(view) && <p className="collab-error" role="alert">{standingText(view)}</p>}
+          <CloudMediaSection view={view} busy={busy} change={next => { void change(next); }} />
+          {view.payNow ? (
+            <p>
+              <button type="button" className="collab-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>
+                Pay now ({view.payNow} credits)
+              </button>
+              {' '}Paying again charges this month; months that stayed unpaid are not charged.
+            </p>
+          ) : null}
+          {view.lockedAt && view.manages && (
+            <button type="button" className="collab-link" disabled={busy} onClick={() => moveRoom(false)}>
+              Back to the devices (keep editing between the devices)
+            </button>
+          )}
           {view.offeredToYou && (
             <div className="collab-cloud-offer">
               <p>You are asked to take over the payment. Until you accept, the person paying now keeps paying.</p>
@@ -109,9 +141,16 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
             </label>
           ))}
           {view.manages && (
-            <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'disable' }, moveRoom); }}>
-              Stop keeping it in the cloud (this month is not refunded)
-            </button>
+            <>
+              <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'disable' }, moveRoom); }}>
+                Stop keeping it in the cloud (this month is not refunded)
+              </button>
+              <p className="collab-cloud-off-note">
+                {view.leftContentDays
+                  ? `The cloud copy is removed a day or two after a device here has all of it, otherwise a little over ${view.leftContentDays} days after switching off.`
+                  : 'The cloud copy stays in the cloud for now, without charge.'}
+              </p>
+            </>
           )}
         </>
       )}

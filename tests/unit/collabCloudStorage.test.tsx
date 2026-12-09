@@ -2,10 +2,17 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CloudView } from '../../src/collab/cloudView';
 
-const room = vi.hoisted(() => ({ setRoomMode: vi.fn(), cloudStateParts: vi.fn((): number | null => 9) }));
+const room = vi.hoisted(() => ({ setRoomMode: vi.fn(), cloudStateParts: vi.fn((): number | null => 9), getActiveProject: () => null }));
 vi.mock('../../src/services/collab/editorCollab', () => room);
+// The real media store only changes through the project's transactions; the dialog only reads the sizes.
+vi.mock('../../src/stores/mediaStore', async () => {
+  const { create } = await import('zustand');
+  const files = [{ id: 'm1', fileSize: 2 * 1024 ** 3 }, { id: 'live', fileSize: 5 * 1024 ** 3, liveInput: true }];
+  return { useMediaStore: create(() => ({ files })) };
+});
 import { CloudStorageSection } from '../../src/components/collab/CloudStorageSection';
 import { cloudRoomRefusal } from '../../src/services/collab/cloudRoomRefusal';
+import { useCloudUpload } from '../../src/services/collab/media/cloudUpload';
 
 const base: CloudView = {
   tier: 'off', manages: true, payer: null, offeredToYou: false, offeredTo: null, bytes: 2 * 1024 ** 3, creditsPerMonth: 80, creditsThisMonth: 44,
@@ -88,6 +95,24 @@ describe('Keep in the cloud, in the dialog', () => {
     expect(posted).toEqual([{ action: 'accept', creditsPerMonth: 80 }]);
   });
 
+  it('names the real dates only where the server enforces them, and lets the payer pay now or everyone go back to the devices', async () => {
+    const locked: CloudView = { ...base, tier: 'edit', payer: 'you', standing: 'read-only', lockedAt: '2027-01-31T03:00:00Z', deleteOn: '2027-04-01T00:00:00Z', payNow: 80, leftContentDays: 30 };
+    await show(locked);
+    const alert = screen.getAllByRole('alert')[0]!.textContent!;
+    expect(alert).toContain('Read-only in the cloud since 31 January 2027'); expect(alert).toContain('deleted on 1 April 2027 unless it is paid');
+    expect(screen.getByRole('region').textContent).toContain('months that stayed unpaid are not charged');
+    expect(screen.getByRole('region').textContent).toContain('a day or two after a device here has all of it, otherwise a little over 30 days after switching off');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the devices (keep editing between the devices)' })); await flush();
+    expect(room.setRoomMode).toHaveBeenCalledWith('device');
+    answers.push({ status: 200, body: { ok: true, charged: 80, view: { ...locked, standing: 'paid', lockedAt: null, deleteOn: null, payNow: null } } });
+    fireEvent.click(screen.getByRole('button', { name: 'Pay now (80 credits)' })); await flush();
+    expect(posted).toEqual([{ action: 'pay' }]); expect(screen.queryByRole('alert')).toBeNull();
+    cleanup();
+    // Not enforced on this server: no dates, no threat.
+    await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
+    expect(screen.getByRole('alert').textContent).not.toMatch(/\d{4}/);
+  });
+
   it('switches off and moves the room back to the devices; shows nothing to people who cannot manage it while off', async () => {
     await show({ ...base, tier: 'edit', payer: 'someone', standing: 'grace' });
     expect(screen.getByRole('alert').textContent).toContain('could not be paid');
@@ -105,6 +130,39 @@ describe('Keep in the cloud, in the dialog', () => {
     cleanup();
     await show({ ...base, manages: false });
     expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  it('says what goes up from this device and why it waits or was refused, and lets it be stopped', async () => {
+    const on: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid', media: { bytes: 300 * 1024 ** 2, originalsOffAt: null } };
+    useCloudUpload.setState({ paused: false, status: { state: 'uploading', what: 'Previews', file: 'Interview.mp4', done: 12, total: 40, files: 3, filesDone: 1 } });
+    await show(on);
+    const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    expect(section.textContent).toContain('Media in the cloud: 300 MB.');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Uploading previews of Interview.mp4: 12 of 40 (file 2 of 3). This goes on only while this tab is open.');
+    fireEvent.click(screen.getByRole('button', { name: 'Stop uploading from this device' }));
+    expect(useCloudUpload.getState().paused).toBe(true);
+    expect(screen.getByRole('button', { name: 'Continue uploading from this device' })).toBeTruthy();
+    act(() => { useCloudUpload.setState({ status: { state: 'refused', message: 'The project reached the size limit of the cloud.' } }); });
+    expect(screen.getByRole('alert').textContent).toBe('The project reached the size limit of the cloud.');
+  });
+
+  it('keeps the originals only after the managing person sees the costs and confirms the rights', async () => {
+    const on: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid', bytes: 1024 ** 3, creditsPerMonth: 40,
+      media: { bytes: 0, originalsOffAt: null } };
+    useCloudUpload.setState({ paused: false, status: { state: 'off' } });
+    await show(on);
+    const section = screen.getByRole('region', { name: 'Keep in the cloud' });
+    expect(section.textContent).toContain('The originals of this project have 2.0 GB. With them it costs about 120 credits a month (now 40).');
+    expect(section.textContent).toContain('Your credits: 1000, enough for 8 months.');
+    const keep = screen.getByRole('button', { name: 'Keep the originals in the cloud' }) as HTMLButtonElement;
+    expect(keep.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /I hold the rights to this material/ }));
+    answers.push({ status: 200, body: { ok: true, view: { ...on, tier: 'originals' } } });
+    fireEvent.click(keep);
+    await flush();
+    expect(posted).toEqual([{ action: 'originals', on: true, rights: true }]);
+    expect(section.textContent).toContain('Originals are kept in the cloud too.');
   });
 });
 

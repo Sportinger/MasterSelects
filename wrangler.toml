@@ -47,13 +47,22 @@ migrations_dir = "migrations"
 binding = "KV"
 id = "5ff7a2132b3d4b4899702e0bd946fb6b"
 
+# Media of shared projects in the cloud (functions/lib/cloudMedia.ts), sealed on the devices; used only while the part
+# `cloud-media` of COLLAB_FEATURES is on. The bucket is in the EU jurisdiction, its default rule aborts unfinished
+# multipart uploads after 7 days. Needs migration 0033.
+[[env.preview.r2_buckets]]
+binding = "COLLAB_MEDIA"
+bucket_name = "masterselects-collab-media-preview"
+jurisdiction = "eu"
+
 [env.preview.vars]
 ENVIRONMENT = "preview"
 # Sharing between devices.
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. The preview has the same ones as production.
 # Cloud storage (`cloud`): its daily run is the room worker's (workers/collab-room/wrangler.toml, PREVIEW_DB).
-COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud"
+# Media in the cloud (`cloud-media`): here for every room (the secret CLOUD_MEDIA_ACCOUNTS stays unset).
+COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
@@ -86,13 +95,24 @@ migrations_dir = "migrations"
 binding = "KV"
 id = "daadda485425465791a1c83afc48be67"
 
+# Media of shared projects in the cloud (functions/lib/cloudMedia.ts), sealed on the devices; used only while the part
+# `cloud-media` of COLLAB_FEATURES is on. The bucket is in the EU jurisdiction, its default rule aborts unfinished
+# multipart uploads after 7 days. Needs migration 0033.
+[[env.production.r2_buckets]]
+binding = "COLLAB_MEDIA"
+bucket_name = "masterselects-collab-media"
+jurisdiction = "eu"
+
 [env.production.vars]
 ENVIRONMENT = "production"
 # Sharing between devices: on since 3.5.0, after the run between two real networks passed on the preview (2026-12-08).
 COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. Sharing by link, editing together, presence and preview media are always on.
 # Cloud storage (`cloud`) after its preview run; its daily run is the room worker's (workers/collab-room/wrangler.toml, DB).
-COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud"
+# Media in the cloud (`cloud-media`) while tried out: only for rooms paid by an account in the secret CLOUD_MEDIA_ACCOUNTS
+# (comma-separated account ids, `wrangler pages secret put CLOUD_MEDIA_ACCOUNTS`, never here). Unset, it is on for every
+# room. Needs migrations 0032 and 0033 on this database first.
+COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"

@@ -19,8 +19,16 @@ RELAY_ROOM_LIMIT_MB = "2000"
 # the preview Pages project, which keep cloud_projects and the credits in different D1 databases. Its daily run
 # handles each database only while its part `cloud` is on: COLLAB_FEATURES with DB (production), and
 # PREVIEW_COLLAB_FEATURES with PREVIEW_DB (preview).
-COLLAB_FEATURES = "cloud"
-PREVIEW_COLLAB_FEATURES = "cloud"
+# `cloud-media` (media in the cloud), like the Pages project. The daily run only measures and (with `delete`) removes
+# what is there; who may upload is decided by the Pages project (CLOUD_MEDIA_ACCOUNTS), so the worker needs no list.
+COLLAB_FEATURES = "cloud,cloud-media"
+PREVIEW_COLLAB_FEATURES = "cloud,cloud-media"
+# Enforcing the deadlines, per database (functions/lib/cloudEnforcement.ts): parts lock, notify, delete, mail.
+# All off. `delete` stays off everywhere until the large tests of phase 2 have passed. The operator message needs the
+# secrets OPERATOR_TELEGRAM_TOKEN and OPERATOR_TELEGRAM_CHAT_ID, mails RESEND_API_KEY and AUTH_EMAIL_FROM
+# (`wrangler secret put`, never here); without them the run says so in the log and nothing is deleted.
+CLOUD_ENFORCE = ""
+PREVIEW_CLOUD_ENFORCE = ""
 
 # The production database (same as [env.production] of the Pages project). Needs migration 0030.
 [[d1_databases]]
@@ -34,6 +42,19 @@ database_id = "a2f0a1aa-6bd9-4c75-9406-d09b93635eac"
 binding = "PREVIEW_DB"
 database_name = "masterselects-preview"
 database_id = "68479789-056a-474a-90d1-1527adf967dd"
+
+# Media of shared projects in the cloud (functions/lib/cloudMedia.ts): the daily run removes them after the deadlines,
+# originals first (functions/lib/cloudMediaEnforcement.ts), only while `notify` and `delete` are on. Both buckets are
+# in the EU jurisdiction (same as COLLAB_MEDIA of the Pages project).
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "masterselects-collab-media"
+jurisdiction = "eu"
+
+[[r2_buckets]]
+binding = "PREVIEW_MEDIA"
+bucket_name = "masterselects-collab-media-preview"
+jurisdiction = "eu"
 
 # The daily cloud storage run (scheduled() in src/index.ts), 03:17 UTC.
 [triggers]

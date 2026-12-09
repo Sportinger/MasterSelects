@@ -5,7 +5,7 @@ import {
   disableCloudProject,
   enableCloudProject,
   isCloudStorageEnabled,
-  measureRoomBytes,
+  measureCloudBytes,
   monthlyCredits,
   offerCloudProjectPayment,
   readCloudProject,
@@ -13,13 +13,19 @@ import {
   remainingMonthCredits,
   transferCloudProjectPayer,
   chargedBytes,
+  chargeCloudProjectNow,
+  deletionDate,
+  storedMediaBytes,
 } from '../../../../lib/cloudStorage';
+import { LEFT_CONTENT_DAYS, readEnforcement, readOnlyDate } from '../../../../lib/cloudEnforcement';
+import { cloudMediaFor } from '../../../../lib/cloudMedia';
 import { getCreditBalance } from '../../../../lib/credits';
 import { getCurrentUser, json, methodNotAllowed } from '../../../../lib/db';
 import type { AppContext, AppRouteHandler, Env } from '../../../../lib/env';
 import type { CloudView } from '../../../../../src/collab/cloudView';
 
-type Body = { action?: unknown; tier?: unknown; creditsPerMonth?: unknown; memberId?: unknown };
+type Body = { action?: unknown; tier?: unknown; creditsPerMonth?: unknown; memberId?: unknown; on?: unknown; rights?: unknown };
+type EnforcedRow = { locked_at?: string | null; originals_off_at?: string | null };
 
 async function askRoom(env: Env, roomId: string, question: string, member?: string): Promise<Response> {
   const headers = new Headers({ 'X-Collab-Internal': question });
@@ -34,7 +40,7 @@ async function askRoom(env: Env, roomId: string, question: string, member?: stri
  * Only with the part `cloud` of COLLAB_FEATURES.
  */
 export const onRequest: AppRouteHandler = async (context: AppContext): Promise<Response> => {
-  const { request, env } = context, roomId = context.params.id, now = new Date();
+  const { request, env } = context, roomId = context.params.id, now = new Date(), enforce = readEnforcement(env.CLOUD_ENFORCE);
   if (request.method !== 'GET' && request.method !== 'POST') return methodNotAllowed(['GET', 'POST']);
   if (!isRoomId(roomId)) return json({ error: 'invalid_room' }, { status: 400 });
   if (!isCloudStorageEnabled(env) || !env.COLLAB_ROOM) return json({ error: 'cloud_storage_unavailable' }, { status: 404 });
@@ -46,9 +52,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   const role = asked.ok ? (await asked.json() as { role?: string | null }).role ?? null : null;
   if (!role) return json({ error: 'not_a_member' }, { status: 403 });
 
+  const mediaOn = await cloudMediaFor(env, env.DB, roomId, user.id);
   const view = async (): Promise<CloudView> => {
     const row = await readCloudProject(env.DB, roomId);
-    const measured = await measureRoomBytes(env, roomId).catch(() => null);
+    const measured = await measureCloudBytes(env, env.DB, roomId).catch(() => null);
     if (row && measured !== null) await recordCloudProjectSize(env.DB, roomId, measured, now);
     const bytes = measured ?? (row ? chargedBytes(row) : null);
     const fresh = row ? await readCloudProject(env.DB, roomId) : null;
@@ -60,6 +67,16 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       bytes, creditsPerMonth: perMonth, creditsThisMonth: remainingMonthCredits(size, now), balance, months: Math.floor(Math.max(0, balance) / perMonth),
       paidThrough: on ? fresh!.paid_through : null, standing: on ? cloudStorageStanding(fresh!, payer ? balance : Number.MAX_SAFE_INTEGER, now).state : null,
       terms: { creditsPerGbMonth: CLOUD_STORAGE_TERMS.creditsPerGbMonth, minimumCreditsPerMonth: CLOUD_STORAGE_TERMS.minimumCreditsPerMonth },
+      // Only dates this server really enforces (CLOUD_ENFORCE); otherwise the dialog names none.
+      lockedAt: on ? (fresh as EnforcedRow).locked_at ?? null : null,
+      readOnlyOn: on && fresh!.unpaid_since && enforce.has('lock') ? readOnlyDate(fresh!.unpaid_since).toISOString() : null,
+      deleteOn: on && fresh!.unpaid_since && enforce.has('delete') && enforce.has('notify') ? deletionDate(fresh!.unpaid_since).toISOString() : null,
+      payNow: payer && fresh!.unpaid_since ? perMonth : null,
+      leftContentDays: enforce.has('delete') && enforce.has('notify') ? LEFT_CONTENT_DAYS : null,
+      ...(mediaOn ? { media: {
+        bytes: await storedMediaBytes(env.DB, roomId).catch(() => null),
+        originalsOffAt: (fresh as EnforcedRow | null)?.originals_off_at ?? null,
+      } } : {}),
     };
   };
   if (request.method === 'GET') return json(await view(), { headers: { 'Cache-Control': 'no-store' } });
@@ -73,6 +90,13 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     if (!told?.ok) console.error('Cloud storage: the room was not told', roomId, cloud);
     return !!told?.ok;
   };
+  /** Paid: the lock goes at once, not only with the next daily run. */
+  const unlockIfLocked = async () => {
+    if (!(await readCloudProject(env.DB, roomId) as EnforcedRow | null)?.locked_at) return;
+    const unlocked = await askRoom(env, roomId, 'cloud-unlock').then(answer => answer.ok).catch(() => false);
+    if (unlocked) await env.DB.prepare('UPDATE cloud_projects SET locked_at = NULL WHERE room_id = ?').bind(roomId).run();
+    else console.error('Cloud storage: paid, but the room was not unlocked; the daily run tries again', roomId);
+  };
   switch (body.action) {
     case 'enable': {
       if (body.tier !== 'edit') return json({ error: 'tier_unavailable', view: current }, { status: 400 });
@@ -80,14 +104,44 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       if (!confirmed()) return json({ error: 'cost_changed', view: current }, { status: 409 });
       const charged = await enableCloudProject(env.DB, roomId, user.id, 'edit', current.bytes ?? 0, now);
       if (charged.status === 'insufficient') return json({ error: 'insufficient_credits', needed: charged.credits, view: current }, { status: 402 });
+      await unlockIfLocked();
       const told = await tellRoom(true);
       return json({ ok: true, charged: charged.status === 'charged' ? charged.credits : 0, roomTold: told, view: await view() });
     }
     case 'disable': {
       if (current.tier === 'off') return json({ ok: true, view: current });
       await disableCloudProject(env.DB, roomId, now);
+      // The room goes back to the devices itself and drops the project once a device has all of it; what it still
+      // keeps is removed by the daily run later (functions/lib/cloudEnforcement.ts, removeLeftContent).
       const told = await tellRoom(false);
+      await env.DB.prepare('UPDATE cloud_projects SET left_content_at = ?, operator_notified_at = NULL WHERE room_id = ?').bind(now.toISOString(), roomId).run()
+        .catch(error => console.error('Cloud storage: the switched-off room is not marked for clean-up (migration 0032?)', roomId, error));
+      // Originals in the cloud go first, also when the project comes back later without them.
+      if (current.tier === 'originals') {
+        await env.DB.prepare('UPDATE cloud_projects SET originals_off_at = ? WHERE room_id = ?').bind(now.toISOString(), roomId).run()
+          .catch(error => console.error('Cloud storage: the originals are not marked for removal (migration 0033?)', roomId, error));
+      }
       return json({ ok: true, roomTold: told, view: await view() });
+    }
+    case 'originals': {
+      // Originals in the cloud: only managing people, who confirm they hold the rights to the material.
+      if (!mediaOn) return json({ error: 'tier_unavailable', view: current }, { status: 400 });
+      if (current.tier === 'off') return json({ error: 'not_in_cloud', view: current }, { status: 409 });
+      const on = body.on === true;
+      if (on && body.rights !== true) return json({ error: 'rights_required', view: current }, { status: 400 });
+      if (on === (current.tier === 'originals')) return json({ ok: true, view: current });
+      // Switched off, the originals stay until the daily run removes them, after the operator was told.
+      await env.DB.prepare('UPDATE cloud_projects SET tier = ?, originals_off_at = ?, updated_at = ? WHERE room_id = ?')
+        .bind(on ? 'originals' : 'edit', on ? null : now.toISOString(), now.toISOString(), roomId).run();
+      return json({ ok: true, view: await view() });
+    }
+    case 'pay': {
+      if (current.payer !== 'you') return json({ error: 'payer_required', view: current }, { status: 403 });
+      const charged = await chargeCloudProjectNow(env.DB, roomId, now);
+      if (!charged) return json({ ok: true, view: current });
+      if (charged.status === 'insufficient') return json({ error: 'insufficient_credits', needed: charged.credits, view: current }, { status: 402 });
+      await unlockIfLocked();
+      return json({ ok: true, charged: charged.credits, view: await view() });
     }
     case 'offer': {
       if (current.payer !== 'you') return json({ error: 'payer_required', view: current }, { status: 403 });

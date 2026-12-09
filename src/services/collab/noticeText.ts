@@ -6,6 +6,8 @@ const REASONS: Partial<Record<string, string>> = {
   role: 'You can view this project, but not edit it.',
   size: 'The change is too large to share.',
   protocol: 'This editor version does not match the room.',
+  locked:
+    'The cloud copy is read-only until its storage is paid. To keep editing between the devices, choose Back to the devices in People in this project.',
 };
 /** Steps named after their editor action read like words: `addSolidClip` becomes "Add solid clip". */
 const readable = (label: string): string =>

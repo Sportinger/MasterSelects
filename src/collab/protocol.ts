@@ -66,7 +66,8 @@ export interface SubmittedOperation {
 }
 export interface SequencedOperation extends SubmittedOperation { sequence: number; acceptedAt: number; author: OperationAuthor }
 
-export type SubmitRefusal = 'role' | 'size' | 'protocol';
+/** `locked`: the cloud room is read-only because its cloud storage is not paid (functions/lib/cloudEnforcement.ts). */
+export type SubmitRefusal = 'role' | 'size' | 'protocol' | 'locked';
 /** The secret stays in the invitation link; the sequencer only stores its SHA-256 hash. */
 export interface CollabInvite { inviteId: string; secretHash: string; role: CollabRole; expiresAt: number; usesLeft: number }
 /** Part of the project state at `sequence`, so joining does not replay the whole history. */

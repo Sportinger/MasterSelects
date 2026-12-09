@@ -67,7 +67,11 @@ export class CollabRoom {
   private internal(question: string, headers: Headers): Response {
     if (question === 'size') return Response.json({ bytes: this.state.storage.sql.databaseSize ?? null });
     if (question === 'role') return Response.json({ role: this.room.roleOf(headers.get('X-Collab-Member') ?? '') });
-    if (question === 'cloud-on' || question === 'cloud-off') return this.room.setCloud(question === 'cloud-on') ? new Response(null, { status: 204 }) : new Response('No such room', { status: 404 });
+    const done = (ok: boolean) => ok ? new Response(null, { status: 204 }) : new Response('No such room', { status: 404 });
+    if (question === 'cloud-on' || question === 'cloud-off') return done(this.room.setCloud(question === 'cloud-on'));
+    if (question === 'cloud-lock' || question === 'cloud-unlock') return done(this.room.setLocked(question === 'cloud-lock'));
+    if (question === 'cloud-delete') return done(this.room.deleteCloud());
+    if (question === 'has-content') return Response.json(this.room.contentState());
     return new Response('Unknown question', { status: 400 });
   }
   webSocketMessage(socket: RoomSocket, data: string | ArrayBuffer): void {
