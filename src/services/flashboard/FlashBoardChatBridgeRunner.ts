@@ -13,6 +13,12 @@ import {
   FLASHBOARD_CHAT_MODEL_OPTIONS,
 } from './FlashBoardChatConfig';
 import { buildFlashBoardChatRequestPrompt } from './FlashBoardChatHistory';
+import { directModelProfileForAgentMode, type DirectModelProfileId } from './FlashBoardDirectModelProfile';
+import { recordFlashBoardChatAgentModeWorked } from '../../components/panels/flashboard/FlashBoardChatAgentAvailability';
+import {
+  isDirectFallbackAccountSignedIn,
+  sendWithDirectModelFallback,
+} from '../../components/panels/flashboard/flashBoardDirectModelFallback';
 import type { KernelRunReport } from '../kernelClient/runReport';
 import {
   sendFlashBoardChatMessage,
@@ -36,6 +42,11 @@ export interface FlashBoardBridgeChatTurnInput {
   agentPath?: FlashBoardChatRequest['agentPath'];
   conversationRef?: string;
   decisionPolicy?: DecisionPolicy;
+  /**
+   * Direct only: a model the server cannot run moves the turn on to the next choice for a signed-in
+   * account (as in the editor chat); `advice` ends the failure sentence for everyone else.
+   */
+  directModelFallback?: { advice: string };
   historyMessages?: FlashBoardChatMessage[];
   idempotencyKey?: string;
   includeHistory?: boolean;
@@ -95,7 +106,8 @@ export async function runFlashBoardBridgeChatTurn(
     : null;
 
   try {
-    const hostedAvailable = resolveHostedAvailability();
+    const account = resolveAccount();
+    const hostedAvailable = account.hostedAvailable;
     if (input.agentPath !== 'direct-codex' && !hostedAvailable) {
       throw new Error('Free AI credits are unavailable. Choose a plan to continue.');
     }
@@ -112,8 +124,9 @@ export async function runFlashBoardBridgeChatTurn(
       mediaFiles: useMediaStore.getState().files,
     });
 
-    const response = await sendFlashBoardChatMessage({
+    const sendOnce = (directModelProfile: DirectModelProfileId | undefined) => sendFlashBoardChatMessage({
       ...(input.agentPath === undefined ? {} : { agentPath: input.agentPath }),
+      ...(directModelProfile === undefined ? {} : { directModelProfile }),
       hostedAvailable,
       ...(input.conversationRef === undefined
         ? {}
@@ -175,6 +188,20 @@ export async function runFlashBoardBridgeChatTurn(
       toolExecutionMode: input.toolExecutionMode ?? 'normal',
       ...(visualReferences.length === 0 ? {} : { visualReferences }),
     });
+    let response: string;
+    if (input.agentPath === 'direct-codex' && input.directModelFallback) {
+      const answered = await sendWithDirectModelFallback({
+        advice: input.directModelFallback.advice,
+        agentMode: 'direct',
+        canMoveOn: () => toolCalls.length === 0 && input.signal?.aborted !== true,
+        send: (agentMode) => sendOnce(agentMode === 'direct' ? undefined : directModelProfileForAgentMode(agentMode) ?? undefined),
+        signedIn: account.signedIn,
+      });
+      recordFlashBoardChatAgentModeWorked(answered.agentMode);
+      response = answered.notice ? `${answered.notice}\n\n${answered.response}` : answered.response;
+    } else {
+      response = await sendOnce(undefined);
+    }
     const completedRun = completedRunRef.current;
     if (!completedRun) throw new Error('Chat completed without a run trace.');
     if (messageIds) {
@@ -219,9 +246,12 @@ function resolveModel(requestedModel: string | undefined): string {
   return model;
 }
 
-function resolveHostedAvailability(): boolean {
+function resolveAccount(): { hostedAvailable: boolean; signedIn: boolean } {
   const account = useAccountStore.getState();
-  return hasHostedAiSession(account.session) && account.hostedAIEnabled;
+  return {
+    hostedAvailable: hasHostedAiSession(account.session) && account.hostedAIEnabled,
+    signedIn: isDirectFallbackAccountSignedIn(account.session),
+  };
 }
 
 function appendPendingMessages(

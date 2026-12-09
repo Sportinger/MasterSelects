@@ -17,7 +17,10 @@ import {
   getFlashBoardChatAgentUnavailability,
   resetFlashBoardChatAgentAvailabilityForTests,
 } from '../../src/components/panels/flashboard/FlashBoardChatAgentAvailability';
-import { sendWithDirectModelFallback } from '../../src/components/panels/flashboard/flashBoardDirectModelFallback';
+import {
+  isDirectFallbackAccountSignedIn,
+  sendWithDirectModelFallback,
+} from '../../src/components/panels/flashboard/flashBoardDirectModelFallback';
 import type { FlashBoardChatAgentMode } from '../../src/services/flashboard/FlashBoardChatService';
 
 /** What production 3.7.1 answered a guest on Slow, as the app-server forwards it. */
@@ -127,7 +130,7 @@ describe('moving on to the next available choice', () => {
   it('Slow missing: Medium answers, the answer says so once and Slow is greyed', async () => {
     const tried: FlashBoardChatAgentMode[] = [];
     const result = await sendWithDirectModelFallback({
-      agentMode: 'direct', canMoveOn: () => true,
+      agentMode: 'direct', canMoveOn: () => true, signedIn: true,
       send: async (mode) => { tried.push(mode); if (mode === 'direct') throw missing('codex'); return 'Drei Clips.'; },
     });
     expect(tried).toEqual(['direct', 'direct-medium']);
@@ -139,7 +142,7 @@ describe('moving on to the next available choice', () => {
   it('Slow and Medium missing: Fast answers', async () => {
     const tried: FlashBoardChatAgentMode[] = [];
     const result = await sendWithDirectModelFallback({
-      agentMode: 'direct', canMoveOn: () => true,
+      agentMode: 'direct', canMoveOn: () => true, signedIn: true,
       send: async (mode) => {
         tried.push(mode);
         if (mode === 'direct') throw missing('codex');
@@ -154,7 +157,7 @@ describe('moving on to the next available choice', () => {
   it('Fast without its provider on the server moves to Slow', async () => {
     const tried: FlashBoardChatAgentMode[] = [];
     await sendWithDirectModelFallback({
-      agentMode: 'standard', canMoveOn: () => true,
+      agentMode: 'standard', canMoveOn: () => true, signedIn: true,
       send: async (mode) => {
         tried.push(mode);
         if (mode === 'standard') throw new Error('failed to load configuration: Model provider `deepseek` not found');
@@ -166,7 +169,7 @@ describe('moving on to the next available choice', () => {
 
   it('nothing is resent after a tool ran; the failure is one readable sentence with what to use instead', async () => {
     const send = vi.fn(async () => { throw missing('codex'); });
-    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => false, send }))
+    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => false, signedIn: true, send }))
       .rejects.toThrow('Slow is not available on this server right now. Use Fast or Medium.');
     expect(send).toHaveBeenCalledOnce();
   });
@@ -175,14 +178,35 @@ describe('moving on to the next available choice', () => {
     const send = vi.fn(async (mode: FlashBoardChatAgentMode) => {
       throw mode === 'standard' ? new Error('Model provider `deepseek` not found') : missing(mode === 'direct' ? 'codex' : 'terra');
     });
-    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, send }))
+    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, signedIn: true, send }))
       .rejects.toThrow('Fast is not available on this server right now.');
     expect(send.mock.calls.map(([mode]) => mode)).toEqual(['direct', 'direct-medium', 'standard']);
   });
 
+  it('a guest or a visitor without an account is never moved to another (possibly paid) model', async () => {
+    const send = vi.fn(async () => { throw missing('codex'); });
+    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, signedIn: false, send }))
+      .rejects.toThrow('Slow is not available on this server right now. Use Fast or Medium.');
+    expect(send).toHaveBeenCalledOnce();
+    expect(Object.keys(getFlashBoardChatAgentUnavailability())).toEqual(['direct']);
+  });
+
+  it('where the choices are not shown (start page) the sentence ends with the given advice', async () => {
+    await expect(sendWithDirectModelFallback({
+      advice: 'Choose another model in the chat of the editor.',
+      agentMode: 'direct', canMoveOn: () => true, signedIn: false, send: async () => { throw missing('codex'); },
+    })).rejects.toThrow(/^Slow is not available on this server right now\. Choose another model in the chat of the editor\.$/);
+  });
+
+  it('a guest session (welcome credits) does not count as signed in', () => {
+    expect(isDirectFallbackAccountSignedIn({ authenticated: false, guest: true } as never)).toBe(false);
+    expect(isDirectFallbackAccountSignedIn({ authenticated: true } as never)).toBe(true);
+    expect(isDirectFallbackAccountSignedIn(null)).toBe(false);
+  });
+
   it('other failures pass through unchanged and grey nothing', async () => {
     const failure = new Error('Codex Direct disconnected before completion.');
-    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, send: async () => { throw failure; } }))
+    await expect(sendWithDirectModelFallback({ agentMode: 'direct', canMoveOn: () => true, signedIn: true, send: async () => { throw failure; } }))
       .rejects.toBe(failure);
     expect(getFlashBoardChatAgentUnavailability()).toEqual({});
   });

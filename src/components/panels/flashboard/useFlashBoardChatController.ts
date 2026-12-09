@@ -45,6 +45,7 @@ import {
 } from '../../../services/flashboard/FlashBoardHostedAgentTransport';
 import { prepareFlashBoardChatVisualReferences } from '../../../services/flashboard/FlashBoardChatVisualReferences';
 import { hasHostedAgentReloadSnapshot } from '../../../services/kernelClient/hostedAgent';
+import { useAccountStore } from '../../../stores/accountStore';
 import { useFlashBoardStore } from '../../../stores/flashboardStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useStoryboardStore } from '../../../stores/storyboardStore';
@@ -97,7 +98,7 @@ import {
   useFlashBoardChatAgentUnavailability,
 } from './FlashBoardChatAgentAvailability';
 import { flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
-import { sendWithDirectModelFallback } from './flashBoardDirectModelFallback';
+import { isDirectFallbackAccountSignedIn, sendWithDirectModelFallback } from './flashBoardDirectModelFallback';
 import { createStreamingTextThrottle } from './nodeStreamDisplay';
 
 interface UseFlashBoardChatControllerInput {
@@ -209,6 +210,7 @@ export function useFlashBoardChatController({
     chatReasoningSupported,
   } = chatOptionsState;
   const canUseHostedChat = Boolean(chatProvider === 'kie' && hasHostedSession && hostedAIEnabled);
+  const directFallbackSignedIn = useAccountStore((state) => isDirectFallbackAccountSignedIn(state.session));
   const showChatCloudActions = Boolean(chatError && !hasHostedSession && /sign in/i.test(chatError));
 
   useEffect(() => {
@@ -511,6 +513,7 @@ export function useFlashBoardChatController({
       const answered = await sendWithDirectModelFallback({
         agentMode: effectiveChatAgentMode,
         canMoveOn: () => executedToolCalls.length === 0 && !abortController.signal.aborted,
+        signedIn: directFallbackSignedIn,
         onMoveOn: (_from, to) => updatePending({ text: `Trying ${flashBoardChatAgentModeLabel(to)}…` }),
         send: (agentMode) => sendFlashBoardChatMessage({
           ...chatSendPlan.request,
@@ -682,6 +685,7 @@ export function useFlashBoardChatController({
     chatAgentMode,
     chatModelClass,
     hostedAIEnabled,
+    directFallbackSignedIn,
     hasHostedSession,
     isChatting,
     markStoryboardDecisionStale,

@@ -6,8 +6,10 @@ import type { FlashBoardChatRunRecord } from '../../src/services/flashboard/Flas
 import type { FlashBoardChatRequest, FlashBoardExecutedToolCall } from '../../src/services/flashboard/FlashBoardChatTypes';
 import { useFlashBoardStore } from '../../src/stores/flashboardStore';
 import { useMediaStore } from '../../src/stores/mediaStore';
+import { DirectModelUnavailableError } from '../../src/services/flashboard/FlashBoardDirectModelAvailability';
+import { resetFlashBoardChatAgentAvailabilityForTests } from '../../src/components/panels/flashboard/FlashBoardChatAgentAvailability';
 
-const mocks = vi.hoisted(() => ({ send: vi.fn() }));
+const mocks = vi.hoisted(() => ({ send: vi.fn(), session: {} as Record<string, unknown> }));
 vi.mock('../../src/services/flashboard/FlashBoardChatService', () => ({
   sendFlashBoardChatMessage: mocks.send,
 }));
@@ -17,7 +19,7 @@ vi.mock('../../src/services/flashboard/FlashBoardChatVisualReferences', () => ({
 vi.mock('../../src/stores/accountStore', () => ({
   hasHostedAiSession: () => true,
   useAccountStore: {
-    getState: () => ({ session: {}, hostedAIEnabled: true }),
+    getState: () => ({ session: mocks.session, hostedAIEnabled: true }),
     subscribe: () => () => {},
   },
 }));
@@ -112,5 +114,42 @@ describe('bridge chat live tool history', () => {
     expect(useFlashBoardStore.getState().chatMessages.at(-1)).toMatchObject({
       isPending: false, isError: true, toolCalls: [firstCall], text: 'Provider disconnected.',
     });
+  });
+});
+
+// The start page runs Direct through this runner with Slow. A model the server account cannot run moves a
+// signed-in account on like the editor chat; a guest gets one sentence in the conversation and nothing else.
+describe('start page Direct when the server cannot run Slow', () => {
+  const advice = 'Choose another model in the chat of the editor.';
+  beforeEach(() => {
+    mocks.send.mockReset();
+    resetFlashBoardChatAgentAvailabilityForTests();
+    useFlashBoardStore.getState().setChatMessages([]);
+    vi.mocked(useMediaStore.getState).mockReturnValue({ files: [] } as unknown as ReturnType<typeof useMediaStore.getState>);
+    mocks.send.mockImplementation(async (request: FlashBoardChatRequest) => {
+      if (request.directModelProfile === undefined) throw new DirectModelUnavailableError('codex');
+      request.onRunCompleted?.(completedRun);
+      return 'Drei Clips.';
+    });
+  });
+
+  it('a signed-in account gets the answer from Medium with one sentence that says so', async () => {
+    mocks.session = { authenticated: true };
+    const result = await runFlashBoardBridgeChatTurn({
+      agentPath: 'direct-codex', conversationRef: 'landing', directModelFallback: { advice }, prompt: 'Schneide.',
+    });
+    expect(mocks.send.mock.calls.map(([request]) => (request as FlashBoardChatRequest).directModelProfile)).toEqual([undefined, 'terra']);
+    expect(result.response).toBe('Slow is not available on this server, so Medium answered.\n\nDrei Clips.');
+    expect(useFlashBoardStore.getState().chatMessages.filter(message => message.isError)).toEqual([]);
+  });
+
+  it('a guest is not moved on: one readable sentence in the conversation, no raw JSON, one request', async () => {
+    mocks.session = { authenticated: false, guest: true };
+    await expect(runFlashBoardBridgeChatTurn({
+      agentPath: 'direct-codex', conversationRef: 'landing', directModelFallback: { advice }, prompt: 'Schneide.',
+    })).rejects.toThrow(`Slow is not available on this server right now. ${advice}`);
+    expect(mocks.send).toHaveBeenCalledOnce();
+    const errors = useFlashBoardStore.getState().chatMessages.filter(message => message.isError);
+    expect(errors.map(message => message.text)).toEqual([`Slow is not available on this server right now. ${advice}`]);
   });
 });

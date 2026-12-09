@@ -173,6 +173,11 @@ export function LandingPage({
     if (!directEnabled || !directHistoryRef.current) return;
     directHistoryRef.current.scrollTop = directHistoryRef.current.scrollHeight;
   }, [directEnabled, directMessages]);
+  // A Direct failure already stands in the conversation as its error message; show it there only once.
+  const lastDirectMessage = directMessages.at(-1);
+  const announcementInConversation = directEnabled
+    && lastDirectMessage?.isError === true
+    && lastDirectMessage.text === announcement;
 
   useEffect(() => {
     setReviewPromptMode('revise');
@@ -664,7 +669,7 @@ export function LandingPage({
               onChange={setReviewPromptMode}
             />
           )}
-          {announcement && (
+          {announcement && !announcementInConversation && (
             <p className="landing-import-announcement" aria-hidden="true">{announcement}</p>
           )}
         </section>

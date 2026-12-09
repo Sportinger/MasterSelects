@@ -218,11 +218,16 @@ provider the app-server lacks (Fast without `deepseek`), becomes one readable se
 (`FlashBoardDirectModelAvailability.ts`): the raw provider JSON stays in the log, a
 production build counts one diagnostic (`DirectModelUnavailable`, profile, model and
 provider codes, never the prompt), and the turn's reload snapshot is cleared. If no tool
-has run yet, the chat sends the same request once to the next available choice (Slow,
-then Medium, then Fast; `flashBoardDirectModelFallback.ts`), greys the failed one for the
-session in every chat surface, and starts the answer with one sentence such as "Slow is not
-available on this server, so Medium answered." If none is left, that sentence names what
-to use instead (`tests/unit/flashboardDirectModelFallback.test.ts`).
+has run yet and the account is signed in, the chat sends the same request once to the next
+available choice (Slow, then Medium, then Fast; `flashBoardDirectModelFallback.ts`), greys
+the failed one for the session in every chat surface, and starts the answer with one
+sentence such as "Slow is not available on this server, so Medium answered." A guest
+session or a visitor without an account is never moved to another (possibly paid) model by
+itself. If nothing moves on, that sentence names what to use instead
+(`tests/unit/flashboardDirectModelFallback.test.ts`). The start page's Direct prompt always
+asks Slow and follows the same rule; its failure shows once, as the error message in the
+conversation, and the advice points to the editor chat, where the choices are
+(`tests/unit/flashBoardChatBridgeRunner.test.tsx`).
 
 ## Public source boundary
 
