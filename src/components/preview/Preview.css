@@ -370,6 +370,39 @@
   line-height: 1.5;
 }
 
+.preview-webgpu-failure-reload {
+  margin-top: 4px;
+  padding: 7px 16px;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.preview-webgpu-failure-reload:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.preview-webgpu-failure-reload:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.preview-webgpu-failure-reload:focus {
+  outline: none;
+}
+
+.preview-webgpu-failure-reload:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Checkerboard pattern on canvas itself for transparency visualization */
 .preview-canvas-wrapper.show-transparency-grid .preview-canvas {
   background-color: #404040;
