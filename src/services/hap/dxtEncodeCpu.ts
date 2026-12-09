@@ -1,7 +1,14 @@
-// CPU BC1/BC3 (DXT1/DXT5) block compression for HAP encoding.
-// Range-fit with inset — the quality tier realtime HAP encoders ship.
-// The WebGPU compute path implements the same algorithm; this module is the
-// reference implementation, the non-GPU fallback, and the probe target.
+// CPU BC1/BC3 (DXT1/DXT5) block compression for HAP (and DXV) encoding.
+//
+// Per 4x4 block: bounding-box endpoints with a 1/16 inset, the box diagonal
+// chosen by the sign of the channel covariances, then least-squares refinement
+// of the endpoints (kept only while the block error drops). Single-channel
+// blocks (alpha, HAP Q luma) get the same refinement.
+//
+// Ported from hap-web (src/bc-encode.ts, MIT, same authors). Every decision is
+// integer arithmetic. The WebGPU kernel in src/engine/hap/hapBlockEncode.wgsl
+// mirrors this file step by step and must produce the same bytes: change both
+// together (tests/unit/hapBlockEncode.test.ts and the browser check compare them).
 
 export type HapTextureEncodeFormat = 'bc1' | 'bc3' | 'ycocg-bc3';
 
@@ -25,173 +32,248 @@ export function compressedTextureByteLength(
   return blocksX * blocksY * bytesPerBlock;
 }
 
-function expand565(c: number): [number, number, number] {
-  const r5 = (c >>> 11) & 0x1f;
-  const g6 = (c >>> 5) & 0x3f;
-  const b5 = c & 0x1f;
-  return [
-    (r5 << 3) | (r5 >>> 2),
-    (g6 << 2) | (g6 >>> 4),
-    (b5 << 3) | (b5 >>> 2),
-  ];
+export type RgbaPixels = Uint8Array | Uint8ClampedArray;
+
+/** Least-squares passes over the color endpoints and over the single-channel endpoints. */
+const COLOR_REFINE_STEPS = 2;
+const CHANNEL_REFINE_STEPS = 2;
+
+function clampByte(value: number): number {
+  return value < 0 ? 0 : value > 255 ? 255 : value;
 }
 
+/** floor(c * levels / 255 + 0.5) per channel, in integers. */
 function pack565(r: number, g: number, b: number): number {
-  const r5 = Math.min(31, Math.max(0, Math.round((r * 31) / 255)));
-  const g6 = Math.min(63, Math.max(0, Math.round((g * 63) / 255)));
-  const b5 = Math.min(31, Math.max(0, Math.round((b * 31) / 255)));
+  const r5 = Math.min(31, Math.floor((62 * r + 255) / 510));
+  const g6 = Math.min(63, Math.floor((126 * g + 255) / 510));
+  const b5 = Math.min(31, Math.floor((62 * b + 255) / 510));
   return (r5 << 11) | (g6 << 5) | b5;
 }
 
-/**
- * Gather one 4x4 block of RGBA pixels, clamping reads at the image edge so
- * partial blocks replicate their border pixels.
- */
-function gatherBlock(
-  rgba: Uint8Array | Uint8ClampedArray,
-  width: number,
-  height: number,
-  blockX: number,
-  blockY: number,
-  out: Uint8Array,
-): void {
+// Working state of the block being encoded.
+const block = new Uint8Array(64);
+// Four palette colors times 3, so the 1/3 and 2/3 mixes stay integers.
+const palette3 = new Int32Array(12);
+const colorIndices = new Uint8Array(16);
+const colorTrial = new Uint8Array(16);
+const channelIndices = new Uint8Array(16);
+const channelTrial = new Uint8Array(16);
+
+// Weight of endpoint 0 per palette index: in thirds for colors, in sevenths for single channels.
+const COLOR_WEIGHT = [3, 0, 2, 1];
+const CHANNEL_WEIGHT = [7, 0, 6, 5, 4, 3, 2, 1];
+
+/** Gather one 4x4 block; reads past the edge repeat the border pixel. */
+function gatherBlock(rgba: RgbaPixels, width: number, height: number, blockX: number, blockY: number): void {
   for (let py = 0; py < 4; py++) {
     const sy = Math.min(height - 1, blockY * 4 + py);
     for (let px = 0; px < 4; px++) {
       const sx = Math.min(width - 1, blockX * 4 + px);
       const src = (sy * width + sx) * 4;
       const dst = (py * 4 + px) * 4;
-      out[dst] = rgba[src];
-      out[dst + 1] = rgba[src + 1];
-      out[dst + 2] = rgba[src + 2];
-      out[dst + 3] = rgba[src + 3];
+      block[dst] = rgba[src];
+      block[dst + 1] = rgba[src + 1];
+      block[dst + 2] = rgba[src + 2];
+      block[dst + 3] = rgba[src + 3];
     }
   }
 }
 
-/** Write one BC1 color block (8 bytes) for 16 RGBA pixels. */
-function writeColorBlock(pixels: Uint8Array, out: Uint8Array, offset: number): void {
-  let minR = 255; let minG = 255; let minB = 255;
-  let maxR = 0; let maxG = 0; let maxB = 0;
+/** Nearest palette entry per pixel for endpoints c0 > c1 (four-color mode). Returns the block error. */
+function assignColors(c0: number, c1: number, indices: Uint8Array): number {
+  for (let ch = 0; ch < 3; ch++) {
+    const shift = ch === 0 ? 11 : ch === 1 ? 5 : 0;
+    const bits = ch === 1 ? 6 : 5;
+    const q0 = (c0 >>> shift) & ((1 << bits) - 1);
+    const q1 = (c1 >>> shift) & ((1 << bits) - 1);
+    const p0 = (q0 << (8 - bits)) | (q0 >>> (2 * bits - 8));
+    const p1 = (q1 << (8 - bits)) | (q1 >>> (2 * bits - 8));
+    palette3[ch] = 3 * p0;
+    palette3[3 + ch] = 3 * p1;
+    palette3[6 + ch] = 2 * p0 + p1;
+    palette3[9 + ch] = p0 + 2 * p1;
+  }
+  let error = 0;
   for (let i = 0; i < 16; i++) {
-    const r = pixels[i * 4];
-    const g = pixels[i * 4 + 1];
-    const b = pixels[i * 4 + 2];
-    if (r < minR) minR = r; if (r > maxR) maxR = r;
-    if (g < minG) minG = g; if (g > maxG) maxG = g;
-    if (b < minB) minB = b; if (b > maxB) maxB = b;
-  }
-
-  // Inset the bounding box by 1/16th of its range to reduce quantization error.
-  const insetR = (maxR - minR) >>> 4;
-  const insetG = (maxG - minG) >>> 4;
-  const insetB = (maxB - minB) >>> 4;
-  minR += insetR; minG += insetG; minB += insetB;
-  maxR -= insetR; maxG -= insetG; maxB -= insetB;
-
-  let c0 = pack565(maxR, maxG, maxB);
-  let c1 = pack565(minR, minG, minB);
-  if (c0 < c1) {
-    const swap = c0; c0 = c1; c1 = swap;
-  }
-
-  out[offset] = c0 & 0xff;
-  out[offset + 1] = (c0 >>> 8) & 0xff;
-  out[offset + 2] = c1 & 0xff;
-  out[offset + 3] = (c1 >>> 8) & 0xff;
-
-  if (c0 === c1) {
-    // Flat block: index 0 resolves to the single endpoint in either mode.
-    out[offset + 4] = 0;
-    out[offset + 5] = 0;
-    out[offset + 6] = 0;
-    out[offset + 7] = 0;
-    return;
-  }
-
-  const [p0r, p0g, p0b] = expand565(c0);
-  const [p1r, p1g, p1b] = expand565(c1);
-  // c0 > c1 selects four-color mode.
-  const palette = [
-    [p0r, p0g, p0b],
-    [p1r, p1g, p1b],
-    [(2 * p0r + p1r + 1) / 3, (2 * p0g + p1g + 1) / 3, (2 * p0b + p1b + 1) / 3],
-    [(p0r + 2 * p1r + 1) / 3, (p0g + 2 * p1g + 1) / 3, (p0b + 2 * p1b + 1) / 3],
-  ];
-
-  for (let row = 0; row < 4; row++) {
-    let bits = 0;
-    for (let col = 0; col < 4; col++) {
-      const i = row * 4 + col;
-      const r = pixels[i * 4];
-      const g = pixels[i * 4 + 1];
-      const b = pixels[i * 4 + 2];
-      let best = 0;
-      let bestDist = Number.POSITIVE_INFINITY;
-      for (let p = 0; p < 4; p++) {
-        const dr = r - palette[p][0];
-        const dg = g - palette[p][1];
-        const db = b - palette[p][2];
-        const dist = dr * dr + dg * dg + db * db;
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = p;
-        }
-      }
-      bits |= best << (col * 2);
-    }
-    out[offset + 4 + row] = bits;
-  }
-}
-
-/** Write one BC3/BC4-style alpha block (8 bytes) for 16 alpha values. */
-function writeAlphaBlock(
-  pixels: Uint8Array,
-  channelOffset: number,
-  out: Uint8Array,
-  offset: number,
-): void {
-  let minA = 255;
-  let maxA = 0;
-  for (let i = 0; i < 16; i++) {
-    const a = pixels[i * 4 + channelOffset];
-    if (a < minA) minA = a;
-    if (a > maxA) maxA = a;
-  }
-
-  out[offset] = maxA;
-  out[offset + 1] = minA;
-  if (maxA === minA) {
-    for (let i = 2; i < 8; i++) out[offset + i] = 0;
-    return;
-  }
-
-  // a0 > a1 selects the eight-value interpolated ramp.
-  const palette = new Float64Array(8);
-  palette[0] = maxA;
-  palette[1] = minA;
-  for (let i = 2; i < 8; i++) {
-    palette[i] = ((8 - i) * maxA + (i - 1) * minA) / 7;
-  }
-
-  let bitBuffer = 0;
-  let bitCount = 0;
-  let byteIndex = offset + 2;
-  for (let i = 0; i < 16; i++) {
-    const a = pixels[i * 4 + channelOffset];
+    const r = 3 * block[i * 4];
+    const g = 3 * block[i * 4 + 1];
+    const b = 3 * block[i * 4 + 2];
     let best = 0;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (let p = 0; p < 8; p++) {
-      const dist = Math.abs(a - palette[p]);
+    let bestDist = Infinity;
+    for (let p = 0; p < 4; p++) {
+      const dr = r - palette3[p * 3];
+      const dg = g - palette3[p * 3 + 1];
+      const db = b - palette3[p * 3 + 2];
+      const dist = dr * dr + dg * dg + db * db;
       if (dist < bestDist) {
         bestDist = dist;
         best = p;
       }
     }
-    bitBuffer |= best << bitCount;
+    indices[i] = best;
+    error += bestDist;
+  }
+  return error;
+}
+
+/** Quantize a least-squares endpoint (3 * num / den, in 0..255) to `max` levels, rounding half up. */
+function quantizeRefined(num: number, den: number, max: number): number {
+  if (num <= 0) return 0;
+  return Math.min(max, Math.floor((6 * max * num + 255 * den) / (510 * den)));
+}
+
+/** One BC1 color block (8 bytes), always in four-color mode. */
+function writeColorBlock(out: Uint8Array, offset: number): void {
+  let minR = 255; let minG = 255; let minB = 255;
+  let maxR = 0; let maxG = 0; let maxB = 0;
+  for (let i = 0; i < 64; i += 4) {
+    const r = block[i]; const g = block[i + 1]; const b = block[i + 2];
+    if (r < minR) minR = r; if (r > maxR) maxR = r;
+    if (g < minG) minG = g; if (g > maxG) maxG = g;
+    if (b < minB) minB = b; if (b > maxB) maxB = b;
+  }
+
+  // Which diagonal of the box do the colors follow? Red and blue each run with
+  // or against green, by the sign of their covariance around the box center.
+  const midR = minR + maxR; const midG = minG + maxG; const midB = minB + maxB;
+  let covRG = 0;
+  let covBG = 0;
+  for (let i = 0; i < 64; i += 4) {
+    const g = 2 * block[i + 1] - midG;
+    covRG += (2 * block[i] - midR) * g;
+    covBG += (2 * block[i + 2] - midB) * g;
+  }
+
+  const insetR = (maxR - minR) >>> 4;
+  const insetG = (maxG - minG) >>> 4;
+  const insetB = (maxB - minB) >>> 4;
+  let hiR = maxR - insetR; let loR = minR + insetR;
+  const hiG = maxG - insetG; const loG = minG + insetG;
+  let hiB = maxB - insetB; let loB = minB + insetB;
+  if (covRG < 0) { const swap = hiR; hiR = loR; loR = swap; }
+  if (covBG < 0) { const swap = hiB; hiB = loB; loB = swap; }
+
+  let c0 = pack565(hiR, hiG, hiB);
+  let c1 = pack565(loR, loG, loB);
+  if (c0 < c1) { const swap = c0; c0 = c1; c1 = swap; }
+
+  if (c0 === c1) {
+    colorIndices.fill(0);
+  } else {
+    let error = assignColors(c0, c1, colorIndices);
+    for (let step = 0; step < COLOR_REFINE_STEPS; step++) {
+      // Least squares for both endpoints given the current indices.
+      let a = 0; let b = 0; let c = 0;
+      let atR = 0; let atG = 0; let atB = 0;
+      let btR = 0; let btG = 0; let btB = 0;
+      for (let i = 0; i < 16; i++) {
+        const w = COLOR_WEIGHT[colorIndices[i]];
+        const v = 3 - w;
+        a += w * w; b += w * v; c += v * v;
+        atR += w * block[i * 4]; atG += w * block[i * 4 + 1]; atB += w * block[i * 4 + 2];
+        btR += v * block[i * 4]; btG += v * block[i * 4 + 1]; btB += v * block[i * 4 + 2];
+      }
+      const den = a * c - b * b;
+      if (den === 0) break;
+      let n0 = (quantizeRefined(atR * c - btR * b, den, 31) << 11)
+        | (quantizeRefined(atG * c - btG * b, den, 63) << 5)
+        | quantizeRefined(atB * c - btB * b, den, 31);
+      let n1 = (quantizeRefined(btR * a - atR * b, den, 31) << 11)
+        | (quantizeRefined(btG * a - atG * b, den, 63) << 5)
+        | quantizeRefined(btB * a - atB * b, den, 31);
+      if (n0 === n1) break;
+      if (n0 < n1) { const swap = n0; n0 = n1; n1 = swap; }
+      const trialError = assignColors(n0, n1, colorTrial);
+      if (trialError >= error) break;
+      error = trialError;
+      c0 = n0;
+      c1 = n1;
+      colorIndices.set(colorTrial);
+    }
+  }
+
+  out[offset] = c0 & 0xff;
+  out[offset + 1] = c0 >>> 8;
+  out[offset + 2] = c1 & 0xff;
+  out[offset + 3] = c1 >>> 8;
+  for (let row = 0; row < 4; row++) {
+    out[offset + 4 + row] = colorIndices[row * 4]
+      | (colorIndices[row * 4 + 1] << 2)
+      | (colorIndices[row * 4 + 2] << 4)
+      | (colorIndices[row * 4 + 3] << 6);
+  }
+}
+
+/** Nearest of the eight ramp values per pixel for endpoints a0 > a1. Returns the block error. */
+function assignChannel(channel: number, a0: number, a1: number, indices: Uint8Array): number {
+  let error = 0;
+  for (let i = 0; i < 16; i++) {
+    // In sevenths: ramp value p is ((8 - p) * a0 + (p - 1) * a1) / 7.
+    const value7 = 7 * block[i * 4 + channel];
+    let best = 0;
+    let bestDist = Math.abs(value7 - 7 * a0);
+    const d1 = Math.abs(value7 - 7 * a1);
+    if (d1 < bestDist) { bestDist = d1; best = 1; }
+    for (let p = 2; p < 8; p++) {
+      const d = Math.abs(value7 - ((8 - p) * a0 + (p - 1) * a1));
+      if (d < bestDist) { bestDist = d; best = p; }
+    }
+    indices[i] = best;
+    error += bestDist * bestDist;
+  }
+  return error;
+}
+
+/** One BC4-style single-channel block (8 bytes), eight-value ramp. */
+function writeChannelBlock(channel: number, out: Uint8Array, offset: number): void {
+  let a1 = 255;
+  let a0 = 0;
+  for (let i = channel; i < 64; i += 4) {
+    if (block[i] < a1) a1 = block[i];
+    if (block[i] > a0) a0 = block[i];
+  }
+
+  if (a0 === a1) {
+    channelIndices.fill(0);
+  } else {
+    let error = assignChannel(channel, a0, a1, channelIndices);
+    for (let step = 0; step < CHANNEL_REFINE_STEPS; step++) {
+      let a = 0; let b = 0; let c = 0; let at = 0; let bt = 0;
+      for (let i = 0; i < 16; i++) {
+        const w = CHANNEL_WEIGHT[channelIndices[i]];
+        const v = 7 - w;
+        const value = block[i * 4 + channel];
+        a += w * w; b += w * v; c += v * v;
+        at += w * value; bt += v * value;
+      }
+      const den = a * c - b * b;
+      if (den === 0) break;
+      // Endpoint = 7 * num / den, rounded half up and clamped to a byte.
+      const num0 = at * c - bt * b;
+      const num1 = bt * a - at * b;
+      let n0 = num0 <= 0 ? 0 : Math.min(255, Math.floor((14 * num0 + den) / (2 * den)));
+      let n1 = num1 <= 0 ? 0 : Math.min(255, Math.floor((14 * num1 + den) / (2 * den)));
+      if (n0 === n1) break;
+      if (n0 < n1) { const swap = n0; n0 = n1; n1 = swap; }
+      const trialError = assignChannel(channel, n0, n1, channelTrial);
+      if (trialError >= error) break;
+      error = trialError;
+      a0 = n0;
+      a1 = n1;
+      channelIndices.set(channelTrial);
+    }
+  }
+
+  out[offset] = a0;
+  out[offset + 1] = a1;
+  let bitBuffer = 0;
+  let bitCount = 0;
+  let write = offset + 2;
+  for (let i = 0; i < 16; i++) {
+    bitBuffer |= channelIndices[i] << bitCount;
     bitCount += 3;
     while (bitCount >= 8) {
-      out[byteIndex++] = bitBuffer & 0xff;
+      out[write++] = bitBuffer & 0xff;
       bitBuffer >>>= 8;
       bitCount -= 8;
     }
@@ -199,33 +281,27 @@ function writeAlphaBlock(
 }
 
 /**
- * Convert one gathered RGBA block to scaled-YCoCg layout in place:
- * R=Co*scale+128, G=Cg*scale+128, B=(scale-1)*8, A=Y. The BC3 encoder then
- * stores Y in the high-precision alpha ramp (the HAP Q arrangement).
+ * Turn the gathered block into scaled YCoCg in place (the HAP Q layout):
+ * R = Co * scale + 128, G = Cg * scale + 128, B = (scale - 1) * 8, A = Y,
+ * each rounded half up. BC3 then keeps Y in its precise alpha ramp.
  */
-function blockToScaledYCoCg(pixels: Uint8Array): void {
-  const co = new Float64Array(16);
-  const cg = new Float64Array(16);
-  const y = new Float64Array(16);
-  let maxAbs = 0;
-  for (let i = 0; i < 16; i++) {
-    const r = pixels[i * 4];
-    const g = pixels[i * 4 + 1];
-    const b = pixels[i * 4 + 2];
-    y[i] = r * 0.25 + g * 0.5 + b * 0.25;
-    co[i] = (r - b) * 0.5;
-    cg[i] = (2 * g - r - b) * 0.25;
-    const abs = Math.max(Math.abs(co[i]), Math.abs(cg[i]));
-    if (abs > maxAbs) maxAbs = abs;
+function blockToScaledYCoCg(): void {
+  let maxCo2 = 0; // twice |Co|
+  let maxCg4 = 0; // four times |Cg|
+  for (let i = 0; i < 64; i += 4) {
+    const r = block[i]; const g = block[i + 1]; const b = block[i + 2];
+    const co2 = Math.abs(r - b);
+    const cg4 = Math.abs(2 * g - r - b);
+    if (co2 > maxCo2) maxCo2 = co2;
+    if (cg4 > maxCg4) maxCg4 = cg4;
   }
-
-  const scale = maxAbs < 32 ? 4 : maxAbs < 64 ? 2 : 1;
-  const scaleByte = (scale - 1) * 8;
-  for (let i = 0; i < 16; i++) {
-    pixels[i * 4] = Math.min(255, Math.max(0, Math.round(co[i] * scale + 128)));
-    pixels[i * 4 + 1] = Math.min(255, Math.max(0, Math.round(cg[i] * scale + 128)));
-    pixels[i * 4 + 2] = scaleByte;
-    pixels[i * 4 + 3] = Math.min(255, Math.max(0, Math.round(y[i])));
+  const scale = maxCo2 < 64 && maxCg4 < 128 ? 4 : maxCo2 < 128 && maxCg4 < 256 ? 2 : 1;
+  for (let i = 0; i < 64; i += 4) {
+    const r = block[i]; const g = block[i + 1]; const b = block[i + 2];
+    block[i] = clampByte(((r - b) * scale + 257) >> 1);
+    block[i + 1] = clampByte(((2 * g - r - b) * scale + 514) >> 2);
+    block[i + 2] = (scale - 1) * 8;
+    block[i + 3] = (r + 2 * g + b + 2) >> 2;
   }
 }
 
@@ -235,7 +311,7 @@ function blockToScaledYCoCg(pixels: Uint8Array): void {
  */
 export function encodeTextureCpu(
   format: HapTextureEncodeFormat,
-  rgba: Uint8Array | Uint8ClampedArray,
+  rgba: RgbaPixels,
   width: number,
   height: number,
 ): Uint8Array {
@@ -247,21 +323,20 @@ export function encodeTextureCpu(
   const { blocksX, blocksY } = blockDimensions(width, height);
   const bytesPerBlock = format === 'bc1' ? 8 : 16;
   const out = new Uint8Array(blocksX * blocksY * bytesPerBlock);
-  const block = new Uint8Array(64);
 
   for (let by = 0; by < blocksY; by++) {
     for (let bx = 0; bx < blocksX; bx++) {
-      gatherBlock(rgba, width, height, bx, by, block);
+      gatherBlock(rgba, width, height, bx, by);
       const offset = (by * blocksX + bx) * bytesPerBlock;
       if (format === 'bc1') {
-        writeColorBlock(block, out, offset);
+        writeColorBlock(out, offset);
       } else if (format === 'bc3') {
-        writeAlphaBlock(block, 3, out, offset);
-        writeColorBlock(block, out, offset + 8);
+        writeChannelBlock(3, out, offset);
+        writeColorBlock(out, offset + 8);
       } else {
-        blockToScaledYCoCg(block);
-        writeAlphaBlock(block, 3, out, offset);
-        writeColorBlock(block, out, offset + 8);
+        blockToScaledYCoCg();
+        writeChannelBlock(3, out, offset);
+        writeColorBlock(out, offset + 8);
       }
     }
   }

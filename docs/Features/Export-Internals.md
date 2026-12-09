@@ -259,6 +259,18 @@ summary, size estimate, progress UI, persistent presets, and project settings
 all treat HAP as its own encoder; video exports use PCM audio when audio is
 included.
 
+The block encoder (`src/engine/hap/hapBlockEncode.wgsl`, CPU twin
+`src/services/hap/dxtEncodeCpu.ts`) is ported from hap-web: bounding box with
+a 1/16 inset, the diagonal chosen from the colour covariance, then two
+least-squares passes for colour and single-channel endpoints, all in integers.
+GPU and CPU therefore write the same bytes (checked on seven 1080p and two
+synthetic pictures in all three formats), and `tests/unit/hapBlockEncode.test.ts`
+pins them to hap-web's own digests. Against FFmpeg's `-c:v hap` on the Effect
+Lab pictures (`tools/hap-probe/hapQuality.ts`, both decoded by FFmpeg): HAP
+39.05 dB (FFmpeg 40.00, before the port 37.60), HAP Q 44.14 dB (FFmpeg 43.80,
+before 42.02). Photos come out 0.1 to 0.4 dB above FFmpeg; flat title
+graphics stay below it.
+
 **DXV GPU** runs through the same texture export runner
 (`src/components/export/runners/textureExportRunner.ts`; HAP and DXV each
 contribute a small codec description). It writes DXV 3 DXT1 ("Normal

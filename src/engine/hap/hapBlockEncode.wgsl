@@ -1,6 +1,10 @@
-// HAP BC1/BC3 block compression.
-// One invocation compresses one 4x4 pixel block using inset range-fit —
-// the same algorithm as the CPU reference in services/hap/dxtEncodeCpu.ts.
+// HAP BC1/BC3 block compression (also BC1 for DXV export).
+// One invocation compresses one 4x4 pixel block: bounding box with a 1/16
+// inset, covariance-chosen diagonal, least-squares refinement of colour and
+// single-channel endpoints. Integer arithmetic throughout, so the result is
+// byte-identical to the CPU encoder in services/hap/dxtEncodeCpu.ts.
+// Ported from hap-web (src/gpu-shaders.ts ENCODE_WGSL, MIT, same authors);
+// change it together with the CPU encoder.
 // Output words are little-endian, matching tightly packed BC block bytes.
 
 struct Params {
@@ -14,164 +18,255 @@ struct Params {
 @group(0) @binding(1) var<storage, read_write> outWords: array<u32>;
 @group(0) @binding(2) var<uniform> params: Params;
 
-var<private> blockRgb: array<vec3f, 16>;
-var<private> blockAlpha: array<f32, 16>;
+const COLOR_REFINE_STEPS = 2u;
+const CHANNEL_REFINE_STEPS = 2u;
 
-fn loadBlock(blockX: u32, blockY: u32) {
+// The block being encoded, as integers 0..255.
+var<private> px: array<vec4i, 16>;
+var<private> chanIdx: array<u32, 16>;
+var<private> chanTrial: array<u32, 16>;
+
+fn loadBlock(bx: u32, by: u32) {
   let maxX = i32(params.width) - 1;
   let maxY = i32(params.height) - 1;
-  for (var py = 0u; py < 4u; py++) {
-    let sy = min(i32(blockY * 4u + py), maxY);
-    for (var px = 0u; px < 4u; px++) {
-      let sx = min(i32(blockX * 4u + px), maxX);
-      let texel = textureLoad(srcTex, vec2i(sx, sy), 0);
-      blockRgb[py * 4u + px] = texel.rgb * 255.0;
-      blockAlpha[py * 4u + px] = texel.a * 255.0;
+  for (var y = 0u; y < 4u; y++) {
+    let sy = min(i32(by * 4u + y), maxY);
+    for (var x = 0u; x < 4u; x++) {
+      let sx = min(i32(bx * 4u + x), maxX);
+      px[y * 4u + x] = vec4i(floor(textureLoad(srcTex, vec2i(sx, sy), 0) * 255.0 + vec4f(0.5)));
     }
   }
 }
 
-fn pack565(color: vec3f) -> u32 {
-  let r = u32(clamp(round(color.r * 31.0 / 255.0), 0.0, 31.0));
-  let g = u32(clamp(round(color.g * 63.0 / 255.0), 0.0, 63.0));
-  let b = u32(clamp(round(color.b * 31.0 / 255.0), 0.0, 31.0));
+// floor(c * levels / 255 + 0.5) in integers.
+fn pack565(c: vec3i) -> u32 {
+  let r = u32(min(31, (62 * c.r + 255) / 510));
+  let g = u32(min(63, (126 * c.g + 255) / 510));
+  let b = u32(min(31, (62 * c.b + 255) / 510));
   return (r << 11u) | (g << 5u) | b;
 }
 
-fn expand565(c: u32) -> vec3f {
+fn expand565(c: u32) -> vec3i {
   let r5 = (c >> 11u) & 0x1fu;
   let g6 = (c >> 5u) & 0x3fu;
   let b5 = c & 0x1fu;
-  return vec3f(
-    f32((r5 << 3u) | (r5 >> 2u)),
-    f32((g6 << 2u) | (g6 >> 4u)),
-    f32((b5 << 3u) | (b5 >> 2u)),
-  );
+  return vec3i(i32((r5 << 3u) | (r5 >> 2u)), i32((g6 << 2u) | (g6 >> 4u)), i32((b5 << 3u) | (b5 >> 2u)));
 }
 
-// Returns vec2u(colorWord0, colorWord1): endpoints + 2-bit indices.
-fn encodeColorBlock() -> vec2u {
-  var minC = blockRgb[0];
-  var maxC = blockRgb[0];
-  for (var i = 1u; i < 16u; i++) {
-    minC = min(minC, blockRgb[i]);
-    maxC = max(maxC, blockRgb[i]);
-  }
+fn dist2(a: vec3i, b: vec3i) -> i32 { let d = a - b; return dot(d, d); }
 
-  // Inset the bounding box by 1/16th of its range (floor, like the CPU path).
-  let inset = floor((maxC - minC) / 16.0);
-  minC = minC + inset;
-  maxC = maxC - inset;
+struct ColorFit {
+  err: i32,
+  bits: u32,
+};
 
-  var c0 = pack565(maxC);
-  var c1 = pack565(minC);
-  if (c0 < c1) {
-    let swap = c0;
-    c0 = c1;
-    c1 = swap;
-  }
-  let endpoints = c0 | (c1 << 16u);
-  if (c0 == c1) {
-    return vec2u(endpoints, 0u);
-  }
-
-  let p0 = expand565(c0);
-  let p1 = expand565(c1);
-  let p2 = floor((2.0 * p0 + p1 + 1.0) / 3.0);
-  let p3 = floor((p0 + 2.0 * p1 + 1.0) / 3.0);
-
-  var indexBits = 0u;
+// Nearest palette entry per pixel for endpoints c0 > c1. Everything times 3 keeps the mixes integral.
+fn assignColors(c0: u32, c1: u32) -> ColorFit {
+  let e0 = expand565(c0);
+  let e1 = expand565(c1);
+  let p0 = 3 * e0;
+  let p1 = 3 * e1;
+  let p2 = 2 * e0 + e1;
+  let p3 = e0 + 2 * e1;
+  var fit = ColorFit(0, 0u);
   for (var i = 0u; i < 16u; i++) {
-    let pixel = blockRgb[i];
+    let v = 3 * px[i].rgb;
     var best = 0u;
-    var bestDist = dot(pixel - p0, pixel - p0);
-    let d1 = dot(pixel - p1, pixel - p1);
+    var bestDist = dist2(v, p0);
+    let d1 = dist2(v, p1);
     if (d1 < bestDist) { bestDist = d1; best = 1u; }
-    let d2 = dot(pixel - p2, pixel - p2);
+    let d2 = dist2(v, p2);
     if (d2 < bestDist) { bestDist = d2; best = 2u; }
-    let d3 = dot(pixel - p3, pixel - p3);
+    let d3 = dist2(v, p3);
     if (d3 < bestDist) { bestDist = d3; best = 3u; }
-    indexBits |= best << (i * 2u);
+    fit.bits |= best << (i * 2u);
+    fit.err += bestDist;
   }
-  return vec2u(endpoints, indexBits);
+  return fit;
 }
 
-// Returns vec2u(alphaWord0, alphaWord1): endpoints + 3-bit indices.
-fn encodeAlphaBlock() -> vec2u {
-  var minA = blockAlpha[0];
-  var maxA = blockAlpha[0];
+// A least-squares endpoint (3 * num / den, in 0..255) quantized to the given levels, rounding half up.
+fn quantizeRefined(num: i32, den: i32, levels: i32) -> u32 {
+  if (num <= 0) { return 0u; }
+  return u32(min(levels, (6 * levels * num + 255 * den) / (510 * den)));
+}
+
+fn pack565Refined(num: vec3i, den: i32) -> u32 {
+  return (quantizeRefined(num.r, den, 31) << 11u) | (quantizeRefined(num.g, den, 63) << 5u) | quantizeRefined(num.b, den, 31);
+}
+
+// vec2u(endpoints, 2-bit indices), four-color mode.
+fn encodeColor() -> vec2u {
+  var lo = px[0].rgb;
+  var hi = px[0].rgb;
   for (var i = 1u; i < 16u; i++) {
-    minA = min(minA, blockAlpha[i]);
-    maxA = max(maxA, blockAlpha[i]);
+    lo = min(lo, px[i].rgb);
+    hi = max(hi, px[i].rgb);
   }
-  let a0 = u32(clamp(round(maxA), 0.0, 255.0));
-  let a1 = u32(clamp(round(minA), 0.0, 255.0));
-  if (a0 == a1) {
-    return vec2u(a0 | (a1 << 8u), 0u);
+
+  // Box diagonal: red and blue each run with or against green.
+  let mid = lo + hi;
+  var covRG = 0;
+  var covBG = 0;
+  for (var i = 0u; i < 16u; i++) {
+    let d = 2 * px[i].rgb - mid;
+    covRG += d.r * d.g;
+    covBG += d.b * d.g;
+  }
+  let inset = (hi - lo) / 16;
+  var top = hi - inset;
+  var bottom = lo + inset;
+  if (covRG < 0) { let swap = top.r; top.r = bottom.r; bottom.r = swap; }
+  if (covBG < 0) { let swap = top.b; top.b = bottom.b; bottom.b = swap; }
+
+  var c0 = pack565(top);
+  var c1 = pack565(bottom);
+  if (c0 < c1) { let swap = c0; c0 = c1; c1 = swap; }
+  if (c0 == c1) { return vec2u(c0 | (c1 << 16u), 0u); }
+
+  var fit = assignColors(c0, c1);
+  for (var refine = 0u; refine < COLOR_REFINE_STEPS; refine++) {
+    var a = 0;
+    var b = 0;
+    var c = 0;
+    var at = vec3i(0);
+    var bt = vec3i(0);
+    for (var i = 0u; i < 16u; i++) {
+      let idx = i32((fit.bits >> (i * 2u)) & 3u);
+      // Weight of endpoint 0 in thirds: 3, 0, 2, 1.
+      let w = select(4 - idx, 3 - 3 * idx, idx < 2);
+      let v = 3 - w;
+      a += w * w;
+      b += w * v;
+      c += v * v;
+      at += w * px[i].rgb;
+      bt += v * px[i].rgb;
+    }
+    let den = a * c - b * b;
+    if (den == 0) { break; }
+    var n0 = pack565Refined(at * c - bt * b, den);
+    var n1 = pack565Refined(bt * a - at * b, den);
+    if (n0 == n1) { break; }
+    if (n0 < n1) { let swap = n0; n0 = n1; n1 = swap; }
+    let trial = assignColors(n0, n1);
+    if (trial.err >= fit.err) { break; }
+    fit = trial;
+    c0 = n0;
+    c1 = n1;
+  }
+  return vec2u(c0 | (c1 << 16u), fit.bits);
+}
+
+// Nearest of the eight ramp values per pixel for endpoints a0 > a1, in sevenths. Fills chanTrial.
+fn assignChannel(a0: i32, a1: i32) -> i32 {
+  var err = 0;
+  for (var i = 0u; i < 16u; i++) {
+    let v7 = 7 * px[i].a;
+    var best = 0u;
+    var bestDist = abs(v7 - 7 * a0);
+    let d1 = abs(v7 - 7 * a1);
+    if (d1 < bestDist) { bestDist = d1; best = 1u; }
+    for (var p = 2; p < 8; p++) {
+      let d = abs(v7 - ((8 - p) * a0 + (p - 1) * a1));
+      if (d < bestDist) { bestDist = d; best = u32(p); }
+    }
+    chanTrial[i] = best;
+    err += bestDist * bestDist;
+  }
+  return err;
+}
+
+// vec2u of the 8-byte single-channel block (BC3 alpha / BC4), from px[].a.
+fn encodeChannel() -> vec2u {
+  var a1 = px[0].a;
+  var a0 = px[0].a;
+  for (var i = 1u; i < 16u; i++) {
+    a1 = min(a1, px[i].a);
+    a0 = max(a0, px[i].a);
+  }
+  if (a0 == a1) { return vec2u(u32(a0) | (u32(a1) << 8u), 0u); }
+
+  var err = assignChannel(a0, a1);
+  chanIdx = chanTrial;
+  for (var refine = 0u; refine < CHANNEL_REFINE_STEPS; refine++) {
+    var a = 0;
+    var b = 0;
+    var c = 0;
+    var at = 0;
+    var bt = 0;
+    for (var i = 0u; i < 16u; i++) {
+      let idx = i32(chanIdx[i]);
+      // Weight of endpoint 0 in sevenths: 7, 0, 6, 5, 4, 3, 2, 1.
+      let w = select(8 - idx, 7 - 7 * idx, idx < 2);
+      let v = 7 - w;
+      a += w * w;
+      b += w * v;
+      c += v * v;
+      at += w * px[i].a;
+      bt += v * px[i].a;
+    }
+    let den = a * c - b * b;
+    if (den == 0) { break; }
+    let num0 = at * c - bt * b;
+    let num1 = bt * a - at * b;
+    var n0 = 0;
+    var n1 = 0;
+    if (num0 > 0) { n0 = min(255, (14 * num0 + den) / (2 * den)); }
+    if (num1 > 0) { n1 = min(255, (14 * num1 + den) / (2 * den)); }
+    if (n0 == n1) { break; }
+    if (n0 < n1) { let swap = n0; n0 = n1; n1 = swap; }
+    let trialErr = assignChannel(n0, n1);
+    if (trialErr >= err) { break; }
+    err = trialErr;
+    a0 = n0;
+    a1 = n1;
+    chanIdx = chanTrial;
   }
 
   var idxLo = 0u;
   var idxHi = 0u;
   for (var i = 0u; i < 16u; i++) {
-    let a = blockAlpha[i];
-    var best = 0u;
-    var bestDist = abs(a - f32(a0));
-    let d1 = abs(a - f32(a1));
-    if (d1 < bestDist) { bestDist = d1; best = 1u; }
-    for (var p = 2u; p < 8u; p++) {
-      let value = (f32(8u - p) * f32(a0) + f32(p - 1u) * f32(a1)) / 7.0;
-      let d = abs(a - value);
-      if (d < bestDist) { bestDist = d; best = p; }
-    }
+    let best = chanIdx[i];
     let shift = i * 3u;
     if (shift < 32u) {
       idxLo |= best << shift;
-      if (shift > 29u) {
-        idxHi |= best >> (32u - shift);
-      }
+      if (shift > 29u) { idxHi |= best >> (32u - shift); }
     } else {
       idxHi |= best << (shift - 32u);
     }
   }
-  let word0 = a0 | (a1 << 8u) | ((idxLo & 0xffffu) << 16u);
-  let word1 = (idxLo >> 16u) | ((idxHi & 0xffffu) << 16u);
-  return vec2u(word0, word1);
+  return vec2u(u32(a0) | (u32(a1) << 8u) | ((idxLo & 0xffffu) << 16u), (idxLo >> 16u) | ((idxHi & 0xffffu) << 16u));
 }
 
+// R = Co * scale + 128, G = Cg * scale + 128, B = (scale - 1) * 8, A = Y, all rounded half up.
 fn toScaledYCoCg() {
-  var maxAbs = 0.0;
-  var co: array<f32, 16>;
-  var cg: array<f32, 16>;
-  var y: array<f32, 16>;
+  var maxCo2 = 0; // twice |Co|
+  var maxCg4 = 0; // four times |Cg|
   for (var i = 0u; i < 16u; i++) {
-    let rgb = blockRgb[i];
-    y[i] = rgb.r * 0.25 + rgb.g * 0.5 + rgb.b * 0.25;
-    co[i] = (rgb.r - rgb.b) * 0.5;
-    cg[i] = (2.0 * rgb.g - rgb.r - rgb.b) * 0.25;
-    maxAbs = max(maxAbs, max(abs(co[i]), abs(cg[i])));
+    let c = px[i];
+    maxCo2 = max(maxCo2, abs(c.r - c.b));
+    maxCg4 = max(maxCg4, abs(2 * c.g - c.r - c.b));
   }
-  var scale = 1.0;
-  if (maxAbs < 32.0) {
-    scale = 4.0;
-  } else if (maxAbs < 64.0) {
-    scale = 2.0;
-  }
-  let scaleByte = (scale - 1.0) * 8.0;
+  var scale = 1;
+  if (maxCo2 < 64 && maxCg4 < 128) { scale = 4; } else if (maxCo2 < 128 && maxCg4 < 256) { scale = 2; }
   for (var i = 0u; i < 16u; i++) {
-    blockRgb[i] = vec3f(
-      clamp(round(co[i] * scale + 128.0), 0.0, 255.0),
-      clamp(round(cg[i] * scale + 128.0), 0.0, 255.0),
-      scaleByte,
+    let c = px[i];
+    px[i] = vec4i(
+      clamp(((c.r - c.b) * scale + 257) / 2, 0, 255),
+      clamp(((2 * c.g - c.r - c.b) * scale + 514) / 4, 0, 255),
+      (scale - 1) * 8,
+      (c.r + 2 * c.g + c.b + 2) / 4,
     );
-    blockAlpha[i] = clamp(round(y[i]), 0.0, 255.0);
   }
 }
+
+fn inRange(gid: vec3u) -> bool { return gid.x < params.blocksX && gid.y < params.blocksY; }
 
 @compute @workgroup_size(8, 8, 1)
 fn encodeBc1(@builtin(global_invocation_id) gid: vec3u) {
-  if (gid.x >= params.blocksX || gid.y >= params.blocksY) { return; }
+  if (!inRange(gid)) { return; }
   loadBlock(gid.x, gid.y);
-  let color = encodeColorBlock();
+  let color = encodeColor();
   let base = (gid.y * params.blocksX + gid.x) * 2u;
   outWords[base] = color.x;
   outWords[base + 1u] = color.y;
@@ -179,10 +274,10 @@ fn encodeBc1(@builtin(global_invocation_id) gid: vec3u) {
 
 @compute @workgroup_size(8, 8, 1)
 fn encodeBc3(@builtin(global_invocation_id) gid: vec3u) {
-  if (gid.x >= params.blocksX || gid.y >= params.blocksY) { return; }
+  if (!inRange(gid)) { return; }
   loadBlock(gid.x, gid.y);
-  let alpha = encodeAlphaBlock();
-  let color = encodeColorBlock();
+  let alpha = encodeChannel();
+  let color = encodeColor();
   let base = (gid.y * params.blocksX + gid.x) * 4u;
   outWords[base] = alpha.x;
   outWords[base + 1u] = alpha.y;
@@ -192,14 +287,24 @@ fn encodeBc3(@builtin(global_invocation_id) gid: vec3u) {
 
 @compute @workgroup_size(8, 8, 1)
 fn encodeYCoCgBc3(@builtin(global_invocation_id) gid: vec3u) {
-  if (gid.x >= params.blocksX || gid.y >= params.blocksY) { return; }
+  if (!inRange(gid)) { return; }
   loadBlock(gid.x, gid.y);
   toScaledYCoCg();
-  let alpha = encodeAlphaBlock();
-  let color = encodeColorBlock();
+  let luma = encodeChannel();
+  let color = encodeColor();
   let base = (gid.y * params.blocksX + gid.x) * 4u;
-  outWords[base] = alpha.x;
-  outWords[base + 1u] = alpha.y;
+  outWords[base] = luma.x;
+  outWords[base + 1u] = luma.y;
   outWords[base + 2u] = color.x;
   outWords[base + 3u] = color.y;
+}
+
+@compute @workgroup_size(8, 8, 1)
+fn encodeBc4Alpha(@builtin(global_invocation_id) gid: vec3u) {
+  if (!inRange(gid)) { return; }
+  loadBlock(gid.x, gid.y);
+  let alpha = encodeChannel();
+  let base = (gid.y * params.blocksX + gid.x) * 2u;
+  outWords[base] = alpha.x;
+  outWords[base + 1u] = alpha.y;
 }
