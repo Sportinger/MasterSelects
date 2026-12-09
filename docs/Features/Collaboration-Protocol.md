@@ -2,15 +2,11 @@
 
 [Back to feature index](./README.md)
 
-Several people edit one project at the same time. Your own edit shows at once and never waits for the
-network; the others see it a moment later. Nothing is locked, and everyone keeps their own layout.
+The exact rules of working together, and how it is built. How to use it, step by step with pictures:
+[Working together](./guides/working-together.md).
 
-**To share:** click **Share** in the toolbar, enter your name, create a link and send it. Whoever opens
-the link gets their own copy on their device and is connected to yours. Viewing and commenting work
-without an account; editing and managing need one. The session runs while one person who may edit has
-the project open. Offline edits are kept and sent later.
-
-A shared project can no longer be opened by MasterSelects versions from before sharing.
+Your own edit shows at once and never waits for the network; the others see it a moment later. Nothing is locked, and
+everyone keeps their own layout. A shared project can no longer be opened by MasterSelects versions from before sharing.
 
 ## When two people change the same thing
 
@@ -42,43 +38,28 @@ If someone replaces your value at the same moment, a note says so. **Use mine** 
 
 ## Working offline and edits that were not applied
 
-You can go on editing without a connection. When you are back, your edits are made again on the shared state, in
-the order you made them. An edit that no longer fits is not lost without a word: it stands under **Not applied** in
-the History panel, on your device, until you deal with it. **Try again** makes the edit once more on the project as
-it is now, **Use mine** puts back a value someone replaced, and a click on the entry shows the place in the timeline.
+[How to use it](./guides/working-together.md#work-offline). Edits made offline are made again on the shared state, in the
+order you made them. An edit that no longer fits stays under **Not applied** in the History panel, on your device, until
+you deal with it.
 
 ## Variants
 
-A variant is a copy of a composition to try things in, while others go on in the original. Right-click a composition
-in the Media panel and choose **Create Variant**. The History panel then lists under **Variants** what the variant
-does differently, clip by clip. This also works in a project that is not shared.
+[How to use them](./guides/working-together.md#try-something-in-a-variant). The rules of **Take over**:
 
-- **Take over** brings one clip into the original, as one undo step. Linked clips, and clips that have to make room,
-  come along.
+- It is one undo step. Linked clips, and clips that have to make room, come along.
 - If you only changed the look of a clip, it stays where the original has it now, and the other way round.
-- "also changed in the original" means that taking the clip over replaces what someone did there.
 - If a clip of the original is in the way, nothing is taken over and the panel names that clip.
-- **Show side by side** opens a second preview. Both follow the playhead.
-
-Settings of the composition itself (size, frame rate, markers, master audio) are not taken over.
+- Settings of the composition itself (size, frame rate, markers, master audio) are not taken over.
 
 ## Seeing each other
 
-Circles in the toolbar show who is here and where they work, for example "Ben: Nodes, Interview 3".
-Click one to open the same panel at the same object. The arrow next to them offers **Follow**, which
-shows that person's view until you click or press a key, and **Hide marks and pointers**.
-
-Selections, pointers and playheads appear in every panel you both have open. Clips and values move on
-your screen while the other person still drags them.
+[How to use it](./guides/working-together.md#see-where-the-others-are). Selections, pointers and playheads appear in every
+panel you both have open. Clips and values move on your screen while the other person still drags them.
 
 ## Watching and commenting
 
-A link with **Can view** or **Can comment** opens a page with the live preview of the person editing. It needs no
-account, only a name, and works on phones. Guests can draw on the picture and write; the picture stands still while
-they draw. The Share dialog shows who is watching.
-
-In the editor, comments stand in the Annotations panel, with drawings on the preview and marks on the timeline ruler.
-They also work in a project that is not shared.
+[How to use it](./guides/working-together.md#get-feedback-with-a-review-link). The Share dialog shows who is watching.
+Comments also work in a project that is not shared.
 
 - A comment belongs to the moment of the clip it was made on. It moves along when you move, trim, split or slow down
   that clip. If the moment is no longer in the cut, the comment stays in the list as "Clip removed".
@@ -125,26 +106,13 @@ often block connections between devices.
 
 ## Media
 
-Files that only another person has play here as a preview (up to 1280 px). Their device makes the parts
-you watch when you watch them. An export first loads the originals. They travel only over a direct
-connection; the editor says which ones are missing. Files without a preview version, such as 3D models, also come
+[How to use it](./guides/working-together.md#videos-sound-and-3d-models). Originals travel only over a direct connection;
+before an export the editor says which ones are missing. Files without a preview version, such as 3D models, also come
 through the relay up to 100 MB.
 
-While a preview has not arrived, you can already edit: the picture and sound come from a computer that has the media,
-marked "Picture from Ann's computer". Moving pictures are small; as soon as you stop, the exact full picture follows.
-The other person's playhead and view stay as they are. Once the media is here, your own preview takes over. This
-needs a direct connection, and the other editor window must be visible: browsers stop drawing in the background.
-
-Before a computer works for someone else, its person is asked: **Allow** or **Not now**. Allow is remembered for that
-person, guests are asked about every time, and without an answer nothing starts. While the computer works for someone,
-it says so and offers **Stop**; after that the person has to be allowed again. Your own other devices need no question.
-
-On a phone or a weak computer you can choose this yourself: open the people dialog (on a phone under **Settings**,
-**Edit together**) and pick the other computer under **Preview picture**.
-
-The Export panel shows **Render on** while other computers are here. If originals are missing on your device, the
-export runs on the computer that has them, and the finished file comes to you. The other person can go on working and
-can stop it. Animatics and FFmpeg exports always run on your own device.
+With a picture from another computer, moving pictures are small; as soon as you stop, the exact full picture follows. The
+other person's playhead and view stay as they are. After **Stop** the person has to be allowed again. Your own other
+devices need no question. Animatics and FFmpeg exports always run on your own device.
 
 ## Running a show together
 
