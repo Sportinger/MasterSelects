@@ -1,3 +1,4 @@
+import { audioDrivenExportNotes } from '../../parameterSources/audioDrivenExport';
 import { FrameExporter, downloadBlob } from '../../../engine/export';
 import type { ExportMode, ExportProgress, VideoCodec, ContainerFormat } from '../../../engine/export';
 import { exportRenderHostPort } from '../../../engine/export/exportRenderHostPort';
@@ -233,6 +234,9 @@ export async function handleDebugExport(args: Record<string, unknown>): Promise<
         exportHostBefore,
         exportHostAfter,
         errors,
+        // What the file was rendered without, as the Export panel shows it.
+        warnings: audioDrivenExportNotes(timeline.clips)
+          .filter(note => note.startTime < endTime && note.startTime + note.duration > startTime).map(note => note.note),
         downloaded: download,
         ...(download ? { filename: `${filename}.${fileExtension}` } : {}),
       },

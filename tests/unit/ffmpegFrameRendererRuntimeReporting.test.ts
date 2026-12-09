@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   getTimelineState: vi.fn(),
 }));
 
+const prepareAudioDrivenExport = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock('../../src/services/parameterSources/audioDrivenExport', () => ({ prepareAudioDrivenExport }));
 vi.mock('../../src/stores/timeline', () => ({
   useTimelineStore: {
     getState: mocks.getTimelineState,
@@ -99,6 +101,7 @@ describe('FFmpegFrameRenderer runtime reporting', () => {
     });
 
     await renderer.initialize();
+    expect(prepareAudioDrivenExport).toHaveBeenCalledOnce();
 
     const runId = renderer.getRuntimeRunId();
     const stats = timelineRuntimeCoordinator.getBridgeStats().policies.export;

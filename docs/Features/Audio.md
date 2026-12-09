@@ -213,6 +213,10 @@ change where it is sampled. Clip volume and audio effects do not change it.
 - Files over 1 GB are not analyzed automatically, because decoding reads the whole file into
   memory. **Analyze loudness** in the Audio Envelope inspector starts them, and retries a failure.
 - An offline file is named as offline and is tried again after it is relinked.
+- Every export of the timeline (MP4/WebM, HAP, FFmpeg, GIF, images) waits for the analysis before the
+  first frame. If a driven parameter cannot get it, the Export panel names the clip and the reason
+  beside the Export button and during the run (on the phone in the export sheet). `debugExport`
+  returns the same lines as `warnings`.
 - A composition has no media file: its clip needs **Loudness > Generate** once, without speed,
   reverse or audio effects.
 
