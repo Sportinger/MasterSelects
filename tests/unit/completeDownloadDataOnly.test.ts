@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TimelineClip } from '../../src/types';
+import type { TimelineClip, TimelineTrack } from '../../src/types';
 import { completeDownload } from '../../src/stores/timeline/clip/completeDownload';
 import { useMediaStore } from '../../src/stores/mediaStore';
 import { thumbnailCacheService } from '../../src/services/thumbnailCacheService';
@@ -26,6 +26,11 @@ function makePendingDownloadClip(overrides: Partial<TimelineClip> = {}): Timelin
     ...overrides,
   } as TimelineClip;
 }
+
+const TRACKS = [
+  { id: 'video-1', name: 'Video 1', type: 'video', height: 60, muted: false, visible: true, solo: false },
+  { id: 'audio-1', name: 'Audio 1', type: 'audio', height: 40, muted: false, visible: true, solo: false },
+] as TimelineTrack[];
 
 describe('completeDownload data-only clip hydration', () => {
   beforeEach(() => {
@@ -63,8 +68,8 @@ describe('completeDownload data-only clip hydration', () => {
     const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:http://localhost/download-probe');
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const generateForSourceUrl = vi.spyOn(thumbnailCacheService, 'generateForSourceUrl').mockResolvedValue(undefined);
-    const set = vi.fn((state: { clips: TimelineClip[] }) => {
-      clips = state.clips;
+    const set = vi.fn((state: { clips?: TimelineClip[] }) => {
+      if (state.clips) clips = state.clips;
     });
 
     await completeDownload({
@@ -76,7 +81,7 @@ describe('completeDownload data-only clip hydration', () => {
       updateDuration: vi.fn(),
       invalidateCache: vi.fn(),
       set,
-      get: () => ({ clips }),
+      get: () => ({ clips, tracks: TRACKS, expandedTracks: new Set<string>() }),
     });
 
     await vi.waitFor(() => expect(generateForSourceUrl).toHaveBeenCalled());
@@ -111,5 +116,37 @@ describe('completeDownload data-only clip hydration', () => {
       12,
       'hash-download-1',
     );
+  });
+
+  it('moves a downloaded clip whose real duration runs into its neighbour to a free track', async () => {
+    vi.spyOn(thumbnailCacheService, 'generateForSourceUrl').mockResolvedValue(undefined);
+    const neighbour = makePendingDownloadClip({
+      id: 'neighbour', isPendingDownload: false, startTime: 10, duration: 5, outPoint: 5,
+      youtubeVideoId: undefined, youtubeThumbnail: undefined,
+    });
+    let state = {
+      clips: [makePendingDownloadClip({ duration: 5, outPoint: 5 }), neighbour],
+      tracks: TRACKS,
+      expandedTracks: new Set<string>(),
+    };
+
+    await completeDownload({
+      clipId: 'yt-clip-1',
+      file: new File(['video'], 'downloaded.mp4', { type: 'video/mp4' }),
+      clips: state.clips,
+      waveformsEnabled: false,
+      findAvailableAudioTrack: vi.fn(() => 'audio-1'),
+      updateDuration: vi.fn(),
+      invalidateCache: vi.fn(),
+      set: (partial) => { state = { ...state, ...partial }; },
+      get: () => state,
+    });
+
+    const downloaded = state.clips.find(clip => clip.id === 'yt-clip-1')!;
+    expect(downloaded.duration).toBe(12);
+    expect(downloaded.startTime).toBe(4);
+    expect(downloaded.trackId).not.toBe('video-1');
+    expect(state.tracks.find(track => track.id === downloaded.trackId)?.type).toBe('video');
+    expect(state.clips.find(clip => clip.id === 'neighbour')).toMatchObject({ trackId: 'video-1', startTime: 10, duration: 5 });
   });
 });

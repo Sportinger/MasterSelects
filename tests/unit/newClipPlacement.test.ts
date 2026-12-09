@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
+import { useTimelineStore } from '../../src/stores/timeline';
 import { addNewClips, rerouteClipsWithoutRoom, type TrackRoomState } from '../../src/stores/timeline/helpers/newClipPlacement';
 import type { TimelineClip, TimelineTrack } from '../../src/types/timeline';
 import { createMockClip, createMockTrack } from '../helpers/mockData';
@@ -71,5 +72,39 @@ describe('rerouteClipsWithoutRoom', () => {
     expect(result.clips.find(clip => clip.id === 'moved')?.startTime).toBe(3);
     expect(trackOf(result, 'kept')).toBe('a1');
     expect(trackOf(result, 'other')).toBe('a1');
+  });
+});
+
+describe('store paths without room', () => {
+  const state = () => useTimelineStore.getState();
+  const clip = (id: string) => state().clips.find(candidate => candidate.id === id)!;
+  const load = (clips: TimelineClip[]) => useTimelineStore.setState({
+    clips, tracks, selectedClipIds: new Set(), clipKeyframes: new Map(), expandedTracks: new Set(), isExporting: false,
+  });
+
+  beforeEach(() => load([]));
+
+  it('sync puts an aligned clip that would cover a neighbour on a free track at its synced time', () => {
+    load([at('master', 'a1', 0, 5), at('take', 'a1', 6, 4)]);
+    state().createLinkedGroup(['master', 'take'], new Map([['master', 0], ['take', -2000]]));
+    expect(clip('take')).toMatchObject({ trackId: 'a2', startTime: 2 });
+    expect(clip('master')).toMatchObject({ trackId: 'a1', startTime: 0 });
+    expect(clip('take').linkedGroupId).toBe(clip('master').linkedGroupId);
+  });
+
+  it('gap delete sends linked sound that would cover another sound to a free track', () => {
+    load([
+      at('picture', 'v1', 4, 2, { linkedClipId: 'sound' }),
+      at('sound', 'a1', 4, 2, { linkedClipId: 'picture' }),
+      at('music', 'a1', 0, 3),
+    ]);
+    const result = state().applyTimelineEditOperation(
+      { id: 'gap', type: 'delete-gap-at-time', time: 1, trackIds: ['v1'] }, { source: 'ui' },
+    );
+    expect(result, JSON.stringify(result)).toMatchObject({ success: true });
+    expect(clip('picture')).toMatchObject({ trackId: 'v1', startTime: 0 });
+    expect(clip('sound').startTime).toBe(0);
+    expect(clip('sound').trackId).not.toBe('a1');
+    expect(clip('music')).toMatchObject({ trackId: 'a1', startTime: 0, duration: 3 });
   });
 });

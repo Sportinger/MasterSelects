@@ -14,6 +14,7 @@ import { audioSync, type TimelineAudioSyncReport } from '../../services/audioSyn
 import { normalizeFollowingAudioSpeedState } from './helpers/linkedClipSpeed';
 import { clearProcessedAudioAnalysisRefs } from './helpers/audioAnalysisStateHelpers';
 import { isTimelineTrackLocked } from './trackGroups/trackGroupEffectiveState';
+import { rerouteClipsWithoutRoom } from './helpers/newClipPlacement';
 
 const log = Logger.create('LinkedGroupSlice');
 
@@ -155,13 +156,13 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
       }
     }
 
-    set({
-      clips: clips.map(c => {
-        if (!clipIds.includes(c.id)) return c;
-        const offset = offsets.get(c.id) || 0;
-        return { ...c, linkedGroupId: groupId, startTime: Math.max(0, masterStartTime - offset / 1000) };
-      }),
+    const aligned = clips.map(c => {
+      if (!clipIds.includes(c.id)) return c;
+      const offset = offsets.get(c.id) || 0;
+      return { ...c, linkedGroupId: groupId, startTime: Math.max(0, masterStartTime - offset / 1000) };
     });
+    // An aligned clip that lands on another clip of its track keeps its time on a free track.
+    set(rerouteClipsWithoutRoom(clips, { ...get(), clips: aligned }, clipIds.filter(id => offsets.get(id) !== 0)));
     invalidateCache();
     log.debug('Created linked group', { groupId, clipCount: clipIds.length });
   },
@@ -321,8 +322,7 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
 
     const groupId = generateManualLinkedGroupId();
     captureSnapshot('Sync via audio');
-    set({
-      clips: clips.map((clip) => {
+    const synced = clips.map((clip) => {
         const delta = deltasByClipId.get(clip.id);
         const clearsOldManualGroup = clip.linkedGroupId && cleanup.manualGroupIds.has(clip.linkedGroupId);
         if (delta === undefined) {
@@ -333,7 +333,10 @@ export const createLinkedGroupSlice: SliceCreator<LinkedGroupActions> = (set, ge
           startTime: Math.max(0, clip.startTime + delta),
           linkedGroupId: groupId,
         };
-      }),
+      });
+    set({
+      // A synced clip that lands on another clip of its track keeps its time on a free track.
+      ...rerouteClipsWithoutRoom(clips, { ...get(), clips: synced }, [...deltasByClipId.keys()].filter(id => id !== report.masterAudioClipId)),
       selectedClipIds: new Set(movedClipIds),
       primarySelectedClipId: report.masterAudioClipId,
     });

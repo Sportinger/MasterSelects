@@ -407,8 +407,8 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       if (result.changedClipIds.length === 0 || hasOnlyNoopWarnings(result.warnings)) {
         return resultFromWarnings(operationId, result.warnings);
       }
-      const { tracks, expandedTracks } = get();
-      const placed = rerouteOccupiedLinkedAudio(previousClips, result.clips, result.changedClipIds, tracks, expandedTracks);
+      const { tracks } = get();
+      const placed = rerouteOccupiedLinkedAudio(previousClips, { ...get(), clips: result.clips }, result.changedClipIds);
       const refusal = refuseNewClipOverlap(operationId, options.source, previousClips, placed.clips, placed.tracks);
       if (refusal) return refusal;
       const prunedTransitions = pruneInvalidClipTransitions(placed.clips);
@@ -547,7 +547,11 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
 
       let changedClipIds = result.changedClipIds;
       if (hasMutation) {
-        const prunedTransitions = pruneInvalidClipTransitions(result.clips);
+        // Insert and ripple overwrite shift linked sound on tracks that were not cleared; it keeps its time on a free track.
+        const placed = rerouteOccupiedLinkedAudio(previousClips, { ...get(), clips: result.clips }, result.changedClipIds);
+        const refusal = refuseNewClipOverlap(operationId, options.source, previousClips, placed.clips, placed.tracks);
+        if (refusal) return refusal;
+        const prunedTransitions = pruneInvalidClipTransitions(placed.clips);
         const nextClips = prunedTransitions.clips;
         changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
         const historyBatch = startBatch(options.historyLabel ?? (
@@ -559,7 +563,10 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
         ));
         try {
           cleanupDeletedClipResources(result.deletedClips);
-          setClipsAndCleanupTransitionComps(set, previousClips, { clips: nextClips });
+          setClipsAndCleanupTransitionComps(set, previousClips, {
+            clips: nextClips,
+            ...(placed.tracks !== get().tracks ? { tracks: placed.tracks, expandedTracks: placed.expandedTracks } : {}),
+          });
           ensureTransitionCompositionsForChangedClips(set, get, changedClipIds, previousClips);
           get().updateDuration();
           get().invalidateCache();
