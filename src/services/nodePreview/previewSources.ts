@@ -12,6 +12,7 @@ import { sampleOperatorParameter, graphInputNodes } from '../operators/effectGra
 import { clipLocalToKeyframeTime } from '../flock/time/flockKeyframeTime';
 import { interpolateKeyframes } from '../../utils/keyframeInterpolation';
 import { renderedSourcePreview, sourcePreview, withoutPicturePreview } from './sourcePreview';
+import { nodeValueText } from './nodeValueFormat';
 import { createParameterSourceEvaluator } from '../parameterSources/parameterSourceEvaluation';
 import { applyParameterSourcesToEffects } from '../parameterSources/parameterSourceRendering';
 import { TEXT_NODE_STAGES } from '../text/textNodeStages';
@@ -67,7 +68,7 @@ function previewFrame(request: PreviewRequest, clip: TimelineClip | undefined, a
         : request.node.preview?.portId ?? request.node.outputs[0]?.id ?? 'value';
       const value = property ? evaluator.resolve(property).value : request.port?.direction === 'input'
         ? evaluator.evaluateInput(nodeId, request.port.id) : evaluator.evaluateNode({ nodeId, portId: output });
-      return { ...base, status: 'live', label: String(value), presentation: 'text', drawing: { kind: 'number', value: String(value), caption: 'Parameter source' } };
+      return { ...base, status: 'live', label: nodeValueText(value), presentation: 'text', drawing: { kind: 'number', value: nodeValueText(value), caption: 'Parameter source' } };
     } catch (error) { return { ...base, status: 'error', label: error instanceof Error ? error.message : String(error) }; }
   }
   const semantic = request.port?.metadata?.semanticKind;
@@ -189,7 +190,7 @@ function previewFrame(request: PreviewRequest, clip: TimelineClip | undefined, a
     const keys = state.clipKeyframes.get(clip.id) ?? [];
     const values = Array.from({ length: 80 }, (_, index) => interpolateKeyframes(keys, property,
       clipLocalToKeyframeTime(clip, property, index / 79 * clip.duration, state.getSourceTimeForClip), 0));
-    return { ...base, status: 'live', label: String(interpolateKeyframes(keys, property, clipLocalToKeyframeTime(clip, property, localTime, state.getSourceTimeForClip), 0)),
+    return { ...base, status: 'live', label: nodeValueText(interpolateKeyframes(keys, property, clipLocalToKeyframeTime(clip, property, localTime, state.getSourceTimeForClip), 0)),
       drawing: { kind: 'plot', values, cursor: localTime / Math.max(0.001, clip.duration), bipolar: true } };
   }
   if ((binding?.kind === 'clip-source' || operator === 'media.source' || operator === 'image.frame') && request.port?.type === 'texture' && !artifact && (!semantic || semantic === 'operator:image')) return sourcePreview(request, clip, sourceTime);

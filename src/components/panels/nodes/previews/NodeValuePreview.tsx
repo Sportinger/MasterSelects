@@ -3,7 +3,7 @@ import type { NodeGraphNode } from '../../../../types/nodeGraph';
 import { useNodeValueFrame } from './useNodeValueFrame';
 import { editPreviewValue } from '../../../../services/nodePreview/editPreviewValue';
 import { PreviewNumber } from './PreviewNumber';
-import { nodeValueText } from './nodeValueFormat';
+import { nodeValueText } from '../../../../services/nodePreview/nodeValueFormat';
 import { getNodeHeight, getPortCenter } from '../canvas/canvasGeometry';
 import { inlineNumericPorts, isNumericValueNode, previewRect } from './previewGeometry';
 import type { PreviewValueControl } from '../../../../services/nodePreview/previewTypes';

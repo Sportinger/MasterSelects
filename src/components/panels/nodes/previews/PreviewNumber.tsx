@@ -3,7 +3,7 @@ import { EditableDraggableNumber } from '../../../common/EditableDraggableNumber
 import { startBatch, endBatch } from '../../../../stores/historyStore';
 import type { PreviewValueControl } from '../../../../services/nodePreview/previewTypes';
 import { operatorConstantNumberPersistenceKey } from '../../../common/EditableDraggableNumberSettings';
-import { nodeValueDecimals } from './nodeValueFormat';
+import { nodeValueDecimals } from '../../../../services/nodePreview/nodeValueFormat';
 
 /** Keep the value under the pointer immediate. Computed previews may arrive
  * later; they must not pull an active drag back to an older sampled number. */

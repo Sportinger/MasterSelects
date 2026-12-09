@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nodeValueDecimals, nodeValueText } from '../../src/components/panels/nodes/previews/nodeValueFormat';
+import { nodeValueDecimals, nodeValueText } from '../../src/services/nodePreview/nodeValueFormat';
 
 describe('node value card numbers', () => {
   it('shows tiny constants exactly instead of rounding them to 0', () => {
@@ -7,6 +7,12 @@ describe('node value card numbers', () => {
     expect(nodeValueText(-0.0000123456)).toBe('-0.0000123');
     expect(nodeValueText(1.5e-9)).toBe('1.5e-9');
     expect(nodeValueText(0)).toBe('0');
+  });
+
+  it('shows arithmetic residue and negative zero as 0', () => {
+    expect(nodeValueText(-2.4492935982947064e-16)).toBe('0');
+    expect(nodeValueText(-0)).toBe('0');
+    expect(nodeValueText(0.5352614285189855)).toBe('0.5353');
   });
 
   it('keeps four decimals for ordinary values', () => {

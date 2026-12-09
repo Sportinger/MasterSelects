@@ -1655,12 +1655,14 @@ aliasing; it does not remove geometric gaps or create missing temporal samples.
 Delay, Map mix and Noise amount can be driven through the shared parameter-source
 graph (constants, LFOs, keyframe sources, Remap and Clamp). Disabling the source
 binding restores the authored parameter; source values must remain within the
-parameter's runtime range. **Nodes > + Control > Audio Envelope** reads an existing
-RMS or loudness analysis for a selected audio/video clip. Timeline seconds follow
+parameter's runtime range. **Nodes > + Control > Audio Envelope** reads the
+RMS or loudness of a selected audio/video clip. Timeline seconds follow
 that source's placement, trim and speed; Source seconds require an explicit time
 input. Linear/nearest sampling and floor/ceiling normalization are deterministic.
-Missing analysis is reported as unavailable. Export snapshots copy the analysis
-and source placement.
+Choosing the source is enough: a missing analysis starts on its own, and the card and
+the inspector say when it is running or why it failed. See
+[Source loudness](Audio.md#source-loudness). Export waits for the analysis, then copies
+it with the source placement.
 
 Time fields support input/external Luma, Alpha, RGB and HSV channels, deterministic
 smooth/cell noise and independent clip masks. Shaping and an optional noise

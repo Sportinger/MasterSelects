@@ -1,7 +1,7 @@
 import type { PreviewFrame, PreviewValueControl } from '../../../../services/nodePreview/previewTypes';
 import type { CanvasNode, Rect } from '../canvas/rendering/nodeCanvasTypes';
 import type { DrawContext } from '../canvas/rendering/paintNodeCanvas';
-import { nodeValueText } from './nodeValueFormat';
+import { nodeValueText } from '../../../../services/nodePreview/nodeValueFormat';
 
 function valueText(value: number | boolean | string | undefined) {
   return typeof value === 'number' ? nodeValueText(value) : value === undefined ? '—' : String(value);

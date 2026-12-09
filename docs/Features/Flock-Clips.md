@@ -108,7 +108,7 @@ params, invalidation class, bypass contract, instance limits) and map to
 | Behavior | Flock Rules (cohesion, separation, alignment, radii, FOV, group interaction), Attractor, Vortex, Turbulence, Curl Flow, Home Pull, APIC Fluid, Drag, Wind, Cruise Speed, Cluster Anchors, Compose Behavior |
 | Guidance | Path (circle, figure-8, helix, line, 4-point spline), Follow Path, Obstacle (box/sphere/capsule/plane), Boundary (contain/wrap/reflect/kill) |
 | Selection | Group, ID Fraction, Region, Speed, Age, Combine (and/or/xor) |
-| Values | Value, Math, Remap, Oscillator, Source Time, Audio Level (existing loudness analysis), Palette |
+| Values | Value, Math, Remap, Oscillator, Source Time, Audio Level (loudness of an audio clip), Palette |
 | Simulation | Simulation (step rate, pace (how far each step carries the swarm: the presets' card Speed, 0 to 4), speed/acceleration limits, turn smoothing, neighbor limit, cell candidate budget, planar mode, warm-up) |
 | Render | Points, Instances (krill/fish/arrow/tetra/cube/sphere or an imported model), Neighbor Links, Trails, Curves, Endpoint Glyphs (dot/ring/square/cube/cross/diamond), Velocity Vectors, Room |
 | Output | Scene Output |
@@ -590,11 +590,10 @@ use nested compositions for image-space treatment.
 
 ## Audio modulation
 
-**Audio Level** reads the existing loudness envelope of a timeline audio clip's
-media (`audioAnalysisRefs.loudnessEnvelopeId`), mapped from flock source time
-through both clips' timeline placement. Missing analysis is reported as
-unavailable and outputs the floor value; a completed analysis load resimulates
-the clip.
+**Audio Level** reads the [source loudness](Audio.md#source-loudness) of a timeline
+audio clip, mapped from flock source time through both clips' timeline placement.
+A missing analysis starts on its own. Until it is ready the node outputs the floor
+value and reports that; the finished analysis resimulates the clip.
 
 ---
 

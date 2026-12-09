@@ -1,5 +1,6 @@
 import type { Effect } from '../../types/effects';
 import type { PreviewFrame, PreviewRequest } from './previewTypes';
+import { nodeValueText } from './nodeValueFormat';
 import { readAudioOperatorGraph } from '../operators/audioOperatorGraph';
 
 export function audioOperatorPreview(request: PreviewRequest, effect: Effect): PreviewFrame {
@@ -13,5 +14,5 @@ export function audioOperatorPreview(request: PreviewRequest, effect: Effect): P
   return { ...base, status: 'live', label: 'Value', values: [{ portId: 'value', direction: 'output', value }],
     controls: [{ label: 'Value', value, defaultValue: 1, min: Math.min(-30, value), max: Math.max(30, value), step: 0.01,
       portId: 'value', direction: 'output', target: { clipId: request.clipId, effectId: effect.id, nodeId: node.id, parameter: 'value', storage: 'constant' } }],
-    drawing: { kind: 'number', value: String(value), caption: 'Value' } };
+    drawing: { kind: 'number', value: nodeValueText(value), caption: 'Value' } };
 }

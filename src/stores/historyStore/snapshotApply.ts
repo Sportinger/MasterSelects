@@ -153,6 +153,9 @@ export function applyHistorySnapshot(
       return {
         ...clonedFile,
         file: currentFile?.file || file.file, // Preserve File reference
+        // The source loudness arrives in the background and is no undo step: Undo must not drop it.
+        ...(currentFile?.audioAnalysisRefs?.loudnessEnvelopeId ? { audioAnalysisRefs: {
+          ...clonedFile.audioAnalysisRefs, loudnessEnvelopeId: currentFile.audioAnalysisRefs.loudnessEnvelopeId } } : {}),
         url: currentFile?.url || clonedFile.url || '',
         thumbnailUrl: currentFile?.thumbnailUrl || clonedFile.thumbnailUrl,
         proxyVideoUrl: currentFile?.proxyVideoUrl || clonedFile.proxyVideoUrl,

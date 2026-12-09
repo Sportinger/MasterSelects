@@ -199,6 +199,23 @@ Live routing uses `audioRoutingManager` when EQ, pan, above-unity gain, Aux send
 - Long PCM WAV sources (more than ~20 minutes of stereo decode, e.g. full-length multitrack stems) are never decoded whole: the waveform comes from a streamed, peak-preserving 3 kHz decimation in `src/workers/longWavPeaksWorker.ts` that reports progress and a growing preview, the file gets no audio proxy (the browser plays the WAV directly), and it skips the whole-file scrub/varispeed buffer.
 - Legacy waveform display normalizes bounded peak data for display. Projects with only an aggregate mono waveform use it as a fallback.
 
+## Source loudness
+
+Audio Envelope and the flock Audio Level read the loudness of the unprocessed source. It
+belongs to the media file (`audioAnalysisRefs.loudnessEnvelopeId`), covers the whole file and is
+saved with the project, so all clips of the file share it. Trim, offset, speed and reverse only
+change where it is sampled. Clip volume and audio effects do not change it.
+
+- `src/services/audio/sourceLoudness.ts` is the only place that resolves it. Do not read the
+  reference directly, and do not use a clip's processed loudness: that runs in clip time.
+- A missing analysis, or one whose stored data is gone, is made in the background, one file at a
+  time. **Loudness > Generate** on an unprocessed clip stores its result on the media file too.
+- Files over 1 GB are not analyzed automatically, because decoding reads the whole file into
+  memory. **Analyze loudness** in the Audio Envelope inspector starts them, and retries a failure.
+- An offline file is named as offline and is tried again after it is relinked.
+- A composition has no media file: its clip needs **Loudness > Generate** once, without speed,
+  reverse or audio effects.
+
 ## Timeline Audio Editing
 
 - `Audio Focus` is available from the Timeline `View` menu.

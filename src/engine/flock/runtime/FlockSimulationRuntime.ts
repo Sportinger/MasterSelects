@@ -325,7 +325,7 @@ export class FlockSimulationRuntime implements FlockRuntimeBackend {
       .filter((value) => value.kind === 'audio' && value.params.assets.clipId && context.audio?.(value.params.assets.clipId, sample.sourceTime, 0) === null)
       .map((value) => value.sourceNodeId);
     if (unavailableAudio.length > 0) {
-      runtimeDiagnostics.push({ code: 'audio-unavailable', severity: 'warning', message: 'Audio analysis for the referenced clip is unavailable; the Audio Level node outputs its floor value. Run loudness analysis on that clip.', nodeIds: unavailableAudio });
+      runtimeDiagnostics.push({ code: 'audio-unavailable', severity: 'warning', message: 'Loudness of the chosen audio clip is not available (yet); the Audio Level node outputs its floor value. It is analyzed automatically when the media is online.', nodeIds: unavailableAudio });
     }
     entry.timings.links = performance.now() - linksStarted;
     entry.runtimeDiagnostics = runtimeDiagnostics;
