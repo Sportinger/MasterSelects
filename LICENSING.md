@@ -29,7 +29,10 @@ software license does not grant service credentials, credits, or access.
 
 Third-party libraries, optional models, and retained upstream material keep their
 own applicable terms; for example the path tracer's OIDN denoiser weights in
-`public/oidn/` are Apache-2.0 and its oidn-web runtime is MIT. Read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the
+`public/oidn/` are Apache-2.0 and its oidn-web runtime is MIT, and the files of
+the DXV codec core in `src/services/dxv/core/` that are ported from FFmpeg keep
+FFmpeg's terms (LGPL-2.1-or-later, the texture block decoder MIT), as their
+headers state. Read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), the
 component notices, and any model terms shown before downloads. Those notices
 must be preserved where their licenses require it.
 

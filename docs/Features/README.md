@@ -206,6 +206,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 |---|---|
 | [Media panel](./Media-Panel.md) | What the panel is for, three views, ideas and the way to the other media pages |
 | [Bring files in](./Media-Import.md) | Every way to import, the file types, Premiere projects and where files are kept |
+| [DXV video](./DXV.md) | Open Resolume's DXV movies: all DXV 3 kinds and DXV 2, decoded on the graphics card |
 | [Sort and find](./Media-Organize.md) | Views, folders, colours, the letters in the list, Source Monitor and deleting |
 | [Missing files](./Media-Missing-Files.md) | Get files back that the browser cannot reach |
 | [Composition settings](./Media-Compositions.md) | Create a composition and change its size, frame rate and length |

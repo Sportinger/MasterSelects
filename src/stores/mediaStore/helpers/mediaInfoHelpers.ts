@@ -12,6 +12,7 @@ import {
 import { getProResCodecLabel } from '../../../services/mediaRuntime/prores/turboResCodecIdentity';
 import { reportImageDecodeFailure } from '../../../services/mediaRuntime/imageDecodeFailure';
 import { getHapCodecLabel } from '../../../services/hap/hapCodecIdentity';
+import { dxvFourCCLabel } from '../../../services/dxv/core/formats';
 import { flags } from '../../../engine/featureFlags';
 import {
   getMxfCodecLabel,
@@ -104,6 +105,9 @@ export function parseCodecName(codec: string): string {
   // HAP family (decoded by the browser-local HAP provider).
   const hapLabel = getHapCodecLabel(codec);
   if (hapLabel) return hapLabel;
+  // DXV (decoded by the browser-local DXV provider).
+  const dxvLabel = dxvFourCCLabel(codec);
+  if (dxvLabel) return dxvLabel;
   // MXF essence (namespaced ids, see mxfCodecIdentity)
   const mxfLabel = getMxfCodecLabel(codec);
   if (mxfLabel) return mxfLabel;
