@@ -19,7 +19,7 @@ The import path does not treat arbitrary `.json` files as animation. Files are s
 ## Timeline Behavior
 
 - Vector animation clips live on video tracks.
-- The clip bar shows an `L` badge for Lottie and an `R` badge for Rive.
+- The clip bar shows the Lottie or Rive type icon. `L` and `R` badges mean a linked group and a reversed clip.
 - `naturalDuration`, frame rate, dimensions, animation names, and other vector metadata are extracted during import.
 - Loop-enabled clips can be extended beyond their source duration on the right trim edge.
 - Copy/paste, nested compositions, slot decks, and background-layer playback preserve the clip type and vector animation settings.

@@ -61,7 +61,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 ### Navigation
 
 - `Shift+Scroll` pans horizontally.
-- `Ctrl+Scroll` or `Alt+Scroll` zooms the timeline around the playhead.
+- `Ctrl+Scroll` or `Alt+Scroll` zooms the timeline around the mouse pointer; **Preferences -> General -> Timeline -> Zoom Anchor** can switch it to the playhead.
 - `Ctrl+Shift+Scroll` or `Cmd+Shift+Scroll` toggles slot-grid view.
 - `Left` and `Right` arrows step one frame at a time.
 
@@ -89,7 +89,7 @@ On Mac, `Ctrl` maps to `Cmd` and `Alt` maps to `Option`.
 
 - Click a diamond to select a keyframe.
 - `Shift+Click` adds or removes keyframes from the selection.
-- `Shift+drag` moves keyframes more slowly.
+- `Shift+drag` snaps a timeline diamond to other keyframes of the clip; in the curve editor it keeps the movement to one axis.
 - Right-click a keyframe to change easing.
 - Right-click a Bezier handle to reset it to its default position.
 
@@ -123,7 +123,7 @@ Tool keys act on the surface clicked last, the Preview canvas or the Timeline (s
 - `T` selects the canvas Text tool while a Tools panel is open and the canvas is the target; otherwise it stays the Timeline trim group.
 - `R`, `E` and `P` start a rectangle, ellipse or pen mask on the selected layer from the Tools panel, as they do in the Masks tab.
 - Canvas tool keys only work while a Tools panel is open, so layouts without one keep their earlier key behavior apart from `H` and `Z`.
-- `1`, `2`, `3`, and `4` highlight the matching slot in the multi-preview panel.
+- `1`, `2`, `3`, and `4` highlight the matching slot in the multi-preview panel, or switch cameras while [Multicam](./Timeline.md#multicam) cut mode is on.
 
 ### Panels
 

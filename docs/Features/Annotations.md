@@ -12,7 +12,7 @@ panel and can seek the Source Monitor.
 |---|---|
 | **Annotations** panel (`annotations`, View menu and dock "+" menu) | Lists the annotations of the active composition and of the media file currently loaded in the Source Monitor, with text editing, delete, and click-to-seek |
 | Timeline ruler bars | One bar per composition annotation above the ruler lanes; hidden through **Annotation Bars** in the timeline view menu |
-| Ruler context menu | **Add annotation** at the clicked time (two-second default length); on a bar **Link to clip** / **Detach from clip** |
+| Ruler context menu | **Add Annotation** at the clicked time (two-second default length); on a bar **Link Annotation to Clip** / **Convert to Composition Annotation** |
 | Reader popover | Double-click a bar, or focus it and press Enter/Space, to read the full text without truncation |
 
 ## Interactions on the ruler
@@ -25,7 +25,8 @@ panel and can seek the Source Monitor.
 - Linking to a clip stores the annotation relative to the clip start, so the
   note follows the clip when it is moved. If several clips overlap at the
   requested time, a tooltip asks you to click the intended clip (Escape
-  cancels). **Detach from clip** converts the note back to composition time.
+  cancels). **Convert to Composition Annotation** turns the note back to
+  composition time.
 - Annotation edits go through `updateComposition`, so they are part of the
   project dirty state and of undo/redo like any other composition change.
 

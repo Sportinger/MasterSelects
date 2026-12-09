@@ -69,7 +69,7 @@ List and Nodes preserve the active version and selected node. There is no branch
 
 ### Properties Panel Integration
 
-`src/components/panels/properties/index.tsx` registers the `color` tab and lazy-loads `src/components/panels/properties/ColorTab.tsx`. It is available for supported visual clips, and hidden for audio, camera, light, splat-effector, and motion-adjustment clips.
+`src/components/panels/properties/index.tsx` registers the `color` tab and lazy-loads `src/components/panels/properties/ColorTab.tsx`. It is available for supported visual clips, and hidden for audio, camera, light, and splat-effector clips. Adjustment layers have it too; there it grades the composite below.
 
 Supported clips keep the inner Color tab in every theme. The hidden Resolve
 theme presents it as **Image** and also provides the dockable **Color Controls**
@@ -117,7 +117,7 @@ or narrower.
 
 ### Color Tab Layout
 
-The toolbar provides List/Nodes switching, grade bypass, reset all color keyframes, Add Primary, Add Wheels, Reset, and Disconnect for a selected edge. The list shows editable nodes with enable, reset, and delete controls; the selected node's inspector provides its parameter controls.
+The toolbar provides List/Nodes switching, grade bypass, a button that sets keyframes for all color parameters at the playhead, Add Primary, Add Wheels, and Reset. The list shows editable nodes with enable, reset, and delete controls; the selected node's inspector provides its parameter controls.
 
 ### Node View
 
@@ -197,13 +197,8 @@ src/components/panels/color/
   ColorNodeList.tsx
   PrimaryColorControls.tsx
   WheelColorControls.tsx
-  ColorGraphView.tsx
-  ColorGraphContextMenu.tsx
+  ColorNodeCanvas.tsx
   ColorVersionRow.tsx
-  useColorGraphCanvasInteraction.ts
-  useColorGraphNodeDrag.ts
-  useInitialColorGraphLayout.ts
-  colorGraph.css
   colorTab.css
 src/components/panels/color-workspace/
   ColorWorkspaceTopBar.tsx

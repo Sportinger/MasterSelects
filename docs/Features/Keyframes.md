@@ -229,12 +229,14 @@ When recording is enabled:
 
 ## Easing
 
-The UI exposes four preset easing choices in the context menu:
+The keyframe context menu offers four basic easings:
 
 - Linear
 - Ease In
 - Ease Out
 - Ease In-Out
+
+Below them, **Motion Curves** lists ready-made Bezier curves: Sine, Cubic, Expo and Back variants.
 
 The data model also supports `bezier` easing. A keyframe becomes Bezier-driven once its in/out handles are edited.
 

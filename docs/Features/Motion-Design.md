@@ -65,7 +65,7 @@ behaviours:
 |---|---|---|
 | Accumulated frame | All color, blur, distort, stylize, halftone, analog, pixel, glyph and geometry effects, generators (Color Wheel, Perspective Grid, Stick Figure), Chroma Key, Pixel Particle Disintegrate | Works as on a clip. |
 | Previous-output feedback | Acuarela, Rom1, Voxel Relief, ASCII Ghost | Works: the history these effects read is their own previous output on this layer. |
-| Unavailable | Slit Scan, Time Stack (source-video history); Subject Highlight, Tracked Scene, HUD Tracker, CCTV, Rain Reveal, Stardust, Hand Particles, Motion Trails, Face Cables (landmarks tracked in a clip's own video); Flocking, Weave, Splat Exploration (draw into a 3D scene); AI Edge Fill (fill generated from a clip's own image) | Not offered in the pickers; when present (pasted, older project, tool) the effect alone is bypassed with its reason. |
+| Unavailable | Slit Scan, Time Stack (source-video history); Subject Highlight, Tracked Scene, HUD Tracker, CCTV, Rain Reveal, Stardust, Hand Particles, Motion Trails, Face Cables (landmarks tracked in a clip's own video); Flocking, Weave, Splat Exploration, 3D Morph, Projector (draw into a 3D scene); AI Edge Fill (fill generated from a clip's own image) | Not offered in the pickers; when present (pasted, older project, tool) the effect alone is bypassed with its reason. |
 
 Admission is per effect (`adjustmentEffectRenderAdmission.ts`, shared by the layer builders, the
 inspector and the tools): one effect that cannot run, or carries malformed data, is bypassed on its

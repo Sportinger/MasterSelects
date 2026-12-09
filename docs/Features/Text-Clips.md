@@ -139,7 +139,7 @@ The AI tool surface can create and update editable text clips, set an area-text 
 
 ## Fonts
 
-`src/services/googleFontsService.ts` exposes 50 Google Font families across:
+`src/services/googleFontsService.ts` exposes 52 Google Font families across:
 
 - Sans-serif
 - Serif
