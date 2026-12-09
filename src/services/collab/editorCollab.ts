@@ -323,7 +323,19 @@ function joinFailure({ online, host }: RoomView, lan: boolean): string {
   return 'The project is open on another computer, but no connection to it came about. Ask them to bring its tab to the front, then try again. A VPN or a strict firewall can also block it.';
 }
 /** Stays connected while the person decides, so leaving the dialog can also end the new membership. */
-function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, choose: ChoosePlace, signal?: AbortSignal): Promise<{ folder: NewProjectParent | null; entities: ReadonlyMap<EntityKey, EntityDTO>; position: SharedRevisionPosition; joined: { guest: boolean; line: CollabLine } }> {
+interface FetchedState {
+  folder: NewProjectParent | null;
+  entities: ReadonlyMap<EntityKey, EntityDTO>;
+  position: SharedRevisionPosition;
+  /** How this device joined, for the usage counts. */
+  joined: { guest: boolean; line: CollabLine };
+}
+function fetchState(
+  { roomId, secret, lan, key }: Invitation,
+  deviceId: string,
+  choose: ChoosePlace,
+  signal?: AbortSignal,
+): Promise<FetchedState> {
   return new Promise((resolve, reject) => {
     let asked = false, done = false;
     const joined: { guest: boolean; line: CollabLine } = { guest: false, line: 'alone' };
@@ -332,7 +344,17 @@ function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, 
       done = true; clearTimeout(timer); clearTimeout(unreadable); signal?.removeEventListener('abort', cancel);
       const { lineage, devices } = client.order, entities = client.replica.confirmedEntities(), { sequence } = client.replica;
       queueMicrotask(() => { links.dispose(); socket.close(); room.close(); });
-      if (error) reject(error); else resolve({ folder, entities, position: { sequence, ownOrdinal: 0, lineage: [...lineage], devices: devices.map(([device, operation]) => [device, operation]) }, joined });
+      if (error) {
+        reject(error);
+        return;
+      }
+      const position: SharedRevisionPosition = {
+        sequence,
+        ownOrdinal: 0,
+        lineage: [...lineage],
+        devices: devices.map(([device, operation]) => [device, operation]),
+      };
+      resolve({ folder, entities, position, joined });
     };
     const cancel = (): void => { room.withdraw(); finish(new DOMException('Joining was cancelled', 'AbortError')); };
     const arrived = (): void => {
@@ -341,7 +363,16 @@ function fetchState({ roomId, secret, lan, key }: Invitation, deviceId: string, 
       const { host, members, peers } = room.getView(), own = peers.find(peer => peer.deviceId === deviceId)?.memberId, direct = !!host && links.has(host);
       joined.guest = !!members.find(member => member.memberId === own)?.guest;
       // Less travels through the relay. The always reachable room says nothing about the lines to people.
-      void (direct ? links.usesRelay(host).catch(() => false) : Promise.resolve(false)).then(relayed => { joined.line = lan ? 'lan' : !direct ? 'alone' : relayed ? 'relay' : 'direct'; return choose(joinLoad(client.replica.confirmedEntities(), relayed)); }).then(folder => finish(null, folder), error => finish(error as Error));
+      const relayed = direct ? links.usesRelay(host).catch(() => false) : Promise.resolve(false);
+      void relayed
+        .then(viaRelay => {
+          joined.line = lan ? 'lan' : !direct ? 'alone' : viaRelay ? 'relay' : 'direct';
+          return choose(joinLoad(client.replica.confirmedEntities(), viaRelay));
+        })
+        .then(
+          folder => finish(null, folder),
+          error => finish(error as Error),
+        );
     };
     const client = new CollabClient(deviceId, { sequence: 0, entities: new Map(), outbox: [], nextOrdinal: 1 }, { status: status => { if (status.state === 'live') arrived(); else if (status.state === 'denied') finish(new Error(status.code === 'rules' || status.code === 'protocol' ? 'This project needs another MasterSelects version. Reload the page and try again.' : 'This invitation no longer works.')); } });
     let links!: PeerLinks, unreadable: ReturnType<typeof setTimeout> | undefined;
