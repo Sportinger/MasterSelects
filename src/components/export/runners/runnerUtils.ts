@@ -40,6 +40,24 @@ export function straightenExportAlpha<T extends Uint8Array | Uint8ClampedArray>(
   return pixels;
 }
 
+/**
+ * GIF keeps one bit of alpha. Decide it per pixel before the palette is built
+ * (as the encoder's threshold does: at or below it is transparent), so a
+ * see-through pixel cannot snap to an opaque palette entry: transparent pixels
+ * become transparent black, the rest straight colour at full alpha.
+ */
+export function applyGifOneBitAlpha(pixels: Uint8Array, threshold: number): Uint8Array {
+  straightenExportAlpha(pixels);
+  for (let index = 3; index < pixels.length; index += 4) {
+    if (pixels[index] > threshold) {
+      pixels[index] = 255;
+    } else {
+      pixels[index - 3] = pixels[index - 2] = pixels[index - 1] = pixels[index] = 0;
+    }
+  }
+  return pixels;
+}
+
 export function forceOpaqueAlpha(pixels: Uint8Array): Uint8Array {
   for (let index = 3; index < pixels.length; index += 4) {
     pixels[index] = 255;

@@ -150,7 +150,7 @@ The export readback is the compositor's result: colour premultiplied by alpha, w
 | ProRes 4444, FFV1, UT Video with **Alpha Channel** | straight | straight | premultiplied |
 | PNG / WebP still and image sequence | straight | straight | premultiplied |
 | JPEG / BMP still and sequence (no alpha) | picture over black | picture over black | too dark: the encoder mattes over black, which multiplied the colour by alpha a second time |
-| GIF with **Transparency** (browser and FFmpeg encoder) | one-bit alpha, straight colour for the kept pixels | straight | browser: kept edge pixels too dark; FFmpeg: transparency dropped unless the panel's video codec happened to support alpha |
+| GIF with **Transparency** (browser and FFmpeg encoder) | one-bit alpha, straight colour for the kept pixels | straight; the browser encoder decides each pixel at the **Alpha Threshold** before the palette is built | browser: kept edge pixels too dark; FFmpeg: transparency dropped unless the panel's video codec happened to support alpha |
 | GIF without **Transparency** | picture over black | unchanged | unchanged |
 | WebM VP9 with alpha | not offered for export | — | — |
 | Stacked Alpha (MP4) | picture over black on top, alpha below | unchanged | unchanged |
