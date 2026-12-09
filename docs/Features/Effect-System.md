@@ -277,7 +277,7 @@ Touch activation suppresses the native tap highlight.
 - Parameters marked `animatable: false` are shown as static controls.
 - Numeric parameters supplied by catalog, compute, and glyph effect factories
   default to animatable unless the effect explicitly opts out. This keeps the
-  stopwatch/keyframe behavior consistent for registry-provided controls.
+  keyframe-diamond behavior consistent for registry-provided controls.
 
 The registered quality parameters are (the blurs and the Glow bloom choose their own
 taps; the blurs' old `samples` and Glow's `rings`/`samplesPerRing` are retired and only

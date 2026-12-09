@@ -242,7 +242,7 @@ async function main() {
       channel: options.channel === 'chromium' ? undefined : options.channel,
       headless: !options.headed, viewport: options.keepOpen ? null : { width: 1600, height: 1000 },
       // Only this throwaway profile: let production pages read the loopback file server.
-      args: ['--enable-unsafe-webgpu', '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights',
+      args: ['--mute-audio', '--enable-unsafe-webgpu', '--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights',
         ...(options.realGpu ? ['--enable-features=Vulkan,VulkanFromANGLE', '--use-angle=vulkan', '--ignore-gpu-blocklist'] : []),
         ...(options.keepOpen ? ['--window-size=1600,1000'] : []),
         ...(options.debugPort ? [`--remote-debugging-port=${options.debugPort}`] : [])],

@@ -8,12 +8,14 @@ import type { TrackActions, SliceCreator } from './types';
 import { MIN_TRACK_HEIGHT, MAX_TRACK_HEIGHT } from './constants';
 import { Logger } from '../../services/logger';
 import { generateClipId } from './helpers/idGenerator';
-import { createDefaultMidiInstrument, type MidiInstrument } from '../../types/midiClip';
+import { createDefaultMidiInstrument } from '../../types/midiClip';
+import { applyMidiInstrumentPatch } from './tracks/midiInstrumentPatch';
 import { runtimeAudioMeterBus } from '../../services/audio/runtimeAudioMeterBus';
 import { stopTimelineAudioPlayback } from '../../services/audio/timelineAudioPlaybackStopper';
 import { hasAudioEffect } from '../../engine/audio/AudioEffectRegistry';
 import { runAudioExportPreflight as computeAudioExportPreflight } from '../../services/audio/audioExportPreflight';
 import { cleanupDeletedClipResources } from './deletedClipResources';
+import { withoutRemovedClipKeyframes } from './editOperations/deleteOperations';
 import { normalizeTrackGroupLayout } from './trackGroups/trackGroupModel';
 import { isTrackLockedWithGroups } from './trackGroups/trackGroupEffectiveState';
 import {
@@ -104,7 +106,7 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
   },
 
   removeTrack: (id) => {
-    const { tracks, clips, targetTrackIdByType, propertiesSelection, trackGroups } = get();
+    const { tracks, clips, clipKeyframes, targetTrackIdByType, propertiesSelection, trackGroups } = get();
     const track = tracks.find(t => t.id === id);
     if (isTrackLockedWithGroups(track, trackGroups)) {
       log.warn('Cannot remove locked track', { id });
@@ -121,10 +123,12 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
     runtimeAudioMeterBus.clearTrack(id);
     cleanupDeletedClipResources(deletedClips);
     const deletedClipIds = new Set(deletedClips.map((clip) => clip.id));
+    const keptKeyframes = withoutRemovedClipKeyframes(clipKeyframes, deletedClipIds);
     setClipsAndCleanupTransitionComps(set, clips, {
       // Removing a group's last track removes the group.
       ...normalizeTrackGroupLayout(nextTracks, trackGroups),
       clips: clearTransitionsLinkedToRemovedClips(clips.filter(c => c.trackId !== id), deletedClipIds),
+      ...(keptKeyframes ? { clipKeyframes: keptKeyframes } : {}),
       runtimeAudioMeters: runtimeAudioMeterBus.getState(),
       targetTrackIdByType: nextTargetTrackIdByType,
       ...(propertiesSelection?.kind === 'track' && propertiesSelection.trackId === id
@@ -672,28 +676,20 @@ export const createTrackSlice: SliceCreator<TrackActions> = (set, get) => ({
 
   setTrackMidiInstrument: (trackId, patch) => {
     const { tracks } = get();
-    set({
-      tracks: tracks.map(track => {
-        if (track.id !== trackId || (track.type !== 'midi' && track.type !== 'score')) return track;
-        const current: MidiInstrument = track.midiInstrument ?? createDefaultMidiInstrument();
-
-        // Changing the instrument *kind* swaps to a clean default for that kind
-        // (no stale adsr/waveform left on a GM instrument, etc.), then applies any
-        // other provided fields.
-        if (patch.kind && patch.kind !== current.kind) {
-          const base = createDefaultMidiInstrument(patch.kind);
-          return { ...track, midiInstrument: { ...base, ...patch } as MidiInstrument };
-        }
-
-        // Same kind: shallow-merge, and deep-merge the ADSR only for the simple
-        // synth (GM has no envelope of its own).
-        const merged = { ...current, ...patch } as MidiInstrument;
-        if (merged.kind === 'simple-synth' && current.kind === 'simple-synth') {
-          const patchAdsr = 'adsr' in patch ? patch.adsr : undefined;
-          merged.adsr = { ...current.adsr, ...(patchAdsr ?? {}) };
-        }
-        return { ...track, midiInstrument: merged };
-      }),
-    });
+    const track = tracks.find(candidate => candidate.id === trackId);
+    if (!track || (track.type !== 'midi' && track.type !== 'score')) {
+      log.warn('No instrument set: not a MIDI or score track', { trackId, type: track?.type ?? 'missing' });
+      return;
+    }
+    const result = applyMidiInstrumentPatch(track.midiInstrument ?? createDefaultMidiInstrument(), patch);
+    if (result.switchedTo) {
+      log.info('Instrument kind follows the given fields', { trackId, kind: result.switchedTo, fields: Object.keys(patch) });
+    }
+    if (result.ignoredFields.length > 0) {
+      log.warn('Instrument fields left out: the instrument kind does not have them', {
+        trackId, kind: result.instrument.kind, fields: result.ignoredFields,
+      });
+    }
+    set({ tracks: tracks.map(candidate => candidate.id === trackId ? { ...candidate, midiInstrument: result.instrument } : candidate) });
   },
 });

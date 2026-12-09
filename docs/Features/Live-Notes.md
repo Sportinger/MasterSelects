@@ -217,7 +217,7 @@ Measured with `scripts/live-parts/benchmark.ts` through the real note engine: fi
 
 **Saved data.** Analyses and their taught parts are kept in `localStorage` (`masterselects-live-notes`), written only when a setting changes; open editor tabs take over each other's changes; a note mapping's **Gate** is saved with the project's MIDI mappings.
 
-**Load.** Parameters driven by Live Notes are live values, not project edits (see *Live MIDI values* in [UI Panels](./UI-Panels.md#live-midi-values)): 19 CCs at 50/s on nine analog-signal-lab clips in a 4K comp run at about 47–55 fps (headless, Effects tab open), before about 1–2 fps.
+**Load.** Parameters driven by Live Notes are live values, not project edits (see *Live MIDI values* in [Editor window internals](./UI-Panels-Internals.md#live-midi-values)): 19 CCs at 50/s on nine analog-signal-lab clips in a 4K comp run at about 47–55 fps (headless, Effects tab open), before about 1–2 fps.
 
 **AI tools.** `listLiveNoteAnalyses`, `createLiveNoteAnalysis`, `updateLiveNoteAnalysis`, `startLiveNoteAnalysis`, `stopLiveNoteAnalysis`. Tab analyses cannot be started by a tool, because the share dialog needs a click.
 

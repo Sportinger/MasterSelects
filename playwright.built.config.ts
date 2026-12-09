@@ -28,7 +28,7 @@ export default defineConfig({
     channel: process.env.MASTERSELECTS_E2E_BROWSER_CHANNEL?.trim() || 'chrome',
     headless: false,
     viewport: { width: 1920, height: 1080 },
-    launchOptions: { args: ['--window-size=1920,1080'] },
+    launchOptions: { args: ['--window-size=1920,1080', '--mute-audio'] },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

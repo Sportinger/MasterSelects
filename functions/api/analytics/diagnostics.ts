@@ -6,6 +6,7 @@ import {
 } from '../../lib/appDiagnosticEvents';
 import { getAiUser, hasTrustedOrigin, json, methodNotAllowed, parseJson } from '../../lib/db';
 import type { AppContext, AppRouteHandler } from '../../lib/env';
+import { maskDiagnosticText, maskDiagnosticValue } from '../../../src/services/diagnostics/diagnosticNameMask';
 import {
   buildRateLimitKey,
   consumeRateLimit,
@@ -36,6 +37,10 @@ const PLATFORMS = new Set(['windows', 'macos', 'linux', 'ios', 'android', 'other
 const DEVICE_CLASSES = new Set(['desktop', 'tablet', 'mobile']);
 const BROWSERS = new Set(['chrome', 'edge', 'firefox', 'safari', 'other']);
 const OUTCOMES = new Set(['started', 'succeeded', 'failed', 'cancelled']);
+/** The values this route accepts per constrained column; a schema test checks them against the table's CHECKs. */
+export const DIAGNOSTIC_ACCEPTED_VALUES = {
+  browser: BROWSERS, device_class: DEVICE_CLASSES, outcome: OUTCOMES, platform: PLATFORMS,
+} as const;
 const AI_STAGES = new Set(['provider_processing', 'provider_result', 'download', 'import']);
 
 interface DiagnosticEventInput {
@@ -210,9 +215,11 @@ function validateEvent(value: unknown, receivedAtMs: number): ValidatedDiagnosti
     appVersion: safeText(input.appVersion, 32),
     browser,
     component: safeComponent(input.component),
-    contextJson: buildContextJson(input.context, input.breadcrumbs),
+    // The editor masks names before sending; older cached builds and other callers do not.
+    contextJson: buildContextJson(maskDiagnosticValue(input.context), maskDiagnosticValue(input.breadcrumbs)),
     deviceClass,
-    deviceId: safeIdentity(input.deviceId),
+    // Error reports carry no device id any more (privacy policy, section 5); tabs still on an older build send one.
+    deviceId: null,
     errorName: safeText(input.errorName, MAX_ERROR_NAME_LENGTH),
     failureCode,
     fingerprint: typeof input.fingerprint === 'string' && FINGERPRINT_PATTERN.test(input.fingerprint)
@@ -220,14 +227,14 @@ function validateEvent(value: unknown, receivedAtMs: number): ValidatedDiagnosti
       : null,
     id: input.id,
     kind,
-    message: safeText(input.message, MAX_MESSAGE_LENGTH),
+    message: safeText(typeof input.message === 'string' ? maskDiagnosticText(input.message) : input.message, MAX_MESSAGE_LENGTH),
     occurredAt,
     outcome,
     pagePath: safePagePath(input.pagePath),
     platform,
     repeatCount: safeRepeatCount(input.repeatCount),
     sessionId: safeIdentity(input.sessionId),
-    stack: safeText(input.stack, MAX_STACK_LENGTH),
+    stack: safeText(typeof input.stack === 'string' ? maskDiagnosticText(input.stack) : input.stack, MAX_STACK_LENGTH),
     stage,
     taskId,
   };

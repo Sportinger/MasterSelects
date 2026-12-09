@@ -82,7 +82,7 @@ export class FileStorageService {
       await writable.close();
       return true;
     } catch (e) {
-      log.error(`Failed to write ${subFolder}/${fileName}:`, e);
+      log.error(`Failed to write file "${fileName}" into ${subFolder}:`, e);
       return false;
     }
   }

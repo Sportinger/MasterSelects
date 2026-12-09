@@ -92,10 +92,10 @@ export function getActiveAgentRequestId(): string | null {
 export interface AgentTransactionRequestOptions {
   /** The request this transaction belongs to (explicit attribution, wins over the running scope). */
   requestId?: string | null;
-  /** Who executes the tool. Direct bridge and console calls are never part of a chat request. */
+  /** Who executes the tool. Direct bridge, console and agent-access calls are never part of a chat request. */
   callerContext?: CallerContext;
 }
-const REQUEST_LESS_CALLERS: ReadonlySet<CallerContext> = new Set(['devBridge', 'console']);
+const REQUEST_LESS_CALLERS: ReadonlySet<CallerContext> = new Set(['devBridge', 'console', 'agentAccess']);
 export function resolveAgentRequestId(options: AgentTransactionRequestOptions = {}): string | null {
   if (options.requestId) return options.requestId;
   if (options.callerContext && REQUEST_LESS_CALLERS.has(options.callerContext)) return null;

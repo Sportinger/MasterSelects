@@ -117,6 +117,7 @@ See [MuScriptor Music-to-MIDI](./MuScriptor.md) for model setup, licensing, prov
 - **Pitch Env** (semitones at note start) and **Pitch Dec** (seconds back to the note pitch) add kicks, zaps and risers; negative amounts rise into the note.
 - The filter has a **Type**: lowpass, highpass or bandpass; the filter envelope, keytrack and cutoff automation apply to each.
 - SFX presets (Whoosh, Hit, Punch, Click, Glass, Zap) are one-shots for animation sound; short notes trigger them and the note pitch moves filters and sweeps.
+- A track's instrument is always one complete kind. `setTrackMidiInstrument` with only Simple Synth fields (`waveform`, `adsr`, `filter`, …) turns a Wavetable (GM) track into a Simple Synth, and only GM fields (`program`, `isDrum`) do the reverse; fields the resulting kind does not have are left out and named in a log warning.
 
 ## Audio Effects
 

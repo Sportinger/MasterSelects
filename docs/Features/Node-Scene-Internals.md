@@ -104,7 +104,7 @@ Plane geometry / Source geometry + Material -> Mesh -> 3D transform -> 3D render
 
 - Gaussian splat clips expose their scene nodes here.
 - The **Splat Exploration** effect adds editable branches for Gaussian attributes, particles and reconstructed mesh wireframes; simulation forces and mesh materials are separate connected nodes.
-- See [Splat Exploration nodes](./3D-Layers.md#splat-exploration-nodes) for execution and budgets.
+- See [Splat Exploration nodes](./Gaussian-Splat-Internals.md#splat-exploration-nodes) for execution and budgets.
 - Select a Gaussian Surface, Mesh node, or a group containing those outputs and choose **Show output in timeline** in the toolbar or node context menu. This adds a video track with a linked output clip.
 - The graph moves into a composition-owned document; each clip edits the same nodes.
 - The original output excludes published branches, so mesh and particles are not drawn twice.

@@ -1,6 +1,9 @@
 import type { MediaFile } from '../../stores/mediaStore';
 import { useMediaStore } from '../../stores/mediaStore';
 import { hydrateMediaSourceArtifacts } from '../mediaArtifacts/mediaSourceArtifacts';
+import { blockedAgentTranscriptionError, resolveAgentTranscription } from '../transcription/agentTranscriptionPlan';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { useAccountStore } from '../../stores/accountStore';
 
 export interface SeedanceTranscriptPreflightResult {
   mediaCount: number;
@@ -25,7 +28,11 @@ function defaultDependencies(): SeedanceTranscriptPreflightDependencies {
     hydrate: hydrateMediaSourceArtifacts,
     queue: async (mediaFileId) => {
       const { queueMediaFileTranscription } = await import('../clipTranscriber');
-      return queueMediaFileTranscription(mediaFileId, 'auto', { provider: 'hybrid' });
+      // Best Quality by default; a user who chose Local Whisper stays local. A blocked
+      // hosted run stops source preparation with its reason instead of a bare failure.
+      const plan = resolveAgentTranscription(useSettingsStore.getState().transcriptionProvider, useAccountStore.getState());
+      if (plan.kind !== 'ready') throw new Error(blockedAgentTranscriptionError(plan));
+      return queueMediaFileTranscription(mediaFileId, 'auto', { provider: plan.provider });
     },
     readFiles: () => useMediaStore.getState().files,
     subscribe: (listener) => useMediaStore.subscribe(listener),

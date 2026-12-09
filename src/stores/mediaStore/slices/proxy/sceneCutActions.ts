@@ -101,12 +101,12 @@ export function createSceneCutAnalysisAction(
           ),
         }));
         if (result?.sceneCutError) {
-          log.warn(`Scene-cut analysis failed for ${mediaFile.name}: ${result.sceneCutError}`);
+          log.warn(`Scene-cut analysis failed for file "${mediaFile.name}": ${result.sceneCutError}`);
         }
       }
     } catch (error) {
       if (controller.cancelled) return;
-      log.warn(`Scene-cut analysis failed for ${mediaFile.name}`, error);
+      log.warn(`Scene-cut analysis failed for file "${mediaFile.name}"`, error);
       set((state) => ({
         files: state.files.map((file) =>
           file.id === mediaFileId
