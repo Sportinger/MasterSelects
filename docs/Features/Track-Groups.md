@@ -48,7 +48,7 @@ A free-run group behaves like a free-run composition clip that spans the group's
 - **Groups in groups.** A free-run group inside a free-run group runs its own clock; the outer group's clock decides whether the inner range is reached. A plain group inside a free-run group simply follows the outer clock.
 - **Video only.** Audio groups cannot run free, and audio (also the linked audio of composition clips in the group) stays on the timeline. Reason: looping audio against the timeline is a different feature (mixdown, sync), and the use case is visuals that must keep living.
 - **Where it acts.** In the preview of the composition that holds the group. When that composition is nested in another one, its content follows the composition time; use **Free Run** on the composition clip there (Transform tab), or group the composition clip's track in the parent and make that group run free.
-- **Export** ignores free run and renders on timeline time, so exports stay deterministic ([Preview: Free Run](./Preview.md#free-run)).
+- **Export** ignores free run and renders on timeline time, so exports stay deterministic ([Preview: Free Run](./Preview-Frame-Internals.md#free-run)).
 
 ## Shortcuts
 

@@ -142,7 +142,7 @@ before or after it:
   frame (`offsetMs`: how far its clock was off); the playhead itself never moves after the pause.
 - A paused render request is presented at display cadence; a delay of about 250 ms between
   `vf_seek_done` and the next `vf_preview_frame` points at a dropped render request.
-- Background: [Frame-exact paused preview](./Preview.md#frame-exact-paused-preview).
+- Background: [Frame-exact paused preview](./Preview-Frame-Internals.md#frame-exact-paused-preview).
 
 ### Drift During Playback
 

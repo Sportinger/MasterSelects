@@ -105,11 +105,11 @@ Controls:
 
 - The Image workspace preview opens with pixel rulers (`Shift+R` toggles
   them). Drag out of a ruler to create a guide; layers snap to visible guides
-  while you move them. See [Preview](./Preview.md#guides).
+  while you move them. See [Preview](./Preview-Overlays.md#guides).
 - The workspace has no Timeline panel, so `EditorPlaybackRuntimeHost` syncs
   the render layers that preview hit-testing and transform handles use.
 - For image documents the time transport is replaced by a zoom bar with Fit,
-  1:1, zoom steps and the zoom level. See [Preview](./Preview.md#rulers-and-still-image-zoom).
+  1:1, zoom steps and the zoom level. See [Preview](./Preview-Overlays.md#a-picture-instead-of-a-film).
 
 ## Entry points
 
