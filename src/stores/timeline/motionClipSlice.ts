@@ -23,6 +23,7 @@ import {
   createDefaultMotionAdjustmentLayer,
   planCreateMotionAdjustment,
 } from '../../services/motionDesign/adjustment/mutationPlanner';
+import { addNewClips, rerouteClipsWithoutRoom } from './helpers/newClipPlacement';
 
 const log = Logger.create('MotionClipSlice');
 
@@ -80,7 +81,7 @@ function createMotionNullTimelineClip(
 
 export const createMotionClipSlice: SliceCreator<MotionClipActions> = (set, get) => ({
   addMotionShapeClip: (trackId, startTime, options = {}) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find((candidate) => candidate.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -114,7 +115,7 @@ export const createMotionClipSlice: SliceCreator<MotionClipActions> = (set, get)
       isLoading: false,
     };
 
-    set({ clips: [...clips, shapeClip] });
+    set(addNewClips(get(), [shapeClip]));
     updateDuration();
     invalidateCache();
     layerBuilder.invalidateCache();
@@ -187,7 +188,7 @@ export const createMotionClipSlice: SliceCreator<MotionClipActions> = (set, get)
 
     const historyBatch = startBatch(planned.plan.history.label);
     try {
-      set({ clips: applied.clips, clipKeyframes: applied.clipKeyframes });
+      set({ ...rerouteClipsWithoutRoom(state.clips, { ...state, clips: applied.clips }, [clipId]), clipKeyframes: applied.clipKeyframes });
       state.updateDuration();
       state.invalidateCache();
       layerBuilder.invalidateCache();
@@ -279,7 +280,7 @@ export const createMotionClipSlice: SliceCreator<MotionClipActions> = (set, get)
     const historyBatch = startBatch(planned.plan.history.label);
     try {
       set({
-        clips: applied.clips,
+        ...rerouteClipsWithoutRoom(state.clips, { ...state, clips: applied.clips }, [clipId]),
         clipKeyframes: applied.clipKeyframes,
         selectedClipIds: new Set([clipId]),
         primarySelectedClipId: clipId,
@@ -299,7 +300,7 @@ export const createMotionClipSlice: SliceCreator<MotionClipActions> = (set, get)
 
   addMotionAdjustmentClip: (trackId, startTime, duration = 5) => {
     const state = get();
-    const { clips, tracks, invalidateCache } = state;
+    const { tracks, invalidateCache } = state;
     const track = tracks.find((candidate) => candidate.id === trackId);
 
     if (!track || track.type !== 'video' || track.locked === true) {
@@ -366,15 +367,15 @@ export const createMotionClipSlice: SliceCreator<MotionClipActions> = (set, get)
 
     const historyBatch = startBatch(historyLabel);
     try {
-      const nextClips = [...clips, adjustmentClip];
+      const placed = addNewClips(state, [adjustmentClip]);
       set({
-        clips: nextClips,
+        ...placed,
         ...(state.durationLocked
           ? {}
           : {
               duration: Math.max(
                 60,
-                Math.max(...nextClips.map((clip) => clip.startTime + clip.duration)) + 10,
+                Math.max(...placed.clips.map((clip) => clip.startTime + clip.duration)) + 10,
               ),
             }),
       });

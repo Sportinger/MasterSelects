@@ -10,6 +10,7 @@ import { Logger } from '../../services/logger';
 import { layerBuilder } from '../../services/layerBuilder';
 import { renderHostPort } from '../../services/render/renderHostPort';
 import { mergeModelMaterialSettings } from '../../types/modelMaterial';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('MeshClipSlice');
 
@@ -25,7 +26,7 @@ const MESH_LABELS: Record<MeshPrimitiveType, string> = {
 
 export const createMeshClipSlice: SliceCreator<MeshClipActions> = (set, get) => ({
   addMeshClip: (trackId, startTime, meshType, duration = 10, skipMediaItem = true, mediaItem) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find(t => t.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -82,7 +83,7 @@ export const createMeshClipSlice: SliceCreator<MeshClipActions> = (set, get) => 
       meshClip.source = { ...meshClip.source!, mediaFileId: mediaItemId };
     }
 
-    set({ clips: [...clips, meshClip] });
+    set(addNewClips(get(), [meshClip]));
     updateDuration();
     invalidateCache();
 

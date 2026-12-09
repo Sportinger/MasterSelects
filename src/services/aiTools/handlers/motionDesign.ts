@@ -79,6 +79,7 @@ import type {
   MotionTemplateInstantiateOperation,
 } from '../../motionDesign/templates/contracts';
 import { startBatch, endBatch } from '../../../stores/historyStore';
+import { describeTrackReroute } from './clipOverlapRefusal';
 
 type TimelineStore = ReturnType<typeof useTimelineStore.getState>;
 
@@ -263,6 +264,7 @@ export async function handleCreateMotionNullAndParent(
         affectedClipIds: [clipId, ...clipIds],
         parentedClipIds: clipIds,
         trackId: nullClip.trackId,
+        ...describeTrackReroute(trackResult.track.id, clipId),
         startTime: nullClip.startTime,
         duration: nullClip.duration,
         timelineTime,
@@ -361,7 +363,6 @@ export async function handleCreateMotionNull(
     if (
       !nullClip
       || nullClip.source?.type !== 'motion-null'
-      || nullClip.trackId !== trackResult.track.id
       || nullClip.startTime !== startTime
       || nullClip.duration !== duration
       || nullClip.name !== parsedName
@@ -380,6 +381,7 @@ export async function handleCreateMotionNull(
         clipId,
         affectedClipIds: [clipId],
         trackId: nullClip.trackId,
+        ...describeTrackReroute(trackResult.track.id, clipId),
         startTime: nullClip.startTime,
         duration: nullClip.duration,
         name: nullClip.name,
@@ -728,6 +730,7 @@ export async function handleCreateMotionShapeClip(
       success: true,
       data: {
         ...describeMotionDesignForAi(finalClip),
+        ...describeTrackReroute(trackResult.track.id, clipId),
         commonEditablePaths: getCommonEditablePaths(finalClip),
         ...describeMutationEntities(
           mutationSnapshot,

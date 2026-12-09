@@ -7,12 +7,13 @@ import { generateCameraClipId } from './helpers/idGenerator';
 import { useMediaStore } from '../mediaStore';
 import { DEFAULT_SCENE_CAMERA_SETTINGS } from '../mediaStore/types';
 import { Logger } from '../../services/logger';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('CameraClipSlice');
 
 export const createCameraClipSlice: SliceCreator<CameraClipActions> = (set, get) => ({
   addCameraClip: (trackId, startTime, duration = 10, skipMediaItem = true, mediaItem) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find(t => t.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -51,7 +52,7 @@ export const createCameraClipSlice: SliceCreator<CameraClipActions> = (set, get)
       cameraClip.source = { ...cameraClip.source!, mediaFileId: mediaItemId };
     }
 
-    set({ clips: [...clips, cameraClip] });
+    set(addNewClips(get(), [cameraClip]));
     updateDuration();
     invalidateCache();
 

@@ -31,6 +31,7 @@ import { createLinkedVideoClipPlaceholders } from './videoClipPlaceholders';
 import { resolveInitialVisualTransform } from './initialVisualTransform';
 import { bindRuntimeToClip } from '../../../services/mediaRuntime/clipBindings';
 import { createClipRuntimeUpdateActions } from './clipRuntimeUpdateActions';
+import { addNewClips } from '../helpers/newClipPlacement';
 const log = Logger.create('ClipAddAction');
 export async function applyAddClipAction(
   context: ClipActionContext,
@@ -150,10 +151,7 @@ export async function applyAddClipAction(
       const runtimeAudioClip = bindRuntimeToClip(audioClip, { file, mediaFileId });
 
       finalAudioClipId = audioId;
-      return {
-        clips: [...state.clips, runtimeVideoClip, runtimeAudioClip],
-        tracks: newTracks,
-      };
+      return addNewClips({ ...state, tracks: newTracks }, [runtimeVideoClip, runtimeAudioClip]);
     });
     updateDuration();
 
@@ -184,7 +182,7 @@ export async function applyAddClipAction(
       audioClip.transcript = sourceTranscript;
       audioClip.transcriptStatus = 'ready';
     }
-    set({ clips: [...get().clips, audioClip] });
+    set(options?.allowOverlap ? { clips: [...get().clips, audioClip] } : addNewClips(get(), [audioClip]));
     updateDuration();
 
     await loadAudioMedia({ clip: audioClip, file, mediaFileId, waveformsEnabled, updateClip, isCurrent: () => binding.isCurrent() && original.get().clips.find(candidate => candidate.id === audioClip.id)?.file === file });
@@ -205,7 +203,7 @@ export async function applyAddClipAction(
       mediaFileId,
       metadata,
     }), options);
-    set({ clips: [...get().clips, clip] });
+    set(addNewClips(get(), [clip]));
     updateDuration();
     await loadLottieMedia({ clip, file, mediaFileId, metadata, updateClip });
     binding.assertCurrent();
@@ -224,7 +222,7 @@ export async function applyAddClipAction(
       mediaFileId,
       metadata,
     }), options);
-    set({ clips: [...get().clips, clip] });
+    set(addNewClips(get(), [clip]));
     updateDuration();
     await loadRiveMedia({ clip, file, mediaFileId, metadata, updateClip });
     binding.assertCurrent();
@@ -237,7 +235,7 @@ export async function applyAddClipAction(
       ...createImageClipPlaceholder({ trackId, file, startTime, estimatedDuration, mediaFileId }),
       transform: initialVisualTransform,
     }, options);
-    set({ clips: [...get().clips, clip] });
+    set(addNewClips(get(), [clip]));
     updateDuration();
     await loadImageMedia({ clip, updateClip, isCurrent: () => binding.isCurrent() && original.get().clips.find(candidate => candidate.id === clip.id)?.file === file });
     binding.assertCurrent();
@@ -260,7 +258,7 @@ export async function applyAddClipAction(
       modelFileName: sourceMediaFile?.name ?? file.name,
     }), options);
     clip.mediaFileId = mediaFileId;
-    set({ clips: [...get().clips, clip] });
+    set(addNewClips(get(), [clip]));
     updateDuration();
     loadModelMedia({ clip, updateClip });
     binding.assertCurrent();
@@ -292,7 +290,7 @@ export async function applyAddClipAction(
       gaussianSplatRuntimeKey: gaussianSplatMediaRuntimeKey(sourceMediaFile),
     }), options);
     clip.mediaFileId = mediaFileId;
-    set({ clips: [...get().clips, clip] });
+    set(addNewClips(get(), [clip]));
     updateDuration();
     loadGaussianSplatMedia({ clip, updateClip });
     binding.assertCurrent();

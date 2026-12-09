@@ -1,4 +1,5 @@
 import type { ClipboardActions, SliceCreator, ClipboardClipData, Keyframe } from './types';
+import type { TimelineClip } from '../../types';
 import { createEffectProperty, type AnimatableProperty } from '../../types/animationProperties';
 import { ensureColorCorrectionState } from '../../types/colorCorrection';
 import { Logger } from '../../services/logger';
@@ -31,6 +32,7 @@ import {
   getClipboardTargetClipIds,
   parseClipboardEffectKeyframeProperty,
 } from './clipboard/clipboardEffectKeyframes';
+import { addNewClips } from './helpers/newClipPlacement';
 const log = Logger.create('Clipboard');
 function randomSuffix(): string { return Math.random().toString(36).substr(2, 5); }
 export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) => ({
@@ -157,8 +159,8 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
     log.info('Copied clips', { count: clipboardData.length, ids: clipboardData.map(c => c.id) });
   },
 
-  pasteClips: () => {
-    const { clipboardData, playheadPosition, tracks, clips, clipKeyframes, updateDuration, invalidateCache, targetTrackIdByType } = get();
+  pasteClips: (options) => {
+    const { clipboardData, playheadPosition, tracks, clipKeyframes, updateDuration, invalidateCache, targetTrackIdByType } = get();
 
     if (!clipboardData || clipboardData.length === 0) {
       log.debug('No clipboard data to paste');
@@ -177,7 +179,7 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
 
     const { idMapping, newClips, newKeyframes } = createPastedClipboardClipsPlan({
       clipboardData: pasteableClipboardData,
-      playheadPosition: getPlayheadPosition(playheadPosition),
+      playheadPosition: options?.startTime ?? getPlayheadPosition(playheadPosition),
       tracks,
       clipKeyframes,
       targetTrackIdByType,
@@ -194,9 +196,10 @@ export const createClipboardSlice: SliceCreator<ClipboardActions> = (set, get) =
       return;
     }
 
-    // Add new clips and keyframes to state
+    // Add new clips and keyframes to state. Copies without room go to a free track; lower pictures first.
+    const trackIndex = (clip: TimelineClip) => tracks.findIndex(track => track.id === clip.trackId);
     set({
-      clips: [...clips, ...newClips],
+      ...addNewClips(get(), newClips.toSorted((a, b) => trackIndex(b) - trackIndex(a))),
       clipKeyframes: newKeyframes,
       selectedClipIds: new Set(newClips.map(c => c.id)),
     });

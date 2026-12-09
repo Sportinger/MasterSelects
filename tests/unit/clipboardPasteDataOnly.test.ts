@@ -45,6 +45,7 @@ describe('clipboard paste data-only media reload', () => {
       playheadPosition: 10,
       duration: 60,
       targetTrackIdByType: {},
+      expandedTracks: new Set(),
     });
   });
 
@@ -110,6 +111,48 @@ describe('clipboard paste data-only media reload', () => {
     expect(pastedAudio.needsReload).toBe(false);
     expect(pastedAudio.source).toEqual({ type: 'audio', naturalDuration: 8, mediaFileId: 'media-audio' });
     expect(pastedAudio.source).not.toHaveProperty('audioElement');
+  });
+
+  it('pastes onto free tracks when the target tracks are occupied, and at a given time when asked', async () => {
+    const videoFile = createFile('video.mp4', 'video/mp4');
+    const audioFile = createFile('audio.wav', 'audio/wav');
+    vi.mocked(useMediaStore.getState).mockReturnValue({
+      files: [
+        { id: 'media-video', name: 'video.mp4', file: videoFile, duration: 12 },
+        { id: 'media-audio', name: 'audio.wav', file: audioFile, duration: 12 },
+      ],
+    } as unknown as ReturnType<typeof useMediaStore.getState>);
+    const source = (trackId: string, sourceType: 'video' | 'audio', id: string, linkedClipId: string) => createClipboardClip({
+      id, trackId, trackType: sourceType, sourceType, linkedClipId,
+      mediaFileId: sourceType === 'video' ? 'media-video' : 'media-audio',
+      name: sourceType === 'video' ? 'video.mp4' : 'audio.wav',
+      naturalDuration: 12, startTime: 10, duration: 5, outPoint: 5,
+    });
+    useTimelineStore.setState({ clipboardData: [source('video-1', 'video', 'sv', 'sa'), source('audio-1', 'audio', 'sa', 'sv')] });
+
+    useTimelineStore.getState().pasteClips();
+    await flushPasteReload();
+    let state = useTimelineStore.getState();
+    const firstIds = new Set(state.clips.map(clip => clip.id));
+    expect(state.clips.map(clip => [clip.trackId, clip.startTime]).toSorted()).toEqual([['audio-1', 10], ['video-1', 10]]);
+
+    useTimelineStore.getState().pasteClips();
+    await flushPasteReload();
+    state = useTimelineStore.getState();
+    const second = state.clips.filter(clip => !firstIds.has(clip.id));
+    expect(second).toHaveLength(2);
+    for (const clip of second) {
+      expect(clip.startTime).toBe(10);
+      expect(clip.trackId).not.toBe(clip.source?.type === 'video' ? 'video-1' : 'audio-1');
+      expect(state.tracks.find(track => track.id === clip.trackId)?.type).toBe(clip.source?.type);
+    }
+    expect(state.clips.filter(clip => firstIds.has(clip.id)).map(clip => clip.trackId).toSorted()).toEqual(['audio-1', 'video-1']);
+
+    const beforeThird = new Set(state.clips.map(clip => clip.id));
+    useTimelineStore.getState().pasteClips({ startTime: 15 });
+    await flushPasteReload();
+    const third = useTimelineStore.getState().clips.filter(clip => !beforeThird.has(clip.id));
+    expect(third.map(clip => [clip.trackId, clip.startTime]).toSorted()).toEqual([['audio-1', 15], ['video-1', 15]]);
   });
 
   it('keeps pasted video clips attached to the same source analysis cache', async () => {

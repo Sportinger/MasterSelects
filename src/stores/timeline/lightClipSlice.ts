@@ -4,12 +4,13 @@ import { DEFAULT_TRANSFORM } from './constants';
 import { generateLightClipId } from './helpers/idGenerator';
 import { DEFAULT_LIGHT_CLIP_SETTINGS, mergeLightClipSettings } from '../../types/light';
 import { Logger } from '../../services/logger';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('LightClipSlice');
 
 export const createLightClipSlice: SliceCreator<LightClipActions> = (set, get) => ({
   addLightClip: (trackId, startTime, duration = 10, _skipMediaItem = false, lightSettings, mediaItemId) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find((t) => t.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -44,7 +45,7 @@ export const createLightClipSlice: SliceCreator<LightClipActions> = (set, get) =
       isLoading: false,
     };
 
-    set({ clips: [...clips, lightClip] });
+    set(addNewClips(get(), [lightClip]));
     updateDuration();
     invalidateCache();
 

@@ -319,6 +319,19 @@ describe('MD7 AI Motion Adjustment authoring', () => {
     expect(getHistoryStateView().undo()).toBeNull();
   });
 
+  it('refuses to create a layer on a track that is occupied at that time', async () => {
+    const first = await executeAITool('editMotionAdjustment', {
+      operation: 'create', trackId: 'video-1', startTime: 0, duration: 4,
+    }, 'internal');
+    expect(first.success).toBe(true);
+    const second = await executeAITool('editMotionAdjustment', {
+      operation: 'create', trackId: 'video-1', startTime: 2, duration: 4,
+    }, 'internal');
+    expect(second).toMatchObject({ success: false, data: { code: 'MD7_ADJUSTMENT_TRACK_OCCUPIED' } });
+    expect(second.error).toContain('Use a free track');
+    expect(useTimelineStore.getState().clips).toHaveLength(1);
+  });
+
   it('keeps a layer editable that holds an unavailable effect from an older project and reports it', async () => {
     const { clipId } = await createAdjustment({ effects: [{ type: 'invert' }] });
     // An older or pasted project: Slit Scan already on the layer (no picker or tool offers it).

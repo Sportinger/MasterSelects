@@ -15,12 +15,13 @@ import {
   renderTimelineSolidCanvasRuntime,
 } from '../../services/timeline/timelineGeneratedCanvasRuntime';
 import { normalizeSolidClipSize, solidClipSizesEqual } from '../../services/timeline/solidClipSize';
+import { addNewClips } from './helpers/newClipPlacement';
 
 const log = Logger.create('SolidClipSlice');
 
 export const createSolidClipSlice: SliceCreator<SolidClipActions> = (set, get) => ({
   addSolidClip: (trackId, startTime, color = '#ffffff', duration = 5, skipMediaItem = true, size) => {
-    const { clips, tracks, updateDuration, invalidateCache } = get();
+    const { tracks, updateDuration, invalidateCache } = get();
     const track = tracks.find(t => t.id === trackId);
 
     if (!track || track.type !== 'video') {
@@ -62,7 +63,7 @@ export const createSolidClipSlice: SliceCreator<SolidClipActions> = (set, get) =
       solidClip.source = { ...solidClip.source!, mediaFileId: mediaItemId };
     }
 
-    set({ clips: [...clips, solidClip] });
+    set(addNewClips(get(), [solidClip]));
     updateDuration();
     invalidateCache();
 

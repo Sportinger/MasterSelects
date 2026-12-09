@@ -51,6 +51,8 @@ Selected keyframes go first: while some are selected, these keys copy and delete
 
 To paste at a certain spot, right-click an empty place on a track and choose Paste.
 
+New clips never cover what is already there. When a pasted copy, a new layer or a clip added by the assistant has no room on its track, it keeps its time and goes to the next free track: pictures to the next one up, sound to the next free sound track. If there is none, a new track is made.
+
 ## Right-click menus
 
 **On a clip:** split, copy, label colour, freeze, loop, warp, reverse, link and unlink, sync by sound, subcomposition, export the current frame.

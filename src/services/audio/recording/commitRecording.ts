@@ -50,7 +50,7 @@ export async function commitAudioRecordingResultToTimeline(
         asset.duration,
         imported.id,
         'audio',
-        { name: asset.file.name },
+        { name: asset.file.name, allowOverlap: true },
       );
       if (!clipId) continue;
 

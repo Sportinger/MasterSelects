@@ -1,6 +1,7 @@
 import { useMediaStore, type MediaFile } from '../../stores/mediaStore';
 import { useTimelineStore } from '../../stores/timeline';
 import { canPlaceLiveInputInActiveComposition, createLiveInputTimelineClip } from '../liveInputTimeline';
+import { addNewClips } from '../../stores/timeline/helpers/newClipPlacement';
 
 export function placeLiveInputOnTimeline(params: {
   item: MediaFile;
@@ -14,7 +15,7 @@ export function placeLiveInputOnTimeline(params: {
   if (!track || track.type !== 'video' || track.locked || !canPlaceLiveInputInActiveComposition(params.item, activeCompositionId)) return null;
   const clip = createLiveInputTimelineClip(params);
   if (!clip) return null;
-  useTimelineStore.setState({ clips: [...state.clips, clip] });
+  useTimelineStore.setState(addNewClips(state, [clip]));
   state.updateDuration();
   state.invalidateCache();
   return clip.id;

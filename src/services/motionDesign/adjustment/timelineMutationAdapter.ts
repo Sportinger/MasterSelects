@@ -313,6 +313,16 @@ function planCreate(
     effects: withAdjustmentEffectGraphs(parsedEffects.timelineEffects, []),
     isLoading: false,
   };
+  // Clips on one track never cover each other; this contract writes exactly the requested track.
+  const occupant = state.clips.find((other) => other.trackId === track.id
+    && other.startTime < startTime + duration - 1e-4 && other.startTime + other.duration > startTime + 1e-4);
+  if (occupant) {
+    throw mutationError(
+      'MD7_ADJUSTMENT_TRACK_OCCUPIED',
+      `Track ${track.name} already holds "${occupant.name}" from ${occupant.startTime.toFixed(3)}s to ${(occupant.startTime + occupant.duration).toFixed(3)}s. Use a free track (createTrack) or another startTime.`,
+      [occupant.id],
+    );
+  }
   const currentStack = buildAdjustmentStack(state.clips, state.tracks, state, compositionId);
   const nextClips = [...state.clips, clip];
   const candidateStack = buildAdjustmentStack(nextClips, state.tracks, state, compositionId);
