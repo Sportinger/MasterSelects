@@ -72,6 +72,21 @@ function clearOldNestedKeyframes(
   };
 }
 
+/**
+ * A composition source is only as long as the composition. Loading a project fits every composition clip's trim range
+ * into its source (loadTimelineHydration), so a replacement that kept a longer media trim would change on every load,
+ * Undo and Redo. Fit it here, keeping the in point where it still lies inside the composition.
+ */
+export function fitTimingToCompositionSource(clip: TimelineClip, compositionDuration: number): Pick<TimelineClip, 'inPoint' | 'outPoint' | 'duration'> {
+  const span = clip.outPoint - clip.inPoint;
+  if (clip.inPoint >= 0 && clip.outPoint <= compositionDuration && span > 0) return { inPoint: clip.inPoint, outPoint: clip.outPoint, duration: clip.duration };
+  const inPoint = clip.inPoint >= 0 && clip.inPoint < compositionDuration ? clip.inPoint : 0;
+  const clamped = Math.min(clip.outPoint, compositionDuration);
+  const outPoint = clamped > inPoint ? clamped : compositionDuration;
+  const timelinePerSource = span > 0 ? clip.duration / span : 1;
+  return { inPoint, outPoint, duration: (outPoint - inPoint) * timelinePerSource };
+}
+
 function createCompositionVideoClip(
   clip: TimelineClip,
   composition: Composition,
@@ -257,6 +272,13 @@ export async function replaceClipSourceWithCompositionAction(
     ...createCompositionVideoClip(clip, composition, compositionDuration),
     linkedClipId: nextAudioClip.id,
   };
+  const fitted = fitTimingToCompositionSource(clip, compositionDuration);
+  if (fitted.duration !== clip.duration) {
+    log.info('Replacement composition is shorter than the clip; the clip now ends with the composition', {
+      clipId, compositionId, clipDuration: clip.duration, compositionDuration, duration: fitted.duration });
+  }
+  Object.assign(nextVideoClip, fitted);
+  Object.assign(nextAudioClip, fitTimingToCompositionSource(nextAudioClip, compositionDuration));
   const nestedContentHash = createNestedContentHash(composition.timelineData, mediaContext.compositions);
   nextVideoClip.nestedContentHash = nestedContentHash;
   nextAudioClip.nestedContentHash = nestedContentHash;

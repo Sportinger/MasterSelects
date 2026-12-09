@@ -74,7 +74,8 @@ async function openProject() {
   const owner: Composition = { id: 'comp', name: 'C', type: 'composition', parentId: null, createdAt: 0, width: 1920, height: 1080, frameRate: 25, duration: 30,
     backgroundColor: '#000', timelineData: createSerializableTimelineState(useTimelineStore.getState()) };
   // A second composition to replace a clip's source with.
-  const scene: Composition = { ...owner, id: 'scene', name: 'Scene', timelineData: { ...owner.timelineData!, clips: [] } };
+  // Shorter than clip w: the replaced clip must end with it, as every load would make it.
+  const scene: Composition = { ...owner, id: 'scene', name: 'Scene', duration: 2, timelineData: { ...owner.timelineData!, clips: [], duration: 2 } };
   withRepositoryHydration(() => useMediaStore.setState({ files: [media], compositions: [owner, scene], activeCompositionId: owner.id }));
   const encoded = encodeProjectDomains({ version: 1, name: 'Undo', createdAt: '2026-12-09', updatedAt: '2026-12-09',
     settings: { width: 1920, height: 1080, frameRate: 25, sampleRate: 48000 }, media: convertMediaFiles([media]), folders: [],
@@ -147,7 +148,7 @@ const cases: UndoCase[] = [
   { action: 'bake audio edits (the baked media and its folder come and go with it)',
     prepare: () => T().applyDetectedSilenceRemoval('a', { ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }] }),
     run: async () => { expect(await T().bakeClipAudioEditStack('a')).toBeTruthy(); } },
-  { action: 'replace a clip source with a composition', run: async () => { expect(await T().replaceClipSourceWithComposition('w', 'scene')).toBe(true); } },
+  { action: 'replace a clip source with a composition', run: async () => { expect(await T().replaceClipSourceWithComposition('w', 'scene')).toBe(true); expect(T().clips.find(item => item.id === 'w')).toMatchObject({ inPoint: 0, outPoint: 2, duration: 2 }); } },
   { action: 'sync via audio', prepare: () => { syncTarget.start = 10; }, run: () => T().syncClipsViaAudio(['v', 'w'], 'v') },
   { action: 'sync via audio onto covered clips (they move to a free track)', prepare: () => { syncTarget.start = 2; },
     run: async () => { await T().syncClipsViaAudio(['v', 'w'], 'v'); expect(T().tracks.length).toBeGreaterThan(2); } },
