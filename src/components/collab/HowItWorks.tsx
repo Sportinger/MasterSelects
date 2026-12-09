@@ -1,5 +1,4 @@
-// Until the illustrated guide (docs/Features/guides/working-together.md, task/collab-docs) is published, this points to the existing page.
-const GUIDE_URL = 'https://www.masterselects.com/docs/features/collaboration-protocol/';
+const GUIDE_URL = 'https://www.masterselects.com/docs/guides/working-together/';
 
 /** Opens the guide to working together in a new tab. */
 export function HowItWorks() {

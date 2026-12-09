@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "improve",
+    "title": "MasterSelects 3.5.5",
+    "description": "A new illustrated guide, Working together, explains sharing step by step: creating a link, joining with or without an account, seeing where the others are, what happens with media, working offline, variants, review links, the phone and the picture from another computer. The link How it works in the sharing message, the share dialog and the join dialog now opens this guide.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "improve",
     "title": "MasterSelects 3.5.4",
     "description": "Joining a shared project first shows how much will be loaded: the number of files, what comes right away and roughly how much follows while playing, in large figures, together with the choice where the copy is kept. While shared media is on its way, the status card names the file, how far it is and how fast it loads, and whether it comes directly or through the relay; with several files it shows their number and a list, and it also shows when this device is sending to others. Whoever closes the dialog before joining is taken off the list of people again. Two more parts of working together are switched on. Variants: right-click a composition and choose Create Variant to try things in a copy; the History panel lists what it does differently and takes single clips over into the original. Picture from another computer: a phone or a device without the media gets picture and sound from a computer that has them, and an export can run there; this needs a direct connection and the other editor window must be visible. Before a computer renders or exports for someone else, it asks: Allow or Not now, remembered per person and asked every time for guests, and it shows who it is working for, with Stop. Files without a preview version, such as 3D models, travel through the relay up to 100 MB and count towards the monthly limit of the room. The sharing message, the share dialog and the join dialog link to How it works.",
     "section": "Release"
