@@ -1,5 +1,6 @@
 import { json, methodNotAllowed } from '../../lib/db';
 import { readRunChanges } from '../../lib/d1Result';
+import { recordServerFunctionError } from '../../lib/serverFunctionDiagnostics';
 import { grantPlanCredits } from '../../lib/credits';
 import {
   getBillingPlan,
@@ -481,8 +482,18 @@ export function shouldGrantInvoiceCredits(invoice: StripeInvoiceLike): boolean {
  * (provider, event_id) makes this INSERT the dedupe point: a repeated or
  * concurrent delivery changes zero rows and is acknowledged without being
  * processed again. Database errors propagate so Stripe retries the delivery
- * rather than the event being processed twice or silently dropped.
+ * rather than the event being processed twice or silently dropped. INSERT OR
+ * IGNORE also skips a row the schema refuses: zero changes count as a
+ * duplicate only while the event's row is really stored, otherwise this throws
+ * StripeWebhookEventNotRecordedError.
  */
+export class StripeWebhookEventNotRecordedError extends Error {
+  constructor(eventId: string) {
+    super(`Stripe event ${eventId.slice(0, 80)} was neither recorded nor found: the database skipped its webhook_events row.`);
+    this.name = 'StripeWebhookEventNotRecordedError';
+  }
+}
+
 async function claimWebhookEvent(
   db: AppContext['env']['DB'],
   event: StripeWebhookEvent,
@@ -500,15 +511,18 @@ async function claimWebhookEvent(
     .run();
 
   const changes = readRunChanges(result);
-  if (changes !== null) {
-    return changes > 0;
+  if (changes !== null && changes > 0) {
+    return true;
   }
 
   const owner = await db
     .prepare(`SELECT id FROM webhook_events WHERE provider = 'stripe' AND event_id = ? LIMIT 1`)
     .bind(event.id)
     .first<{ id: string }>();
-  return owner?.id === recordId;
+  if (!owner) {
+    throw new StripeWebhookEventNotRecordedError(event.id);
+  }
+  return owner.id === recordId;
 }
 
 /** Gives a claim back when the outcome is retryable, so the redelivery is processed. */
@@ -654,7 +668,17 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   }
 
   const payloadHash = await hashPayload(payload);
-  if (!await claimWebhookEvent(context.env.DB, event, payloadHash)) {
+  let claimed: boolean;
+  try {
+    claimed = await claimWebhookEvent(context.env.DB, event, payloadHash);
+  } catch (error) {
+    if (!(error instanceof StripeWebhookEventNotRecordedError)) throw error;
+    // Not a duplicate: answering 200 would drop the payment event for good. A 5xx makes Stripe deliver it again.
+    console.error('[stripe] webhook event not recorded', error.message);
+    context.waitUntil(recordServerFunctionError(context, error, 500));
+    return json({ error: 'event_not_recorded', message: 'The webhook event could not be recorded; Stripe will retry it.' }, { status: 500 });
+  }
+  if (!claimed) {
     return json({
       duplicate: true,
       eventId: event.id,

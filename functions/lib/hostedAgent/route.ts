@@ -1085,7 +1085,8 @@ function errorResponse(error: unknown): Response {
       {
         status: error.code === 'insufficient_credits'
           ? 402
-          : error.code === 'invalid_claims' ? 401 : 409,
+          : error.code === 'invalid_claims' ? 401
+            : error.code === 'binding_rejected' ? 422 : 409,
       },
     );
   }

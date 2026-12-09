@@ -445,8 +445,12 @@ error group: it joins the telemetry in D1, the shared status on the operations h
 **came back** when people hit it again on a version containing the fix, or after it was closed with a
 note starting "Not seen since"; such a group then lists the people since the fix next to the total over
 all versions. Automated sessions (tests, crawlers; `functions/lib/diagnosticTraffic.ts`) are listed
-separately and never count as people. Without a flag it
-lists only what needs attention; `--all` and `--json` show everything. See AGENTS.md section 11.
+separately and never count as people. Server Function errors (component `pages-function`,
+`functions/lib/serverFunctionDiagnostics.ts`) have no session or device: they are listed in their own
+**server functions** sections of both views and counted as occurrences, at most one per route and error
+per minute, never as people. Report-only CSP observations are left out (`reportOnlyCspDiagnosticSql`).
+Without a flag it lists only what needs attention; `--all` and `--json` show everything (`server: true`
+marks server groups, whose `people` field then holds occurrences). See AGENTS.md section 11.
 
 For a fresh look at a release, `--since 3.5.0` lists only the groups reported from that version or a
 later one, and `--since 2026-12-08T22:15Z` those the server received since that time. Nothing is reset.
