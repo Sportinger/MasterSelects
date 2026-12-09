@@ -2,6 +2,9 @@ import type { TimelineClip } from '../../../types';
 import type { ResolvedClipMove } from './transactionTypes';
 import type { TimelineEditWarning } from './types';
 
+/** The part of a resolved move that shortens or deletes other clips. */
+export type ClipOverwrite = Pick<ResolvedClipMove, 'clipId' | 'overlap'>;
+
 type OverlapTrimAction = 'trim-start' | 'trim-end' | 'delete';
 
 interface OverlapTrimModification {
@@ -77,7 +80,7 @@ function addLinkedModification(
 
 function resolveMoveModifications(
   clips: readonly TimelineClip[],
-  move: ResolvedClipMove,
+  move: ClipOverwrite,
 ): OverlapTrimModification[] {
   if (move.overlap.mode === 'none') return [];
 
@@ -126,7 +129,7 @@ function applyModification(clip: TimelineClip, modification: OverlapTrimModifica
 
 export function applyResolvedMoveOverlapTrims(
   clips: readonly TimelineClip[],
-  resolvedMoves: readonly ResolvedClipMove[],
+  resolvedMoves: readonly ClipOverwrite[],
 ): ResolvedMoveOverlapTrimApplyResult {
   const warnings: TimelineEditWarning[] = [];
   let nextClips = [...clips];

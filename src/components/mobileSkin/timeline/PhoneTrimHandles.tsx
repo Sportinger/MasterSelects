@@ -32,7 +32,7 @@ function nudgeTrim(clipId: string, edge: 'start' | 'end', frames: number): void 
   if (!clip) return;
   const media = useMediaStore.getState();
   const fps = sanitizeTimelineFrameRate(media.compositions.find((comp) => comp.id === media.activeCompositionId)?.frameRate);
-  const timing = computePhoneTrimTiming(clip, edge, frames / fps, timeline.clips);
+  const timing = computePhoneTrimTiming(clip, edge, frames / fps, timeline.clips, timeline.tracks);
   if (Math.abs(timing.newDuration - clip.duration) < 1e-9 && Math.abs(timing.newStartTime - clip.startTime) < 1e-9) {
     usePhoneUiStore.getState().showToast(`The ${edge === 'start' ? 'start' : 'end'} cannot move further.`, 'info');
     return;

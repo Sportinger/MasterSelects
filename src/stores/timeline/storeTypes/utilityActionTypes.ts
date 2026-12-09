@@ -269,7 +269,7 @@ export interface TimelineUtils {
   findAvailableAudioTrack: (startTime: number, duration: number) => string;
   getSnappedPosition: (clipId: string, desiredStartTime: number, trackId: string) => { startTime: number; snapped: boolean; snapEdgeTime: number };
   findNonOverlappingPosition: (clipId: string, desiredStartTime: number, trackId: string, duration: number) => number;
-  getPositionWithResistance: (clipId: string, desiredStartTime: number, trackId: string, duration: number, zoom?: number, excludeClipIds?: string[]) => { startTime: number; forcingOverlap: boolean; noFreeSpace?: boolean };
+  getPositionWithResistance: (clipId: string, desiredStartTime: number, trackId: string, duration: number, zoom?: number, excludeClipIds?: string[], clipsAfterOverwrite?: readonly TimelineClip[]) => { startTime: number; forcingOverlap: boolean; noFreeSpace?: boolean };
   trimOverlappingClips: (clipId: string, startTime: number, trackId: string, duration: number, excludeClipIds?: string[]) => void;
   getSerializableState: () => CompositionTimelineData;
   loadState: (data: CompositionTimelineData | undefined) => Promise<void>;

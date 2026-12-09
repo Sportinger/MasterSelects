@@ -31,6 +31,8 @@ import { aborted, blockedByExport, hasOnlyNoopWarnings, resultFromWarnings, uniq
 import { applyFadeTransactionOperation, isFadeTransactionOperation } from './fadeTransactionOperations';
 import { applyKeyframeTransactionOperation, isKeyframeTransactionOperation } from './keyframeTransactionOperations';
 import { applyKeyboardEditCommandOperation, isKeyboardEditCommandOperation } from './keyboardEditCommandOperations';
+import { refuseNewClipOverlap } from './clipOverlapGuard';
+import { rerouteOccupiedLinkedAudio } from './linkedAudioTrackReroute';
 import { applyResolvedMoveClipsOperation } from './resolvedMoveApplyOperation';
 import { ensureTransitionCompositionsForChangedClips, getChangedClipIdsAfterReplacement, removeDetachedTransitionCompositions, setClipsAndCleanupTransitionComps } from './transitionCompositionMaintenance';
 import { buildTrimmedKeyframeState } from './trimKeyframeAnchoring';
@@ -403,7 +405,11 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       if (result.changedClipIds.length === 0 || hasOnlyNoopWarnings(result.warnings)) {
         return resultFromWarnings(operationId, result.warnings);
       }
-      const prunedTransitions = pruneInvalidClipTransitions(result.clips);
+      const { tracks, expandedTracks } = get();
+      const placed = rerouteOccupiedLinkedAudio(previousClips, result.clips, result.changedClipIds, tracks, expandedTracks);
+      const refusal = refuseNewClipOverlap(operationId, options.source, previousClips, placed.clips, placed.tracks);
+      if (refusal) return refusal;
+      const prunedTransitions = pruneInvalidClipTransitions(placed.clips);
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);
 
@@ -411,6 +417,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       try {
         setClipsAndCleanupTransitionComps(set, previousClips, {
           clips: nextClips,
+          ...(placed.tracks !== tracks ? { tracks: placed.tracks, expandedTracks: placed.expandedTracks } : {}),
           ...(shouldClearTransitionPropertiesSelection(get().propertiesSelection, nextClips)
             ? { propertiesSelection: null }
             : {}),
@@ -489,6 +496,8 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
       if (result.changedClipIds.length === 0 || hasOnlyNoopWarnings(result.warnings)) {
         return resultFromWarnings(operationId, result.warnings);
       }
+      const refusal = refuseNewClipOverlap(operationId, options.source, previousClips, result.clips, get().tracks);
+      if (refusal) return refusal;
       const prunedTransitions = pruneInvalidClipTransitions(result.clips);
       const nextClips = prunedTransitions.clips;
       const changedClipIds = uniqueIds([...result.changedClipIds, ...prunedTransitions.changedClipIds]);

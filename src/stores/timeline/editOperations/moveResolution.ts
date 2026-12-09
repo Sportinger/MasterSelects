@@ -18,10 +18,8 @@ import {
   createNoSnap,
   createOverlapResolution,
   createResistance,
-  doTimeRangesOverlap,
   findAlternativeTrack,
   findLinkedClip,
-  isCoveredByRange,
   isTrackLocked,
   resolveLeadMove,
   type ResolvedLeadMove,
@@ -31,6 +29,7 @@ import {
   isNewTrackTypeCompatible,
   isTrackCompatible,
 } from './moveTrackCompatibility';
+import { planClipOverwrite, projectClipOverwrites } from './moveOverwriteProjection';
 import { resolveSelectedClipTrackTargets } from './selectedClipTrackTargets';
 
 export type {
@@ -394,47 +393,12 @@ function resolveOverlapForMove(
   const clip = input.clips.find(candidate => candidate.id === move.clipId);
   if (!clip) return createOverlapResolution(true);
 
-  const excludeSet = new Set([...excludeClipIds, ...movingClipIds]);
-  if (clip.linkedClipId) excludeSet.add(clip.linkedClipId);
-  const overlappedClipIds: string[] = [];
-  const trimClipIds = new Set<string>();
-  const deleteClipIds = new Set<string>();
-
-  for (const candidate of input.clips) {
-    if (
-      candidate.trackId !== move.resolvedTrackId ||
-      excludeSet.has(candidate.id) ||
-      candidate.id === clip.id ||
-      candidate.linkedClipId === clip.id
-    ) {
-      continue;
-    }
-    if (!doTimeRangesOverlap(move.resolvedStartTime, clip.duration, candidate.startTime, candidate.duration)) {
-      continue;
-    }
-
-    overlappedClipIds.push(candidate.id);
-    const candidateIsCovered = isCoveredByRange(candidate, move.resolvedStartTime, clip.duration);
-    if (candidateIsCovered) {
-      deleteClipIds.add(candidate.id);
-    } else {
-      trimClipIds.add(candidate.id);
-    }
-
-    if (candidate.linkedClipId && !excludeSet.has(candidate.linkedClipId)) {
-      if (candidateIsCovered) {
-        deleteClipIds.add(candidate.linkedClipId);
-      } else {
-        trimClipIds.add(candidate.linkedClipId);
-      }
-    }
-  }
-
-  return createOverlapResolution(
-    true,
-    overlappedClipIds,
-    [...trimClipIds],
-    [...deleteClipIds],
+  return planClipOverwrite(
+    input.clips,
+    clip,
+    move.resolvedStartTime,
+    move.resolvedTrackId,
+    new Set([...excludeClipIds, ...movingClipIds]),
   );
 }
 
@@ -602,7 +566,22 @@ export function resolveClipMoveRequest(
   }
 
   const excludeClipIds = [...new Set(input.excludeClipIds ?? [])];
-  const lead = resolveLeadMove(input, leadClip, targetTrackId, excludeClipIds);
+  const movingClipIds = new Set(
+    collectMoveDrafts(input, leadClip, input.requestedStartTime, targetTrackId, new Map()).map(draft => draft.clip.id),
+  );
+  const withRoomAfterOverwrite = (startTime: number): ResolveClipMoveRequestInput => {
+    const { getPositionWithResistance } = input;
+    if (!getPositionWithResistance || targetTrackId !== leadClip.trackId) return input;
+    const clipsAfterOverwrite = projectClipOverwrites(
+      input.clips, input.tracks, movingClipIds, startTime - leadClip.startTime, excludeClipIds,
+    );
+    return {
+      ...input,
+      getPositionWithResistance: (clipId, desiredStartTime, trackId, duration, excluded) =>
+        getPositionWithResistance(clipId, desiredStartTime, trackId, duration, excluded, clipsAfterOverwrite),
+    };
+  };
+  const lead = resolveLeadMove(withRoomAfterOverwrite(input.requestedStartTime), leadClip, targetTrackId, excludeClipIds);
   const trackTargets = resolveSelectedClipTrackTargets(
     input.tracks,
     input.clips,
@@ -644,9 +623,10 @@ export function resolveClipMoveRequest(
       parity: RESOLVED_MOVE_PARITY_REQUIRED,
     };
   }
+  const followerInput = withRoomAfterOverwrite(lead.startTime);
   const resolvedMoves = annotateResolvedMoveOverlaps(
     input,
-    drafts.map(draft => createResolvedMove(input, draft, lead, timelineDelta, excludeClipIds)),
+    drafts.map(draft => createResolvedMove(followerInput, draft, lead, timelineDelta, excludeClipIds)),
     excludeClipIds,
   );
 

@@ -35,6 +35,7 @@ export interface UseClipDragProps {
     duration: number,
     zoom?: number,
     excludeClipIds?: string[],
+    clipsAfterOverwrite?: readonly TimelineClip[],
   ) => { startTime: number; forcingOverlap: boolean; noFreeSpace?: boolean };
 }
 

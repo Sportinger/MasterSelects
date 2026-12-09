@@ -26,7 +26,7 @@ After a page reload, your composition and your selection come back.
 
 Drag a clip. On a touch screen, hold it briefly first.
 
-- **Sound stays in sync:** linked sound moves along. To move a clip alone, **Shift**-click it first, then hold **Alt** and drag.
+- **Sound stays in sync:** linked sound moves along. To move a clip alone, hold **Alt** and drag.
 - **Several clips** keep their distance, also when you drag them to other tracks.
 - **Snapping** is off at first. Hold **Shift** to snap while you drag, or switch it on with the magnet. **Alt** turns it off for a moment.
 

@@ -240,7 +240,7 @@ export function usePhoneClipEditGesture({ surfaceRef, lanesViewportRef, getConte
         const originalEdge = gesture.edge === 'start' ? clip.startTime : clip.startTime + clip.duration;
         const snapped = snapPhoneTrimEdge(snap, clip.id, originalEdge + rawDelta);
         const delta = snapped.snappedTo === null ? rawDelta : snapped.edge - originalEdge;
-        const timing = computePhoneTrimTiming(clip, gesture.edge, delta, timeline().clips);
+        const timing = computePhoneTrimTiming(clip, gesture.edge, delta, timeline().clips, timeline().tracks);
         const landed = gesture.edge === 'start' ? timing.newStartTime : timing.newStartTime + timing.newDuration;
         setPreview({
           kind: 'trim', clipId: clip.id, trackId: clip.trackId, startTime: timing.newStartTime, duration: timing.newDuration,
@@ -275,7 +275,7 @@ export function usePhoneClipEditGesture({ surfaceRef, lanesViewportRef, getConte
         const timing = computePhoneTrimTiming(
           gesture.clip, gesture.edge,
           gesture.edge === 'start' ? preview.startTime - gesture.clip.startTime : preview.duration - gesture.clip.duration,
-          timeline().clips,
+          timeline().clips, timeline().tracks,
         );
         report(commitPhoneClipTrim(gesture.clip.id, timing));
         return;
