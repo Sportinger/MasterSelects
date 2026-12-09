@@ -2,6 +2,13 @@
   {
     "date": "2026-12-09",
     "type": "new",
+    "title": "MasterSelects 3.5.9",
+    "description": "Chat in shared projects: when someone writes to you, their circle wiggles and shows a number and a short preview. Click a circle to write to that person, or the speech bubble to write to everyone; Enter sends, Esc closes, and Go there and Follow are in the chat window. Messages are encrypted, the server cannot read them, and the history stays in your browser only. On the phone the circles sit at the top left of the preview. A shared project that lives in the browser can now be moved into a folder with Move to a folder: you stay the same person on the same device, changes you made offline are sent afterwards, and received 3D models are found again in Shared media instead of being loaded twice.",
+    "section": "Release"
+  },
+  {
+    "date": "2026-12-09",
+    "type": "new",
     "title": "MasterSelects 3.5.8",
     "description": "Projector tracks: right-click a video track and choose Use as Projector, and everything on it is projected onto your 3D model, with soft room light in the gaps; the Projector effect has the new control Room light. Joining a shared project from a browser inside another app, such as a messenger, now works: the editor checks whether the browser can store a project, falls back to temporary storage and says that the copy is not kept on this device, or tells you to open the link in Chrome or Safari, with Copy link. The message Project load failed now says what happened in plain words. The documentation was checked against the editor page by page and corrected.",
     "section": "Release"
