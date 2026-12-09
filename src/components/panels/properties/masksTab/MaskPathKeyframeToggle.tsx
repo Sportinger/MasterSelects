@@ -5,7 +5,7 @@ import { createMaskPathProperty } from "../../../../types/animationProperties";
 import type { ClipMask } from "../../../../types/masks";
 import { EMPTY_KEYFRAMES } from './maskTabTypes';
 import { getMaskPathValue } from './maskPathMapping';
-import { StopwatchIcon } from './StopwatchIcon';
+import { KeyframeDiamondIcon } from '../KeyframeDiamondIcon';
 
 interface MaskPathKeyframeToggleProps {
   clipId: string;
@@ -41,7 +41,7 @@ export function MaskPathKeyframeToggle({ clipId, mask }: MaskPathKeyframeToggleP
         disableMaskPathKeyframes(clipId, mask.id, getMaskPathValue(mask));
       }}
     >
-      <StopwatchIcon />
+      <KeyframeDiamondIcon />
     </button>
   );
 }

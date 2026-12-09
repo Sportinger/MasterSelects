@@ -32,6 +32,7 @@ import { resolveImageOperatorChoiceValue } from '../../../../services/operators/
 import { GlyphAtlasControls } from './GlyphAtlasControls';
 import { ParameterSourceNumberRow } from '../../properties/ParameterSourceNumberRow';
 import { getParameterSourceTarget } from '../../../../services/parameterSources/parameterSourceTargets';
+import { KeyframeDiamondIcon } from '../../properties/KeyframeDiamondIcon';
 
 const EMPTY_KEYS: Keyframe[] = [];
 export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { clip: TimelineClip; effectId: string; nodeId: string; projectedNode?: NodeGraphNode }) {
@@ -62,7 +63,7 @@ export function OperatorParameters({ clip, effectId, nodeId, projectedNode }: { 
     <ResolveInspectorNumberRow key={key} label={label} ariaLabel={`${operator.label} ${label}`} value={value} defaultValue={fallback}
       min={min} max={max} step={step} maxDragStep={step} suffix={suffix} onChange={v => set(key, v)} persistenceKey={`operator.${effectId}.${key}`}
       keyframeToggle={animatable ? <button type="button" className="keyframe-toggle" aria-label={`Keyframe ${operator.label} ${label}`}
-        onClick={() => readTimelineRuntimeState(useTimelineStore).addKeyframe(clip.id, `effect.${effectId}.${key}` as Keyframe['property'], value)}>◇</button> : undefined} />;
+        onClick={() => readTimelineRuntimeState(useTimelineStore).addKeyframe(clip.id, `effect.${effectId}.${key}` as Keyframe['property'], value)}><KeyframeDiamondIcon /></button> : undefined} />;
   return <div className="operator-parameters" onPointerUp={event => {
     if (event.target instanceof Element) event.target.closest<HTMLElement>('button,select,input[type="checkbox"]')?.blur();
   }}>

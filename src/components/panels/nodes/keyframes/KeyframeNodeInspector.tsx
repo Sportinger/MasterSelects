@@ -15,6 +15,7 @@ import { ResolveInspectorNumberRow } from '../../properties/resolveInspector/Res
 import { ResolveWrappingNumberRow } from '../../properties/ResolveWrappingNumberRow';
 import { InspectorSelect } from '../../../inspector/InspectorSelect';
 import { KeyframeCurve } from './KeyframeNodeCurve';
+import { KeyframeDiamondIcon } from '../../properties/KeyframeDiamondIcon';
 
 const EMPTY: Keyframe[] = [];
 const EASINGS = ['linear', 'ease-in', 'ease-out', 'ease-in-out', 'bezier', 'hold'].map(value => ({ value, label: value }));
@@ -102,7 +103,7 @@ export function KeyframeChannelEditor({ clip, node, channelId, keys, parameters,
     <KeyframeCurve clip={clip} property={channel.property} value={parameter?.value} />
     <ValueRow label="At playhead" ariaLabel={`${parameter?.label} at playhead`} value={value} defaultValue={parameter?.defaultValue ?? 0}
       {...range} {...limits} disabled={locked || !parameter} onChange={addKey}
-      keyframeToggle={<ResolveInspectorIconButton ariaLabel="Add keyframe at playhead" disabled={locked || !parameter} onClick={() => addKey(value)}>◇</ResolveInspectorIconButton>} />
+      keyframeToggle={<ResolveInspectorIconButton ariaLabel="Add keyframe at playhead" disabled={locked || !parameter} onClick={() => addKey(value)}><KeyframeDiamondIcon /></ResolveInspectorIconButton>} />
     <p className="keyframe-node-hint">{getKeyframeTimeBasis(channel.property) === 'source' ? 'Source time' : 'Clip time'}: {time.toFixed(3)} s{isCable ? ' · Bake cables after editing for playback and export.' : ''}</p>
     <ResolveInspectorRow label="Keyframe"><InspectorSelect ariaLabel="Select animation keyframe" value={selected?.id ?? ''}
       options={curve.map(k => ({ value: k.id, label: `${k.time.toFixed(3)} s · ${Number(k.value.toFixed(3))}` }))} onChange={setSelectedId} /></ResolveInspectorRow>

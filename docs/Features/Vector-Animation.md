@@ -41,9 +41,9 @@ Current controls:
 - Animation picker when the file exposes multiple animations
 - State Machine picker when the file exposes state machines
 - Lottie state override plus stepped state keyframes for discrete timeline-driven state changes
-- Boolean and numeric state-machine inputs as normal stopwatch keyframe properties
+- Boolean and numeric state-machine inputs as normal keyframe properties with the keyframe diamond
 - Rive view model and instance picker for Data Binding
-- Rive boolean, numeric, integer, and color Data Binding properties as stopwatch keyframe properties
+- Rive boolean, numeric, integer, and color Data Binding properties as keyframe properties with the keyframe diamond
 - Rive string and enum Data Binding properties as static clip settings
 - Background color override
 
