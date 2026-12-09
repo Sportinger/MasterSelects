@@ -25,7 +25,7 @@ import {
 import { createAgentActivityEvent } from '../../../services/flashboard/FlashBoardChatActivity';
 import { resetDirectCodexSession } from '../../../services/flashboard/FlashBoardDirectCodexTransport';
 import { runAgentRequestScope } from '../../../services/aiTools/agentTransaction';
-import { isDirectChatAgentMode } from '../../../services/flashboard/FlashBoardDirectModelProfile';
+import { directModelProfileForAgentMode, isDirectChatAgentMode } from '../../../services/flashboard/FlashBoardDirectModelProfile';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/editorRepositoryLifecycle';
 import {
   clearDirectCodexReloadSnapshot,
@@ -96,6 +96,8 @@ import {
   recordFlashBoardChatAgentModeWorked,
   useFlashBoardChatAgentUnavailability,
 } from './FlashBoardChatAgentAvailability';
+import { flashBoardChatAgentModeLabel } from './flashBoardChatAgentOptions';
+import { sendWithDirectModelFallback } from './flashBoardDirectModelFallback';
 import { createStreamingTextThrottle } from './nodeStreamDisplay';
 
 interface UseFlashBoardChatControllerInput {
@@ -505,58 +507,68 @@ export function useFlashBoardChatController({
             signal: abortController.signal,
           })
         : [];
-      const response = await sendFlashBoardChatMessage({
-        ...chatSendPlan.request,
-        ...(options?.preproductionRunId === undefined
-          ? {}
-          : { preproductionRunId: options.preproductionRunId }),
-        ...(options?.requestedAgentMode === undefined
-          ? {}
-          : { requestedAgentMode: options.requestedAgentMode }),
-        ...(visualReferences.length === 0 ? {} : { visualReferences }),
-        ...(chatSendPlan.request.provider === 'kie' && chatSendPlan.request.hostedAvailable
-          ? {
-              idempotencyKey: `flashboard-chat-turn:${assistantMessageId}`,
-              resumeMessageId: assistantMessageId,
-            }
-          : {}),
-        ...(options?.activeDecision === undefined
-          ? {}
-          : { activeDecision: options.activeDecision }),
-        onActivityEvent: appendActivity,
-        onExecutedToolCalls: (toolCalls) => {
-          executedToolCalls.push(...toolCalls);
-          updatePending({ toolCalls: [...executedToolCalls] });
-        },
-        onKernelProgress: (progress) => {
-          updatePending({ kernelProgress: progress, text: progress.label });
-          appendActivity(createAgentActivityEvent(assistantMessageId, {
-            kind: 'progress',
-            label: progress.detail
-              ? `${progress.label}: ${progress.detail}`
-              : progress.label,
-            ...(progress.current === undefined ? {} : { current: progress.current }),
-            ...(progress.total === undefined ? {} : { total: progress.total }),
-          }));
-        },
-        onKernelReport: (report) => {
-          kernelReport = report;
-        },
-        onKernelDecision: (decision) => {
-          kernelDecision = decision;
-        },
-        onPhase: (phase) => {
-          updatePending(phase === 'kernel'
-            ? { text: 'Starting kernel…' }
-            : { text: 'AI thinking…', kernelProgress: undefined });
-        },
-        onTextDelta: (delta) => {
-          if (!delta) return;
-          streamedResponse += delta;
-          streamedTextUpdate.schedule();
-        },
-        signal: abortController.signal,
+      // A model the server cannot run moves the same request once to the next available choice.
+      const answered = await sendWithDirectModelFallback({
+        agentMode: effectiveChatAgentMode,
+        canMoveOn: () => executedToolCalls.length === 0 && !abortController.signal.aborted,
+        onMoveOn: (_from, to) => updatePending({ text: `Trying ${flashBoardChatAgentModeLabel(to)}…` }),
+        send: (agentMode) => sendFlashBoardChatMessage({
+          ...chatSendPlan.request,
+          ...(agentMode === effectiveChatAgentMode
+            ? {}
+            : { directModelProfile: directModelProfileForAgentMode(agentMode) ?? 'codex' }),
+          ...(options?.preproductionRunId === undefined
+            ? {}
+            : { preproductionRunId: options.preproductionRunId }),
+          ...(options?.requestedAgentMode === undefined
+            ? {}
+            : { requestedAgentMode: options.requestedAgentMode }),
+          ...(visualReferences.length === 0 ? {} : { visualReferences }),
+          ...(chatSendPlan.request.provider === 'kie' && chatSendPlan.request.hostedAvailable
+            ? {
+                idempotencyKey: `flashboard-chat-turn:${assistantMessageId}`,
+                resumeMessageId: assistantMessageId,
+              }
+            : {}),
+          ...(options?.activeDecision === undefined
+            ? {}
+            : { activeDecision: options.activeDecision }),
+          onActivityEvent: appendActivity,
+          onExecutedToolCalls: (toolCalls) => {
+            executedToolCalls.push(...toolCalls);
+            updatePending({ toolCalls: [...executedToolCalls] });
+          },
+          onKernelProgress: (progress) => {
+            updatePending({ kernelProgress: progress, text: progress.label });
+            appendActivity(createAgentActivityEvent(assistantMessageId, {
+              kind: 'progress',
+              label: progress.detail
+                ? `${progress.label}: ${progress.detail}`
+                : progress.label,
+              ...(progress.current === undefined ? {} : { current: progress.current }),
+              ...(progress.total === undefined ? {} : { total: progress.total }),
+            }));
+          },
+          onKernelReport: (report) => {
+            kernelReport = report;
+          },
+          onKernelDecision: (decision) => {
+            kernelDecision = decision;
+          },
+          onPhase: (phase) => {
+            updatePending(phase === 'kernel'
+              ? { text: 'Starting kernel…' }
+              : { text: 'AI thinking…', kernelProgress: undefined });
+          },
+          onTextDelta: (delta) => {
+            if (!delta) return;
+            streamedResponse += delta;
+            streamedTextUpdate.schedule();
+          },
+          signal: abortController.signal,
+        }),
       });
+      const response = answered.notice ? `${answered.notice}\n\n${answered.response}` : answered.response;
       streamedTextUpdate.cancel();
       if (options?.decisionSelection) {
         if (kernelReport?.decline?.reason === 'staleDecision') {
@@ -595,7 +607,7 @@ export function useFlashBoardChatController({
         kernelReport,
         decisionId,
       ));
-      if (isDirectChatAgentMode(effectiveChatAgentMode)) recordFlashBoardChatAgentModeWorked(effectiveChatAgentMode);
+      if (isDirectChatAgentMode(answered.agentMode)) recordFlashBoardChatAgentModeWorked(answered.agentMode);
       return {
         assistantMessageId,
         ...(kernelReport?.outcome === undefined ? {} : { kernelOutcome: kernelReport.outcome }),
