@@ -73,6 +73,16 @@ The device request asks for the adapter's full texture, buffer and storage limit
 When the browser refuses one of them, or an optional feature, by name, only that
 requirement is reduced; the others stay.
 
+Every request after the first one uses a fresh adapter with the same options
+(`requestEditorDevice`, `src/engine/core/gpuDeviceRequest.ts`). Chromium consumes an
+adapter with its first `requestDevice`, also a refused one, and an adapter whose
+advertised features or limits the browser then refuses is stale: on Windows Chrome
+every device taken from such an adapter was lost a few seconds later. The
+requirements come from what the fresh adapter offers, minus what the browser
+refused before. Each fresh adapter leaves the warning `Requested a fresh GPU adapter
+for the next device request` and a `requestAdapter (fresh, for a device retry)`
+attempt in the startup diagnostics.
+
 Browser pixels (video, `VideoFrame`, bitmap, canvas, image) pass through
 `src/engine/texture/gpuUploadGuard.ts`, installed by `guardGpuDevice`. A source
 larger than `maxTextureDimension2D` never reaches the native import: size its
@@ -90,7 +100,10 @@ exports there contained a later picture or a mix of two.
 Only the first real loss per session is reported as an error; repeats are
 warnings. A loss while the page is hidden, frozen, or unloading (Android Chrome
 reports it as "Device was destroyed.") is a warning and recovery waits until the
-page is visible again. Three real losses within a minute stop recovery and show
+page is visible again. A real loss within 30 seconds of the device's creation
+usually means the GPU process is still restarting, so recovery waits 1, 3 and 6
+seconds before its attempts instead of 0.1, 0.2 and 0.3 seconds, and logs
+`GPU device lost soon after it was created`. Three real losses within a minute stop recovery and show
 a driver-reset message instead of looping lose/recover. That stop is its own
 incident and files one error, `GPU device lost repeatedly; recovery stopped`,
 with the loss message, its occurrence and the window (and `firstLoss` when an

@@ -200,12 +200,12 @@ describe('WebGPUContext', () => {
     const failed = vi.fn();
     context.onRecoveryFailed(failed);
     lose({ reason: 'unknown', message: 'driver reset' });
-    await vi.advanceTimersByTimeAsync(101);
+    await vi.advanceTimersByTimeAsync(1_001);
     expect(context.getDevice()).toBeNull();
     expect(context.recovering).toBe(true);
     const replacement = createDevice();
     requestAdapter.mockResolvedValue(createAdapter(replacement));
-    await vi.advanceTimersByTimeAsync(201);
+    await vi.advanceTimersByTimeAsync(3_001);
     expect(context.getDevice()).toBe(replacement);
     expect(context.getDevice()).not.toBe(device);
     expect(restored).toHaveBeenCalledOnce();
@@ -226,7 +226,7 @@ describe('WebGPUContext', () => {
     context.onRecoveryFailed(failed);
     log.error.mockClear();
     lose({ reason: 'unknown', message: 'driver reset' });
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(10_100);
     expect(failed).toHaveBeenCalledExactlyOnceWith('adapter_unavailable');
     // One incident, one error: refused adapters per attempt are warnings.
     expect(log.error).toHaveBeenCalledExactlyOnceWith('GPU recovery failed',
@@ -484,10 +484,10 @@ describe('WebGPUContext', () => {
     const vkLoss = { reason: 'unknown', message: 'vkQueueSubmit failed with VK_ERROR_DEVICE_LOST' } as GPUDeviceLostInfo;
 
     losers[0](vkLoss);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1_100);
     expect(context.initialized).toBe(true);
     losers[1](vkLoss);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1_100);
     expect(context.initialized).toBe(true);
     expect(log.error).toHaveBeenCalledTimes(1);
     expect(log.warn).toHaveBeenCalledWith('Device lost again', expect.objectContaining({ occurrence: 2 }));
@@ -528,13 +528,13 @@ describe('WebGPUContext', () => {
     const context = new WebGPUContext();
     await context.initialize();
     losers[0]({ reason: 'unknown', message: 'first driver reset' } as GPUDeviceLostInfo);
-    await vi.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(1_100);
     expect(context.initialized).toBe(true);
     expect(log.error).toHaveBeenCalledExactlyOnceWith('Device lost', 'first driver reset');
     log.error.mockClear();
     requestAdapter.mockResolvedValue(null);
     losers[1]({ reason: 'unknown', message: 'GPU process crashed' } as GPUDeviceLostInfo);
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(10_100);
     expect(log.error).toHaveBeenCalledExactlyOnceWith('GPU recovery failed',
       { attempts: 3, failure: 'adapter_unavailable', lostDevice: 'GPU process crashed' });
   });
