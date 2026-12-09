@@ -157,7 +157,8 @@ export async function handleGetFramesAtTimes(
     ? args.mode
     : 'auto';
 
-  const gridResult = await captureFrameGrid(times, columns, timelineStore, { settleMs, mode });
+  const gridResult = await captureFrameGrid(times, columns, timelineStore, { settleMs, mode,
+    waitForFrame: time => waitForPreviewFrameReady(time, { timeoutMs: FRAME_READY_TIMEOUT_MS }) });
   if (!gridResult.success) {
     return gridResult;
   }
