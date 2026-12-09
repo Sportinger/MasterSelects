@@ -469,9 +469,9 @@ retain the actual module failure.
 Three more paths lead into the same recovery (`src/runtime/chunkLoadRecovery.ts`):
 
 - **React render errors.** A rejected `React.lazy` import is consumed by React and
-  reported as an uncaught render error that unmounts the root; no window hook sees
-  it. `main.tsx` passes such errors to `recoverFromChunkRenderError()`, so a failed
-  `App-<hash>.js` no longer leaves a blank page without a reload.
+  surfaces as a render error; no window hook sees it. The root error screen (below)
+  passes such errors to `recoverFromChunkRenderError()`, so a failed `App-<hash>.js`
+  reloads the page instead of staying on an error.
 - **Offline.** When `navigator.onLine` is false the reload waits for the `online`
   event (`reload_waiting_online`) instead of failing again and spending the cooldown.
   Mobile tabs resumed from the background hit this most.
@@ -493,6 +493,25 @@ Three more paths lead into the same recovery (`src/runtime/chunkLoadRecovery.ts`
 When the automatic reload is not possible (cooldown, unsaved project) or waits for
 the connection, a plain-DOM notice (`src/runtime/chunkRecoveryNotice.ts`, outside
 React so it survives an unmounted root) explains why and offers a Reload button.
+
+### Root error screen
+
+Every entry (editor, Chat, Medium, `/m`, landing, review, stage) renders inside
+`AppErrorBoundary` (`src/components/common/AppErrorScreen.tsx`). A render error that
+no inner boundary catches no longer empties the page: it shows **Something went
+wrong** with the error line, **Reload** (keyboard focus starts there) and **Copy
+details** (error, stacks, version, build and page path, never the query). The screen
+reports the crash once as `react_root_screen` with the component stack, logs a
+`AppErrorScreen` warning, stops playback, and hands a stale-chunk error to
+`recoverFromChunkRenderError()`. It does not save: a crashed render can leave
+half-updated state, so the last save stays as it is and Reload opens it again.
+
+When a project is open, the screen also offers **Open previous version**: for a saved
+state that crashes again on every Reload. It opens the project one revision earlier and
+reloads; each further press goes one revision further back. Nothing newer is deleted.
+Details are in [Project Repository](Project-Repository.md#open-previous-version). A press
+is counted as the diagnostic `project_previous_version` (steps and whether the project is
+shared, no names or ids).
 
 ### Keeping old chunks available across deploys
 
