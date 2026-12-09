@@ -92,6 +92,25 @@ judged by frame index, never by a time distance that also admits a neighbour:
   position is kept as is. The playhead is no longer moved onto the video's frame a render later.
 - **Failures are visible.** A frame-exact seek whose presented timestamp still is not the target's
   frame records `vf_seek_wrong_frame` (target, seek position, presented time) in the VF pipeline.
+- **A jump keeps the last picture until the target frame arrives.** Paused, a jump inside the same
+  video clips (playhead moved by a tool, `setPlayheadPosition`, a keyboard jump) used to show black
+  for up to a second while the decoder searched the target frame: the paused guard drops every
+  other frame, and the empty-frame hold covered only jumps under 250 ms. Now
+  `PreviewCompositeHold` keeps the previous picture for any jump distance (`paused-seek-hold` in the
+  preview frame counts) until the target frame is drawn. A different clip is never a stand-in, also
+  not one of the same media: a jump onto another clip can still be black until it has its frame.
+  Playback and export never take this hold. After 4 s without the target frame the preview warns
+  once (`Paused seek: the decoder has not delivered the target frame`) and keeps the old picture.
+- **Frame tools wait until every video layer shows the asked moment.**
+  `waitForPreviewFrameReady(time, { timeoutMs })` (`src/services/render/frameReadiness.ts`) reads
+  the render snapshot: a video clip at that time counts as ready only when the last frame was drawn
+  for this timeline time and its layer shows the target's source frame (same frame-grid test as
+  the paused guard), not through a hold path. It never throws and does not wait on animation
+  frames: a hidden tab answers at once with `reason: 'tab hidden'`. Otherwise it answers
+  `{ ready, missingLayers: [{ clipId, reason }], waitedMs, reason? }` with the reasons `not-drawn`,
+  `held-frame`, `other-time` and `no-time`, and `reason: 'decoder timeout'` once the paused-seek
+  hold has passed 4 s. `captureFrame` waits up to 3 s and returns the answer as `frameReady`, with a
+  `warning` when a layer is still missing.
 
 `tests/playwright/foundation/preview-truth.spec.ts` checks this against the preview's real pixels
 (frame-code clip, Next frame ×37, play/pause); `tests/unit/pausedFrameExactSeek.test.ts` pins the

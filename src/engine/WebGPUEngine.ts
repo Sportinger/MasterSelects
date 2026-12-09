@@ -319,6 +319,11 @@ export class WebGPUEngine {
     this.renderLoop?.requestNewFrameRender();
   }
 
+  /** One frame now, without waiting for an animation frame (hidden tabs). */
+  renderFrameNow(): boolean {
+    return this.renderLoop?.renderNow() ?? false;
+  }
+
   // === TEXTURE MANAGEMENT ===
 
   createImageTexture(image: HTMLImageElement): GPUTexture | null {

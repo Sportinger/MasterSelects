@@ -77,3 +77,39 @@ export async function resolvePreviousVersion(
   }
   return { revisionId, reference, redo };
 }
+
+/**
+ * "Keep this version" in a shared project: the older revision this device asked to make the newest one
+ * for everyone. The project then opens at its newest version and, once the room has caught up, sends the
+ * way back as one ordinary shared edit.
+ */
+export interface KeepVersionRequest {
+  revisionId: string;
+  steps: number;
+}
+
+const KEEP_KEY = 'ms.repository.keep-version';
+
+function readKeeps(): Record<string, KeepVersionRequest> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(KEEP_KEY) ?? '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, KeepVersionRequest>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function readKeepVersionRequest(repositoryId: string): KeepVersionRequest | null {
+  if (typeof localStorage === 'undefined') return null;
+  const request = readKeeps()[repositoryId];
+  return request && typeof request.revisionId === 'string' && typeof request.steps === 'number' ? request : null;
+}
+
+export function writeKeepVersionRequest(repositoryId: string, request: KeepVersionRequest | null): void {
+  if (typeof localStorage === 'undefined') return;
+  const all = readKeeps();
+  if (request) all[repositoryId] = request;
+  else delete all[repositoryId];
+  if (Object.keys(all).length) localStorage.setItem(KEEP_KEY, JSON.stringify(all));
+  else localStorage.removeItem(KEEP_KEY);
+}

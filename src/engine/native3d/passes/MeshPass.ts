@@ -207,6 +207,7 @@ export class MeshPass {
           material.unlit,
           material,
           lights,
+          camera.cameraPosition,
         );
         device.queue.writeBuffer(
           uniformBuffer,
