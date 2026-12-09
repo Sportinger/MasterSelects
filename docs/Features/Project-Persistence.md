@@ -205,7 +205,7 @@ offers only the destinations this device supports, best first:
   there and adopted by the project core, so thumbnails, waveforms and caches
   follow the copy; the tab then uses OPFS, also across reloads. Locations carry an
   explicit `store` (`opfs`/`indexeddb`) so one tab can address both stores.
-- **Download .msproj archive** named after the project (full history); on
+- **Download project file**: a `.msproj` named after the project (full history); on
   iPhone/iPad it lands in the Files app. The open project stays temporary.
 
 Moving between the stores never locks a project read-only: the writer registry
@@ -573,7 +573,7 @@ Undo does not restart an export or provider request and does not erase chat.
 Selection is cleaned up when its referenced object no longer exists. A free-standing (detached) effect group keeps that state through save, reload, Undo and Redo instead of re-attaching as a bypassed effect. Each
 composition remains the owner of its timeline and master audio state.
 
-Temporary camera `NO KF` live offsets remain preview-session state. Provider
+Temporary camera offsets (**Live camera override**) remain preview-session state. Provider
 credentials and authentication state are excluded from portable project
 records and archives.
 
@@ -641,7 +641,7 @@ restores the previous state instead of exposing a partly restored project.
 
 ## Archives, duplicates and backups
 
-The File menu's transport actions distinguish current-state, named-version,
+**File > Export .msproj archive...** distinguishes current-state, named-version,
 selected-branch and full-history archives. `.msproj` is an explicit archive;
 it is not the active continuous-save container.
 
@@ -684,7 +684,8 @@ background right after the project activates (two at a time, each verified
 against its content hash), without a clip having to use them first. Media
 outside the repository still open on demand.
 
-Duplicates receive a new repository identity and retain the content lineage.
+Duplicates (**File > Duplicate project...**, the Save As of this page) receive a new
+repository identity and retain the content lineage.
 Incremental backups preserve the source's immutable descriptor and commit chain;
 opening a completed backup imports it into a separate editable repository with
 a new identity. A backup is complete only after its required dependencies are

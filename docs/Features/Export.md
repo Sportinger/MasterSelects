@@ -154,7 +154,7 @@ counted as completed samples. Diagnostics include the render quality and render 
 
 ## WebCodecs And HTMLVideo Export
 
-`FrameExporter` is used for both the WebCodecs and HTMLVideo export buttons.
+`FrameExporter` is used for both the WebCodecs and HTMLVideo export methods.
 
 Canvas-backed sources such as text, solids, Lottie, and Rive are re-rendered for every export frame before capture, so the exported frame matches the current timeline time instead of reusing a stale first-frame texture. Motion shape clips are built as `motion` layer sources and rendered by the WebGPU motion renderer at export frame time before compositing.
 
@@ -210,7 +210,7 @@ Canvas-backed sources such as text, solids, Lottie, and Rive are re-rendered for
   with "Try PRECISE mode" and make the person start over. The Playwright journeys in
   `tests/playwright/export/fast/` check Fast export frame by frame (codecs, range, 1080p60, A/V
   sync, B-frame, HEVC, long-GOP, VFR, rotated, alpha and audio sources).
-- Decode, buffer, and unsupported-file failures remain in the selected workflow. Errors are logged and surfaced; Fast mode does not automatically switch to HTMLVideo.
+- Decode and buffer failures remain in the selected workflow. Errors are logged and surfaced; only a source that MP4Box cannot read switches the export to PRECISE mode.
 
 ### Precise Mode
 
@@ -362,8 +362,8 @@ Image export can render a single composited frame at the current playhead positi
 ### Current Behavior
 
 - A visual clip's **Export Current Frame** context-menu command renders the whole active composition at its full resolution, independent of preview quality. Its JPG has a black background, without preview overlays. Use the export panel's PNG or WebP format for transparency.
-- Timeline `Frame` mode does not use the In/Out range. It renders only the current playhead frame. Direct source batch export instead encodes the complete source image.
-- `Sequence` mode uses the normal export range, respects `Use In/Out`, renders at the selected frame rate, and writes numbered image files into a user-selected folder when the browser supports File System Access.
+- Timeline `Current frame` mode does not use the In/Out range. It renders only the current playhead frame. Direct source batch export instead encodes the complete source image.
+- `Image sequence` mode uses the normal export range, including `In / Out markers`, renders at the selected frame rate, and writes numbered image files into a user-selected folder when the browser supports File System Access.
 - Browsers without folder write access fall back to a ZIP download.
 - Custom resolution still applies before the image is written.
 - PNG and BMP are exported losslessly.
@@ -372,8 +372,8 @@ Image export can render a single composited frame at the current playhead positi
 
 ### Glyph Artifact Export
 
-When the current frame contains a supported glyph/cell treatment, the Advanced
-panel can export the exact cell result independently of the normal raster
+When the selected clip has a Glyph effect, the **Glyph Artifacts** section of the
+Export panel can export the exact cell result independently of the normal raster
 deliverable:
 
 - **TXT** writes the character grid as plain UTF-8 text.

@@ -289,7 +289,7 @@ RAM preview is implemented by `RamPreviewEngine` and the timeline RAM preview sl
 
 ### Current Cache Limits
 
-- Scrubbing cache: 300 frames
+- GPU scrubbing cache: 192 frames and 192 MB
 - Composite RAM preview cache: 900 frames and 512 MB memory budget
 - GPU RAM preview cache: 60 frames
 - RAM preview generation runs at 30 fps
@@ -325,7 +325,7 @@ RAM preview is implemented by `RamPreviewEngine` and the timeline RAM preview sl
 
 - Output targets are registered in `renderTargetStore`.
 - Output canvases, preview canvases, and windows all use the same source routing model.
-- `ShowTransparencyGrid` is per-target, not global.
+- `showTransparencyGrid` is per-target, not global.
 
 ---
 
@@ -469,12 +469,12 @@ The UI exposes Full / Half / Quarter preview quality choices.
 
 - The setting is persisted in `settingsStore`.
 - The selector is visible in preview UI.
-- `useEngineResolutionSync()` reads the value, scales the active composition resolution by `1`, `0.5`, or `0.25`, and calls `renderHostPort.setResolution(...)`.
+- `useEngineResolutionSync()` reads the value, scales the active composition resolution by `1`, `0.5`, or `0.25`, and calls `renderHostPort.setResolution(...)`. During playback and playhead drags, Half and Quarter are also capped at 1920 × 1080; Full is not.
 
 ### Practical Impact
 
 - Lower preview quality reduces the engine-backed preview resolution for the main preview, multi-preview targets, and output targets that share the engine path.
-- It does not change export resolution or the HTML-only source monitor.
+- It does not change export resolution or the source monitor.
 
 ---
 
@@ -483,7 +483,7 @@ The UI exposes Full / Half / Quarter preview quality choices.
 - Firefox does not use zero-copy HTML video import for preview frames.
 - RAM preview and proxy cache generation are separate systems.
 - Browser media readiness still controls how quickly source monitor and preview frames appear after reload.
-- Source monitor playback is intentionally HTML-only and does not mirror the engine's preview backend selection.
+- Source monitor playback is panel-local and does not mirror the engine's preview backend selection.
 
 ---
 
