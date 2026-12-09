@@ -41,6 +41,13 @@ transaction is already running joins that transaction instead of opening a secon
 would stay open and block Undo (`transaction/editorGestureOwnership.ts`,
 `src/stores/historyStore/index.ts`).
 
+**A list entry without its object does not lock the project.** Opening leaves out an entry of a
+composition's track or clip list (or any other membership list) whose object is gone, as a shared undo of
+3.6.9 left a deleted track in the track list. The editor says "Project repaired: …", the log warns, and
+production diagnostics get the kinds of list and object only. Opening writes nothing, so every participant of
+a shared project opens the same state; the next change of that list stores it without the entry. Clips that
+still name a missing track stay as stored (`projectDomains.test.ts`).
+
 **One user action is one Undo step.** Every store action already lands as one revision named after
 it, so the history store's `captureSnapshot` has nothing to do in a repository session. A content write
 outside every action, transaction and background write (after an await, from a timer, or a direct

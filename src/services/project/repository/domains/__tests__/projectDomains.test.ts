@@ -20,6 +20,23 @@ function fixture(): ProjectFile {
 const values = (project: ProjectFile) => [...encodeProjectDomains(project).entities].map(([key, value]) => [key, JSON.stringify(value)] as [string, string]);
 
 describe('project domain registry', () => {
+  // A shared undo of 3.6.9 deleted a pasted track but kept its entry in the track list; nobody could open the project.
+  it.each([false, true])('opens a project whose track list names a deleted track, leaving only that entry out (clip on it: %s)', (orphanClip) => {
+    const project = fixture();
+    project.compositions[0].tracks.push({ id: 'gone', name: 'Video 2', type: 'video', height: 70, locked: false, visible: true, muted: false, solo: false });
+    if (orphanClip) project.compositions[0].clips.push({ ...project.compositions[0].clips[0], id: 'on-gone', trackId: 'gone' });
+    const encoded = encodeProjectDomains(project);
+    for (const key of [...encoded.entities.keys()]) if (key === entityKey('track', 'one', 'gone') || key.startsWith(`${entityKey('track', 'one', 'gone')}/`)) encoded.entities.delete(key);
+    const repaired: string[][] = [];
+    const open = () => decodeProjectDomains(encoded.entities, encoded.workspace, encoded.journals, undefined, (list, id) => repaired.push([list, id]));
+    const first = open(), second = open();
+    expect(first.compositions[0].tracks.map(track => track.id)).toEqual(['shared-track-id']);
+    // Nothing else is touched: a clip still naming the track stays as stored.
+    expect(first.compositions[0].clips.map(clip => [clip.id, clip.trackId])).toEqual([['shared-clip-id', 'shared-track-id'], ...(orphanClip ? [['on-gone', 'gone']] : [])]);
+    expect(first.compositions[1]).toEqual(decodeProjectDomains(encodeProjectDomains(fixture()).entities, encoded.workspace, encoded.journals).compositions[1]);
+    expect(second).toEqual(first);
+    expect(repaired).toEqual([[entityKey('membership', 'one', 'tracks'), entityKey('track', 'one', 'gone')], [entityKey('membership', 'one', 'tracks'), entityKey('track', 'one', 'gone')]]);
+  });
   it('gives duplicate clip IDs distinct composition owners and preserves each master', () => {
     const encoded = encodeProjectDomains(fixture());
     expect(encoded.entities.has(entityKey('clip', 'one', 'shared-clip-id'))).toBe(true);
