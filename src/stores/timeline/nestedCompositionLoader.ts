@@ -8,6 +8,7 @@ import type { Composition } from './types';
 import { MAX_NESTING_DEPTH } from './constants';
 import { generateNestedClipId } from './helpers/idGenerator';
 import { createDataOnlyRestoredMediaSource } from './restoredMediaSource';
+import { bindNestedCodecProviderSource } from './nestedComposition/nestedCodecRuntimeBinding';
 import {
   applyManagedRestoredSpatialSource,
   createDataOnlyRestoredImageSource,
@@ -274,7 +275,7 @@ async function loadSubNestedClips(
     });
     const type = sc.sourceType;
     if (type === 'video' || type === 'audio') {
-      clip.source = createDataOnlyRestoredMediaSource(sc, sc.duration, mediaFile, type);
+      clip.source = bindNestedCodecProviderSource(clipId, createDataOnlyRestoredMediaSource(sc, sc.duration, mediaFile, type), mediaFile);
       clip.isLoading = false;
       result.push(clip);
       continue;
@@ -562,12 +563,12 @@ export async function loadNestedClips(params: LoadNestedClipsParams): Promise<Ti
 
     const type = serializedClip.sourceType;
     if (type === 'video' || type === 'audio') {
-      nestedClip.source = createDataOnlyRestoredMediaSource(
+      nestedClip.source = bindNestedCodecProviderSource(nestedClipId, createDataOnlyRestoredMediaSource(
         serializedClip,
         serializedClip.duration,
         mediaFile,
         type,
-      );
+      ), mediaFile);
       nestedClip.isLoading = false;
     }
 

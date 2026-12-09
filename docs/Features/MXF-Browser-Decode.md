@@ -39,11 +39,16 @@ Goal: import, preview, scrub, and export MXF files entirely in the browser throu
   while paused (`videoSyncNestedCodecProvider.ts`). The nested sync used to skip every clip without
   an HTML `<video>` element, so the transition showed nothing after a reload and, once its decoders
   existed, kept their last frame from another moment (the crossfade "jumped").
-  The nested sync decides by codec, as the top level does: a HAP, ProRes or HEVC clip can still own
-  a lazy `<video>` element that never decodes a frame, and that element used to send it down the
-  HTML path, so HAP inside a nested composition stayed black (also two levels deep). If no decoder can
-  start, the clip logs `Nested clip "<name>" has no decoder for its codec and stays empty` once
-  (`VideoSyncNested`) instead of staying silently black (`videoSyncNestedHapPreview.test.ts`).
+  Nested clips are restored with a data-only source; codec-provider media (HAP, ProRes, HEVC, MXF)
+  gets its media runtime bound there, as a top-level clip does when it is added
+  (`nestedComposition/nestedCodecRuntimeBinding.ts`). Without that binding a nested HAP clip was not
+  provider-backed: no decoder started, the preview drew its lazy `<video>` element (which cannot open
+  HAP, `MEDIA_ERR_SRC_NOT_SUPPORTED`) and stayed black, while export (which binds its own runtime)
+  was correct. The nested sync then decides by codec, as the top level does, also when the clip owns
+  such an element. If no decoder can start, the clip logs
+  `Nested clip "<name>" has no decoder for its codec and stays empty` once (`VideoSyncNested`)
+  instead of staying silently black (tests: `nestedCodecRuntimeBinding`, `addCompClipNestedRestore`,
+  `videoSyncNestedHapPreview`).
 - **Codec provider backends.** Every codec backend is a descriptor in
   `src/services/mediaRuntime/codec/codecProviderDescriptors.ts` on top of
   `CodecFrameProviderBase` (latest-wins queue, epochs, prefetch, exact seek). Playback, thumbnails,

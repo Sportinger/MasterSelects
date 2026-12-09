@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { vectorAnimationRuntimeManager } from '../../src/services/vectorAnimation/VectorAnimationRuntimeManager';
+import { isProviderBackedRuntimeSource } from '../../src/services/mediaRuntime/runtimePlayback';
 import {
   buildAndApplyNestedClipSegments,
   calculateNestedClipBoundaries,
@@ -804,6 +805,44 @@ describe('addCompClip nested restore', () => {
       filePath: 'C:/media/media-child-audio.mp3',
     });
     expect(nestedCompClip.nestedClips?.[1].isLoading).toBe(false);
+  });
+
+  it('binds direct and sub-nested HAP video to its media runtime so its codec provider decodes it', async () => {
+    // Regression: nested HAP stayed black in the preview because only top-level clips were bound.
+    const parentTrack = track('parent-video', 'video');
+    const childTrack = track('child-video', 'video');
+    const hap = { ...mediaFile('media-hap', 'video', 4), videoCodecId: 'Hap1' } as MediaFile;
+    const vp9 = { ...mediaFile('media-vp9', 'video', 4), videoCodecId: 'vp09.00.10.08' } as MediaFile;
+    const childComp = composition('child-comp',
+      [serializedClip('child-hap', 'video', 'media-hap', childTrack.id)], [childTrack]);
+    const parentComp = composition('parent-comp', [
+      serializedClip('direct-hap', 'video', 'media-hap', parentTrack.id),
+      serializedClip('direct-vp9', 'video', 'media-vp9', parentTrack.id),
+      { ...serializedClip('nested-comp', 'video', '', parentTrack.id), isComposition: true, compositionId: childComp.id } as SerializableClip,
+    ], [parentTrack]);
+    const harness = createStoreHarness();
+    vi.mocked(useMediaStore.getState).mockReturnValue({
+      files: [hap, vp9],
+      compositions: [parentComp, childComp],
+    } as ReturnType<typeof useMediaStore.getState>);
+
+    const nestedClips = await loadNestedClips({
+      compClipId: 'parent-comp-clip',
+      composition: parentComp,
+      get: harness.get,
+      set: harness.set,
+    });
+
+    const byName = (id: string) => nestedClips.find(clip => clip.id.endsWith(id));
+    const directHap = byName('direct-hap')?.source;
+    const subNestedHap = byName('nested-comp')?.nestedClips?.[0]?.source;
+    for (const source of [directHap, subNestedHap]) {
+      expect(source?.runtimeSourceId).toBe('media:media-hap');
+      expect(source?.runtimeSessionKey).toMatch(/^interactive:/);
+      expect(isProviderBackedRuntimeSource(source)).toBe(true);
+    }
+    // Media an HTML element can play stays data-only.
+    expect(byName('direct-vp9')?.source?.runtimeSourceId).toBeUndefined();
   });
 
   it('collects keyframes for nested composition clips and sub-nested media clips', async () => {
