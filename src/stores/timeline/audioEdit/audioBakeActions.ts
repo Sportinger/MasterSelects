@@ -7,6 +7,7 @@ import { generateTimelineWaveformAnalysisForFile } from '../../../services/audio
 import { Logger } from '../../../services/logger';
 import { PROJECT_FOLDERS } from '../../../services/project/core/constants';
 import { captureSnapshot } from '../../historyStore';
+import { runEditorAsyncAction } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { useMediaStore } from '../../mediaStore';
 import { generateClipId } from '../helpers/idGenerator';
 import { getClipMediaFileId, isAudioClip } from './audioEditHelpers';
@@ -86,7 +87,7 @@ async function renderClipEditStackOnly(
 }
 
 export const createAudioBakeActions: SliceCreator<AudioBakeActions> = (set, get) => ({
-  bakeClipAudioEditStack: async (clipId) => {
+  bakeClipAudioEditStack: (clipId) => runEditorAsyncAction('Bake audio edit stack', 'timeline', async phase => {
     const { clips, tracks } = get();
     const clip = clips.find(c => c.id === clipId);
     if (!clip || !isAudioClip(clip)) {
@@ -111,11 +112,14 @@ export const createAudioBakeActions: SliceCreator<AudioBakeActions> = (set, get)
       lastModified: Date.now(),
     });
 
-    const mediaStore = useMediaStore.getState();
-    const audioBakeFolderId = getOrCreateAudioBakeMediaFolderId(mediaStore);
-    const imported = await mediaStore.importFile(bakedFile, audioBakeFolderId, {
-      forceCopyToProject: true,
-      projectFileName: getAudioBakeProjectFileName(bakedFileName),
+    // The folder, the imported media and the clip change are one Undo step.
+    const imported = await phase(() => {
+      const mediaStore = useMediaStore.getState();
+      const audioBakeFolderId = getOrCreateAudioBakeMediaFolderId(mediaStore);
+      return mediaStore.importFile(bakedFile, audioBakeFolderId, {
+        forceCopyToProject: true,
+        projectFileName: getAudioBakeProjectFileName(bakedFileName),
+      });
     });
     if (imported.type !== 'audio') {
       log.warn('Baked audio import did not produce an audio media file', { clipId, importedType: imported.type });
@@ -131,59 +135,61 @@ export const createAudioBakeActions: SliceCreator<AudioBakeActions> = (set, get)
     const nextOutPoint = rendered.duration;
     const nextDuration = Math.max(0.001, Math.min(clip.duration, nextOutPoint));
 
-    captureSnapshot('Bake audio edit stack');
-    set({
-      clips: get().clips.map(currentClip => {
-        if (currentClip.id !== clipId) return currentClip;
-        return {
-          ...currentClip,
-          name: bakedFileName,
-          file: bakedFile,
-          mediaFileId: imported.id,
-          duration: nextDuration,
-          inPoint: 0,
-          outPoint: nextOutPoint,
-          waveform: analysis.waveform,
-          waveformChannels: analysis.waveformChannels,
-          waveformGenerating: false,
-          waveformProgress: 100,
-          source: {
-            ...(currentClip.source ?? { type: 'audio' as const }),
-            type: 'audio' as const,
-            naturalDuration: nextOutPoint,
-            mediaFileId: imported.id,
+    return phase(() => {
+      captureSnapshot('Bake audio edit stack');
+      set({
+        clips: get().clips.map(currentClip => {
+          if (currentClip.id !== clipId) return currentClip;
+          return {
+            ...currentClip,
+            name: bakedFileName,
             file: bakedFile,
-          },
-          audioState: {
-            ...(currentClip.audioState ?? {}),
-            sourceAudioRevisionId: imported.id,
-            editStack: [],
-            sourceAnalysisRefs: analysis.audioAnalysisRefs,
-            processedAnalysisRefs: undefined,
-            bakeHistory: [
-              ...(currentClip.audioState?.bakeHistory ?? []),
-              {
-                id: generateClipId('audio-bake'),
-                mediaFileId: imported.id,
-                sourceMediaFileId: oldSourceMediaFileId,
-                sourceClipId: currentClip.id,
-                operationIds: oldEditStack.map(operation => operation.id),
-                createdAt: Date.now(),
-                provenance: {
-                  operationCount: oldEditStack.length,
-                  duration: nextOutPoint,
+            mediaFileId: imported.id,
+            duration: nextDuration,
+            inPoint: 0,
+            outPoint: nextOutPoint,
+            waveform: analysis.waveform,
+            waveformChannels: analysis.waveformChannels,
+            waveformGenerating: false,
+            waveformProgress: 100,
+            source: {
+              ...(currentClip.source ?? { type: 'audio' as const }),
+              type: 'audio' as const,
+              naturalDuration: nextOutPoint,
+              mediaFileId: imported.id,
+              file: bakedFile,
+            },
+            audioState: {
+              ...(currentClip.audioState ?? {}),
+              sourceAudioRevisionId: imported.id,
+              editStack: [],
+              sourceAnalysisRefs: analysis.audioAnalysisRefs,
+              processedAnalysisRefs: undefined,
+              bakeHistory: [
+                ...(currentClip.audioState?.bakeHistory ?? []),
+                {
+                  id: generateClipId('audio-bake'),
+                  mediaFileId: imported.id,
+                  sourceMediaFileId: oldSourceMediaFileId,
+                  sourceClipId: currentClip.id,
+                  operationIds: oldEditStack.map(operation => operation.id),
+                  createdAt: Date.now(),
+                  provenance: {
+                    operationCount: oldEditStack.length,
+                    duration: nextOutPoint,
+                  },
+                  restore,
                 },
-                restore,
-              },
-            ],
-          },
-        };
-      }),
+              ],
+            },
+          };
+        }),
+      });
+      get().updateDuration();
+      get().invalidateCache();
+      return imported.id;
     });
-    get().updateDuration();
-    get().invalidateCache();
-    return imported.id;
-  },
+  }),
 
   unbakeClipAudioEditStack: (clipId) => {
     const { clips, tracks } = get();

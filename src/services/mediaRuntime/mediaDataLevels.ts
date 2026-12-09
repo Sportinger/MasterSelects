@@ -1,5 +1,6 @@
 import { useMediaStore, type MediaFile } from '../../stores/mediaStore';
 import { captureSnapshot } from '../../stores/historyStore';
+import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
 import { Logger } from '../logger';
 import { mediaRuntimeRegistry } from './registry';
 import { renderHostPort } from '../render/renderHostPort';
@@ -30,6 +31,9 @@ export function mediaDecodesFullRange(mediaFileId: string | undefined): boolean 
 
 /** Sets the data levels of one video file and re-creates its decoders, so preview and export follow. */
 export function setMediaDataLevels(mediaFileId: string, levels: MediaDataLevels): boolean {
+  return runEditorAction('media', levels === 'full' ? 'Data levels: full' : 'Data levels: video', () => setMediaDataLevelsNow(mediaFileId, levels));
+}
+function setMediaDataLevelsNow(mediaFileId: string, levels: MediaDataLevels): boolean {
   ensureDataLevelsWatch();
   const file = useMediaStore.getState().files.find(candidate => candidate.id === mediaFileId);
   if (!file) return false;

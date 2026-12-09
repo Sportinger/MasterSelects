@@ -1,5 +1,6 @@
 import { useMediaStore } from '../../stores/mediaStore';
 import { captureSnapshot } from '../../stores/historyStore';
+import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
 import { useTimelineStore } from '../../stores/timeline';
 import { cloneColorCorrectionState, ensureColorCorrectionState } from '../../types/colorCorrection';
 import { applyRemoteColorGrade, extractRemoteColorGrade, getColorGradeSourceId } from '../../types/colorGradeOwnership';
@@ -13,6 +14,9 @@ import { commitRemoteGradeOwner, synchronizeActiveRemoteClips } from './remoteCo
  */
 /** Makes this clip's current look the camera grade and lets every clip of the camera follow it. */
 export function gradeWholeCamera(clipId: string): boolean {
+  return runEditorAction('timeline', 'Grade whole camera', () => gradeWholeCameraNow(clipId));
+}
+function gradeWholeCameraNow(clipId: string): boolean {
   const clip = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
   const mediaFileId = clip ? getColorGradeSourceId(clip) : undefined;
   if (!clip || !mediaFileId || !useMediaStore.getState().files.some(file => file.id === mediaFileId)) return false;
@@ -38,6 +42,9 @@ export function gradeWholeCamera(clipId: string): boolean {
 
 /** Every clip of the camera keeps the current look as its own grade and stops following the camera. */
 export function releaseCameraGrade(clipId: string): boolean {
+  return runEditorAction('timeline', 'Grade clips separately', () => releaseCameraGradeNow(clipId));
+}
+function releaseCameraGradeNow(clipId: string): boolean {
   const clip = useTimelineStore.getState().clips.find(candidate => candidate.id === clipId);
   const mediaFileId = clip ? getColorGradeSourceId(clip) : undefined;
   if (!mediaFileId) return false;

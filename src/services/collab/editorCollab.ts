@@ -15,7 +15,7 @@ import { StageHost } from './stage/stageHost';
 import { createRoomKey, RoomSeal } from '../../collab/room/seal';
 import type { ManageMessage, RoomMode } from '../../collab/room/roomProtocol';
 import { useEditReviewStore } from '../../stores/editReviewStore';
-import { COLLAB_IDLE, hasCollabFeature, useCollabStore, type CollabConnection, type Rendering } from '../../stores/collabStore';
+import { collabIdle, hasCollabFeature, useCollabStore, type CollabConnection, type Rendering } from '../../stores/collabStore';
 import { isExclusiveTimelineMutationLeaseActive } from '../../stores/timeline/exclusiveMutationLease';
 import type { TimelineStore } from '../../stores/timeline/types';
 import { Logger } from '../logger';
@@ -165,8 +165,8 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const { setState } = useCollabStore, editor = editorHooks(session);
   let connection: CollabConnection = 'offline';
   const showConnection = (next: CollabConnection): void => { connection = next; setState({ connection: next }); };
-  setState({ ...COLLAB_IDLE, roomId: record.roomId, deviceId: record.deviceId,
-    messages: session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [] });
+  setState(state => { const idle = collabIdle(state); return { ...idle, roomId: record.roomId, deviceId: record.deviceId,
+    messages: [...idle.messages, ...(session.opening.descriptorRepaired ? [{ id: crypto.randomUUID(), text: 'The project file was repaired', detail: 'An interrupted write had damaged project.msrepo.json. Your edits are complete.' }] : [])] }; });
   const unsealed = !record.key && !record.lan, closed = unsealed || record.lan !== undefined && !hasCollabFeature('network');
   if (unsealed) setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), text: 'This project is no longer connected to others', detail: 'It was shared before sharing was encrypted. To work together again, share a duplicate of it.' }] }));
   const project = open(editor.hooks, {
@@ -222,7 +222,7 @@ export function start(session: RepositorySession, record: RoomRecord, open: (hoo
   const stop = (): void => {
     if (active?.session !== session) return;
     setActiveProject(null); editor.stop(); tabsChanged();
-    links.dispose(); media.dispose(); pictures.dispose(); remotePicture.dispose(); stages.dispose(); stageView.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(COLLAB_IDLE);
+    links.dispose(); media.dispose(); pictures.dispose(); remotePicture.dispose(); stages.dispose(); stageView.dispose(); closeMediaOffers(); socket.close(); lanRoom?.close(); room.close(); project.close(); setState(collabIdle);
   };
   const remotePicture = new RemotePicture(stageView);
   setActiveProject({ session, record, room, project, media, signal: signalTo, remotePicture, stop, moveTo, stopStage: device => stages.gone(device), ...(lanRoom ? { lanAccess: () => access, pauseLan: (paused: boolean) => {

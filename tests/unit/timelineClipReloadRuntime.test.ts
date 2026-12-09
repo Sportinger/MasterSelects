@@ -97,6 +97,20 @@ describe('timeline clip runtime reload', () => {
     expect(mediaRuntimeRegistry.getRuntime('media:media-prores')?.metadata.videoCodecId).toBe('apco');
   });
 
+  it('keeps the waveform and analysis of the same file shown again, and drops them for a new source', async () => {
+    const audioState = { sourceAudioRevisionId: 'rev', sourceAnalysisRefs: { waveformPyramidId: 'artifact:w' } } as unknown as TimelineClip['audioState'];
+    const withAnalysis = () => useTimelineStore.setState({ clips: useTimelineStore.getState().clips.map(item => ({ ...item, audioState, needsReload: true })) });
+    const file = useMediaStore.getState().files[0].file!;
+    // Shared media shown on another device: the same file. Clearing it wrote to everyone's clips.
+    withAnalysis(); await updateTimelineClips('media-prores', file, { generateThumbnails: false, invalidateCaches: false, sameSource: true });
+    expect(useTimelineStore.getState().clips.map(item => item.audioState)).toEqual([audioState, audioState]);
+    // A new source clears stale references, also when the caller invalidated the caches itself (reloadFile).
+    for (const invalidateCaches of [true, false]) {
+      withAnalysis(); await updateTimelineClips('media-prores', file, { generateThumbnails: false, invalidateCaches });
+      expect(useTimelineStore.getState().clips.map(item => item.audioState?.sourceAnalysisRefs)).toEqual([undefined, undefined]);
+    }
+  });
+
   it('keeps Premiere audio clips offline when the attached proxy has no audio', async () => {
     const mediaFile = useMediaStore.getState().files[0];
     vi.mocked(useMediaStore.getState).mockReturnValue({
