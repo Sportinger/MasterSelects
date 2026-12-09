@@ -15,7 +15,7 @@ import type {
 } from '../engine/ffmpeg';
 import type { GifDither, GifLoopMode, GifPaletteMode } from '../engine/gif/gifOptions';
 
-export type ExportEncoderType = 'webcodecs' | 'htmlvideo' | 'ffmpeg' | 'hap';
+export type ExportEncoderType = 'webcodecs' | 'htmlvideo' | 'ffmpeg' | 'hap' | 'dxv';
 export type ExportVisualMode = 'video' | 'image' | 'gif';
 export type ExportImageFormat = 'png' | 'jpg' | 'webp' | 'bmp';
 export type ExportImageMode = 'frame' | 'sequence';

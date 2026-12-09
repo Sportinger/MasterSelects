@@ -22,9 +22,35 @@ import { resolveProjectMediaSourceLocation } from '../../../services/project/med
 import { decideProjectMediaCopy, runHeldProjectMediaCopy, type ProjectMediaCopyDecision } from '../../../services/project/mediaCopy/projectMediaCopyPolicy';
 import type { ProjectMediaCopyTicket } from '../../../services/project/mediaCopy/projectMediaCopyNotices';
 import { watchMediaCopyPhases } from '../../../services/project/mediaCopy/mediaCopyPhaseTimings';
-import { beginMediaImportTiming, type MediaImportTimer } from './importPhaseTimings';
+import { beginMediaImportTiming, type MediaImportPhaseOutcome, type MediaImportTimer } from './importPhaseTimings';
 
 const log = Logger.create('Import');
+
+/**
+ * Steps an import cannot do without (type, metadata probe, quick hash, proxy lookup, source location, URL).
+ * They read a fixed part of the file, so a minute means they hang: the import then fails with a clear error
+ * instead of waiting forever. The copy into the project scales with the file size and has no limit; it is
+ * reported while it runs (STALLED_MEDIA_IMPORT_PHASE_MS) and through its own copy notice.
+ */
+export const REQUIRED_IMPORT_PHASE_LIMIT_MS = 60_000;
+/** Thumbnail and its cache: the media work without them; a thumbnail that arrives later is filled in. */
+export const OPTIONAL_IMPORT_PHASE_LIMIT_MS = 15_000;
+
+export class MediaImportPhaseTimeoutError extends Error {
+  readonly phase: string;
+  constructor(phase: string, limitMs: number) {
+    super(`Import step '${phase}' did not finish within ${Math.round(limitMs / 1000)} s`);
+    this.name = 'MediaImportPhaseTimeoutError';
+    this.phase = phase;
+  }
+}
+
+async function requiredPhase<T>(timer: MediaImportTimer, phase: string, work: Promise<T>): Promise<T> {
+  const outcome = await timer.within(phase, work, REQUIRED_IMPORT_PHASE_LIMIT_MS);
+  if (outcome.settled) return outcome.value;
+  void outcome.late.catch(() => undefined);
+  throw new MediaImportPhaseTimeoutError(phase, REQUIRED_IMPORT_PHASE_LIMIT_MS);
+}
 
 export interface ImportParams {
   file: File;
@@ -40,6 +66,8 @@ export interface ImportParams {
   typeOverride?: MediaFile['type'];
   /** Optional 0-100 progress callback for visible import placeholders. */
   onProgress?: (progress: number) => void;
+  /** The phases this import has waited on for too long right now (empty again once they settle). */
+  onWaiting?: (phases: readonly string[]) => void;
   /**
    * Resolve as soon as metadata and thumbnail are ready; a needed copy into the project continues in the
    * background and is returned as `projectCopy` (the media keep the original File until it is durable).
@@ -70,6 +98,12 @@ export interface ImportResult {
    * were not committed, releaseUnusedProjectCopy.
    */
   projectCopy?: Promise<ProjectCopySource | null>;
+  /**
+   * Only when the thumbnail or its cache did not settle within OPTIONAL_IMPORT_PHASE_LIMIT_MS: resolves to
+   * the thumbnail URL once it exists (undefined when there is none). Never rejects. The media were
+   * returned without a thumbnail; the caller fills it in (applyLateThumbnail).
+   */
+  lateThumbnailUrl?: Promise<string | undefined>;
 }
 
 /**
@@ -85,7 +119,8 @@ export function generateId(): string {
  */
 export async function processImport(params: ImportParams): Promise<ImportResult> {
   // Every phase is timed (window.__MS_MEDIA_IMPORT__): a slow phone import must say where it waits.
-  const timer = beginMediaImportTiming('pipeline', params.typeOverride ?? params.file.type ?? 'unknown', params.file.size);
+  const timer = beginMediaImportTiming('pipeline', params.typeOverride ?? params.file.type ?? 'unknown', params.file.size,
+    undefined, { onWaiting: params.onWaiting });
   try {
     const result = await runImport(params, timer);
     timer.finish('ok');
@@ -116,11 +151,11 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
   // Store handle if provided (for original file location)
   if (handle) {
     fileSystemService.storeFileHandle(id, handle);
-    await projectDB.storeHandle(`media_${id}`, handle);
+    await requiredPhase(timer, 'handle_store', projectDB.storeHandle(`media_${id}`, handle));
   }
 
   // Detect type using shared helper from clipSlice, or use override if provided
-  const detectedType = await timer.time('classify', classifyMediaType(file));
+  const detectedType = await requiredPhase(timer, 'classify', classifyMediaType(file));
   if (detectedType === 'unknown' && !typeOverride) {
     throw new Error(`Unsupported media type: ${file.name}`);
   }
@@ -143,31 +178,33 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
   // Get info and thumbnail in parallel (skip for 3D/vector formats - no HTML media metadata)
   const isMediaType = type === 'video' || type === 'audio' || type === 'image';
   const infoPromise = isMediaType
-    ? timer.time('metadata', getMediaInfo(file, type as 'video' | 'audio' | 'image'))
+    ? requiredPhase(timer, 'metadata', getMediaInfo(file, type as 'video' | 'audio' | 'image'))
     : Promise.resolve(vectorAnimationInfo ?? { duration: 10, fileSize: file.size });
-  const thumbnailPromise = generateThumbnail && type === 'video'
-    ? infoPromise.then((metadata) => timer.time('thumbnail', createThumbnail(file, 'video', {
+  // The thumbnail is optional: past its limit the import goes on without it (filled in later, never twice).
+  const noThumbnail: MediaImportPhaseOutcome<string | undefined> = { settled: true, value: undefined };
+  const thumbnailPromise: Promise<MediaImportPhaseOutcome<string | undefined>> = generateThumbnail && type === 'video'
+    ? infoPromise.then((metadata) => timer.within('thumbnail', createThumbnail(file, 'video', {
         videoCodecId: 'videoCodecId' in metadata ? metadata.videoCodecId : undefined,
         rotation: 'rotation' in metadata ? metadata.rotation : undefined,
         duration: metadata.duration,
-      })))
+      }), OPTIONAL_IMPORT_PHASE_LIMIT_MS))
     : generateThumbnail && type === 'image'
-      ? timer.time('thumbnail', createThumbnail(file, 'image'))
-      : Promise.resolve(undefined);
+      ? timer.within('thumbnail', createThumbnail(file, 'image'), OPTIONAL_IMPORT_PHASE_LIMIT_MS)
+      : Promise.resolve(noThumbnail);
   const [info, rawThumbnail] = await Promise.all([infoPromise, thumbnailPromise]);
   onProgress?.(20);
 
   // Calculate hash for deduplication
-  const fileHash = await timer.time('hash', calculateFileHash(file));
+  const fileHash = await requiredPhase(timer, 'hash', calculateFileHash(file));
   onProgress?.(35);
 
   // Handle thumbnail deduplication (unified - was 3x duplicate)
-  const thumbnailUrl = generateThumbnail
-    ? await timer.time('thumbnail_store', handleThumbnailDedup(fileHash, rawThumbnail, id))
-    : undefined;
+  const { thumbnailUrl, lateThumbnailUrl } = generateThumbnail
+    ? await storeImportThumbnail(timer, fileHash, rawThumbnail, id)
+    : { thumbnailUrl: undefined, lateThumbnailUrl: undefined };
 
   // Check for existing proxy (unified - was 3x duplicate)
-  const proxyInfo = await timer.time('proxy_check', checkExistingProxy(
+  const proxyInfo = await requiredPhase(timer, 'proxy_check', checkExistingProxy(
     fileHash,
     type,
     info.duration,
@@ -202,7 +239,7 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
     const gaussianSplatStats = type === 'gaussian-splat'
       ? await readGaussianSplatFileStats(canonicalFile)
       : undefined;
-    const sourceLocation = await timer.time('source_location', resolveProjectMediaSourceLocation(handle));
+    const sourceLocation = await requiredPhase(timer, 'source_location', resolveProjectMediaSourceLocation(handle));
     onProgress?.(95);
 
     // Build MediaFile
@@ -213,7 +250,7 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
       parentId: parentId ?? null,
       createdAt: Date.now(),
       file: canonicalFile,
-      url: await timer.time('object_url', createRenderablePrimaryMediaObjectUrl(id, canonicalFile)),
+      url: await requiredPhase(timer, 'object_url', createRenderablePrimaryMediaObjectUrl(id, canonicalFile)),
       thumbnailUrl,
       fileHash,
       hasFileHandle: !!copyResult || !!handle,
@@ -232,12 +269,40 @@ async function runImport(params: ImportParams, timer: MediaImportTimer): Promise
       mediaFile,
       projectFileHandle: copyResult?.handle,
       ...(projectCopy ? { projectCopy } : {}),
+      ...(lateThumbnailUrl ? { lateThumbnailUrl } : {}),
     };
   } catch (error) {
     // A background copy already running must not be orphaned: it settles as unused (never "Copied").
     if (projectCopy) releaseUnusedProjectCopy(projectCopy, 'the import failed');
     throw error;
   }
+}
+
+/**
+ * Stores the thumbnail in the thumbnail cache (or reuses a cached one) within the optional limit. A thumbnail
+ * or cache step that did not settle in time is handed back as `lateThumbnailUrl` instead of blocking.
+ */
+async function storeImportThumbnail(
+  timer: MediaImportTimer,
+  fileHash: string,
+  rawThumbnail: MediaImportPhaseOutcome<string | undefined>,
+  id: string,
+): Promise<{ thumbnailUrl: string | undefined; lateThumbnailUrl: Promise<string | undefined> | undefined }> {
+  let late: Promise<string | undefined>;
+  if (rawThumbnail.settled) {
+    const stored = await timer.within('thumbnail_store', handleThumbnailDedup(fileHash, rawThumbnail.value, id), OPTIONAL_IMPORT_PHASE_LIMIT_MS);
+    if (stored.settled) return { thumbnailUrl: stored.value, lateThumbnailUrl: undefined };
+    late = stored.late;
+  } else {
+    late = rawThumbnail.late.then((raw) => handleThumbnailDedup(fileHash, raw, id));
+  }
+  return {
+    thumbnailUrl: undefined,
+    lateThumbnailUrl: late.catch((error: unknown) => {
+      log.warn('A thumbnail that arrived after the import failed', { id, error });
+      return undefined;
+    }),
+  };
 }
 
 /**

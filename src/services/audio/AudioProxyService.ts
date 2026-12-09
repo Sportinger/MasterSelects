@@ -6,6 +6,7 @@ import { getSharedAudioDecodeService } from './AudioDecodeService';
 import { BROWSER_AUDIO_DECODE_DECODER_ID } from './decode/browserFallbackRuntime';
 import { decideTurboResCodec } from '../mediaRuntime/prores/turboResCodecIdentity';
 import { isHapCodecId } from '../hap/hapCodecIdentity';
+import { isDxvFourCC } from '../dxv/core/formats';
 import { MediaAudioRangeReader } from '../../engine/audio/exportPipeline/MediaAudioRangeReader';
 import { readIsobmffMetadata } from '../mediaMetadata/isobmffMetadata';
 import { isMxfFile } from '../mediaMetadata/mxf/mxfMediaMetadata';
@@ -186,7 +187,7 @@ export async function ensureAudioProxyForMediaFile(
       return;
     }
 
-    const usesProviderAudio = decideTurboResCodec(mediaFile.videoCodecId, true).kind === 'turbores' || isHapCodecId(mediaFile.videoCodecId);
+    const usesProviderAudio = decideTurboResCodec(mediaFile.videoCodecId, true).kind === 'turbores' || isHapCodecId(mediaFile.videoCodecId) || isDxvFourCC(mediaFile.videoCodecId);
     if (!wavBlob && !usesProviderAudio) {
       // Long recordings: one minute of PCM in memory at a time instead of all of it.
       wavBlob = await withStreamedAudio(sourceFile, audio => encodeAudioSectionsToWavBlob(audio, fraction => {

@@ -12,7 +12,7 @@ import type { PipelineCreationFailure } from '../core/gpuPipelineErrorScopes';
 
 const log = Logger.create('HapGpuBlockEncoder');
 
-export type HapGpuEncodeFormat = 'bc1' | 'bc3' | 'ycocg-bc3';
+export type HapGpuEncodeFormat = 'bc1' | 'bc3' | 'bc3-premultiplied' | 'ycocg-bc3';
 
 export interface HapCpuFrameSource {
   pixels: Uint8Array | Uint8ClampedArray;
@@ -23,6 +23,7 @@ export type HapGpuFrameSource = VideoFrame | ImageBitmap | HapCpuFrameSource;
 const ENTRY_POINTS: Record<HapGpuEncodeFormat, string> = {
   'bc1': 'encodeBc1',
   'bc3': 'encodeBc3',
+  'bc3-premultiplied': 'encodeBc3Premultiplied',
   'ycocg-bc3': 'encodeYCoCgBc3',
 };
 

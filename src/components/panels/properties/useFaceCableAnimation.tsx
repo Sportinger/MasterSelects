@@ -4,6 +4,7 @@ import { useHistoryStore } from '../../../stores/historyStore';
 import { cableProperty, sampleCableConfig, type CableAnimatedParameter } from '../../../services/faceCables/cableAnimation';
 import type { FaceCableConfig } from '../../../services/faceCables/cableData';
 import type { Keyframe } from '../../../types/keyframes';
+import { KeyframeDiamondIcon } from './KeyframeDiamondIcon';
 
 const EMPTY_KEYS: Keyframe[] = [];
 export function useFaceCableAnimation(clipId: string, effectId: string, cable: FaceCableConfig,
@@ -41,7 +42,7 @@ export function useFaceCableAnimation(clipId: string, effectId: string, cable: F
           edit({ [key]: values[key] ?? 0 });
         } finally { if (batch.opened) history.endBatch(); }
       }}>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 14 8 8 14 2 8Z" fill="none" stroke="currentColor" /></svg>
+      <KeyframeDiamondIcon />
     </button>;
   };
   return { values, change, toggle };

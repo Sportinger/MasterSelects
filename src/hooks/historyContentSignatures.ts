@@ -60,6 +60,7 @@ const MEDIA_FILE_HISTORY_SIGNATURE_SKIP_KEYS = new Set([
   'file',
   'url',
   'importProgress',
+  'importWaitingOn',
   'thumbnailUrl',
   'proxyVideoUrl',
   'proxyProgress',

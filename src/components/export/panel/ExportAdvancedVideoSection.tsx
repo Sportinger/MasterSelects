@@ -13,6 +13,7 @@ import type {
 } from '../../../engine/ffmpeg';
 import { getGifPaletteModeLabel } from '../../../engine/gif/gifOptions';
 import { CodecSelector } from '../CodecSelector';
+import { DXV_EXPORT_VARIANTS } from '../exportSettingsState';
 import type {
   ExportBasicsActions,
   ExportBasicsDisplayState,
@@ -91,6 +92,15 @@ export function ExportAdvancedVideoSection({
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
             {display.currentCodecLabel}
           </span>
+        ) : mode.encoder === 'dxv' ? (
+          <select
+            value={video.includeAlpha ? 'alpha' : 'opaque'}
+            onChange={(e) => actions.setIncludeAlpha(e.target.value === 'alpha')}
+          >
+            {DXV_EXPORT_VARIANTS.map((variant) => (
+              <option key={variant.name} value={variant.alpha ? 'alpha' : 'opaque'}>{variant.label}</option>
+            ))}
+          </select>
         ) : mode.encoder === 'hap' ? (
           <select
             value={video.hapFormat}

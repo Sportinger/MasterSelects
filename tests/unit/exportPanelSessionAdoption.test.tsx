@@ -4,6 +4,18 @@ import { ExportPanel } from '../../src/components/export/ExportPanel';
 import { useExportRunController } from '../../src/components/export/useExportRunController';
 
 const controlledVideoRunner = vi.hoisted(() => vi.fn());
+const storageCheck = vi.hoisted(() => ({ failure: null as Error | null }));
+
+vi.mock('../../src/components/export/useExportStorageCheck', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../src/components/export/useExportStorageCheck')>();
+  return {
+    useExportStorageCheck: (...args: Parameters<typeof real.useExportStorageCheck>) => {
+      const check = real.useExportStorageCheck(...args);
+      const failure = storageCheck.failure;
+      return failure ? { ...check, confirmExportFits: () => Promise.reject(failure) } : check;
+    },
+  };
+});
 vi.mock('../../src/components/export/runners/webCodecsExportRunner', () => ({
   runWebCodecsExport: controlledVideoRunner,
 }));
@@ -545,6 +557,7 @@ beforeEach(() => {
   mockFactory.setUseCustomResolution.mockClear();
   mockFactory.handleResolutionChange.mockClear();
   mockFactory.endExport.mockClear();
+  storageCheck.failure = null;
 
   if (typeof globalThis.ImageData === 'undefined') {
     (globalThis as typeof globalThis & { ImageData: typeof ImageData }).ImageData =
@@ -580,6 +593,29 @@ describe('ExportPanel render-session adoption', () => {
     expect(mockFactory.endExport).toHaveBeenCalledTimes(1);
     act(() => result.current.handlePrimaryExport());
     await waitFor(() => expect(controlledVideoRunner).toHaveBeenCalledTimes(2));
+  });
+
+  it('says in the panel when the pre-export check fails instead of dropping the click', async () => {
+    setScenario('browser-gif', false);
+    storageCheck.failure = new Error('Must be handling a user gesture to show a file picker.');
+    const { container } = render(<ExportPanel />);
+    fireEvent.click(container.querySelector<HTMLButtonElement>('.export-summary-cta') as HTMLButtonElement);
+    await waitFor(() => expect(mockFactory.setError).toHaveBeenCalledWith(
+      'Export did not start: Must be handling a user gesture to show a file picker.',
+    ));
+    expect(mockFactory.sessionInstances).toHaveLength(0);
+  });
+
+  it('says that nothing is exported when video and audio are both off', async () => {
+    const { result } = renderHook(() => useExportRunController({
+      exportState: { ...mockFactory.createExportState(), videoEnabled: false, includeAudio: false } as Parameters<typeof useExportRunController>[0]['exportState'],
+      playheadPosition: 0, startExport: vi.fn(), setExportProgress: vi.fn(), endExport: mockFactory.endExport,
+      getActiveComposition: () => undefined, selectedImageFormat: {} as never,
+      isXmlMode: false, isImageMode: false, isImageSequenceMode: false, isGifMode: false,
+      isWebCodecsEncoder: true, storyboardExportMode: 'normal-export',
+    }));
+    act(() => result.current.handlePrimaryExport());
+    await waitFor(() => expect(mockFactory.setError).toHaveBeenCalledWith('Nothing to export: turn on Video or Audio.'));
   });
 
   it('leaves GIF mode when selecting MP3 audio-only output', () => {

@@ -233,6 +233,28 @@ Targeted coverage: `gpuUniformRing.test.ts`, `gpuFrameScopedRenderers.test.ts`
 - Firefox preview uses copied textures instead of external video import because imported frames can intermittently go black.
 - Android Chromium copies HTML-video preview frames into persistent GPU textures during playback, pause, and seeking because its external video textures can otherwise present intermittent black frames.
 
+### Video With Alpha
+
+WebGPU promises straight colour from an external texture, but Chrome hands out video with alpha premultiplied: RGBA 200,100,50,128 samples as 100,50,25,128. The compositor and every effect work with straight colour, so such video came out too dark at soft edges and half-transparent areas (colour × alpha², not colour × alpha).
+
+Measured in Chrome (AMD RDNA 3, Vulkan), 9.12.2026:
+
+| Source | `importExternalTexture` | `copyExternalImageToTexture` | with `premultipliedAlpha: true` |
+|---|---|---|---|
+| `VideoFrame` RGBA / BGRA buffer (HAP, DXV, ProRes decode) | premultiplied | straight | premultiplied |
+| `VideoFrame` from a 2D or premultiplied WebGPU canvas | premultiplied | straight | premultiplied |
+| `HTMLVideoElement` playing VP9 with alpha (frames are `I420A`) | premultiplied | straight | premultiplied |
+| `VideoFrame` taken from that element | premultiplied | straight | premultiplied |
+| `ImageBitmap` of a PNG with alpha | not importable | straight | premultiplied |
+
+- At startup the engine measures once per device how external textures deliver alpha (`src/engine/texture/externalTextureAlpha.ts`). The result is logged (`ExternalTextureAlpha`) and shown in getStats as `externalTextureAlpha` (`mode`: `premultiplied`, `straight` or `unknown`, plus the sampled pixel).
+- Where the device premultiplies, or the measurement failed, video frames with alpha (`RGBA`, `BGRA`, `I4xxA` formats; video elements whose frames are `I420A`) are copied straight with `copyExternalImageToTexture` instead of imported. Effects, masks, nested compositions and export then all see straight colour, as with images.
+- Opaque video (`I420`, `NV12`, `RGBX`, a `null` format from hardware decoders) keeps its zero-copy import unchanged; the preview of an H.264 clip is bit-identical before and after.
+- The worker renderer already copied alpha frames for the same reason (`workerVideoFrameNeedsStraightAlphaUpload`).
+- Measured so far only in Chrome on AMD RDNA 3 (Vulkan, Linux); Windows (D3D) follows. Firefox, Safari and Mesa drivers are not measured; the startup measurement decides there too, and if it fails, alpha video is copied.
+- Not covered: the Slit Scan shared-source block still samples imported frames directly, so an alpha source there stays premultiplied.
+- The transparency grid of the preview adds the composited (premultiplied) colour over the checkerboard; it used to mix it as if it were straight, which darkened soft edges on the grid.
+
 ### Images And Canvas
 
 - Images and canvases are copied into `rgba8unorm` GPU textures.

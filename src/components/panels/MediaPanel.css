@@ -1869,6 +1869,11 @@
   animation: importPulse 1.5s ease-in-out infinite;
 }
 
+/* An import phase that runs too long says so instead of a bare "importing". */
+.media-item.importing .media-col-name[data-import-waiting]::after {
+  content: ' (still waiting on ' attr(data-import-waiting) '…)';
+}
+
 @keyframes importPulse {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 1; }

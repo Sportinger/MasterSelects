@@ -73,6 +73,24 @@ The decoder is shipped as a separate, replaceable `libavcodec.wasm` file and is 
 when DNxHD/DNxHR or MPEG-2 Intra essence from an MXF file is decoded.
 
 
+## FFmpeg libavcodec (DXV codec, ported source)
+
+- Project: <https://ffmpeg.org/> (source: <https://github.com/FFmpeg/FFmpeg>, tag `n8.0.1`,
+  plus the DXV width fix of commit `7587e1224a`)
+- Ported files: `libavcodec/dxv.c`, `dxvenc.c`, `lzf.c`, `bytestream.h` and the DXT1, DXT4 and
+  RGTC1 parts of `texturedsp.c`, translated to TypeScript in `src/services/dxv/core/`
+  (`byteReader.ts`, `decompress.ts`, `frame.ts`, `compress.ts`, `textureBlocks.ts`)
+- Copyright: Vittorio Giovara, Paul B Mahol, Emma Worley, Luca Barbato, Baptiste Coudurier,
+  Aneesh Dogra; `texturedsp.c`: Benjamin Dobell (Glass Echidna), Matthäus G. Chajdas,
+  Vittorio Giovara
+- License: GNU Lesser General Public License 2.1 or later; `texturedsp.c` (and so
+  `textureBlocks.ts`) under the MIT license quoted in its header
+- License text: [licenses/LGPL-2.1.txt](licenses/LGPL-2.1.txt)
+
+These files read and write DXV, the texture video codec of the Resolume media server
+software; the name only describes the format. They were written from FFmpeg's open source
+code and public descriptions only. Each file names its origin and license in its header.
+
 ## Depth Anything V2 Small (optional download)
 
 - Original model: <https://huggingface.co/depth-anything/Depth-Anything-V2-Small>

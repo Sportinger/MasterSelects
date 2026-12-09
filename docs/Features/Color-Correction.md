@@ -12,7 +12,7 @@ The workflow provides a default `Input -> Primary -> Output` graph, serial Prima
 
 Each wheel heading includes a grouped keyframe toggle for its R, G, B and luminance channels. Individual channel toggles remain available and record the actual parameter value, preserving the normal timeline keyframe workflow.
 
-Every colour edit is one undo step: a wheel or slider drag, a reset, a curve-point drag, add or reset, and each colour graph action. A stopwatch press that keys several properties at once (a wheel keys four) is one undo step too, so one Undo removes all of its keys.
+Every colour edit is one undo step: a wheel or slider drag, a reset, a curve-point drag, add or reset, and each colour graph action. A keyframe-diamond press that keys several properties at once (a wheel keys four) is one undo step too, so one Undo removes all of its keys.
 
 Numeric Corrector/Wheels parameters also accept [procedural parameter sources](./Node-Parameter-Sources.md).
 Choose a source in the ordinary Properties/Nodes inspector; the dedicated Color
@@ -110,7 +110,7 @@ and its minimum dock width is 168 pixels so numeric readouts are never clipped.
 
 The sun icon opens the **Exposure** surface for the selected corrector:
 **Exposure** in stops (-4 to +4), **Black Point** (0-50) and **White Point**
-(50-100) on the 0-100 signal scale. Each field has its own keyframe stopwatch,
+(50-100) on the 0-100 signal scale. Each field has its own keyframe diamond,
 MIDI learn on the label, and the usual drag, type, and reset interactions. The
 fields form three columns, two at 668 pixels or narrower, and one at 300 pixels
 or narrower.

@@ -17,6 +17,7 @@ import {
   attachRenderSession,
   disposeRenderSession,
   encodeImageDataToBlob,
+  straightenExportAlpha,
   getReadbackPixels,
   type ExportRenderSessionFactory,
   type ExportRenderSessionRef,
@@ -109,7 +110,8 @@ export async function runImageSequenceExport(
       });
       const pixels = getReadbackPixels(capture);
 
-      const imageData = new ImageData(new Uint8ClampedArray(pixels), input.width, input.height);
+      // Straight colour: PNG/WebP keep it with its alpha, the other formats matte it over black.
+      const imageData = new ImageData(straightenExportAlpha(new Uint8ClampedArray(pixels)), input.width, input.height);
       const blob = await encodeImageDataToBlob(
         imageData,
         input.selectedImageFormat,

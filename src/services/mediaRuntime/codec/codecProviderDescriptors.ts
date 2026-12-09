@@ -13,6 +13,7 @@ import type {
 import type { CodecProviderPlan } from '../providerSelection';
 import { createTurboResFrameProvider } from '../prores/TurboResFrameProvider';
 import { createHapFrameProvider } from '../hap/HapFrameProvider';
+import { createDxvFrameProvider } from '../dxv/DxvFrameProvider';
 import { estimateTurboResResources, planTurboResRuntimePolicy } from '../prores/turboResResourceEstimate';
 import { estimateHapResources } from '../hap/hapResourceEstimate';
 import { decodeTurboResOneFrame } from '../prores/turboResOneFrame';
@@ -128,6 +129,32 @@ const hapDescriptor: CodecProviderDescriptor = {
     if (plan.backend !== 'hap') return Promise.reject(new Error('Descriptor/plan mismatch'));
     return decodeHapOneFrame(file, plan.fourCC, timeSeconds);
   },
+};
+
+const dxvDescriptor: CodecProviderDescriptor = {
+  backend: 'dxv',
+  logName: 'DXV',
+  resourceLabel: 'DXV frame provider',
+  exportResourceLabel: 'Export DXV frame provider',
+  describePlan: (plan) => ({ fourCC: plan.backend === 'dxv' ? plan.fourCC : undefined }),
+  // Same footprint as HAP: RGBA frames in flight plus the demux cache.
+  estimateHeapBytes: (runtime) => estimateHapResources({
+    width: runtime.metadata.width ?? 1920,
+    height: runtime.metadata.height ?? 1080,
+  }).heapBytes,
+  resourceTags: (runtime, policy) => ['runtime-playback', policy, 'dxv', runtime.metadata.videoCodecId ?? 'dxv'],
+  create: async (params) => {
+    if (params.plan.backend !== 'dxv') return null;
+    return createDxvFrameProvider({
+      sourceId: params.sourceId,
+      file: params.file,
+      fourCC: params.plan.fourCC,
+      policy: params.policy,
+      onFrame: params.onFrame,
+      onError: params.onError,
+    });
+  },
+  decodeOneFrame: (file, plan, timeSeconds) => decodeOneFrameWithProvider(dxvDescriptor, file, plan, timeSeconds),
 };
 
 /** Decodes one frame with a short-lived provider and returns an owned clone. */
@@ -249,6 +276,7 @@ const DESCRIPTORS: Record<CodecProviderBackend, CodecProviderDescriptor> = {
   hevc: hevcDescriptor,
   turbores: turboResDescriptor,
   hap: hapDescriptor,
+  dxv: dxvDescriptor,
   'mxf-avc': mxfAvcDescriptor,
   'mxf-libav': mxfLibavDescriptor,
 };

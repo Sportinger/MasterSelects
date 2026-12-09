@@ -22,6 +22,8 @@ import {
   attachRenderSession,
   disposeRenderSession,
   forceOpaqueAlpha,
+  exportKeepsAlpha,
+  straightenExportAlpha,
   getReadbackPixels,
   type ExportRenderSessionFactory,
   type ExportRenderSessionRef,
@@ -74,6 +76,7 @@ export async function runFfmpegDirectExport(
   input: FfmpegDirectExportRunnerInput,
 ): Promise<FfmpegDirectExportRunnerResult | null> {
   const exportAsGif = input.visualMode === 'gif';
+  const keepAlpha = exportKeepsAlpha({ gif: exportAsGif, includeAlpha: input.includeAlpha, gifTransparency: input.gifTransparency });
   const timelineState = useTimelineStore.getState();
   const shouldIncludeAudio = input.includeAudio && !exportAsGif && AudioExportPipeline.hasAudioInRange(
     Array.isArray(timelineState.clips) ? timelineState.clips : [],
@@ -202,7 +205,9 @@ export async function runFfmpegDirectExport(
 
         if (i === 0) log.debug(`Frame 0: Got pixels: ${pixels ? pixels.length : 'null'}`);
         const frameSlot = await stream.writeFrame(pixels);
-        if (!input.includeAlpha) forceOpaqueAlpha(frameSlot);
+        // Opaque targets keep colour over black; alpha targets store straight colour.
+        if (!keepAlpha) forceOpaqueAlpha(frameSlot);
+        else straightenExportAlpha(frameSlot);
 
         if (i < 3 || i % 30 === 0) {
           const sample = [pixels[0], pixels[1], pixels[2], pixels[3], pixels[1000], pixels[2000]];
