@@ -1,5 +1,6 @@
 import { trimClipSourceEdge } from '../../../services/timeline/retime/clipEdgeRetime';
 import type { TimelineClip, TimelineTrack } from '../../../types';
+import { clampEdgeDeltaToNeighbors } from '../helpers/clipTrackRoom';
 import { clearProcessedAudioAnalysisRefs } from '../helpers/audioAnalysisStateHelpers';
 import type {
   RateStretchClipOperation,
@@ -250,12 +251,18 @@ export function applyTrimEdgeToTimeOperation(
       continue;
     }
 
-    const offset = operation.time - clip.startTime;
+    // Freeze, loop and warp clips may grow to the target time, but only up to the next clip.
+    const linkedClip = operation.includeLinked === false ? undefined : clips.find((candidate) => candidate.id === clip.linkedClipId);
+    const time = operation.time <= getClipEnd(clip) ? operation.time : getClipEnd(clip) + clampEdgeDeltaToNeighbors(
+      [clip, ...(linkedClip ? [linkedClip] : [])].map((member) => ({ clip: member, edge: 'right' as const })),
+      clips, tracks, operation.time - getClipEnd(clip),
+    );
+    const offset = time - clip.startTime;
     const updates = operation.edge === 'start'
       ? {
-          startTime: operation.time,
+          startTime: time,
           ...trimClipSourceEdge(clip, 'start', offset),
-          duration: getClipEnd(clip) - operation.time,
+          duration: getClipEnd(clip) - time,
         }
       : {
           ...trimClipSourceEdge(clip, 'end', offset - clip.duration),

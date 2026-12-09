@@ -4,6 +4,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { useMediaStore } from '../../../stores/mediaStore';
 import type { AIToolExecutionOptions, ToolResult } from '../types';
 import { executeToolInternal } from './index';
+import { isClipOverlapRefusal } from './clipOverlapRefusal';
 import { handleFocusNodeGraph } from './focusNodeGraph';
 import { setStaggerBudget, consumeStaggerDelay } from '../executionState';
 import { checkToolAccess } from '../policy';
@@ -179,7 +180,7 @@ export async function executeBatchCore(
   setStaggerBudget(budgetMs);
 
   const results: BatchActionResult[] = [];
-  let allSucceeded = true;
+  const waitingForRoom: Array<{ index: number; tool: string; args: Record<string, unknown> }> = [];
 
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i];
@@ -205,15 +206,7 @@ export async function executeBatchCore(
       };
       await options.hooks?.beforeAction?.(normalizedAction);
       const result = await executeTool(action.tool, toolArgs, callerContext);
-      const mutationMetadata = readMutationMetadata(result.data);
-      const actionResult: BatchActionResult = {
-        tool: action.tool,
-        success: result.success,
-        data: result.data,
-        error: result.error,
-        stateRevisionBefore: mutationMetadata.stateRevisionBefore,
-        stateRevisionAfter: mutationMetadata.stateRevisionAfter,
-      };
+      const actionResult = toBatchActionResult(action.tool, result);
 
       results.push(actionResult);
       await options.hooks?.afterAction?.(normalizedAction, actionResult);
@@ -227,11 +220,20 @@ export async function executeBatchCore(
         }
       }
 
-      if (!result.success) {
-        allSucceeded = false;
+      if (isClipOverlapRefusal(result)) {
+        waitingForRoom.push({ index: results.length - 1, tool: action.tool, args: toolArgs });
+      } else if (result.success) {
+        // Shifting several clips one by one: a clip that had no room yet can move once its neighbour has.
+        for (let w = 0; w < waitingForRoom.length; w++) {
+          const waiting = waitingForRoom[w];
+          const retried = await executeTool(waiting.tool, waiting.args, callerContext);
+          if (isClipOverlapRefusal(retried)) continue;
+          results[waiting.index] = toBatchActionResult(waiting.tool, retried);
+          waitingForRoom.splice(w, 1);
+          w = -1;
+        }
       }
     } catch (error) {
-      allSucceeded = false;
       results.push({
         tool: action.tool,
         success: false,
@@ -259,7 +261,7 @@ export async function executeBatchCore(
   }
 
   return {
-    success: allSucceeded,
+    success: results.every((result) => result.success),
     data: {
       totalActions: actions.length,
       succeeded: results.filter((result) => result.success).length,
@@ -267,6 +269,18 @@ export async function executeBatchCore(
       results,
       ...aggregateBatchMutationMetadata(results),
     },
+  };
+}
+
+function toBatchActionResult(tool: string, result: ToolResult): BatchActionResult {
+  const mutationMetadata = readMutationMetadata(result.data);
+  return {
+    tool,
+    success: result.success,
+    data: result.data,
+    error: result.error,
+    stateRevisionBefore: mutationMetadata.stateRevisionBefore,
+    stateRevisionAfter: mutationMetadata.stateRevisionAfter,
   };
 }
 

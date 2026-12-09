@@ -53,6 +53,7 @@ export interface ResolveClipMoveRequestInput {
     trackId: string,
     duration: number,
     excludeClipIds?: readonly string[],
+    clipsAfterOverwrite?: readonly TimelineClip[],
   ) => MoveResolutionResistanceResult;
 }
 

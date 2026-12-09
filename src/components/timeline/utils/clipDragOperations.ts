@@ -1,6 +1,7 @@
 import type { TimelineClip, TimelineTrack } from '../../../types';
 import type { ClipDragState } from '../types';
 import type { TimelineEditOperation } from '../../../stores/timeline/editOperations/types';
+import { projectClipOverwrites } from '../../../stores/timeline/editOperations/moveOverwriteProjection';
 import { resolveSelectedClipTrackTargets } from '../../../stores/timeline/editOperations/selectedClipTrackTargets';
 import type {
   ResolvedClipMove,
@@ -105,6 +106,52 @@ export function collectDragExcludeClipIds(
     }
   }
   return [...excludeClipIds];
+}
+
+/**
+ * The other selected clips that move with the dragged clip. `Alt` moves one side of
+ * linked pairs: clicking a clip selects its partner too, so a selected partner stays
+ * where it is, and of other selected pairs only the dragged side (picture or sound) moves.
+ */
+export function resolveDragCompanionClipIds(
+  draggedClipId: string,
+  otherSelectedClipIds: readonly string[],
+  clipMap: ReadonlyMap<string, TimelineClip>,
+  independent: boolean,
+): string[] | undefined {
+  const selected = new Set([draggedClipId, ...otherSelectedClipIds]);
+  const isSound = (clipId: string) => clipMap.get(clipId)?.source?.type === 'audio';
+  const companions = independent
+    ? otherSelectedClipIds.filter(clipId => {
+        const partnerId = clipMap.get(clipId)?.linkedClipId;
+        if (!partnerId || !selected.has(partnerId)) return true;
+        return partnerId !== draggedClipId && isSound(clipId) === isSound(draggedClipId);
+      })
+    : otherSelectedClipIds;
+  return companions.length > 0 ? [...companions] : undefined;
+}
+
+/** The clips as they are once this drag has overwritten its tracks; undefined when the drag changes tracks. */
+export function projectClipDragOverwrites(
+  clipMap: ReadonlyMap<string, TimelineClip>,
+  tracks: readonly TimelineTrack[],
+  drag: ClipDragState,
+  targetTrackId: string,
+  startTime: number,
+  excludeClipIds: readonly string[],
+): TimelineClip[] | undefined {
+  if (targetTrackId !== drag.originalTrackId) return undefined;
+  const clips = [...clipMap.values()];
+  const movingClipIds = new Set([drag.clipId, ...(drag.multiSelectClipIds ?? [])]);
+  if (!drag.altKeyPressed) {
+    for (const clip of clips) {
+      if (
+        (clip.linkedClipId && movingClipIds.has(clip.linkedClipId)) ||
+        (drag.linkedGroupId && clip.linkedGroupId === drag.linkedGroupId)
+      ) movingClipIds.add(clip.id);
+    }
+  }
+  return projectClipOverwrites(clips, tracks, movingClipIds, startTime - drag.originalStartTime, excludeClipIds);
 }
 
 export function getClipDragTrackTargets(

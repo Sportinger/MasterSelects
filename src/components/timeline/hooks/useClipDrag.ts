@@ -14,7 +14,9 @@ import {
   clampSlipSourceDelta,
   collectDragExcludeClipIds,
   createClipDragTypedMoveCommitOperation,
+  projectClipDragOverwrites,
   resolveClipDragGroupPlacement,
+  resolveDragCompanionClipIds,
 } from '../utils/clipDragOperations';
 import { createClipDragMouseMoveScheduler } from '../utils/clipDragMouseMoveScheduler';
 import { collapseExpandedKeyframeTracksForClipDrag, expandClipKeyframeTrackAfterClickRelease } from '../utils/clipDragKeyframeDisclosure';
@@ -149,7 +151,7 @@ export function useClipDrag({
         overlapClipIds: [],
         dragStartTime: Date.now(), // Track when drag started for track-change delay
         // Multi-select support
-        multiSelectClipIds: otherSelectedIds.length > 0 ? otherSelectedIds : undefined,
+        multiSelectClipIds: resolveDragCompanionClipIds(clipId, otherSelectedIds, currentClipMap, e.altKey),
         multiSelectTimeDelta: 0,
       };
       // Pointer-down changes neither selection nor disclosure. Deliberate
@@ -175,8 +177,14 @@ export function useClipDrag({
           setClipDragStateForInteraction(initialDrag);
           setClipDragPreviewFromDrag(initialDrag, clipMapRef.current, tracksRef.current);
         }
-        const drag = clipDragRef.current;
-        if (!drag || !trackLanesRef.current || !timelineRef.current) return;
+        const activeDrag = clipDragRef.current;
+        if (!activeDrag || !trackLanesRef.current || !timelineRef.current) return;
+        // Alt can change during the gesture: it decides which selected clips move along.
+        const drag: ClipDragState = activeDrag.altKeyPressed === moveEvent.altKey ? activeDrag : {
+          ...activeDrag,
+          altKeyPressed: moveEvent.altKey,
+          multiSelectClipIds: resolveDragCompanionClipIds(clipId, otherSelectedIds, clipMap, moveEvent.altKey),
+        };
 
         if (drag.toolGesture === 'slip' || drag.toolGesture === 'slide') {
           const currentClip = clipMapRef.current.get(drag.clipId);
@@ -255,11 +263,10 @@ export function useClipDrag({
         const rect = timelineRef.current.getBoundingClientRect();
         const previousX = drag.currentX - rect.left + scrollX - drag.grabOffsetX;
         const x = moveEvent.clientX - rect.left + scrollX - drag.grabOffsetX;
-        const quantizationDrag = { ...drag, altKeyPressed: moveEvent.altKey };
         const changingTrack = newTrackId !== drag.originalTrackId;
         const rawTime = changingTrack
           ? drag.originalStartTime
-          : quantizeClipDragTime(quantizationDrag, currentClipMap, pixelToTime(x), frameRate);
+          : quantizeClipDragTime(drag, currentClipMap, pixelToTime(x), frameRate);
 
         const shouldSnap = !changingTrack && isTimelineSnappingActive(snappingEnabled, moveEvent);
 
@@ -294,8 +301,8 @@ export function useClipDrag({
           if (!snapped) {
             const snapResult = getSnappedPosition(drag.clipId, rawTime, newTrackId);
             snapped = snapResult.snapped;
-            snappedTime = quantizeClipDragTime(quantizationDrag, currentClipMap, snapResult.startTime, frameRate);
-            snapEdgeTime = quantizeClipDragTime(quantizationDrag, currentClipMap, snapResult.snapEdgeTime, frameRate);
+            snappedTime = quantizeClipDragTime(drag, currentClipMap, snapResult.startTime, frameRate);
+            snapEdgeTime = quantizeClipDragTime(drag, currentClipMap, snapResult.snapEdgeTime, frameRate);
 
             if (!snapped) {
               const sweptSnapResult = findSweptClipSnap({
@@ -308,8 +315,8 @@ export function useClipDrag({
               });
               if (sweptSnapResult) {
                 snapped = true;
-                snappedTime = quantizeClipDragTime(quantizationDrag, currentClipMap, sweptSnapResult.startTime, frameRate);
-                snapEdgeTime = quantizeClipDragTime(quantizationDrag, currentClipMap, sweptSnapResult.snapEdgeTime, frameRate);
+                snappedTime = quantizeClipDragTime(drag, currentClipMap, sweptSnapResult.startTime, frameRate);
+                snapEdgeTime = quantizeClipDragTime(drag, currentClipMap, sweptSnapResult.snapEdgeTime, frameRate);
               }
             }
 
@@ -327,7 +334,10 @@ export function useClipDrag({
         const allExcludedIds = collectDragExcludeClipIds(allSelectedIds, clipMap);
 
         // Check primary clip with all related clips excluded
-        const resistanceResult = getPositionWithResistance(
+        const clipsAfterOverwrite = projectClipDragOverwrites(clipMap, tracksRef.current, drag, newTrackId, baseTime, allExcludedIds);
+        const findPosition: typeof getPositionWithResistance = (id, time, trackId, duration, zoom, excluded) =>
+          getPositionWithResistance(id, time, trackId, duration, zoom, excluded, clipsAfterOverwrite);
+        const resistanceResult = findPosition(
           drag.clipId,
           baseTime,
           newTrackId,
@@ -349,7 +359,7 @@ export function useClipDrag({
             );
             let foundAlternative = false;
             for (const alt of altTracks) {
-              const altResult = getPositionWithResistance(
+              const altResult = findPosition(
                 drag.clipId, baseTime, alt.id, clipDuration, undefined, allExcludedIds
               );
               if (!altResult.noFreeSpace) {
@@ -372,16 +382,16 @@ export function useClipDrag({
         const groupPlacement = resolveClipDragGroupPlacement(
           clipMap,
           tracksRef.current,
-          { ...drag, altKeyPressed: moveEvent.altKey },
+          drag,
           newTrackId,
           resistedTime - (draggedClip?.startTime ?? drag.originalStartTime),
           forcingOverlap,
           allExcludedIds,
-          getPositionWithResistance,
+          findPosition,
         );
         const { overlapClipIds } = groupPlacement;
         resistedTime = changingTrack ? groupPlacement.primaryStartTime
-          : quantizeClipDragTime(quantizationDrag, currentClipMap, groupPlacement.primaryStartTime, frameRate);
+          : quantizeClipDragTime(drag, currentClipMap, groupPlacement.primaryStartTime, frameRate);
         forcingOverlap = groupPlacement.forcingOverlap;
         // A vertical move must not silently slide clips to another time or trim
         // occupied destinations. Keep the source placement when it cannot fit.
@@ -493,7 +503,7 @@ export function useClipDrag({
           }
 
           // Use refs to get current values (avoid stale closures)
-          const currentSelectedIds = selectedClipIdsRef.current;
+          const currentSelectedIds = new Set([drag.clipId, ...(drag.multiSelectClipIds ?? [])]);
           const currentClipMap = clipMapRef.current;
           const draggedClipForDrop = currentClipMap.get(drag.clipId);
           const finalTrackId = drag.newTrackType
@@ -509,7 +519,7 @@ export function useClipDrag({
           // Commit the already-calculated drag preview position. This keeps
           // snap hysteresis honest: if the clip is still visually held at a
           // snap point on mouseup, the saved position must be that snap point.
-          const isMultiSelect = currentSelectedIds.size > 1 && currentSelectedIds.has(drag.clipId);
+          const isMultiSelect = currentSelectedIds.size > 1;
 
           let finalStartTime: number;
           let timeDelta: number;
@@ -537,7 +547,6 @@ export function useClipDrag({
             selectedCount: currentSelectedIds.size,
             selectedIds: [...currentSelectedIds],
             dragClipId: drag.clipId,
-            hasDragClip: currentSelectedIds.has(drag.clipId),
             timeDelta,
             finalStartTime,
             finalTrackId,
@@ -567,7 +576,7 @@ export function useClipDrag({
               includeLinked: !drag.altKeyPressed,
               includeGroups: !drag.altKeyPressed,
               excludeClipIds: allExcludedIds,
-              getPositionWithResistance: (clipId, startTime, trackId, duration, excludeClipIds) =>
+              getPositionWithResistance: (clipId, startTime, trackId, duration, excludeClipIds, clipsAfterOverwrite) =>
                 getPositionWithResistance(
                   clipId,
                   startTime,
@@ -575,6 +584,7 @@ export function useClipDrag({
                   duration,
                   undefined,
                   excludeClipIds ? [...excludeClipIds] : undefined,
+                  clipsAfterOverwrite,
                 ),
             });
             const operationPlan = createResolvedClipMoveOperationPlan(

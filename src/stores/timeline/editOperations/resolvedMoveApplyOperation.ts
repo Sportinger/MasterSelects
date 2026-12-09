@@ -1,6 +1,7 @@
 import { endBatch, startBatch } from '../../historyStore';
 import { cleanupDeletedClipResources } from '../deletedClipResources';
 import { createTimelineTrackForType, insertTimelineTrack } from '../trackSlice';
+import { refuseNewClipOverlap } from './clipOverlapGuard';
 import { applyMoveClipsOperation } from './moveOperations';
 import { applyResolvedMoveOverlapTrims } from './moveOverlapTrim';
 import {
@@ -50,6 +51,8 @@ export function applyResolvedMoveClipsOperation(
     }
 
     const trimResult = applyResolvedMoveOverlapTrims(moveResult.clips, operation.resolvedMoves);
+    const refusal = refuseNewClipOverlap(operationId, options.source, previousClips, trimResult.clips, get().tracks);
+    if (refusal) return refusal;
     const prunedTransitions = pruneInvalidClipTransitions(trimResult.clips);
     const changedClipIds = uniqueIds([
       ...moveResult.changedClipIds,
@@ -120,6 +123,8 @@ export function applyResolvedMoveClipsOperation(
   }
 
   const trimResult = applyResolvedMoveOverlapTrims(moveResult.clips, operation.resolvedMoves);
+  const refusal = refuseNewClipOverlap(operationId, options.source, previousClips, trimResult.clips, plannedTracks);
+  if (refusal) return refusal;
   const prunedTransitions = pruneInvalidClipTransitions(trimResult.clips);
   const changedClipIds = uniqueIds([
     ...moveResult.changedClipIds,

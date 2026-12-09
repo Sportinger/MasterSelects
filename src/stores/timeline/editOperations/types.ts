@@ -31,6 +31,7 @@ export type TimelineEditWarningCode =
   | 'track-locked'
   | 'invalid-time'
   | 'invalid-range'
+  | 'clip-overlap'
   | 'no-op'
   | 'unsupported';
 

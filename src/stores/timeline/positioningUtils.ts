@@ -15,13 +15,16 @@ type PositioningUtils = Pick<
   'getSnappedPosition' | 'findNonOverlappingPosition' | 'getPositionWithResistance' | 'trimOverlappingClips'
 >;
 
+/** Times this close are the same place. */
+const ROUNDING_S = 0.0001;
+
 function timeRangesOverlap(
   startA: number,
   durationA: number,
   startB: number,
   durationB: number,
 ): boolean {
-  return startA + durationA > startB && startA < startB + durationB;
+  return startA + durationA > startB + ROUNDING_S && startA < startB + durationB - ROUNDING_S;
 }
 
 function findClosestFreeStartTime(
@@ -53,9 +56,6 @@ function findClosestFreeStartTime(
   }
   return closestStartTime;
 }
-
-/** Times this close are the same place. */
-const ROUNDING_S = 0.0001;
 
 export const createPositioningUtils: SliceCreator<PositioningUtils> = (set, get) => ({
   getSnappedPosition: (clipId: string, desiredStartTime: number, _trackId: string) => {
@@ -226,7 +226,8 @@ export const createPositioningUtils: SliceCreator<PositioningUtils> = (set, get)
   // Apply magnetic resistance at clip edges during drag
   // Returns position with resistance applied, and whether user has "broken through" to force overlap
   // Uses PIXEL-based resistance so it works regardless of clip duration
-  getPositionWithResistance: (clipId: string, desiredStartTime: number, trackId: string, duration: number, zoom?: number, excludeClipIds?: string[]) => {
+  // Audio looks for room in clipsAfterOverwrite when given: sound that is shortened with its picture is out of the way.
+  getPositionWithResistance: (clipId: string, desiredStartTime: number, trackId: string, duration: number, zoom?: number, excludeClipIds?: string[], clipsAfterOverwrite?: readonly TimelineClip[]) => {
     const { clips, tracks, zoom: storeZoom } = get();
     const movingClip = clips.find(c => c.id === clipId);
     const excludeSet = new Set(excludeClipIds || []);
@@ -240,20 +241,18 @@ export const createPositioningUtils: SliceCreator<PositioningUtils> = (set, get)
     }
 
     // Get other clips on the TARGET track (excluding the moving clip, its linked clip, and any excluded clips)
-    const otherClips = clips.filter(c =>
+    const occupyingClips = overlapPolicy === 'avoid' ? clipsAfterOverwrite ?? clips : clips;
+    const otherClips = occupyingClips.filter(c =>
       c.trackId === trackId &&
       c.id !== clipId &&
       !excludeSet.has(c.id) &&
       (movingClip ? c.id !== movingClip.linkedClipId && c.linkedClipId !== clipId : true)
     ).sort((a, b) => a.startTime - b.startTime);
 
-    const desiredEndTime = desiredStartTime + duration;
-
     // Find the clip that would be overlapped
     let overlappingClip: TimelineClip | null = null;
     for (const clip of otherClips) {
-      const clipEnd = clip.startTime + clip.duration;
-      if (!(desiredEndTime <= clip.startTime || desiredStartTime >= clipEnd)) {
+      if (timeRangesOverlap(desiredStartTime, duration, clip.startTime, clip.duration)) {
         overlappingClip = clip;
         break;
       }

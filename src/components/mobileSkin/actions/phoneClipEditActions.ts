@@ -8,9 +8,10 @@ import { finishEditorGesture, runEditorGesture } from '../../../services/project
 import { cancelHistoryBatch, endBatch, startBatch } from '../../../stores/historyStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { TimelineEditResult, TimelineClipMove } from '../../../stores/timeline/editOperations/types';
-import type { TimelineClip } from '../../../types/timeline';
+import { clampEdgeDeltaToNeighbors } from '../../../stores/timeline/helpers/clipTrackRoom';
+import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import {
-  clampTrimExtensionToNextClip, computeTrimTiming, trimOriginalsFromClip, type TrimTimingResult,
+  computeTrimTiming, trimOriginalsFromClip, type TrimTimingResult,
 } from '../../timeline/utils/clipTrimTiming';
 import type { PhoneActionResult } from '../contracts';
 import { findNearestFreeStart, planPhoneMainTrackDrop } from './phoneReorderPlan';
@@ -161,19 +162,13 @@ export function computePhoneTrimTiming(
   edge: 'start' | 'end',
   deltaTime: number,
   clips: readonly TimelineClip[],
+  tracks: readonly TimelineTrack[],
 ): TrimTimingResult {
-  let delta = Number.isFinite(deltaTime) ? deltaTime : 0;
-  if (edge === 'end') {
-    delta = clampTrimExtensionToNextClip(clip, clips, delta);
-  } else if (delta < 0) {
-    let previousEnd = 0;
-    for (const other of clips) {
-      const end = other.startTime + other.duration;
-      if (other.id !== clip.id && other.trackId === clip.trackId && end <= clip.startTime + EPSILON) previousEnd = Math.max(previousEnd, end);
-    }
-    delta = Math.max(delta, previousEnd - clip.startTime);
-  }
-  return computeTrimTiming(clip, edge === 'start' ? 'left' : 'right', trimOriginalsFromClip(clip), delta);
+  const side = edge === 'start' ? 'left' : 'right';
+  const linked = clip.linkedClipId ? clips.find((other) => other.id === clip.linkedClipId) : undefined;
+  const delta = clampEdgeDeltaToNeighbors([clip, ...(linked ? [linked] : [])].map((member) => ({ clip: member, edge: side })),
+    clips, tracks, Number.isFinite(deltaTime) ? deltaTime : 0);
+  return computeTrimTiming(clip, side, trimOriginalsFromClip(clip), delta);
 }
 
 /** Commits a trim gesture as ONE trim-clip operation. */

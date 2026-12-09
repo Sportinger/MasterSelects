@@ -98,7 +98,7 @@ Restore batching, nested-keyframe publication, tracking-metadata cloning, and tr
 - Waveforms support compact, detailed, and spectral timeline display modes.
 - Volume keyframe rows and inline curve axes display gain in dB: unity is `0.0 dB`, half gain is `-6.0 dB`, and silence is `-∞ dB`. Stored keyframes and curve geometry still use linear gain; opacity and scale retain percentage labels.
 - Audio Focus mode expands audio lanes and compacts video lanes without switching to a separate editor window.
-- Linked audio follows video movement unless moved independently with `Alt` drag.
+- Linked audio follows video movement unless moved independently with `Alt` drag. `Alt` moves only the clip you drag, even when its partner is selected too; with several linked pairs selected it moves their pictures or their sounds, whichever side you drag.
 - Default layout includes one audio track named `Audio`.
 
 ## Track management

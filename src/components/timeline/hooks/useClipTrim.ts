@@ -8,7 +8,9 @@ import type { ClipTrimState } from '../types';
 import type { TimelineEditOperation, TimelineEditResult } from '../../../stores/timeline/editOperations/types';
 import type { TimelineToolId, TimelineToolPreview, TimelineToolPreviewGhostRange } from '../../../stores/timeline/types';
 import { MIN_CLIP_DURATION } from '../timelineRenderConstants';
-import { clampTrimExtensionToNextClip, computeTrimTiming, trimOriginalsFromClip } from '../utils/clipTrimTiming';
+import { clampEdgeDeltaToNeighbors } from '../../../stores/timeline/helpers/clipTrackRoom';
+import { collectTrimGestureEdges } from '../utils/clipTrimScope';
+import { computeTrimTiming, trimOriginalsFromClip } from '../utils/clipTrimTiming';
 import { createTimelineMouseMoveScheduler } from '../utils/clipDragMouseMoveScheduler';
 import { isTimelineSnappingActive } from '../utils/timelineSnappingModifiers';
 import { isFrameLockedClip, quantizeTimeToFrame } from '../../../utils/timelineFrameQuantization';
@@ -425,17 +427,15 @@ export function useClipTrim({
             threshold: trimSnapThreshold,
           },
         );
-        if (rollLimits && (activeTimelineToolId === 'select' || activeTimelineToolId === 'edge-trim')) {
-          const delta = Math.min(rollLimits.max, Math.max(rollLimits.min, adjusted.delta));
-          return { delta, snapTime: delta === adjusted.delta ? adjusted.snapTime : null };
-        }
-        if (trim.edge !== 'right' || (activeTimelineToolId !== 'select' && activeTimelineToolId !== 'edge-trim')) return adjusted;
-        let delta = clampTrimExtensionToNextClip({ ...trimClip,
-          startTime: trim.originalStartTime, duration: trim.originalDuration }, clipMap.values(), adjusted.delta);
-        const linked = trimClip.linkedClipId ? clipMap.get(trimClip.linkedClipId) : undefined;
-        if (linked && shouldIncludeLinkedTrim(trimClip, selectedClipIds, trim.singleClip === true)) {
-          delta = clampTrimExtensionToNextClip(linked, clipMap.values(), delta);
-        }
+        // Ripple and rolling edits move the neighbours themselves.
+        if (activeTimelineToolId === 'ripple-trim' || activeTimelineToolId === 'rolling-edit') return adjusted;
+        const trimsSelection = activeTimelineToolId !== 'rate-stretch';
+        const wanted = rollLimits ? Math.min(rollLimits.max, Math.max(rollLimits.min, adjusted.delta)) : adjusted.delta;
+        const delta = clampEdgeDeltaToNeighbors(collectTrimGestureEdges(trimClip, trim.edge, clipMap, {
+          followerClipIds: trimsSelection && trim.singleClip !== true ? trim.followerClipIds : undefined,
+          rollClipIds: trimsSelection ? trim.rollClipIds : undefined,
+          includeLinked: shouldIncludeLinkedTrim(trimClip, selectedClipIds, trim.singleClip === true),
+        }), clipMap.values(), tracks, wanted);
         return { delta, snapTime: delta === adjusted.delta ? adjusted.snapTime : null };
       };
       const publishesToolPreview = activeTimelineToolId === 'ripple-trim' ||

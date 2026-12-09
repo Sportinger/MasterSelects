@@ -125,10 +125,10 @@ describe('phone clip edit actions', () => {
   it('trims an edge with one trim-clip operation, clamped to the neighbour', () => {
     const state = useTimelineStore.getState();
     const clipB = state.clips.find((clip) => clip.id === 'b')!;
-    const timing = computePhoneTrimTiming(clipB, 'start', -5, state.clips);
+    const timing = computePhoneTrimTiming(clipB, 'start', -5, state.clips, state.tracks);
     expect(timing.newStartTime).toBe(2);
 
-    const shorter = computePhoneTrimTiming(clipB, 'end', -1, state.clips);
+    const shorter = computePhoneTrimTiming(clipB, 'end', -1, state.clips, state.tracks);
     expect(commitPhoneClipTrim('b', shorter)).toEqual({ ok: true });
     const trimmed = useTimelineStore.getState().clips.find((clip) => clip.id === 'b')!;
     expect(trimmed.duration).toBeCloseTo(2);

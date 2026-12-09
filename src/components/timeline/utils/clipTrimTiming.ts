@@ -125,22 +125,3 @@ export function trimOriginalsFromClip(clip: TimelineClip): TrimOriginals {
     outPoint: clip.outPoint,
   };
 }
-
-/** Selection/edge trim stops at the next occupied interval, never at its own
- * retained source window. Ripple/overwrite callers intentionally skip this cap.
- */
-export function clampTrimExtensionToNextClip(
-  clip: Pick<TimelineClip, 'id' | 'trackId' | 'startTime' | 'duration'>,
-  clips: Iterable<Pick<TimelineClip, 'id' | 'trackId' | 'startTime'>>,
-  delta: number,
-): number {
-  if (delta <= 0) return delta;
-  const originalEnd = clip.startTime + clip.duration;
-  let result = delta;
-  for (const candidate of clips) {
-    if (candidate.id !== clip.id && candidate.trackId === clip.trackId && candidate.startTime >= originalEnd - 1e-4) {
-      result = Math.min(result, Math.max(0, candidate.startTime - originalEnd));
-    }
-  }
-  return result;
-}

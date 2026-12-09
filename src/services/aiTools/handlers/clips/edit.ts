@@ -5,6 +5,7 @@ import {
   captureMutationEntitySnapshot,
   describeMutationEntities,
 } from '../mutationEntityResults';
+import { clipEditFailure } from '../clipOverlapRefusal';
 import type { TimelineStore } from './runtime';
 
 export async function handleMoveClip(
@@ -54,10 +55,7 @@ export async function handleMoveClip(
   });
 
   if (!moveResult.success) {
-    return {
-      success: false,
-      error: moveResult.warnings.map((warning) => warning.message).join(' '),
-    };
+    return clipEditFailure(moveResult);
   }
 
   return {
@@ -108,10 +106,7 @@ export async function handleTrimClip(
   });
 
   if (!trimResult.success) {
-    return {
-      success: false,
-      error: trimResult.warnings.map((warning) => warning.message).join(' '),
-    };
+    return clipEditFailure(trimResult);
   }
 
   // Visual feedback: trim highlight at the changed edge
@@ -242,10 +237,7 @@ export async function handleReorderClips(
   });
 
   if (!reorderResult.success) {
-    return {
-      success: false,
-      error: reorderResult.warnings.map((warning) => warning.message).join(' '),
-    };
+    return clipEditFailure(reorderResult);
   }
 
   return {
