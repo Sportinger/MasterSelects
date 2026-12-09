@@ -1323,10 +1323,15 @@
 
 .audio-edit-stack-title {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   color: var(--text-secondary);
   font-size: 11px;
   min-width: 0;
+}
+
+.audio-edit-stack-title > span {
+  white-space: nowrap;
 }
 
 .audio-edit-stack-actions,
@@ -1334,6 +1339,35 @@
   display: flex;
   gap: 4px;
   flex: 0 0 auto;
+}
+
+/* A narrow Properties panel cannot hold the counts and five buttons in one row:
+   wrap the buttons under the counts instead of letting them cover each other. */
+.audio-edit-stack-header {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.audio-edit-stack-actions,
+.audio-edit-detail-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.audio-edit-stack-actions .btn,
+.audio-edit-detail-actions .btn {
+  white-space: nowrap;
+}
+
+.audio-edit-stack-tab button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.audio-edit-stack-tab button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .audio-edit-preview-status {

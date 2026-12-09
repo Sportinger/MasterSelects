@@ -1,3 +1,4 @@
+import { formatAudioParamLabel as formatParamLabel } from '../../../utils/audioParamLabel';
 import { getParamControlMeta } from './audioEffectParamMeta';
 import { useState, type ReactNode } from 'react';
 import { EffectCard } from './EffectCard';
@@ -63,14 +64,6 @@ export interface AudioEffectStackControlProps {
   onReorderEffect: (effectId: string, newIndex: number) => void;
 }
 
-function formatParamLabel(paramName: string): string {
-  return paramName
-    .replace(/Db\b/g, ' dB')
-    .replace(/Hz\b/g, ' Hz')
-    .replace(/Ms\b/g, ' ms')
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/^./, char => char.toUpperCase());
-}
 
 function getAudioEffectValue(
   effect: AudioEffectInstance,

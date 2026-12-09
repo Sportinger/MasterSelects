@@ -6,6 +6,7 @@ import {
 } from '../../../engine/audio/eq/AudioEqDefaults';
 import { normalizeAudioEqParams } from '../../../engine/audio/eq/AudioEqLegacy';
 import { getAudioEffectParamPathValue } from '../../../utils/audioEffectParamPath';
+import { formatAudioParamLabel } from '../../../utils/audioParamLabel';
 
 type TimelineHeaderEffectClip = {
   effects?: Array<{ id: string; type?: string; name: string; params: Record<string, unknown> }>;
@@ -39,11 +40,6 @@ const AUDIO_EQ_PARAM_ORDER: Record<string, number> = {
   releaseMs: 8,
 };
 
-function prettifyParamName(paramName: string): string {
-  return paramName
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/^./, (char) => char.toUpperCase());
-}
 
 export function parseTimelineEffectProperty(prop: string): ParsedTimelineEffectProperty | null {
   const parts = prop.split('.');
@@ -77,7 +73,7 @@ function getEqParamLabel(paramName: string): string {
   if (lastSegment === 'attackMs') return 'Attack';
   if (lastSegment === 'releaseMs') return 'Release';
   if (lastSegment === 'slopeDbPerOct') return 'Slope';
-  return prettifyParamName(lastSegment);
+  return formatAudioParamLabel(lastSegment);
 }
 
 export function getDefaultAudioEqTimelineValue(paramName: string, fallbackFrequencyHz: number): number {
