@@ -37,6 +37,7 @@ import {
   buildTimelineTrackHostGeometrySnapshot,
   buildTimelineTrackRangeShellRect,
 } from './utils/timelineTrackGeometryAdapter';
+import { narrowClipTrimHandleWidth, trimEdgeAtClipOffset, trimEdgeTouchSlopPx, TRIM_TOUCH_SLOP_PX } from './utils/timelineNarrowClip';
 import {
   type TimelinePaintFadeVisuals,
 } from '../../timeline';
@@ -321,7 +322,8 @@ function TimelineTrackComponent({
     clipStemSeparationJobs,
     activeTimelineToolId,
     clipRenameId,
-    hoveredClipId,
+    // A finger has no hover: on a touch screen the selected clip of this track keeps its edit handles.
+    hoveredClipId: hoveredClipId ?? (trimEdgeTouchSlopPx() > 0 ? allTrackClips.find((clip) => selectedClipIds.has(clip.id))?.id ?? null : null),
     getClipFadeVisualState,
   });
   const geometryPreviewClips = useMemo(
@@ -410,6 +412,13 @@ function TimelineTrackComponent({
     pixelToTime,
     setHoveredClipId,
     trackId: track.id,
+    touchTrim: track.locked ? undefined : { start: onTrimStart, edgeAt: (clientX, rowEl, clipId, pointerType) => {
+      const body = timelineClipGeometryById.get(clipId)?.bodyRect;
+      if (!body) return null;
+      const handleWidth = narrowClipTrimHandleWidth(body.width, CLIP_SHELL_HANDLE_WIDTH_PX);
+      const offset = clientX - rowEl.getBoundingClientRect().left - body.x;
+      return trimEdgeAtClipOffset(offset, body.width, handleWidth, pointerType === 'touch' ? TRIM_TOUCH_SLOP_PX : 0);
+    } },
   });
   useEffect(() => {
     return () => {
@@ -425,6 +434,7 @@ function TimelineTrackComponent({
       activeShellSlotCounts,
     });
   }, [activeShellSlotCounts, domControlClips.length, track.id]);
+  const trimTouchSlopPx = trimEdgeTouchSlopPx();
   const getClipShellGeometry = (clip: typeof clips[number]): ClipInteractionShellGeometry => {
     return buildTimelineTrackClipShellGeometry({
       clip,
@@ -437,6 +447,7 @@ function TimelineTrackComponent({
       clipVerticalInsetPx: CLIP_SHELL_VERTICAL_INSET_PX,
       shellHandleWidthPx: CLIP_SHELL_HANDLE_WIDTH_PX,
       fadeHandleSizePx: CLIP_SHELL_FADE_HANDLE_SIZE_PX,
+      trimTouchSlopPx,
       fade: getClipFadeVisualState(clip),
     });
   };

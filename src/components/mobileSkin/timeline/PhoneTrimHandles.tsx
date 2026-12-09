@@ -12,6 +12,7 @@ import { sanitizeTimelineFrameRate } from '../../../utils/timelineFrameQuantizat
 import { PHONE_M1_TEST_IDS } from '../contracts';
 import { commitPhoneClipTrim, computePhoneTrimTiming } from '../actions/phoneClipEditActions';
 import { usePhoneUiStore } from '../state/phoneUiStore';
+import { trimEdgeInwardReachPx } from '../../timeline/utils/timelineNarrowClip';
 
 export const PHONE_TRIM_HIT_WIDTH = 44;
 
@@ -48,6 +49,10 @@ export function PhoneTrimHandles({ clip, zoom, laneHeight, windowStart, windowEn
     { edge: 'end', time: end },
   ];
   const hitHeight = Math.max(44, laneHeight + 8);
+  // Half the target lies outside the edge; inside, it reaches at most a third of a short clip, so its
+  // middle stays a move target (the editor's rule, trimEdgeInwardReachPx).
+  const outside = PHONE_TRIM_HIT_WIDTH / 2;
+  const inside = trimEdgeInwardReachPx(clip.duration * zoom, 0, outside);
 
   const onKeyDown = (edge: 'start' | 'end') => (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -72,8 +77,9 @@ export function PhoneTrimHandles({ clip, zoom, laneHeight, windowStart, windowEn
             data-phone-trim-edge={edge}
             data-clip-id={clip.id}
             style={{
-              left: time * zoom - PHONE_TRIM_HIT_WIDTH / 2,
-              width: PHONE_TRIM_HIT_WIDTH,
+              left: time * zoom - (edge === 'start' ? outside : inside),
+              width: outside + inside,
+              ...(edge === 'start' ? { paddingRight: inside } : { paddingLeft: inside }),
               top: (laneHeight - hitHeight) / 2,
               height: hitHeight,
             }}

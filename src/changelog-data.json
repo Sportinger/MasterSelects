@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-09",
+    "type": "fix",
+    "title": "MasterSelects 3.7.4",
+    "description": "Undo: Ctrl+Z no longer steps through track heights, zoom, panel layout or a prompt draft, it undoes the last edit; dragging a divider adds no empty step; a fade drawn with a finger, a new subcomposition and linked clips undo as one step. AI chat: when a model is not available on this server, the chat says so in one sentence instead of raw error text; signed-in users move on to the next model, guests are asked to sign in; the start page says Sign in to use AI chat instead of a general failure. Toolbar: the save status and the Share button no longer share one style hook, so keyboard focus returns to the right control."
+  },
+  {
+    "date": "2026-12-09",
     "type": "new",
     "title": "MasterSelects 3.7.3",
     "description": "Agent access: describeClip, setClipProperties, setKeyframes and createClip give every clip type one checked property surface; lights and imported-model materials can be set and keyframed; captureFrame and getFramesAtTimes also work in a hidden tab and wait until every video layer shows the asked moment; listLocalFiles and importLocalFiles are open through the Native Helper only. Shared projects: Keep this version makes an older version the newest for everyone as one shared edit that Ctrl+Z takes back. Projects: when a save fails because the browser storage is full, the save status says Storage full and what helps, and it warns below 1 GB free. Preview: a paused jump within the same clip keeps the last picture instead of flashing black. 3D: meshes show roughness, metallic and emission in the fast renderer with a highlight per light; only projects that set these values look different. Privacy: the database clears the device id of every error report, also when an older deployment sends one."
