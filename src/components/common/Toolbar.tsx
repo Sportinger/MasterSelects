@@ -20,6 +20,7 @@ import { useEngineStore } from '../../stores/engineStore';
 import { SettingsDialog } from './SettingsDialog';
 import { SavedToast } from './SavedToast';
 import { ToolbarSaveStatus } from './toolbar/ToolbarSaveStatus';
+import { ToolbarPreviousVersion } from './toolbar/ToolbarPreviousVersion';
 import { ToolbarActivity } from './toolbar/ToolbarActivity';
 import { PresencePeople } from '../collab/PresencePeople';
 import { DEV, useChatStore } from '../../stores/chatStore';
@@ -443,6 +444,7 @@ export function Toolbar({
         <ToolbarSavePermanently status={permanentSave} onOpen={() => setShowSavePermanently(true)} />
         <ToolbarActivity />
         <ToolbarSaveStatus onSave={() => { void projectActions.handleSave(); }} onSaveAs={projectActions.handleSaveAs} onExportArchive={() => setShowSavePermanently(true)} />
+        <ToolbarPreviousVersion />
         <PresencePeople dev={devChat} />
         <ToolbarShare />
         <ToolbarWriteAccess />

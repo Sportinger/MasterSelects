@@ -29,7 +29,7 @@ A preview of another composition plays along with the timeline when that composi
 
 **Output → New Output Window** opens the picture in its own window. Drag it to the projector and make it full screen. After a reload the editor connects to it again.
 
-For several projectors, slices and warping: **Output → Open Output Manager** ([Output menu](./UI-Panels.md#output-menu-details)).
+For several projectors, slices and warping: **Output → Open Output Manager** ([Output menu](./UI-Panels-Internals.md#output-menu-details)).
 
 ## Source Monitor
 

@@ -23,7 +23,8 @@ function describeWriter(state: WriterHandoverState): string {
 /** Null when this tab writes, nothing is open, or the browser cannot tell where the project was last edited. */
 function readView(): WriteAccessView | null {
   const session = getActiveRepositorySession();
-  if (!session || session.opening.writable) return null;
+  // An older version of a shared project is read-only on purpose; Back to latest ends it.
+  if (!session || session.opening.writable || session.previousVersion?.readOnly) return null;
   const state = getEditorWriterHandover().getSnapshot();
   if (isOpenedElsewhere(session)) return { label: MOVED_PROJECT_ACTION, detail: MOVED_PROJECT_DETAIL, busy: false, notice: state.notice, stale: false };
   if (session.opening.ownershipReason) return null;

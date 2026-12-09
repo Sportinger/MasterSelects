@@ -55,7 +55,7 @@ export class NativeFileStorageService {
         return await this.client.writeFileBinary(fullPath, content);
       }
     } catch (e) {
-      log.error(`Failed to write ${subFolder}/${fileName}:`, e);
+      log.error(`Failed to write file "${fileName}" into ${subFolder}:`, e);
       return false;
     }
   }

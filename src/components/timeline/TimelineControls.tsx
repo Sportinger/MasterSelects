@@ -26,7 +26,7 @@ import { RulerLanesMenu } from './RulerLanesMenu';
 import { MetronomeButton } from './MetronomeButton';
 import { TimelineToolPalette } from './tools/TimelineToolPalette';
 import { TimelineSnappingButton } from './components/TimelineSnappingButton';
-import { useToolbarMenuDismiss } from './hooks/useToolbarMenuDismiss';
+import { useMenuDismiss } from '../../hooks/useMenuDismiss';
 import { AudioExportPipeline } from '../../engine/audio/AudioExportPipeline';
 import { audioRecordingService } from '../../services/audio/AudioRecordingService';
 import { withShortcutHint } from '../../services/shortcutRegistry';
@@ -166,8 +166,8 @@ function TimelineControlsComponent({
   const masterTriggerRef = useRef<HTMLButtonElement>(null);
   const closeViewDropdown = useCallback(() => setViewDropdownOpen(false), []);
   const closeMasterDropdown = useCallback(() => setMasterDropdownOpen(false), []);
-  useToolbarMenuDismiss(viewDropdownOpen, closeViewDropdown, viewDropdownRef, viewTriggerRef);
-  useToolbarMenuDismiss(masterDropdownOpen, closeMasterDropdown, masterDropdownRef, masterTriggerRef);
+  useMenuDismiss(viewDropdownOpen, closeViewDropdown, viewDropdownRef, viewTriggerRef);
+  useMenuDismiss(masterDropdownOpen, closeMasterDropdown, masterDropdownRef, masterTriggerRef);
 
   const handleStaticPreflight = useCallback(() => {
     runAudioExportPreflight(inPoint ?? 0, outPoint ?? duration);

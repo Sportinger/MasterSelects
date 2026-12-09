@@ -24,9 +24,16 @@ The user-facing disclosure lives in the privacy pages. The preference itself is 
 
 ## Operational diagnostics
 
-Operational diagnostics are the error-tracking channel. Unlike product
-analytics they are not opt-out and they carry the actual failure content,
-because their purpose is debugging real sessions. AI-generation lifecycle
+Operational diagnostics are the error-tracking channel. They carry the actual
+failure content, because their purpose is debugging real sessions, but they
+follow the same choice as product analytics: **Settings > General > Privacy >
+Share product usage and error reports**, Do Not Track and Global Privacy Control.
+While that is off, `diagnosticReporter` queues and sends nothing and drops what
+is already queued. Reports carry no device ID, only the tab's session ID; a
+device ID that older builds stored (`ms.diagnostics.device`) is deleted at
+install (`tests/unit/diagnosticReporterPrivacy.test.ts`). The server stores no device
+ID either, even when a tab still running an older build sends one
+(`tests/unit/appDiagnostics.test.ts`); the `device_id` column stays empty. AI-generation lifecycle
 events additionally reference a provider task ID, but the Pages Function accepts
 them only when that task belongs to the signed-in account.
 
@@ -39,20 +46,25 @@ before any other module evaluates. Sources:
   error-level Logger entries (`logger_error`, module as component; errors
   logged before the reporter existed are replayed once at install);
 - React 19 root hooks (`react_render`, `react_caught`, `react_recoverable`)
-  including the component stack;
+  including the component stack, and the root error screen (`react_root_screen`),
+  which reports its crash once instead of a second `react_caught`;
 - failed loads of our own scripts and stylesheets (`resource_error`) and chunk-load
   reloads (`chunk_load`); media, `modulepreload` hints and third-party scripts such as
   the ad-blocked analytics beacon stay warning breadcrumbs;
 - WebGPU uncaptured errors and device loss (`webgpu_uncapturederror`,
   `webgpu_device_lost`);
-- AI-generation lifecycle: provider processing/result, download, import.
+- AI-generation lifecycle: provider processing/result, download, import;
+- a production Codex Direct socket that fails before it opens (`direct_socket`,
+  component `direct-codex`, `reportDirectCodexUnavailable`): a fixed message
+  and the socket event only, never the prompt, so an outage of
+  `/api/direct-codex/ws` is one counted group instead of silent chat errors.
 
 Every runtime event carries message, error name, stack, `filename:line:column`,
 a cross-build fingerprint (normalized message plus top frame, with chunk hashes,
 line numbers, URLs, and IDs removed), a repeat count, page path (path only;
 query strings and fragments are dropped by the client and again by the server,
 the referrer is reduced to its origin), session ID
-(`sessionStorage`), device ID (`localStorage`), app version,
+(`sessionStorage`; no device ID), app version,
 browser/platform/device class, a context object (user agent, viewport, screen,
 CPU and RAM hints, JS heap, connection, online/visibility, uptime, WebGPU
 adapter, storage estimate) and the last 30 console/log breadcrumbs.
@@ -60,6 +72,30 @@ On Chromium the context also carries the user-agent client hints that the
 frozen user agent hides (`userAgentData.platformVersion`, `model`,
 `architecture`, `bitness`, `fullVersionList`), so Windows 10/11, the macOS
 version and the Android model are known.
+
+**No names.** Before a report is queued, the reporter masks message, stack, breadcrumbs and context
+(`src/services/diagnostics/diagnosticNameMask.ts`) in two layers:
+
+1. *Known names, exactly.* `installDiagnosticKnownNames` (`diagnosticKnownNames.ts`, started in
+   `editorBoot.ts`) supplies the names of media files and their paths, folders, compositions, clips, tracks and
+   the project. They are replaced as whole words, longest first, with and without extension (`<file>.mov`,
+   `<name>`); names under 3 characters and defaults such as "Video 1" are skipped. The list is cached and rebuilt
+   when the stores change; a failing supplier never stops a report.
+2. *Patterns, for what the project does not know.* A file token takes every word before it back to the last
+   word of the message ("decode", "write", "failed", "Datei", ...) or a separator, so `Failed to decode Mein
+   Interview 3.mp4` becomes `Failed to decode <file>.mp4`; prepositions and nouns are masked with the name.
+   Quoted names after clip, file, project, source and similar words become `"<name>"` even without extension;
+   paths (also with spaces and drive letters) become `<path>/`; `name`, `title`, `label`, `fileName`, `path`
+   and similar fields become `<name>` except error class names. Ids, numbers, stack frames, app assets under
+   `/assets/`, codec strings, mime types and the GPU startup data in `context.webgpu` stay.
+
+The interface and the local console keep the names. Log texts that reach reports quote a name after the word
+for it (`file "…"`), which the pattern layer always removes; `diagnosticNameMask.test.ts` checks this for
+the import, project storage and composition modules. `POST /api/analytics/diagnostics` applies the pattern
+layer again for older cached builds (it does not know the project). The fingerprint masks before its other
+normalization, so one failure is one group whatever file it hit, and a message without names keeps its old
+fingerprint. Measured on 2026-12-09 against the stored reports: after the pattern layer alone, no row had a
+word that is not part of the message directly in front of a masked file.
 
 `context.webgpu.startup` (`src/services/diagnostics/gpuStartupProbe.ts`) records
 what WebGPU startup tried: each adapter request with its result (`ok`, `null`,
@@ -91,6 +127,18 @@ dimension, and the detail columns (`message`, `error_name`, `stack`,
 `fingerprint`, `repeat_count`, `page_path`, `session_id`, `device_id`,
 `user_agent`, `country`, `context_json`). Apply `0027` before deploying the
 Pages Functions that write these columns.
+
+Unhandled exceptions in any Pages Function (the middleware or the route behind it)
+are caught in `functions/_middleware.ts`: the request gets `500` JSON
+(`internal_error`, with the request ID) instead of Cloudflare error 1101, and
+`functions/lib/serverFunctionDiagnostics.ts` records one row in the background
+(`waitUntil`; writing it never throws or delays the answer), at most once per
+route and error per minute (KV). The row has component `pages-function`, stage
+`server_function`, failure code `function_exception`, the route path with id-like
+segments masked as `:id` and no query, method, status, error name, the message
+shortened to 300 characters, and the `sourceRevision` read from the deployed
+`build-info.json`. It holds no user agent, IP, country, account, cookies, headers
+or bodies. Successful upgrades (101) and streamed responses pass through untouched.
 
 Fassandra's Stats view shows the aggregates (sources, codes, components,
 platforms, browsers, builds, pages, 14-day trend), the top fingerprints of the
@@ -228,6 +276,8 @@ Migration `0020_product_analytics.sql` creates `product_analytics_events` in the
 
 `POST /api/analytics/events` accepts at most 25 events and 48 KB per request. It enforces same-origin requests, validates identifiers and timestamp skew, re-sanitizes every property, attaches the authenticated account server-side, and returns `202` with accepted/discarded counts.
 
+`INSERT OR IGNORE` skips a row that breaks a `CHECK` or `NOT NULL` constraint exactly like a duplicate, without an error. Every writer that relies on it for idempotency therefore tells the two apart: diagnostics validate rows first and insert row by row after a refused batch (`functions/lib/appDiagnosticEvents.ts`); the Fast V2 turn binding checks profile and revision first and answers a row that is still missing with `binding_rejected` (422) instead of a conflict (`functions/lib/hostedAgent/billing.ts`); the Stripe webhook counts zero changes as a duplicate only while the event's row is stored, and otherwise answers 500 so Stripe retries, and records a server error (`functions/api/stripe/webhook.ts`). The other uses (product analytics, guest welcome credit, website credit offer, developer chat) write only validated or constant values and read the outcome back.
+
 Apply the migration before deploying Pages Functions that write or query the table:
 
 ```bash
@@ -309,7 +359,9 @@ Signed-in activity is attributed through the server-side account ID. Anonymous u
 
 Targeted coverage is in `tests/unit/productAnalytics.test.ts`, `tests/unit/productAnalyticsAdmin.test.ts`, `tests/unit/appDiagnostics.test.ts`, `tests/unit/historyAnalytics.test.ts`, and `tests/unit/EditableDraggableNumber.test.tsx`. It verifies property minimization, semantic edit classification, control metadata, authenticated attribution, server-side re-sanitization, foreign-origin rejection, diagnostic task ownership, runtime failure detail storage and truncation, fingerprint stability, failure classification, platform detection, one-event-per-gesture history boundaries, and numeric-control commit semantics. A local end-to-end check should additionally POST through the Vite proxy and read the resulting D1 row to prove that content-bearing fields were removed.
 
-Report-only CSP observations remain stored for security review but are excluded from runtime failure totals, breakdowns, trends, recent errors and build comparisons. The filter also recognizes historical records through their stored disposition. Enforced CSP violations remain included; an absent disposition is not assumed to prove blocking.
+Report-only CSP observations remain stored for security review but are excluded from runtime failure totals, breakdowns, trends, recent errors, build comparisons and `scripts/prod-error-ledger.mjs` (`reportOnlyCspDiagnosticSql` in `functions/lib/diagnosticTraffic.ts`). They are stored with outcome `failed` and failure code `csp_report_only`; the filter also recognizes historical records through their stored disposition. Enforced CSP violations (`csp_violation`) remain included; an absent disposition is not assumed to prove blocking.
+
+From 30 October to 9 December 2026 every CSP report was lost: the route wrote outcome `reported`, which the table's CHECK does not allow, and `INSERT OR IGNORE` skips such a row without an error. `insertAppDiagnosticEvents` therefore checks each row against `APP_DIAGNOSTIC_COLUMN_VALUES` (the CHECK lists of migration 0025) before writing, counts and logs rejected rows, writes the rest, and falls back to row-by-row writes when a batch throws. `tests/unit/diagnosticWritersSchema.test.ts` runs the writers of `app_diagnostic_events` and `product_analytics_events` against SQLite with all migrations applied (`tests/helpers/migratedD1.ts`), because the hand-written database fakes never check the schema.
 
 
 ### Unavailable preference storage

@@ -45,7 +45,7 @@ function audioClip(): TimelineClip {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  useAccountStore.setState({ session: null, user: null });
+  useAccountStore.setState({ billingSummary: null, creditBalance: 0, isInitialized: false, session: null, user: null });
   useSettingsStore.setState({ transcriptionProvider: 'local' });
   useTimelineStore.setState({ clips: [] });
 });
@@ -68,10 +68,10 @@ describe('hosted-only transcription boundary', () => {
       const fetchMock = vi.fn<typeof fetch>();
       vi.stubGlobal('fetch', fetchMock);
       useAccountStore.setState({ session: null, user: null });
-      useSettingsStore.setState({ transcriptionProvider: provider });
       useTimelineStore.setState({ clips: [audioClip()] });
 
-      await transcribeClip('seeded-clip', 'de');
+      // tests/setup.ts mocks the settings store, so the choice is passed explicitly.
+      await transcribeClip('seeded-clip', 'de', { provider });
 
       const directProviderRequests = fetchMock.mock.calls.filter(([input]) => (
         directProviderOrigins.some((origin) => String(input).startsWith(origin))
@@ -80,6 +80,46 @@ describe('hosted-only transcription boundary', () => {
       expect(useTimelineStore.getState().clips[0]).toMatchObject({
         transcriptMessage: SIGNED_OUT_HOSTED_TRANSCRIPTION_MESSAGE,
         transcriptProgress: 0,
+        transcriptStatus: 'error',
+      });
+    },
+  );
+
+  it('keeps Local Whisper local with a guest session and no credits', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    useAccountStore.setState({
+      billingSummary: { creditBalance: 0 } as never,
+      creditBalance: 0,
+      isInitialized: true,
+      session: { authenticated: false, guest: true } as never,
+    });
+    useTimelineStore.setState({ clips: [audioClip()] });
+
+    await transcribeClip('seeded-clip', 'de', { provider: 'local' });
+
+    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes('/api/ai/'))).toEqual([]);
+    expect(useTimelineStore.getState().clips[0].transcriptMessage ?? '').not.toMatch(/credits/i);
+  });
+
+  it.each(signedOutProviderCases)(
+    'blocks %s before any upload when the guest session has no credits',
+    async (provider) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      vi.stubGlobal('fetch', fetchMock);
+      useAccountStore.setState({
+        billingSummary: { creditBalance: 0 } as never,
+        creditBalance: 0,
+        isInitialized: true,
+        session: { authenticated: false, guest: true } as never,
+      });
+      useTimelineStore.setState({ clips: [audioClip()] });
+
+      await transcribeClip('seeded-clip', 'de', { provider });
+
+      expect(fetchMock.mock.calls.filter(([input]) => String(input).includes('/api/ai/'))).toEqual([]);
+      expect(useTimelineStore.getState().clips[0]).toMatchObject({
+        transcriptMessage: expect.stringMatching(/No MasterSelects credits left.*Local Whisper/),
         transcriptStatus: 'error',
       });
     },

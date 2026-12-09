@@ -41,6 +41,7 @@ import {
 import { buildAIStudioGenerationRequest } from './AIStudioGenerationRequest';
 import { buildAIStudioModelPatch } from './AIStudioModelDefaults';
 import '../flashboard/FlashBoard.css';
+import { useMenuDismiss } from '../../../hooks/useMenuDismiss';
 
 type GenerationPopover = 'model' | 'aspect' | 'imageSize' | 'duration' | 'mode';
 type ModelCategory = 'all' | 'image' | 'video' | 'audio';
@@ -277,14 +278,9 @@ export function AIStudioGenerationBar() {
     resizeChatInput(chatInputRef.current);
   }, [composer.draftPrompt, resizeChatInput]);
 
-  useEffect(() => {
-    if (!activePopover) return undefined;
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (!barRef.current?.contains(event.target as Node)) setActivePopover(null);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePointer);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer);
-  }, [activePopover]);
+  const closeActivePopover = useCallback(() => setActivePopover(null), []);
+  // Escape closes the open popover and returns focus to the control that opened it.
+  useMenuDismiss(activePopover !== null, closeActivePopover, barRef);
 
   useEffect(() => () => {
     if (copiedResetRef.current !== null) window.clearTimeout(copiedResetRef.current);

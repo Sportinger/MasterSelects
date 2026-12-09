@@ -11,14 +11,13 @@ import { startProjectLoadMeasurement } from '../../load/projectLoadTelemetry';
 import { Logger } from '../../../logger';
 import { activateRepositoryProjection } from '../transaction/editorProjectionActivation';
 import { startScheduledLinkedMediaConnection } from '../transaction/editorLinkedMediaConnection';
-import { captureEditorProjectDomains, flushEditorRepositoryViews, readEditorRepositoryWorkspace, installEditorRepositorySession, getEditorRepositorySourceVersion, applyEditorRepositoryResult } from '../transaction/editorRepositorySession';
+import { captureEditorProjectDomains, decodeEditorProject, flushEditorRepositoryViews, readEditorRepositoryWorkspace, installEditorRepositorySession, getEditorRepositorySourceVersion, applyEditorRepositoryResult } from '../transaction/editorRepositorySession';
 import { holdEditorContentPublication, publishEditorContentProjection } from '../transaction/editorPublication';
 import { createRepositoryDomainPublication } from '../artifacts/createRepositoryDomainPublication';
 import { prepareArtifactSourceVersion } from '../artifacts/prepareArtifactSourceVersion';
 import { setRepositoryDomainPublication } from '../artifacts/RepositoryDomainPublication';
 import { createWorkerRepositoryArtifactStore } from '../artifacts/WorkerRepositoryArtifactStore';
 import { decodeAggregate, entityKey } from '../domains/jsonBoundary';
-import { decodeProjectDomains } from '../domains/projectDomains';
 import { PROJECT_FOLDERS } from '../../core/constants';
 import type { ProjectFile } from '../../types/project.types';
 import { directoryForOpfs } from './repositoryLocations';
@@ -205,7 +204,7 @@ export function readEditorRepositoryProject(): ProjectFile | null {
   const session = getActiveRepositorySession(); if (!session) return null;
   const entities = session.coordinator.getProjection().entities;
   if (decodedProject && decodedProject.entities === entities && decodedProject.workspace === projectWorkspace) return decodedProject.project;
-  const project = decodeProjectDomains(entities, projectWorkspace);
+  const project = decodeEditorProject(entities, projectWorkspace);
   decodedProject = { entities, workspace: projectWorkspace, project };
   return project;
 }
