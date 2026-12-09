@@ -446,6 +446,10 @@ export class MainFallbackRenderHostPort implements RenderHostPort {
     engine.requestNewFrameRender();
   }
 
+  renderFrameNow(): boolean {
+    return engine.renderFrameNow();
+  }
+
   clearVideoCache(): void {
     engine.clearVideoCache();
   }

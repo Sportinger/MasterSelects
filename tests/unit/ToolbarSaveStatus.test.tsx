@@ -138,4 +138,45 @@ describe('toolbar persistent save status', () => {
     expect(onSaveAs).toHaveBeenCalledOnce();
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  it('says plainly that browser storage is full and what helps, instead of the raw browser message', async () => {
+    const { RepositoryError } = await import('../../src/services/project/repository/contracts');
+    openSession('opfs');
+    const onSave = vi.fn();
+    render(<ToolbarSaveStatus onSave={onSave} onSaveAs={vi.fn()} onExportArchive={vi.fn()} />);
+    state.status = { ...state.status, error: new RepositoryError('quota', 'The quota has been exceeded.') };
+    refresh();
+    expect(label()).toBe('Storage full - Browser local');
+    expect(button().title).toMatch(/^Browser storage is full, so your latest changes are not saved\. They are still in this tab\./);
+    expect(button().title).not.toContain('quota has been exceeded');
+    fireEvent.click(button());
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it('warns before a browser-local save fails when little storage is left, and offers Save As', async () => {
+    let free = 300 * 1024 ** 2;
+    vi.stubGlobal('navigator', { storage: { persisted: async () => true, estimate: async () => ({ quota: 10 * 1024 ** 3, usage: 10 * 1024 ** 3 - free }) } });
+    openSession('opfs');
+    const onSaveAs = vi.fn();
+    render(<ToolbarSaveStatus onSave={vi.fn()} onSaveAs={onSaveAs} onExportArchive={vi.fn()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(label()).toBe('Saved - storage almost full');
+    expect(button().title).toContain('about 300 MB left');
+    fireEvent.click(button());
+    expect(onSaveAs).toHaveBeenCalledOnce();
+
+    free = 5 * 1024 ** 3;
+    await act(async () => { await vi.advanceTimersByTimeAsync(31_000); });
+    expect(label()).toBe('Saved - Browser local');
+    vi.unstubAllGlobals();
+  });
+
+  it('does not warn about browser storage for a project in a folder', async () => {
+    vi.stubGlobal('navigator', { storage: { persisted: async () => true, estimate: async () => ({ quota: 100, usage: 99 }) } });
+    openSession('fsa');
+    render(<ToolbarSaveStatus onSave={vi.fn()} onSaveAs={vi.fn()} onExportArchive={vi.fn()} />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(label()).toBe('Saved');
+    vi.unstubAllGlobals();
+  });
 });

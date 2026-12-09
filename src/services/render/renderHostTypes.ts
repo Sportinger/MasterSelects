@@ -128,6 +128,11 @@ export interface RenderHostPort {
    */
   requestCameraRender?(): void;
   requestNewFrameRender(): void;
+  /**
+   * Renders one frame now, without an animation frame, for captures in a hidden tab. False when
+   * nothing was drawn; hosts that cannot render outside their own loop leave it out.
+   */
+  renderFrameNow?(): boolean;
   clearVideoCache(): void;
   clearScrubbingCache(videoSrc?: string, options?: { preserveFrames?: boolean }): void;
   clearCompositeCache(): void;

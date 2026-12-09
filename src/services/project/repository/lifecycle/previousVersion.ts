@@ -1,7 +1,7 @@
 import { Logger } from '../../../logger';
 import type { RevisionMetadata, RepositoryRecord } from '../contracts';
 import { SHARED_CAPABILITY } from '../contracts';
-import { readPreviousVersionPin, resolvePreviousVersion, writePreviousVersionPin, type PreviousVersionPin } from '../persistence/previousVersionPin';
+import { readPreviousVersionPin, resolvePreviousVersion, writeKeepVersionRequest, writePreviousVersionPin, type PreviousVersionPin } from '../persistence/previousVersionPin';
 import { getOpenRepositorySessions, type OpenPreviousVersion, type RepositorySession } from '../RepositorySession';
 import { getEditorRepositorySession } from '../transaction/editorMutationRuntime';
 import { getActiveRepositorySession } from './editorRepositoryLifecycle';
@@ -22,15 +22,15 @@ function currentProjectSession(): RepositorySession | null {
 }
 
 /** Counts the use without names or ids, to see whether people need it. */
-function reportUse(steps: number, shared: boolean): void {
+function reportUse(steps: number, shared: boolean, kept = false): void {
   if (!import.meta.env.PROD) return;
   void import('../../../diagnostics/diagnosticReporter')
     .then(({ reportRuntimeError }) =>
       reportRuntimeError({
         stage: 'project_previous_version',
         component: 'PreviousVersion',
-        message: 'An earlier project version was opened',
-        extra: { steps, shared },
+        message: kept ? 'An earlier version of a shared project was kept' : 'An earlier project version was opened',
+        extra: { steps, shared, kept },
       }),
     )
     .catch(() => {});
@@ -106,4 +106,23 @@ export function readOpenPreviousVersion(
     return null;
   }
   return open;
+}
+
+/**
+ * Makes the older version of a shared project, open read-only on this device, the newest one for
+ * everyone. The project opens again at its newest version; once the room has caught up the way back is
+ * sent as one ordinary shared edit (keepPendingProjectVersion), which Undo takes back.
+ */
+export function keepPreviousProjectVersion(
+  session: RepositorySession | null = currentProjectSession(),
+  afterwards: () => void = reload,
+): boolean {
+  const open = session?.previousVersion;
+  if (!session || !open?.readOnly) return false;
+  writeKeepVersionRequest(session.descriptor.repositoryId, { revisionId: open.revisionId, steps: open.steps });
+  writePreviousVersionPin(session.descriptor.repositoryId, null);
+  log.warn('Keeping an earlier version of a shared project', { steps: open.steps });
+  reportUse(open.steps, true, true);
+  afterwards();
+  return true;
 }

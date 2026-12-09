@@ -15,20 +15,12 @@ import {
   captureRenderHostFrame,
   type PreviewCaptureMode,
 } from './previewCapture';
+import { HIDDEN_TAB_NOT_RENDERING, nextPreviewFrame } from './hiddenTabRender';
 
 function waitForTimeout(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function waitForAnimationFrame(): Promise<number> {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(resolve);
-      return;
-    }
-    setTimeout(() => resolve(performance.now()), 16);
-  });
-}
 
 async function drawDataUrlToCanvas(
   ctx: CanvasRenderingContext2D,
@@ -78,6 +70,7 @@ export async function captureFrameGrid(
   gridCtx.fillRect(0, 0, gridCanvas.width, gridCanvas.height);
 
   const originalPosition = timelineStore.playheadPosition;
+  let hiddenTab = false;
 
   try {
     // Capture each frame
@@ -87,12 +80,17 @@ export async function captureFrameGrid(
       const row = Math.floor(i / columns);
 
       // Move playhead and give nested video providers enough time to settle.
+      // In a hidden tab the browser pauses animation frames; nextPreviewFrame renders directly then.
       timelineStore.setPlayheadPosition(Math.max(0, time));
       renderHostPort.requestRender();
-      await waitForAnimationFrame();
+      const first = await nextPreviewFrame();
       await waitForTimeout(settleMs);
       renderHostPort.requestRender();
-      await waitForAnimationFrame();
+      const second = await nextPreviewFrame();
+      if (first === 'not-rendered' || second === 'not-rendered') {
+        return { success: false, error: HIDDEN_TAB_NOT_RENDERING, data: { frameTime: time, requestedMode: mode, hiddenTab: true } };
+      }
+      hiddenTab ||= second === 'rendered-directly';
 
       const capture = await captureRenderHostFrame(mode);
       if (!capture.success) {
@@ -147,6 +145,7 @@ export async function captureFrameGrid(
         frameCount: times.length,
         gridSize: `${columns}x${rows}`,
         requestedMode: mode,
+        ...(hiddenTab ? { hiddenTab } : {}),
         dataUrl,
       },
     };
