@@ -7,6 +7,7 @@ import {
   type CloudMediaList,
 } from '../../../../../src/collab/media/cloudFormat';
 import { accountIdentity, guestIdentity, isRoomId } from '../../../../lib/collabIdentity';
+import { countCloudTraffic } from '../../../../lib/cloudUsage';
 import {
   abortOriginal,
   cloudMediaKey,
@@ -84,7 +85,17 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     };
     return json(list, { headers: NO_STORE });
   }
-  if (request.method === 'GET' && name !== null) return read(env.DB, bucket, roomId, name, request.headers.get('Range'));
+  // Traffic per room and month, after the answer; a failed count never fails the request.
+  const count = async (up: number, down: number): Promise<void> => {
+    const counted = countCloudTraffic(env.DB, roomId, now, up, down);
+    if (typeof context.waitUntil === 'function') context.waitUntil(counted);
+    else await counted;
+  };
+  if (request.method === 'GET' && name !== null) {
+    const answer = await read(env.DB, bucket, roomId, name, request.headers.get('Range'));
+    if (answer.ok) await count(0, Number(answer.headers.get('Content-Length')) || 0);
+    return answer;
+  }
 
   if (!user || !UPLOADERS.has(role)) return json({ error: user ? 'role' : 'account_required' }, { status: 403 });
   if (request.method === 'PUT') {
@@ -96,6 +107,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       const refused = await uploadRefusal(env.DB, env, roomId, 'original', 0);
       if (refused) return refusal(refused);
       const stored = await putOriginalPart(env.DB, bucket, roomId, name, Number(part), request.body, bytes);
+      if (stored === 'stored') await count(bytes, 0);
       return stored === 'stored' ? json({ ok: true }) : json({ error: stored }, { status: stored === 'not_open' ? 409 : 400 });
     }
     const kind = url.searchParams.get('kind');
@@ -105,6 +117,7 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
     if (refused) return refusal(refused);
     await bucket.put(cloudMediaKey(roomId, kind, name), request.body);
     await recordObject(env.DB, roomId, { name, kind, bytes }, identity.memberId, now);
+    await count(bytes, 0);
     return json({ ok: true });
   }
 

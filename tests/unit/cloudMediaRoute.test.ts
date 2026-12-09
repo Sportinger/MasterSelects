@@ -11,7 +11,7 @@ import { PART_BYTES } from '../../src/collab/media/cloudFormat';
  */
 const ROOM = 'room-0123456789-abcdefgh', ORIGIN = 'https://editor.test', BASE = `${ORIGIN}/api/collab/rooms/${ROOM}/media`;
 const MIGRATIONS = ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects',
-  '0032_cloud_enforcement', '0033_cloud_media'];
+  '0032_cloud_enforcement', '0033_cloud_media', '0034_cloud_media_traffic'];
 const name = (letter: string): string => letter.repeat(43);
 let worker: Miniflare;
 
@@ -71,7 +71,9 @@ const filled = (size: number, seed: number) => Uint8Array.from({ length: size },
 
 describe('media of a shared project in the cloud', () => {
   beforeEach(async () => {
-    for (const table of ['cloud_media_parts', 'cloud_media_objects', 'cloud_projects', 'credit_ledger']) await sql(`DELETE FROM ${table}`);
+    for (const table of ['cloud_media_parts', 'cloud_media_objects', 'cloud_projects', 'credit_ledger', 'cloud_media_traffic']) {
+      await sql(`DELETE FROM ${table}`);
+    }
     await credits('ann', 1000);
   });
 
@@ -124,6 +126,9 @@ describe('media of a shared project in the cloud', () => {
     expect(part.body).toEqual(piece.subarray(1000, 2000));
     expect((await call('vera', { query: `?name=${name('b')}`, headers: { Range: 'bytes=6000-' } })).status).toBe(416);
     expect((await call('vera', { query: `?name=${name('c')}` })).status).toBe(404);
+    // Traffic: one row for the room and month, what went up and what was read; refused and missing reads do not count.
+    const traffic = await (await worker.getD1Database('DB')).prepare('SELECT * FROM cloud_media_traffic').all();
+    expect(traffic.results).toEqual([{ room_id: ROOM, month: expect.stringMatching(/^\d{4}-\d{2}$/), up_bytes: 5000, down_bytes: 6000 }]);
   });
 
   it('refuses what the payer cannot carry for a month, what passes the room limit, and anything while read-only', async () => {

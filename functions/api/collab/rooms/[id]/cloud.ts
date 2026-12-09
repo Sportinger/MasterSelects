@@ -19,6 +19,7 @@ import {
 } from '../../../../lib/cloudStorage';
 import { LEFT_CONTENT_DAYS, readEnforcement, readOnlyDate } from '../../../../lib/cloudEnforcement';
 import { cloudMediaFor } from '../../../../lib/cloudMedia';
+import { readCloudUsage } from '../../../../lib/cloudUsage';
 import { getCreditBalance } from '../../../../lib/credits';
 import { getCurrentUser, json, methodNotAllowed } from '../../../../lib/db';
 import type { AppContext, AppRouteHandler, Env } from '../../../../lib/env';
@@ -73,6 +74,8 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       deleteOn: on && fresh!.unpaid_since && enforce.has('delete') && enforce.has('notify') ? deletionDate(fresh!.unpaid_since).toISOString() : null,
       payNow: payer && fresh!.unpaid_since ? perMonth : null,
       leftContentDays: enforce.has('delete') && enforce.has('notify') ? LEFT_CONTENT_DAYS : null,
+      // What this project uses: storage by kind, credits of this and the last month, traffic. For the sharing dialog.
+      usage: await readCloudUsage(env.DB, roomId, measured, now).catch(() => null),
       ...(mediaOn ? { media: {
         bytes: await storedMediaBytes(env.DB, roomId).catch(() => null),
         originalsOffAt: (fresh as EnforcedRow | null)?.originals_off_at ?? null,

@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import type { AppD1Database } from '../../../functions/lib/env';
 
 /** The real migrations in SQLite behind the D1 interface, so the charge runs through the real spendCredits. */
-export const CLOUD_MIGRATIONS = ['0030_cloud_projects', '0032_cloud_enforcement', '0033_cloud_media'] as const;
+export const CLOUD_MIGRATIONS = ['0030_cloud_projects', '0032_cloud_enforcement', '0033_cloud_media', '0034_cloud_media_traffic'] as const;
 /** `cloud`: the cloud migrations this database has, all by default; fewer to test a database that is behind. */
 export function d1(cloud: readonly string[] = CLOUD_MIGRATIONS): { db: AppD1Database; sqlite: DatabaseSync } {
   const sqlite = new DatabaseSync(':memory:');

@@ -129,5 +129,31 @@ describe('cloud storage in the dialog: costs, switching on, handing the payment 
     expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: media, accounts: ' ann ,cleo' })).body)
       .toMatchObject({ ok: true, view: { tier: 'originals' } });
   });
-});
 
+  it('shows what the project uses: storage by kind, credits of this and the last month, and traffic that costs nothing', async () => {
+    const media = 'review,cloud,cloud-media';
+    grantCredits(sqlite, 'ann', 1000);
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 }, { features: media });
+    const object = sqlite.prepare("INSERT INTO cloud_media_objects VALUES (?, ?, ?, ?, NULL, 'x', '2026-12-15', '2026-12-15')");
+    object.run(ROOM, 'p'.repeat(43), 'preview', 1000);
+    object.run(ROOM, 'i'.repeat(43), 'info', 24);
+    object.run(ROOM, 'o'.repeat(43), 'original', 50_000);
+    sqlite.prepare("INSERT INTO cloud_media_parts VALUES (?, ?, 1, 7000, 'e')").run(ROOM, 'q'.repeat(43));
+    sqlite.prepare("INSERT INTO cloud_media_traffic VALUES (?, '2026-12', 58024, 9000), (?, '2026-11', 0, 12)").run(ROOM, ROOM);
+    // A charge of last month for this room, and one of another room that does not count.
+    const spend = sqlite.prepare(
+      "INSERT INTO credit_ledger (id, user_id, entry_type, amount, balance_after, source, source_id) VALUES (?, 'ann', 'spend', ?, 0, 'cloud-storage', ?)");
+    spend.run('last', -20, `${ROOM}:2026-11`);
+    spend.run('other', -9, 'room-other-0123456789:2026-12');
+    const { body } = await call('cleo', undefined, { features: media });
+    const { usage } = body as { usage: Record<string, unknown> };
+    expect(usage).toMatchObject({
+      storage: { previews: 1024, originals: 57_000 },
+      credits: { lastMonth: 20 },
+      traffic: [{ month: '2026-12', up: 58_024, down: 9000 }, { month: '2026-11', up: 0, down: 12 }],
+      trafficCharged: false,
+    });
+    expect((usage.credits as { thisMonth: number }).thisMonth).toBeGreaterThan(0);
+    expect((usage.storage as { project: number }).project).toBe(2 * GB);
+  });
+});
