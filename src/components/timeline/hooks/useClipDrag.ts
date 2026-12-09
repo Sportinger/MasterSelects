@@ -27,7 +27,7 @@ import {
   resolveClipDragPointerTrackTarget,
   resolveCompatibleClipDragTrackId,
 } from '../utils/clipDragTrackTargeting';
-import { findSweptClipSnap } from '../utils/clipDragSnapping';
+import { findSweptClipSnap, withOriginalPositionSnap } from '../utils/clipDragSnapping';
 import { quantizeClipDragTime } from '../utils/clipDragFrameQuantization';
 import { isTimelineSnappingActive } from '../utils/timelineSnappingModifiers';
 import { useClipDoubleClick } from './useClipDoubleClick';
@@ -263,12 +263,15 @@ export function useClipDrag({
         const rect = timelineRef.current.getBoundingClientRect();
         const previousX = drag.currentX - rect.left + scrollX - drag.grabOffsetX;
         const x = moveEvent.clientX - rect.left + scrollX - drag.grabOffsetX;
+        // On another track the clip moves freely in time too, with the same snapping, resistance and frame
+        // grid as on its own track; its old time position is one more snap point there.
         const changingTrack = newTrackId !== drag.originalTrackId;
-        const rawTime = changingTrack
-          ? drag.originalStartTime
-          : quantizeClipDragTime(drag, currentClipMap, pixelToTime(x), frameRate);
+        const snapTo = changingTrack
+          ? withOriginalPositionSnap(getSnappedPosition, drag.originalStartTime)
+          : getSnappedPosition;
+        const rawTime = quantizeClipDragTime(drag, currentClipMap, pixelToTime(x), frameRate);
 
-        const shouldSnap = !changingTrack && isTimelineSnappingActive(snappingEnabled, moveEvent);
+        const shouldSnap = isTimelineSnappingActive(snappingEnabled, moveEvent);
 
         // First check for edge snapping (only if snapping should be active)
         // Snap hysteresis: once snapped, user must drag SNAP_BREAKOUT_PX pixels to break free
@@ -299,7 +302,7 @@ export function useClipDrag({
 
           // If not held by hysteresis, check for new snap points
           if (!snapped) {
-            const snapResult = getSnappedPosition(drag.clipId, rawTime, newTrackId);
+            const snapResult = snapTo(drag.clipId, rawTime, newTrackId);
             snapped = snapResult.snapped;
             snappedTime = quantizeClipDragTime(drag, currentClipMap, snapResult.startTime, frameRate);
             snapEdgeTime = quantizeClipDragTime(drag, currentClipMap, snapResult.snapEdgeTime, frameRate);
@@ -311,7 +314,7 @@ export function useClipDrag({
                 currentX: x,
                 trackId: newTrackId,
                 pixelToTime,
-                getSnappedPosition,
+                getSnappedPosition: snapTo,
               });
               if (sweptSnapResult) {
                 snapped = true;
@@ -390,18 +393,8 @@ export function useClipDrag({
           findPosition,
         );
         const { overlapClipIds } = groupPlacement;
-        resistedTime = changingTrack ? groupPlacement.primaryStartTime
-          : quantizeClipDragTime(drag, currentClipMap, groupPlacement.primaryStartTime, frameRate);
+        resistedTime = quantizeClipDragTime(drag, currentClipMap, groupPlacement.primaryStartTime, frameRate);
         forcingOverlap = groupPlacement.forcingOverlap;
-        // A vertical move must not silently slide clips to another time or trim
-        // occupied destinations. Keep the source placement when it cannot fit.
-        if (changingTrack && (forcingOverlap || overlapClipIds.length > 0 ||
-          Math.abs(resistedTime - drag.originalStartTime) > CLIP_DRAG_COMMIT_EPSILON_SECONDS)) {
-          newTrackId = drag.originalTrackId;
-          newTrackType = null;
-          resistedTime = drag.originalStartTime;
-          forcingOverlap = false;
-        }
         const timeDelta = resistedTime - (draggedClip?.startTime ?? drag.originalStartTime);
 
         // Calculate time delta for multi-select preview
@@ -538,9 +531,7 @@ export function useClipDrag({
             const draggedClip = currentClipMap.get(drag.clipId);
             timeDelta = finalStartTime - (draggedClip?.startTime ?? drag.originalStartTime);
           }
-          if (finalTrackId === drag.originalTrackId) {
-            finalStartTime = quantizeClipDragTime(drag, currentClipMap, finalStartTime, frameRate);
-          }
+          finalStartTime = quantizeClipDragTime(drag, currentClipMap, finalStartTime, frameRate);
           timeDelta = finalStartTime - (currentClipMap.get(drag.clipId)?.startTime ?? drag.originalStartTime);
 
           log.debug('Multi-select drag check', {
@@ -598,11 +589,7 @@ export function useClipDrag({
               operationPlan,
             );
 
-            const preservesVerticalTiming = finalTrackId === drag.originalTrackId ||
-              resolution.resolvedMoves.every(move =>
-                Math.abs(move.timelineDelta) <= CLIP_DRAG_COMMIT_EPSILON_SECONDS &&
-                !move.resistance.forcingOverlap);
-            if (operationToApply && preservesVerticalTiming) {
+            if (operationToApply) {
               const applyResult = applyTimelineEditOperation(operationToApply, {
                 source: 'ui',
                 historyLabel: isMultiSelect ? 'Move selected clips' : 'Move clip',
