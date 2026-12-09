@@ -283,7 +283,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - A browser without WebGPU can join and edit the timeline, but its preview stays black; the dialog says so beforehand.
 - Joining has two steps: name, then the size of the project and where to keep the copy. The numbers come from the media list in the shared state, which the device receives before it stores anything: files, megabytes that come at once (images estimated) and the most that previews need if everything is played once. Files that are not sent are not counted. Closing the dialog in the second step sends `withdraw`: the room ends the membership if this connection's invitation created it and the person is not connected elsewhere. Closing the whole tab does not.
 - Whoever joins chooses where the own copy is kept: in this browser, or, where the browser can pick folders, in a folder. A folder copy survives cleared browser data: originals received from others go to `Shared media` in the project folder, and the room record holds the guest's secret, so the same guest comes back. A browser copy says after joining that clearing the website data removes it.
-- Save As and folder backups of a shared project are independent projects without the room.
+- Save As, Duplicate, Save permanently and folder backups of a shared project are independent projects without the room; these dialogs say so.
 - A failed attempt names the missing part: the server or nobody with the project (after 20 seconds), or the line to the
   other computer (after 60 seconds).
 - The server admits only editors that encrypt (subprotocol `masterselects-collab-2`). A project shared in a room from

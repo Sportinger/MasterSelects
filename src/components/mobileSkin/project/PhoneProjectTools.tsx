@@ -14,6 +14,7 @@ import { buildPhoneProjectArchive, type PhoneProjectArchive } from './phoneProje
 import {
   currentPhoneRevision, listPhoneProjectVersions, restorePhoneProjectVersion, savePhoneProjectVersion, type PhoneProjectVersion,
 } from './phoneProjectVersions';
+import { SharedCopyNote } from '../../collab/SharedCopyNote';
 import { PHONE_PROJECT_TEST_IDS as IDS } from './phoneProjectTestIds';
 import '../library/PhoneLibrary.css';
 
@@ -110,6 +111,7 @@ export function PhoneProjectTools({ projectOpen }: { projectOpen: boolean }) {
         </button>
       </div>
 
+      {section === 'duplicate' && <SharedCopyNote className="phone-lib__note" />}
       {section === 'duplicate' && (
         <div className="phone-lib__inline">
           <input className="phone-lib__input" aria-label="Name of the copy" data-testid={IDS.duplicateName} value={copyName} maxLength={120}
