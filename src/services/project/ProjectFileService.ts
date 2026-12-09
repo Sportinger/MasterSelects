@@ -1,6 +1,6 @@
 import { repositoryFileHandle, repositoryFileNames, scanRepositoryFiles, copyRepositoryRaw, repositoryDownloadFolder } from './repository/lifecycle/repositoryFiles';
 import { captureRepositoryDomainPublication } from './repository/artifacts/RepositoryDomainPublication';
-import { getActiveRepositorySession, getActiveRepositoryDirectory } from './repository/lifecycle/editorRepositoryLifecycle';
+import { getActiveRepositorySession, getActiveRepositoryDirectory } from './repository/lifecycle/activeRepositorySession';
 import { Logger } from '../logger';
 import { FileStorageService, fileStorageService } from './core/FileStorageService';
 import type { NativeFileStorageService } from './core/NativeFileStorageService';
