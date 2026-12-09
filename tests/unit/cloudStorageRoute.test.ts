@@ -96,4 +96,20 @@ describe('cloud storage in the dialog: costs, switching on, handing the payment 
     expect((await call('bob', { action: 'disable' })).body).toMatchObject({ ok: true, roomTold: true, view: { tier: 'off', payer: null } });
     expect(told).toEqual(['cloud-on', 'cloud-off']);
   });
+
+  it('switches originals on only for managing people who confirm the rights, and counts the media in the size', async () => {
+    const media = 'review,cloud,cloud-media';
+    grantCredits(sqlite, 'ann', 1000);
+    expect((await call('ann', undefined, { features: 'review,cloud' })).body).not.toHaveProperty('media');
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: 'review,cloud' })).body).toMatchObject({ error: 'tier_unavailable' });
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: media })).body).toMatchObject({ error: 'not_in_cloud' });
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 }, { features: media });
+    expect((await call('cleo', { action: 'originals', on: true, rights: true }, { features: media })).body).toEqual({ error: 'manage_required' });
+    expect((await call('ann', { action: 'originals', on: true }, { features: media })).body).toMatchObject({ error: 'rights_required' });
+    sqlite.prepare("INSERT INTO cloud_media_objects VALUES (?, ?, 'preview', ?, NULL, 'x', '2026-12-15', '2026-12-15')").run(ROOM, 'p'.repeat(43), GB);
+    const on = await call('ann', { action: 'originals', on: true, rights: true }, { features: media });
+    expect(on.body).toMatchObject({ ok: true, view: { tier: 'originals', bytes: 3 * GB, creditsPerMonth: 120, media: { bytes: GB, originalsOffAt: null } } });
+    const off = await call('ann', { action: 'originals', on: false }, { features: media });
+    expect(off.body).toMatchObject({ ok: true, view: { tier: 'edit', media: { originalsOffAt: '2026-12-15T10:00:00.000Z' } } });
+  });
 });

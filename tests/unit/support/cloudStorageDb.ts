@@ -5,7 +5,7 @@ import type { AppD1Database } from '../../../functions/lib/env';
 /** The real migrations in SQLite behind the D1 interface, so the charge runs through the real spendCredits. */
 export function d1(): { db: AppD1Database; sqlite: DatabaseSync } {
   const sqlite = new DatabaseSync(':memory:');
-  for (const name of ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects', '0032_cloud_enforcement']) {
+  for (const name of ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects', '0032_cloud_enforcement', '0033_cloud_media']) {
     sqlite.exec(readFileSync(new URL(`../../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   }
   const db = {

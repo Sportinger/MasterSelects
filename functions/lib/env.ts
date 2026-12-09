@@ -1,3 +1,4 @@
+import type { CloudMediaBucket } from './cloudMedia';
 export interface AppD1Statement {
   bind(...values: unknown[]): AppD1Statement;
   all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
@@ -61,6 +62,9 @@ export interface Env {
   COLLAB_FEATURES?: string;
   /** Enforcing the cloud storage deadlines (functions/lib/cloudEnforcement.ts): `lock,notify,delete,mail`, the same parts as the room worker has for this database. */
   CLOUD_ENFORCE?: string;
+  /** Media of shared projects in the cloud (functions/lib/cloudMedia.ts): R2 bucket with EU jurisdiction. */
+  COLLAB_MEDIA?: CloudMediaBucket;
+  CLOUD_MEDIA_MAX_GB?: string;
   COLLAB_RELAY_USAGE?: AppDurableObjectNamespace;
   /** 'on' lets people share projects. Absent: the editor offers no sharing. */
   COLLAB_SHARING?: string;

@@ -214,6 +214,33 @@ export async function measureRoomBytes(env: Pick<Env, 'COLLAB_ROOM'>, roomId: st
   return typeof bytes === 'number' && Number.isFinite(bytes) ? bytes : null;
 }
 
+/** Bytes this room keeps in the media bucket (functions/lib/cloudMedia.ts): complete objects and parts of open uploads. */
+export async function storedMediaBytes(db: AppD1Database, roomId: string): Promise<number> {
+  const done = await db
+    .prepare('SELECT COALESCE(SUM(bytes), 0) AS bytes FROM cloud_media_objects WHERE room_id = ? AND completed_at IS NOT NULL')
+    .bind(roomId)
+    .first<{ bytes: number }>();
+  const open = await db
+    .prepare('SELECT COALESCE(SUM(bytes), 0) AS bytes FROM cloud_media_parts WHERE room_id = ?')
+    .bind(roomId)
+    .first<{ bytes: number }>();
+  return (done?.bytes ?? 0) + (open?.bytes ?? 0);
+}
+
+/**
+ * What a room in the cloud keeps: the project in its room, plus its media in the bucket. Null when the room cannot
+ * say. Without migration 0033 the media count as none, and the log says so.
+ */
+export async function measureCloudBytes(env: Pick<Env, 'COLLAB_ROOM'>, db: AppD1Database, roomId: string): Promise<number | null> {
+  const room = await measureRoomBytes(env, roomId);
+  if (room === null) return null;
+  const media = await storedMediaBytes(db, roomId).catch(error => {
+    console.error('Cloud storage: media bytes could not be read (migration 0033?)', roomId, error);
+    return 0;
+  });
+  return room + media;
+}
+
 export interface CloudStorageDay { measured: number; unmeasured: string[]; billing: CloudBillingRun; operator: OperatorDeletionReport }
 
 /**
@@ -226,7 +253,7 @@ export async function runCloudStorageDay(env: Pick<Env, 'COLLAB_FEATURES' | 'COL
   const rooms = await env.DB.prepare("SELECT room_id FROM cloud_projects WHERE tier != 'off' ORDER BY room_id").all<{ room_id: string }>();
   let measured = 0; const unmeasured: string[] = [];
   for (const { room_id: roomId } of rooms.results ?? []) {
-    const bytes = await measureRoomBytes(env, roomId).catch(error => { console.error('Cloud storage: room could not be measured', roomId, error); return null; });
+    const bytes = await measureCloudBytes(env, env.DB, roomId).catch(error => { console.error('Cloud storage: room could not be measured', roomId, error); return null; });
     if (bytes !== null && await recordCloudProjectSize(env.DB, roomId, bytes, now)) measured++;
     else unmeasured.push(roomId);
   }

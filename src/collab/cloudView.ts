@@ -28,4 +28,9 @@ export interface CloudView {
   payNow?: number | null;
   /** Switching off now: whether this server removes a cloud copy no device confirmed having after some days. */
   leftContentDays?: number | null;
+  /**
+   * Media in the cloud (part `cloud-media`); absent while the server does not offer it. `bytes`: what the media take in
+   * the cloud now. `originalsOffAt`: originals were switched off then; they are removed later, after the other media.
+   */
+  media?: { bytes: number | null; originalsOffAt: string | null };
 }

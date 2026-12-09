@@ -12,13 +12,14 @@ export const COLLAB_FEATURES = {
   chat: 'chat',
   show: 'running a show together',
   cloud: 'keeping a shared project in the cloud',
+  'cloud-media': 'keeping the media of a shared project in the cloud',
 } as const;
 export type CollabFeature = keyof typeof COLLAB_FEATURES;
 /**
  * Parts that are not announced as "In the works" while off: their prices or terms are not confirmed yet.
- * `cloud` (cloud storage) stays unannounced until Roman confirms prices and deadlines.
+ * `cloud` (cloud storage) and `cloud-media` (its media) stay unannounced until Roman confirms prices and deadlines.
  */
-export const UNANNOUNCED_FEATURES: readonly CollabFeature[] = ['cloud'];
+export const UNANNOUNCED_FEATURES: readonly CollabFeature[] = ['cloud', 'cloud-media'];
 /** The parts the Share dialog lists as "In the works": off on this server and announced. */
 export const announcedLater = (on: readonly CollabFeature[]): CollabFeature[] =>
   (Object.keys(COLLAB_FEATURES) as CollabFeature[]).filter(feature => !on.includes(feature) && !UNANNOUNCED_FEATURES.includes(feature));

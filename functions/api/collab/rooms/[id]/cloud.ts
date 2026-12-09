@@ -5,7 +5,7 @@ import {
   disableCloudProject,
   enableCloudProject,
   isCloudStorageEnabled,
-  measureRoomBytes,
+  measureCloudBytes,
   monthlyCredits,
   offerCloudProjectPayment,
   readCloudProject,
@@ -15,15 +15,17 @@ import {
   chargedBytes,
   chargeCloudProjectNow,
   deletionDate,
+  storedMediaBytes,
 } from '../../../../lib/cloudStorage';
 import { LEFT_CONTENT_DAYS, readEnforcement, readOnlyDate } from '../../../../lib/cloudEnforcement';
+import { isCloudMediaEnabled } from '../../../../lib/cloudMedia';
 import { getCreditBalance } from '../../../../lib/credits';
 import { getCurrentUser, json, methodNotAllowed } from '../../../../lib/db';
 import type { AppContext, AppRouteHandler, Env } from '../../../../lib/env';
 import type { CloudView } from '../../../../../src/collab/cloudView';
 
-type Body = { action?: unknown; tier?: unknown; creditsPerMonth?: unknown; memberId?: unknown };
-type EnforcedRow = { locked_at?: string | null };
+type Body = { action?: unknown; tier?: unknown; creditsPerMonth?: unknown; memberId?: unknown; on?: unknown; rights?: unknown };
+type EnforcedRow = { locked_at?: string | null; originals_off_at?: string | null };
 
 async function askRoom(env: Env, roomId: string, question: string, member?: string): Promise<Response> {
   const headers = new Headers({ 'X-Collab-Internal': question });
@@ -50,9 +52,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
   const role = asked.ok ? (await asked.json() as { role?: string | null }).role ?? null : null;
   if (!role) return json({ error: 'not_a_member' }, { status: 403 });
 
+  const mediaOn = isCloudMediaEnabled(env);
   const view = async (): Promise<CloudView> => {
     const row = await readCloudProject(env.DB, roomId);
-    const measured = await measureRoomBytes(env, roomId).catch(() => null);
+    const measured = await measureCloudBytes(env, env.DB, roomId).catch(() => null);
     if (row && measured !== null) await recordCloudProjectSize(env.DB, roomId, measured, now);
     const bytes = measured ?? (row ? chargedBytes(row) : null);
     const fresh = row ? await readCloudProject(env.DB, roomId) : null;
@@ -70,6 +73,10 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       deleteOn: on && fresh!.unpaid_since && enforce.has('delete') && enforce.has('notify') ? deletionDate(fresh!.unpaid_since).toISOString() : null,
       payNow: payer && fresh!.unpaid_since ? perMonth : null,
       leftContentDays: enforce.has('delete') && enforce.has('notify') ? LEFT_CONTENT_DAYS : null,
+      ...(mediaOn ? { media: {
+        bytes: await storedMediaBytes(env.DB, roomId).catch(() => null),
+        originalsOffAt: (fresh as EnforcedRow | null)?.originals_off_at ?? null,
+      } } : {}),
     };
   };
   if (request.method === 'GET') return json(await view(), { headers: { 'Cache-Control': 'no-store' } });
@@ -110,6 +117,18 @@ export const onRequest: AppRouteHandler = async (context: AppContext): Promise<R
       await env.DB.prepare('UPDATE cloud_projects SET left_content_at = ?, operator_notified_at = NULL WHERE room_id = ?').bind(now.toISOString(), roomId).run()
         .catch(error => console.error('Cloud storage: the switched-off room is not marked for clean-up (migration 0032?)', roomId, error));
       return json({ ok: true, roomTold: told, view: await view() });
+    }
+    case 'originals': {
+      // Originals in the cloud: only managing people, who confirm they hold the rights to the material.
+      if (!mediaOn) return json({ error: 'tier_unavailable', view: current }, { status: 400 });
+      if (current.tier === 'off') return json({ error: 'not_in_cloud', view: current }, { status: 409 });
+      const on = body.on === true;
+      if (on && body.rights !== true) return json({ error: 'rights_required', view: current }, { status: 400 });
+      if (on === (current.tier === 'originals')) return json({ ok: true, view: current });
+      // Switched off, the originals stay until the daily run removes them, after the operator was told.
+      await env.DB.prepare('UPDATE cloud_projects SET tier = ?, originals_off_at = ?, updated_at = ? WHERE room_id = ?')
+        .bind(on ? 'originals' : 'edit', on ? null : now.toISOString(), now.toISOString(), roomId).run();
+      return json({ ok: true, view: await view() });
     }
     case 'pay': {
       if (current.payer !== 'you') return json({ error: 'payer_required', view: current }, { status: 403 });

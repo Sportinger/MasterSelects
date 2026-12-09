@@ -26,7 +26,7 @@ const server = new Miniflare(convertV4MiniflareOptions({ modules: true, script: 
     COLLAB_CLOUD_ROOMS: 'on', STUN_URLS: '', ...JSON.parse(process.env.COLLAB_ROOM_BINDINGS ?? '{}'),
   } }));
 const url = await server.ready, db = await server.getD1Database('DB');
-for (const name of ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects', '0032_cloud_enforcement']) {
+for (const name of ['0001_users_and_auth', '0003_credits_and_usage', '0004_credit_ledger_source_uniques', '0030_cloud_projects', '0032_cloud_enforcement', '0033_cloud_media']) {
   // D1's exec takes one statement per line.
   const sql = readFileSync(`migrations/${name}.sql`, 'utf8').replace(/--.*$/gmu, '').split(';').map(part => part.replace(/\s+/gu, ' ').trim()).filter(Boolean);
   for (const statement of sql) await db.prepare(statement).run();
