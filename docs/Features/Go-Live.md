@@ -4,7 +4,7 @@ Stream what your preview shows to Twitch, YouTube or any other streaming service
 
 What you need depends on the way you send:
 
-- **RTMP** (Twitch, YouTube and most services): either sign in to MasterSelects, so the stream goes through the MasterSelects cloud relay, or run the [Native Helper](./Native-Helper.md) on your computer. Your browser must also be able to encode H.264 video and AAC sound; if it cannot, the panel says so.
+- **RTMP** (Twitch, YouTube and most services): either sign in to MasterSelects, so the stream goes through the MasterSelects cloud relay, or run the [Native Helper](./Native-Helper.md) on your computer. Your browser must also be able to encode H.264 video and AAC sound; if it cannot, the panel says so when you press **Go Live**.
 - **WHIP direct**: neither sign-in nor helper. The service must offer a WHIP address.
 
 <!-- picture pending: kind=editor-shot; shows=the Go Live panel while live, with Stream Chat beside it; callouts=1 Go Live, 2 Stream Chat; state=signed in, RTMP with Relay Auto going through the cloud, a test stream to a private Twitch channel running for two minutes, the uptime and bitrate shown, Stream Chat showing that channel; caption=1 — Go Live: where the stream goes, its quality and sound, and the button that starts and ends it. 2 — Stream Chat: the viewers' messages beside your work. -->
@@ -33,7 +33,7 @@ All settings are locked while the stream runs.
 - **Local helper** – only the Native Helper. While it is not running, the panel says *Native Helper not connected — RTMP needs the helper*, and **Go Live** stays greyed out.
 - **Cloud** – only the cloud relay. The panel reminds you: *Streaming via cloud relay (sign-in required)*.
 
-**RTMP URL** – the service's server address, for example `rtmp://live.twitch.tv/app` (the default). Through the cloud relay, `rtmps://` works too; through the helper, only `rtmp://`.
+**RTMP URL** – the service's server address, for example `rtmp://live.twitch.tv/app` (the default). Through the cloud relay, `rtmps://` works too, on the standard ports only (1935 for `rtmp://`, 443 for `rtmps://`); through the helper, only `rtmp://`.
 
 **Stream key** – the secret key from your service. **Show** and **Hide** reveal it. The key is kept in this browser, so you type it once; anyone who uses this browser profile can stream to your channel.
 
@@ -53,7 +53,7 @@ All settings are locked while the stream runs.
 
 **Include master audio** – the sound of your project, as you hear it. Default on.
 
-**Microphone** – adds a microphone. Default on. **Microphone device** picks which one; **System default** uses your computer's choice.
+**Microphone** – adds a microphone. Default on. The browser asks for microphone access at the first **Go Live**; if you refuse, the stream does not start, so switch **Microphone** off when you do not need it. **Microphone device** picks which one; **System default** uses your computer's choice.
 
 Two meters, **Program** and **Microphone**, show the levels that go out.
 
@@ -61,7 +61,7 @@ Two meters, **Program** and **Microphone**, show the levels that go out.
 
 **Record locally and import into Media** – also records the stream on this computer. When the stream ends, the recording lands in the Media panel as *Stream Recording* with date and time. Default off.
 
-While live, the panel shows **Uptime**, **Dropped** frames, **Encoder queue**, **Bitrate**, the **Relay queue** and the relay in use, and **REC** while it records. Point at **LIVE** in the menu bar for the bitrate and dropped frames; click it to open Go Live.
+While live, the panel shows **Uptime**, **Dropped** frames, **Encoder queue**, **Bitrate**, the **Relay queue** and the relay in use, and **REC** while it records. The two queues count frames and bytes waiting to go out; numbers that keep growing mean your computer or your upload cannot keep up. Point at **LIVE** in the menu bar for the bitrate and dropped frames; click it to open Go Live.
 
 If something goes wrong, the panel shows the reason in red; **Dismiss** hides it.
 
@@ -71,9 +71,12 @@ If something goes wrong, the panel shows the reason in red; **Dismiss** hides it
 
 ### Stream Analytics
 
-**View → Panels → Stream Analytics**. While live, it shows **Status**, **Uptime**, **Bitrate** and **Dropped frames**, with **Graphs** of the bitrate, the drops per second and the audio levels. Below, **Sessions** lists your past streams with start, length, transport, relay, average bitrate and drops; **Clear log** empties it. The list keeps the last 50.
+**View → Panels → Stream Analytics**, from top to bottom:
 
-**Twitch** – with a **Twitch channel** typed in and while you are signed in, a box shows whether the channel is live, its title, category and viewers, refreshed every 30 seconds. This needs Twitch to be set up on the MasterSelects server.
+- **Live** – while you stream: **Uptime**, **Bitrate**, **Dropped** frames and the **Relay** in use.
+- **Twitch** – with a **Twitch channel** typed in and while you are signed in, whether the channel is live, its title, category and viewers, refreshed every 30 seconds. The field shares its channel with Stream Chat and switches Stream Chat to Twitch. This needs Twitch to be set up on the MasterSelects server.
+- **Graphs** – the bitrate, the dropped frames per second and the audio levels.
+- **Sessions** – your past streams with start, length, transport, average bitrate, drops and **Status**, how the stream ended; point at an error to read it. **Clear log** empties the list. It keeps the last 50.
 
 ## Limits
 
