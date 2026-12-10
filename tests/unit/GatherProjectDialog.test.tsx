@@ -7,6 +7,7 @@ vi.mock('../../src/services/project/repository/lifecycle/editorRepositoryLifecyc
 vi.mock('../../src/services/project/repository/lifecycle/exportProjectArchive', () => ({ pickArchiveOutput: (...args: unknown[]) => state.pick(...args) }));
 vi.mock('../../src/services/project/gather/gatherSources', () => ({ scanGatherSources: (...args: unknown[]) => state.scan(...args) }));
 vi.mock('../../src/services/project/gather/gatherArchive', () => ({ exportGatheredArchive: (...args: unknown[]) => state.exportArchive(...args) }));
+vi.mock('../../src/components/common/toolbar/GatherCollectPanel', () => ({ GatherCollectPanel: () => <p>collect panel</p> }));
 vi.mock('../../src/services/logger', () => ({ Logger: { create: () => ({ info: vi.fn(), error: vi.fn(), warn: vi.fn() }) } }));
 
 const scanResult = {
@@ -51,6 +52,15 @@ describe('Gather project files dialog', () => {
     expect(output.write).toHaveBeenCalledOnce();
     expect(screen.getByRole('status').textContent).toContain('3 originals streamed (2.5 GB)');
     expect(screen.getByRole('status').textContent).toContain('missing.wav');
+  });
+
+  it('switches between the ZIP export and collecting into the project folder', async () => {
+    await act(async () => { render(<GatherProjectDialog onClose={vi.fn()} />); });
+    expect(screen.getByRole('radio', { name: /Export as ZIP/ }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByText('collect panel')).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Collect into project folder/ }));
+    expect(screen.getByText('collect panel')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Export ZIP…' })).toBeNull();
   });
 
   it('does nothing when the save picker is cancelled', async () => {
