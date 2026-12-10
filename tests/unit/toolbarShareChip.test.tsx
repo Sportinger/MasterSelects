@@ -23,3 +23,13 @@ it('gives the Share button the shared look without the save-status class, so the
   focusStableToolbarControl(container.firstElementChild!);
   expect(document.activeElement?.textContent).toBe('Saved');
 });
+
+it('says a reload is needed when the room moved to other rules, and keeps "No access" for a real lock-out', () => {
+  useCollabStore.setState({ available: true, roomId: 'r', connection: 'reload', waiting: 0 });
+  const { rerender } = render(<ToolbarShare />);
+  expect(screen.getByRole('button').textContent).toBe('Reload needed');
+  useCollabStore.setState({ connection: 'refused' });
+  rerender(<ToolbarShare />);
+  expect(screen.getByRole('button').textContent).toBe('No access');
+  useCollabStore.setState({ roomId: null, connection: 'offline' });
+});

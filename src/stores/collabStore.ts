@@ -5,7 +5,8 @@ import { readCollabFeatures, type CollabFeature } from '../collab/features';
 import type { CollabMember, CollabRole } from '../collab/protocol';
 import type { RoomView } from '../collab/room/RoomClient';
 
-export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused';
+/** `refused`: no access (any more); `reload`: the room runs other rules, and a reload goes on with them. */
+export type CollabConnection = 'offline' | 'joining' | 'live' | 'refused' | 'reload';
 export interface CollabMessage {
   id: string;
   text: string;

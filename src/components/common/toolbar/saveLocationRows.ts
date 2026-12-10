@@ -26,7 +26,7 @@ export interface SaveLocationInputs {
   savedAt: number | null;
   cloud: {
     roomId: string | null;
-    connection: 'offline' | 'joining' | 'live' | 'refused';
+    connection: 'offline' | 'joining' | 'live' | 'refused' | 'reload';
     waiting: number;
     signedIn: boolean;
     /** undefined: still asking the server; null: it gave no answer for this project. */
@@ -103,6 +103,7 @@ function cloudRow({ cloud }: SaveLocationInputs): SaveLocationRow {
       : '';
   const detail = (sizes ? `In the cloud: ${sizes}.` : '') + standing;
   if (cloud.connection === 'refused') return { ...base, where, state: 'no-access', stateLabel: 'No access', detail: detail || null };
+  if (cloud.connection === 'reload') return { ...base, where, state: 'unsaved', stateLabel: 'Reload needed', detail: detail || null };
   if (cloud.connection !== 'live') return { ...base, where, state: 'unsaved', stateLabel: 'Not connected', detail: detail || null };
   if (cloud.waiting > 0) {
     return { ...base, where, state: 'saving', stateLabel: `${cloud.waiting} ${cloud.waiting === 1 ? 'edit' : 'edits'} to send`, detail: detail || null };

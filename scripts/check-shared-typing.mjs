@@ -199,6 +199,7 @@ try {
           features: localStorage.getItem('ms.collab.features') }));
         console.log(`  state eve ${JSON.stringify(await state(eve))} fred ${JSON.stringify(await state(fred))} fred loads ${fredLoads}`);
       });
+    check(await fred.evaluate(async () => (await import('/src/stores/collabStore.ts')).useCollabStore.getState().connection) === 'reload', 'Fred\'s editor says a reload is needed, not "No access"');
     await picture(fred, 'upgrade-reload-note');
     await placeCaret(fred, -1); await field(fred).pressSequentially(' and Fred waits', { delay: 30 });
     await fred.locator('.collab-message-action', { hasText: 'Reload' }).click();

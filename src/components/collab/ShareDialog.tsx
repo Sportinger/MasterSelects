@@ -179,6 +179,8 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
       text: `You no longer have access to the shared project. Your copy stays on this device.${
         !signedIn && !lan ? ' If you joined with an account, sign in and reload the page.' : ''}`,
     });
+  if (connection === 'reload')
+    notices.push({ text: 'Reload the page to go on editing with the others. Your edits are kept and sent after the reload.' });
   if (connection === 'offline')
     notices.push({ text: 'Not connected. Keep editing; your changes are sent when someone with the project is reachable.' });
   if (lanRoom && !lanRoom.open && !lanRoom.paused)

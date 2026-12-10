@@ -330,7 +330,9 @@ export function start(
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
     status: status => {
-      if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
+      // Turned away for its rules (the room moved, or needs a newer editor): a reload goes on, nothing is refused.
+      if (connection !== 'refused' && connection !== 'reload')
+        showConnection(status.state !== 'denied' ? status.state : status.code === 'rules' ? 'reload' : 'refused');
       if (status.state === 'live') raiseIfDue();
       if (status.state === 'denied' && status.code === 'rules')
         void followRoomRules({

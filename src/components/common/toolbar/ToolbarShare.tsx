@@ -4,7 +4,7 @@ import { useSettingsStore } from '../../../stores/settingsStore';
 import { NativeHelperClient } from '../../../services/nativeHelper/NativeHelperClient';
 import './ToolbarSaveStatus.css';
 
-const STATES = { offline: 'Not connected', joining: 'Connecting', live: 'Connected', refused: 'No access' } as const;
+const STATES = { offline: 'Not connected', joining: 'Connecting', live: 'Connected', refused: 'No access', reload: 'Reload needed' } as const;
 
 /** Opens sharing; in a shared project it shows who is here and whether own edits still wait. */
 export function ToolbarShare() {
