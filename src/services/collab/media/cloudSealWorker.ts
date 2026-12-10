@@ -1,6 +1,7 @@
 import { openBlocks, sealPartBlocks } from '../../../collab/media/cloudBlocks';
 import type { CloudSealJob } from '../../../workers/cloudSeal.worker';
 import { Logger } from '../../logger';
+import { CloudMediaError, cloudPartUrl, putCloudPart, type CloudRoom } from './cloudMediaClient';
 
 /**
  * Sealing a part of an original (64 MB) or opening a window read back takes the CPU for a while. It runs in one
@@ -11,7 +12,13 @@ import { Logger } from '../../logger';
 const log = Logger.create('CloudSeal');
 export const SLICE_MS = 8;
 
-type Answer = { id: number; bytes?: Uint8Array<ArrayBuffer>; blocks?: Uint8Array<ArrayBuffer>[] | null; error?: string };
+type Answer = {
+  id: number;
+  bytes?: Uint8Array<ArrayBuffer>;
+  blocks?: Uint8Array<ArrayBuffer>[] | null;
+  sent?: { status: number; reason?: string };
+  error?: string;
+};
 let worker: Worker | null = null,
   broken = false,
   nextId = 0;
@@ -84,6 +91,27 @@ export async function sealPartOffThread(file: Blob, fileKey: string, name: strin
     }
   }
   return sealPartBlocks(file, fileKey, name, number, sliceTimer());
+}
+
+/**
+ * Seals part `number` of `file` and sends it to the cloud, both in the worker: the 64 MB never pass the main thread.
+ * Throws the cloud's refusal like `putCloudPart`. Without a worker, it seals in slices and sends from here.
+ */
+export async function putPartOffThread(room: CloudRoom, file: Blob, fileKey: string, name: string, number: number): Promise<void> {
+  const answer = ask({ seal: { file, fileKey, name, number, put: cloudPartUrl(room, name, number) } });
+  if (answer) {
+    let sent: Answer['sent'];
+    try {
+      sent = (await answer).sent;
+    } catch (error) {
+      if (!broken) throw error;
+    }
+    if (sent) {
+      if (sent.reason === undefined && sent.status >= 200 && sent.status < 300) return;
+      throw new CloudMediaError(sent.reason ?? 'failed', sent.status);
+    }
+  }
+  await putCloudPart(room, name, number, await sealPartBlocks(file, fileKey, name, number, sliceTimer()));
 }
 
 /** Sealed blocks from `first` on, opened off the main thread; null when one was changed on the way. */

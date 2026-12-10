@@ -452,7 +452,9 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   which is sealed with the room key (`src/collab/media/cloudSeal.ts`). Originals are sealed in blocks of 1 MiB, so any
   range can be read and checked on its own (`cloudOriginalRead.ts`). Sealing a part (64 MB) and opening the windows
   read back run in one worker (`src/workers/cloudSeal.worker.ts`, client `cloudSealWorker.ts`, the pure block code in
-  `src/collab/media/cloudBlocks.ts`), so uploads and downloads do not hold up playback or input. Where no worker
+  `src/collab/media/cloudBlocks.ts`), so uploads and downloads do not hold up playback or input. The worker also sends
+  each sealed part itself (`putPartOffThread`): handing the 64 MB back to the main thread for its `fetch` held the
+  editor for 5–10 s per part in a measurement on 3.8.2-rc (Chrome, long animation frames in `Worker.onmessage`). Where no worker
   starts, the main thread does it in slices of at most 8 ms with a turn for the browser between them, and logs that
   (`CloudSeal`).
 - **Originals:** only managing people switch them on, after "I hold the rights to this material and accept these
