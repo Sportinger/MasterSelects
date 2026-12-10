@@ -5,8 +5,8 @@ import { CLOUD_ROOM_STATE_PARTS } from '../../collab/room/roomProtocol';
 import { changeCloud, fetchCloudView, type CloudChange, type CloudView } from '../../services/collab/cloudStorage';
 import { useMediaStore } from '../../stores/mediaStore';
 import { CloudMediaSection } from './CloudMediaSection';
-import { CloudTierCard } from './CloudTiers';
-import { creditsFor, tierPrices, type CloudTier } from './cloudTierPrices';
+import { CloudPlanCard, CloudTierCard } from './CloudTiers';
+import { creditsFor, planMissing, tierPrices, type CloudTier } from './cloudTierPrices';
 import { CloudUsage } from './CloudUsage';
 import { formatBytes } from './formatBytes';
 
@@ -67,7 +67,9 @@ function OriginalsCosts({ view, originals }: { view: CloudView; originals: numbe
  * its originals. Managing people switch tiers after seeing and accepting the costs; the payer can hand the payment
  * to another managing person, who accepts it after seeing the costs.
  */
-export function CloudStorageSection({ roomId, managers, me }: { roomId: string; managers: CollabMember[]; me: string | null }) {
+export function CloudStorageSection({ roomId, managers, me, onShowPlans }: {
+  roomId: string; managers: CollabMember[]; me: string | null; onShowPlans?: () => void;
+}) {
   const [view, setView] = useState<CloudView | null>(null), [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState<string | null>(null);
   const [parts, setParts] = useState<number | null>(null);
@@ -109,7 +111,8 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
   const prices = tierPrices(view, localOriginals);
   const on = view.tier !== 'off';
   const canChoose = (tier: CloudTier) => view.manages && !view.lockedAt && tier !== view.tier && (
-    tier === 'edit' ? view.tier === 'off' && !tooLarge : tier === 'originals' ? view.tier === 'edit' && !!view.media && !view.media.originalsOffAt : false);
+    tier === 'edit' ? view.tier === 'off' && !tooLarge
+      : tier === 'originals' ? view.tier === 'edit' && !!view.media && !view.media.originalsOffAt && !planMissing(view) : false);
   const chooseButton = (tier: CloudTier) => canChoose(tier) && (
     <button
       type="button"
@@ -171,10 +174,12 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
               </span>
             )}
             {view.tier === 'off' && view.manages && <span className="ms-menu-note">After Project in the cloud.</span>}
+            {planMissing(view) && view.tier !== 'originals' && <span className="ms-menu-pill is-gold">Needs a plan</span>}
             {chooseButton('originals')}
           </CloudTierCard>
         )}
       </ul>
+      <CloudPlanCard view={view} onShowPlans={onShowPlans} />
       {choice === 'edit' && canChoose('edit') && (
         <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm">
           <p className="ms-menu-note">

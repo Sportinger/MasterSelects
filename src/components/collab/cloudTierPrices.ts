@@ -26,3 +26,8 @@ export function tierPrices(view: CloudView, localOriginals: number): Record<Clou
     : { credits: creditsFor((now ?? 0) + localOriginals, view), bytes: (now ?? 0) + localOriginals };
   return { off: { credits: 0, bytes: null }, edit: project, originals };
 }
+
+/** Whether keeping media in the cloud waits for a plan: the tier needs one and the paying person (or you) has none. */
+export function planMissing(view: CloudView): boolean {
+  return !!view.media && !!view.planNeededFor && view.hasPlan !== true;
+}

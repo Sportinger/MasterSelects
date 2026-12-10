@@ -180,6 +180,44 @@ describe('Keep in the cloud, in the dialog', () => {
     expect(posted).toEqual([{ action: 'originals', on: true, rights: true }]);
     expect(section.textContent).toContain('Originals are kept in the cloud too.');
   });
+
+  it('prices the cards from the terms the server sends, not from a fixed price', async () => {
+    const on: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid', bytes: 1024 ** 3, creditsPerMonth: 60,
+      terms: { creditsPerGbMonth: 60, minimumCreditsPerMonth: 20 }, media: { bytes: 0, originalsOffAt: null } };
+    await show(on);
+    // Originals card: 1 GB in the cloud plus 2 GB of local originals at 60 credits per GB.
+    expect(screen.getByRole('list', { name: 'Cloud options' }).textContent).toContain('180 credits a month');
+    fireEvent.click(screen.getByRole('button', { name: 'Choose' }));
+    expect(screen.getByRole('region', { name: 'Keep in the cloud' }).textContent).toContain('it costs about 180 credits a month (now 60)');
+  });
+
+  it('shows "Needs a plan" instead of Choose for the originals, with the way to the plans only for your own plan', async () => {
+    const onShowPlans = vi.fn();
+    const needs: CloudView = { ...base, tier: 'edit', payer: 'you', paidThrough: '2026-12', standing: 'paid',
+      media: { bytes: 0, originalsOffAt: null }, planNeededFor: 'originals', hasPlan: false, planEndedNote: null };
+    answers.push({ status: 200, body: needs });
+    render(<CloudStorageSection roomId="room-1" me="ann" managers={managers} onShowPlans={onShowPlans} />);
+    await act(async () => { await Promise.resolve(); });
+    const card = screen.getByRole('group', { name: 'Needs a plan' });
+    expect(card.textContent).toContain('Keeping the originals in the cloud needs a plan.');
+    expect(screen.queryByRole('button', { name: 'Choose' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'See plans' }));
+    expect(onShowPlans).toHaveBeenCalledOnce();
+    cleanup();
+
+    // Someone else pays: their plan counts, so no button; the note after a plan ended is said.
+    await show({ ...needs, payer: 'someone', planEndedNote: 'The plan of the paying person ended: new originals are not uploaded.' });
+    const theirs = screen.getByRole('group', { name: 'Needs a plan' });
+    expect(theirs.textContent).toContain('the person who pays for this project');
+    expect(theirs.textContent).toContain('The plan of the paying person ended');
+    expect(screen.queryByRole('button', { name: 'See plans' })).toBeNull();
+    cleanup();
+
+    // With a plan, or without media in the cloud, there is no card.
+    await show({ ...needs, hasPlan: true });
+    expect(screen.queryByRole('group', { name: 'Needs a plan' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Choose' })).toBeTruthy();
+  });
 });
 
 it('shows what the project uses: storage by kind, credits per month, and traffic marked as free', async () => {
