@@ -88,7 +88,7 @@ The card of the active mask starts with its name and a line such as "Closed path
 
 **Quality** – how finely a soft edge is computed. Lower values are faster while you work, higher ones keep more detail in the edge. It works in three steps: up to 33, up to 66 and above. 1 to 100, default 50.
 
-**Feather**, **Edge Feather**, **Quality** and **Rotation** can also be moved by a MIDI controller: right-click the name and choose **Learn MIDI**.
+**Feather**, **Edge Feather**, **Quality** and **Rotation** can also be moved by a MIDI controller: right-click the name and choose **Learn MIDI**. This needs a browser with Web MIDI, such as Chrome or Edge.
 
 ## Animate a mask
 
