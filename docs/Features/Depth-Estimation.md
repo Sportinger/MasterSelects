@@ -1,6 +1,6 @@
 # AI Depth Map
 
-A depth map is a grey picture of how far things are from the camera: white is near, black is far. The editor estimates it from an ordinary video with an AI model that runs in your browser. Use it to drive effects such as [Slit Scan](./effects/slit-scan.md), or as a matte.
+A depth map is a grey picture of how far things are from the camera: white is near, black is far. The editor estimates it from an ordinary video with an AI model that runs in your browser. Use it to drive effects such as [Slit Scan](./effects/slit-scan.md) or the room depth of [Face Cables](./effects/face-cables.md).
 
 <!-- picture pending: kind=compare; shows=left a dancer on stage from dancer_stage_motion.mp4, right the same frame as depth map, the dancer white and the back wall dark; callouts=; state=Properties → Tracking → Depth map, model loaded, Quality Detailed - 518 px, Estimate frame on frame 2 s; caption=Left the video, right its depth map: white is near, black is far. -->
 
@@ -19,7 +19,7 @@ The first time, the model is downloaded, about 99 MB. After that it is stored in
 
 ### Depth map
 
-**Download depth model** – fetches the model. Once stored it reads **Load cached depth model**, and **Model ready** when loaded.
+**Download depth model** – fetches the model. Once stored it reads **Load cached depth model**, and **Model ready** when loaded. The status line says whether it runs on **WebGPU** or on the processor (**CPU / WASM**).
 
 **Unload model** – frees the memory the model takes while running; the download stays. **Clear model cache** also removes the download.
 
@@ -29,33 +29,33 @@ The first time, the model is downloaded, about 99 MB. After that it is stored in
 
 **Invert near / far** – makes near black and far white. Off by default.
 
-**Estimate frame** – one depth picture of the current frame. The line below shows how long it took and from which time of the video it is.
+**Estimate frame** – one depth picture of the current frame; the playhead must lie on the clip. The line below shows how long it took and from which time of the video it is.
 
 **Live preview** – keeps estimating while you move the playhead or play. It follows as fast as the computer allows, not frame by frame. **Stop** ends it.
 
 ### Bake depth video
 
-**Source start** and **Source end** – the part of the video to bake, in seconds of the original file, inside the clip. At most 120 seconds.
+**Source start** and **Source end** – the part of the video to bake, in seconds of the original file. They start at the clip's In and Out points and stay inside them. At most 120 seconds; narrow the range on longer clips.
 
 **Bake FPS** – 10, 15 or 30 frames per second. Fewer frames bake faster; 30 follows fast motion. Default 30.
 
-**Bake to Media** – analyses every frame of the range and adds a silent grey video to Media. **Stop bake** cancels; videos baked before stay.
+**Bake to Media** – analyses every frame of the range and adds a silent grey video to Media. Its long edge is the **Quality** size, 280 or 518 px. **Stop bake** cancels; videos baked before stay.
 
 The depth video starts at **Source start**. It shows the original picture's depth only: the clip's speed, transform, effects and audio are not in it. Once baked, it is an ordinary video that plays, saves and exports like any other, without the model.
 
 ## Slit Scan time maps
 
-[Slit Scan](./effects/slit-scan.md) can let near parts of the picture stay in the present while far parts lag behind. In its **Time field source** section, set **Field source** to **External image / video**. The depth controls then appear inside the effect, with **Bake and use as time map** in place of **Bake to Media**. It bakes the depth video and sets it as the effect's map in one step.
+[Slit Scan](./effects/slit-scan.md) can let near parts of the picture stay in the present while far parts lag behind. In its **Time field source** section, keep **Field source** on **External image / video**, the default. The depth controls then appear inside the effect, with **Bake and use as time map** in place of **Bake to Media**. It bakes the depth video, sets it as the effect's map, sets **Map alignment** to **Depth source** and picks the right near/far direction, in one step. Choosing an already baked depth video under **Image / video** does the same without baking.
 
-**Map alignment** set to **Depth source** keeps the depth video frame-exact on the clip, also when you trim, reverse or speed it up. **Timeline (free)** places it freely with **Map start**. A depth video baked from another file, or one that does not cover the current time, gives an error instead of a wrong picture.
+**Map alignment** set to **Depth source** keeps the depth video frame-exact on the clip, also when you trim, reverse or speed it up. **Timeline (free)** places it freely with **Map start (timeline s)**. A depth video baked from another file, or one that does not cover the current time, gives an error instead of a wrong picture.
 
 ## Depth in Face Cables
 
-[Face Cables](./effects/face-cables.md) can use the same model for **Scene depth**: cables throw shadows on the room around the face and can touch it. The depth is stored with the cables, so **Rebake physics** reuses it.
+[Face Cables](./effects/face-cables.md) can use the same model. Switch on **Native 3D scene**, then **Scene depth** ("Depth for the rest of the image"). The bake then estimates depth for hair, body and background. **Depth contact** ("Collide with scene depth", on by default) lets the cables touch it; shadows on it need a light clip with **Cast shadows**. The depth is stored with the cables, so **Rebake physics** reuses it.
 
 ## Limits
 
-- The depth is relative: it says what is nearer, not how many metres. It is no 3D model.
+- The depth is relative: it says what is nearer, not how many metres. It is not a 3D model.
 - The baked video is compressed, so very fine depth steps are lost.
 - On devices without WebGPU the model runs on the processor, much slower. One estimate may take at most two minutes before it stops with an error; then try **Fast**.
 - Live inputs cannot be analysed.
