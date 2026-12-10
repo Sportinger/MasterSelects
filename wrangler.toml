@@ -62,7 +62,7 @@ COLLAB_SHARING = "on"
 # Parts that are on, see src/collab/features.ts. The preview has the same ones as production.
 # Cloud storage (`cloud`): its daily run is the room worker's (workers/collab-room/wrangler.toml, PREVIEW_DB).
 # Media in the cloud (`cloud-media`): here for every room (the secret CLOUD_MEDIA_ACCOUNTS stays unset).
-COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media"
+COLLAB_FEATURES = "review,guests,variants,picture,chat,cloud,cloud-media,text"
 CLOUDFLARE_ACCOUNT_ID = "899f606d84090483cd2725e0d54b78df"
 CLOUDFLARE_D1_DATABASE_ID = "68479789-056a-474a-90d1-1527adf967dd"
 CLOUDFLARE_PAGES_PROJECT = "masterselects"
