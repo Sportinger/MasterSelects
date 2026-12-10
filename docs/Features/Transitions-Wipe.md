@@ -2,7 +2,7 @@
 
 An edge moves across the picture and uncovers the next shot behind it. Clear and graphic, good for a change of place or a list of items.
 
-<!-- picture pending: kind=compare; shows=the same cut at 50 % as Left, Center, Clock and Barn H side by side; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=The middle of the same cut as Left, Center, Clock and Barn H. -->
+<!-- picture pending: kind=compare; shows=the same cut at 50 % as Left, Clock, Barn H and Barn V side by side; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=The middle of the same cut as Left, Clock, Barn H and Barn V. -->
 
 ## Try it
 
@@ -24,7 +24,7 @@ Choose one under **Wipe** in Properties. Dropped on its own, a wipe lasts 2 seco
 
 **Down** – the edge travels down.
 
-**Center** – the next shot opens from the middle outwards.
+**Center** – the next shot opens from the middle outwards to both sides; it looks the same as **Barn H**, only longer when dropped on its own.
 
 **Clock** – the next shot sweeps in clockwise from 12 o'clock, like a clock hand.
 

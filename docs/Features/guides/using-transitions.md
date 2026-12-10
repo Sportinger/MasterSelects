@@ -6,9 +6,9 @@ You need two clips next to each other on one track.
 
 ## 1. Open the Transitions panel
 
-Click the **+** at the end of any tab bar and choose **Editing → Transitions**. The panel shows one card per family, such as **Dissolve**, **Wipe** or **Zoom**; the number on a card says how many kinds it holds.
+Click the **+** at the end of a panel's tab bar and choose **Editing → Transitions**. The panel shows one card per family, such as **Dissolve**, **Wipe** or **Zoom**; the number on a card says how many kinds it holds.
 
-<!-- picture pending: kind=editor-shot; shows=the Transitions panel with the 2D family cards, the Dissolve card expanded into its four kinds, the length field empty; callouts=1 Dissolve, 2 Wipe, 3 Zoom; state=Transitions panel docked beside the timeline, Dissolve card clicked open; caption=1 — Dissolve, clicked open to show its kinds. 2 — Wipe. 3 — Zoom. The number on a card counts its kinds. -->
+<!-- picture pending: kind=editor-shot; shows=the Transitions panel with the 2D family cards, the Dissolve card expanded into its four kinds, the length field empty; callouts=1 Dissolve, 2 Wipe, 3 Zoom; state=production build without planned cards or badges, Transitions panel docked beside the timeline, Dissolve card clicked open; caption=1 — Dissolve, clicked open to show its kinds. 2 — Wipe. 3 — Zoom. The number on a card counts its kinds. -->
 
 ## 2. Drop it on the cut
 
@@ -30,7 +30,7 @@ Drag an edge of the transition in the timeline, or drag its middle to move it al
 
 Click the transition. **Properties** shows its family as a row of buttons: click another one, for example **Blur** instead of **Crossfade**. **Effect** at the top switches to a different family altogether, such as from **Dissolve** to **Wipe**.
 
-<!-- picture pending: kind=editor-shot; shows=Properties of a selected dissolve with the Effect select, the four Dissolve buttons and Duration; callouts=1 Effect, 2 Dissolve, 3 Duration; state=a Crossfade on a cut, selected; caption=1 — Effect: another family. 2 — The kinds of this family. 3 — Duration. -->
+<!-- picture pending: kind=editor-shot; shows=Properties of a selected dissolve with the Effect select and the Dissolve buttons; callouts=1 Effect, 2 Dissolve, 3 Crossfade; state=a Crossfade on a cut, selected; caption=1 — Effect: another family. 2 — The kinds of this family. 3 — The kind in use. -->
 
 ## 5. Make it your own
 
@@ -52,7 +52,7 @@ Press **Space** and watch the cut.
 |---|---|
 | the same length for many transitions | type it in the panel's length field before dropping |
 | the sound to fade too | tick **Include audio** on a Crossfade |
-| a fade through black | drop a **Dip** transition |
+| a fade through black | drop a [Dip](../Transitions-Dip.md) transition |
 | a transition on the phone | tap the square on the cut: [Phone editor](../Phone-Editor.md) |
 
-Go deeper: [Dissolve transitions](../Transitions-Dissolve.md) · [Compositions and transitions](../Timeline-Compositions.md) · [Transition compositions](../Transition-Compositions.md)
+Go deeper: [Dissolve](../Transitions-Dissolve.md) · [Wipe](../Transitions-Wipe.md) · [Push](../Transitions-Push.md) · [Slide](../Transitions-Slide.md) · [Dip](../Transitions-Dip.md) · [Iris](../Transitions-Iris.md) · [Light](../Transitions-Light.md) · [Zoom](../Transitions-Zoom.md) · [Compositions and transitions](../Timeline-Compositions.md) · [Transition compositions](../Transition-Compositions.md)

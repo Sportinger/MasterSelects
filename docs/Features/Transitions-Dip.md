@@ -8,7 +8,7 @@ The picture fades out to a colour, then the next shot fades up from it. A pause 
 
 1. Open the **Transitions** panel and drag **Dip** onto the cut between two clips. It starts as **Black**.
 2. Click the transition in the timeline. **Properties** shows the **Dip Color** buttons.
-3. Click **Color** and pick a colour beside it, for example a deep red.
+3. Click **Color**, then pick a colour in the field that appears below the buttons, for example a deep red.
 
 How to add, change and remove transitions in general: [Using transitions](./guides/using-transitions.md).
 
@@ -20,7 +20,7 @@ Choose one under **Dip Color** in Properties. Dropped on its own, a dip lasts 2 
 
 **White** – fades out to white: brighter, like a memory or a flash.
 
-**Color** – fades out to a colour you choose with **Color** beside the buttons. Default black.
+**Color** – fades out to a colour you choose in the colour field that appears below the buttons once **Color** is chosen. Default black.
 
 ## Options
 
