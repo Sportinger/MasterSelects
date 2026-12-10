@@ -201,7 +201,9 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
   is kept in the room record. Joining tries the version a new room would get here, then the other one.
   Editors without rules 2 are turned away with "needs another MasterSelects version" and lose nothing.
 - **Moving a room to rules 2.** A room with rules 1 keeps "the later value wins" until someone with the part on and at
-  least the edit role connects: that editor sends `raise-rules` on each connection (`services/collab/text/textRules.ts`).
+  least the edit role connects: that editor sends `raise-rules` on each connection (`services/collab/text/textRules.ts`),
+  and again when the server's parts arrive later (an editor starts with the parts it remembered, which can still lack
+  `text` on the first load after the part was turned on: `onPartsChange`).
   Away from the production site (a preview, a dev server) an editor asks only for rooms shared on its own origin
   (`sharedOn` in the room record), so a production invitation opened there by mistake moves no real project.
   The sequencer stores the new rules (in the cloud: in the Durable Object's room state, with the stored project) and
@@ -228,7 +230,10 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
 - **Undo.** Each person's typing is taken back by its own `Y.UndoManager`, others' typing stays. Undo reaches it in the
   order of the own work: the UndoStack holds a typing mark per uninterrupted run in one field. Ctrl+Z (and the
   browser's `historyUndo`) inside a shared field takes back the own typing of that field (`SharedProject.undoTyping`)
-  and moves its mark to redo, so the project's Undo does not take it back twice.
+  and moves its mark to redo, so the project's Undo does not take it back twice. An edit with typing and other values
+  (the Text tab sends both) sends its typing first: sending can hand in the room's answer to earlier typing, and the
+  text session must then find the new typing among the own operations, or it would drop it as not placed and its
+  undo with it. The project's Undo still reaches the typing first, and the other values do not end the run of typing.
 - **Carets.** Presence carries `text` (Yjs relative positions, `shareTextCaret`, set on every selection change of a
   focused shared field). `useRemoteTextCarets` resolves the others' carets in the text shown here; `SharedTextCarets`
   draws them over a textarea or input (measured with a hidden copy of the field), the preview draws them with its own
