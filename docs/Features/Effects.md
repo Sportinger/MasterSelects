@@ -4,8 +4,6 @@ Effects change how a clip looks: soften it, colour it, break it up, draw over it
 to a clip, adjust them while the preview follows, and animate them like any other setting.
 Every effect has its own page in the [Effect catalog](./effects/index.md).
 
-Try it interactively: **Info → Tutorials → Effects & Color**.
-
 ## Add an effect
 
 Select a clip in the timeline and open **Properties → Effects**. Click **+ Add Effect**, type part
@@ -111,7 +109,7 @@ change the value: the effect now changes over time. Everything about keys, easin
 
 To give other clips the same effects, right-click the clip in the timeline and choose
 **Effects → Copy Video Effects**, then right-click the other clips and choose **Effects → Paste Video
-Effects** (on clips other than video: **Copy Effects** and **Paste Effects**). Their keyframes come along.
+Effects** (on audio clips **Copy Audio Effects** and **Paste Audio Effects**, on pictures, text and other clips **Copy Effects** and **Paste Effects**). Their keyframes come along.
 
 ## Let a setting follow something else
 
@@ -143,7 +141,7 @@ something you set.
 
 **Presets.** Effects that come with presets have a **Preset** row under **Style**. A preset is a
 named starting point: it sets the controls of the card at once, in a single update, so the
-playing preview does not stall (it used to write each control on its own), and one undo takes it back. What
+playing preview does not stall, and one undo takes it back. What
 belongs to your shot stays as it is: the screen colour of a key, a measured lens, where a figure
 stands, and quality settings. A control with keyframes keeps them, and the card says so. An effect
 saved by an earlier version, or one you changed in the Nodes tab, may lack some controls a preset
