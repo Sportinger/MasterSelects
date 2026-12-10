@@ -7,6 +7,11 @@ import { createRoomKey } from '../../src/collab/room/seal';
 const ROOM = 'room-0123456789-abcdefgh';
 const record = { roomId: ROOM, deviceId: 'device-a', key: createRoomKey() };
 const entities = new Map<string, unknown>([['artifact-manifest:waves-1', {}]]);
+const phone = vi.hoisted(() => ({ sized: false }));
+vi.mock('../../src/routing/phoneEntry', async original => ({
+  ...(await original<typeof import('../../src/routing/phoneEntry')>()),
+  isPhoneSizedTouchDevice: () => phone.sized,
+}));
 vi.mock('../../src/services/collab/editorCollab', () => ({
   getActiveProject: () => ({ record, session: { follower: null, coordinator: { getEntities: () => entities } } }),
 }));
@@ -35,7 +40,7 @@ vi.mock('../../src/stores/mediaStore', async () => {
 });
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
-const { FAILED_HERE, pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
+const { FAILED_HERE, onMobileData, pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
   '../../src/services/collab/media/cloudUpload'
 );
 const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab/media/cloudSource');
@@ -332,6 +337,18 @@ describe('originals in the cloud', () => {
       expect(await cloudOriginalWaits('nothing-here')).toBe(false);
     } finally {
       Reflect.deleteProperty(navigator, 'connection');
+    }
+
+    // A tablet that does not say its connection (Safari): the cloud offers the original, the person is asked first
+    // ("Tap to load"), and nothing says it waits for Wi-Fi. Uploads from such a device still wait.
+    phone.sized = true;
+    try {
+      expect(onMobileData()).toBe(true);
+      expect((await askCloud({ kind: 'info', media: 'm5' }))?.data).toMatchObject({ original: { name: 'Interview.mp4' } });
+      expect((await askCloud({ kind: 'original', media: 'm5', start: 0, end: 10 }))!.bytes).toEqual(plain.subarray(0, 10));
+      expect(await cloudOriginalWaits('m5')).toBe(false);
+    } finally {
+      phone.sized = false;
     }
   }, 60_000);
 });

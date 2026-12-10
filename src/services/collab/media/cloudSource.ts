@@ -7,7 +7,7 @@ import { readCloudObject, type CloudRoom } from './cloudMediaClient';
 import type { MediaAsk, MediaReply } from './mediaExchange';
 import type { MediaOffer } from './mediaOffer';
 import { readCloudOriginal } from './cloudOriginalRead';
-import { onMobileData } from './cloudUpload';
+import { knownMobileData } from './cloudUpload';
 
 const log = Logger.create('CloudSource');
 const INFO_MS = 60_000;
@@ -64,8 +64,9 @@ export async function askCloud(ask: MediaAsk): Promise<MediaReply | null> {
     if (!info) return null;
     const offer = info.offer as unknown as MediaOffer;
     if (ask.kind === 'info') {
-      // The original comes from the cloud only once all of it is there, and never over mobile data.
-      const original = info.original && offer.original && !onMobileData() ? offer.original : null;
+      // The original comes from the cloud only once all of it is there, and never over known mobile data. Where the
+      // device does not say its connection (Safari on iPhone and iPad), the person is asked first ("Tap to load").
+      const original = info.original && offer.original && !knownMobileData() ? offer.original : null;
       return { data: { ...offer, original } satisfies MediaOffer as unknown as JsonValue };
     }
     if (ask.kind === 'piece') {
@@ -74,7 +75,7 @@ export async function askCloud(ask: MediaAsk): Promise<MediaReply | null> {
       const opened = bytes && openPiece(info.fileKey, name, bytes);
       return opened ? { bytes: opened } : null;
     }
-    if (!info.original || ask.frame !== undefined || onMobileData()) return null;
+    if (!info.original || ask.frame !== undefined || knownMobileData()) return null;
     const bytes = await readCloudOriginal(room, info, ask.start, ask.end);
     return bytes?.length ? { bytes } : null;
   } catch (error) {
@@ -83,10 +84,10 @@ export async function askCloud(ask: MediaAsk): Promise<MediaReply | null> {
   }
 }
 
-/** True when the cloud holds the whole original of this file but this device is on mobile data, so it waits for Wi-Fi. */
+/** True when the cloud holds the whole original of this file but this device says it is on mobile data, so it waits for Wi-Fi. */
 export async function cloudOriginalWaits(media: string): Promise<boolean> {
   const where = cloudRoom();
-  if (!where || !onMobileData()) return false;
+  if (!where || !knownMobileData()) return false;
   const info = await cloudInfo(where.room, where.key, media).catch(() => null);
   return !!info?.original;
 }
