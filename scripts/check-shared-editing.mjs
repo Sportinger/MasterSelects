@@ -2,63 +2,26 @@
 // Needs a dev server with the room behind it:
 //   node scripts/collab-room-dev.mjs 8795 &  MASTERSELECTS_COLLAB_PROXY_TARGET=http://127.0.0.1:8795 npx vite --port 5190 --strictPort &
 //   node scripts/check-shared-editing.mjs [--url http://localhost:5190] [--mode solo|tabs|shared] [--minutes 10] [--rate 700]
-//        [--agents] [--offline] [--lan <helper binary>] [--acts add,split] [--canvases] [--snapshot <file>] [--limit 14000] [--gpu]
+//        [--agents] [--offline] [--lan <helper binary>] [--acts add,split] [--canvases] [--snapshot <file>] [--limit 14000] [--gpu] [--typing]
+// --typing: people also type in text clips (start the room server with COLLAB_ROOM_BINDINGS='{"COLLAB_FEATURES":"…,text"}' for the text rules);
+// the merge state of all text clips is printed every minute.
 // --offline: the third person loses the network for the middle third. --acts: only these edits. --canvases: where large canvases
 // that no clip uses any more came from. Each person has an own browser with its profile on disk.
 // --gpu: windows on the current display with its real graphics card; without it the picture is computed on the CPU.
 import { execSync, spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { chromium } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { argument, sleep } from './tab-checks/editorTabs.mjs';
+import { endGuide, sharedBrowsers, until } from './tab-checks/sharedBrowsers.mjs';
 
 const flag = (name) => process.argv.includes(`--${name}`);
 const url = argument('url') ?? 'http://localhost:5190', mode = argument('mode') ?? 'shared', minutes = Number(argument('minutes') ?? 10), rate = Number(argument('rate') ?? 700);
 const helperPath = argument('lan'), limit = Number(argument('limit') ?? 14_000);
-const contexts = [], folders = [];
+const { browserOf, openPage, share, join, close } = sharedBrowsers({ url, gpu: flag('gpu'), lan: Boolean(helperPath) });
 let helper, failed = 0;
 const check = (ok, text) => { if (!ok) failed += 1; console.log(`  ${ok ? 'ok ' : 'BAD'} ${text}`); };
-const until = async (text, test, ms = 60_000) => {
-  const start = Date.now();
-  while (!await test().catch(() => false)) { if (Date.now() - start > ms) throw new Error(`${text}: not within ${ms / 1000} s`); await sleep(100); }
-};
-
-async function browserOf(name) {
-  const folder = mkdtempSync('/var/tmp/ms-shared-editing-'); folders.push(folder);
-  const context = await chromium.launchPersistentContext(folder, { channel: 'chrome', headless: !flag('gpu'), viewport: { width: 1000, height: 640 },
-    args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', ...(flag('gpu') ? ['--use-angle=vulkan', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] : ['--use-webgpu-adapter=swiftshader']), '--disable-features=WebRtcHideLocalIpsWithMdns', '--js-flags=--expose-gc'] });
-  contexts.push(context);
-  await context.addCookies([{ name: 'collab-test-user', value: name, url }]);
-  const plan = { id: 'free', label: 'Free', monthlyCredits: 0 };
-  await context.route('**/api/me', route => route.fulfill({ json: { session: { authenticated: true, provider: 'dev' }, user: { id: name, email: `${name}@test.invalid` }, billing: plan, plan: 'free', creditBalance: 0, entitlements: {} } }));
-  await context.route('**/api/billing/summary', route => route.fulfill({ json: { creditBalance: 0, creditMeterReference: 0, entitlements: {}, hostedAIEnabled: false, plan, recentCredits: [], subscription: null, user: null } }));
-  if (helperPath) await context.route('**/api/collab/**', route => route.abort());
-  await context.addInitScript(() => {
-    delete window.showDirectoryPicker;
-    localStorage.setItem('ms.collab.features', 'review,variants,assistants,picture,network,show'); localStorage.setItem('ms.announcement.sharing', '1');
-    // A switch for the network of this person: sockets and direct lines end, new ones fail.
-    const open = new Set(); let on = true; const Socket = WebSocket, Peer = RTCPeerConnection;
-    window.WebSocket = class extends Socket { constructor(...args) { super(...args); if (/vite|token=/.test(args.join(' '))) return; open.add(this); if (!on) this.close(); } };
-    window.RTCPeerConnection = class extends Peer { constructor(...args) { super(...args); open.add(this); if (!on) setTimeout(() => this.close()); } };
-    window.setNetwork = (value) => { on = value; if (!on) { for (const line of open) line.close(); open.clear(); } };
-    // Where large canvases come from.
-    window.canvases = []; const make = document.createElement.bind(document);
-    document.createElement = (tag, options) => {
-      const element = make(tag, options);
-      if (String(tag).toLowerCase() === 'canvas') window.canvases.push([new WeakRef(element), new Error().stack.split('\n').slice(2, 7).map(line => line.trim().replace(/https?:\/\/[^/]+\/src\//, '').replace(/\?[tv]=[^:]*/, '').slice(3)).join(' < ')]);
-      return element;
-    };
-  });
-  return context;
-}
-async function openPage(context) {
-  const page = await context.newPage(); page.problems = [];
-  page.on('pageerror', error => page.problems.push(String(error.stack ?? error).slice(0, 400)));
-  return page;
-}
-const endGuide = (page) => page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 4000 }).catch(() => {});
 
 /** Runs in the page. Older versions have no shared editing; then only the timeline actions run. */
-async function prepare(acts) {
+async function prepare({ acts, typing }) {
   const optional = (path) => import(path).catch(() => ({}));
   const { useTimelineStore } = await import('/src/stores/timeline/index.ts'), { useMediaStore } = await import('/src/stores/mediaStore/index.ts');
   const { getActiveProject = () => null } = await optional('/src/services/collab/editorCollab.ts'), { useCollabStore } = await optional('/src/stores/collabStore.ts'), { useEditReviewStore } = await optional('/src/stores/editReviewStore.ts');
@@ -80,9 +43,12 @@ async function prepare(acts) {
     trim: () => { const clip = pick(); if (clip?.duration > 1.2) timeline().trimClip(clip.id, clip.inPoint, clip.outPoint - 0.4); },
     look: () => { const clip = pick(); if (clip) timeline().updateClipTransform(clip.id, { opacity: random(100) / 100 }); },
     head: () => timeline().setPlayheadPosition(random(100) / 2),
+    // Typing in a text clip: a word goes in or a few letters go out, as a person types (text steps in rooms with the text rules).
+    type: () => { const clip = timeline().clips.filter(item => item.textProperties)[random(10)] ?? pick(); const text = clip?.textProperties?.text; if (text === undefined) return; const at = random(text.length + 1), cut = text.length > 60 && random(3) === 0;
+      timeline().updateTextProperties(clip.id, { text: cut ? text.slice(0, at) + text.slice(at + 4) : `${text.slice(0, at)}${['so', 'ja', 'Licht', 'aus', ' '][random(5)]}${text.slice(at)}` }); },
     undo: () => getActiveProject()?.session.coordinator.undo(), redo: () => getActiveProject()?.session.coordinator.redoRevision(),
   };
-  const bag = acts ? acts.split(',') : ['add', 'add', 'add', 'move', 'move', 'move', 'split', 'remove', 'ripple', 'trim', 'look', 'look', 'undo', 'redo'];
+  const bag = acts ? acts.split(',') : ['add', 'add', 'add', 'move', 'move', 'move', 'split', 'remove', 'ripple', 'trim', 'look', 'look', 'undo', 'redo', ...(typing ? ['type', 'type', 'type', 'type'] : [])];
   state.edit = async (ms) => {
     for (; !state.stop; await new Promise(resolve => setTimeout(resolve, ms / 2 + random(ms)))) {
       act = bag[random(bag.length)]; const start = performance.now();
@@ -105,7 +71,9 @@ async function prepare(acts) {
     const entities = active.session.coordinator.getEntities(), composition = useMediaStore.getState().activeCompositionId, clips = readClips(entities, composition);
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', canonicalBytes([...entities].toSorted(([a], [b]) => a < b ? -1 : 1).map(([key, value]) => [key, { ...value, references: [] }]))));
     const line = (id, clip) => [id, clip.trackId, clip.startTime.toFixed(3), clip.duration.toFixed(3)].join(), shown = timeline().clips.map(clip => line(clip.id, clip)).toSorted().join('|'), kept = clips.map(clip => line(decodeURIComponent(clip.key.split('/')[2]), clip)).toSorted().join('|');
-    return { ...base, hash: [...hash.slice(0, 6)].map(byte => byte.toString(16).padStart(2, '0')).join(''), overlaps: overlappingPairs(clips, readTracks(entities, composition), new Set(clips.map(clip => clip.key))), shownIsKept: shown === kept, pending: shared()?.replica.pendingCount ?? 0, connection: useCollabStore.getState().connection, declared: state.overlaps, refused: state.refused, review: useEditReviewStore.getState().items.length };
+    // Bytes of merge state in text clips (rules 2), to see it stay bounded.
+    const textState = timeline().clips.reduce((sum, clip) => sum + (clip.textProperties?.textCrdt?.state?.length ?? 0), 0);
+    return { ...base, textState, hash: [...hash.slice(0, 6)].map(byte => byte.toString(16).padStart(2, '0')).join(''), overlaps: overlappingPairs(clips, readTracks(entities, composition), new Set(clips.map(clip => clip.key))), shownIsKept: shown === kept, pending: shared()?.replica.pendingCount ?? 0, connection: useCollabStore.getState().connection, declared: state.overlaps, refused: state.refused, review: useEditReviewStore.getState().items.length };
   };
 }
 
@@ -136,20 +104,16 @@ try {
   if (mode === 'tabs') { await sleep(2000); const second = await openPage(first); pages.push(second); await second.goto(`${url}/editor`); await until('the second tab has the project', () => second.evaluate(async () => (await import('/src/stores/timeline/index.ts')).useTimelineStore.getState().clips.length === 12)); await endGuide(second); }
   if (mode === 'shared') {
     if (helperPath) { helper = spawn(helperPath, ['--allowed-origins', url], { stdio: 'ignore' }); await sleep(1500); await ann.reload(); await sleep(8000); await endGuide(ann); }
-    await ann.evaluate(async () => (await import('/src/stores/collabStore.ts')).useCollabStore.getState().setDialog('share'));
-    await ann.getByLabel(/Your name/).fill('Ann'); await ann.getByRole('button', { name: 'Share project' }).click(); await until('Ann is live', () => live(ann));
-    for (const name of ['ben', 'cy']) {
-      const page = await openPage(await browserOf(name)); pages.push(page);
-      await ann.getByRole('button', { name: 'Create link' }).click(); await sleep(500); await page.goto(await ann.getByLabel('Invitation link').inputValue());
-      await page.getByLabel(/Your name/).fill(name, { timeout: 60_000 }); await page.getByRole('button', { name: 'Continue', exact: true }).click(); await page.getByRole('button', { name: 'Join', exact: true }).click({ timeout: 90_000 }); await until(`${name} is live`, () => live(page)); await endGuide(page);
-    }
+    await share(ann, 'Ann');
+    for (const name of ['ben', 'cy']) { const page = await openPage(await browserOf(name)); pages.push(page); await join(ann, page, name); }
     await ann.keyboard.press('Escape');
   }
-  for (const page of pages) await page.evaluate(prepare, argument('acts')); await report('start');
+  for (const page of pages) await page.evaluate(prepare, { acts: argument('acts'), typing: flag('typing') }); await report('start');
   for (const page of pages) await page.evaluate(ms => { void window.check.edit(ms); }, rate);
   if (flag('agents')) for (const page of pages.slice(0, 2)) await page.evaluate(() => { void window.check.assist(); });
   for (let minute = 1; minute <= minutes; minute += 1) {
     await sleep(60_000); await report(`${minute} min`);
+    if (flag('typing')) console.log(`             text state ${(await Promise.all(pages.map(page => page.evaluate(() => window.check.read())))).map(one => one.textState).join(' ')} bytes`);
     if (!flag('offline')) continue;
     if (minute === Math.floor(minutes / 3)) { await pages[2].evaluate(() => window.setNetwork(false)); console.log('cy is offline'); }
     if (minute === Math.floor(minutes * 2 / 3)) { const { connection, pending } = await pages[2].evaluate(() => window.check.read()); console.log(`cy was ${connection} with ${pending} waiting edits and returns`); await pages[2].evaluate(() => window.setNetwork(true)); }
@@ -170,6 +134,5 @@ try {
   }));
   if (argument('snapshot')) { const { createWriteStream } = await import('node:fs'), session = await first.newCDPSession(ann), file = createWriteStream(argument('snapshot')); session.on('HeapProfiler.addHeapSnapshotChunk', ({ chunk }) => file.write(chunk)); await session.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); await new Promise(resolve => file.end(resolve)); }
 } catch (error) { failed += 1; console.log(`FAILED ${String(error).slice(0, 600)}`); }
-for (const context of contexts) await context.close().catch(() => {});
-for (const folder of folders) rmSync(folder, { recursive: true, force: true });
+await close();
 helper?.kill(); process.exit(failed ? 1 : 0);
