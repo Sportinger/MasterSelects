@@ -6,6 +6,7 @@ import {
   LEGACY_LAST_PROJECT_HANDLE_KEY,
   storeLastOpfsProjectName,
 } from '../tabProjectPersistence';
+import { keepProjectParent } from './projectParents';
 import { ensurePersistentStorage, resolveProjectRootMode } from './projectRootAccess';
 import { getBrowserStorageRoot } from './browserStorageRoot';
 
@@ -18,6 +19,8 @@ export async function rememberProjectParent(handle: FileSystemDirectoryHandle): 
   await projectDB.storeHandle('projectsFolder', handle).catch(error => {
     log.warn('Could not cache projects folder; continuing with selected folder', error);
   });
+  // Also kept as a parent folder, so the toolbar shows "place / project" for every project made there.
+  await keepProjectParent(handle);
 }
 
 export async function readProjectParent(): Promise<FileSystemHandle | null> {

@@ -9,8 +9,13 @@ import { StreamHash } from '../segments/streamHash';
 import { fileDigest } from './streamIO';
 import type { ArchiveOptions, RepositoryArchiveManifest } from './archiveManifest';
 
-const exportedPath = (path: string) => path === 'project.msrepo.json' || path === 'archive-manifest.json'
+/**
+ * The only paths an archive (.msproj, Gather ZIP) carries. Anything else in the project folder, such as the
+ * device-local folder of recorded paths, stays out.
+ */
+export const isArchivedRepositoryPath = (path: string) => path === 'project.msrepo.json' || path === 'archive-manifest.json'
   || /^\.masterselects\/(segments|artifacts|commits|views)\//.test(path);
+const exportedPath = isArchivedRepositoryPath;
 
 /**
  * Writes the archive as a streamed ZIP (ZIP64 where needed). The manifest comes first, so a reader finds

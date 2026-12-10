@@ -18,7 +18,7 @@ vi.mock('../../src/services/projectDB', () => ({
 vi.mock('../../src/services/project/core/projectRootAccess', () => ({ resolveProjectRootMode: () => 'fsa' }));
 
 import {
-  allowProjectFolder, chooseProjectParent, findProjectParent, listProjectParents, projectParentsVersion, removeProjectParent,
+  allowProjectFolder, chooseProjectParent, findProjectParent, keepProjectParent, listProjectParents, projectParentsVersion, removeProjectParent,
   resetProjectParentsForTests,
 } from '../../src/services/project/core/projectParents';
 
@@ -79,6 +79,23 @@ describe('parent folders of picked projects', () => {
     expect(await findProjectParent(project)).toMatchObject({ key: 'projectsFolder', inside: ['Frida Trailer'] });
     await removeProjectParent('lastProject');
     expect(disk.stored.has('projectsFolder')).toBe(true);
+  });
+
+  it('keeps the place of every new project as a parent, once, and forgets it together with the same projects folder', async () => {
+    const shows = folder('home', 'me', 'Shows');
+    disk.stored.set('projectsFolder', shows);
+    await keepProjectParent(shows);
+    await keepProjectParent(folder('home', 'me', 'Shows'));
+    const kept = [...disk.stored.keys()].filter(key => key.startsWith('projectParent:'));
+    expect(kept).toHaveLength(1);
+    // "Place / project" right away; the kept entry is shown (not the projects folder), so forgetting it really removes it.
+    expect(await findProjectParent(project)).toMatchObject({ key: kept[0], inside: ['Frida Trailer'] });
+    await removeProjectParent(kept[0]);
+    expect(await findProjectParent(project)).toBeNull();
+    // A second place, also after the projects folder moved on: both stay known.
+    await keepProjectParent(folder('home', 'other'));
+    await keepProjectParent(folder('home', 'me'));
+    expect([...disk.stored.keys()].filter(key => key.startsWith('projectParent:'))).toHaveLength(2);
   });
 
   it('asks once for the parent folder, which allows the project inside it', async () => {

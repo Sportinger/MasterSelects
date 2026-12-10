@@ -9,10 +9,13 @@ vi.mock('../../src/services/project/repository/lifecycle/activeRepositorySession
   }),
 }));
 
+const removePathFile = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../../src/services/project/projectPathFile', () => ({ removePathFile, PATH_FILE_PATH: '.masterselects/local/project-path.txt' }));
+
 import { ProjectPathEntry } from '../../src/components/common/toolbar/ProjectPathEntry';
 import { resetParentFolderNoticeForTests, useParentFolderNotice } from '../../src/components/common/toolbar/parentFolderChoice';
 import {
-  checkEnteredPath, enteredPathsVersion, readEnteredPath, removeEnteredPath, saveEnteredPath,
+  checkEnteredPath, enteredPathsVersion, projectPathFromPaste, readEnteredPath, removeEnteredPath, saveEnteredPath,
 } from '../../src/services/project/enteredProjectPath';
 import { projectPlaceOf, type ProjectPlace } from '../../src/services/project/saveLocations';
 
@@ -45,6 +48,15 @@ describe('the path of a picked project folder, as the user entered it', () => {
     });
   });
 
+  it('finds a fitting path in pasted text (Copy as path, a file address), nothing in other text', () => {
+    const data = (types: Record<string, string>) => ({ getData: (type: string) => types[type] ?? '' });
+    expect(projectPathFromPaste(data({ 'text/plain': '"C:\\Shows\\Frida Trailer"' }), 'Frida Trailer')).toBe('C:\\Shows\\Frida Trailer');
+    expect(projectPathFromPaste(data({ 'text/uri-list': '# copied\nfile:///home/me/Frida%20Trailer' }), 'Frida Trailer')).toBe('/home/me/Frida Trailer');
+    expect(projectPathFromPaste(data({ 'text/plain': '/home/me/Other' }), 'Frida Trailer')).toBeNull();
+    expect(projectPathFromPaste(data({ 'text/plain': 'Frida Trailer' }), 'Frida Trailer')).toBeNull();
+    expect(projectPathFromPaste(null, 'Frida Trailer')).toBeNull();
+  });
+
   it('wins over the helper, parent levels and the name, and shows the last three levels', () => {
     const place = projectPlaceOf({ kind: 'fsa', handle }, {
       enteredPath: '/home/me/Videos/Shows/Frida Trailer', helperPath: '/elsewhere/Frida Trailer', parent: { segments: ['Shows', 'Frida Trailer'], key: 'p' },
@@ -68,6 +80,18 @@ describe('the path of a picked project folder, as the user entered it', () => {
     expect(readEnteredPath(key)).toBe('/home/me/Other');
     expect(enteredPathsVersion()).toBe(before + 1);
     expect(screen.getByTestId('notice').textContent).toBe('Path saved in this browser. It is not part of the project.');
+  });
+
+  it('names a path recorded in the folder honestly, and Remove deletes it from this browser and the folder', async () => {
+    saveEnteredPath(key, '/old/Frida Trailer');
+    const place = projectPlaceOf({ kind: 'fsa', handle }, { filePath: '/home/me/Shows/Frida Trailer' });
+    render(<><ProjectPathEntry place={place} /><Notice /></>);
+    expect(screen.getByText(/Path as last recorded in this folder/)).toBeTruthy();
+    expect(screen.getByText('/home/me/Shows/Frida Trailer')).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Remove' })); });
+    expect(removePathFile).toHaveBeenCalledOnce();
+    expect(readEnteredPath(key)).toBeNull();
+    expect(screen.getByTestId('notice').textContent).toBe('Path removed from this browser and from the project folder.');
   });
 
   it('shows an entered path whole, honestly named, with Copy path, Change and Remove', async () => {
