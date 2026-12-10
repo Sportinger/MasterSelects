@@ -15,6 +15,7 @@ import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { argument, sleep } from './tab-checks/editorTabs.mjs';
 import { endGuide, live, sharedBrowsers, until } from './tab-checks/sharedBrowsers.mjs';
+import { requireRealGpu } from './tab-checks/realGpu.mjs';
 
 const flag = (name) => process.argv.includes(`--${name}`);
 const url = argument('url') ?? 'http://localhost:5190', oldUrl = argument('old-url'), dist = argument('dist');
@@ -92,6 +93,7 @@ async function atRest(pages, clipId, name) {
 
 try {
   const annBrowser = await browserOf('ann', { features: WITH_TEXT }), ann = await openPage(annBrowser);
+  if (flag('gpu')) console.log(`  GPU: ${await requireRealGpu(ann)}`);
   const clip = await newProject(ann, 'Shared typing', 'Hello world');
   if (cases.has('lazy')) {
     console.log('lazy');
