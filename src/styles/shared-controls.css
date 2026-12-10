@@ -381,7 +381,7 @@ input[type="checkbox"] {
   outline: none;
   box-sizing: border-box;
   text-align: right;
-  color: #d7e7fb;
+  color: var(--input-text-editing);
   background: var(--bg-secondary);
   border-color: #2d5a8e;
   touch-action: auto;
