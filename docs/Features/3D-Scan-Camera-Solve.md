@@ -43,5 +43,5 @@ The result is saved with the project and comes back after a reload. A solve that
 ## Technical details
 
 - Frames come from the clip's own source times, so samples and keyframes land on exact frames when the frame rate is known.
-- A marker on the ground of a video uses the same solver in **Properties → Tracking**: [Surface Tracking](./Surface-Tracking.md#3d-camera-and-ground-mesh).
+- A marker on the ground of a video uses the same solver in **Properties → Tracking**: [Surface Tracking](./Surface-Tracking-3D.md#3d-camera-and-ground-mesh).
 - **For developers:** [3D Scan internals](./3D-Scan-Internals.md)

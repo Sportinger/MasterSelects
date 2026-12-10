@@ -44,4 +44,4 @@ Step by step: [Sound: levels, fades and the mixer](./guides/sound.md).
 | line up cameras by their sound | [Multicam](./Timeline-Multicam.md) |
 | export the sound | [Export](./Export.md) |
 
-**For developers:** [Audio internals](./Audio-Internals.md) · [Audio processing: inside](./Audio-Processing-Internals.md) · [Audio architecture](./Audio-Workstation.md) · [Audio Intelligence](./Audio-Intelligence.md)
+**For developers:** [Audio internals](./Audio-Internals.md) · [Audio processing: inside](./Audio-Processing-Internals.md) · [Audio architecture](./Audio-Workstation.md) · [Audio Intelligence internals](./Audio-Intelligence-Internals.md)

@@ -41,6 +41,8 @@ The zoom follows the pointer. **Settings → General → Timeline → Zoom Ancho
 - **Stop Marker:** right-click the marker and choose **Enable Stop Marker**. Playback pauses when it gets there. Good for shows.
 - **MIDI:** tie a key of your controller to a marker: jump, play from there, or jump and stop.
 
+Running a show with markers: [Cues](./Cues.md).
+
 ## Rulers
 
 The **Rulers** list shows Time, Timecode, Frames, Bars+Beats and Tempo, in any combination. More: [Timeline rulers](./Timeline-Rulers.md).

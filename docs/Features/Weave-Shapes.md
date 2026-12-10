@@ -160,4 +160,4 @@ Close Curve needs open curves whose ends are apart; otherwise the card shows an 
 
 ## Technical details
 
-Graphs are built Y-up: +Y is the top of the frame and +Z faces the viewer, as in the 3D scene. The formulas of Weave Pattern, Knit and the Celtic plait are in the [Node Catalog](./Node-Catalog.md#curve-graphs-weave). Developers: [Weave internals](./Weave-Internals.md).
+Graphs are built Y-up: +Y is the top of the frame and +Z faces the viewer, as in the 3D scene. The formulas of Weave Pattern, Knit and the Celtic plait are on [Curve graphs: inside](./Node-Curve-Internals.md#curve-graphs-weave). Developers: [Weave internals](./Weave-Internals.md).

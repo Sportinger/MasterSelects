@@ -2,7 +2,7 @@
 
 For developers and agents. User docs: [What the agent can do](./AI-Agent-Tools.md).
 
-A scene stream (`ms-scene-v1`) is a named, re-runnable block of editor tool records that builds a piece of a timeline: tracks, solid and Blank clips, text, Motion Design shapes, stick figures with action clips, keyframes, effects, masks, markers and MIDI clips. It is the timeline counterpart of the [node stream](./Node-Catalog.md#codex-direct-node-stream) (`ms-nodegraph-v1`) and uses the same parser.
+A scene stream (`ms-scene-v1`) is a named, re-runnable block of editor tool records that builds a piece of a timeline: tracks, solid and Blank clips, text, Motion Design shapes, stick figures with action clips, keyframes, effects, masks, markers and MIDI clips. It is the timeline counterpart of the [node stream](./Node-Agent-Tools.md#codex-direct-node-stream) (`ms-nodegraph-v1`) and uses the same parser.
 
 ## Architecture
 

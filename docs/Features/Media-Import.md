@@ -7,7 +7,7 @@
 | files or a folder | drag them into the Media panel; folders stay folders |
 | a clip for the film right now | drag it straight onto the timeline |
 | a picture I copied | point at the Media panel and press **Ctrl+V** |
-| a link to a video | copy it, point at the Media panel, **Ctrl+V**: [Downloads](./Download-Panel.md#url-paste) |
+| a link to a video | copy it, point at the Media panel, **Ctrl+V**: [Downloads](./Download-Panel.md#the-download-window) |
 | a phone or tablet | tap **Import** and choose from your library |
 | a camera or screen, live | **+ Add → Live Input** |
 

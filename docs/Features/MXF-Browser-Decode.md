@@ -1,6 +1,6 @@
 # MXF browser decode
 
-For developers and agents. User docs: [Superwhites](./Color-Correction.md#superwhites). MXF decoding is built, but off on masterselects.com.
+For developers and agents. User docs: [Superwhites](./Color-Controls.md#the-top-of-the-tab). MXF decoding is built, but off on masterselects.com.
 
 **Switch:** the engine flag `mxfBrowserDecode` in `src/engine/featureFlags.ts`, default `import.meta.env.DEV`: on in the dev server, off in production builds. Import and metadata refresh read it (`mediaInfoHelpers.ts`, `mediaTypeHelpers.ts`, `mp4MetadataHelper.ts`); with it off, an `.mxf` file is not recognised as MXF and gets no `mxf:*` codec id. `window.__ENGINE_FLAGS__.mxfBrowserDecode = true` turns it on at runtime for a test.
 

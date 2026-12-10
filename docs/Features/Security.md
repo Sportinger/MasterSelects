@@ -144,7 +144,7 @@ HTTP CORS allows only the configured origin list (MasterSelects and local origin
 6. The helper's discovery endpoint returns its token to any client that can reach its loopback HTTP listener.
 7. Hosted AI prompts, responses, tool calls and billing metadata are stored in D1 when the hosted chat route is used; persisted payloads are redacted but still contain user-supplied content.
 8. The token-file permission hardening is Unix-specific; no equivalent Windows ACL is set.
-9. When an editor tab opens a room for sharing in the local network, the [Native Helper](./Native-Helper.md) opens one UDP port (WebSocket port + 2) on all IPv4 interfaces until about 30 seconds after the room's tab disconnects. Devices still have to be admitted by the editor. Sharing in the local network is not switched on on masterselects.com (`network` is missing from `COLLAB_FEATURES` in `[env.production.vars]` of `wrangler.toml`).
+9. When an editor tab opens a room for sharing in the local network, the [Native Helper](./Native-Helper-Internals.md#contracts-and-invariants) opens one UDP port (WebSocket port + 2) on all IPv4 interfaces until about 30 seconds after the room's tab disconnects. Devices still have to be admitted by the editor. Sharing in the local network is not switched on on masterselects.com (`network` is missing from `COLLAB_FEATURES` in `[env.production.vars]` of `wrangler.toml`).
 
 ## Tests
 

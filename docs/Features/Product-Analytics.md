@@ -59,7 +59,7 @@ npm run cf:migrate:remote
 npm run deploy:pages
 ```
 
-`deploy:pages` builds, retains old deployments' assets, verifies them and only then runs `wrangler pages deploy`; see [Debugging](./Debugging.md#keeping-old-chunks-available-across-deploys).
+`deploy:pages` builds, retains old deployments' assets, verifies them and only then runs `wrangler pages deploy`; see [Debugging](./Debugging-Recovery.md#keeping-old-chunks-available-across-deploys).
 
 ## Key files
 
@@ -310,7 +310,7 @@ only when a frame came within 60 s; saves have none), and long tasks and frame
 gaps of that render count too.
 Durations are rounded to 10 ms below 1 s, 100 ms below 10 s and whole seconds
 above, capped at 10 minutes. No project name, path or ID is sent. The phases
-are described in [Project Repository](./Project-Repository.md#saving-and-recovery).
+are described in [Project Repository](./Project-Repository.md#load-phases).
 
 ### Collaboration
 

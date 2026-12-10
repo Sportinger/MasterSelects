@@ -93,4 +93,4 @@ Weave runs in the time of its clip. Trimming or splitting the clip continues the
 
 ## Technical details
 
-A graph holds up to 65,536 curves with 1,048,576 points together, and up to 256 fibres per yarn. The threads are an extra 3D layer above the clip, with the clip's transform, opacity and blend mode. Preview and export use the same geometry and the same renderer. Node contracts: [Node Catalog](./Node-Catalog.md#curve-graphs-weave). For developers: [Weave internals](./Weave-Internals.md).
+A graph holds up to 65,536 curves with 1,048,576 points together, and up to 256 fibres per yarn. The threads are an extra 3D layer above the clip, with the clip's transform, opacity and blend mode. Preview and export use the same geometry and the same renderer. Node contracts: [Curve graphs: inside](./Node-Curve-Internals.md#curve-graphs-weave). For developers: [Weave internals](./Weave-Internals.md).

@@ -94,4 +94,4 @@ Presets live in `BRUSH_PRESET_CONFIG` (`brushTrainingContract.ts`):
 
 - The panel's status bar names the selected adapter and why training is unavailable; the training section shows Brush warnings.
 - Reference data set for live checks: a 10.2-second timeline video gives a 31-view binary COLMAP model with about 10 000 sparse points, whose PLY loads through the native shared-scene renderer. A slowdown right after code changes usually is stale HMR decoder or render state; reload before measuring.
-- **Properties → Tracking** uses the same browser solver with decoded frame timestamps and a sparse mesh for markers on reconstructed ground, without a camera clip or dense reconstruction: [Surface Tracking](./Surface-Tracking.md#3d-camera-and-ground-mesh).
+- **Properties → Tracking** uses the same browser solver with decoded frame timestamps and a sparse mesh for markers on reconstructed ground, without a camera clip or dense reconstruction: [Surface Tracking](./Surface-Tracking-3D.md#3d-camera-and-ground-mesh).

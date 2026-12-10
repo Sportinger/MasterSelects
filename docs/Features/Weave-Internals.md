@@ -1,6 +1,6 @@
 # Weave internals
 
-For developers and agents. User docs: [Weave](./Weave.md), [Weave effect](./effects/weave.md), [Knots, knits and fabric](./Weave-Shapes.md), [Moving threads](./Weave-Motion.md), [Rope simulation](./Weave-Ropes.md), [Yarn, fibres and light](./Weave-Look.md), [Scan labels](./Weave-Scan-Labels.md), [Particle wake](./Weave-Particle-Wake.md) and [Weave presets](./Weave-Presets.md). Node contracts and the formulas of the curve generators: [Node Catalog](./Node-Catalog.md#curve-graphs-weave).
+For developers and agents. User docs: [Weave](./Weave.md), [Weave effect](./effects/weave.md), [Knots, knits and fabric](./Weave-Shapes.md), [Moving threads](./Weave-Motion.md), [Rope simulation](./Weave-Ropes.md), [Yarn, fibres and light](./Weave-Look.md), [Scan labels](./Weave-Scan-Labels.md), [Particle wake](./Weave-Particle-Wake.md) and [Weave presets](./Weave-Presets.md). Node contracts and the formulas of the curve generators: [Curve graphs: inside](./Node-Curve-Internals.md#curve-graphs-weave).
 
 ## Architecture
 

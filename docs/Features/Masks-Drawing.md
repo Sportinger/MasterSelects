@@ -57,7 +57,7 @@ Press **Tab**. In the Masks tab this switches the Preview to navigation only: th
 | **Escape** | stop drawing |
 | **Tab** | navigation only, for zoom and pan |
 
-On a Mac use **Cmd** for **Ctrl**. All keys can be changed: [Keyboard shortcuts](./Keyboard-Shortcuts.md#customization).
+On a Mac use **Cmd** for **Ctrl**. All keys can be changed: [Keyboard shortcuts](./Keyboard-Shortcuts.md#options).
 
 ## Limits
 

@@ -182,7 +182,7 @@ Timeline audio and video clips with audible audio expose **Music to MIDI...** ne
 
 MuScriptor is not a stem separator: it emits editable note timing, pitch, and instrument classes. The runtime and model cache are isolated from MatAnyone2. Published model weights are gated under CC BY-NC 4.0, so setup presents the license requirement and uses a transient user-supplied HuggingFace token only for the selected model download.
 
-See [MuScriptor Music-to-MIDI](./MuScriptor.md) for the complete runtime, mapping, license, and troubleshooting details.
+See [MuScriptor internals](./MuScriptor-Internals.md) for the complete runtime, mapping, license, and troubleshooting details.
 
 ## Transcription
 

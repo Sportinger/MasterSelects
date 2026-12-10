@@ -158,4 +158,4 @@ Closed yarn rings on a cylinder with soft guides that draw loops through each ot
 
 ## Technical details
 
-The solver works in small steps, 60 per second, and saves exact states every half second, so scrubbing back gives the same frame on the same computer. When only Yarn Profile and simple Set Position nodes follow it, it runs on the GPU; otherwise on the CPU, within about 2 % of a radius of each other. How it works: [Node Catalog](./Node-Catalog.md#curve-graphs-weave) and [Weave internals](./Weave-Internals.md).
+The solver works in small steps, 60 per second, and saves exact states every half second, so scrubbing back gives the same frame on the same computer. When only Yarn Profile and simple Set Position nodes follow it, it runs on the GPU; otherwise on the CPU, within about 2 % of a radius of each other. How it works: [Curve graphs: inside](./Node-Curve-Internals.md#curve-graphs-weave) and [Weave internals](./Weave-Internals.md).

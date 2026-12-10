@@ -588,6 +588,8 @@ directly to its neighbor without running the normal composition-change animation
 
 ## MIDI Control
 
+User docs: [MIDI control and mapping](./MIDI-Control.md).
+
 ### Enabling MIDI
 
 **Edit → Settings... → MIDI**

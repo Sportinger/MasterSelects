@@ -48,7 +48,7 @@ Click the model button in the chat to choose how much the agent thinks. **Escape
 | **Medium** | most edits |
 | **Slow** | longer jobs and node effects; the default |
 
-All three can do the same things. Each chat costs credits from your account or your guest credits; see [Account and credits](./Guest-Hosted-AI-Access.md).
+All three can do the same things. Each chat costs credits from your account or your guest credits; see [Sign in, account and plans](./Account-Menus.md).
 
 ## Tips
 

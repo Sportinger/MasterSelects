@@ -60,7 +60,7 @@ Click **Saved** while it says Saved, or click the project name, and the window s
 | **Shortcuts** | the key preset (for example the keys of another editor) and your own keys |
 | **Appearance** | theme (Dark, Light, Midnight, System, Crazy You, Custom), text size and font |
 | **Audio** | input and output devices and latency |
-| **Transcription** | which service turns speech into text: [AI chat](./AI-Integration.md) |
+| **Transcription** | which service turns speech into text: [Transcription](./Transcription.md) |
 | **Native Helper** | the optional helper program on your computer: [Native Helper](./Native-Helper.md) |
 | **Integrations** | an optional YouTube key |
 

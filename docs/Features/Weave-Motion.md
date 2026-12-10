@@ -152,4 +152,4 @@ The cloth controls cannot be keyframed. Keyframes on Wind strength build up phys
 
 ## Technical details
 
-Clocks use the clip's source time. Cloth runs 60 steps per second with exact checkpoints every half second, so scrubbing back and forth gives the same positions on the same computer. A jump far ahead blocks rendering briefly while the cloth catches up. Moving fields after a shape node run on the GPU when they can, otherwise on the CPU, with the same result. Details: [Weave internals](./Weave-Internals.md) and [Node Catalog](./Node-Catalog.md#curve-graphs-weave).
+Clocks use the clip's source time. Cloth runs 60 steps per second with exact checkpoints every half second, so scrubbing back and forth gives the same positions on the same computer. A jump far ahead blocks rendering briefly while the cloth catches up. Moving fields after a shape node run on the GPU when they can, otherwise on the CPU, with the same result. Details: [Weave internals](./Weave-Internals.md) and [Curve graphs: inside](./Node-Curve-Internals.md#curve-graphs-weave).

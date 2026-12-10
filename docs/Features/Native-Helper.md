@@ -7,7 +7,7 @@ The Native Helper is a small free program that runs on your own computer next to
 - [downloading videos](./Download-Panel.md) from YouTube, TikTok, Instagram, X, Vimeo and other sites;
 - saving [projects](./Project-Persistence.md) to a folder on your disk in Firefox or Safari, which cannot write to folders on their own;
 - MatAnyone2 cutouts and [MuScriptor](./MuScriptor.md) music-to-MIDI on your own computer;
-- sending a live stream from **Go Live** to Twitch or another RTMP server through your own computer (**Local helper**; Go Live can also send it through the **Cloud**).
+- sending a live stream from **Go Live** to Twitch or another RTMP server through your own computer (**Local helper**; Go Live can also send it through the **Cloud**; see [Go Live streaming](./Go-Live.md)).
 
 Everything else in MasterSelects works without it.
 

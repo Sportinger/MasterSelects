@@ -75,7 +75,7 @@ Every run writes a log into the project folder, under **Gather Logs**: a text fi
 
 ## Technical details
 
-- The ZIP is a repository archive of the current state (`history: current`, workspace views, `media: self-contained`); see [Projects and saving](./Project-Persistence.md#archives-duplicates-and-backups).
+- The ZIP is a repository archive of the current state (`history: current`, workspace views, `media: self-contained`); see [Projects: inside](./Project-Internals.md#archives).
 - Writer: `src/services/project/repository/archive/zip64Writer.ts`. Stored entries, real CRC and sizes in every local header (the CRC is filled in through a positioned write; without one, each entry is read twice), ZIP64 extra fields, ZIP64 end record and locator only where needed. The manifest is the first entry, so `archiveManifestProbe.ts` finds it at offset 0 and also follows a ZIP64 end record.
 - Large originals (8 MB and more) are not copied into the export staging: `StreamedOriginals` (`archive/streamedOriginals.ts`) streams them from their source after the staged repository files and checks their SHA-256 on the way. The staging still verifies the repository through recovery proofs for these blobs; the restore verifies every blob again.
 - Sources: `src/services/project/gather/gatherSources.ts` sorts every media item into embedded, ready, fetch or missing (opening deferred linked media first); `gatherArchive.ts` fetches remote originals with `loadOriginalsForExport` and resolves each media record to its bytes. Missing originals are recorded in the manifest (`missingOriginals`, `selfContained: false`).

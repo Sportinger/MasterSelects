@@ -82,7 +82,7 @@ The training saves its progress in the project about every 15 seconds. After a r
 |---|---|
 | track the camera of a video or stabilize it | [Camera Solve](./3D-Scan-Camera-Solve.md) |
 | work with the finished splat | [Gaussian splats](./Gaussian-Splats.md) |
-| put a marker on the ground of a video | [Surface Tracking](./Surface-Tracking.md#3d-camera-and-ground-mesh) |
+| put a marker on the ground of a video | [Surface Tracking](./Surface-Tracking-3D.md#3d-camera-and-ground-mesh) |
 
 ## Technical details
 
