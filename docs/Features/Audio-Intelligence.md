@@ -1,140 +1,69 @@
 # Audio Intelligence
 
-[Back to Index](./README.md)
+Audio Intelligence listens to the speech in a clip. It finds where someone speaks, breathes, hesitates or pauses, measures pitch and pace, and remembers the quietest stretches of room sound. Silence Cleanup, Fill Tone and the AI chat use what it finds.
 
-Audio Intelligence turns persisted audio analysis into reusable source-time
-evidence for the Analysis workspace, Agent Timeline, AI tools, and
-non-destructive audio edits. Analysis runs against source audio; the resulting
-artifacts are durable and are invalidated when their input audio identity
-becomes stale.
+<!-- picture pending: kind=editor-shot; shows=Properties > Analysis of an interview clip: the Audio intelligence card with its marker count, the open Analysis settings with the Audio intelligence block, and the overview with the Audio and Markers lanes; callouts=1 Audio intelligence, 2 Re-run, 3 Analysis settings, 4 Markers; state=an interview clip with speech and a transcript, Audio intelligence run once, Analysis settings opened with the gear button; caption=1 — Audio intelligence: starts the analysis and shows its state. 2 — Re-run: runs it again. 3 — Analysis settings: the age of each result. 4 — Markers: breaths, fillers and pauses in the overview. -->
 
----
+**Use it for:** taking the pauses out of an interview · finding every "um" · filling a gap with the room's own sound.
 
-## Capabilities
+- **Audio intelligence** – the button in **Properties > Analysis**; a click starts it.
+- **Analysis settings** – the gear button; shows which results exist and how old they are, with **Run** or **Re-run**.
+- **Markers** – the lane in the overview with breaths, fillers and pauses.
 
-The feature combines five Audio Intelligence stages with three connected
-analysis and editing integrations:
+**Tip:** transcribe the clip first. With a transcript, Audio Intelligence also finds fillers, repetitions, false starts and long pauses and times every word exactly.
 
-1. Loudness envelopes retain RMS/LUFS and peak measurements; they are created
-   by the separate Loudness Envelope analysis generator.
-2. Onset maps identify transients and rhythmic attacks; they are created by
-   the separate Beat/Onset analysis generator.
-3. Voice activity detection separates speech from non-speech intervals.
-4. Transcript alignment refines provider or synthetic word timing against the audio.
-5. Speech markers identify breaths, fillers, repetitions, false starts, and long pauses.
-6. Prosody contours retain pitch, speech-rate, and energy evidence.
-7. Room-tone profiles rank reusable low-noise source ranges.
-8. Editing integration uses VAD-first silence detection, zero-crossing edge snaps,
-   and persisted room tone before live heuristics.
+## Try it
 
-`startClipAudioIntelligence` runs stages 3 through 7 (or a requested subset).
-Loudness and onset artifacts are consumed alongside those results, but are not
-stages of that job.
+1. Select a clip with speech and open **Properties > Analysis**.
+2. Optional: make a transcript there first ([Transcription](./Transcription.md)).
+3. Click the **Audio intelligence** button. It shows the progress; another click cancels.
+4. When all parts are done, the button shows the number of markers; without a transcript it reads "Partially analyzed". The overview gets an **Audio** lane (loudness and speech) and a **Markers** lane.
+5. Select the sound clip, open **Audio Edits** and click **Analyze** under **Silence Cleanup**: it now lists the real speech pauses, and **Remove** takes them out ([Clean up](./Audio-Detail.md#clean-up)).
 
-The VAD model is pinned to Silero VAD **v5.1.2**. The model URL, cache version,
-manifest provenance, and analyzer version retain that exact version and keep
-artifact interpretations stable.
+**Analyze all** at the top of the Analysis tab runs Audio Intelligence together with the other analyses. It also makes a transcript first, with the service you chose; hosted services cost credits ([Transcription](./Transcription.md#which-service)).
 
-## Artifacts And Agent Timeline Events
+## What it finds
 
-| Artifact kind | Main persisted signal | Agent Timeline / editing mapping |
-|---|---|---|
-| `loudness-envelope` | RMS/LUFS and peak windows | Audio loudness, quality, silence-level, and classification evidence |
-| `onset-map` | Timestamped attacks/transients | Audio transient and onset-rate evidence |
-| `voice-activity` | Speech spans and confidence | Speech/non-speech coverage; non-speech gaps become silence candidates and pause events |
-| `transcript-timing` | Source-aligned word timings | Refined transcript word ranges used by downstream speech analysis |
-| `speech-markers` | Breath, filler, repetition, false-start, and long-pause records | `speech-marker` events; repetition and false-start map to disfluency |
-| `prosody-contour` | Pitch, speech-rate, and energy curves/summary | Settings and Analysis UI evidence |
-| `room-tone-profile` | Ranked quiet candidates and noise floor | Preferred `room-tone-fill` source ranges; it does not fabricate a timeline event |
+**Speech** – where someone speaks and where not, from a speech detector that runs in your browser.
 
-Agent Timeline materialization keeps analyzer/model provenance and
-artifact references on the loudness, onset, VAD, and speech-marker derived
-events. Missing coverage remains missing rather than being interpreted as an
-empty result.
+**Word timing** – the times of the transcript's words, checked against the sound. Needs a transcript.
 
-Background Agent Timeline persistence observes completed source-analysis
-changes rather than playback, selection, clip placement, or progress updates.
-Only affected media sources are refreshed. Packaged artifacts use direct
-content-addressed lookup and a shared source index; unrelated package sidecar
-writes do not invalidate it.
+**Speech markers** – single moments in the speech:
 
-Folder-backed projects read linked analysis binaries on demand when opening a
-`.msproj`, rather than hydrating the complete binary cache before restoring the
-timeline. Ordinary saves retain unread binary references; standalone package
-encoding embeds their contents.
+- **breath** – an audible breath in a short gap of the speech;
+- **filler** – "um", "uh", "er" in English, "äh", "ähm", "hm" in German; needs a transcript;
+- **repetition** – a word said twice; needs a transcript;
+- **false start** – a word broken off and started again; needs a transcript;
+- **long pause** – a second or more without a word; needs a transcript.
 
-Waveform previews, pyramid statistics, derived edit statistics, and packed
-waveform encoding/decoding run in dedicated module workers. PCM and cached
-statistics are transferred in bounded blocks without detaching playback data.
-Workers terminate on completion, cancellation, or failure. Runtime owners and
-queues survive development hot reloads.
+**Pitch, pace and energy** – how high the voice is, how fast and how loud it speaks, over time.
 
-Unchanged sources reuse persisted waveform manifests before reading or decoding
-their audio again. Source ID, file name, size, modification time, and analyzer
-identity validate reuse; missing or stale results are regenerated. Explicit
-regeneration bypasses both completed and persisted results. Split clips share
-completed previews and resident pyramid arrays even when the browser returns
-different `File` objects; concurrent cache reads share one payload load.
+**Room tone** – the quietest stretches without speech, ranked, and the noise floor of the room.
 
-Background source analysis runs one cold source at a time, while cache worker
-jobs and derived edit jobs use separate bounded queues. Background progress
-publishes small, throttled updates; complete previews are published once. Undo
-comparisons inspect changed clips and media items instead of serializing the
-complete timeline on every background progress update.
+## Where it is used
 
-Source decoding, proxy extraction/encoding, and waveform calculation run outside
-the project artifact write batch. Only the finished waveform payload and its
-manifest are batched together, so a manual save does not wait for the complete
-analysis job.
+**Silence Cleanup** in **Audio Edits** finds pauses from the detected speech when it exists, otherwise from loudness alone. With detected speech only **Min** counts (default 0.32 s); **Threshold** is not used. Each cut point moves to the nearest zero crossing of the wave, at most 10 milliseconds away, so the cut does not click.
 
-## Analysis UI
+**Fill Tone** fills a marked part with the best room tone it found, instead of guessing a quiet part on the spot.
 
-The Analysis overview has an **Audio** sparkline lane for loaded loudness and
-VAD evidence and a **Markers** needle lane for speech markers. The Analysis
-Action Center includes an Audio Intelligence run card with current state,
-progress, marker count, run/re-run, and cancel behavior.
+**The AI chat** can ask for the silent parts and the speech markers of a clip and work with their times, for example to list every filler in an interview. The chat uses credits ([AI chat](./AI-Integration.md), [Sign in, account and plans](./Account-Menus.md)).
 
-The settings disclosure renders `AnalysisAudioSettings` for audio-bearing
-clips. It reports the persisted age of VAD, alignment, markers, prosody, and
-room-tone artifacts and exposes one run/re-run or cancel action. The settings
-card and lanes read artifacts; they do not trigger implicit provider work.
+## Options
 
-## AI Tools
+**Audio intelligence** – the button among the analyses; runs all five parts for the selected clip, and a click while it runs cancels. It shows "Not analyzed", the progress, "Partially analyzed" or the number of markers. Greyed out for a clip without sound.
 
-| Tool | Purpose |
-|---|---|
-| `startClipAudioIntelligence` | Starts all five intelligence stages or a requested feature subset in one background job. |
-| `findSilentSections` | Returns silence using voice activity first, RMS second, and transcript gaps last, plus the honest `detectionSource`. |
-| `getSpeechMarkers` | Returns a bounded source/timeline-time page with kind filters, counts, paging, confidence, and available prosody summary. |
-| `getTimelineAnalysis` | Reads bounded Agent Timeline audio/speech events with coverage and provenance. |
+**Analysis settings** – the gear button at the top of the Analysis tab. Its **Audio intelligence** block lists **VAD** (speech), **Alignment** (word timing), **Markers**, **Prosody** (pitch, pace, energy) and **Room tone**, each with "absent" or its age ("present, 5m old"). Opening it starts nothing.
 
-Marker text follows the existing `includeText` and explicit external-data
-consent redaction when it is exposed through Agent Timeline reads. Times,
-kinds, confidence, and counts remain useful when text is withheld.
+**Run**, **Re-run** – in that block; start the analysis, **Re-run** once results exist. **Cancel** with the progress while it runs.
 
-## Editing Integration
+## Limits
 
-Silence-removal detection first loads the freshest non-stale persisted
-`voice-activity` artifact. Speech gaps become `AudioSilenceRange` values; an
-overlapping persisted loudness curve supplies `rmsDb`, otherwise the range is
-explicitly marked with the `-60 dB` fallback. If VAD is unavailable or
-unreadable, the live RMS detector remains the fallback.
+- Fillers, repetitions, false starts, long pauses and word timing need a transcript. Fillers are recognised from English and German word lists.
+- The speech detector (about 2 MB) is downloaded once from GitHub and needs an internet connection the first time; after that everything runs on your computer and nothing is uploaded. Audio Intelligence itself needs no sign-in and no credits.
+- Silence Cleanup uses only results made from the original file.
+- Results belong to the source file. When the sound of the file changes, they count as outdated and are made again on the next run.
+- A part that could not be analysed stays empty; it is never shown as "nothing found".
 
-The decode used for live RMS is also used to snap every detected source-range
-edge to the nearest zero crossing on channel 0 within 10 ms. VAD ranges attempt
-the same decode only for snapping and remain usable without it. Room-tone fill
-prefers `roomToneProfileToFillParams` from the freshest non-stale persisted
-profile; only when no profile is available does it run the live RMS
-quiet-range heuristic.
+## Technical details
 
----
-
-*Source: `src/services/audio/intelligence/`,
-`src/services/audio/LoudnessEnvelopeGenerator.ts`,
-`src/services/audio/BeatOnsetAnalysisGenerator.ts`,
-`src/services/agentTimeline/artifacts/audioIntelligencePayloadLoader.ts`,
-`src/services/agentTimeline/adapters/audioIntelligenceLegacyAdapter.ts`,
-`src/services/aiTools/handlers/speechMarkers.ts`,
-`src/stores/timeline/audioEdit/audioDetectionActions.ts`,
-`src/services/audio/sampleAccurateSnap.ts`,
-`src/components/panels/properties/AnalysisAudioSettings.tsx`*
+Results are saved with the project as analysis data of the source. Stages, saved data, the speech model, the AI tools and the editing hooks: [Audio Intelligence internals](./Audio-Intelligence-Internals.md). Audio architecture: [Audio architecture](./Audio-Workstation.md).

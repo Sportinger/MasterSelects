@@ -11,6 +11,8 @@ Sound plays with the picture. Set the level of a clip, fade it, put effects on i
 
 ## Try it
 
+Step by step: [Sound: levels, fades and the mixer](./guides/sound.md).
+
 1. Drag a song from the Media panel onto an audio track.
 2. Click the clip. In Properties, open **Effects**, then **Audio**, and drag **Level** down a little.
 3. Click **+ Add Effect** above it and choose **Reverb**.
@@ -36,7 +38,9 @@ Sound plays with the picture. Set the level of a clip, fade it, put effects on i
 | balance tracks, use sends, the master and record | [Mixer and recording](./Audio-Mixer.md) |
 | edit one piece of a clip | [Edit sound on the timeline](./Timeline-Audio-Regions.md) |
 | see the spectrum, repair, clean up and bake | [Waveforms, spectrum and repair](./Audio-Detail.md) |
+| look up one audio effect and its controls | [Audio effects](./Audio-Effects.md) |
 | split a song, turn it into MIDI, make synth sounds | [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md) |
+| write notes, pick an instrument, use the Piano Roll | [MIDI tracks and Piano Roll](./MIDI-Tracks.md) |
 | line up cameras by their sound | [Multicam](./Timeline-Multicam.md) |
 | export the sound | [Export](./Export.md) |
 
