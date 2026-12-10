@@ -21,7 +21,7 @@ import {
   type CloudRoom,
 } from './cloudMediaClient';
 import { answerMedia, type MediaOffer } from './mediaOffer';
-import { uploadOriginals } from './cloudOriginals';
+import { fileOnlyProblem, UNREADABLE_HERE, uploadOriginals } from './cloudOriginals';
 import { beginUploadFiles, clearUploadFiles, finishUploadFiles, showCloudTransfersOnce, updateUploadFile } from './cloudUploadFiles';
 
 const log = Logger.create('CloudUpload');
@@ -141,9 +141,22 @@ async function nextPiece(roomId: string, progress: () => void): Promise<boolean>
   }
 }
 
-/** Files of this project this device has itself, so it can make their previews. */
-const ownMedia = (): MediaFile[] =>
-  readMediaRuntimeState(useMediaStore).files.filter(media => !media.liveInput && media.file && !isStandIn(media.file) && media.file.size > 0);
+const readableHere = (media: MediaFile): boolean => !!media.file && !isStandIn(media.file) && media.file.size > 0;
+/**
+ * The files of this project: those this device has itself (it makes their previews and uploads their originals), and
+ * the others with the reason they do not go up from here, so the window never leaves a file out silently.
+ */
+function projectMedia(): { own: MediaFile[]; others: Parameters<typeof beginUploadFiles>[0] } {
+  const all = readMediaRuntimeState(useMediaStore).files.filter(media => !media.liveInput && !(media as { isImporting?: boolean }).isImporting);
+  const others = all
+    .filter(media => !readableHere(media))
+    .map(({ id, name, file }) =>
+      file && isStandIn(file)
+        ? { id, name, stage: 'skipped' as const, note: 'The original is on another device; it goes up from there.' }
+        : { id, name, stage: 'skipped' as const, problem: UNREADABLE_HERE, access: true },
+    );
+  return { own: all.filter(readableHere), others };
+}
 
 export interface UploadContext {
   room: CloudRoom;
@@ -268,8 +281,9 @@ export async function uploadCloudMediaNow(): Promise<number> {
       say({ state: 'refused', message: CLOUD_MEDIA_REFUSALS[refused] });
       return AGAIN_MS;
     }
-    const files = ownMedia(), skipped: string[] = [];
-    beginUploadFiles(files.map(({ id, name }) => ({ id, name })));
+    const { own: files, others } = projectMedia(), skipped: string[] = [];
+    const originalsKept = list.upload.kinds.includes('original');
+    beginUploadFiles([...files.map(({ id, name }) => ({ id, name })), ...others], originalsKept);
     const context: UploadContext = {
       room,
       seal: await CloudSeal.create(record.key),
@@ -291,7 +305,14 @@ export async function uploadCloudMediaNow(): Promise<number> {
           if (done < total) context.say({ state: 'uploading', what: 'Previews', file: media.name, done, total, files: files.length, filesDone });
         });
       } catch (error) {
-        if (!(error instanceof PreviewFailed)) throw error;
+        if (!(error instanceof PreviewFailed)) {
+          // A refusal for the whole room or no connection stops the pass; anything of this file alone stays with it.
+          const why = fileOnlyProblem(error);
+          if (!why) throw error;
+          log.warn(`${media.name} could not go into the cloud`, error);
+          updateUploadFile(media.id, { stage: 'skipped', problem: why.sentence, ...(why.access ? { access: true } : {}) });
+          continue;
+        }
         // This file only: its line says so, the raw reason goes to the log, the others and its original go on.
         log.warn(`A preview piece of ${media.name} could not be made (piece ${error.index + 1})`, error.reason);
         updateUploadFile(media.id, { stage: 'waiting', problem: previewProblem(media.name, error.index) });
@@ -302,7 +323,10 @@ export async function uploadCloudMediaNow(): Promise<number> {
       else if (media.modelSequence || media.gaussianSplatSequence) {
         skipped.push(`${media.name}: sequences stay on the devices`);
         updateUploadFile(media.id, { stage: 'skipped', note: 'Sequences stay on the devices.' });
-      } else updateUploadFile(media.id, { stage: 'skipped', note: 'This file has no preview for the cloud.' });
+      } else {
+        const why = originalsKept ? 'Nothing of this file could be read for the cloud on this device.' : 'This file has no preview for the cloud.';
+        updateUploadFile(media.id, { stage: 'skipped', note: why });
+      }
     }
     await uploadArtifacts(context, skipped);
     if (current() && list.upload.kinds.includes('original')) await uploadOriginals(context, files, infos);

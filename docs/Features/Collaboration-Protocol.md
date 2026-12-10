@@ -403,6 +403,15 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   background says that the browser holds it back. Mobile data still stops them ("Waits for a connection without
   mobile data."), and only the leading tab of a browser uploads. The dialog shows the file, the progress in MB and the
   time left; every refusal says why (`CLOUD_MEDIA_REFUSALS`). Uploader: `src/services/collab/media/cloudUpload.ts`.
+- **No file left out silently:** the transfers window lists every file of the project, not only those this device can
+  read, and says for each original that is not in the cloud why: waiting, going up, paused, "Not readable on this
+  device" (no folder access or a changed file; the window then offers "Allow folder access", which resumes the folder
+  access and wakes the upload), "The original is on another device; it goes up from there", sequences that stay on
+  the devices, or the cloud's sentence when it refused this one file (`credits_short`, `room_full`, …). Only what holds
+  for every file stops a pass: a refusal for the whole room (`not_in_cloud`, `originals_off`, `read_only`, `role`,
+  `account_required`) or no connection. Everything else stays with its row and the other files go on
+  (`fileOnlyProblem` in `cloudOriginals.ts`). Where the project keeps originals, the window counts them ("57 of 139
+  originals in the cloud", `originalsLine` in the summary).
 - **A preview that cannot be made** stops only its file: the file says "Preview could not be made", the window says
   "A preview of <file> could not be made at 0:46. The other files continue.", and the raw error goes to the log
   (`CloudUpload`). The info of that file is up, so its original still goes up; the other files, the analyses and the

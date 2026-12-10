@@ -12,6 +12,7 @@ export const SUMMARIZE_FROM = 7;
 /** The stage of one file, said in a few words. */
 export const stageText = (file: CloudFileUpload): string => {
   const original = `Original ${formatBytes(file.done)} of ${formatBytes(file.total)}${file.left ? `, ${file.left} left` : ''}`;
+  if (file.problem && file.stage === 'skipped') return file.access ? 'Not readable on this device' : 'Did not go up';
   if (file.problem) return file.stage === 'original' ? `${original}. Preview could not be made` : 'Preview could not be made';
   switch (file.stage) {
     case 'previews':
