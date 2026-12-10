@@ -61,16 +61,9 @@ Text in braces that is none of these stays as you typed it.
 
 <!-- picture pending: kind=doc-clip-loop; shows=a text clip "Speed {value:2}x" printing the changing speed of a video clip during a speed ramp; callouts=; state=video clip with speed keys 1 → 0.3 → 1, text clip above with Follow set to that video and Property Speed; caption=The text follows the video's Speed while it ramps down and up again. -->
 
-## Type together
+## In a shared project
 
-In a shared project several people can type in the same text at the same time, as in a shared document. It works in the Text tab, in the preview, in the 3D text tab and in the rows of a [hook](./Editable-Motion-Graphics.md).
-
-- Every key reaches the others at once. When two people type in the same place, both texts stay.
-- The others' carets and selections show in the field with their name and colour. Your own caret stays on its letters when someone types before it.
-- **Ctrl+Z** in the field takes back only your own typing; **Ctrl+Shift+Z** or **Ctrl+Y** brings it back. The others' typing stays. Undo outside the field takes back your typing in the order you worked.
-- Japanese, Chinese and accented letters are never cut off: what the others type meanwhile arrives when you finish the character.
-
-Where typing together is not switched on, the field says so: the text typed last replaces the other. A project shared before typing together existed switches over the first time someone who may edit opens it; everyone else gets a **Reload** note and keeps their edits.
+When two people change the same text in a [shared project](./guides/working-together.md), the text typed last stays. Typing together, where both texts merge as in a shared document, is built, but not switched on yet on masterselects.com.
 
 ## In the Nodes tab
 
@@ -95,4 +88,4 @@ A text clip opened in the [Nodes tab](./Node-Canvas.md) shows its settings as ca
 
 ## Technical details
 
-Text is drawn with the browser's 2D canvas and then treated like any picture: effects, masks, blend modes and export work as on video. Text on a [shared project](./guides/working-together.md) merges per character. How the text is drawn, cached and saved: [Text clips internals](./Text-Clips-Internals.md).
+Text is drawn with the browser's 2D canvas and then treated like any picture: effects, masks, blend modes and export work as on video. How the text is drawn, cached and saved: [Text clips internals](./Text-Clips-Internals.md).
