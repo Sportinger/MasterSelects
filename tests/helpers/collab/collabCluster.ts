@@ -72,6 +72,11 @@ export class TestDevice {
     this.disk.outbox = this.disk.outbox.filter(entry => entry.ordinal > this.ownOrdinal);
     this.client = this.start();
   }
+  /** Starts again with other rules from what it had stored, as an editor does after its room moved to them. */
+  restartWithRules(rules: number): void {
+    this.disk.rules = rules;
+    this.crash();
+  }
   /** Changes whole objects the way an editor transaction does; the intent is derived from the result. */
   edit(label: string, change: ReadonlyMap<EntityKey, Aggregate | null>, meta: Partial<OperationMeta> = {}): OperationOutcome | null {
     const after = new Map(this.entities), writes: EntityWrite[] = [];

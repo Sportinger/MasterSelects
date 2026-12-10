@@ -1,5 +1,6 @@
 import {
   COLLAB_PROTOCOL_VERSION,
+  COLLAB_SUPPORTED_RULES,
   commonPosition,
   type OrderLineage,
   type CollabClientMessage,
@@ -253,6 +254,9 @@ export class Sequencer {
       case 'snapshot-get':
         this.sendSnapshot(session, room);
         break;
+      case 'raise-rules':
+        if (ROLE_RANK[member.role] >= ROLE_RANK.edit && !this.locked()) this.raiseRules(room, message.rules);
+        break;
       default:
         if (member.role === 'manage') {
           this.manage(message);
@@ -469,6 +473,12 @@ export class Sequencer {
   private broadcast(message: CollabServerMessage, except?: Session): void {
     for (const session of this.sessions.values())
       if (session !== except && session.deviceId) session.connection.send(message);
+  }
+  /** Newer rules for the whole room (see 'raise-rules'); every replica reconnects with them, none keeps the old ones. */
+  private raiseRules(room: RoomState, rules: number): void {
+    if (rules <= room.rules || !COLLAB_SUPPORTED_RULES.includes(rules)) return;
+    this.store.transact(() => this.store.saveRoom({ ...room, rules }));
+    for (const session of [...this.sessions.values()]) this.deny(session, 'rules');
   }
   private deny(session: Session, code: Extract<CollabServerMessage, { type: 'denied' }>['code']): void {
     session.connection.send({ type: 'denied', code });

@@ -46,3 +46,8 @@ export function useRemoteTextCarets(place: TextPlace | null, text: string): Remo
     quiet = usePresenceStore(state => state.quiet);
   return useMemo(() => (place && !quiet ? remoteCaretsIn(people, place, text) : []), [people, quiet, place, text]);
 }
+
+/** In a shared project whose room still lets the text typed last win, although this editor could merge typing. */
+export function useLaterTextWins(): boolean {
+  return useCollabStore(state => state.together && !state.typingTogether && state.features.includes('text'));
+}

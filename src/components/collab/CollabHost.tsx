@@ -163,6 +163,11 @@ export function CollabHost({
                 Show list
               </button>
             )}
+            {message.reload && (
+              <button type="button" className="collab-message-action" onClick={() => location.reload()}>
+                Reload
+              </button>
+            )}
             <button type="button" onClick={() => dismissMessage(message.id)} aria-label="Dismiss">
               ×
             </button>

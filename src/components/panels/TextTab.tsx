@@ -11,6 +11,7 @@ import type { TextClipProperties } from '../../types/text';
 import { TextSelectionContext } from './properties/TextSelectionContext';
 import { editTextSelection, getTextEditTargets, type EditableTextClip } from './properties/textSelectionEditing';
 import { useTimelineStore } from '../../stores/timeline';
+import { LaterTextWinsHint } from '../collab/sharedText/LaterTextWinsHint';
 import { SharedTextCarets } from '../collab/sharedText/SharedTextCarets';
 import { useClipTextPlace, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
 import { useSharedTextDraft } from '../collab/sharedText/useSharedTextDraft';
@@ -361,6 +362,7 @@ export function TextTab({
               />
               <SharedTextCarets textareaRef={textareaRef} carets={remoteCarets} text={localText} />
             </div>
+            {!liveText && <LaterTextWinsHint />}
           </ResolveInspectorRow>
           {!liveText && <TextSelectionContext.Provider value={false}><TextValueControls clipId={clipId} textProperties={textProperties} disabled={disabled || locked} /></TextSelectionContext.Provider>}
         </ResolveInspectorSection>

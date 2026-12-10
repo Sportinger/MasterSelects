@@ -1,0 +1,84 @@
+/**
+ * Moving a shared project that still runs rules 1 (the text typed last wins) to the text rules (typing merges).
+ * Someone who may edit and has the part `text` on asks the room once per connection; the room then turns every
+ * connection away with `rules`, and each editor saves the newer rules and starts again with them (a reload).
+ * Nothing is lost: own edits wait in the outbox, which is stored, and are sent after the reload. Where the room
+ * cannot move (a room on an older device or server, a locked cloud room), text fields say that the later text wins.
+ */
+import {
+  COLLAB_RULES_VERSION,
+  COLLAB_SUPPORTED_RULES,
+  COLLAB_TEXT_RULES_VERSION,
+  type CollabMember,
+} from '../../../collab/protocol';
+import { ROLE_RANK } from '../../../collab/room/roomProtocol';
+import type { CollabMessage } from '../../../stores/collabStore';
+import { Logger } from '../../logger';
+import { loadSharedText } from './collabText';
+
+const log = Logger.create('TextRules');
+
+/** Whether this device asks its room to merge typing now. */
+export function shouldRaiseRules(
+  rules: number,
+  member: CollabMember | null,
+  options: { textOn: boolean; locked: boolean },
+): boolean {
+  return (
+    options.textOn &&
+    !options.locked &&
+    rules < COLLAB_TEXT_RULES_VERSION &&
+    !!member &&
+    ROLE_RANK[member.role] >= ROLE_RANK.edit
+  );
+}
+/** The next rules this editor can run after the room turned it away for `rules`; null when it knows none. */
+export const newerRules = (rules: number): number | null =>
+  COLLAB_SUPPORTED_RULES.find(candidate => candidate > rules) ?? null;
+
+export interface FollowRules {
+  /** Rules this device connected with. */
+  current: number;
+  /** Stores the room's rules with the project (RoomRecord.rules), so the next start uses them. */
+  save(rules: number): Promise<void>;
+  notify(message: Omit<CollabMessage, 'id'>): void;
+  /** This device asked for the move: it starts again at once. */
+  raisedHere: boolean;
+  reload(): void;
+  hidden(): boolean;
+}
+/** The room turned this device away for its rules. */
+export async function followRoomRules({ current, save, notify, raisedHere, reload, hidden }: FollowRules): Promise<void> {
+  const next = newerRules(current || COLLAB_RULES_VERSION);
+  if (next === null) {
+    notify({
+      text: 'This project needs a newer MasterSelects version',
+      detail: 'Reload the page to update. Your edits are kept and sent once you are back.',
+      reload: true,
+    });
+    return;
+  }
+  try {
+    if (next >= COLLAB_TEXT_RULES_VERSION) await loadSharedText();
+    await save(next);
+  } catch (error) {
+    log.error('The newer rules of this project could not be stored', error);
+    notify({
+      text: 'This project could not switch to typing together',
+      detail: 'Reload the page to try again. Your edits are kept.',
+      reload: true,
+    });
+    return;
+  }
+  log.info(`The room runs rules ${next} now; this editor starts again with them`);
+  // A tab nobody looks at starts again right away; a person in the middle of work decides when.
+  if (raisedHere || hidden()) {
+    reload();
+    return;
+  }
+  notify({
+    text: 'Typing together is on in this project',
+    detail: 'Reload to go on editing with the others. Your edits are kept and sent after the reload.',
+    reload: true,
+  });
+}

@@ -264,3 +264,19 @@ it('deletes the project kept in the cloud, while members and the devices\' copie
   expect(world.room.hasContent()).toBe(false); expect(world.room.roleOf('ben')).toBe('edit'); expect(ben.color).toBe('red');
   expect(ben.room.getView().host).not.toBe(ROOM_HOST);
 });
+it('moves a room to the text rules on the devices and in the cloud, turning every connection away for its rules', () => {
+  for (const cloud of [false, true]) {
+    const world = new World(), refusals: string[] = [];
+    const ann = new Device(world, 'A', person('ann', { cloud: true }), timelineProject([['a', 'v1', 0, 5]]), { rules: COLLAB_RULES_VERSION }, {
+      status: status => { if (status.state === 'denied') refusals.push(status.code); },
+    });
+    world.room.create(ann.identity); ann.join(); world.settle();
+    if (cloud) { ann.room.setMode('room'); world.settle(); expect(ann.room.getView().host).toBe(ROOM_HOST); }
+    ann.paint('red');
+    expect(ann.client.raiseRules(COLLAB_TEXT_RULES_VERSION)).toBe(true); world.settle();
+    expect(refusals).toEqual(['rules']);
+    // The cloud keeps the new rules with the project it stores.
+    if (cloud) expect(world.store.room()!.rules).toBe(COLLAB_TEXT_RULES_VERSION);
+    expect(ann.color).toBe('red');
+  }
+});

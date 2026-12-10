@@ -105,6 +105,12 @@ export type CollabClientMessage =
   | { type: 'presence'; state: JsonValue }
   | { type: 'snapshot-put'; chunk: SnapshotChunk }
   | { type: 'snapshot-get' }
+  /**
+   * Moves the room to newer rules (rules 1 -> 2 when someone with typing together opens it). Every connection is then
+   * turned away with `rules`: editors that know the new rules connect again with them, older ones say they need an
+   * update. Rules never go back down.
+   */
+  | { type: 'raise-rules'; rules: number }
   | { type: 'invite-create'; invite: CollabInvite }
   | { type: 'invite-revoke'; inviteId: string }
   | { type: 'member-role'; memberId: string; /** null removes the member. */ role: CollabRole | null };

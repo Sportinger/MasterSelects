@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { CLIP_TEXT_3D_PATH } from '../../../collab/text/sharedText';
 import type { Text3DProperties } from '../../../types';
 import { useTimelineStore } from '../../../stores/timeline';
+import { LaterTextWinsHint } from '../../collab/sharedText/LaterTextWinsHint';
 import { SharedTextCarets } from '../../collab/sharedText/SharedTextCarets';
 import { useClipTextPlace, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
 import { useSharedTextDraft } from '../../collab/sharedText/useSharedTextDraft';
@@ -141,6 +142,7 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
               value={localText}
             />
             <SharedTextCarets textareaRef={textareaRef} carets={remoteCarets} text={localText} />
+            <LaterTextWinsHint />
           </div>
         </ResolveInspectorRow>
         <ResolveInspectorRow label="Font">

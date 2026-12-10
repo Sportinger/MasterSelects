@@ -1,5 +1,5 @@
 import { type CollabClientEvents, type ProjectClient, type RetainedOperation } from '../../collab/client/CollabClient';
-import { COLLAB_RULES_VERSION, type CollabRole, type OperationBody } from '../../collab/protocol';
+import { COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION, type CollabRole, type OperationBody } from '../../collab/protocol';
 import { RoomClient, type RoomView } from '../../collab/room/RoomClient';
 import type { DialRoom } from './roomLine';
 import { useMediaStore } from '../../stores/mediaStore';
@@ -50,6 +50,7 @@ import { cloudRoomRefusal } from './cloudRoomRefusal';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 import { connectSharedText, loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
+import { followRoomRules, shouldRaiseRules } from './text/textRules';
 
 const log = Logger.create('EditorCollab');
 let tabsChanged = (): void => {},
@@ -121,7 +122,7 @@ connectChat(getActiveProject);
 connectSharedText(() => active?.project ?? null);
 export function setActiveProject(next: ActiveProject | null): void {
   active = next;
-  useCollabStore.setState({ together: next !== null });
+  useCollabStore.setState({ together: next !== null, typingTogether: usesSharedText(next?.project?.client?.rules ?? COLLAB_RULES_VERSION) });
 }
 
 /** Reads what a shared project needs while it opens; `start` then connects it with the installed editor. */
@@ -316,11 +317,29 @@ export function start(
         },
       ],
     }));
-  let keepChecked = false;
+  let keepChecked = false,
+    raised = false;
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
     status: status => {
       if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
+      // A room where the text typed last wins moves to merged typing (text/textRules.ts).
+      const locked = !!useCollabStore.getState().room?.locked;
+      if (status.state === 'live' && !raised && shouldRaiseRules(project.client.rules, project.client.member, { textOn: hasCollabFeature('text'), locked }))
+        raised = project.client.raiseRules(COLLAB_TEXT_RULES_VERSION);
+      if (status.state === 'denied' && status.code === 'rules')
+        void followRoomRules({
+          current: project.client.rules,
+          save: async rules => {
+            record.rules = rules;
+            const { id, value } = roomJournal(record);
+            await session.coordinator.flush(session.coordinator.appendJournal(id, value));
+          },
+          notify: message => setState(state => ({ messages: [...state.messages, { id: crypto.randomUUID(), ...message }] })),
+          raisedHere: raised,
+          reload: () => location.reload(),
+          hidden: () => document.hidden,
+        });
       // "Keep this version": sent once the room has caught up, measured from the newest state everyone has.
       if (status.state === 'live' && !keepChecked) {
         keepChecked = true;

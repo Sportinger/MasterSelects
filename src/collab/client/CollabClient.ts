@@ -277,6 +277,12 @@ export class CollabClient implements ProjectClient {
   manage(message: Extract<CollabClientMessage, { type: 'invite-create' | 'invite-revoke' | 'member-role' }>): void {
     this.send?.(message);
   }
+  /** Asks the room to run newer rules; it then turns every connection away with `rules` (Sequencer.raiseRules). */
+  raiseRules(rules: number): boolean {
+    if (this.status.state !== 'live' || !this.send || rules <= this.rules) return false;
+    this.send({ type: 'raise-rules', rules });
+    return true;
+  }
 
   receive(message: CollabServerMessage): void {
     if (!this.welcomed && message.type !== 'welcome' && message.type !== 'denied') {

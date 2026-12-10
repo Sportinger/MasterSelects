@@ -14,6 +14,7 @@ export interface CollabMessage {
   /** Opens the list of edits that did not end up as made. */ review?: boolean;
   /** Goes to this comment. */ comment?: string;
   /** About the open project, not the room: stays when sharing starts or stops. */ project?: boolean;
+  /** Offers to reload the page (the room moved to rules this editor has to start again with). */ reload?: boolean;
 }
 /** This computer works for another device. `percent`: of an export. */
 export interface Rendering {
@@ -60,6 +61,8 @@ interface CollabStore {
   announced: boolean | null;
   /** The project is shared or open in several tabs. */
   together: boolean;
+  /** Its room merges typing in the same text (text rules); false where the text typed last wins. */
+  typingTogether: boolean;
   connection: CollabConnection;
   /** The own person in the room. */
   member: CollabMember | null;
@@ -153,6 +156,7 @@ export const useCollabStore = create<CollabStore>()(
   subscribeWithSelector(set => ({
     ...COLLAB_IDLE,
     together: false,
+    typingTogether: false,
     available: false,
     features: rememberedFeatures(),
     announced: null,
