@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10",
+    "type": "feature",
+    "title": "MasterSelects 3.8.5",
+    "description": "Gather project files can now collect everything into the project folder: every file the project uses is moved into its media folder, sorted like the Media panel or by type, optionally renamed, and the project then uses the new places. An overview shows first what moves, what is only copied and why, and how much space it needs. Each copy is checked before its original is removed, an interrupted run continues where it stopped, and a log lists every move. Works for projects saved in a folder."
+  },
+  {
+    "date": "2026-12-10",
     "type": "fix",
     "title": "MasterSelects 3.8.4",
     "description": "A phone or tablet that does not tell the browser how it is connected, such as an iPhone or iPad, no longer waits for Wi-Fi forever: originals from the cloud show Tap to load, and the tap is your consent to load them, also over mobile data. A device known to be on mobile data or in data saver mode still waits for Wi-Fi. Uploading from such devices is unchanged."
