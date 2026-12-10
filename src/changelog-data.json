@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10",
+    "type": "fix",
+    "title": "MasterSelects 3.8.4",
+    "description": "A phone or tablet that does not tell the browser how it is connected, such as an iPhone or iPad, no longer waits for Wi-Fi forever: originals from the cloud show Tap to load, and the tap is your consent to load them, also over mobile data. A device known to be on mobile data or in data saver mode still waits for Wi-Fi. Uploading from such devices is unchanged."
+  },
+  {
+    "date": "2026-12-10",
     "type": "feature",
     "title": "MasterSelects 3.8.3",
     "description": "Project path: the top bar has an Add path button; paste the folder path once and it stays, kept in a small local file in the project folder so every browser on this computer shows it. New projects show the place you chose on their own. Import .msproj is on the first screen on every device. The transfer window sits above the bottom bar. Text and number fields are readable in the light theme. Waveforms, switching between proxy and original, annotations, depth bakes and recordings no longer leave stray undo steps."
