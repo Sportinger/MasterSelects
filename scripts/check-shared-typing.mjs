@@ -67,6 +67,28 @@ async function same(pages, clipId, text = 'the text is the same everywhere') {
     .catch(() => check(false, `${text}: ${JSON.stringify(last)}`));
   return last[0];
 }
+/** The raster the preview draws from holds the stored text: it equals a raster drawn fresh from the clip's text. */
+const rasterShowsText = (page, clipId) => page.evaluate(async (id) => {
+  const clip = (await import('/src/stores/timeline/index.ts')).useTimelineStore.getState().clips.find(item => item.id === id), shownRaster = clip?.source?.textCanvas;
+  if (!shownRaster?.toDataURL || !clip.textProperties) return false;
+  const { renderTimelineTextCanvasRuntime } = await import('/src/services/timeline/timelineGeneratedCanvasRuntime.ts');
+  const fresh = renderTimelineTextCanvasRuntime({ textProperties: clip.textProperties, dimensions: { width: shownRaster.width, height: shownRaster.height } });
+  return shownRaster.toDataURL() === fresh.toDataURL();
+}, clipId);
+const waiting = (page) => page.evaluate(async () => (await import('/src/stores/collabStore.ts')).useCollabStore.getState().waiting);
+/**
+ * After rest (nothing waits to be sent, then 2 s still) the clip's stored text equals the field everywhere, and the
+ * preview's raster shows it: a store or raster behind the field would save, export or show old words.
+ */
+async function atRest(pages, clipId, name) {
+  await until(`${name}: nothing waits to be sent`, async () => (await Promise.all(pages.map(waiting))).every(count => count === 0), 60_000)
+    .catch(async () => check(false, `${name}: nothing waits to be sent (${await Promise.all(pages.map(waiting))})`));
+  await sleep(2000);
+  const text = await Promise.all(pages.flatMap(page => [shown(page), stored(page, clipId)]));
+  check(text.every(one => one === text[0]), `${name}: at rest the stored text equals the field everywhere: ${JSON.stringify(text[0])}${text.every(one => one === text[0]) ? '' : ` ${JSON.stringify(text)}`}`);
+  for (const [index, page] of pages.entries()) check(await rasterShowsText(page, clipId), `${name}: the preview raster of person ${index + 1} shows the stored text`);
+  return text[0];
+}
 
 try {
   const annBrowser = await browserOf('ann', { features: WITH_TEXT }), ann = await openPage(annBrowser);
@@ -94,6 +116,7 @@ try {
     await until('the carets show', async () => (await caretNames(ann)).includes('Ben') && (await caretNames(ben)).includes('Ann'), 10_000).catch(() => {});
     check((await caretNames(ann)).includes('Ben'), `Ann sees Ben's caret with his name (${await caretNames(ann)})`);
     check((await caretNames(ben)).includes('Ann'), `Ben sees Ann's caret with her name (${await caretNames(ben)})`);
+    await atRest([ann, ben], clip, 'together');
     await Promise.all([picture(ann, 'carets-ann'), picture(ben, 'carets-ben')]);
   }
   if (cases.has('caret')) {
@@ -111,6 +134,7 @@ try {
     for (let press = 0; press < 6 && (await shown(ann)).includes('undo-me'); press += 1) { await ann.keyboard.press('Control+z'); await sleep(300); }
     let text = await same([ann, ben], clip);
     check(!text?.includes('undo-me') && text?.startsWith('keep '), `Ctrl+Z takes back Ann's typing and keeps Ben's: "${text}"`);
+    await atRest([ann, ben], clip, 'undo');
     await Promise.all([picture(ann, 'undo-ann'), picture(ben, 'undo-ben')]);
     await ann.keyboard.press('Control+Shift+z'); text = await same([ann, ben], clip);
     check(text?.includes(' undo-me') && text.startsWith('keep '), `Ctrl+Shift+Z brings it back: "${text}"`);
@@ -184,6 +208,7 @@ try {
     await placeCaret(eve, 0); await placeCaret(fred, -1);
     await Promise.all([field(eve).pressSequentially('Eve: ', { delay: 45 }), field(fred).pressSequentially(' (Fred)', { delay: 45 })]);
     const text = await same([eve, fred], old); check(text?.startsWith('Eve: ') && text.endsWith(' (Fred)'), `typing now merges: "${text}"`);
+    await atRest([eve, fred], old, 'upgrade'); await Promise.all([picture(eve, 'upgrade-eve-end'), picture(fred, 'upgrade-fred-end')]);
   }
   for (const page of [ann, ben]) if (page.problems.length) check(false, `page errors: ${[...new Set(page.problems)].slice(0, 3).join(' | ')}`);
 } catch (error) { failed += 1; console.log(`FAILED ${String(error).slice(0, 600)}`); }
