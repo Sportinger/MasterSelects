@@ -33,7 +33,7 @@ For developers and agents. User docs: [Masks](./Masks.md), [Draw and edit masks]
 - **Editing.** `MasksTab.tsx` and `masksTab/` hold the panel; `MaskOverlay.tsx` and the `useMask*` hooks in `src/components/preview/` the Preview overlay. `MaskEditMode` is `none`, `drawing`, `editing`, `drawingRect`, `drawingEllipse` or `drawingPen`. Geometry lives in normalized layer-local UV and is projected through the active layer transform (2D and 3D); pointer input is unprojected back. Projection uses the original media size, so proxies do not change the outline; live canvas sources use their current size. The SVG overlay is sized to the displayed canvas, not the preview wrapper.
 - **Rasterising.** `src/utils/maskRenderer.ts` draws the enabled, closed masks with three or more vertices into one CPU mask: if the first mask is Subtract or Intersect, it starts from white; each mask is feathered and inverted on its own before it is combined by its mode, so a later Subtract still cuts into an earlier feathered Add. Per-mask `opacity` is ignored. `featherQuality` picks the blur resolution.
 - **Rendering.** `LayerBuilderService` sets `maskClipId` on a layer with enabled masks; `MaskTextureManager` holds the textures and falls back to white. The compositor samples the mask in layer-local `clampedUV`, so the mask follows position, scale, rotation and perspective. Export layers set the same id, and `ExportMaskTextures` builds full-resolution textures for WebCodecs, FFmpeg and single-frame export before each pass. A 2D clip promoted to a 3D plane passes its mask texture to `PlanePass.wgsl` (`NativeSceneRenderer`).
-- **Effect inputs.** `compositeEnabled: false` keeps a mask out of the clip composite while an effect can still select it (`purpose === 'effect'` in `maskRenderer`). Slit Scan's protection mask is the main user. A missing mask reference falls back to no protection.
+- **Effect inputs.** `compositeEnabled: false` keeps a mask out of the clip composite while an effect can still select it (the render option `purpose: 'effect'` in `maskRenderer`, not `ClipMask.purpose`). Slit Scan's protection mask is the main user. A missing mask reference falls back to no protection.
 - **Crop mask.** The Cropping section of the Transform tab creates one closed rectangle with `purpose: 'crop'`, mode Intersect and a hidden outline. Left, right, top and bottom rebuild its rectangle, softness maps to feather, and it stays last in compositing order.
 
 ## Key files
@@ -44,7 +44,7 @@ For developers and agents. User docs: [Masks](./Masks.md), [Draw and edit masks]
 | Panel | `src/components/panels/properties/MasksTab.tsx`, `masksTab/` |
 | Preview overlay | `src/components/preview/MaskOverlay.tsx`, `useMaskVertexDrag.ts`, `useMaskEdgeDrag.ts`, `useMaskDrag.ts`, `useMaskBoundsResize.ts`, `useMaskShapeDraw.ts`, `maskEdgeDragMath.ts` |
 | Raster and GPU | `src/utils/maskRenderer.ts`, `maskTransform.ts`, `src/engine/texture/MaskTextureManager.ts`, `src/hooks/engine/useEngineMaskTextureSync.ts` |
-| Export and 3D | `src/engine/export/ExportMaskTextures.ts`, `src/services/compositionRender/layerEvaluation.ts`, `src/engine/native3d/NativeSceneRenderer.ts`, `shaders/PlanePass.wgsl` |
+| Export and 3D | `src/engine/export/ExportMaskTextures.ts`, `src/services/compositionRender/layerEvaluation.ts`, `src/engine/native3d/NativeSceneRenderer.ts`, `src/engine/native3d/shaders/PlanePass.wgsl` |
 | AI tools | `src/services/aiTools/definitions/masks.ts`, `handlers/masks.ts` |
 
 ## Contracts and invariants

@@ -2,9 +2,9 @@
 
 Every control of the **Masks** tab in **Properties**, from top to bottom. First steps: [Masks](./Masks.md). Drawing and editing in the Preview: [Draw and edit masks](./Masks-Drawing.md).
 
-<!-- picture pending: kind=editor-shot; shows=the Masks tab with two masks in the list and the card of the active one: header buttons, handle modes, Mode, Mask usage, Rotation and the Edge group; callouts=1 the mask list, 2 Mode, 3 Mask usage, 4 Feather, 5 Mask Path; state=a stage clip selected, Properties → Masks open, an Ellipse Mask (Add, Feather 40 px) and a Rectangle Mask (Subtract) in the list, the Ellipse Mask active; caption=1 — The mask list. 2 — Mode. 3 — Mask usage. 4 — Feather. 5 — Mask Path: the keyframe of the whole shape. -->
-
 ## Options
+
+<!-- picture pending: kind=editor-shot; shows=the Masks tab with two masks in the list and the card of the active one: header buttons, handle modes, Add/Subtract/Intersect, Mask usage, Rotation and the Edge group; callouts=1 Edit mask path, 2 Add, 3 Mask usage, 4 Feather, 5 Mask Path; state=a stage clip selected, Properties → Masks open, an Ellipse Mask (Add, Feather 40 px) and a Rectangle Mask (Subtract) in the list, the Ellipse Mask active; caption=1 — Edit mask path in the mask list. 2 — Add: how the mask combines. 3 — Mask usage. 4 — Feather. 5 — Mask Path: the keyframe of the whole shape. -->
 
 ### Toolbar
 
@@ -12,15 +12,15 @@ The drawing tools are described in [Draw a mask](./Masks-Drawing.md#draw-a-mask)
 
 **Copy active mask** and **Paste mask to selected clip** – copy one mask, with all its keys, to another clip. The keys keep their time from the clip's start.
 
-**Exit mask mode** – leaves drawing or editing; the masks stay.
+**Exit mask mode** – stops drawing; the masks stay. While a mask is selected, the tab goes straight back to editing its points.
 
 ### The mask list
 
 One row per mask, at the bottom of the tab. Click a row to make that mask the active one; the card above shows its settings.
 
-**The name** – double-click it to rename the mask.
+The row shows the mask's name; double-click it to rename the mask. The arrow at the left, **Expand mask**, opens the mask's settings in the row.
 
-**The colour square** – the colour of the outline in the Preview. Click it, or right-click the row, for six colours and a custom one. Different colours tell several masks apart.
+**Mask outline color** – the small square: the colour of the outline in the Preview. Click it, or right-click the row, for six colours and a custom one. Different colours tell several masks apart.
 
 **Disable mask render** – the power button. Off, the mask stays but cuts nothing.
 
@@ -28,7 +28,7 @@ One row per mask, at the bottom of the tab. Click a row to make that mask the ac
 
 **Edit mask path** – makes the mask active and switches to editing its points.
 
-**Move mask up** and **Move mask down** – the order matters for **Mode**: masks are combined from top to bottom.
+**Move mask up** and **Move mask down** – the order matters for **Add**, **Subtract** and **Intersect**: masks are combined from top to bottom.
 
 **Delete mask** – removes the mask and its keys.
 
@@ -36,9 +36,9 @@ One row per mask, at the bottom of the tab. Click a row to make that mask the ac
 
 The card of the active mask starts with its name and a line such as "Closed path / 4 vertices / 1 selected".
 
-**Render**, **outline** and **Invert** – the buttons at the top right. **Invert** (**Alt+I**) keeps the outside instead of the inside. **Close Path** (**Enter**) closes an open outline of at least three points.
+**Disable render**, **Toggle outline** and **Invert** – the buttons at the top right. **Disable render** switches the mask off without deleting it, **Toggle outline** hides its outline in the Preview, as in the list. **Invert** (**Alt+I**) keeps the outside instead of the inside. **Close Path** (**Enter**) closes an open outline of at least three points.
 
-**Corner vertex**, **Linked bezier handles**, **Split bezier handles** – the handle type of the selected points: a sharp corner, a smooth curve whose two handles move together, or two handles that move freely. The round arrow cycles through them (**B**).
+**Corner vertex**, **Linked bezier handles**, **Split bezier handles** – show while points are selected: the handle type of those points, a sharp corner, a smooth curve whose two handles move together, or two handles that move freely. **Cycle handle mode**, the pen icon, steps through them (**B**).
 
 <figure class="docs-shot docs-diagram">
 <svg viewBox="0 0 600 170" role="img" aria-labelledby="mask-modes-title">
@@ -62,7 +62,7 @@ The card of the active mask starts with its name and a line such as "Closed path
 <figcaption>Mask A on top, mask B below it, with B set to Add, Subtract or Intersect. Filled: what stays visible.</figcaption>
 </figure>
 
-**Mode** – how this mask combines with the masks above it in the list. **Add** shows its shape in addition, **Subtract** cuts its shape away, **Intersect** keeps only where it overlaps the masks above. A single Subtract mask cuts a hole into the full picture. Default **Add**.
+**Add**, **Subtract**, **Intersect** – how this mask combines with the masks above it in the list. **Add** shows its shape in addition, **Subtract** cuts its shape away, **Intersect** keeps only where it overlaps the masks above. A single Subtract mask cuts a hole into the full picture. Default **Add**.
 
 **Mask usage** – **Composite + effect input** cuts the clip and is the default. **Effect input only** leaves the clip whole and keeps the mask only for effects that ask for a mask, such as the protection mask of [Slit Scan](./effects/slit-scan.md#protection-mask).
 
@@ -72,21 +72,21 @@ The card of the active mask starts with its name and a line such as "Closed path
 
 ### Edge
 
-<!-- picture pending: kind=doc-clip-loop; shows=an ellipse mask on the dancer while Feather sweeps from 0 to 200 px and back, with the red feather guide visible, the value small in a corner; callouts=; state=dancer_stage_motion.mp4 on a track above black, one Ellipse Mask around the dancer, Feather guide on; caption=Feather from 0 to 200 px. -->
-
-**Mask Path** – the keyframe diamond for the whole shape: all points, curves and whether it is closed, in one key. See [Animate a mask](#animate-a-mask).
+**Mask Path** – the keyframe diamond for the whole shape: all points, curves and whether it is closed, in one key. Right-click it to switch keys for the shape off. See [Animate a mask](#animate-a-mask).
 
 **Feather** – how soft the edge is. 10–30 px takes the hardness off, 100 px and more gives a wide glow-like fade. The softness spreads evenly inside and outside the outline. 0 to 500 px, default 0.
 
+<!-- picture pending: kind=doc-clip-loop; shows=an ellipse mask on the dancer while Feather sweeps from 0 to 200 px and back, with the red feather guide visible, the value small in a corner; callouts=; state=dancer_stage_motion.mp4 on a track above black, one Ellipse Mask around the dancer, Feather guide on; caption=Feather from 0 to 200 px. -->
+
 **Edge Feather** – shows when exactly one edge is selected in the Preview: a softness for this edge alone, for example a hard bottom and a soft top. 0 to 500 px, default 0.
 
-**Feather offset** – moves the edge inward (negative) or outward (positive) without moving the points. It works even without feather. −500 to 500 px, default 0.
+**Feather offset** – moves the edge inward (negative) or outward (positive) without moving the points. It works even without feather. −500 to 500 px on the slider, typed up to ±10,000 px, default 0.
 
-**Feather balance** – shifts the soft edge inward or outward while its fully clear and fully solid ends stay. At −100 % the fade lies inside the outline, at 100 % outside. −100 % to 100 %, default 0 %.
+**Feather balance** – shifts the soft edge inward or outward while its fully clear and fully solid ends stay. At −100 % the half-clear middle of the fade moves inward, at 100 % outward. −100 % to 100 %, default 0 %.
 
 **Feather guide** – while you change a feather, a red band in the Preview shows where the fade runs: strong red at its inner end, fading out at the outer end. It fades out shortly after you stop. On by default.
 
-**Quality** – how finely a soft edge is computed. Lower values are faster while you work, higher ones keep more detail in the edge. 1 to 100, default 50.
+**Quality** – how finely a soft edge is computed. Lower values are faster while you work, higher ones keep more detail in the edge. It works in three steps: up to 33, up to 66 and above. 1 to 100, default 50.
 
 **Feather**, **Edge Feather**, **Quality** and **Rotation** can also be moved by a MIDI controller: right-click the name and choose **Learn MIDI**.
 
@@ -105,7 +105,6 @@ Feather, Feather offset, Feather balance, Edge Feather, Quality and Rotation hav
 
 - **Opacity** of a mask is not offered: use the clip's opacity in the Transform tab.
 - Morphing between keys with different point counts is a best guess; check it frame by frame.
-- Undo of a slider or drag change waits one second after the last change, so a whole drag is one step.
 - An effect that uses a deleted mask continues without it.
 
 ## Technical details
