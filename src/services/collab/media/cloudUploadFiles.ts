@@ -85,7 +85,7 @@ export function foldCloudTransfers(collapsed: boolean, byHand = true): void {
 }
 
 export function openCloudTransfers(open = true): void {
-  useCloudUploadFiles.setState(open ? { open: true } : { open: false, closedInPass: true });
+  useCloudUploadFiles.setState(open ? { open: true, collapsed: false, unfoldedInPass: true } : { open: false, closedInPass: true });
 }
 /** Opens the window when an upload begins, unless the person closed it during this pass. */
 export function showCloudTransfersOnce(): void {

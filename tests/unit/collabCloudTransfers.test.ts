@@ -1,6 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { summarizeCloudUpload } from '../../src/services/collab/media/cloudUploadSummary';
-import type { CloudFileUpload } from '../../src/services/collab/media/cloudUploadFiles';
+import {
+  beginUploadFiles,
+  finishUploadFiles,
+  foldCloudTransfers,
+  openCloudTransfers,
+  readCloudUploadFiles,
+  showCloudTransfersOnce,
+  updateUploadFile,
+  type CloudFileUpload,
+} from '../../src/services/collab/media/cloudUploadFiles';
+import { foldedLine, stageText, transferRows } from '../../src/components/collab/cloudTransferRows';
 import {
   downloadsPaused,
   pauseDownloads,
@@ -20,8 +30,11 @@ describe('the line about media going into the cloud', () => {
       state: 'uploading', files: 3, filesDone: 1, line: 'Uploading to cloud: 1 of 3 files', why: null, updatedAt: 123, bytesDone: 40, bytesTotal: 100,
       percent: 40, problems: 0,
     });
-    expect(summarizeCloudUpload({ state: 'waiting', why: 'Waits while you edit.' }, false, files, null)).toMatchObject({
-      state: 'waiting', line: 'Uploading to cloud: 1 of 3 files', why: 'Waits while you edit.',
+    expect(summarizeCloudUpload({ state: 'waiting', why: 'Stopped on this device.' }, false, files, null)).toMatchObject({
+      state: 'waiting', line: 'Uploading to cloud: 1 of 3 files', why: 'Stopped on this device.',
+    });
+    expect(summarizeCloudUpload({ ...status, slower: 'Slower while playing or exporting.' }, false, files, null)).toMatchObject({
+      state: 'uploading', why: 'Slower while playing or exporting.',
     });
   });
 
@@ -77,5 +90,60 @@ describe('pausing the originals that come to this device', () => {
     setDownloadPauseRoom('room-b');
     setDownloadPauseRoom('room-a');
     expect(downloadsPaused()).toBe(false);
+  });
+});
+
+describe('the transfers window', () => {
+  beforeEach(() => {
+    openCloudTransfers(false);
+    beginUploadFiles([]);
+  });
+
+  it('opens large once, folds itself, and stays unfolded for the pass once someone unfolds it', () => {
+    beginUploadFiles([{ id: 'a', name: 'a.mov' }]);
+    showCloudTransfersOnce();
+    expect(readCloudUploadFiles()).toMatchObject({ open: true, collapsed: false });
+    foldCloudTransfers(true, false);
+    expect(readCloudUploadFiles().collapsed).toBe(true);
+    foldCloudTransfers(false);
+    foldCloudTransfers(true, false);
+    expect(readCloudUploadFiles()).toMatchObject({ collapsed: false, unfoldedInPass: true });
+    // Folded by hand it folds; the next pass may fold itself again.
+    foldCloudTransfers(true);
+    expect(readCloudUploadFiles().collapsed).toBe(true);
+    beginUploadFiles([{ id: 'a', name: 'a.mov' }]);
+    expect(readCloudUploadFiles().unfoldedInPass).toBe(false);
+    // Opened from the toolbar or the menu: large, and it stays so.
+    openCloudTransfers();
+    expect(readCloudUploadFiles()).toMatchObject({ open: true, collapsed: false, unfoldedInPass: true });
+  });
+
+  it('puts problems and running files on top and counts many files in the cloud in one line', () => {
+    const many = [
+      ...Array.from({ length: 14 }, (_, index) => file(`done${index}`, 'done', 1, 1)),
+      file('run', 'original', 5, 10), file('wait', 'waiting'), { ...file('bad', 'waiting'), problem: 'A preview of bad.mov could not be made at 0:46.' },
+    ];
+    const { listed, inCloud } = transferRows(many);
+    expect(listed.map(row => row.id)).toEqual(['bad', 'run', 'wait']);
+    expect(inCloud).toBe(14);
+    expect(transferRows(many.slice(10)).inCloud).toBe(4);
+    expect(transferRows(many.slice(12)).inCloud).toBe(0);
+    expect(transferRows([file('x', 'done', 1, 1), file('y', 'waiting')]).listed).toHaveLength(2);
+    expect(foldedLine(summarizeCloudUpload(
+      { state: 'uploading', what: 'Originals', file: 'run.mov', done: 0, total: 1, files: many.length, filesDone: 14 }, false, many, null,
+    ))).toMatch(/^Uploading 14 of 17 · \d+ %$/);
+  });
+
+  it('says what holds for a file without previews instead of "Previews 0 of 0"', () => {
+    expect(stageText({ ...file('m', 'previews'), note: 'No preview needed' })).toBe('No preview needed');
+    expect(stageText(file('m', 'previews'))).toBe('No preview needed');
+    expect(stageText({ ...file('v', 'waiting'), problem: 'x' })).toBe('Preview could not be made');
+    beginUploadFiles([{ id: 'glb', name: 'model.glb' }, { id: 'mp4', name: 'clip.mp4' }]);
+    updateUploadFile('glb', { stage: 'previews', done: 0, total: 0, note: 'No preview needed' });
+    updateUploadFile('mp4', { stage: 'previews', done: 3, total: 3 });
+    finishUploadFiles(false);
+    const [glb, mp4] = readCloudUploadFiles().files;
+    expect(stageText(glb)).toBe('Stays on the devices: originals are not kept in the cloud.');
+    expect(stageText(mp4)).toBe('Previews in the cloud; the original stays on the devices.');
   });
 });

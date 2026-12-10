@@ -8,7 +8,8 @@ import { useCloudUploadSummary } from '../../../services/collab/media/cloudUploa
 export function ToolbarCloudStatus() {
   const summary = useCloudUploadSummary(), open = useCloudUploadFiles(state => state.open);
   if (summary.state === 'off') return null;
-  const phase = summary.state === 'refused' || summary.state === 'failed' ? 'failed' : summary.state === 'done' ? 'saved' : 'unsaved';
+  // In the cloud with a problem (a preview that could not be made) is not shown as all saved.
+  const phase = summary.state === 'refused' || summary.state === 'failed' ? 'failed' : summary.state === 'done' && !summary.problems ? 'saved' : 'unsaved';
   return (
     <button className="toolbar-chip toolbar-save-status toolbar-cloud-status" data-phase={phase} type="button" aria-expanded={open}
       title={summary.why ?? 'Show what goes into the cloud from this device'}
