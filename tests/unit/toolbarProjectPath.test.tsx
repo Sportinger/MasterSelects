@@ -60,14 +60,15 @@ describe('project path in the middle of the toolbar', () => {
     await act(async () => {});
     expect(screen.getByRole('button', { name: /Where this project is saved/ })).toHaveTextContent('Shows / The Last Replay / The Last Replay');
     // Three levels are not known yet: the folder-plus sign offers the path.
-    expect(screen.getByRole('button', { name: 'Add the path' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add path' })).toBeTruthy();
 
     cleanup();
     state.parent = { kind: 'directory', name: 'Elsewhere', resolve: async () => null };
     render(<ToolbarProjectPath isProjectOpen projectName="The Last Replay" />);
     await act(async () => {});
-    // The project folder still shows as its own level before the name, also when both are the same.
-    expect(screen.getByRole('button', { name: /Where this project is saved/ })).toHaveTextContent(/^The Last Replay \/ The Last Replay$/);
+    // A lone folder with the project's own name shows once, not "The Last Replay / The Last Replay".
+    expect(screen.getByRole('button', { name: /Where this project is saved/ })).toHaveTextContent(/^The Last Replay$/);
+    expect(screen.getByRole('button', { name: 'Add path' })).toHaveTextContent('Add path');
     vi.unstubAllGlobals();
   });
 

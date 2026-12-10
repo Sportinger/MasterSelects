@@ -12,7 +12,7 @@ vi.mock('../../src/services/project/repository/lifecycle/activeRepositorySession
 import { ProjectPathEntry } from '../../src/components/common/toolbar/ProjectPathEntry';
 import { resetParentFolderNoticeForTests, useParentFolderNotice } from '../../src/components/common/toolbar/parentFolderChoice';
 import {
-  checkEnteredPath, enteredPathsVersion, readEnteredPath, removeEnteredPath, saveEnteredPath,
+  checkEnteredPath, enteredPathsVersion, projectPathFromPaste, readEnteredPath, removeEnteredPath, saveEnteredPath,
 } from '../../src/services/project/enteredProjectPath';
 import { projectPlaceOf, type ProjectPlace } from '../../src/services/project/saveLocations';
 
@@ -43,6 +43,15 @@ describe('the path of a picked project folder, as the user entered it', () => {
     expect(checkEnteredPath('/home/me/Other', 'Frida Trailer')).toMatchObject({
       ok: false, reason: 'other-name', message: 'This path ends in “Other”, but the project folder is called “Frida Trailer”.',
     });
+  });
+
+  it('finds a fitting path in pasted text (Copy as path, a file address), nothing in other text', () => {
+    const data = (types: Record<string, string>) => ({ getData: (type: string) => types[type] ?? '' });
+    expect(projectPathFromPaste(data({ 'text/plain': '"C:\\Shows\\Frida Trailer"' }), 'Frida Trailer')).toBe('C:\\Shows\\Frida Trailer');
+    expect(projectPathFromPaste(data({ 'text/uri-list': '# copied\nfile:///home/me/Frida%20Trailer' }), 'Frida Trailer')).toBe('/home/me/Frida Trailer');
+    expect(projectPathFromPaste(data({ 'text/plain': '/home/me/Other' }), 'Frida Trailer')).toBeNull();
+    expect(projectPathFromPaste(data({ 'text/plain': 'Frida Trailer' }), 'Frida Trailer')).toBeNull();
+    expect(projectPathFromPaste(null, 'Frida Trailer')).toBeNull();
   });
 
   it('wins over the helper, parent levels and the name, and shows the last three levels', () => {

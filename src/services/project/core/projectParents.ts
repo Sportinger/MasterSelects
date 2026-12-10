@@ -83,7 +83,10 @@ export async function findProjectParent(project: FileSystemDirectoryHandle): Pro
   let best: ProjectParentMatch | null = null;
   for (const parent of await listProjectParents()) {
     const path = await inside(parent.handle as ParentHandle, project);
-    if (path && path.length > 0 && (!best || path.length > best.inside.length)) best = { ...parent, inside: path };
+    // On a tie the kept parent wins over the projects folder, so "Forget parent folder" removes what is shown.
+    if (!path || path.length === 0) continue;
+    const better = !best || path.length > best.inside.length || (path.length === best.inside.length && best.key === PROJECTS_FOLDER_KEY);
+    if (better) best = { ...parent, inside: path };
   }
   return best;
 }
@@ -132,9 +135,33 @@ export async function chooseProjectParent(project: FileSystemDirectoryHandle): P
   return { ok: true, match: { ...kept, inside: path } };
 }
 
+/**
+ * Keeps a folder a project was just created, copied or moved into as a parent, without asking: every place used for
+ * new projects stays known, also after the projects folder (the start of the next picker) moved elsewhere.
+ */
+export async function keepProjectParent(folder: FileSystemDirectoryHandle): Promise<void> {
+  if (resolveProjectRootMode() !== 'fsa') return;
+  try {
+    for (const parent of await listProjectParents()) {
+      if (parent.key !== PROJECTS_FOLDER_KEY && await sameEntry(parent.handle, folder)) return;
+    }
+    await projectDB.storeHandle(`${PARENT_PREFIX}${crypto.randomUUID()}`, folder);
+    log.info('Place of a new project remembered as parent folder', { name: folder.name });
+    changed();
+  } catch (error) {
+    log.warn('Could not remember the place of a new project', error);
+  }
+}
+
 /** Forgets a parent folder: the toolbar shows fewer levels again, nothing on disk changes. */
 export async function removeProjectParent(key: string): Promise<void> {
   if (key !== PROJECTS_FOLDER_KEY && !key.startsWith(PARENT_PREFIX)) return;
+  const removed = (await listProjectParents()).find(parent => parent.key === key);
+  // The projects folder can be the same place; it would show the same levels again.
+  const folder = (await listProjectParents()).find(parent => parent.key === PROJECTS_FOLDER_KEY);
+  if (removed && folder && key !== PROJECTS_FOLDER_KEY && await sameEntry(folder.handle, removed.handle)) {
+    await projectDB.deleteHandle(PROJECTS_FOLDER_KEY);
+  }
   await projectDB.deleteHandle(key);
   log.info('Parent folder forgotten', { key: key === PROJECTS_FOLDER_KEY ? key : PARENT_PREFIX });
   changed();
