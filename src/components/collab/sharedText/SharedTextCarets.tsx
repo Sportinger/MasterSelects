@@ -1,6 +1,8 @@
 /**
  * The others' carets and selections drawn over a textarea, each with the person's name and color. Laid over the
- * field as its sibling; measured after every change of text, size or scrolling.
+ * field as its sibling; measured after every change of text, size or scrolling. The name tag stands above the field
+ * (over the caret's column), so it covers no text; it takes no pointer events. `data-person` lets the presence frame
+ * of the field leave out the same name.
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { markVisible, measureTextMark, type MarkRect } from './textareaMarks';
@@ -54,9 +56,12 @@ export function SharedTextCarets({
         const line = doc.createElement('div'),
           name = doc.createElement('span');
         line.className = 'shared-text-caret';
+        line.dataset.person = caret.id;
         line.style.background = caret.color;
         place(line, { ...mark.caret, width: 2 });
-        name.className = 'shared-text-caret-name';
+        // The name stands above the field's top edge, over the caret's column: it never covers a letter, in any line.
+        name.className = mark.caret.left > textarea.clientWidth / 2 ? 'shared-text-caret-name is-left' : 'shared-text-caret-name';
+        name.style.top = `${-mark.caret.top}px`;
         name.style.background = caret.color;
         name.textContent = caret.name;
         line.append(name);

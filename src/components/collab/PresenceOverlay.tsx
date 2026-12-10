@@ -129,8 +129,10 @@ function marksIn(panel: HTMLElement, person: PresencePerson): Mark[] {
     state.object?.kind === 'clip' &&
     state.object.id === useTimelineStore.getState().primarySelectedClipId
   ) {
-    const control = panel.querySelector(`[aria-label="${CSS.escape(state.field)}"]`);
-    if (control) frame('field', control.getBoundingClientRect(), person.name);
+    const control = panel.querySelector(`[aria-label="${CSS.escape(state.field)}"]`),
+      // The person's caret in the field already carries the name.
+      caretShown = control?.parentElement?.querySelector(`.shared-text-caret[data-person="${CSS.escape(person.id)}"]`);
+    if (control) frame('field', control.getBoundingClientRect(), caretShown ? undefined : person.name);
   }
   return marks;
 }
