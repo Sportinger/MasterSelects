@@ -111,6 +111,7 @@ try {
     for (let press = 0; press < 6 && (await shown(ann)).includes('undo-me'); press += 1) { await ann.keyboard.press('Control+z'); await sleep(300); }
     let text = await same([ann, ben], clip);
     check(!text?.includes('undo-me') && text?.startsWith('keep '), `Ctrl+Z takes back Ann's typing and keeps Ben's: "${text}"`);
+    await Promise.all([picture(ann, 'undo-ann'), picture(ben, 'undo-ben')]);
     await ann.keyboard.press('Control+Shift+z'); text = await same([ann, ben], clip);
     check(text?.includes(' undo-me') && text.startsWith('keep '), `Ctrl+Shift+Z brings it back: "${text}"`);
   }
