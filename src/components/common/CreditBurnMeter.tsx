@@ -80,12 +80,8 @@ export function CreditBurnMeter() {
     creditBalance,
     creditMeterReference,
     openAccountDialog,
-    statusLabel,
     userId,
   } = useAccountStore(useShallow((state) => ({
-    statusLabel: state.session?.authenticated
-      ? state.user?.displayName || state.user?.email?.split('@')[0] || 'Account'
-      : state.billingSummary?.plan.label || 'Free',
     creditBalance: state.creditBalance,
     creditMeterReference: state.creditMeterReference,
     openAccountDialog: state.openAccountDialog,
@@ -151,7 +147,11 @@ export function CreditBurnMeter() {
         aria-label={ariaLabel}
         className={`credit-burn-meter${isActive ? ' is-active' : ''}${activeSettlement ? ` is-settling is-${activeSettlement.kind}` : ''}`}
         data-credit-level={level}
-        onClick={openAccountDialog}
+        onClick={(event) => {
+          // A mouse or touch click leaves no focus ring; keyboard focus stays visible.
+          if (event.detail > 0) event.currentTarget.blur();
+          openAccountDialog();
+        }}
         ref={meterRef}
         style={{
           '--credit-settlement-duration': `${creditSettlementDuration(activeSettlement?.credits ?? 1)}ms`,
@@ -159,9 +159,6 @@ export function CreditBurnMeter() {
         title={title}
         type="button"
       >
-        <span className="credit-burn-status">
-          <span className="credit-burn-status-default">{statusLabel}</span>
-        </span>
         <span className="credit-burn-value">
           <OdometerValue
             active={Boolean(activeSettlement)}
@@ -171,6 +168,7 @@ export function CreditBurnMeter() {
           />
           <span className="credit-burn-readable">{formattedBalance}</span>
         </span>
+        <span className="credit-burn-unit" aria-hidden="true">credits</span>
         <span className="credit-burn-track" aria-hidden="true">
           <span className="credit-burn-fill" style={{ transform: `scaleX(${reserveRatio})` }} />
           <span className="credit-burn-edge" />

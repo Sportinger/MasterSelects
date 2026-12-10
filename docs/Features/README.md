@@ -218,6 +218,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Media Downloads](./Download-Panel.md) | yt-dlp-backed downloads, platform mapping, and cookie retry behavior |
 | [Screen Capture](./Screen-Capture.md) | Screen/window/tab recording, audio mixing, recovery, and diagnostics; the WebCodecs crop/scale tier is currently disabled |
 | [Projects and saving](./Project-Persistence.md) | Continuous saving, project handoff, storage backends, media relinking, archives and recovery |
+| [Gather project files](./Gather-Project-Files.md) | Put a project and every file it uses into one ZIP |
 | [Export](./Export.md) | Your first video file, which file for what, and the way to the other export pages |
 | [The Export panel](./Export-Panel.md) | Every control from presets to the Export button, the four methods and batch export |
 | [Formats](./Export-Formats.md) | Video, transparent video, GIF, pictures, sound and FCPXML |
@@ -298,6 +299,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Layouts and panels](./UI-Layouts.md) | The ready-made layouts, moving and undocking panels, the + menu, saving layouts, the Tools strip |
 | [The Properties panel](./Properties-Panel.md) | The tabs for each kind of clip, the Transform tab, solids, cameras and analysis |
 | [Menus and settings](./Menus-Settings.md) | File, Edit, View, Output and Info, saving, help and the Settings pages |
+| [Sign in, account and plans](./Account-Menus.md) | The Sign in button, credits pill, sign-in steps, account and plans windows |
 | [Editor window internals](./UI-Panels-Internals.md) | Dock system, every panel in detail, Properties tabs, layouts and persistence, MIDI control, settings, touch devices |
 | [Keyboard Shortcuts](./Keyboard-Shortcuts.md) | Current shortcut registry, playback controls, and preset behavior |
 | [Android App](./Android-App.md) | Bundled offline editor, Android file import and export, build/signing instructions, and device limits |

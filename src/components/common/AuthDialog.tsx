@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isLocalDevAuthHost } from './localDevAuth';
-import { IconArrowRight, IconMail, IconSparkles, IconX } from '@tabler/icons-react';
+import { IconCloud, IconMail, IconMailOpened, IconSparkles, IconUsers } from '@tabler/icons-react';
 import { useDialogKeys } from './useDialogKeys';
 import { useAccountStore } from '../../stores/accountStore';
 import type { BillingPlanId } from '../../services/cloudApi';
+import { BILLING_PLANS } from '../../services/billingPlans';
 import { getAndroidApp } from '../../services/android/androidApp';
+import { MenuDialogHeader } from './MenuDialogHeader';
 import './authBillingDialogs.css';
+import './menuDialogs.css';
+import './AuthDialog.css';
 
 const DEV_PLANS: { id: BillingPlanId; label: string }[] = [
   { id: 'free', label: 'Free' },
@@ -19,6 +23,12 @@ function isLocalDev(): boolean {
   const { hostname, port } = window.location;
   return isLocalDevAuthHost(hostname, port, import.meta.env.DEV);
 }
+
+const WELCOME_CREDITS = new Intl.NumberFormat('en-US').format(
+  BILLING_PLANS.find((plan) => plan.id === 'free')?.credits ?? 0,
+);
+
+const STEPS = ['Email', 'Open the link', 'Done'] as const;
 
 interface AuthDialogProps {
   onClose: () => void;
@@ -51,8 +61,11 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
   const androidApp = getAndroidApp();
   const [email, setEmail] = useState('');
   const [isClosing, setIsClosing] = useState(false);
+  // After "Use another email" the form comes back although the store still holds the sent notice.
+  const [isChangingEmail, setIsChangingEmail] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const { devLogin, error, isLoading, login, notice } = useAccountStore();
+  const isLinkSent = Boolean(notice) && !error && !isChangingEmail;
 
   const handleClose = useCallback(() => {
     if (isClosing) return;
@@ -75,58 +88,95 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
     }
   };
 
+  const sendLink = async () => {
+    setIsChangingEmail(false);
+    await login({ email, provider: 'magic_link' });
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    await login({ email, provider: 'magic_link' });
+    await sendLink();
   };
 
   const handleGoogleSignIn = async () => {
     await login({ email, provider: 'google' });
   };
 
+  const androidLinkButton = androidApp && (
+    <button
+      className="ms-menu-secondary ms-menu-wide"
+      disabled={isLoading}
+      onClick={() => { void androidApp.openEmailSignInLink().catch(() => {}); }}
+      type="button"
+    >
+      <IconMail size={18} aria-hidden="true" />
+      <span>Open email sign-in link</span>
+    </button>
+  );
+
   return (
     <div className={`whats-new-backdrop ${isClosing ? 'closing' : ''}`} onClick={handleBackdropClick}>
-      <div ref={dialogRef} className="welcome-overlay auth-dialog auth-dialog-signin" role="dialog" aria-modal="true" aria-label="Sign in or create account" tabIndex={-1}>
-        {/* Header — same layout as changelog */}
-        <div className="auth-dialog-header">
-          <div className="auth-dialog-header-left">
-            <div className="changelog-heading">
-              <span className="changelog-brand" aria-label="MasterSelects">
-                <span className="changelog-brand-master">Master</span>
-                <span className="changelog-brand-selects">Selects</span>
-              </span>
-              <h2 className="changelog-header-title">Cloud</h2>
+      <div
+        ref={dialogRef}
+        className="welcome-overlay ms-menu-dialog auth-dialog-signin"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sign in or create account"
+        tabIndex={-1}
+      >
+        <MenuDialogHeader kicker="Sign in" onClose={handleClose} />
+
+        <div className="ms-menu-body">
+          <ol className="ms-menu-steps" aria-label="Sign-in steps">
+            {STEPS.map((label, index) => (
+              <li key={label} aria-current={index === (isLinkSent ? 1 : 0) ? 'step' : undefined}>
+                {index + 1} {label}
+              </li>
+            ))}
+          </ol>
+
+          {isLinkSent ? (
+            <div className="ms-menu-glass is-blue auth-signin-sent" role="status">
+              <IconMailOpened size={22} stroke={1.8} aria-hidden="true" />
+              <div className="auth-signin-sent-copy">
+                <strong>Open the link in your email</strong>
+                <span className="ms-menu-sub">
+                  Sent to <span className="auth-signin-sent-email">{email}</span>. Not there? Check your spam folder.
+                </span>
+              </div>
             </div>
-          </div>
-          <div className="auth-dialog-header-right">
-            <button
-              aria-label="Close"
-              className="changelog-header-button auth-dialog-close-button"
-              onClick={handleClose}
-              title="Close"
-              type="button"
-            >
-              <IconX size={16} stroke={2.1} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+          ) : (
+            <form className="ms-menu-row is-stacking" onSubmit={handleSubmit}>
+              <input
+                aria-label="Email"
+                autoComplete="email"
+                autoFocus={Boolean(androidApp)}
+                className="ms-menu-field"
+                placeholder="you@example.com"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              <button className="ms-menu-primary" disabled={isLoading || !email.trim()} type="submit">
+                {isLoading ? 'Sending...' : 'Send link'}
+              </button>
+            </form>
+          )}
 
-        {/* Content */}
-        <div className="auth-dialog-content">
-          <div className="auth-dialog-intro">
-            <span className="auth-dialog-kicker">
-              <IconSparkles size={14} stroke={2} aria-hidden="true" />
-              Cloud access
-            </span>
-            <h3 className="auth-dialog-subtitle">Sign in or create account</h3>
-            <p className="auth-dialog-description">
-              Passwordless access for AI generation and for sharing projects. Sharing and everything else except AI is free. New here? We create your account automatically.
-            </p>
-          </div>
+          {isLinkSent && (
+            <div className="ms-menu-row auth-signin-sent-actions">
+              <button className="ms-menu-secondary" disabled={isLoading} onClick={() => { void sendLink(); }} type="button">
+                {isLoading ? 'Sending...' : 'Send again'}
+              </button>
+              <button className="ms-menu-link" onClick={() => setIsChangingEmail(true)} type="button">
+                Use another email
+              </button>
+            </div>
+          )}
 
-          {!androidApp && (
+          {!androidApp && !isLinkSent && (
             <button
-              className="auth-dialog-google-button"
+              className="ms-menu-secondary ms-menu-wide"
               disabled={isLoading}
               onClick={handleGoogleSignIn}
               type="button"
@@ -136,51 +186,35 @@ export function AuthDialog({ onClose }: AuthDialogProps) {
             </button>
           )}
 
-          <form className="auth-dialog-form" onSubmit={handleSubmit}>
-            <div className="auth-dialog-email-line">
-              <label className="auth-dialog-field">
-                <span className="auth-dialog-label">Email</span>
-                <span className="auth-dialog-input-shell">
-                  <IconMail size={18} stroke={1.9} aria-hidden="true" />
-                  <input
-                    autoComplete="email"
-                    autoFocus={Boolean(androidApp)}
-                    className="auth-dialog-input"
-                    placeholder="you@example.com"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                </span>
-              </label>
+          {androidLinkButton}
 
-              <button
-                className="auth-dialog-submit"
-                disabled={isLoading || !email.trim()}
-                type="submit"
-              >
-                <span>{isLoading ? 'Sending...' : 'Send link'}</span>
-                {!isLoading && <IconArrowRight size={18} stroke={2.1} aria-hidden="true" />}
-              </button>
-            </div>
-          </form>
-
-          {androidApp && (
-            <button
-              className="auth-dialog-google-button"
-              disabled={isLoading}
-              onClick={() => { void androidApp.openEmailSignInLink().catch(() => {}); }}
-              type="button"
-            >
-              <IconMail size={18} aria-hidden="true" />
-              <span>Open email sign-in link</span>
-            </button>
+          {!isLinkSent && (
+            <ul className="ms-menu-tiles" aria-label="What you get">
+              <li className="ms-menu-glass is-blue ms-menu-tile">
+                <IconUsers size={16} stroke={1.9} aria-hidden="true" />
+                <strong>Edit together</strong>
+                <span className="ms-menu-sub">Share a project, live</span>
+              </li>
+              <li className="ms-menu-glass is-gold ms-menu-tile">
+                <IconSparkles size={16} stroke={1.9} aria-hidden="true" />
+                <strong>{WELCOME_CREDITS} credits</strong>
+                <span className="ms-menu-sub">Free, for AI</span>
+              </li>
+              <li className="ms-menu-glass is-green ms-menu-tile">
+                <IconCloud size={16} stroke={1.9} aria-hidden="true" />
+                <strong>Cloud</strong>
+                <span className="ms-menu-sub">Keep projects online</span>
+              </li>
+            </ul>
           )}
 
-          {androidApp && <p className="auth-dialog-description">Send yourself a link, then open it with MasterSelects or paste it here. Local editing works without signing in.</p>}
+          <p className="ms-menu-note">
+            {androidApp
+              ? 'Send yourself a link, then open it with MasterSelects or paste it here. Local editing works without signing in.'
+              : 'Free. No password. New accounts are created automatically.'}
+          </p>
 
-          {notice && <div className="auth-dialog-notice auth-dialog-notice-success">{notice}</div>}
-          {error && <div className="auth-dialog-notice auth-dialog-notice-error">{error}</div>}
+          {error && <div className="ms-menu-message is-error" role="alert">{error}</div>}
 
           {isLocalDev() && (
             <div className="auth-dialog-dev-section">

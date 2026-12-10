@@ -1,6 +1,6 @@
 import { Logger } from '../../../logger';
 import type { RepositorySession } from '../RepositorySession';
-import type { HistorySelection } from '../archive/archiveManifest';
+import type { ArchiveOptions, HistorySelection } from '../archive/archiveManifest';
 import { exportRepositoryArchive } from '../archive/archiveTransport';
 import { captureRuntimeArchiveSources } from '../archive/runtimeSources';
 import { RepositoryError } from '../contracts';
@@ -13,12 +13,25 @@ const log = Logger.create('ProjectArchiveExport');
 
 export interface ProjectArchiveSelection {
   history: HistorySelection; journals: 'none' | 'all'; workspace: boolean; media: 'linked' | 'self-contained';
+  /** Gather export: its own source resolver, streamed originals and the originals it reports as missing. */
+  resolveSources?: ArchiveOptions['resolveSources'];
+  streamOriginals?: ArchiveOptions['streamOriginals'];
+  missingOriginals?: ArchiveOptions['missingOriginals'];
 }
-export interface ArchiveOutput { write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort(error: unknown): Promise<void>; }
+export interface ArchiveOutput {
+  write(chunk: Uint8Array): Promise<void>; close(): Promise<void>; abort(error: unknown): Promise<void>;
+  /** Overwrites already written bytes (a ZIP CRC field); later writes continue at the end. */
+  patch?(position: number, bytes: Uint8Array): Promise<void>;
+}
 function verifiedArchiveOutput(handle: FileSystemFileHandle, writable: FileSystemWritableFileStream, afterClose?: (file: File) => Promise<void>): ArchiveOutput {
   let bytesWritten = 0;
   return {
     async write(chunk) { await writable.write(chunk.slice()); bytesWritten += chunk.byteLength; },
+    async patch(position, bytes) {
+      if (position < 0 || position + bytes.byteLength > bytesWritten) throw new RepositoryError('io', 'Archive patch lies outside the written bytes');
+      await writable.write({ type: 'write', position, data: bytes.slice() });
+      await writable.write({ type: 'seek', position: bytesWritten });
+    },
     async close() {
       if (!bytesWritten) throw new RepositoryError('io', 'Archive export produced no data');
       await writable.close();
@@ -44,7 +57,7 @@ export async function pickArchiveOutput(projectName: string): Promise<ArchiveOut
   const picker = (window as Window & { showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandle> }).showSaveFilePicker;
   if (picker) {
     let handle: FileSystemFileHandle;
-    try { handle = await picker({ suggestedName: fileName, types: [{ description: 'MasterSelects repository archive', accept: { 'application/zip': ['.msproj'] } }] }); }
+    try { handle = await picker({ suggestedName: fileName, startIn: 'downloads', types: [{ description: 'MasterSelects repository archive', accept: { 'application/zip': ['.msproj'] } }] }); }
     catch (error) { if (error instanceof DOMException && error.name === 'AbortError') return null; throw error; }
     const writable = await handle.createWritable();
     log.info('Archive destination opened');
@@ -85,7 +98,9 @@ export async function exportCurrentProjectArchive(selection: ProjectArchiveSelec
       await exportRepositoryArchive(source, session.descriptor, pin, staging, owner, { history: selection.history,
         journals: selection.journals, workspace, media: selection.media, targetRepositoryId: targetId, signal,
         projectName: readEditorRepositoryProject()?.name,
-        resolveSources: captureRuntimeArchiveSources(session) }, chunk => output.write(chunk));
+        resolveSources: selection.resolveSources ?? captureRuntimeArchiveSources(session),
+        streamOriginals: selection.streamOriginals, missingOriginals: selection.missingOriginals },
+        { write: chunk => output.write(chunk), patch: output.patch ? (position, bytes) => output.patch!(position, bytes) : undefined });
       await output.close();
       log.info('Project archive export completed');
     } finally { await owner.release(); }

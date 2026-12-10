@@ -56,3 +56,9 @@ export function waitingFor(from: string | null, here: boolean): MediaNote {
 }
 export const NEEDS_LINE =
   'You see a preview. The original only travels over a direct connection, and there is none right now. It comes by itself as soon as there is one. Being in the same Wi-Fi usually helps.';
+/** The original is in the cloud, but originals never come from there over mobile data. */
+export const CLOUD_WAITS_FOR_WIFI: MediaNote = {
+  label: 'Waiting for Wi-Fi',
+  detail:
+    'The original is kept in the cloud. Originals never come from there over mobile data, so it loads by itself as soon as this device is on Wi-Fi. You can also relink it here.',
+};

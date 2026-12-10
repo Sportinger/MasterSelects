@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAccountStore } from '../../stores/accountStore';
 import { BILLING_PLANS as plans, formatBillingPlanLabel } from '../../services/billingPlans';
 import { CLOUD_AI_PRICE_ROWS, CLOUD_EUR_PER_CREDIT, CLOUD_PRICE_BASELINE_PLAN } from '../../services/cloudAiPricing';
@@ -11,7 +11,11 @@ import {
   type CheckoutConsentState,
 } from './CheckoutLegalConsent';
 import { detectLegalLang } from './legal/legalLang';
+import { MenuDialogHeader } from './MenuDialogHeader';
+import { useDialogKeys } from './useDialogKeys';
 import './authBillingDialogs.css';
+import './menuDialogs.css';
+import './PricingDialog.css';
 
 interface PricingDialogProps {
   onClose: () => void;
@@ -31,9 +35,27 @@ function formatEuro(value: number): string {
   }).format(value);
 }
 
+/** Plan price as people say it: "0 €", "4,90 €". */
+function formatPlanPrice(value: number): string {
+  return new Intl.NumberFormat('de-DE', {
+    currency: 'EUR',
+    maximumFractionDigits: 2,
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    style: 'currency',
+  }).format(value);
+}
+
+function planCreditsNote(planId: string): string {
+  if (planId === 'free') return 'credits, once';
+  if (planId === 'pro') return 'credits a month · priority queue';
+  return 'credits a month';
+}
+
 export function PricingDialog({ onClose }: PricingDialogProps) {
   const { billingSummary, error, isLoading, openAuthDialog, session, startCheckout } = useAccountStore();
   const [isClosing, setIsClosing] = useState(false);
+  const [showAllPrices, setShowAllPrices] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const currentPlanId = billingSummary?.subscription?.planId ?? billingSummary?.plan.id ?? 'free';
   const [selectedPlanId, setSelectedPlanId] = useState(currentPlanId);
   const [legalConsent, setLegalConsent] = useState<CheckoutConsentState>(EMPTY_CHECKOUT_CONSENT);
@@ -52,16 +74,12 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
     }, 200);
   }, [onClose, isClosing]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        handleClose();
-      }
-    };
+  useDialogKeys(dialogRef, handleClose);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleClose]);
+  // Tab starts inside the dialog, not in the editor behind it.
+  useEffect(() => {
+    if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus();
+  }, []);
 
   const handleBackdropClick = (event: React.MouseEvent) => {
     if (event.target === event.currentTarget) {
@@ -113,16 +131,6 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
     if (planId !== selectedPlanId) setLegalConsent(EMPTY_CHECKOUT_CONSENT);
   };
 
-  const handleCardKeyDown = (
-    event: React.KeyboardEvent<HTMLElement>,
-    planId: string,
-  ) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      handleSelectPlan(planId);
-    }
-  };
-
   const handleContinue = () => {
     if (!canSubmitSelection) {
       return;
@@ -150,35 +158,81 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
 
   return (
     <div className={`whats-new-backdrop ${isClosing ? 'closing' : ''}`} onClick={handleBackdropClick}>
-      <div className="welcome-overlay auth-dialog auth-dialog-pricing">
-        <div className="auth-dialog-header">
-          <div className="auth-dialog-header-left">
-            <div className="changelog-heading">
-              <span className="changelog-brand" aria-label="MasterSelects">
-                <span className="changelog-brand-master">Master</span>
-                <span className="changelog-brand-selects">Selects</span>
-              </span>
-              <h2 className="changelog-header-title">Pricing</h2>
-            </div>
-          </div>
-          <div className="auth-dialog-header-right">
-            <button className="changelog-header-button" onClick={handleClose} type="button">
-              Close
-            </button>
-          </div>
-        </div>
+      <div
+        ref={dialogRef}
+        className="welcome-overlay ms-menu-dialog is-plans pricing-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Plans"
+        tabIndex={-1}
+      >
+        <MenuDialogHeader kicker="Plans" onClose={handleClose} />
 
-        <div className="auth-dialog-content pricing-dialog-content">
+        <div className="ms-menu-body">
+          <div className="pricing-plans">
+            {plans.map((plan) => {
+              const isCurrentPlan = plan.id === currentPlanId;
+              const isSelectedPlan = plan.id === selectedPlanId;
+              const planLabel = formatBillingPlanLabel(plan.id);
+
+              return (
+                <article
+                  key={plan.id}
+                  className={[
+                    'ms-menu-glass',
+                    'pricing-plan',
+                    `pricing-plan-${plan.id}`,
+                    plan.featured ? 'is-gold is-featured' : plan.id === 'starter' ? 'is-blue' : plan.id === 'studio' ? 'is-green' : '',
+                    isCurrentPlan ? 'pricing-plan-current' : '',
+                    isSelectedPlan ? 'pricing-plan-selected' : '',
+                  ].filter(Boolean).join(' ')}
+                  onClick={() => handleSelectPlan(plan.id)}
+                >
+                  <div className="pricing-plan-head">
+                    <h3 className="ms-menu-kicker pricing-plan-name">{planLabel}</h3>
+                    {isCurrentPlan && (
+                      <span className="ms-menu-pill is-gold">{cancelScheduled ? 'Canceled' : 'Current'}</span>
+                    )}
+                    {!isCurrentPlan && isSelectedPlan && <span className="ms-menu-pill is-blue">New</span>}
+                    {!isCurrentPlan && !isSelectedPlan && plan.featured && (
+                      <span className="ms-menu-pill is-gold">{plan.badge}</span>
+                    )}
+                  </div>
+                  <strong className="ms-menu-big is-gold pricing-plan-credits">{formatCredits(plan.credits)}</strong>
+                  <span className="ms-menu-sub">{planCreditsNote(plan.id)}</span>
+                  <span className="pricing-plan-price">
+                    {formatPlanPrice(plan.priceEurMonthly)}
+                    {plan.priceEurMonthly > 0 && <small> / month</small>}
+                  </span>
+                  {!isCurrentPlan && (
+                    <button
+                      aria-pressed={isSelectedPlan}
+                      className={`${plan.featured ? 'ms-menu-primary' : 'ms-menu-secondary'} ms-menu-wide pricing-plan-choose`}
+                      disabled={isLoading}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleSelectPlan(plan.id);
+                      }}
+                      type="button"
+                    >
+                      {isSelectedPlan ? 'Selected' : plan.featured ? `Choose ${planLabel}` : 'Choose'}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+
           {requiresLegalConsent && (
             <CheckoutLegalConsent consent={legalConsent} lang={legalLang} onChange={setLegalConsent} />
           )}
-          <div className="pricing-dialog-top-cta">
-            <CancellationButtonLink lang={legalLang} />
-            <span className="pricing-dialog-top-selection">
-              {formatBillingPlanLabel(selectedPlan.id)} selected
+
+          <div className="pricing-checkout">
+            <span className="ms-menu-sub">
+              <strong className="pricing-checkout-plan">{formatBillingPlanLabel(selectedPlan.id)}</strong> selected
             </span>
             <button
-              className="auth-dialog-submit pricing-dialog-signup"
+              className="ms-menu-primary pricing-checkout-submit"
               disabled={!canSubmitSelection}
               onClick={handleContinue}
               type="button"
@@ -187,76 +241,14 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
             </button>
           </div>
 
-          <div className="pricing-plans-grid">
-            {plans.map((plan) => {
-              const isCurrentPlan = plan.id === currentPlanId;
-              const isSelectedPlan = plan.id === selectedPlanId;
+          {error && <div className="ms-menu-message is-error" role="alert">{error}</div>}
 
-              return (
-                <article
-                  key={plan.id}
-                  aria-pressed={isSelectedPlan}
-                  className={[
-                    'pricing-plan-card',
-                    `pricing-plan-card-${plan.id}`,
-                    plan.featured ? 'pricing-plan-featured' : '',
-                    isCurrentPlan ? 'pricing-plan-current' : '',
-                    isSelectedPlan ? 'pricing-plan-selected' : '',
-                    'pricing-plan-selectable',
-                  ].filter(Boolean).join(' ')}
-                  onClick={() => handleSelectPlan(plan.id)}
-                  onKeyDown={(event) => handleCardKeyDown(event, plan.id)}
-                  role="button"
-                  tabIndex={0}
-                >
-                  <div className="pricing-plan-badges">
-                    <span className="pricing-plan-badge">{plan.badge}</span>
-                    {isCurrentPlan && (
-                      <span className="pricing-plan-badge pricing-plan-badge-current">
-                        {cancelScheduled ? 'Canceled' : 'Current'}
-                      </span>
-                    )}
-                    {isSelectedPlan && !isCurrentPlan && (
-                      <span className="pricing-plan-badge pricing-plan-badge-next">New</span>
-                    )}
-                  </div>
-
-                  <div className="pricing-plan-top">
-                    <h3 className="pricing-plan-name">{formatBillingPlanLabel(plan.id)}</h3>
-                    <div className="pricing-plan-price-block">
-                      <span className="pricing-plan-price">{plan.priceAmount}</span>
-                      <span className="pricing-plan-price-note">{plan.priceSuffix}</span>
-                    </div>
-                  </div>
-
-                  <p className="pricing-plan-description">{plan.description}</p>
-
-                  <div className="pricing-plan-credit-panel">
-                    <span className="pricing-plan-credit-value">{formatCredits(plan.credits)}</span>
-                    <span className="pricing-plan-credit-label">
-                      {plan.id === 'free' ? 'free welcome credits' : 'credits / month'}
-                    </span>
-                  </div>
-
-                  <ul className="pricing-plan-feature-list">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="pricing-plan-feature">
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="pricing-dialog-footer pricing-dialog-footer-prices">
-            <section className="pricing-cloud-prices" aria-label="Cloud AI prices">
+          {showAllPrices && (
+            <section className="ms-menu-glass pricing-cloud-prices" aria-label="Cloud AI prices">
               <div className="pricing-cloud-prices-header">
-                <div>
-                  <span className="pricing-dialog-selection-label">Cloud AI prices</span>
-                  <strong className="pricing-dialog-selection-value">Price list</strong>
-                  <span className="pricing-dialog-selection-note">
+                <div className="pricing-cloud-prices-title">
+                  <span className="ms-menu-kicker">All prices</span>
+                  <span className="ms-menu-sub">
                     Euro estimates use {formatBillingPlanLabel(CLOUD_PRICE_BASELINE_PLAN.id)}:
                     {' '}
                     {formatEuro(CLOUD_PRICE_BASELINE_PLAN.priceEurMonthly)} / {formatCredits(CLOUD_PRICE_BASELINE_PLAN.credits)} credits
@@ -283,10 +275,22 @@ export function PricingDialog({ onClose }: PricingDialogProps) {
                 ))}
               </div>
             </section>
+          )}
 
+          <div className="pricing-footer">
+            <span className="ms-menu-sub">Editing and sharing stay free on every plan.</span>
+            <span className="pricing-footer-links">
+              <button
+                aria-expanded={showAllPrices}
+                className="ms-menu-link"
+                onClick={() => setShowAllPrices((current) => !current)}
+                type="button"
+              >
+                {showAllPrices ? 'Hide prices' : 'All prices'}
+              </button>
+              <CancellationButtonLink lang={legalLang} />
+            </span>
           </div>
-
-          {error && <div className="auth-dialog-notice auth-dialog-notice-error">{error}</div>}
         </div>
       </div>
     </div>

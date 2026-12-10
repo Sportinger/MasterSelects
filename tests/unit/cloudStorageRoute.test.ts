@@ -23,12 +23,13 @@ describe('cloud storage in the dialog: costs, switching on, handing the payment 
       told.push(question ?? ''); return new Response(null, { status: 204 });
     } }),
   };
-  const env = (features = 'review,cloud') => ({ ...SECRET, COLLAB_FEATURES: features, COLLAB_ROOM, DB: db });
-  const call = async (user: string | null, body?: object, options: { features?: string; origin?: string } = {}) => {
+  const env = (features = 'review,cloud', accounts?: string) => ({ ...SECRET, COLLAB_FEATURES: features, CLOUD_MEDIA_ACCOUNTS: accounts, COLLAB_ROOM, DB: db });
+  const call = async (user: string | null, body?: object, options: { features?: string; origin?: string; accounts?: string } = {}) => {
     const request = new Request(`${ORIGIN}/api/collab/rooms/${ROOM}/cloud`, body
       ? { method: 'POST', headers: { Origin: options.origin ?? ORIGIN, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
       : { method: 'GET' });
-    const response = await onRequest({ request, env: env(options.features), params: { id: ROOM }, data: { user: user ? { id: user, email: `${user}@test.invalid` } : null } } as never);
+    const data = { user: user ? { id: user, email: `${user}@test.invalid` } : null };
+    const response = await onRequest({ request, env: env(options.features, options.accounts), params: { id: ROOM }, data } as never);
     return { status: response.status, body: await response.json() as Record<string, unknown> };
   };
 
@@ -95,5 +96,64 @@ describe('cloud storage in the dialog: costs, switching on, handing the payment 
     await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 });
     expect((await call('bob', { action: 'disable' })).body).toMatchObject({ ok: true, roomTold: true, view: { tier: 'off', payer: null } });
     expect(told).toEqual(['cloud-on', 'cloud-off']);
+  });
+
+  it('switches originals on only for managing people who confirm the rights, and counts the media in the size', async () => {
+    const media = 'review,cloud,cloud-media';
+    grantCredits(sqlite, 'ann', 1000);
+    expect((await call('ann', undefined, { features: 'review,cloud' })).body).not.toHaveProperty('media');
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: 'review,cloud' })).body).toMatchObject({ error: 'tier_unavailable' });
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: media })).body).toMatchObject({ error: 'not_in_cloud' });
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 }, { features: media });
+    expect((await call('cleo', { action: 'originals', on: true, rights: true }, { features: media })).body).toEqual({ error: 'manage_required' });
+    expect((await call('ann', { action: 'originals', on: true }, { features: media })).body).toMatchObject({ error: 'rights_required' });
+    sqlite.prepare("INSERT INTO cloud_media_objects VALUES (?, ?, 'preview', ?, NULL, 'x', '2026-12-15', '2026-12-15')").run(ROOM, 'p'.repeat(43), GB);
+    const on = await call('ann', { action: 'originals', on: true, rights: true }, { features: media });
+    expect(on.body).toMatchObject({ ok: true, view: { tier: 'originals', bytes: 3 * GB, creditsPerMonth: 120, media: { bytes: GB, originalsOffAt: null } } });
+    const off = await call('ann', { action: 'originals', on: false }, { features: media });
+    expect(off.body).toMatchObject({ ok: true, view: { tier: 'edit', media: { originalsOffAt: '2026-12-15T10:00:00.000Z' } } });
+  });
+
+  it('offers media in the cloud only to rooms paid by an account on CLOUD_MEDIA_ACCOUNTS, while that list is set', async () => {
+    const media = 'review,cloud,cloud-media';
+    grantCredits(sqlite, 'ann', 1000);
+    // Before switching on, the person who would pay counts.
+    expect((await call('ann', undefined, { features: media, accounts: 'ann' })).body).toHaveProperty('media');
+    expect((await call('ann', undefined, { features: media, accounts: 'bob' })).body).not.toHaveProperty('media');
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 }, { features: media });
+    // Then the paying account, for everybody in the room.
+    expect((await call('cleo', undefined, { features: media, accounts: 'ann' })).body).toHaveProperty('media');
+    expect((await call('ann', undefined, { features: media, accounts: 'cleo' })).body).not.toHaveProperty('media');
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: media, accounts: 'cleo' })).body)
+      .toMatchObject({ error: 'tier_unavailable' });
+    expect((await call('ann', { action: 'originals', on: true, rights: true }, { features: media, accounts: ' ann ,cleo' })).body)
+      .toMatchObject({ ok: true, view: { tier: 'originals' } });
+  });
+
+  it('shows what the project uses: storage by kind, credits of this and the last month, and traffic that costs nothing', async () => {
+    const media = 'review,cloud,cloud-media';
+    grantCredits(sqlite, 'ann', 1000);
+    await call('ann', { action: 'enable', tier: 'edit', creditsPerMonth: 80 }, { features: media });
+    const object = sqlite.prepare("INSERT INTO cloud_media_objects VALUES (?, ?, ?, ?, NULL, 'x', '2026-12-15', '2026-12-15')");
+    object.run(ROOM, 'p'.repeat(43), 'preview', 1000);
+    object.run(ROOM, 'i'.repeat(43), 'info', 24);
+    object.run(ROOM, 'o'.repeat(43), 'original', 50_000);
+    sqlite.prepare("INSERT INTO cloud_media_parts VALUES (?, ?, 1, 7000, 'e')").run(ROOM, 'q'.repeat(43));
+    sqlite.prepare("INSERT INTO cloud_media_traffic VALUES (?, '2026-12', 58024, 9000), (?, '2026-11', 0, 12)").run(ROOM, ROOM);
+    // A charge of last month for this room, and one of another room that does not count.
+    const spend = sqlite.prepare(
+      "INSERT INTO credit_ledger (id, user_id, entry_type, amount, balance_after, source, source_id) VALUES (?, 'ann', 'spend', ?, 0, 'cloud-storage', ?)");
+    spend.run('last', -20, `${ROOM}:2026-11`);
+    spend.run('other', -9, 'room-other-0123456789:2026-12');
+    const { body } = await call('cleo', undefined, { features: media });
+    const { usage } = body as { usage: Record<string, unknown> };
+    expect(usage).toMatchObject({
+      storage: { previews: 1024, originals: 57_000 },
+      credits: { lastMonth: 20 },
+      traffic: [{ month: '2026-12', up: 58_024, down: 9000 }, { month: '2026-11', up: 0, down: 12 }],
+      trafficCharged: false,
+    });
+    expect((usage.credits as { thisMonth: number }).thisMonth).toBeGreaterThan(0);
+    expect((usage.storage as { project: number }).project).toBe(2 * GB);
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IconDeviceDesktop } from '@tabler/icons-react';
 import { announcedLater, COLLAB_FEATURES } from '../../collab/features';
 import type { CollabRole } from '../../collab/protocol';
 import { getActiveProject } from '../../services/collab/editorCollab';
@@ -14,7 +15,8 @@ import { useAccountStore } from '../../stores/accountStore';
 import { ROLE_LABELS, useCollabStore } from '../../stores/collabStore';
 import { CloudStorageSection } from './CloudStorageSection';
 import { CollabDialog } from './CollabDialog';
-import { InviteCode } from './InviteCode';
+import { ShareInvite } from './ShareInvite';
+import { SharePeople } from './SharePeople';
 
 const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
 const collab = () => import('../../services/collab/editorCollab');
@@ -71,33 +73,34 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
   const lan = lanRoom !== null,
     helper = features.includes('network') && NativeHelperClient.supportsLan();
   const later = announcedLater(features).map(feature => COLLAB_FEATURES[feature]);
-  const inWork = later.length > 0 && (
-    <p className="collab-later">
-      <small>In the works: {later.join(', ')}.</small>
+  const inWork = later.length > 0 && <p className="ms-menu-note collab-later">In the works: {later.join(', ')}.</p>;
+  const failure = error && (
+    <p className="ms-menu-message is-error" role="alert">
+      {error}
     </p>
   );
   const invited = ROLES.filter(option => features.includes('review') || option === 'edit' || option === 'manage');
   if (moving)
     return (
-      <CollabDialog title="Move to a folder" onClose={() => {}}>
-        <p role="status">{moving}</p>
-        <p>Keep this tab open. You are connected again afterwards.</p>
+      <CollabDialog title="Move to a folder" onClose={() => {}} look="menu">
+        <p className="ms-menu-message" role="status">{moving}</p>
+        <p className="ms-menu-note">Keep this tab open. You are connected again afterwards.</p>
       </CollabDialog>
     );
   if (!roomId)
     return (
-      <CollabDialog title="Edit together" onClose={onClose}>
+      <CollabDialog title="Edit together" onClose={onClose} look="menu">
         {available && helper && (
-          <select
-            aria-label="Where to share"
-            value={where}
-            onChange={event => setWhere(event.target.value as typeof where)}
-          >
-            <option value="internet">Over the internet</option>
-            <option value="network">In this network only, works without internet</option>
-          </select>
+          <div className="ms-share-access" role="radiogroup" aria-label="Where to share">
+            {(['internet', 'network'] as const).map(option => (
+              <label key={option} className="ms-share-choice" data-checked={option === where}>
+                <input type="radio" name="ms-share-where" value={option} checked={option === where} onChange={() => setWhere(option)} />
+                {option === 'internet' ? 'Over the internet' : 'In this network only, works without internet'}
+              </label>
+            ))}
+          </div>
         )}
-        <p>
+        <p className="ms-menu-sub">
           Others open your project through a link and edit it with you at the same time.{' '}
           {where === 'network'
             ? 'It runs on this computer while the project is open here; nobody needs an account.'
@@ -106,6 +109,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         </p>
         {signedIn || where === 'network' ? (
           <form
+            className="ms-share-form"
             onSubmit={event => {
               event.preventDefault();
               void run(async () => {
@@ -114,25 +118,29 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
               });
             }}
           >
-            <label>
+            <label className="ms-menu-kicker" htmlFor="ms-share-name">
               Your name, as others see it
+            </label>
+            <div className="ms-menu-row is-stacking">
               <input
+                id="ms-share-name"
+                className="ms-menu-field"
                 data-autofocus
                 value={name}
                 maxLength={60}
                 required
                 onChange={event => setName(event.target.value)}
               />
-            </label>
-            <button type="submit" className="collab-primary" disabled={busy || !name.trim()}>
-              {busy ? 'Sharing…' : 'Share project'}
-            </button>
+              <button type="submit" className="ms-menu-primary" disabled={busy || !name.trim()}>
+                {busy ? 'Sharing…' : 'Share project'}
+              </button>
+            </div>
           </form>
         ) : (
           <button
             type="button"
             data-autofocus
-            className="collab-primary"
+            className="ms-menu-primary ms-menu-wide"
             onClick={() => {
               onClose();
               openAuthDialog();
@@ -142,11 +150,7 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </button>
         )}
         {inWork}
-        {error && (
-          <p className="collab-error" role="alert">
-            {error}
-          </p>
-        )}
+        {failure}
       </CollabDialog>
     );
   const online = new Set(room?.peers.map(peer => peer.memberId)),
@@ -168,35 +172,57 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         ),
       );
     });
+  const notices: { text: string; alert?: boolean }[] = [];
+  if (connection === 'refused')
+    notices.push({
+      alert: true,
+      text: `You no longer have access to the shared project. Your copy stays on this device.${
+        !signedIn && !lan ? ' If you joined with an account, sign in and reload the page.' : ''}`,
+    });
+  if (connection === 'offline')
+    notices.push({ text: 'Not connected. Keep editing; your changes are sent when someone with the project is reachable.' });
+  if (lanRoom && !lanRoom.open && !lanRoom.paused)
+    notices.push({ alert: true, text: 'Other devices cannot reach this project. Start the Native Helper on this computer.' });
+  if (relayed)
+    notices.push({
+      text: 'Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on the way.',
+    });
+  if (watchers.length > 0) notices.push({ text: `Watching your preview now: ${watchers.join(', ')}` });
+  if (room?.relay === 'limit')
+    notices.push({
+      alert: true,
+      text: 'This project has used up its relay traffic for this month. People in other networks may not reach you until next month.',
+    });
   return (
-    <CollabDialog title="People in this project" onClose={onClose}>
-      {connection === 'refused' && (
-        <p className="collab-error" role="alert">
-          You no longer have access to the shared project. Your copy stays on this device.
-          {!signedIn && !lan && ' If you joined with an account, sign in and reload the page.'}
+    <CollabDialog title="People in this project" onClose={onClose} look="menu" wide>
+      {notices.map(notice => (
+        <p key={notice.text} className={notice.alert ? 'ms-menu-message is-error' : 'ms-menu-message'} role={notice.alert ? 'alert' : undefined}>
+          {notice.text}
         </p>
-      )}
-      {connection === 'offline' && (
-        <p>Not connected. Keep editing; your changes are sent when someone with the project is reachable.</p>
-      )}
-      {lanRoom && !lanRoom.open && !lanRoom.paused && (
-        <p className="collab-error" role="alert">
-          Other devices cannot reach this project. Start the Native Helper on this computer.
-        </p>
-      )}
+      ))}
       {lanRoom && (
-        <div className="collab-network">
-          <span>
+        <div className="ms-menu-glass ms-share-line">
+          <span className="ms-menu-sub">
             {lanRoom.paused
               ? 'Closed: no device in the network can connect.'
               : lanRoom.open
                 ? 'Open to devices with a link.'
-                : 'Waiting for the Native Helper.'}
+                : 'Waiting for the Native Helper.'}{' '}
+            {offlineEditor === 'saving'
+              ? 'Keeping the editor on this device for use without internet…'
+              : offlineEditor === 'failed'
+                ? 'The editor could not be kept on this device. Without internet, do not reload it.'
+                : 'Runs on this computer for your network.'}
+            {offlineEditor === 'ready' &&
+              ' The editor also opens here without internet. Other devices need to open their link once while they have internet.'}
           </span>
           <button
             type="button"
-            className="collab-primary"
-            onClick={() => {
+            className="ms-menu-secondary"
+            role="switch"
+            aria-checked={!lanRoom.paused}
+            onClick={event => {
+              if (event.detail > 0) event.currentTarget.blur();
               void collab().then(({ pauseLan }) => pauseLan(!lanRoom.paused));
             }}
           >
@@ -204,79 +230,38 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       )}
-      {lan && (
-        <p>
-          {offlineEditor === 'saving'
-            ? 'Keeping the editor on this device for use without internet…'
-            : offlineEditor === 'failed'
-              ? 'The editor could not be kept on this device. Without internet, do not reload it.'
-              : 'Runs on this computer for your network.'}
-          {offlineEditor === 'ready' &&
-            ' The editor also opens here without internet. Other devices need to open their link once while they have internet.'}
-        </p>
-      )}
-      {relayed && (
-        <p>
-          Connected through the MasterSelects relay, because your networks allow no direct line. Edits stay encrypted on
-          the way.
-        </p>
-      )}
-      {watchers.length > 0 && <p>Watching your preview now: {watchers.join(', ')}</p>}
-      {room?.relay === 'limit' && (
-        <p className="collab-error">
-          This project has used up its relay traffic for this month. People in other networks may not reach you until
-          next month.
-        </p>
-      )}
-      <ul className="collab-people">
-        {room?.members.map(person => (
-          <li key={person.memberId}>
-            <span
-              className="collab-dot"
-              data-online={online.has(person.memberId)}
-              title={online.has(person.memberId) ? 'Here now' : 'Away'}
-            />
-            <span className="collab-name">
-              {person.name}
-              {person.memberId === member?.memberId && ' (you)'}
-              {person.guest && ' · guest'}
-            </span>
-            {manages && person.memberId !== member?.memberId ? (
-              <select
-                aria-label={`Access of ${person.name}`}
-                value={person.role}
-                onChange={event => {
-                  const next = event.target.value;
-                  setLink(null);
-                  void collab().then(({ manageRoom }) =>
-                    manageRoom({
-                      type: 'member-role',
-                      memberId: person.memberId,
-                      role: next === 'remove' ? null : (next as CollabRole),
-                    }),
-                  );
-                }}
-              >
-                {ROLES.filter(
-                  option =>
-                    !person.guest ||
-                    option === person.role ||
-                    option === 'view' ||
-                    option === 'comment' ||
-                    (option === 'edit' && features.includes('guests')),
-                ).map(option => (
-                  <option key={option} value={option}>
-                    {ROLE_LABELS[option]}
-                  </option>
-                ))}
-                <option value="remove">Remove</option>
-              </select>
-            ) : (
-              <span className="collab-role">{ROLE_LABELS[person.role]}</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="ms-share-columns">
+        {manages && (
+          <ShareInvite
+            roles={invited}
+            role={role}
+            onRole={next => {
+              setRole(next);
+              setLink(null);
+            }}
+            link={link}
+            copied={copied}
+            busy={busy}
+            closed={lanRoom?.open === false}
+            lan={lan}
+            guests={features.includes('guests')}
+            onInvite={() => {
+              void invite();
+            }}
+          />
+        )}
+        <SharePeople
+          members={room?.members ?? []}
+          online={online}
+          me={member?.memberId ?? null}
+          manages={manages}
+          guestsEdit={features.includes('guests')}
+          onRole={(memberId, next) => {
+            setLink(null);
+            void collab().then(({ manageRoom }) => manageRoom({ type: 'member-role', memberId, role: next }));
+          }}
+        />
+      </div>
       {features.includes('cloud') && signedIn && !lan && roomId && (
         <CloudStorageSection
           roomId={roomId}
@@ -284,21 +269,18 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
           managers={room?.members.filter(person => person.role === 'manage') ?? []}
         />
       )}
-      {manages && room.members.length > 1 && (
-        <p>
-          <small>Removing someone or lowering their access also ends the open links that would let them back in.</small>
-        </p>
-      )}
       {moved ? (
-        <p role="status">Your copy is now in the folder “{moved}”.</p>
+        <p className="ms-menu-message is-success" role="status">Your copy is now in the folder “{moved}”.</p>
       ) : (
         isFsaPickerAvailable() &&
         isInBrowserStorage(getActiveRepositorySession()) && (
-          <div className="collab-network">
-            <span>Your copy is kept in this browser.</span>
+          <div className="ms-menu-glass ms-share-line">
+            <span className="ms-menu-sub">
+              <IconDeviceDesktop size={16} stroke={1.8} aria-hidden="true" /> Your copy is kept in this browser.
+            </span>
             <button
               type="button"
-              className="collab-primary"
+              className="ms-menu-secondary"
               disabled={busy}
               onClick={() => {
                 void move();
@@ -310,9 +292,13 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
         )
       )}
       {devices.length > 0 && (
-        <label className="collab-picture">
-          Preview picture
+        <div className="ms-menu-glass ms-share-line">
+          <label className="ms-menu-sub" htmlFor="ms-share-picture">
+            Preview picture
+          </label>
           <select
+            id="ms-share-picture"
+            className="ms-share-select"
             value={pictureFrom ?? ''}
             onChange={event => useCollabStore.setState({ pictureFrom: event.target.value || null })}
           >
@@ -323,60 +309,10 @@ export function ShareDialog({ onClose }: { onClose: () => void }) {
               </option>
             ))}
           </select>
-        </label>
-      )}
-      {manages && (
-        <div className="collab-invite">
-          <select
-            aria-label="Access for the invitation"
-            value={role}
-            onChange={event => {
-              setRole(event.target.value as CollabRole);
-              setLink(null);
-            }}
-          >
-            {invited.map(option => (
-              <option key={option} value={option}>
-                {ROLE_LABELS[option]}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            data-autofocus
-            className="collab-primary"
-            disabled={busy || lanRoom?.open === false}
-            onClick={() => {
-              void invite();
-            }}
-          >
-            Create link
-          </button>
-          {link && (
-            <input readOnly value={link} aria-label="Invitation link" onFocus={event => event.target.select()} />
-          )}
-          {link && lan && <InviteCode link={link} />}
-          <small>
-            {link
-              ? `${copied ? 'Copied. ' : ''}Works for 30 days.`
-              : role === 'view' || role === 'comment'
-                ? 'Opens a page with your live preview and the comments. Works without an account.'
-                : lan
-                  ? 'For devices in this network. Works without an account.'
-                  : !features.includes('guests')
-                    ? 'Needs a MasterSelects account.'
-                    : role === 'manage'
-                      ? 'Managing needs an account; without one people can edit.'
-                      : 'Works without an account: anyone with the link can edit.'}
-          </small>
         </div>
       )}
       {inWork}
-      {error && (
-        <p className="collab-error" role="alert">
-          {error}
-        </p>
-      )}
+      {failure}
     </CollabDialog>
   );
 }

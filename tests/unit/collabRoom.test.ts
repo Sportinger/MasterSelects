@@ -228,3 +228,39 @@ it('lets devices with and without typing together join rooms of either rules, an
   expect(await contentHash(ann.client.replica.entities)).toBe(before);
   ann.paint('red'); expect(ann.color).toBe('red'); expect(world.devices.at(-1)!.client.replica.entities.size).toBe(0);
 });
+it('is read-only while the cloud storage is unpaid: edits are refused, nothing is stored, the devices can take over again', async () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit');
+  ann.paint('red'); ann.room.setMode('room'); world.settle(); expect(ann.room.getView().host).toBe(ROOM_HOST);
+  const head = world.store.room()!.head;
+  expect(world.room.setLocked(true)).toBe(true); world.settle();
+  expect(ann.room.getView().locked).toBe(true);
+  ben.paint('blue'); world.settle();
+  expect(world.store.room()!.head).toBe(head); expect(ben.client.pending).toHaveLength(0); expect(ann.color).toBe('red'); expect(ben.color).toBe('red');
+  // Locked: it may not be moved into the cloud again, but back to the devices, where editing goes on.
+  ann.room.setMode('device'); world.wait(HOST_GRACE_MS);
+  expect(ann.room.getView().host).not.toBe(ROOM_HOST); ben.paint('green'); expect(ann.color).toBe('green');
+  ann.room.setMode('room'); world.settle(); expect(ann.refused).toContain('cloud');
+  // Paid again: unlocked, the cloud takes it again.
+  world.room.setLocked(false); world.settle(); expect(ann.room.getView().locked).toBe(false);
+  ann.room.setMode('room'); world.settle(); expect(ann.room.getView().host).toBe(ROOM_HOST);
+  ben.paint('after'); expect(ann.color).toBe('after'); await same(ann, ben);
+});
+it('goes back to the devices by itself when switched off, and notes when a device has all it keeps, but never drops it itself', async () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit');
+  world.room.setCloud(true); ann.paint('red'); ann.room.setMode('room'); world.settle(); ben.paint('blue'); world.settle();
+  // Nobody is online when it is switched off: the room keeps the project.
+  ann.loseRoom(); ben.loseRoom();
+  expect(world.room.setCloud(false)).toBe(true); world.settle();
+  expect(world.room.contentState()).toEqual({ content: true, synced: false });
+  // A device that has everything comes back: the room notes it and keeps the project until the server removes it.
+  ann.join(); world.wait(HOST_GRACE_MS);
+  expect(ann.room.getView().host).not.toBe(ROOM_HOST); expect(world.room.contentState()).toEqual({ content: true, synced: true });
+  ben.join(); world.wait(HOST_GRACE_MS); ann.paint('later'); expect(ben.color).toBe('later'); await same(ann, ben);
+});
+it('deletes the project kept in the cloud, while members and the devices\' copies stay', async () => {
+  const { world, ann, add } = share(), ben = add('ben'); ben.join('edit');
+  world.room.setCloud(true); ann.paint('red'); ann.room.setMode('room'); world.settle(); ann.vanish();
+  expect(world.room.deleteCloud()).toBe(true); world.wait(HOST_GRACE_MS);
+  expect(world.room.hasContent()).toBe(false); expect(world.room.roleOf('ben')).toBe('edit'); expect(ben.color).toBe('red');
+  expect(ben.room.getView().host).not.toBe(ROOM_HOST);
+});

@@ -19,4 +19,38 @@ export interface CloudView {
   paidThrough: string | null;
   standing: 'paid' | 'warning' | 'grace' | 'read-only' | 'deletion-due' | null;
   terms: { creditsPerGbMonth: number; minimumCreditsPerMonth: number };
+  /** Read-only in the cloud since then (only while the server enforces it, part `lock` of CLOUD_ENFORCE). */
+  lockedAt?: string | null;
+  /** While unpaid: the day it becomes read-only, and the day the cloud copy is deleted; null when not enforced here. */
+  readOnlyOn?: string | null;
+  deleteOn?: string | null;
+  /** For the paying person while a month is unpaid: what "Pay now" charges. */
+  payNow?: number | null;
+  /** Switching off now: whether this server removes a cloud copy no device confirmed having after some days. */
+  leftContentDays?: number | null;
+  /**
+   * Media in the cloud (part `cloud-media`); absent while the server does not offer it. `bytes`: what the media take in
+   * the cloud now. `originalsOffAt`: originals were switched off then; they are removed later, after the other media.
+   */
+  media?: { bytes: number | null; originalsOffAt: string | null };
+  /** What the project uses (functions/lib/cloudUsage.ts); null where the database cannot tell. */
+  usage?: CloudUsage | null;
+}
+/**
+ * What one project in the cloud uses, for the sharing dialog: storage by kind, the credits charged for it in this and
+ * the last month (from the ledger, whoever paid), and the traffic of its media per month. Traffic costs no credits.
+ */
+export interface CloudUsage {
+  storage: {
+    /** The project itself (timeline, history, comments), as the room measures it. Null while it cannot be measured. */
+    project: number | null;
+    /** Previews, pictures, analyses and file infos. */
+    previews: number;
+    /** Originals, with the parts of originals still going up. */
+    originals: number;
+  };
+  credits: { thisMonth: number; lastMonth: number };
+  /** This month first, then the last one. */
+  traffic: { month: string; up: number; down: number }[];
+  trafficCharged: false;
 }

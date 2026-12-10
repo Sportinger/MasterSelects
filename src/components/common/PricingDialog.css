@@ -1,0 +1,115 @@
+@layer overlays {
+  /* Plans (PricingDialog): the parts the shared menu look (menuDialogs.css) does not cover. */
+  .pricing-plans {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pricing-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .pricing-plan:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .pricing-plan.is-featured {
+    border-color: color-mix(in srgb, var(--credit-gold) 60%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--credit-gold) 20%, transparent),
+      0 10px 40px color-mix(in srgb, var(--credit-gold) 12%, transparent);
+  }
+
+  .pricing-plan.pricing-plan-selected {
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 0 1px var(--accent-hover);
+  }
+
+  .pricing-plan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 26px;
+  }
+
+  .pricing-plan-name {
+    margin: 0;
+  }
+
+  .pricing-plan-credits {
+    margin-top: 4px;
+    font-size: 40px;
+  }
+
+  .pricing-plan-price {
+    margin-top: 6px;
+    color: var(--ms-menu-text);
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .pricing-plan-price small {
+    color: var(--ms-menu-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Pushes the button to the bottom, so the buttons line up across the cards. */
+  .pricing-plan-choose {
+    margin-top: auto;
+  }
+
+  .pricing-checkout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .pricing-checkout-plan {
+    color: var(--ms-menu-text);
+  }
+
+  .pricing-cloud-prices-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pricing-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .pricing-footer-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  @media (max-width: 960px) {
+    .pricing-plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .pricing-plans {
+      grid-template-columns: 1fr;
+    }
+
+    .pricing-checkout-submit {
+      width: 100%;
+    }
+  }
+}

@@ -38,7 +38,7 @@ describe('AccountDialogHost', () => {
       useAccountStore.getState().openAuthDialog();
     });
 
-    expect(screen.getByRole('heading', { name: 'Sign in or create account' }))
+    expect(screen.getByRole('dialog', { name: 'Sign in or create account' }))
       .toBeInTheDocument();
   });
 
@@ -61,7 +61,7 @@ describe('AccountDialogHost', () => {
 
     act(() => notifyBillingUpgradeRequired());
 
-    expect(screen.getByRole('heading', { name: 'Pricing' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Plans' })).toBeInTheDocument();
   });
 
   it('offers sign in instead of sign out for a guest account', () => {
@@ -73,7 +73,7 @@ describe('AccountDialogHost', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(screen.getByRole('heading', { name: 'Sign in or create account' }))
+    expect(screen.getByRole('dialog', { name: 'Sign in or create account' }))
       .toBeInTheDocument();
   });
 

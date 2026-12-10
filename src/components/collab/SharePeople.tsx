@@ -1,0 +1,77 @@
+import { IconUsers } from '@tabler/icons-react';
+import type { CSSProperties } from 'react';
+import type { CollabMember, CollabRole } from '../../collab/protocol';
+import { ROLE_LABELS } from '../../stores/collabStore';
+
+const ROLES = Object.keys(ROLE_LABELS) as CollabRole[];
+
+interface SharePeopleProps {
+  members: CollabMember[];
+  online: Set<string>;
+  me: string | null;
+  /** This person manages the room and it is online: access can be changed here. */
+  manages: boolean;
+  guestsEdit: boolean;
+  onRole: (memberId: string, role: CollabRole | null) => void;
+}
+
+/** What a guest may get: they never manage, and edit only where the server lets guests edit. */
+function rolesFor(person: CollabMember, guestsEdit: boolean): CollabRole[] {
+  return ROLES.filter(option =>
+    !person.guest || option === person.role || option === 'view' || option === 'comment' || (option === 'edit' && guestsEdit));
+}
+
+/** Everyone in the project, who is here now, and their access. */
+export function SharePeople({ members, online, me, manages, guestsEdit, onRole }: SharePeopleProps) {
+  return (
+    <section className="ms-menu-glass ms-share-people" aria-label="People">
+      <div className="ms-share-section-head">
+        <IconUsers size={18} stroke={1.8} aria-hidden="true" />
+        <strong>People</strong>
+        <span className="ms-menu-pill">{members.filter(person => online.has(person.memberId)).length} here now</span>
+      </div>
+      <ul className="ms-share-people-list">
+        {members.map(person => {
+          const here = online.has(person.memberId);
+          return (
+            <li key={person.memberId}>
+              <span className="ms-share-avatar" style={{ '--person': person.color ?? 'var(--accent)' } as CSSProperties} aria-hidden="true">
+                {person.name.trim().charAt(0).toUpperCase() || '?'}
+                <span className="collab-dot" data-online={here} />
+              </span>
+              <span className="collab-name">
+                {person.name}
+                {person.memberId === me && ' (you)'}
+                {person.guest && ' · guest'}
+                <small>{here ? 'Here now' : 'Away'}</small>
+              </span>
+              {manages && person.memberId !== me ? (
+                <select
+                  className="ms-share-select"
+                  aria-label={`Access of ${person.name}`}
+                  value={person.role}
+                  onChange={event => {
+                    const next = event.target.value;
+                    onRole(person.memberId, next === 'remove' ? null : (next as CollabRole));
+                  }}
+                >
+                  {rolesFor(person, guestsEdit).map(option => (
+                    <option key={option} value={option}>
+                      {ROLE_LABELS[option]}
+                    </option>
+                  ))}
+                  <option value="remove">Remove</option>
+                </select>
+              ) : (
+                <span className="ms-menu-pill">{ROLE_LABELS[person.role]}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {manages && members.length > 1 && (
+        <p className="ms-menu-note">Removing someone or lowering their access also ends the open links that would let them back in.</p>
+      )}
+    </section>
+  );
+}

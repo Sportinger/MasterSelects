@@ -1,5 +1,6 @@
 // One click resumes a project whose folder access the browser paused mid-session.
 import { Logger } from '../../logger';
+import { allowProjectFolder } from '../core/projectParents';
 import { requestLinkedMedia } from '../linkedMediaDemand';
 import { requestMediaFileAccess } from '../mediaSourceRootAccess';
 import { getProjectMediaSourceRootStates, requestProjectMediaSourceRootAccess } from '../mediaSourceRoots';
@@ -38,7 +39,8 @@ export async function resumeFolderAccess(): Promise<boolean> {
     let projectAllowed = true;
     if (session?.location.kind === 'fsa') {
       const mode = session.opening.writable ? 'readwrite' : 'read';
-      projectAllowed = await reallow(session.location.handle, mode);
+      // A remembered parent folder that holds the project is asked first: one prompt for every project inside it.
+      projectAllowed = await allowProjectFolder(session.location.handle, mode) !== null;
       if (projectAllowed) rememberGrantedLocation('project', session.location.handle, mode);
       else refused.push(session.location.handle.name);
     }

@@ -8,7 +8,12 @@ The meter supports authenticated hosted-AI workflows, including agent chat, chat
 
 ## What users see
 
-The far right of the 28 px editor toolbar shows a compact, content-sized Account pill with the exact credit balance and a thin reserve bar. Signed-out users see the current plan label, which defaults to `Free`; authenticated users always see their display name or email prefix. The label no longer changes on hover or keyboard focus. Click or touch always opens Account. Native Helper status is not part of this compact toolbar area.
+The far right of the 28 px editor toolbar is the account corner:
+
+- **Signed out:** a blue, bold **Sign in** button that opens the sign-in dialog directly. A browser that holds guest credits also shows them in the gold credits pill next to it.
+- **Signed in:** the gold credits pill (exact balance, the word `credits`, and a thin reserve bar) and a round account button with the first letter of the display name or email.
+
+The credits pill and the account button both open Account. Nothing is shown until the account state has loaded, so a signed-in person never sees **Sign in** flash. Below 1100 px window width the pill drops the word `credits`. A mouse or touch click leaves no focus ring; keyboard focus shows one. Native Helper status is not part of this compact toolbar area.
 
 When the client accepts a server-confirmed ledger debit, the same settlement drives four synchronized cues:
 
@@ -52,6 +57,7 @@ Refund and compensation adjustments are excluded from the reference high-water q
 ## Main implementation
 
 - `src/components/common/Toolbar.tsx`
+- `src/components/common/toolbar/ToolbarAccount.tsx` (Sign in, credits pill, account button)
 - `src/components/common/CreditBurnMeter.tsx`
 - `src/components/common/CreditBurnMeter.css`
 - `src/components/common/useCreditBurnAnimation.ts`

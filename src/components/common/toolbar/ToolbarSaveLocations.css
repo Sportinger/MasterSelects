@@ -1,0 +1,238 @@
+@layer components {
+  /* "Where this project is saved": a small window in the account-menu look, under the Saved chip or the path. */
+  .save-locations {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: min(70vh, 520px);
+    padding: 14px;
+    overflow: auto;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #1c1e21, #141517);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .save-locations:focus {
+    outline: none;
+  }
+
+  .save-locations-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .save-locations-kicker {
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .save-locations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .save-locations-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .save-locations-row[data-state='not-here'] {
+    opacity: 0.55;
+  }
+
+  .save-locations-icon {
+    flex: none;
+    margin-top: 1px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .save-locations-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .save-locations-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .save-locations-state {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+  }
+
+  .save-locations-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .save-locations-row[data-state='saved'] .save-locations-dot { background: var(--success-light); }
+  .save-locations-row[data-state='saving'] .save-locations-dot { background: var(--accent-hover); }
+  .save-locations-row[data-state='unsaved'] .save-locations-dot,
+  .save-locations-row[data-state='no-access'] .save-locations-dot { background: var(--gold-300); }
+  .save-locations-row[data-state='failed'] .save-locations-dot { background: var(--danger-light); }
+
+  .save-locations-where {
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .save-locations-sub {
+    color: rgba(255, 255, 255, 0.55);
+    line-height: 1.4;
+  }
+
+  .save-locations-parent {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .save-locations-parent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .save-locations-notice {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .save-locations-notice.is-error {
+    color: #ffb4b4;
+  }
+
+  .save-locations-path-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .save-locations-path-input {
+    width: 100%;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.28);
+    color: rgba(255, 255, 255, 0.92);
+    font: inherit;
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+
+  .save-locations-path-input:focus {
+    outline: none;
+    border-color: var(--accent-hover);
+  }
+
+  .save-locations-path-full {
+    color: rgba(255, 255, 255, 0.88);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
+  .save-locations-small {
+    padding: 3px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.9);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .save-locations-small:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .save-locations-small:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .save-locations-small:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  .save-locations-close,
+  .save-locations-action {
+    border-radius: 999px;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .save-locations-close {
+    padding: 3px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .save-locations-action {
+    align-self: flex-end;
+    padding: 6px 14px;
+    border: 0;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: 700;
+  }
+
+  .save-locations-action:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .save-locations-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .save-locations-close:focus:not(:focus-visible),
+  .save-locations-action:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .save-locations-close:focus-visible,
+  .save-locations-action:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+}

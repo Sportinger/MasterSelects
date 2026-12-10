@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The toolbar reads the active repository session: the writer coordinator decides
@@ -19,6 +19,7 @@ vi.mock('../../src/services/project/repository/lifecycle/editorRepositoryLifecyc
   isScratchRepository: () => state.scratch,
 }));
 import { ToolbarSaveStatus } from '../../src/components/common/toolbar/ToolbarSaveStatus';
+import { resetSaveLocationsPopoverForTests } from '../../src/components/common/toolbar/saveLocationsPopover';
 
 function openSession(kind: 'fsa' | 'opfs' = 'fsa', writable = true): void {
   state.session = {
@@ -36,7 +37,7 @@ describe('toolbar persistent save status', () => {
     state.lifecycleError = null;
     state.scratch = false;
   });
-  afterEach(() => { cleanup(); vi.useRealTimers(); });
+  afterEach(() => { cleanup(); resetSaveLocationsPopoverForTests(); vi.useRealTimers(); });
   const refresh = () => act(() => { vi.advanceTimersByTime(500); });
   const label = () => screen.getByRole('status').textContent;
   const button = () => screen.getByRole('button') as HTMLButtonElement;
@@ -178,5 +179,18 @@ describe('toolbar persistent save status', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
     expect(label()).toBe('Saved');
     vi.unstubAllGlobals();
+  });
+
+  it('shows where the project is saved on a click while plainly saved, and keeps Save now in that window', () => {
+    openSession('fsa');
+    const onSave = vi.fn();
+    render(<ToolbarSaveStatus onSave={onSave} onSaveAs={vi.fn()} onExportArchive={vi.fn()} />);
+    const chip = screen.getByRole('button', { name: 'Saved' });
+    expect(chip).toHaveAttribute('aria-haspopup', 'dialog');
+    fireEvent.click(chip);
+    expect(onSave).not.toHaveBeenCalled();
+    const dialog = screen.getByRole('dialog', { name: 'Where this project is saved' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save now' }));
+    expect(onSave).toHaveBeenCalledOnce();
   });
 });

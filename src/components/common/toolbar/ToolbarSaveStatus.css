@@ -9,19 +9,19 @@
   .toolbar-chip:focus { outline: none; }
   .toolbar-chip:focus-visible { outline: 2px solid var(--accent-color, #8ab4f8); outline-offset: 1px; }
   .toolbar-chip:hover { background: var(--bg-hover); }
-  .toolbar-chip[data-phase="failed"] { color: #ff8d8d; }
-  .toolbar-chip[data-phase="unsaved"] { color: #e7c276; }
+  .toolbar-chip[data-phase="failed"] { color: var(--status-failed); }
+  .toolbar-chip[data-phase="unsaved"] { color: var(--status-attention); }
   .toolbar-chip:disabled { cursor: progress; }
   .toolbar-save-status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
   .toolbar-chip span:not([aria-hidden]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .toolbar-write-access { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1; }
   .toolbar-write-access-notice {
     min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    color: #e7c276; font-size: 10px;
+    color: var(--status-attention); font-size: 10px;
   }
   .toolbar-write-access-button {
-    flex-shrink: 0; padding: 2px 7px; border: 1px solid #e7c276; border-radius: 3px; background: transparent;
-    color: #e7c276; font-size: 10px; cursor: pointer; white-space: nowrap;
+    flex-shrink: 0; padding: 2px 7px; border: 1px solid var(--status-attention); border-radius: 3px; background: transparent;
+    color: var(--status-attention); font-size: 10px; cursor: pointer; white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
   }
   .toolbar-write-access-button:focus { outline: none; }

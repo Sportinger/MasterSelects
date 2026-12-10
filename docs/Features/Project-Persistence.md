@@ -673,10 +673,13 @@ scope, including verified original media. Unavailable historical bytes are
 reported rather than replaced with a same-named current file. Import does not
 require the source repository's IndexedDB index.
 
-The current `.msproj` archive writer uses classic ZIP. It rejects archives at
-the 4 GiB size boundary or 65,535-entry boundary instead of emitting an invalid
-file; ZIP64 is not supported. Directory-based repository storage and backups do
-not use this ZIP container limit. The exported file is named after the open
+The `.msproj` writer streams a stored ZIP and switches to ZIP64 fields only where
+a size, an offset or the entry count needs them, so small archives stay classic
+ZIPs and large ones have no 4 GiB or 65,535-entry limit. Every local header
+carries the real CRC and sizes (no data descriptors); the archive manifest is
+always the first entry. [Gather project files](./Gather-Project-Files.md) uses the
+same writer and streams large originals straight from their source into the file.
+The exported file is named after the open
 project (`<Project name>.msproj`); only an unnamed project falls back to
 `MasterSelects Project.msproj`. The archive manifest records the project name
 (`projectName`), so an import can name the project before restoring it.

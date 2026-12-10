@@ -1,0 +1,472 @@
+@layer overlays {
+  /*
+   * Shared look of the account menus (Sign in, Account, Plans, Share): dark glass frame,
+   * MasterSelects wordmark with a small kicker, round buttons, blue for actions, gold for credits.
+   * The frame stays dark in every theme, so the gold and the wordmark use their dark-theme values here.
+   */
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog {
+    --credit-gold: var(--gold-300);
+    --credit-gold-dim: color-mix(in srgb, var(--gold-300) 14%, transparent);
+    --credit-gold-border: color-mix(in srgb, var(--gold-300) 42%, transparent);
+    --ms-menu-line: rgba(255, 255, 255, 0.09);
+    --ms-menu-muted: rgba(255, 255, 255, 0.58);
+    --ms-menu-dim: rgba(255, 255, 255, 0.42);
+    --ms-menu-text: rgba(255, 255, 255, 0.92);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(560px, 92vw);
+    max-width: 92vw;
+    max-height: 88vh;
+    padding: 0;
+    overflow: hidden auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    background: linear-gradient(180deg, #1c1e21, #141517);
+    box-shadow: 0 28px 100px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: var(--ms-menu-text);
+    text-align: left;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-wide {
+    width: min(840px, 94vw);
+    max-width: 94vw;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog.is-plans {
+    width: min(1100px, 94vw);
+    max-width: 94vw;
+  }
+
+  /*
+   * The frame is dark in every theme, so the theme tokens inside it are the dark ones too: parts that use them
+   * (the purchase consent, the price list, the sharing window) stay readable in the light, midnight and custom
+   * themes. `:root` makes these rules outrank the light-theme frame of .welcome-overlay (WelcomeOverlay.css),
+   * whatever order the style sheets load in. The values are the :root values of src/styles/tokens.css.
+   */
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog {
+    --accent: var(--blue-500);
+    --accent-danger: var(--red-300);
+    --accent-dim: rgba(45, 140, 235, 0.15);
+    --accent-hover: var(--blue-400);
+    --accent-primary: var(--accent);
+    --accent-subtle: rgba(45, 140, 235, 0.1);
+    --accent-timeline: #2997E5;
+    --accent-timeline-hover: var(--blue-600);
+    --bg-active: var(--gray-550);
+    --bg-elevated: var(--gray-650);
+    --bg-hover: var(--gray-600);
+    --bg-input: var(--gray-750);
+    --bg-overlay: rgba(0, 0, 0, 0.7);
+    --bg-overlay-light: rgba(0, 0, 0, 0.4);
+    --bg-primary: var(--gray-900);
+    --bg-secondary: var(--gray-800);
+    --bg-tertiary: var(--gray-700);
+    --border-color: var(--gray-950);
+    --border-strong: var(--gray-400);
+    --border-subtle: var(--gray-500);
+    --danger: var(--red-600);
+    --danger-border: rgba(239, 68, 68, 0.3);
+    --danger-dim: rgba(239, 68, 68, 0.15);
+    --danger-light: var(--red-400);
+    --danger-subtle: rgba(239, 68, 68, 0.1);
+    --info: var(--blue-300);
+    --info-dim: rgba(96, 165, 250, 0.15);
+    --purple: var(--purple-500);
+    --purple-dim: rgba(139, 92, 246, 0.15);
+    --purple-light: var(--purple-400);
+    --scrollbar-thumb: var(--border-strong);
+    --scrollbar-thumb-hover: var(--text-muted);
+    --scrollbar-track: var(--bg-secondary);
+    --shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.5);
+    --success: var(--green-600);
+    --success-dim: rgba(34, 197, 94, 0.15);
+    --success-light: var(--green-400);
+    --success-subtle: rgba(34, 197, 94, 0.1);
+    --text-disabled: var(--gray-300);
+    --text-inverse: #000000;
+    --text-muted: var(--gray-250);
+    --text-primary: var(--gray-50);
+    --text-secondary: var(--gray-150);
+    --veil-1: rgba(255, 255, 255, 0.04);
+    --veil-2: rgba(255, 255, 255, 0.06);
+    --veil-3: rgba(255, 255, 255, 0.09);
+    --veil-4: rgba(255, 255, 255, 0.12);
+    --veil-5: rgba(255, 255, 255, 0.18);
+    --veil-border: rgba(255, 255, 255, 0.12);
+    --veil-border-strong: rgba(255, 255, 255, 0.20);
+    --veil-border-subtle: rgba(255, 255, 255, 0.09);
+    --warning: var(--amber-500);
+    --warning-dim: rgba(245, 158, 11, 0.15);
+    --warning-light: var(--amber-400);
+  }
+
+  /* Only takes the first focus, so that Tab starts in the dialog. */
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog:focus {
+    outline: none;
+  }
+
+  .ms-menu-dialog button,
+  .ms-menu-dialog a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ms-menu-dialog button:focus:not(:focus-visible),
+  .ms-menu-dialog a:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .ms-menu-dialog button:focus-visible,
+  .ms-menu-dialog a:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+  }
+
+  /* Header: wordmark, kicker, Close */
+  .ms-menu-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 26px 6px;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-master {
+    color: #ffffff;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-brand-selects {
+    color: #b4b8be;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-title {
+    margin-top: 4px;
+    color: var(--ms-menu-muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button {
+    min-width: 0;
+    height: 38px;
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ms-menu-text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  :root :is(.welcome-overlay, .collab-dialog).ms-menu-dialog .changelog-header-button:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .ms-menu-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 26px 26px;
+  }
+
+  /* Numbered steps: 1 Email › 2 Open the link › 3 Done */
+  .ms-menu-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    color: var(--ms-menu-dim);
+    font-size: 13px;
+    list-style: none;
+  }
+
+  .ms-menu-steps li + li::before {
+    margin-right: 8px;
+    color: var(--ms-menu-dim);
+    content: '›';
+  }
+
+  .ms-menu-steps li[aria-current='step'] {
+    color: var(--ms-menu-text);
+    font-weight: 700;
+  }
+
+  .ms-menu-step-number {
+    display: inline-grid;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--blue-300);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Glass panels with a coloured shimmer in one corner */
+  .ms-menu-glass {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--ms-menu-line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .ms-menu-glass.is-blue {
+    background:
+      radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 19%, transparent), transparent 62%),
+      rgba(255, 255, 255, 0.03);
+  }
+
+  .ms-menu-glass.is-gold {
+    background:
+      radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--credit-gold) 19%, transparent), transparent 62%),
+      rgba(255, 255, 255, 0.03);
+  }
+
+  .ms-menu-glass.is-green {
+    background:
+      radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--success-light) 17%, transparent), transparent 62%),
+      rgba(255, 255, 255, 0.03);
+  }
+
+  .ms-menu-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ms-menu-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .ms-menu-tile svg {
+    margin-bottom: 6px;
+    color: var(--ms-menu-text);
+  }
+
+  .ms-menu-tile strong {
+    font-weight: 700;
+  }
+
+  .ms-menu-kicker {
+    color: var(--ms-menu-muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .ms-menu-sub {
+    color: var(--ms-menu-muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .ms-menu-big {
+    color: var(--ms-menu-text);
+    font-size: 36px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .ms-menu-big.is-gold {
+    color: var(--credit-gold);
+  }
+
+  .ms-menu-note {
+    margin: 0;
+    color: var(--ms-menu-muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .ms-menu-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    color: var(--ms-menu-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .ms-menu-pill.is-gold {
+    border-color: var(--credit-gold-border);
+    background: var(--credit-gold-dim);
+    color: var(--credit-gold);
+  }
+
+  .ms-menu-pill.is-blue {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--blue-300);
+  }
+
+  /* Inputs and buttons are round */
+  .ms-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ms-menu-field {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    color: var(--ms-menu-text);
+    font: inherit;
+    font-size: 15px;
+  }
+
+  .ms-menu-field::placeholder {
+    color: rgba(255, 255, 255, 0.32);
+  }
+
+  .ms-menu-field:focus {
+    outline: none;
+  }
+
+  .ms-menu-field:focus-visible {
+    border-color: var(--accent-hover);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .ms-menu-primary,
+  .ms-menu-secondary {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ms-menu-primary {
+    border: 0;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-hover) 40%, transparent),
+      0 4px 22px color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--text-on-accent);
+    font-weight: 750;
+  }
+
+  .ms-menu-primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .ms-menu-secondary {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ms-menu-text);
+    font-weight: 600;
+  }
+
+  .ms-menu-secondary:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .ms-menu-primary:disabled,
+  .ms-menu-secondary:disabled {
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .ms-menu-wide {
+    width: 100%;
+  }
+
+  .ms-menu-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ms-menu-muted);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .ms-menu-link:hover {
+    color: var(--ms-menu-text);
+  }
+
+  .ms-menu-message {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--ms-menu-line);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .ms-menu-message.is-error {
+    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: #ffb4b4;
+  }
+
+  .ms-menu-message.is-success {
+    border-color: color-mix(in srgb, var(--success-light) 40%, transparent);
+    background: color-mix(in srgb, var(--success-light) 10%, transparent);
+    color: #b9f5cf;
+  }
+
+  @media (max-width: 560px) {
+    .ms-menu-header {
+      padding: 20px 18px 4px;
+    }
+
+    .ms-menu-body {
+      padding: 12px 18px 20px;
+    }
+
+    .ms-menu-tiles {
+      grid-template-columns: 1fr;
+    }
+
+    .ms-menu-row.is-stacking {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}

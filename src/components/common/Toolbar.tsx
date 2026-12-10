@@ -1,4 +1,5 @@
 import { RepositoryArchiveDialog } from './toolbar/RepositoryArchiveDialog';
+import { GatherProjectDialog } from './toolbar/GatherProjectDialog';
 import { BrowserProjectOpenDialog } from './toolbar/BrowserProjectOpenDialog';
 import { LegacyImportTargetHost } from './toolbar/LegacyImportDialog';
 import { MediaReconnectHost } from './toolbar/MediaReconnectOverlay';
@@ -20,6 +21,7 @@ import { useEngineStore } from '../../stores/engineStore';
 import { SettingsDialog } from './SettingsDialog';
 import { SavedToast } from './SavedToast';
 import { ToolbarSaveStatus } from './toolbar/ToolbarSaveStatus';
+import { ToolbarCloudStatus } from './toolbar/ToolbarCloudStatus';
 import { ToolbarPreviousVersion } from './toolbar/ToolbarPreviousVersion';
 import { ToolbarActivity } from './toolbar/ToolbarActivity';
 import { PresencePeople } from '../collab/PresencePeople';
@@ -61,7 +63,8 @@ import { useToolbarViewActions } from './toolbar/useToolbarViewActions';
 import { useDevChatNotification } from './toolbar/useDevChatNotification';
 import { screenCaptureService } from '../../services/capture/ScreenCaptureService';
 import { ToolbarLiveStatus } from './toolbar/ToolbarLiveStatus';
-import { CreditBurnMeter } from './CreditBurnMeter';
+import { ToolbarAccount } from './toolbar/ToolbarAccount';
+import { ToolbarProjectPath } from './toolbar/ToolbarProjectPath';
 import { runToolbarProjectBootRestore } from './toolbar/toolbarProjectStartup';
 import { restoreAndroidProjectAutomatically } from '../../services/project/androidProjectAutoRestore';
 import { describeExpectedProjectRejection } from '../../services/project/projectBackendAvailability';
@@ -129,6 +132,7 @@ export function Toolbar({
   })));
 
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
+  const [showGatherDialog, setShowGatherDialog] = useState(false);
   const [showBrowserProjectDialog, setShowBrowserProjectDialog] = useState(false);
   const [showSavePermanently, setShowSavePermanently] = useState(false);
   const permanentSave = usePermanentSaveStatus();
@@ -368,6 +372,7 @@ export function Toolbar({
       <div className="menu-bar" ref={menuBarRef}>
         <FileMenu
           onExportArchive={() => { closeMenu(); setShowArchiveDialog(true); }}
+          onGatherFiles={() => { closeMenu(); setShowGatherDialog(true); }}
           hasUnsavedChanges={projectFileService.hasUnsavedChanges.bind(projectFileService)}
           isLoading={isLoading}
           isProjectOpen={isProjectOpen}
@@ -438,12 +443,15 @@ export function Toolbar({
         />
       </div>
 
-      <div className="toolbar-spacer" />
+      <div className="toolbar-spacer has-project-path">
+        <ToolbarProjectPath isProjectOpen={isProjectOpen && !needsPermission} projectName={projectName} />
+      </div>
 
       <div className="toolbar-section toolbar-right">
         <ToolbarSavePermanently status={permanentSave} onOpen={() => setShowSavePermanently(true)} />
         <ToolbarActivity />
         <ToolbarSaveStatus onSave={() => { void projectActions.handleSave(); }} onSaveAs={projectActions.handleSaveAs} onExportArchive={() => setShowSavePermanently(true)} />
+        <ToolbarCloudStatus />
         <ToolbarPreviousVersion />
         <PresencePeople dev={devChat} />
         <ToolbarShare />
@@ -468,11 +476,12 @@ export function Toolbar({
         {!isEngineReady && !engineInitFailed && (
           <span className="status loading">{'\u25cb Loading...'}</span>
         )}
-        <CreditBurnMeter />
+        <ToolbarAccount />
       </div>
 
       {isSettingsOpen && <SettingsDialog onClose={closeSettings} />}
       {showArchiveDialog && <RepositoryArchiveDialog projectName={isProjectOpen ? projectName : undefined} onClose={() => setShowArchiveDialog(false)} />}
+      {showGatherDialog && <GatherProjectDialog projectName={isProjectOpen ? projectName : undefined} onClose={() => setShowGatherDialog(false)} />}
       {showSavePermanently && (
         <SavePermanentlyDialog
           status={permanentSave}

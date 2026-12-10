@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
+import { IconCloud } from '@tabler/icons-react';
 import type { CollabMember } from '../../collab/protocol';
 import { CLOUD_ROOM_STATE_PARTS } from '../../collab/room/roomProtocol';
 import { changeCloud, fetchCloudView, type CloudChange, type CloudView } from '../../services/collab/cloudStorage';
+import { useMediaStore } from '../../stores/mediaStore';
+import { CloudMediaSection } from './CloudMediaSection';
+import { CloudTierCard } from './CloudTiers';
+import { creditsFor, tierPrices, type CloudTier } from './cloudTierPrices';
+import { CloudUsage } from './CloudUsage';
 import { formatBytes } from './formatBytes';
 
 const collab = () => import('../../services/collab/editorCollab');
@@ -11,7 +17,7 @@ const months = (count: number) => (count === 1 ? '1 month' : `${count} months`);
 function Costs({ view, thisMonth }: { view: CloudView; thisMonth: boolean }) {
   const size = view.bytes === null ? 'its current size' : formatBytes(view.bytes);
   return (
-    <p className="collab-cloud-costs">
+    <p className="ms-menu-note collab-cloud-costs">
       About <strong>{view.creditsPerMonth} credits a month</strong> at {size} ({view.terms.creditsPerGbMonth} credits per GB, at least {view.terms.minimumCreditsPerMonth}).
       {thisMonth && <> Switching on now charges <strong>{view.creditsThisMonth} credits</strong> for the rest of this month.</>}
       {' '}Your credits: {view.balance}, enough for {months(view.months)}.
@@ -19,26 +25,54 @@ function Costs({ view, thisMonth }: { view: CloudView; thisMonth: boolean }) {
   );
 }
 
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 /**
- * Only what is true today: stage 1 neither locks nor deletes an unpaid project (docs/Features/Collaboration-Protocol.md,
- * Cloud storage), so no notice threatens a deadline that nothing enforces yet.
+ * Only what is true on this server: dates appear only for the steps it enforces (`readOnlyOn`, `deleteOn` and
+ * `lockedAt` come from CLOUD_ENFORCE, docs/Features/Collaboration-Protocol.md, Cloud storage). Without them nothing is
+ * locked or deleted, so no notice threatens a deadline.
  */
-const STANDING: Partial<Record<NonNullable<CloudView['standing']>, string>> = {
-  warning: 'The credits of the paying person last less than two weeks.',
-  grace: 'This month could not be paid. Everything keeps working; the paying person needs more credits.',
-  'read-only': 'This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.',
-  'deletion-due': 'This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.',
-};
+function standingText(view: CloudView): string | null {
+  const deletes = view.deleteOn ? ` The cloud copy is deleted on ${day(view.deleteOn)} unless it is paid.` : '';
+  if (view.lockedAt) return `Read-only in the cloud since ${day(view.lockedAt)}: nothing new is stored there until it is paid.${deletes}`;
+  switch (view.standing) {
+    case 'warning': return 'The credits of the paying person last less than two weeks.';
+    case 'grace': return view.readOnlyOn
+      ? `This month could not be paid. Everything keeps working until ${day(view.readOnlyOn)}, then the cloud copy becomes read-only.${deletes}`
+      : 'This month could not be paid. Everything keeps working; the paying person needs more credits.';
+    case 'read-only': return `This project has not been paid for over a month. The paying person needs more credits to keep it in the cloud.${deletes}`;
+    case 'deletion-due': return `This project has not been paid for three months. The paying person needs more credits to keep it in the cloud.${deletes}`;
+    default: return null;
+  }
+}
+
+/** Keeping the originals too: what it costs, and the rights the managing person confirms. */
+function OriginalsCosts({ view, originals }: { view: CloudView; originals: number }) {
+  const now = view.bytes ?? 0, perMonth = creditsFor(now + originals, view), months = Math.floor(Math.max(0, view.balance) / perMonth);
+  // Like the server (functions/lib/cloudStorage.ts, topUpCloudProject): the rest of this month, prorated by days.
+  const today = new Date(), days = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate(), left = days - today.getDate() + 1;
+  const thisMonth = Math.max(0, Math.ceil((perMonth * left) / days) - Math.ceil((view.creditsPerMonth * left) / days));
+  return (
+    <p className="ms-menu-note">
+      <strong>Keep the originals too.</strong> The originals of this project have {formatBytes(originals)}. With them it costs about{' '}
+      <strong>{perMonth} credits a month</strong> (now {view.creditsPerMonth}). Your credits: {view.balance}, enough for{' '}
+      {months === 1 ? '1 month' : `${months} months`}. As the originals come in, the rest of this month is charged for the new size: for all
+      of them about <strong>{thisMonth} credits</strong> this month. Each original goes up from a device that has it, while that device is idle.
+    </p>
+  );
+}
 
 /**
  * "Keep in the cloud" in the dialog "People in this project" (part `cloud`): the project stays reachable while
- * nobody has it open. Managing people switch it on after seeing and accepting the costs; the payer can hand the
- * payment to another managing person, who accepts it after seeing the costs.
+ * nobody has it open. Three tiers as cards: between devices (free), the project in the cloud, and the project with
+ * its originals. Managing people switch tiers after seeing and accepting the costs; the payer can hand the payment
+ * to another managing person, who accepts it after seeing the costs.
  */
 export function CloudStorageSection({ roomId, managers, me }: { roomId: string; managers: CollabMember[]; me: string | null }) {
   const [view, setView] = useState<CloudView | null>(null), [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState<string | null>(null);
   const [parts, setParts] = useState<number | null>(null);
+  const [choice, setChoice] = useState<CloudTier | null>(null);
+  const localOriginals = useMediaStore(state => state.files.reduce((sum, media) => sum + (media.liveInput ? 0 : (media.fileSize ?? 0)), 0));
   useEffect(() => { let live = true; void fetchCloudView(roomId).then(next => { if (live) setView(next); }); return () => { live = false; }; }, [roomId]);
   // The size is known before anything is uploaded: a project the cloud room cannot take is never offered.
   useEffect(() => { let live = true; void collab().then(({ cloudStateParts }) => { if (live) setParts(cloudStateParts()); }); return () => { live = false; }; }, [roomId]);
@@ -50,6 +84,11 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
       if (result.view) setView(result.view);
       setAccepted(false);
       if (!result.ok) { setMessage(result.message); return; }
+      setChoice(null);
+      // Media go up as soon as the room is in the cloud or originals are switched on (part cloud-media).
+      if (result.view.media && (next.action === 'enable' || next.action === 'accept' || next.action === 'originals')) {
+        void import('../../services/collab/media/cloudUpload').then(({ wakeCloudUpload }) => wakeCloudUpload());
+      }
       after?.(result.view.tier !== 'off');
     } finally { setBusy(false); }
   };
@@ -57,65 +96,148 @@ export function CloudStorageSection({ roomId, managers, me }: { roomId: string; 
   const moveRoom = (on: boolean) => { void collab().then(({ setRoomMode }) => setRoomMode(on ? 'room' : 'device')); };
   const others = managers.filter(person => person.memberId !== me);
   const offeredTo = view.offeredTo ? others.find(person => person.memberId === view.offeredTo)?.name ?? 'another managing person' : null;
-  const accept = (label: string, action: () => void) => (
-    <>
-      <label className="collab-cloud-accept"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} /> I accept these costs</label>
-      <button type="button" className="collab-primary" disabled={busy || !accepted} onClick={action}>{label}</button>
-    </>
+  const accept = (label: string, action: () => void, rights = false) => (
+    <div className="ms-share-confirm-row">
+      <label className="collab-cloud-accept">
+        <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />{' '}
+        {rights ? 'I hold the rights to this material and accept these costs' : 'I accept these costs'}
+      </label>
+      <button type="button" className="ms-menu-primary" disabled={busy || !accepted} onClick={action}>{label}</button>
+    </div>
   );
+  const tooLarge = parts !== null && parts > CLOUD_ROOM_STATE_PARTS;
+  const prices = tierPrices(view, localOriginals);
+  const on = view.tier !== 'off';
+  const canChoose = (tier: CloudTier) => view.manages && !view.lockedAt && tier !== view.tier && (
+    tier === 'edit' ? view.tier === 'off' && !tooLarge : tier === 'originals' ? view.tier === 'edit' && !!view.media && !view.media.originalsOffAt : false);
+  const chooseButton = (tier: CloudTier) => canChoose(tier) && (
+    <button
+      type="button"
+      className="ms-menu-secondary ms-share-tier-action"
+      aria-expanded={choice === tier}
+      aria-controls="ms-share-cloud-confirm"
+      onClick={event => {
+        if (event.detail > 0) event.currentTarget.blur();
+        setAccepted(false);
+        setChoice(choice === tier ? null : tier);
+      }}
+    >
+      {choice === tier ? 'Selected' : 'Choose'}
+    </button>
+  );
+  const standing = standingText(view);
   return (
-    <section className="collab-cloud" aria-label="Keep in the cloud">
-      {view.tier === 'off' ? (
-        <>
-          <p><strong>Keep in the cloud.</strong> The project stays reachable when nobody has it open, encrypted like now.</p>
-          <p>Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.</p>
-          {parts !== null && parts > CLOUD_ROOM_STATE_PARTS ? (
-            <p className="collab-error" role="alert">
+    <section className="ms-share-cloud" aria-label="Keep in the cloud">
+      <div className="ms-share-section-head">
+        <IconCloud size={18} stroke={1.8} aria-hidden="true" />
+        <strong>Keep in the cloud</strong>
+        {view.media ? null : <span className="ms-menu-note">Media files still come from a device that has them.</span>}
+      </div>
+      <ul className="ms-share-tiers" aria-label="Cloud options">
+        <CloudTierCard tier="off" active={!on} price={prices.off}>
+          {on && view.manages && (
+            <>
+              <button type="button" className="ms-menu-secondary ms-share-tier-action" disabled={busy} onClick={() => { void change({ action: 'disable' }, moveRoom); }}>
+                Stop keeping it in the cloud (this month is not refunded)
+              </button>
+              <span className="ms-menu-note collab-cloud-off-note">
+                {view.leftContentDays
+                  ? `The cloud copy is removed a day or two after a device here has all of it, otherwise a little over ${view.leftContentDays} days after switching off.`
+                  : 'The cloud copy stays in the cloud for now, without charge.'}
+              </span>
+            </>
+          )}
+        </CloudTierCard>
+        <CloudTierCard tier="edit" active={view.tier === 'edit'} price={prices.edit}>
+          {tooLarge && !on && (
+            <p className="ms-menu-message is-error" role="alert">
               This project is too large to keep in the cloud: it has more than {CLOUD_ROOM_STATE_PARTS / 4} MB of project data.
               It stays shared between the devices as before.
             </p>
-          ) : (
-            <>
-              <Costs view={view} thisMonth />
-              {accept('Keep in the cloud', () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
-            </>
           )}
-        </>
-      ) : (
-        <>
-          <p>
-            <strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
-            {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
-          </p>
-          {view.standing && STANDING[view.standing] && <p className="collab-error" role="alert">{STANDING[view.standing]}</p>}
-          {view.offeredToYou && (
-            <div className="collab-cloud-offer">
-              <p>You are asked to take over the payment. Until you accept, the person paying now keeps paying.</p>
-              <Costs view={view} thisMonth={false} />
-              {accept('Take over the payment', () => { void change({ action: 'accept', creditsPerMonth: view.creditsPerMonth }); })}
-            </div>
-          )}
-          {view.payer === 'you' && others.length > 0 && (offeredTo ? (
-            <p>
-              Offered to {offeredTo}; you pay until they accept.{' '}
-              <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button>
-            </p>
-          ) : (
-            <label className="collab-cloud-handover">Hand the payment to
-              <select value="" disabled={busy} onChange={event => { if (event.target.value) void change({ action: 'offer', memberId: event.target.value }); }}>
-                <option value="">Choose…</option>
-                {others.map(person => <option key={person.memberId} value={person.memberId}>{person.name}</option>)}
-              </select>
-            </label>
-          ))}
-          {view.manages && (
-            <button type="button" className="collab-link" disabled={busy} onClick={() => { void change({ action: 'disable' }, moveRoom); }}>
-              Stop keeping it in the cloud (this month is not refunded)
+          {view.tier === 'originals' && view.manages && (
+            <button type="button" className="ms-menu-secondary ms-share-tier-action" disabled={busy} onClick={() => { void change({ action: 'originals', on: false }); }}>
+              Stop keeping the originals in the cloud
             </button>
           )}
-        </>
+          {chooseButton('edit')}
+        </CloudTierCard>
+        {view.media && (
+          <CloudTierCard tier="originals" active={view.tier === 'originals'} price={prices.originals}>
+            {view.media.originalsOffAt && (
+              <span className="ms-menu-note">
+                The originals were switched off. {view.leftContentDays ? 'They are removed from the cloud in the next days' : 'They stay in the cloud for now'}{' '}
+                and count towards the size until then.
+              </span>
+            )}
+            {view.tier === 'off' && view.manages && <span className="ms-menu-note">After Project in the cloud.</span>}
+            {chooseButton('originals')}
+          </CloudTierCard>
+        )}
+      </ul>
+      {choice === 'edit' && canChoose('edit') && (
+        <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm">
+          <p className="ms-menu-note">
+            <strong>Keep in the cloud.</strong> The project stays reachable when nobody has it open, encrypted like now.{' '}
+            {view.media
+              ? 'Previews, pictures and analyses of the media go there too, so others can play them while nobody else is online.'
+              : 'Only the project itself is kept there, not videos, sound or other media files: they still come from a device that has them, once it is online.'}
+          </p>
+          <Costs view={view} thisMonth />
+          {accept('Keep in the cloud', () => { void change({ action: 'enable', tier: 'edit', creditsPerMonth: view.creditsPerMonth }, moveRoom); })}
+        </div>
       )}
-      {message && <p className="collab-error" role="alert">{message}</p>}
+      {choice === 'originals' && canChoose('originals') && (
+        <div id="ms-share-cloud-confirm" className="ms-menu-glass is-gold ms-share-confirm collab-cloud-originals">
+          <OriginalsCosts view={view} originals={localOriginals} />
+          {accept('Keep the originals in the cloud', () => { void change({ action: 'originals', on: true, rights: true }); }, true)}
+        </div>
+      )}
+      {on && (
+        <p className="ms-menu-note">
+          <strong>Kept in the cloud</strong>, {view.creditsPerMonth} credits a month, paid {view.payer === 'you' ? 'by you' : 'by another managing person'}
+          {view.paidThrough ? ` through ${view.paidThrough}` : ''}.
+          {view.tier === 'originals' && ' Originals are kept in the cloud too. Devices load them from there while nobody else is online, never over mobile data.'}
+        </p>
+      )}
+      {on && standing && <p className="ms-menu-message is-error" role="alert">{standing}</p>}
+      {on && view.payNow ? (
+        <div className="ms-share-confirm-row">
+          <button type="button" className="ms-menu-primary" disabled={busy} onClick={() => { void change({ action: 'pay' }); }}>
+            Pay now ({view.payNow} credits)
+          </button>
+          <span className="ms-menu-note">Paying again charges this month; months that stayed unpaid are not charged.</span>
+        </div>
+      ) : null}
+      {on && view.lockedAt && view.manages && (
+        <button type="button" className="ms-menu-secondary" disabled={busy} onClick={() => moveRoom(false)}>
+          Back to the devices (keep editing between the devices)
+        </button>
+      )}
+      {on && view.offeredToYou && (
+        <div className="ms-menu-glass is-gold ms-share-confirm collab-cloud-offer">
+          <p className="ms-menu-note">You are asked to take over the payment. Until you accept, the person paying now keeps paying.</p>
+          <Costs view={view} thisMonth={false} />
+          {accept('Take over the payment', () => { void change({ action: 'accept', creditsPerMonth: view.creditsPerMonth }); })}
+        </div>
+      )}
+      {on && view.payer === 'you' && others.length > 0 && (offeredTo ? (
+        <p className="ms-menu-note">
+          Offered to {offeredTo}; you pay until they accept.{' '}
+          <button type="button" className="ms-menu-link" disabled={busy} onClick={() => { void change({ action: 'offer', memberId: null }); }}>Withdraw</button>
+        </p>
+      ) : (
+        <label className="collab-cloud-handover ms-share-line">
+          <span className="ms-menu-sub">Hand the payment to</span>
+          <select className="ms-share-select" value="" disabled={busy} onChange={event => { if (event.target.value) void change({ action: 'offer', memberId: event.target.value }); }}>
+            <option value="">Choose…</option>
+            {others.map(person => <option key={person.memberId} value={person.memberId}>{person.name}</option>)}
+          </select>
+        </label>
+      ))}
+      {on && view.usage && <CloudUsage usage={view.usage} />}
+      {on && view.media && <CloudMediaSection />}
+      {message && <p className="ms-menu-message is-error" role="alert">{message}</p>}
     </section>
   );
 }
