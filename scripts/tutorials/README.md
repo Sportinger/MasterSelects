@@ -167,6 +167,19 @@ sheet). A take leaves the frame after every scene step in `<work>/scenes.jpg`. A
 with its name and `<step>.failed.jpg`: the page before and after it, the error and the editor's
 latest warnings. `--no-shots` skips the setup pictures.
 
+## An existing project
+
+To record in a project that already exists (not a new one), copy it into a Chrome profile first with
+`scripts/local-project-harness.mjs` against the same editor origin: `--folder <project folder>`, its media folders as
+`--mount <name>=<folder>` (with `--mount-include` for only the media the composition uses, plus one of each folder's
+first saved media), the steps `open` and `reconnect:@<name>`, and `--profile <dir>` under `/tmp`. Then
+`tutorial-tab.mjs serve --profile <dir>` opens that project, and `tutorial-tab.mjs checkpoint <name>` saves the start
+state for the takes. Opening waits until the project has finished loading. `scripts/tutorials/promo-part1-editor.json`
+is an example.
+
+A picture-only take that is timed to a voice laid under it later gives every scene `seconds` and records with
+`--voice none`: each scene then ends on its schedule, so a scene that runs over is caught up by the next one.
+
 ## Writing scenes
 
 A scene is one sentence or one beat. With a recorded voice, each scene lasts until the next scene's
