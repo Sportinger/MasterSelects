@@ -408,7 +408,7 @@ const boundary: StoreMutationBoundary = {
     if (readEditorContentPublication().blocked) throw new RepositoryError('ownership', 'Editor content projection is being activated');
   },
   beginAction(domain, label) { const scope = beginScope(domain, label); runtime.scopes.push(scope); return scope; },
-  prepare(domain, before, patch, replacing) {
+  prepare(domain, before, patch, replacing, entries) {
     const current = session(), entities = current.coordinator.getEntities();
     const gestureToken = getEditorTransactionToken();
     const patchFields = Object.keys(patch as object);
@@ -446,7 +446,7 @@ const boundary: StoreMutationBoundary = {
       }
       return false;
     });
-    if (hasContent && !existing && !scope.token) reportUnscopedEditorWrite(domain, Object.keys(patch as object));
+    if (hasContent && !existing && !scope.token) reportUnscopedEditorWrite(domain, Object.keys(patch as object), entries);
     const own = hasContent && !scope.token ? ownScopeOf(scope) : undefined;
     const blocked = own?.tolerant ? contentWriteBlock(domain) : null;
     if (own && blocked) {

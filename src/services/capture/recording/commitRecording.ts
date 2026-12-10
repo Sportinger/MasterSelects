@@ -16,6 +16,7 @@ import {
   type CaptureRecoveryBlobStore,
   type CaptureRecoveryEntry,
 } from './recoveryPersistence';
+import { runEditorBackgroundWrite } from '../../project/repository/transaction/editorTransactionBinding';
 
 const log = Logger.create('ScreenCapture');
 type RecoveryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -93,10 +94,11 @@ async function defaultPlaceMediaOnTimeline(mediaFileId: string) {
   }
 }
 
+/** Corrects the probed duration after the import: a background revision, like other late metadata, never an Undo step. */
 function patchDefaultMediaDuration(id: string, durationSeconds: number): void {
-  useMediaStore.setState(state => ({
+  runEditorBackgroundWrite('Recording duration', () => useMediaStore.setState(state => ({
     files: state.files.map(file => file.id === id ? { ...file, duration: durationSeconds } : file),
-  }));
+  })));
 }
 
 export function getCaptureDurationFallback(

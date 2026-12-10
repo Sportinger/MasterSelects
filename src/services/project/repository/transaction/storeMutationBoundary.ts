@@ -3,13 +3,18 @@ import type { StateCreator, StoreApi, StoreMutatorIdentifier } from 'zustand';
 export interface StoreMutationBoundary {
   assertAllowed(domain: string): void;
   beginAction(domain: string, label: string): unknown;
-  /** Called before the actual set: freeze previous versions of touched entities. */
-  prepare(domain: string, before: unknown, patch: unknown, replacing: boolean): unknown;
+  /**
+   * Called before the actual set: freeze previous versions of touched entities. `entries`: the setters a caller can
+   * have called for this write, outermost first; the stack above the first one on it is the writer (StackCut).
+   */
+  prepare(domain: string, before: unknown, patch: unknown, replacing: boolean, entries: readonly StackCut[]): unknown;
   finish(domain: string, preparation: unknown, after: unknown): void;
   endAction(action: unknown, error?: unknown): void;
   failed?(domain: string, preparation: unknown, error: unknown): void;
 }
 
+/** A function the store plumbing is entered through, as a cut point for the writer's stack. */
+export type StackCut = (...args: never[]) => unknown;
 export interface RepositoryStoreHandle { getState(): unknown; setState(value: unknown, replace?: boolean): void; }
 const stores: Map<string, RepositoryStoreHandle> = import.meta.hot?.data?.repositoryStores ?? new Map();
 export function getRepositoryStore(domain: string): RepositoryStoreHandle | undefined { return stores.get(domain); }
@@ -28,13 +33,18 @@ export function withRepositoryStoreMutation<T, Mutators extends [StoreMutatorIde
   domain: string, initializer: StateCreator<T, [], Mutators>,
 ): StateCreator<T, [], Mutators> {
   return (set, get, store) => {
+    // How a write enters the plumbing: the public setter (possibly installed by an outer or inner middleware), the
+    // setter an inner middleware hands to the store's actions, or this one. Function identities, not names: they
+    // hold in a minified build too.
+    let inner: StackCut | null = null;
     const guardedSet = ((update: T | Partial<T> | ((state: T) => T | Partial<T>), replace?: boolean) => {
       const boundary = runtime.suspension ? null : runtime.boundary;
       const before = get();
       const patch = typeof update === 'function' ? (update as (state: T) => T | Partial<T>)(before) : update;
       let preparation: unknown;
       try {
-        preparation = boundary?.prepare(domain, before, patch, replace === true);
+        const entries = [store.setState as StackCut, ...(inner ? [inner] : []), guardedSet as StackCut];
+        preparation = boundary?.prepare(domain, before, patch, replace === true, entries);
         if (replace) set(patch as T, true); else set(patch);
         boundary?.finish(domain, preparation, get());
       } catch (error) { boundary?.failed?.(domain, preparation, error); throw error; }
@@ -44,6 +54,7 @@ export function withRepositoryStoreMutation<T, Mutators extends [StoreMutatorIde
     // Retain it, routing its underlying set through this boundary exactly once.
     const innerDirectSet = store.setState;
     if (innerDirectSet === set) store.setState = guardedSet as StoreApi<T>['setState'];
+    else inner = innerDirectSet as StackCut;
     const wrapped = { ...state };
     for (const key of Object.keys(wrapped as object) as (keyof T)[]) {
       const action = wrapped[key];

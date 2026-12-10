@@ -10,6 +10,8 @@ import { getGaussianSplatContainerLabelFromFileName } from '../../helpers/gaussi
 import { startMediaFileWaveformGeneration } from '../../helpers/mediaWaveformHelpers';
 import type { ImportableMediaType, ResolvedLegacyImportEntry } from './importPlanning';
 import { fileImportLog as log } from './log';
+import { unboundEditorAsyncStore } from '../../../../services/project/repository/transaction/editorAsyncMutation';
+import { runEditorBackgroundWrite } from '../../../../services/project/repository/transaction/editorTransactionBinding';
 
 type MediaSliceSet = (
   partial: Partial<MediaState> | ((state: MediaState) => Partial<MediaState>)
@@ -147,7 +149,7 @@ function updateMediaFileAudioProxy(
   id: string,
   update: AudioProxyGenerationUpdate,
 ): void {
-  set((state) => ({
+  runEditorBackgroundWrite('Audio proxy', () => set((state) => ({
     files: state.files.map((file) => {
       if (file.id !== id) return file;
 
@@ -170,7 +172,7 @@ function updateMediaFileAudioProxy(
         hasProxyAudio: update.status === 'ready' ? true : file.hasProxyAudio,
       };
     }),
-  }));
+  })));
 }
 
 export function startMediaFileAudioProxyGeneration(
@@ -238,12 +240,15 @@ export function finalizeImportedMediaFile(
 ): void {
   set((state) => finalizePlaceholder(state, id, result));
   const mediaFile = get().files.find((file) => file.id === id) ?? result;
-  startMediaFileThumbnailGenerationIfNeeded(get, id);
+  // The import only starts these jobs: they report after it ended (or after the action that imported it, such as a
+  // bake, committed), so they work on the plain store and write background revisions, never through the import.
+  const late = unboundEditorAsyncStore(set, get);
+  startMediaFileThumbnailGenerationIfNeeded(late.get, id);
   startMediaFileWaveformGeneration(
     mediaFile,
-    (mediaFileId, updates) => updateMediaFileWaveform(set, mediaFileId, updates),
-    (mediaFileId) => get().files.find((file) => file.id === mediaFileId),
+    (mediaFileId, updates) => updateMediaFileWaveform(late.set, mediaFileId, updates),
+    (mediaFileId) => late.get().files.find((file) => file.id === mediaFileId),
   );
-  startMediaFileAudioProxyGeneration(set, get, id);
-  startVideoProxyGenerationIfNeeded(get, id);
+  startMediaFileAudioProxyGeneration(late.set, late.get, id);
+  startVideoProxyGenerationIfNeeded(late.get, id);
 }

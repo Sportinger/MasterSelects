@@ -61,6 +61,22 @@ vi.mock('../../src/services/audio/ClipAudioRenderService', () => ({
 vi.mock('../../src/engine/audio/AudioFileEncoder', () => ({
   encodeAudioBufferToWavBlob: vi.fn(() => new Blob(['wav'], { type: 'audio/wav' })),
 }));
+// Switching a media source probes the file and makes a playable URL: browser work.
+vi.mock('../../src/stores/mediaStore/helpers/mediaInfoHelpers', async original => ({
+  ...(await original<object>()),
+  getMediaInfo: vi.fn(async () => ({ videoCodecId: 'avc1', codec: 'H.264', fps: 30 })),
+}));
+vi.mock('../../src/services/project/mediaObjectUrlManager', async original => ({
+  ...(await original<object>()),
+  createRenderablePrimaryMediaObjectUrl: vi.fn(async () => 'blob:m1-original'),
+}));
+vi.mock('../../src/services/depthEstimation/bakeDepthVideo', () => ({
+  bakeDepthVideo: vi.fn(async () => new Blob(['depth'], { type: 'video/mp4' })),
+}));
+vi.mock('../../src/services/project/mediaSourceValidation', async original => ({
+  ...(await original<object>()),
+  readMediaSourceFingerprint: vi.fn(async () => 'f'.repeat(64)),
+}));
 vi.mock('../../src/services/audio/timelineWaveformPyramidCache', async original => ({
   ...(await original<object>()),
   generateTimelineWaveformAnalysisForFile: vi.fn(async () => ({})),
@@ -73,7 +89,7 @@ vi.mock('../../src/stores/mediaStore/helpers/importPipeline', async original => 
       mediaFile: {
         id,
         name: file.name,
-        type: 'audio',
+        type: file.type.startsWith('video/') ? 'video' : 'audio',
         parentId,
         createdAt: 1,
         file,
@@ -119,6 +135,12 @@ import {
 } from '../../src/services/colorGrades/remoteColorGradeCommands';
 import { runEditorAsyncAction } from '../../src/services/project/repository/transaction/editorTransactionBinding';
 import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLevels';
+import { startMediaFileWaveformGeneration } from '../../src/stores/mediaStore/helpers/mediaWaveformHelpers';
+import { selectMediaSource } from '../../src/services/project/linkedMediaSources';
+import { setSourceAnnotations } from '../../src/services/project/sourceAnnotationCommands';
+import { bakeDepthMedia } from '../../src/services/depthEstimation/bakeDepthMedia';
+import { commitCaptureRecording } from '../../src/services/capture/recording/commitRecording';
+import { upsertCaptureRecoveryEntry } from '../../src/services/capture/recording/recoveryPersistence';
 import { canonicalJson } from '../../src/services/project/repository/segments/canonical';
 import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
 import type { EntityDTO } from '../../src/services/project/repository/contracts';
@@ -318,7 +340,8 @@ function shown(): string {
     .toSorted((first, second) => first.id.localeCompare(second.id));
   const files = useMediaStore
     .getState()
-    .files.map(({ id, dataLevels, remoteColorGrade }) => ({ id, dataLevels, remoteColorGrade }));
+    .files.map(({ id, dataLevels, remoteColorGrade, sourceSelection, sourceAnnotations, depthMap, duration }) =>
+      ({ id, dataLevels, remoteColorGrade, sourceSelection, sourceAnnotations, depthMap, duration }));
   const folders = useMediaStore.getState().folders.map(({ id, name }) => ({ id, name }));
   const compositions = useMediaStore.getState().compositions.map(({ id, name }) => ({ id, name }));
   return canonicalJson({
@@ -399,6 +422,18 @@ const cases: UndoCase[] = [
     run: () => copyRemoteColorGradeToLocal('w'),
   },
   { action: 'set full data levels', run: () => setMediaDataLevels('m1', 'full') },
+  { action: 'choose the original as media source', run: () => selectMediaSource('m1', { mode: 'original' }) },
+  {
+    action: 'bake depth (the depth video, its thumbnail job and its provenance come and go with it)',
+    run: () => bakeDepthMedia(useMediaStore.getState().files[0]!, 'm1 depth.mp4', {
+      url: 'blob:m1', from: 0, to: 1, fps: 15, edge: 1, smoothing: 0, invert: false,
+      signal: new AbortController().signal, progress: () => {},
+    } as never, () => true),
+  },
+  {
+    action: 'annotate a media file',
+    run: () => setSourceAnnotations('m1', [{ id: 'n1', text: 'Cue', startTime: 1, endTime: 2 } as never]),
+  },
   {
     action: 'remove detected silence',
     run: () => T().applyDetectedSilenceRemoval('a', { ranges: [{ start: 1, end: 2, duration: 1, rmsDb: -60 }] }),
@@ -595,6 +630,54 @@ describe('one Undo step per user action in a repository session', () => {
       extra: { domain: 'timeline', fields: expect.arrayContaining(['clips']) },
     });
     expect(event.extra.caller).toContain('renameFromAService');
+    // The writer's callers as plain positions, to be found in the live chunk.
+    expect(event.extra.frames.length).toBeGreaterThan(0);
+    for (const frame of event.extra.frames) expect(frame).toMatch(/^[^\s()?]+:\d+:\d+$/);
     expect(JSON.stringify(event)).not.toContain('secret');
+  });
+  it('corrects a screen recording duration as a background revision: no Undo step, no write outside an action', async () => {
+    const project = await openProject();
+    resetUnscopedEditorWrites();
+    const revisionsBefore = (await project.userRevisions()).length;
+    const items = new Map<string, string>();
+    const storage = { getItem: (key: string) => items.get(key) ?? null, setItem: (key: string, value: string) => void items.set(key, value),
+      removeItem: (key: string) => void items.delete(key) };
+    upsertCaptureRecoveryEntry(storage as never, { sessionId: 'rec', status: 'stopped', tier: 'media-recorder', startedAt: 0,
+      chunks: [{ artifactId: 'c0', chunkIndex: 0, mimeType: 'video/webm', bytes: 1, startedAt: 0, timeStart: 0 }] });
+    await commitCaptureRecording({ sessionId: 'rec', mimeType: 'video/webm', durationSeconds: 7, bytes: 1, artifactIds: ['c0'] }, {
+      recoveryStorage: storage as never,
+      blobStore: { putChunk: async () => { throw new Error('unused'); }, getChunk: async () => new Blob(['x']) },
+      isProjectOpen: () => true,
+      listFolders: () => [{ id: 'recordings', name: 'Recordings', parentId: null }],
+      // The probe found no duration in the recorded file.
+      importFile: async () => ({ ...useMediaStore.getState().files[0]!, duration: Infinity }),
+      deleteRecovery: async () => {},
+    });
+    await tick();
+    expect(useMediaStore.getState().files[0]!.duration).toBe(7);
+    expect(getUnscopedEditorWrites()).toEqual([]);
+    expect(await project.userRevisions()).toHaveLength(revisionsBefore);
+  });
+  it('writes waveform results as background revisions: no Undo step, no write outside an action', async () => {
+    const project = await openProject();
+    resetUnscopedEditorWrites();
+    const revisionsBefore = (await project.userRevisions()).length;
+    // A result after an await, as when an analysis finishes: here the job skips a source too large to analyse.
+    await tick();
+    const large = new File(['x'], 'm1.mp4', { type: 'video/mp4' });
+    Object.defineProperty(large, 'size', { value: 8 * 1024 ** 4 });
+    startMediaFileWaveformGeneration({ ...useMediaStore.getState().files[0]!, file: large }, (id, updates) =>
+      useMediaStore.setState(state => ({
+        files: state.files.map(file => (file.id === id
+          ? { ...file, ...updates, audioAnalysisRefs: { waveformPyramidId: 'pyramid-m1' } }
+          : file)),
+      })));
+    await tick();
+    expect(useMediaStore.getState().files[0]).toMatchObject({
+      waveformStatus: 'skipped',
+      audioAnalysisRefs: { waveformPyramidId: 'pyramid-m1' },
+    });
+    expect(getUnscopedEditorWrites()).toEqual([]);
+    expect(await project.userRevisions()).toHaveLength(revisionsBefore);
   });
 });

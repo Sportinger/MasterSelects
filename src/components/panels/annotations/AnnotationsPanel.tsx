@@ -8,6 +8,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { useDocumentsStore } from '../../../stores/documentsStore';
 import { useDockStore } from '../../../stores/dockStore';
 import type { SourceAnnotation } from '../../../types/sourceAnnotation';
+import { setSourceAnnotations } from '../../../services/project/sourceAnnotationCommands';
 import './AnnotationsPanel.css';
 
 function formatTime(seconds: number): string {
@@ -141,11 +142,7 @@ export function AnnotationsPanel() {
 
   const updateAnnotations = (nextAnnotations: SourceAnnotation[]) => {
     if (sourceFile) {
-      useMediaStore.setState((state) => ({
-        files: state.files.map((file) => (
-          file.id === sourceFile.id ? { ...file, sourceAnnotations: nextAnnotations } : file
-        )),
-      }));
+      setSourceAnnotations(sourceFile.id, nextAnnotations);
       return;
     }
     if (composition) {
