@@ -46,6 +46,9 @@ export async function uploadOriginals(
     if (!known || known.parts) {
       const open = await startCloudOriginal(room, name, sealed);
       const there = new Set(open.done ? Array.from({ length: parts }, (_, index) => index + 1) : (known?.parts ?? []));
+      // The row shows the original at once with the parts already up, also while paused (not its finished previews).
+      const already = [...there].reduce((sum, number) => sum + partSize(sealed, number), 0);
+      updateUploadFile(media.id, { stage: 'original', original: true, done: already, total: sealed });
       for (let number = 1; number <= parts; number++) {
         if (there.has(number)) {
           moved += partSize(sealed, number);

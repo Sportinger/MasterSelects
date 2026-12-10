@@ -333,6 +333,35 @@ describe('originals in the cloud', () => {
 });
 
 
+describe('a paused original after a reload', () => {
+  it('shows the original with the parts already up, not its finished previews', async () => {
+    stored.clear(); opened.clear(); refused = null; puts = 0; originals = false;
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const size = PART_BLOCKS * BLOCK + 5000, plain = new Uint8Array(size);
+    const file = new NodeFile([plain], 'Long.wav', { type: 'audio/wav' }) as unknown as File;
+    useMediaStore.setState({ files: [{ id: 'm6', name: 'Long.wav', type: 'audio', file, fileSize: size } as never] });
+    // The previews are up from an earlier pass; part 1 of the original from an earlier tab.
+    await uploadCloudMediaNow();
+    const seal = await CloudSeal.create(record.key), name = await seal.originalName('v1');
+    const { sealPart } = await import('../../src/services/collab/media/cloudOriginals');
+    const { partSize, sealedSize } = await import('../../src/collab/media/cloudFormat');
+    opened.set(name, new Map([[1, await sealPart(file, await seal.fileKey('v1'), name, 1)]]));
+    originals = true;
+    pauseCloudUpload(true);
+    const pass = uploadCloudMediaNow();
+    try {
+      await vi.waitFor(() => expect(useCloudUpload.getState().status).toMatchObject({ state: 'waiting' }), { timeout: 5000 });
+      const sealed = sealedSize(size);
+      expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'original', done: partSize(sealed, 1), total: sealed });
+    } finally {
+      pauseCloudUpload(false);
+      await pass;
+    }
+    expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'done' });
+  });
+});
+
 describe('one file whose preview cannot be made', () => {
   it('keeps its own problem, while the other files, the analyses and every original go up', async () => {
     stored.clear(); opened.clear(); refused = null; puts = 0; originals = true; asked.length = 0;
