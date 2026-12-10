@@ -249,7 +249,7 @@
     border: 1px solid var(--separator-color);
     border-radius: 1px;
     background: var(--input-bg);
-    color: #fff;
+    color: var(--input-text);
     font-family: var(--font-family);
     font-size: 13px;
     font-weight: 400;
@@ -271,7 +271,7 @@
     border: 1px solid var(--accent);
     border-radius: 1px;
     background: var(--input-bg);
-    color: #fff;
+    color: var(--input-text);
     font: inherit;
     font-weight: 400;
     text-align: right;
@@ -328,7 +328,7 @@
     padding: 3px 4px;
     border: 1px solid var(--separator-color);
     background: var(--input-bg);
-    color: #fff;
+    color: var(--input-text);
     font-size: 13px;
     font-weight: 400;
     line-height: 16px;
