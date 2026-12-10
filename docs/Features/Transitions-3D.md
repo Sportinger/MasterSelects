@@ -18,7 +18,7 @@ The **3D** section of the panel holds four families: **Flip**, **Tumble**, **Rol
 
 **Flip H** (Flip) – the picture turns away around its upright middle line, and the next shot turns in from the other side. 1.2 seconds.
 
-**Flip V** (Flip) – the same turn around the level middle line, so the picture tips over forwards. 1.2 seconds.
+**Flip V** (Flip) – the same turn around the level middle line, so the picture tips over. 1.2 seconds.
 
 **Tumble** (Tumble) – the last shot tips backwards and tumbles away into the distance while the next one settles in. 1.3 seconds.
 
