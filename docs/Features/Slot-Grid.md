@@ -110,6 +110,8 @@ Click a filled slot and Properties shows its **Slot Clip** tab. The settings bel
 
 Each slot can have its own MIDI knobs: the same knob on your controller drives the opacity of one slot and an effect of the next, always for the slot you launched last.
 
+MIDI is off until you switch it on: **Enable MIDI** in the [MIDI Controller Panel](./MIDI-Controller-Panel.md) or in Settings. It needs a browser with Web MIDI.
+
 1. Launch the slot. It is now the focused slot; **Knobs** reads `Focused slot: its knobs are active.`
 2. Double-click the slot to open its composition, select a clip, right-click a parameter name, choose **Learn MIDI** and move the knob.
 3. The knob now belongs to this slot. It works only while this slot is the focused slot, the one launched last; a column launch focuses its top filled row. A knob learned while no slot is focused, or on a parameter outside the focused slot's composition, works always.
