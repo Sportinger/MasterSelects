@@ -2,6 +2,12 @@
   {
     "date": "2026-12-10",
     "type": "feature",
+    "title": "MasterSelects 3.8.3",
+    "description": "Project path: the top bar has an Add path button; paste the folder path once and it stays, kept in a small local file in the project folder so every browser on this computer shows it. New projects show the place you chose on their own. Import .msproj is on the first screen on every device. The transfer window sits above the bottom bar. Text and number fields are readable in the light theme. Waveforms, switching between proxy and original, annotations, depth bakes and recordings no longer leave stray undo steps."
+  },
+  {
+    "date": "2026-12-10",
+    "type": "feature",
     "title": "MasterSelects 3.8.2",
     "description": "Cloud uploads: the transfer window folds down to one line, uploading no longer pauses on its own and goes on while you play, sealing and sending run in a background worker, one file no longer holds up the others, and every media file says why its original is not in the cloud yet. The top bar shows the project folder before the name; add the path once or choose a parent folder to see more levels. New: File, Gather project files exports the project with all its media as one ZIP."
   },
