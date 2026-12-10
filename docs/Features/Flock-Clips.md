@@ -95,7 +95,7 @@ The folded **Simulation status** below shows how much graphics memory the swarm 
 
 ## Timeline thumbnails
 
-Swarm clips show an icon on the timeline. **Settings → Performance → Simulated Flock thumbnails** shows small pictures of the swarm instead. They are calculated on your computer's processor and can make heavy scenes, such as the sculptures, stutter. Off by default.
+Swarm clips show an icon on the timeline. **Simulated Flock thumbnails** shows small pictures of the swarm instead. They are calculated on your computer's processor and can make heavy scenes, such as the sculptures, stutter. Off by default. The switch is only in the settings of the [Phone editor](./Phone-Editor.md), under **More settings → Performance**; the desktop settings dialog does not show it. Once switched on there, it holds in this browser for the desktop editor too.
 
 ## Limits
 
