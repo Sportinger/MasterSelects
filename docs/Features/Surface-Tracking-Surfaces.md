@@ -10,13 +10,13 @@ A surface track follows a flat area in a video, such as a wall, a poster or a fl
 
 **+ Surface** – starts a new surface track. Four corners appear in the Preview.
 
-**Set area** – lets you drag the four corners. Put them around a flat area with some texture; the edges of the area need not be visible. With the keyboard, **Tab** to a corner and move it with the arrow keys; **Shift** moves further.
+**Set area** – lets you drag the four corners. Put them around a flat area with some texture; the corners stay inside the picture. With the keyboard, **Tab** to a corner and move it with the arrow keys; **Shift** moves further.
 
-**Exclude area** – four corners around something that passes in front of the surface for a while, such as a hand or a shoe. The tracker ignores that part.
+**Exclude area** – four corners around something that passes in front of the surface for a while, such as a hand or a shoe. Click **Apply correction** to save it. From that frame on, the tracker ignores that part; end it under **Overlay** with **End occlusion here**.
 
 **Apply correction** – saves the corners you changed for this frame as a fixed point. Do this before you move the playhead.
 
-**Start** and **End** – the part of the clip to track, in seconds. The playhead must lie inside.
+**Start** and **End** – the part to track, in seconds of the original video, between the clip's In and Out points. The playhead must lie inside.
 
 **← Track** and **Track →** – track backwards or forwards from the playhead. **Cancel** stops and keeps the previous result. When the surface is lost, tracking stops and the message under the buttons says why.
 
@@ -38,33 +38,35 @@ Both open a small chooser: type in **Find a clip…**, pick the clip under **Cho
 
 On a linked clip, the **Link clip** section of the Tracking tab holds the connection:
 
-**Result** – the track the clip follows. Every track of the project is listed, marked **Surface** or **3D**.
+**Result** – the track the clip follows. Every track of the project is listed, marked **3D** or else **Surface** (object tracks too).
 
 **Follow position** and **Project onto surface** – the two ways to link, as above.
 
 **Place in Preview** – click it, then click on the surface in the Preview where the clip should sit. Works when the tracked video is in the same composition.
 
-**Width**, **Height** and **Rotation** – the size and turn of a projected clip on the surface.
+**Width**, **Height** and **Rotation** – the size and turn of a projected clip on the surface. On a flat track 1 × 1 fills the tracked area; on a 3D track the clip starts at a fifth of the ground's size. Rotation 0 by default.
 
 **Position & timing** – exact numbers: **Surface X** and **Surface Y** for the place on the surface, **Offset X** and **Offset Y** to shift a following clip, and **Source start** for the moment of the video at which the clip begins, when the video is not in the same composition.
 
 **Unlink** – removes the connection; the clip keeps its normal transform.
 
-In the **Media** panel, each track is an item marked **Track**. **Use** links the selected clips to it straight away, or opens the clip chooser if none is selected. Double-click opens the tracked video.
+In the **Media** panel, each track is an item marked **Track**. **Use** links the selected clips to it straight away, with **Follow position** for flat tracks and **Project onto surface** for 3D tracks, or opens the clip chooser if none is selected. **3D** builds a 3D scene from a 3D track ([3D camera and ground](./Surface-Tracking-3D.md)). Double-click opens the tracked video.
+
+Deleting a track keeps its Media item while other clips still use it.
 
 ## Draw a marker on the surface
 
 Under **Overlay**, a surface track can draw a simple marker into the video itself, without a second clip.
 
-**Show overlay** – draws the marker.
+**Show overlay** – draws the marker. Off for tracks made with the main **+ Surface**.
 
-**Shape** – **Outline**, **Ellipse** or **Rejected / cross**. **Color**, **Opacity**, **Fill**, **Line width**, **Inset** (how far the marker stays inside the corners) and **Fade (seconds)** set its look.
+**Shape** – **Outline**, **Ellipse** or **Rejected / cross**. **Color**, **Opacity**, **Fill**, **Line width**, **Inset** (how far the marker stays inside the corners) and **Fade (seconds)** set its look: **Opacity** 0 to 1, default 1; **Fill** 0 to 1, default 0; **Line width** 1 to 8, default 2; **Inset** 0 to 0.45, default 0; **Fade** 0 to 2 seconds, default 0. Default shape **Outline**, colour light blue.
 
 **Start here** and **End here** – the part of the video in which the marker shows.
 
 **Occlusion corners** – outline something that covers the surface, then **Save occlusion key**. The marker is hidden behind it. **End occlusion here** ends the cover.
 
-The **Overlay** section has its own frame-by-frame player, **Track backward**, **Track forward**, **First tracked frame** and **Last tracked frame**. The 3D part of the section is described in [3D camera and ground](./Surface-Tracking-3D.md).
+The **Overlay** section has its own frame-by-frame player, its own **+ Surface** and **Surface** list, **Surface corners** with **Save surface key**, **Track backward**, **Track forward**, **First tracked frame**, **Last tracked frame** and **Remove surface**. A track made there starts with the overlay on, in red. The 3D part of the section is described in [3D camera and ground](./Surface-Tracking-3D.md).
 
 ## Correct a track
 

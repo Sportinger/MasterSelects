@@ -1,6 +1,8 @@
 # Surface Tracking internals
 
-How surface, object and 3D tracks are stored, computed and rendered. For using them, see [Surface Tracking](./Surface-Tracking.md).
+For developers and agents. User docs: [Surface Tracking](./Surface-Tracking.md).
+
+How surface, object and 3D tracks are stored, computed and rendered.
 
 ## Architecture
 
@@ -31,13 +33,13 @@ How surface, object and 3D tracks are stored, computed and rendered. For using t
 </figure>
 
 - **State.** A source video clip holds `planarTracks: PlanarTrack[]` (`src/types/planarTracking.ts`). Times are source PTS, points are source-normalized. A track has `samples` (quad, optional object `contour`/`detailContour`, `confidence`, `manual`, `objectPrompts`), `occlusions`, overlay style, optional `object`, and optional `terrain` (`src/types/terrainTracking.ts`).
-- **Editing.** All writes go through `editSurfaceTracks` (`surfaceTrackEditing.ts`), one history step each. It republishes changed tracks as assets. Async jobs (select, track, solve, import) capture the original track and abort the commit if the list changed meanwhile ("Tracking changed during the operation").
+- **Editing.** All writes go through `editSurfaceTracks` (`surfaceTrackEditing.ts`), one history step each. It republishes changed tracks as assets. Track, solve and Overlay import capture the original track and abort the commit if it changed meanwhile ("Tracking changed during the operation"; selection uses its own message). The main-tab **Import 3D** has no such check.
 - **Assets.** `publishTrackingAsset` mirrors a track into `trackingStore` as a `TrackingAsset` (`src/types/trackingAsset.ts`) with source media, source clip and composition ids and a revision. The Media panel lists them; `requestTrackingAssetAction` (`open`, `use`, `scene-3d`) dispatches a window event that `useTrackingAssetActions` handles once in the app shell.
 - **Bindings.** An ordinary clip gets `trackingBinding` (`src/types/trackingBinding.ts`): `assetId`, `mode` (`follow` or `surface`), `point`, `offset`, optional `placement`, `targetVideoClipId` (same-composition video whose displayed PTS drives it) or `sourceStart`. `bindClipToTrackingAsset` creates it; `isTrackingBindingEligibleClip` decides which clips qualify. Older `terrainAttachment`/`terrainScreenAnchor` fields are still read.
 - **Rendering.** `Compositor.ts` resolves bindings per frame through `resolvePlanarTrackingProjection` and `resolvePlanarTrackingScreenAnchor` (`trackingBindingRender.ts`). Overlay markers are surface effects appended per frame (`surfaceEffects.ts`). Missing samples or camera poses hide the result for that frame; nothing is interpolated across gaps.
 - **Surface tracking.** `trackSurface.ts` runs `public/workers/planar-tracking.worker.js` (OpenCV WASM) on frames from `surfaceFrameReader.ts`, capped at 1,800 frames per pass. A pass replaces all samples in its range (`replaceSamples` in `surfaceGeometry.ts`), manual ones included. For object tracks, `refineObjectSamples` instead keeps manual samples in the range as anchors and blends tracked frames towards them.
 - **Object tracking.** `selectObject.ts` runs SlimSAM (`Xenova/slimsam-77-uniform`) in `objectSelection.worker.ts`; the model is fetched on first use. `objectEnclosure` reduces the detail contour to the requested points (3–64, `MAX_OBJECT_POINTS`) with padding. `trackObject.ts` runs `public/workers/object-tracking.worker.js`. `createObjectMask` (`objectMask.ts`) writes a `ClipMask` with `compositeEnabled: false` and per-frame path keys.
-- **3D.** `solveTerrain.ts` extracts 8–180 frames and solves a sparse camera and ground (`terrainModel.ts`, at most 72 vertices and 128 triangles). `denseTerrainImport.ts` parses `.msterrain.json` (version 1 `masterselects-terrain` envelope, up to 100 MB, up to 500 footsteps). `createTrackingScene.ts` builds a composition with camera clips and a GLB mesh; lenses the scene camera cannot represent need `allowApproximateCamera`.
+- **3D.** `solveTerrain.ts` extracts 8–180 frames and solves them through the photogrammetry solver (`solveScanCameras` in `src/services/photogrammetry/cameraSolvingRuntime.ts`, 960 px frames), then builds a sparse ground (`terrainModel.ts`, at most 72 vertices and 128 triangles). `denseTerrainImport.ts` parses `.msterrain.json` (version 1 `masterselects-terrain` envelope, up to 100 MB, up to 500 footsteps). `createTrackingScene.ts` builds a composition with camera clips and a GLB mesh; lenses the scene camera cannot represent need `allowApproximateCamera`.
 
 ## Key files
 
@@ -48,7 +50,7 @@ How surface, object and 3D tracks are stored, computed and rendered. For using t
 | Surface, 3D, assets, bindings | `src/services/planarTracking/` |
 | Object selection and tracking | `src/services/objectTracking/` |
 | Stores | `src/stores/trackingStore.ts`, `trackingEditorStore.ts` |
-| Workers | `public/workers/planar-tracking.worker.js`, `object-tracking.worker.js` |
+| Workers | `public/workers/planar-tracking.worker.js`, `object-tracking.worker.js`, `src/services/objectTracking/objectSelection.worker.ts`, photogrammetry camera solving |
 | Project packaging | `src/services/project/core/packageTerrainGeometry.ts` |
 
 ## Contracts and invariants

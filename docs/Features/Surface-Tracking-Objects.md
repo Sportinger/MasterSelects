@@ -6,7 +6,7 @@ The outline is a rough frame around the object, not an exact cut-out. For a cut-
 
 ## Try it
 
-1. Select a video clip and open **Properties → Tracking**.
+1. Select a video clip and open **Properties** → **Tracking**.
 2. Click **+ Object**, then click the person in the Preview. The first time, the selection model is downloaded; after that it runs in your browser.
 3. Click more parts to include them; **Ctrl**-click (**Cmd** on a Mac) a part to leave it out.
 4. Click **Track →**, then **← Track**. The outline follows the person in both directions.
@@ -20,15 +20,17 @@ The new mask sits in the clip's **Masks** tab ([Mask settings](./Masks-Settings.
 
 <!-- picture pending: kind=editor-shot; shows=a dancer in the Preview with a six-point outline around her and a green include point, and the Tracking tab with the Selection section; callouts=1 + Include, 2 − Exclude, 3 Points, 4 Padding; state=dancer_stage_motion.mp4 selected, Properties → Tracking → Object & surface, one object track, one include click on the dancer, outline at 6 points and 10 % padding; caption=1 — + Include. 2 — − Exclude. 3 — Points of the outline. 4 — Padding around the object. -->
 
-**+ Include** and **− Exclude** – what a click in the Preview does: add a region to the object or leave it out. **Ctrl**/**Cmd**-click always leaves out. You can click again while the editor is still thinking; it uses your latest clicks.
+**+ Include** and **− Exclude** – what a click in the Preview does: add a region to the object or leave it out. **Ctrl**/**Cmd**-click always leaves out. You can click again while the editor is still thinking; it uses your latest clicks. With the keyboard, the arrow keys move a dashed cursor in the Preview (**Shift** moves further), and **Enter** or **Space** clicks there.
 
-**Refine** – turns clicking in the Preview back on, to correct the selection on the current frame.
+**Refine** – brings you back to clicking after **Edit outline** or **Exclude area**, to correct the selection on the current frame.
 
-**Undo click** – takes back your last click. **Reset** removes all clicks.
+**Undo click** – takes back your last click; greyed while there is only one. **Reset** removes all clicks.
 
-**Points** – how many corners the outline has. Few points make a smooth, loose frame; more follow the shape more closely but can jitter. 4 to 32 on the slider, up to 64 typed in, default 6.
+**Points** – how many corners the outline has. Few points make a smooth, loose frame; more follow the shape more closely but can jitter. 4 to 32 on the slider, 3 to 64 typed in, default 6.
 
 **Padding** – how much room the outline leaves around the object, so arms and edges stay inside. 0 % to 50 %, default 10 %.
+
+A change of **Points** or **Padding** is a draft for the current frame. **Apply correction** or the next tracking pass keeps it; moving the playhead before that drops it.
 
 **Render outline** – draws the outline into the picture, in the preview and the export. Off by default.
 
@@ -38,9 +40,9 @@ The new mask sits in the clip's **Masks** tab ([Mask settings](./Masks-Settings.
 
 **Apply correction** – saves your changed outline for this frame. Do this before you move the playhead.
 
-**Exclude area** – four corners in the Preview around something that covers the object for a while, such as a passing arm. The tracker ignores that area.
+**Exclude area** – four corners in the Preview, saved with **Apply correction**. On an object track it only hides the drawn outline in that area, from this frame on; the tracker and the animated mask do not use it.
 
-**Start** and **End** – the part of the clip to track, in seconds of the clip. The playhead must lie inside.
+**Start** and **End** – the part to track, in seconds of the original video, between the clip's In and Out points. The playhead must lie inside.
 
 **← Track** and **Track →** – track backwards or forwards from the playhead. The Preview shows each frame as it is worked on; **Cancel** stops and keeps the previous result. When the object is lost, the playhead stays on the last good frame and a message says why.
 
@@ -48,7 +50,7 @@ The coverage bar under the name shows which part of the clip has tracking. Gaps 
 
 ### Use track
 
-**Create animated mask** – makes an editable mask that follows the outline, with one key per frame. Where the track has a gap, the mask is empty.
+**Create animated mask** – makes an editable mask that follows the outline, with one key per frame of the composition. Where the track has a gap, the mask is empty. Clips longer than 18,000 frames must be trimmed first.
 
 **Attach element** – lets another clip follow the object ([Link a clip to a track](./Surface-Tracking-Surfaces.md#link-a-clip-to-a-track)).
 
