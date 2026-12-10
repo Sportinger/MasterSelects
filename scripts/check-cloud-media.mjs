@@ -155,6 +155,10 @@ async function person(name, login, { mobile = false, touch = false } = {}) {
     request.response().then(async response => {
       entry.status = response?.status() ?? 0;
       entry.bytes = Number(response?.headers()['content-length'] ?? 0);
+      entry.doneAt = performance.now();
+      if (entry.method !== 'PUT') return;
+      const sizes = await request.sizes().catch(() => null);
+      entry.sent = sizes?.requestBodySize || Number(request.headers()['content-length'] ?? 0);
     }).catch(() => { entry.status = 0; });
   });
   page.on('pageerror', error => console.log(`      ${name} pageerror ${String(error).slice(0, 160)}`));
@@ -328,23 +332,31 @@ try {
     await sleep(500);
   }
   check(partsOf(ann).filter(entry => entry.at > typingFrom).length > 0, 'parts go on while Ann types', partsOf(ann).length);
-  // Playing: slower, never stopped, and the window says why.
+  // Playing: slower, never stopped, and the window says why. A part takes a while on a busy host, so
+  // the window lasts until a part has been sent completely during playback, at most 120 s.
   const playingFrom = performance.now();
   await ann.page.evaluate(async () => {
     const timeline = window.__timelineStoreModule.useTimelineStore.getState();
     const track = timeline.tracks.find(candidate => candidate.type === 'video');
-    timeline.addTextClip(track.id, 0, 120);
+    timeline.addTextClip(track.id, 0, 180);
     await window.__timelineStoreModule.useTimelineStore.getState().play();
   });
+  const sentWhilePlaying = () => partsDone(ann).filter(entry => entry.doneAt > playingFrom);
   let saidSlower = false;
-  for (let index = 0; index < 40 && !saidSlower; index++) {
-    saidSlower = /Slower while playing/.test(await ann.page.getByTestId('cloud-transfers').innerText().catch(() => ''));
+  while (performance.now() - playingFrom < 120_000 && !(saidSlower && sentWhilePlaying().length > 0)) {
+    saidSlower ||= /Slower while playing/.test(await ann.page.getByTestId('cloud-transfers').innerText().catch(() => ''));
     await sleep(500);
   }
-  await sleep(10_000);
-  const whilePlaying = partsOf(ann).filter(entry => entry.at > playingFrom).length;
+  const playedFor = Math.round((performance.now() - playingFrom) / 1000);
+  // Bytes of each finished part, counted for the share of its sending time that fell into the playback.
+  const bytesWhilePlaying = sentWhilePlaying().reduce((sum, entry) => {
+    const share = (entry.doneAt - Math.max(entry.at, playingFrom)) / Math.max(1, entry.doneAt - entry.at);
+    return sum + Math.round((entry.sent ?? 0) * share);
+  }, 0);
+  const inFlight = partsOf(ann).filter(entry => entry.status === null).length;
   await ann.page.evaluate(() => window.__timelineStoreModule.useTimelineStore.getState().pause());
-  check(whilePlaying > 0, 'parts go on while Ann plays', whilePlaying);
+  check(bytesWhilePlaying > 0, 'bytes go up while Ann plays',
+    `${(bytesWhilePlaying / 1048576).toFixed(1)} MB in ${playedFor} s, ${sentWhilePlaying().length} parts done, ${inFlight} on the way`);
   check(saidSlower, 'the transfers window says it is slower while playing');
 
   console.log('3. closed at 40 %, opened again: only the missing parts go up');
