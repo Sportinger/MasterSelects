@@ -24,7 +24,11 @@ const BASE = ['review', 'variants', 'assistants', 'picture', 'network', 'show'],
 const { browserOf, openPage, share, join, close } = sharedBrowsers({ url, gpu: flag('gpu') });
 let failed = 0, shot = 0;
 const check = (ok, text) => { if (!ok) failed += 1; console.log(`  ${ok ? 'ok ' : 'BAD'} ${text}`); return ok; };
-const picture = async (page, name) => { const file = path.join(shots, `${String(++shot).padStart(2, '0')}-${name}.png`); await page.screenshot({ path: file }); console.log(`  picture ${file}`); };
+/** A picture that cannot be taken (a busy page on a loaded machine) is reported, but does not stop the checks. */
+const picture = async (page, name) => {
+  const file = path.join(shots, `${String(++shot).padStart(2, '0')}-${name}.png`);
+  await page.screenshot({ path: file, timeout: 90_000 }).then(() => console.log(`  picture ${file}`), error => console.log(`  picture MISSING ${name}: ${String(error).split('\n')[0]}`));
+};
 
 /** Opens a project of its own with one text clip; returns the clip id. */
 async function newProject(page, title, text) {
@@ -75,7 +79,7 @@ try {
       check(holding.length === 1 && !holding[0].startsWith('index-'), `Yjs is a chunk of its own in the build (${holding.join(', ') || 'none'})`);
     }
   }
-  await share(ann, 'Ann'); check(await rules(ann) === 2, 'a room shared with the part on runs the text rules');
+  await share(ann, 'Ann'); const annRules = await rules(ann); check(annRules === 2, `a room shared with the part on runs the text rules (${annRules})`);
   if (cases.has('lazy')) check(await ann.evaluate(() => performance.getEntriesByType('resource').some(entry => /yjs/i.test(entry.name))), 'Yjs is loaded for the room with the text rules');
   const benBrowser = await browserOf('ben', { features: WITH_TEXT }), ben = await openPage(benBrowser); await join(ann, ben, 'Ben');
   for (const page of [ann, ben]) await openField(page, clip);
@@ -159,9 +163,17 @@ try {
     await placeCaret(fred, -1); await field(fred).pressSequentially(' by Fred', { delay: 30 }); await same([eve, fred], old);
     // Eve's server now offers typing together; she shared the project on this site, so her editor moves the room
     // (an editor away from production moves only rooms shared on its own site).
+    let fredLoads = 0; fred.on('load', () => { fredLoads += 1; });
     eveBrowser.features = WITH_TEXT; await eve.reload();
     await until('Fred is asked to reload', async () => (await fred.locator('.collab-message').allInnerTexts()).some(text => text.includes('Typing together is on')), 60_000)
-      .catch(() => check(false, 'Fred is asked to reload'));
+      .catch(async () => {
+        check(false, 'Fred is asked to reload');
+        const state = (page) => page.evaluate(async () => ({ connection: (await import('/src/stores/collabStore.ts')).useCollabStore.getState().connection,
+          messages: (await import('/src/stores/collabStore.ts')).useCollabStore.getState().messages.map(message => message.text),
+          rules: (await import('/src/services/collab/editorCollab.ts')).getActiveProject()?.project.client.rules ?? null, hidden: document.hidden,
+          features: localStorage.getItem('ms.collab.features') }));
+        console.log(`  state eve ${JSON.stringify(await state(eve))} fred ${JSON.stringify(await state(fred))} fred loads ${fredLoads}`);
+      });
     await picture(fred, 'upgrade-reload-note');
     await placeCaret(fred, -1); await field(fred).pressSequentially(' and Fred waits', { delay: 30 });
     await fred.locator('.collab-message-action', { hasText: 'Reload' }).click();

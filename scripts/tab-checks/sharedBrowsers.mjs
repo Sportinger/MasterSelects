@@ -35,6 +35,8 @@ export function sharedBrowsers({ url, gpu = false, lan = false }) {
       return route.fulfill({ response, json: { ...body, features: context.features } });
     });
     await context.addInitScript(() => {
+      // The dev server loads hundreds of modules: past the default 250 entries a later one (Yjs) would not be listed.
+      performance.setResourceTimingBufferSize(100_000);
       delete window.showDirectoryPicker;
       if (!localStorage.getItem('ms.collab.features')) localStorage.setItem('ms.collab.features', 'review,variants,assistants,picture,network,show');
       localStorage.setItem('ms.announcement.sharing', '1');
@@ -65,7 +67,10 @@ export function sharedBrowsers({ url, gpu = false, lan = false }) {
   }
   /** `host` makes an invitation link; `page` follows it and joins as `name`. `origin`: open the link on another server (an older build). */
   async function join(host, page, name, { origin, expectLive = true } = {}) {
-    await host.getByRole('button', { name: 'Create link' }).click(); await sleep(500);
+    // The sharing window closes after a join; open it again for the next invitation.
+    const invite = host.getByRole('button', { name: /^(Copy link|New link|Create link)$/ });
+    if (!await invite.isVisible()) await host.evaluate(async () => (await import('/src/stores/collabStore.ts')).useCollabStore.getState().setDialog('share'));
+    await invite.click(); await sleep(500);
     const link = new URL(await host.getByLabel('Invitation link').inputValue());
     await page.goto(origin ? `${origin}${link.pathname}${link.search}${link.hash}` : link.href);
     await page.getByLabel(/Your name/).fill(name, { timeout: 60_000 }); await page.getByRole('button', { name: 'Continue', exact: true }).click(); await page.getByRole('button', { name: 'Join', exact: true }).click({ timeout: 90_000 });

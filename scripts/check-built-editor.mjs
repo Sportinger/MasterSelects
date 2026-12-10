@@ -56,7 +56,7 @@ export function findLazyChunks(dist) {
 
 async function launch() {
   const channel = process.env.MASTERSELECTS_E2E_BROWSER_CHANNEL?.trim();
-  const options = { headless: true, args: ['--disable-gpu'] };
+  const options = { headless: true, args: ['--disable-gpu', '--mute-audio'] };
   if (channel) return chromium.launch({ ...options, channel });
   try { return await chromium.launch({ ...options, channel: 'chrome' }); }
   catch (chromeError) {
