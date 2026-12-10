@@ -8,17 +8,17 @@ The picture turns in space like a card or a page, and the next shot turns in beh
 
 1. Open the **Transitions** panel and scroll to its **3D** section. Drag **Flip** onto the cut between two clips. It starts as **Flip H**.
 2. Click the transition in the timeline. **Properties** shows the **Flip** buttons.
-3. Click **Flip V** to turn the picture over its top edge instead.
+3. Click **Flip V** to turn the picture around its level middle line instead.
 
 How to add, change and remove transitions in general: [Using transitions](./guides/using-transitions.md).
 
 ## The families
 
-The **3D** section of the panel holds four families: **Flip**, **Tumble**, **Roll** and **Spin**. In Properties, the buttons of the family in use sit under its name; **Effect** switches to another family. When the panel's length field is empty (**Auto**), each kind comes with the length named below.
+The **3D** section of the panel holds four families: **Flip**, **Tumble**, **Roll** and **Spin**. Opened in the panel, a family lists its kinds by their full names, such as **Flip Horizontal** or **Tumble Away**. In Properties, the buttons of the family in use sit under its name; **Effect** switches to another family. When the panel's length field is empty (**Auto**), each kind comes with the length named below.
 
 **Flip H** (Flip) – the picture turns away around its upright middle line, and the next shot turns in from the other side. 1.2 seconds.
 
-**Flip V** (Flip) – the same turn around the level middle line, like a card flipped over its top edge. 1.2 seconds.
+**Flip V** (Flip) – the same turn around the level middle line, so the picture tips over forwards. 1.2 seconds.
 
 **Tumble** (Tumble) – the last shot tips backwards and tumbles away into the distance while the next one settles in. 1.3 seconds.
 
@@ -28,7 +28,7 @@ The **3D** section of the panel holds four families: **Flip**, **Tumble**, **Rol
 
 **Spinback** (Spin) – the last shot spins backwards into the depth and gets smaller while the next one comes forward. 1.35 seconds.
 
-In all of them the two shots blend while they turn, so there is no empty frame in the middle.
+In **Flip H**, **Flip V** and **Card Spin**, the last shot is gone before the next one appears: for a moment in the middle both stand edge-on and the frame is empty. **Tumble** and **Spinback** blend the two shots while they turn; **3D Roll** blends them only briefly in the middle.
 
 ## Options
 
