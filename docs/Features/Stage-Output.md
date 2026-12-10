@@ -2,7 +2,7 @@
 
 Send your picture to projectors and screens on stage. Each output is a window you drag to a projector and make full screen. In the **Output Manager** you choose what each output shows, cut the picture into **Slices**, bend each slice onto its surface by its four corners, and black out parts with a **Mask**.
 
-You need a computer with the projectors connected as extra screens, and a browser that may open pop-up windows for this site.
+For one projector without slicing, [More previews and screens](./Preview-Screens.md#a-projector-or-a-second-screen) is all you need. You need a computer with the projectors connected as extra screens, and a browser that may open pop-up windows for this site.
 
 <!-- picture pending: kind=editor-shot; shows=the Output Manager window with one output, two slices and a mask, the Output tab active and the corners of the selected slice pulled into a trapezoid; callouts=1 Output Manager, 2 Slices, 3 Mask; state=one output window open showing the active composition, Slice 1 and Slice 2 under it, Mask 1 below them, Slice 2 selected, Output tab, zoom 100 %; caption=1 — Output Manager: one list of outputs, a large view of the selected one. 2 — Slices: parts of the picture, each with its own four corners. 3 — Mask: blacks out part of the output. -->
 
@@ -20,11 +20,11 @@ For one projector without slices, steps 1 and 2 are enough. The output follows w
 
 ### Output windows
 
-**New Output Window** – in the **Output** menu, or **+ Output** in the Output Manager. Opens a window at a random place next to the editor, showing the open composition. The window keeps the shape of your composition when you resize it.
+**New Output Window** – in the **Output** menu, or **+ Output** in the Output Manager. Opens a window at a random place over the editor, away from its centre, showing the open composition. The window keeps the shape of your composition when you resize it.
 
 **Fullscreen** – the button in the output window. Fills the screen the window sits on. **Esc** leaves full screen, as everywhere in the browser.
 
-**Active Outputs** – the **Output** menu lists the open outputs by name.
+**Active Outputs** – the **Output** menu lists your outputs by name, for reading only.
 
 After a reload of the editor, outputs that are still open connect again. A window you closed stays in the Output Manager in grey, with its place and size remembered.
 
@@ -34,7 +34,7 @@ After a reload of the editor, outputs that are still open connect again. A windo
 
 **Outputs** – one row per output.
 
-- **The name** – double-click it to rename the output. New outputs get a long number as name.
+- **The name** – double-click it to rename the output. New outputs are named *Output* followed by a long number.
 - **What it shows** – the button with the arrow. **Active Composition** follows the composition open in the editor. A composition by name always shows that composition, whatever you open. **Slot 1**, **Slot 2** and so on show what layer A, B and so on of the [Slot Grid](./Slot-Grid.md) plays now, with the composition's name in brackets or **(Empty)**.
 - **ON** / **OFF** – pauses the output without closing its window.
 - **X** – closes the output window. The row stays in grey with **Restore**, which opens the window again at its old place, and **Remove**, which deletes the row.
@@ -58,11 +58,11 @@ Right-click a slice in the view: **Match Input Shape** gives its output the shap
 
 Under each output, its slices and masks are listed with **ON** / **OFF**, **Reset** (corners back to the full picture) and **Del**. Double-click a name to rename it. Drag a row by **⠿** to change the order.
 
-Without slices, an output shows the whole picture.
+Without anything switched **ON** in its list, an output shows the whole picture. As soon as one slice or mask is on, the output starts from black and shows only its slices.
 
 ### Masks
 
-**Mask** – a four-cornered shape on the output that turns its part black. Use it to keep light off a door, a pillar or the edge of a screen. Drag its corners on the **Output** tab; on the **Input** tab it is a dashed outline only.
+**Mask** – a four-cornered shape on the output that turns its part black. Use it to keep light off a door, a pillar or the edge of a screen. Drag its corners on the **Output** tab; on the **Input** tab it is a dashed outline only. A mask needs at least one slice: masks alone leave the output black. **Reset** on a mask makes it cover the whole picture, so with its inside blacked out the output goes black.
 
 **Inv** – which side goes black. A new mask blacks out its inside. Press **Inv** to black out everything outside it instead. The tooltip says which way it is set.
 
