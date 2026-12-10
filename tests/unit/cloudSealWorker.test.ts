@@ -48,6 +48,39 @@ describe('sealing and opening originals off the main thread', () => {
     expect((await openBlocks(fileKey, name, 0, sealed))![0]).toEqual(plain.subarray(0, BLOCK));
   });
 
+  it('seals and sends a part in the worker, so its bytes never pass the main thread', async () => {
+    const puts: { url: string; size: number }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      puts.push({ url, size: (init.body as Uint8Array).length });
+      return url.includes('part=2') ? Response.json({ error: 'room_full' }, { status: 402 }) : new Response(null, { status: 200 });
+    }));
+    const answers: unknown[] = [];
+    vi.stubGlobal('self', { postMessage: (answer: unknown) => answers.push(answer) });
+    vi.resetModules();
+    await import('../../src/workers/cloudSeal.worker');
+    const handle = (globalThis as unknown as { self: { onmessage: (event: { data: unknown }) => Promise<void> } }).self.onmessage;
+    await handle({ data: { id: 1, seal: { file, fileKey, name, number: 1, put: 'https://x.test/media?name=n&part=1' } } });
+    await handle({ data: { id: 2, seal: { file, fileKey, name, number: 1, put: 'https://x.test/media?name=n&part=2' } } });
+    expect(puts.map(put => put.size)).toEqual([partSize(sealedSize(plain.length), 1), partSize(sealedSize(plain.length), 1)]);
+    expect(answers).toEqual([{ id: 1, sent: { status: 200 } }, { id: 2, sent: { status: 402, reason: 'room_full' } }]);
+
+    // The main thread side turns the answer into the cloud's refusal, as when it sent the part itself.
+    class SendingWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      onerror: unknown = null;
+      postMessage(job: { id: number; seal: { put: string } }) {
+        const sent = job.seal.put.includes('part=2') ? { status: 402, reason: 'room_full' } : { status: 200 };
+        queueMicrotask(() => this.onmessage?.({ data: { id: job.id, sent } }));
+      }
+      terminate() {}
+    }
+    vi.stubGlobal('Worker', SendingWorker);
+    const { putPartOffThread } = await load();
+    const room = { roomId: 'r' } as never;
+    await expect(putPartOffThread(room, file, fileKey, name, 1)).resolves.toBeUndefined();
+    await expect(putPartOffThread(room, file, fileKey, name, 2)).rejects.toMatchObject({ reason: 'room_full', status: 402 });
+  });
+
   it('falls back to short slices on the main thread when the worker fails, and says so', async () => {
     class BrokenWorker {
       onmessage: unknown = null;

@@ -98,6 +98,9 @@ export const startCloudOriginal = (room: CloudRoom, name: string, bytes: number)
   post<{ uploadId: string; parts: number; done: boolean }>(room, { action: 'start', name, bytes });
 export const completeCloudOriginal = (room: CloudRoom, name: string) => post<{ ok: true }>(room, { action: 'complete', name });
 export const abortCloudOriginal = (room: CloudRoom, name: string) => post<{ ok: true }>(room, { action: 'abort', name });
+/** The whole address of part `number`, also for a worker (whose own address is the script's). */
+export const cloudPartUrl = (room: CloudRoom, name: string, number: number): string =>
+  new URL(`${base(room)}?name=${name}&part=${number}`, globalThis.location?.href ?? 'http://localhost/').href;
 export async function putCloudPart(room: CloudRoom, name: string, number: number, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
   const response = await fetch(`${base(room)}?name=${name}&part=${number}`, { method: 'PUT', credentials: 'same-origin', body: bytes }).catch(() => null);
   if (!response?.ok) throw await failure(response);

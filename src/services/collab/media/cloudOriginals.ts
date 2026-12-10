@@ -3,9 +3,9 @@ import { sealPartBlocks } from '../../../collab/media/cloudBlocks';
 import type { CloudInfo } from '../../../collab/media/cloudSeal';
 import type { MediaFile } from '../../../stores/mediaStore';
 import { Logger } from '../../logger';
-import { CloudMediaError, completeCloudOriginal, putCloudObject, putCloudPart, startCloudOriginal } from './cloudMediaClient';
+import { CloudMediaError, completeCloudOriginal, putCloudObject, startCloudOriginal } from './cloudMediaClient';
 import type { UploadContext } from './cloudUpload';
-import { sealPartOffThread } from './cloudSealWorker';
+import { putPartOffThread } from './cloudSealWorker';
 import { updateUploadFile } from './cloudUploadFiles';
 
 const MB = 1024 * 1024;
@@ -81,7 +81,7 @@ export async function uploadOriginals(
             });
           };
           if (!(await context.nextPiece(progress))) return;
-          await putCloudPart(room, name, number, await sealPartOffThread(file, info.fileKey, name, number));
+          await putPartOffThread(room, file, info.fileKey, name, number);
           moved += partSize(sealed, number);
           here += partSize(sealed, number);
           updateUploadFile(media.id, { stage: 'original', original: true, done: here, total: sealed });
