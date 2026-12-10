@@ -9,7 +9,8 @@
 //
 // Runs, printing `ok`/`BAD` lines (exit 1 on a problem):
 //  1. Ann shares a project with both files, keeps it in the cloud and switches the originals on.
-//  2. Previews go up; the original goes up in parts. Stopping in the dialog holds the parts; editing holds them too.
+//  2. Previews go up; the original goes up in parts. Only stopping in the dialog holds the parts: editing does not, and
+//     playing makes them slower, never stops them (since 3.8.2).
 //  3. At 40 % of the parts Ann's browser is closed. Opened again, only the missing parts go up (resumed), then complete.
 //  4. Body sizes: an object 1 byte over the limit is refused by the route; 101 MB shows what the platform lets through.
 //  5. No plain text in the bucket: every object read back and searched for the markers, the names and bytes of the WAV.
@@ -310,7 +311,7 @@ try {
   await keepOriginals.click();
   await must('originals are kept', async () => /Originals are kept in the cloud too/.test(await text(region)));
 
-  console.log('2. previews and the original go up; stopping and editing hold the parts');
+  console.log('2. previews and the original go up; only stopping holds the parts, not editing or playing');
   await must('the first part of the original is stored', async () => partsDone(ann).length >= 1, 600_000);
   await until('the dialog shows the progress in MB', async () => /of \d+ MB/.test(await text(await dialog(ann))), 20_000);
   await shot(ann, 'media-2-progress');
@@ -320,13 +321,31 @@ try {
   check(partsOf(ann).filter(entry => entry.at > stoppedAt).length === 0, 'no part starts while stopped', partsOf(ann).length);
   await uploads(ann, true);
   await must('parts go on after continuing', async () => lastPartStart(ann) > stoppedAt, 60_000);
-  // Typing: no new part starts while someone edits (one already running may finish).
+  // Typing: the parts go on while someone edits (Roman, 2026-12-10: only the pause stops them).
   const typingFrom = performance.now() + 1500;
-  for (let index = 0; index < 24; index++) {
+  for (let index = 0; index < 40; index++) {
     await ann.page.keyboard.press('Shift');
     await sleep(500);
   }
-  check(partsOf(ann).filter(entry => entry.at > typingFrom).length === 0, 'no part starts while Ann types');
+  check(partsOf(ann).filter(entry => entry.at > typingFrom).length > 0, 'parts go on while Ann types', partsOf(ann).length);
+  // Playing: slower, never stopped, and the window says why.
+  const playingFrom = performance.now();
+  await ann.page.evaluate(async () => {
+    const timeline = window.__timelineStoreModule.useTimelineStore.getState();
+    const track = timeline.tracks.find(candidate => candidate.type === 'video');
+    timeline.addTextClip(track.id, 0, 120);
+    await window.__timelineStoreModule.useTimelineStore.getState().play();
+  });
+  let saidSlower = false;
+  for (let index = 0; index < 40 && !saidSlower; index++) {
+    saidSlower = /Slower while playing/.test(await ann.page.getByTestId('cloud-transfers').innerText().catch(() => ''));
+    await sleep(500);
+  }
+  await sleep(10_000);
+  const whilePlaying = partsOf(ann).filter(entry => entry.at > playingFrom).length;
+  await ann.page.evaluate(() => window.__timelineStoreModule.useTimelineStore.getState().pause());
+  check(whilePlaying > 0, 'parts go on while Ann plays', whilePlaying);
+  check(saidSlower, 'the transfers window says it is slower while playing');
 
   console.log('3. closed at 40 %, opened again: only the missing parts go up');
   await must('40 % of the parts are stored', async () => partsDone(ann).length >= Math.ceil(parts * 0.4), 600_000);
