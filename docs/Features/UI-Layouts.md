@@ -20,9 +20,9 @@ The buttons in the bar are your favourite layouts. **Layouts** at the right end 
 
 ## Arrange panels
 
-- **Move:** drag a tab and drop it on a panel edge, in the middle of a panel, or between other tabs. The outer edges of the window make full-height or full-width strips.
+- **Move:** press and hold a tab for half a second (its tooltip says *Hold to drag*), then drag it and drop it on a panel edge, in the middle of a panel, or between other tabs. The Timeline moves by its ⋮⋮ handle. **Esc** cancels. The outer edges of the window make full-height or full-width strips.
 - **Resize:** drag the line between two panels.
-- **Fill the window:** point at a tab and press **Ü** (the shortcut *Toggle Hovered Tab Fullscreen*). Press it again to go back.
+- **Fill the window:** point at a tab and press **Ü** (the shortcut *Toggle Hovered Tab Fullscreen*; on a keyboard without Ü, choose another key in **Edit → Settings... → Shortcuts**). Press it again to go back.
 - **Scroll a long tab row:** drag it with the middle mouse button.
 
 Right-click a tab for more:
@@ -36,7 +36,7 @@ Right-click a tab for more:
 
 ## Add a panel
 
-Click the **+** at the end of a tab bar.
+Click the **+** at the end of a tab bar (the Timeline's tab row has none).
 
 <figure class="docs-shot docs-shot--float-right">
 
@@ -65,7 +65,7 @@ In **View → Layouts**:
 | Entry | Does |
 |---|---|
 | **Save Current Layout** | keeps the arrangement under a new name |
-| **Save to Current Layout** | overwrites the layout you are in |
+| **Save to Current Layout** | overwrites a layout you saved yourself; the built-in layouts cannot be overwritten, so save a copy under a new name first |
 | **Saved Layouts** | the list below: click a name to switch to it; the star next to it shows it in the workspace bar or takes it out |
 | **Set Current as Default** | opens this layout from now on |
 | **Load Default Layout** | goes back to the default |

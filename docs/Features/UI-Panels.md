@@ -12,7 +12,7 @@ The editor is one window: menus at the top, panels in the middle, the workspace 
 ## Try it
 
 1. Click **Audio** in the workspace bar at the bottom. The panels rearrange for sound work. Click **Video** to come back.
-2. Drag a panel tab and drop it on another place: the edge of a panel, the middle, or next to other tabs.
+2. Press and hold a panel tab for half a second until it lifts, then drag it to another place: the edge of a panel, the middle, or next to other tabs.
 3. Click the **+** at the end of a tab bar and choose a panel to add.
 4. For a guided first look, choose **Info → Tutorials → Workspace Tour**.
 

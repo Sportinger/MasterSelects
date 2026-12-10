@@ -22,16 +22,16 @@ There is no password. If the email has no account yet, one is created. Three sma
 Click the gold credits pill or your initial to open **Account**. It shows your name and email, your credits big in gold and your plan next to them, with the state of your subscription.
 
 - **Get more credits** opens the plans. It is the one blue button.
-- **Gift code** opens a field for a six-digit gift code. A gift link opens it already filled in.
+- **Gift code** opens a field for a six-digit gift code. A gift link opens it already filled in. MasterSelects does not hand out gift codes at the moment, so the field only takes codes you already have.
 - **Billing** opens the payment portal. It appears once you have paid for something.
-- **Usage** lists your recent AI runs and what they cost.
+- **Usage** lists your AI use per feature: how many runs and how many credits.
 - **Sign out** sits at the bottom. A guest sees **Sign in** there instead.
 
 ## Plans
 
 **Get more credits** in Account opens **Plans**. Four cards show, big and in gold, how many credits each plan gives: Free 400 once, Starter 4,500, Pro 13,500 and Studio 27,000 a month. The price sits below. Pro is highlighted.
 
-1. Click **Choose** on a card. The card turns blue and the button below the cards names what happens, for example **Upgrade to Pro**.
+1. Click **Choose** on a card. The card turns blue and the button below the cards names what happens, for example **Continue with Pro** (**Upgrade to Pro** if you already pay).
 2. For a paid plan, tick the three statements about the Terms and the withdrawal right. Only then the button works and takes you to Stripe.
 3. Signed out, the button says **Sign up** and opens the sign-in window first.
 
@@ -39,11 +39,11 @@ Click the gold credits pill or your initial to open **Account**. It shows your n
 
 ## Share
 
-**Share** opens **People in this project** in the same look. Before a project is shared it asks for your name and **Share project**.
+**Share** opens **People in this project** in the same look. Before a project is shared, it opens **Edit together**: sign in, then type your name and click **Share project**.
 
 - **Invite** walks through three steps: choose the access (Can view, Can comment, Can edit, Can manage), **Copy link**, send it. **New link** makes another one.
 - **People** lists everyone with their initial, who is here now, and their access. Managing people change access or remove someone there.
-- **Keep in the cloud** shows three cards: **Between devices** (free), **Project in the cloud** (the timeline, history and comments; small and cheap) and **Project and media** (with the originals). Each card shows its real monthly price for this project, read from the server. The active card says **On**. **Choose** opens the same confirmation as before: the costs, **I accept these costs**, and for originals **I hold the rights to this material and accept these costs**.
+- **Keep in the cloud** shows three cards: **Between devices** (free), **Project in the cloud** (the timeline, history and comments; small and cheap) and **Project and media** (with the originals). Each card shows its real monthly price for this project, read from the server. The active card says **On**. **Choose** opens the same confirmation as before: the costs, **I accept these costs**, and for originals **I hold the rights to this material and accept these costs**. Only people who can manage the project see **Choose**; **Project and media** comes after **Project in the cloud** and only where media in the cloud is available. **Usage** and **This device** appear once the project is kept in the cloud.
 - **Usage** shows the storage of the project, its previews and its originals, the credits of this and the last month, and the traffic up and down. Traffic says **No charge**: it costs no credits.
 - **This device** says what goes up from here and has two switches, **Upload from this device** and **Download originals here**, plus **Transfers**.
 
