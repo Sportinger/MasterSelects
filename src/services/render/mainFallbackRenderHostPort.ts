@@ -268,7 +268,11 @@ export class MainFallbackRenderHostPort implements RenderHostPort {
     }
 
     const error = describeGPUInitializationFailure(failure);
-    engineStore.setEngineInitFailed(true, error, { setupAdvice: failure !== 'unsupported' || isChromiumBrowser() });
+    // Without the interface only Chrome and Edge keep setup help (WebGPU turned off, Linux flags); a driver is not it.
+    engineStore.setEngineInitFailed(true, error, {
+      setupAdvice: failure !== 'unsupported' || isChromiumBrowser(),
+      missingWebGpu: failure === 'unsupported',
+    });
     log.error('Engine initialization failed', { failure, error });
     return false;
   }

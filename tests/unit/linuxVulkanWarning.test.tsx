@@ -44,7 +44,7 @@ describe('Linux GPU troubleshooting', () => {
     platform('Linux x86_64', 'Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0');
     useEngineStore.getState().setEngineInitFailed(true, describeGPUInitializationFailure('unsupported'));
     expect(useEngineStore.getState().linuxVulkanWarning).toBe(false);
-    expect(useEngineStore.getState().engineInitError).toContain('does not offer WebGPU');
+    expect(useEngineStore.getState().engineInitError).toContain('which this browser does not offer. Open this page in a current Chrome or Edge.');
     expect(isChromiumBrowser()).toBe(false);
     platform('Linux x86_64', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36');
     expect(isChromiumBrowser()).toBe(true);

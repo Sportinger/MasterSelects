@@ -13,6 +13,8 @@ interface PhoneProblem {
   title: string;
   message: string;
   help?: string;
+  /** False when reloading cannot help (no WebGPU in this browser). */
+  reload?: boolean;
 }
 
 function reloadPage() {
@@ -22,6 +24,7 @@ function reloadPage() {
 function usePhoneProblems(): PhoneProblem[] {
   const { status } = usePhoneRuntime();
   const setupAdvice = useEngineStore((s) => s.engineInitSetupAdvice);
+  const missingWebGpu = useEngineStore((s) => s.engineInitMissingWebGpu);
   const problems: PhoneProblem[] = [];
   if (status.bootError) {
     problems.push({ key: `boot:${status.bootError}`, title: 'Project storage problem', message: status.bootError });
@@ -29,9 +32,11 @@ function usePhoneProblems(): PhoneProblem[] {
   if (status.engineError) {
     problems.push({
       key: `engine:${status.engineError}`,
-      title: 'Preview renderer is not working',
+      title: missingWebGpu ? 'This browser has no WebGPU' : 'Preview renderer is not working',
+      reload: !missingWebGpu,
       message: status.engineError,
-      help: setupAdvice
+      // Without the interface the message already says what helps; a reload or the settings do not.
+      help: missingWebGpu ? undefined : setupAdvice
         ? 'Use a current Chrome, Edge or Safari with hardware acceleration turned on, then reload.'
         : 'The renderer stopped during this session. Reload to restart it.',
     });
@@ -65,9 +70,11 @@ export function PhoneBootStatus() {
           <p className="phone-boot-status__detail">{problem.message}</p>
           {problem.help && <p className="phone-boot-status__detail">{problem.help}</p>}
           <div className="phone-boot-status__actions">
-            <button type="button" className="phone-boot-status__button is-primary" onClick={reloadPage}>
-              Reload
-            </button>
+            {problem.reload !== false && (
+              <button type="button" className="phone-boot-status__button is-primary" onClick={reloadPage}>
+                Reload
+              </button>
+            )}
             <button
               type="button"
               className="phone-boot-status__button"

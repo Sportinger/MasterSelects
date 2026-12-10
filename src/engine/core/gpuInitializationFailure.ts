@@ -1,3 +1,5 @@
+import { describeMissingWebGpu } from '../../utils/missingWebGpu';
+
 export type GPUInitializationFailure =
   | 'unsupported'
   | 'adapter_unavailable'
@@ -16,7 +18,8 @@ export function isChromiumBrowser(userAgent: string = navigator.userAgent): bool
 export function describeGPUInitializationFailure(failure: GPUInitializationFailure | null): string {
   switch (failure) {
     case 'unsupported':
-      return 'This browser does not offer WebGPU, which the preview and export need. Use a current Chrome, Edge or Safari.';
+      // Only set when navigator.gpu is missing: the words depend on the browser (missingWebGpu.ts).
+      return describeMissingWebGpu();
     case 'adapter_unavailable':
       return 'The browser could not provide a compatible GPU. Check hardware acceleration and your graphics driver.';
     case 'adapter_timeout':

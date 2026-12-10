@@ -58,7 +58,8 @@ export function PhonePreview() {
   const isEngineReady = useEngineStore((state) => state.isEngineReady);
   const engineInitFailed = useEngineStore((state) => state.engineInitFailed);
   const engineInitError = useEngineStore((state) => state.engineInitError);
-  const engineSetupAdvice = useEngineStore((state) => state.engineInitSetupAdvice);
+  // Without any WebGPU interface the message already names the step that helps; acceleration settings do not.
+  const engineSetupAdvice = useEngineStore((state) => state.engineInitSetupAdvice && !state.engineInitMissingWebGpu);
   const previewQuality = useSettingsStore((state) => state.previewQuality);
   const inMotion = useTimelineStore((state) => state.isPlaying || state.isDraggingPlayhead);
   const resolution = useCompositionResolution();
