@@ -145,5 +145,10 @@ describe('the transfers window', () => {
     const [glb, mp4] = readCloudUploadFiles().files;
     expect(stageText(glb)).toBe('Stays on the devices: originals are not kept in the cloud.');
     expect(stageText(mp4)).toBe('Previews in the cloud; the original stays on the devices.');
+
+    // Originals switched on later: the next pass puts the original up, and the old note goes with its stage.
+    beginUploadFiles([{ id: 'mp4', name: 'clip.mp4' }], true);
+    updateUploadFile('mp4', { stage: 'done', original: true, done: 10, total: 10 });
+    expect(stageText(readCloudUploadFiles().files[0]!)).toBe('In the cloud');
   });
 });
