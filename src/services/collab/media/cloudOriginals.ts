@@ -1,22 +1,17 @@
-import { BLOCK, PART_BLOCKS, partCount, partSize, sealedSize, SEALED_BLOCK } from '../../../collab/media/cloudFormat';
-import { sealBlock, type CloudInfo } from '../../../collab/media/cloudSeal';
+import { partCount, partSize, sealedSize } from '../../../collab/media/cloudFormat';
+import { sealPartBlocks } from '../../../collab/media/cloudBlocks';
+import type { CloudInfo } from '../../../collab/media/cloudSeal';
 import type { MediaFile } from '../../../stores/mediaStore';
 import { completeCloudOriginal, putCloudObject, putCloudPart, startCloudOriginal } from './cloudMediaClient';
 import type { UploadContext } from './cloudUpload';
+import { sealPartOffThread } from './cloudSealWorker';
 import { updateUploadFile } from './cloudUploadFiles';
 
 const MB = 1024 * 1024;
 
 /** Seals part `number` (from 1) of an original: `PART_BLOCKS` blocks, each on its own, back to back. */
-export async function sealPart(file: Blob, fileKey: string, name: string, number: number): Promise<Uint8Array<ArrayBuffer>> {
-  const sealed = sealedSize(file.size), out = new Uint8Array(partSize(sealed, number));
-  const firstBlock = (number - 1) * PART_BLOCKS;
-  const plain = new Uint8Array(await file.slice(firstBlock * BLOCK, Math.min(file.size, (firstBlock + PART_BLOCKS) * BLOCK)).arrayBuffer());
-  for (let at = 0, index = firstBlock; at < plain.length; at += BLOCK, index++) {
-    out.set(sealBlock(fileKey, name, index, plain.subarray(at, Math.min(plain.length, at + BLOCK))), (index - firstBlock) * SEALED_BLOCK);
-  }
-  return out;
-}
+export const sealPart = (file: Blob, fileKey: string, name: string, number: number): Promise<Uint8Array<ArrayBuffer>> =>
+  sealPartBlocks(file, fileKey, name, number);
 
 const minutes = (seconds: number): string =>
   seconds < 90 ? 'about a minute' : seconds < 5400 ? `about ${Math.round(seconds / 60)} min` : `about ${Math.round(seconds / 3600)} h`;
@@ -65,7 +60,7 @@ export async function uploadOriginals(
           });
         };
         if (!(await context.nextPiece(progress))) return;
-        await putCloudPart(room, name, number, await sealPart(file, info.fileKey, name, number));
+        await putCloudPart(room, name, number, await sealPartOffThread(file, info.fileKey, name, number));
         moved += partSize(sealed, number);
         here += partSize(sealed, number);
         updateUploadFile(media.id, { stage: 'original', original: true, done: here, total: sealed });

@@ -441,7 +441,11 @@ acts like one more device of the room: `askAll` asks the devices first and the c
 - **Sealed:** the server never sees names or content. Object names are HMACs under a key from the room key, each
   object is sealed with XChaCha20-Poly1305 and bound to its name and place; a file key per version sits in the info,
   which is sealed with the room key (`src/collab/media/cloudSeal.ts`). Originals are sealed in blocks of 1 MiB, so any
-  range can be read and checked on its own (`cloudOriginalRead.ts`).
+  range can be read and checked on its own (`cloudOriginalRead.ts`). Sealing a part (64 MB) and opening the windows
+  read back run in one worker (`src/workers/cloudSeal.worker.ts`, client `cloudSealWorker.ts`, the pure block code in
+  `src/collab/media/cloudBlocks.ts`), so uploads and downloads do not hold up playback or input. Where no worker
+  starts, the main thread does it in slices of at most 8 ms with a turn for the browser between them, and logs that
+  (`CloudSeal`).
 - **Originals:** only managing people switch them on, after "I hold the rights to this material and accept these
   costs" (POST action `originals`, tier `originals`). They go up as R2 multipart uploads in parts of 64 sealed blocks
   (`PART_BYTES` in `src/collab/media/cloudFormat.ts`, the one place for the part size). The server keeps the parts in
