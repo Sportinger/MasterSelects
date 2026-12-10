@@ -424,6 +424,13 @@ const cases: UndoCase[] = [
   { action: 'set full data levels', run: () => setMediaDataLevels('m1', 'full') },
   { action: 'choose the original as media source', run: () => selectMediaSource('m1', { mode: 'original' }) },
   {
+    action: 'bake depth (the depth video, its thumbnail job and its provenance come and go with it)',
+    run: () => bakeDepthMedia(useMediaStore.getState().files[0]!, 'm1 depth.mp4', {
+      url: 'blob:m1', from: 0, to: 1, fps: 15, edge: 1, smoothing: 0, invert: false,
+      signal: new AbortController().signal, progress: () => {},
+    } as never, () => true),
+  },
+  {
     action: 'annotate a media file',
     run: () => setSourceAnnotations('m1', [{ id: 'n1', text: 'Cue', startTime: 1, endTime: 2 } as never]),
   },
@@ -627,19 +634,6 @@ describe('one Undo step per user action in a repository session', () => {
     expect(event.extra.frames.length).toBeGreaterThan(0);
     for (const frame of event.extra.frames) expect(frame).toMatch(/^[^\s()?]+:\d+:\d+$/);
     expect(JSON.stringify(event)).not.toContain('secret');
-  });
-  it('bakes depth as the import and one step for its provenance, with no write outside an action', async () => {
-    const project = await openProject();
-    resetUnscopedEditorWrites();
-    const revisionsBefore = (await project.userRevisions()).length;
-    const media = await bakeDepthMedia(useMediaStore.getState().files[0]!, 'm1 depth.mp4', {
-      url: 'blob:m1', from: 0, to: 1, fps: 25, edge: 0, smoothing: 0, invert: false,
-      signal: new AbortController().signal, progress: () => {},
-    } as never, () => true);
-    await tick();
-    expect(getUnscopedEditorWrites()).toEqual([]);
-    expect((await project.userRevisions()).slice(revisionsBefore).at(-1)).toBe('Bake depth');
-    expect(useMediaStore.getState().files.find(file => file.id === media.id)?.depthMap).toMatchObject({ sourceMediaId: 'm1', fps: 25 });
   });
   it('corrects a screen recording duration as a background revision: no Undo step, no write outside an action', async () => {
     const project = await openProject();

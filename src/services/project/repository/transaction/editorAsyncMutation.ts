@@ -41,16 +41,30 @@ export function captureEditorAsyncMutation(label: string, targetIsCurrent: () =>
     } finally { depth--; }
   } };
 }
-export function bindEditorAsyncStore<T extends object>(set: (patch: Partial<T> | ((state: T) => Partial<T>)) => void,
+type StoreSet<T> = (patch: Partial<T> | ((state: T) => Partial<T>)) => void;
+/** The store behind a bound getter, for work that outlives the binding (bindEditorAsyncStore, unboundEditorAsyncStore). */
+const unbound = new WeakMap<() => unknown, { set: unknown; get: () => unknown }>();
+export function bindEditorAsyncStore<T extends object>(set: StoreSet<T>,
   get: () => T, binding: EditorAsyncMutation): { set: typeof set; get: typeof get } {
   let last = get();
-  return { set(patch) { if (binding.isCurrent()) binding.run(() => set(patch)); }, get() {
+  const bound = { set(patch: Parameters<StoreSet<T>>[0]) { if (binding.isCurrent()) binding.run(() => set(patch)); }, get() {
     if (binding.isCurrent()) last = get();
     return new Proxy(last, { get(target, key, receiver) {
       const value = Reflect.get(target, key, receiver);
       return typeof value === 'function' ? (...args: unknown[]) => binding.invoke(() => value.apply(target, args)) : value;
     } });
   } };
+  unbound.set(bound.get, { set, get });
+  return bound;
+}
+/**
+ * The plain store behind an async action's bound store, for work the action only starts: thumbnails, waveforms,
+ * proxies. Their results arrive after the action may have committed, when the bound store refuses actions
+ * (AbortError) and drops writes; they write as background revisions of their own instead. Plain stores pass through.
+ */
+export function unboundEditorAsyncStore<T extends object>(set: StoreSet<T>, get: () => T): { set: StoreSet<T>; get: () => T } {
+  const base = unbound.get(get);
+  return base ? { set: base.set as StoreSet<T>, get: base.get as () => T } : { set, get };
 }
 /** Revoke only new URLs from a rejected result; source Files and existing URLs remain untouched. */
 export function discardUnpublishedMedia(file: MediaFile, baseline?: MediaFile): void {
