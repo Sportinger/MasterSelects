@@ -28,7 +28,7 @@ The mask outline shows only while the Masks tab is open.
 | combine several shapes | [Add, Subtract, Intersect](./Masks-Settings.md#mask) |
 | animate the shape | [Animate a mask](./Masks-Settings.md#animate-a-mask) |
 | cut out a moving person automatically | [Roto and segmentation](./Roto-And-Segmentation.md) |
-| follow an object with a mask | [Surface Tracking](./Surface-Tracking.md) |
+| follow an object with a mask | [Track a person or object](./Surface-Tracking-Objects.md) |
 | crop the clip at its edges | **Cropping** in the Transform tab ([The Properties panel](./Properties-Panel.md)) |
 
 ## Find your way
