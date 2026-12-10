@@ -11,7 +11,7 @@ function pointerBlur(event: React.MouseEvent<HTMLButtonElement>): void {
  */
 export function FolderParentControls({ place }: { place: ProjectPlace | null }) {
   const notice = useParentFolderNotice();
-  if (place?.kind !== 'folder' || place.source === 'native-path' || place.source === 'entered-path') return null;
+  if (place?.kind !== 'folder' || place.source === 'native-path' || place.source === 'entered-path' || place.source === 'folder-file') return null;
   if (place.source === 'helper-path') {
     return <span className="save-locations-sub">The path comes from the MasterSelects helper on this computer.</span>;
   }

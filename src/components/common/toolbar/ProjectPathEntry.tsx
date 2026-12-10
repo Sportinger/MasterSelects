@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { checkEnteredPath, removeEnteredPath, saveEnteredPath } from '../../../services/project/enteredProjectPath';
+import { checkEnteredPath, saveEnteredPath } from '../../../services/project/enteredProjectPath';
 import { canAddPath, type ProjectPlace } from '../../../services/project/saveLocations';
-import { openProjectFolderName, openProjectPathKey, sayInPlaceWindow, setPathEntryOpen, usePathEntryOpen } from './parentFolderChoice';
+import { openProjectFolderName, openProjectPathKey, removeOpenProjectPath, sayInPlaceWindow, setPathEntryOpen, usePathEntryOpen } from './parentFolderChoice';
 
 function pointerBlur(event: React.MouseEvent<HTMLButtonElement>): void {
   if (event.detail > 0) event.currentTarget.blur();
@@ -75,7 +75,8 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
   const open = usePathEntryOpen();
   const folderName = openProjectFolderName();
   if (place?.kind !== 'folder') return null;
-  const entered = place.source === 'entered-path' ? place.fullPath ?? '' : null;
+  // A path entered here, or recorded in the folder: both can be changed and removed.
+  const entered = place.source === 'entered-path' || place.source === 'folder-file' ? place.fullPath ?? '' : null;
   if (open && (entered !== null || canAddPath(place))) return <PathField folderName={folderName} initial={entered ?? ''} onDone={() => setPathEntryOpen(false)} />;
   const copy = place.fullPath && (
     <button
@@ -93,7 +94,11 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
   if (entered !== null) {
     return (
       <div className="save-locations-parent">
-        <span className="save-locations-sub">Path as you entered it (MasterSelects cannot check it):</span>
+        <span className="save-locations-sub">
+          {place.source === 'folder-file'
+            ? 'Path as last recorded in this folder (it may be out of date if the folder was moved or copied):'
+            : 'Path as you entered it (MasterSelects cannot check it):'}
+        </span>
         <span className="save-locations-path-full">{entered}</span>
         <div className="save-locations-parent-actions">
           {copy}
@@ -103,9 +108,7 @@ export function ProjectPathEntry({ place }: { place: ProjectPlace | null }) {
             className="save-locations-small"
             onClick={(event) => {
               pointerBlur(event);
-              const key = openProjectPathKey();
-              if (key) removeEnteredPath(key);
-              sayInPlaceWindow('Path removed from this browser. Nothing on disk changed.');
+              void removeOpenProjectPath();
             }}
           >
             Remove

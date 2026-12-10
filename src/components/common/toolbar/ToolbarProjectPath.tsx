@@ -44,6 +44,7 @@ function folderLevels(place: ProjectPlace | null, projectName: string): string[]
 
 function folderWhere(place: ProjectPlace): string {
   if (place.source === 'entered-path') return `Folder: ${place.fullPath} (path as you entered it)`;
+  if (place.source === 'folder-file') return `Folder: ${place.fullPath} (path as last recorded in this folder)`;
   if (place.fullPath) return `Folder: ${place.fullPath}`;
   return `Folder: ${place.segments.join(' / ')} (names only, the browser never shows the full path)`;
 }

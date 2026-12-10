@@ -4,6 +4,7 @@ import { projectParentsVersion, subscribeProjectParents } from '../../../service
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/activeRepositorySession';
 import type { RepositoryLocation } from '../../../services/project/repository/storageWorkerProtocol';
 import { enteredPathKeyOf, enteredPathsVersion, readEnteredPath, subscribeEnteredPaths } from '../../../services/project/enteredProjectPath';
+import { pathFileVersion, readPathFile, subscribePathFile, writePathFile } from '../../../services/project/projectPathFile';
 import { learnProjectPath, onHelperConnected } from '../../../services/project/projectPathFromHelper';
 import { projectPlaceOf, readParentSegments, type ParentLevels, type ProjectPlace } from '../../../services/project/saveLocations';
 
@@ -38,6 +39,21 @@ export function useProjectPlace(): ProjectPlace | null {
   // A path entered or removed anywhere shows at once.
   useSyncExternalStore(subscribeEnteredPaths, enteredPathsVersion, enteredPathsVersion);
   const [helperPath, setHelperPath] = useState<{ handle: FileSystemDirectoryHandle; path: string | null } | null>(null);
+  // The path recorded in the project folder itself, read again whenever it is written or removed.
+  const fileVersion = useSyncExternalStore(subscribePathFile, pathFileVersion, pathFileVersion);
+  const [filePath, setFilePath] = useState<{ handle: FileSystemDirectoryHandle; path: string | null } | null>(null);
+
+  useEffect(() => {
+    if (location?.kind !== 'fsa') return undefined;
+    let current = true;
+    const handle = location.handle;
+    void readPathFile(handle).then((path) => {
+      if (current) setFilePath({ handle, path });
+    });
+    return () => {
+      current = false;
+    };
+  }, [location, fileVersion]);
 
   useEffect(() => {
     if (location?.kind !== 'fsa') return undefined;
@@ -69,13 +85,26 @@ export function useProjectPlace(): ProjectPlace | null {
     };
   }, [location]);
 
-  if (!location) return null;
   const session = getActiveRepositorySession();
-  const enteredKey = location.kind === 'fsa' && session?.location === location ? enteredPathKeyOf(session) : null;
+  const enteredKey = location?.kind === 'fsa' && session?.location === location ? enteredPathKeyOf(session) : null;
+  const enteredPath = enteredKey ? readEnteredPath(enteredKey) : null;
+  const known = location?.kind === 'fsa' && filePath?.handle === location.handle ? filePath : null;
+  const learned = location?.kind === 'fsa' && helperPath?.handle === location.handle ? helperPath.path : null;
+  // A path known here (entered, pasted or from the helper) is recorded in the folder, so every browser on this
+  // computer finds it. Only the tab that writes the project writes there.
+  const record = enteredPath ?? learned;
+  const writable = !!session?.opening.writable;
+  useEffect(() => {
+    if (!known || !record || !writable || known.path === record) return;
+    void writePathFile(known.handle, record);
+  }, [known, record, writable]);
+
+  if (!location) return null;
   return projectPlaceOf(location, {
-    enteredPath: enteredKey ? readEnteredPath(enteredKey) : null,
+    enteredPath,
+    filePath: known?.path ?? null,
     parent: location.kind === 'fsa' && parent?.handle === location.handle ? parent.levels : null,
-    helperPath: location.kind === 'fsa' && helperPath?.handle === location.handle ? helperPath.path : null,
+    helperPath: learned,
     temporary: location.kind === 'opfs' && isBrowserStorageFallbackActive(),
   });
 }
