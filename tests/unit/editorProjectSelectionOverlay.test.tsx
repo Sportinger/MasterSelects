@@ -152,6 +152,12 @@ describe('Editor project selection overlay', () => {
     await waitFor(() => expect(onProjectSelected).toHaveBeenCalled());
   });
 
+  it('offers Import .msproj on the first screen in browser storage too', () => {
+    mocks.resolveProjectRootMode.mockReturnValue('opfs');
+    render(<EditorProjectSelectionOverlay onProjectSelected={() => undefined} />);
+    expect(screen.getByRole('button', { name: /Import \.msproj/i })).toBeEnabled();
+  });
+
   it('tells a folder project and its kept temporary copy apart and lists the folder project first', () => {
     mocks.getRecentProjects.mockReturnValue([
       { backend: 'opfs', id: 'temporary', path: 'Show', store: 'indexeddb', lastOpenedAt: new Date('2026-10-21T12:00:00Z').getTime(), name: 'Show' },
