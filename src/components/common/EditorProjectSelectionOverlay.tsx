@@ -236,6 +236,26 @@ export function EditorProjectSelectionOverlay({
     }
   };
 
+  const importArchiveBox = (
+    <button
+      className="editor-project-box is-existing"
+      data-testid="editor-project-import-archive"
+      disabled={busyAction !== null}
+      type="button"
+      onPointerUp={(event) => event.currentTarget.blur()}
+      onClick={() => archiveInputRef.current?.click()}
+    >
+      <span className="editor-project-box-icon">
+        <IconFileImport aria-hidden="true" />
+      </span>
+      <span className="editor-project-box-copy">
+        <strong>{busyAction === 'archive' ? 'Importing…' : 'Import .msproj'}</strong>
+        <small>Exported project archive</small>
+      </span>
+      <IconArrowRight aria-hidden="true" />
+    </button>
+  );
+
   const handleResumePending = async () => {
     if (busyAction) return;
     setBusyAction('resume');
@@ -362,35 +382,7 @@ export function EditorProjectSelectionOverlay({
               {storedProjects.length === 0 && (
                 <div className="editor-project-empty">No stored projects</div>
               )}
-              <button
-                className="editor-project-box is-existing"
-                disabled={busyAction !== null}
-                type="button"
-                onPointerUp={(event) => event.currentTarget.blur()}
-                onClick={() => archiveInputRef.current?.click()}
-              >
-                <span className="editor-project-box-icon">
-                  <IconFileImport aria-hidden="true" />
-                </span>
-                <span className="editor-project-box-copy">
-                  <strong>{busyAction === 'archive' ? 'Importing…' : 'Import .msproj'}</strong>
-                  <small>Exported project archive</small>
-                </span>
-                <IconArrowRight aria-hidden="true" />
-              </button>
-              <input
-                accept=".msproj"
-                aria-hidden="true"
-                hidden
-                ref={archiveInputRef}
-                tabIndex={-1}
-                type="file"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = '';
-                  if (file) void handleImportArchive(file);
-                }}
-              />
+              {importArchiveBox}
               <button
                 className="editor-project-cancel"
                 disabled={(busyAction !== null && busyAction !== 'archive') || cancellingArchive}
@@ -460,6 +452,8 @@ export function EditorProjectSelectionOverlay({
                 </span>
                 <IconArrowRight aria-hidden="true" />
               </button>
+              {/* With folder access "Open existing" picks a folder, so the archive import must be offered here too. */}
+              {storageMode === 'fsa' && importArchiveBox}
               {orderRecentProjectsForChoice(recentProjects, fallbackActive).map((project, index) => {
                 // The same name can exist as a folder project and as a kept temporary copy.
                 const location = recentProjectLocation(project, fallbackActive);
@@ -495,7 +489,34 @@ export function EditorProjectSelectionOverlay({
               Confirm the folder of “{recoveringProject}” in the folder dialog: it was moved, or the browser lost its saved access.
             </p>
           )}
-          {error && <p className="editor-project-error" role="alert">{error}</p>}
+          {storedProjects === null && busyAction === 'archive' && (
+            <button
+              className="editor-project-cancel"
+              disabled={cancellingArchive}
+              type="button"
+              onPointerUp={(event) => event.currentTarget.blur()}
+              onClick={() => {
+                setCancellingArchive(true);
+                archiveImportAbort.current?.abort();
+              }}
+            >
+              {cancellingArchive ? 'Cancelling import…' : 'Cancel import'}
+            </button>
+          )}
+                    {error && <p className="editor-project-error" role="alert">{error}</p>}
+          <input
+            accept=".msproj"
+            aria-hidden="true"
+            hidden
+            ref={archiveInputRef}
+            tabIndex={-1}
+            type="file"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = '';
+              if (file) void handleImportArchive(file);
+            }}
+          />
           {pendingProjectName !== null && <InstallAppHint className="editor-project-install-hint" />}
         </div>
       </section>

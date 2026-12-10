@@ -412,6 +412,8 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   `account_required`) or no connection. Everything else stays with its row and the other files go on
   (`fileOnlyProblem` in `cloudOriginals.ts`). Where the project keeps originals, the window counts them ("57 of 139
   originals in the cloud", `originalsLine` in the summary).
+  The window and the "Copied into project" notice sit above the workspace bar at the bottom: both measure what is
+  below them (`useBottomSpace`, CSS variables `--workspace-bar-space` and `--load-progress-space`).
 - **A preview that cannot be made** stops only its file: the file says "Preview could not be made", the window says
   "A preview of <file> could not be made at 0:46. The other files continue.", and the raw error goes to the log
   (`CloudUpload`). The info of that file is up, so its original still goes up; the other files, the analyses and the
