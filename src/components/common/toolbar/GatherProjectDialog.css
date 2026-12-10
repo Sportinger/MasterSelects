@@ -1,14 +1,66 @@
 @layer overlays {
+  .gather-modes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .gather-mode {
     display: flex;
     gap: 14px;
     align-items: flex-start;
+    color: var(--ms-menu-text);
+    font: inherit;
+    text-align: left;
   }
 
-  .gather-mode > div {
+  button.gather-mode {
+    cursor: pointer;
+  }
+
+  button.gather-mode:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .gather-mode.is-selected {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .gather-mode > div,
+  .gather-mode > span {
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+
+  .gather-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .gather-choice .ms-menu-pill {
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .gather-mode:focus,
+  .gather-choice .ms-menu-pill:focus {
+    outline: none;
+  }
+
+  .gather-mode:focus-visible,
+  .gather-choice .ms-menu-pill:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .gather-collect-list li strong {
+    overflow-wrap: anywhere;
   }
 
   .gather-mode strong {
@@ -85,6 +137,12 @@
 
   .gather-actions {
     justify-content: flex-end;
+  }
+
+  @media (max-width: 560px) {
+    .gather-modes {
+      grid-template-columns: 1fr;
+    }
   }
 
   .ms-menu-dialog .ms-menu-link:disabled {

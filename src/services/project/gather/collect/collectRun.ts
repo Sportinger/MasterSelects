@@ -51,7 +51,7 @@ export interface CollectPorts {
   switchMedia(entry: CollectPlanEntry): Promise<void>;
   saveProject(): Promise<void>;
   /** Size and change time of the source now, or null when it is gone. */
-  statSource(entry: CollectPlanEntry): Promise<{ size: number; lastModified: number } | null>;
+  statSource(entry: CollectJournalEntry): Promise<{ size: number; lastModified: number } | null>;
   removeSource(entry: CollectPlanEntry): Promise<SourceRemoval>;
 }
 

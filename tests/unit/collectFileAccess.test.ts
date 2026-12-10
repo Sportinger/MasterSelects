@@ -2,49 +2,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { chainRemovers, fileHandleRemover, folderRemover, helperRemover, projectFolderJournal, projectFolderTarget, requestRemovalAccess } from '../../src/services/project/gather/collect/collectFileAccess';
 import type { CollectPlanEntry } from '../../src/services/project/gather/collect/collectPlan';
+import { asDir, MockDirectory, MockFile } from '../helpers/mockFsaHandles';
 
-// Mock File System Access handles: a folder tree in memory with per-handle permissions.
-class MockFile {
-  kind = 'file' as const; bytes = new Uint8Array(); permission: PermissionState; removed = false; name: string; parent: MockDirectory;
-  remove?: () => Promise<void>;
-  constructor(name: string, parent: MockDirectory, permission: PermissionState = 'granted', removable = true) {
-    this.name = name; this.parent = parent; this.permission = permission;
-    if (removable) this.remove = async () => { this.parent.entries.delete(this.name); this.removed = true; };
-  }
-  async getFile() { return new File([this.bytes.slice()], this.name); }
-  async createWritable() {
-    const parts: Uint8Array[] = [];
-    const store = (bytes: Uint8Array) => { this.bytes = bytes; };
-    return { async write(chunk: Uint8Array) { parts.push(chunk.slice()); }, async close() { store(new Uint8Array(await new Blob(parts).arrayBuffer())); }, async abort() {} };
-  }
-  async queryPermission() { return this.permission; }
-  async requestPermission() { return this.permission === 'prompt' ? 'granted' : this.permission; }
-}
-class MockDirectory {
-  kind = 'directory' as const; entries = new Map<string, MockFile | MockDirectory>(); name: string; permission: PermissionState; asked = 0;
-  constructor(name: string, permission: PermissionState = 'granted') { this.name = name; this.permission = permission; }
-  async getDirectoryHandle(name: string, options?: { create?: boolean }) {
-    let entry = this.entries.get(name);
-    if (!entry && options?.create) { entry = new MockDirectory(name); this.entries.set(name, entry); }
-    if (!(entry instanceof MockDirectory)) throw new DOMException('missing', entry ? 'TypeMismatchError' : 'NotFoundError');
-    return entry;
-  }
-  async getFileHandle(name: string, options?: { create?: boolean }) {
-    let entry = this.entries.get(name);
-    if (!entry && options?.create) { entry = new MockFile(name, this); this.entries.set(name, entry); }
-    if (!(entry instanceof MockFile)) throw new DOMException('missing', entry ? 'TypeMismatchError' : 'NotFoundError');
-    return entry;
-  }
-  async removeEntry(name: string) {
-    if (this.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError');
-    if (!this.entries.delete(name)) throw new DOMException('missing', 'NotFoundError');
-  }
-  async queryPermission() { return this.permission; }
-  async requestPermission() { this.asked += 1; return this.permission === 'prompt' ? (this.permission = 'granted') : this.permission; }
-}
 const entry = { entryId: 'e1', mediaIds: ['m1'], names: ['Clip'], sourceKey: '/footage/clip.mov', sourceLabel: '/footage/clip.mov', location: 'outside',
   target: 'Raw/clip.mov', bytes: 3, identity: { hash: 'sha256:x', length: 3 }, action: 'move', renamed: false } as CollectPlanEntry;
-const asDir = (directory: MockDirectory) => directory as unknown as FileSystemDirectoryHandle;
 
 describe('collect file access on File System Access handles', () => {
   it('writes into nested project folders, reads back and removes a target', async () => {
