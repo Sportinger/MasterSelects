@@ -2,7 +2,7 @@
 
 A layout for grading: the picture large, the clips in a row, the controls and scopes below. Choose **Color** in the workspace bar at the bottom of the editor. First steps: [Color Correction](./Color-Correction.md).
 
-<!-- picture pending: kind=editor-shot; shows=the whole Color workspace with the panel bar at the top, Preview, Color Nodes, the Clips strip, the Mini Timeline, Color Controls and Scopes; callouts=1 panel bar, 2 Clips, 3 Mini Timeline, 4 Color Controls, 5 Scopes; state=a project with five graded stage clips on two video tracks, Color workspace open, the third clip selected, Primaries chosen in Color Controls, Parade in Scopes; caption=1 — The panel bar opens and closes panels. 2 — Clips: one tile per clip. 3 — Mini Timeline. 4 — Color Controls. 5 — Scopes. -->
+<!-- picture pending: kind=editor-shot; shows=the whole Color workspace with the panel bar at the top, Preview, Color Nodes, the Clips strip, the Mini Timeline, Color Controls and Scopes; callouts=1 Clips, 2 Mini Timeline, 3 Color Nodes, 4 Color Controls, 5 Scopes; state=a project with five graded stage clips on two video tracks, Color workspace open, the third clip selected, Primaries chosen in Color Controls, Parade in Scopes; caption=1 — Clips: one tile per clip. 2 — Mini Timeline. 3 — Color Nodes. 4 — Color Controls. 5 — Scopes. -->
 
 Everything here edits the same grade as the **Color** tab and the **Color** card in Properties. Switching between workspaces does not stop playback.
 
@@ -20,7 +20,7 @@ The row of icons under the main toolbar opens and closes panels. The project nam
 
 **Properties: Effects** – the Properties panel, open on the Effects tab with the **Color** card.
 
-**LUTs** and **Export** are shown greyed: they have no function here yet.
+**LUTs** and **Export** are greyed and cannot be used.
 
 The Preview always stays open. Panels opened from the bar share the upper row with it.
 
@@ -46,11 +46,11 @@ Right-click a tile for its menu. It selects the clip without moving the playhead
 
 ## Mini Timeline
 
-The video tracks as thin bars, without names or pictures, so the whole edit fits in a few lines. Drag its playhead to move through the edit; click a bar to select its clip and jump to its start. It grows by one row for every video track, so no track is hidden.
+The video tracks as thin bars, labelled V1, V2 and so on, with a time ruler but without clip names or pictures, so the whole edit fits in a few lines. Drag its playhead to move through the edit; click a bar to select its clip and jump to its start. It grows by one row for every video track, so no track is hidden.
 
 ## Color Controls
 
-The wheels, exposure and curves of the selected clip, as in the Color tab: [Primaries, exposure and curves](./Color-Controls.md). Open it more than once to see, say, Primaries and Custom Curves side by side. In a narrow panel the wheels stack in two columns, then in one.
+**Color Controls** – the wheels, exposure and curves of the selected clip, as in the Color tab: [Primaries, exposure and curves](./Color-Controls.md). Open it more than once to see, say, Primaries and Custom Curves side by side. In a narrow panel the wheels stack in two columns, then in one.
 
 ## Scopes
 
@@ -73,7 +73,7 @@ The **Scopes** button in Color Controls brings this panel to the front, the **Ke
 
 To match one shot to another, keep a still of the good one beside the live picture.
 
-<!-- picture pending: kind=editor-shot; shows=the Preview with a colour reference in Wipe mode: the reference on the left of the line, the live picture on the right, and the reference bar with Wipe, Side by side, the swap button, Hide and ×; callouts=1 Wipe, 2 Side by side, 3 Hide, 4 the wipe line; state=two stage clips from different cameras, Set as Color Reference on the first, playhead in the second, Wipe chosen; caption=1 — Wipe. 2 — Side by side. 3 — Hide. 4 — Drag the line. -->
+<!-- picture pending: kind=editor-shot; shows=the Preview with a colour reference in Wipe mode: the reference on the left of the line, the live picture on the right, and the reference bar with Wipe, Side by side, the swap button, Hide and ×; callouts=1 Wipe, 2 Side by side, 3 ⇄, 4 Hide, 5 ×; state=two stage clips from different cameras, Set as Color Reference on the first, playhead in the second, Wipe chosen; caption=1 — Wipe: drag the line. 2 — Side by side. 3 — ⇄ swaps the sides. 4 — Hide. 5 — × removes the reference. -->
 
 1. Right-click the shot you want to match on the timeline and choose **Set as Color Reference**. The editor keeps a still of it with all grades and effects: at the playhead when the playhead is inside the clip, otherwise from its middle.
 2. Go to the shot you are grading. The Preview shows both.
@@ -88,7 +88,11 @@ To match one shot to another, keep a still of the good one beside the live pictu
 
 **×** – removes the reference.
 
-The reference is not saved with the project. Scopes keep measuring the live picture only.
+## Limits
+
+- The colour reference is not saved with the project; set it again after a reload.
+- Scopes measure the live picture only, never the reference.
+- Clips and Mini Timeline show video tracks only.
 
 ## Technical details
 

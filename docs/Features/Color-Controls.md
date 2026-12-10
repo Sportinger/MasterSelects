@@ -14,13 +14,13 @@ Some rows appear only when they matter.
 
 **Whole camera** – shows on a video clip whose file is used by at least two clips. Switch it on and every clip of that file follows this clip's look. Outside a multicam edit it reads **All clips of this file**. Off by default. More: [One look for a whole camera](./Color-Nodes.md#one-look-for-a-whole-camera).
 
-**Superwhites** – shows on MXF camera files (AVC-Intra, AVC Long GOP, DNxHD and MPEG-2). Bright faces under a spot often carry detail above normal white, and the normal reading cuts it off. Switch it on and the whole file is read in full range, so the grade can bring that detail back; then set black and highlights in the grade. It applies to every clip of the file and to the export. Off by default.
+**Superwhites** – a switch for MXF camera files whose highlights lie above normal white. This part is built, but not switched on yet on masterselects.com.
 
 **Group** – shows on an adjustment layer that shares its grade with other adjustment layers of the same label colour on the same track. It tells you how many share it. Use a layer on another track to grade one clip alone.
 
 **Correction node** – which correction the controls below change, when the clip has several ([Nodes and versions](./Color-Nodes.md)). The list is greyed while there is only one.
 
-**The tool row** picks what the panel shows: **Primaries**, **Exposure** or **Custom Curves**. The other tools in the row are greyed out and have no function yet. At the right end, **Keyframes** opens the colour keyframes of the clip and **Scopes** opens the scopes ([Scopes](./Color-Workspace.md#scopes)).
+**Primaries**, **Exposure** and **Custom Curves** – the row of tool icons picks which controls the panel shows. The other icons in the row are greyed and cannot be used. At the right end, **Keyframes** opens the colour keyframes of the clip and **Scopes** opens the scopes ([Scopes](./Color-Workspace.md#scopes)).
 
 ### Primaries
 
@@ -30,27 +30,27 @@ Four colour wheels in the middle, single values above and below. Every number ca
 
 **Temp** – warmer or cooler. Positive values add orange, negative values add blue. Around 10–20 is a clear but natural shift. −100 to 100, default 0.
 
-**Tint** – green or magenta. Positive values add green, negative values magenta. Use it against the green cast of some stage lights. −100 to 100, default 0.
+**Tint** – green or magenta. Positive values add green, negative values magenta. −10 to −20 takes away the green cast of some stage lights. −100 to 100, default 0.
 
 **Contrast** – spreads the tones apart around **Pivot**: above 1 darker shadows and brighter highlights, below 1 a flatter picture. 1.1–1.3 gives a gentle punch. 0 to 3, default 1.
 
 **Pivot** – the brightness that **Contrast** leaves alone. Lower it to keep dark scenes from going black. 0 to 1, default 0.5.
 
-**Mid/Detail** – shown, but it has no function yet.
+**Mid/Detail** – shown greyed; it cannot be used.
 
-**The four wheels** each have the same parts. Drag the dot in the wheel towards a colour to tint that range; drag the ring around the wheel, or the slider below it, to make the range brighter or darker. The numbers below show the brightness (**Y**) and the three colour channels (**R**, **G**, **B**). The diamond in the wheel's title sets keyframes for all four values at once; each number also has its own diamond. The two round buttons in the title, or a double-click in the wheel, bring the wheel back to neutral.
+**Lift**, **Gamma**, **Gain** and **Offset** – the four wheels have the same parts. Drag the dot in the wheel towards a colour to tint; drag the ring around the wheel, or the slider below it, to make the picture brighter or darker. The numbers below show the brightness (**Y**) and the three colour channels (**R**, **G**, **B**); Offset shows only R, G and B. The diamond in the wheel's title sets keyframes for all four values at once; each number also has its own diamond. The two round buttons in the title, or a double-click in the wheel, bring the wheel back to neutral.
 
-**Lift** – the dark parts of the picture. Raise it to open up shadows, lower it for deeper blacks; pull its dot towards blue for cool shadows. It shifts the whole picture a little, most visible in the darks. −0.5 to 0.5 per channel, default 0.
+**Lift** – adds to or takes from every tone by the same amount. That changes the dark parts most, relative to their brightness, so use it for the shadows: 0.02–0.05 opens them up, a negative value deepens blacks, its dot towards blue gives cool shadows. It works like Offset with a larger range. −0.5 to 0.5 per channel, default 0.
 
-**Gamma** – the mid tones, where faces usually sit. Black stays black and the brightest parts move least. The wheel shows 0 for unchanged; −1.14 to 1, default 0.
+**Gamma** – the mid tones, where faces usually sit. Black and full white stay where they are. 0.1–0.2 brightens faces noticeably. The wheel shows 0 for unchanged; −1.14 to 1, default 0.
 
-**Gain** – the bright parts. It multiplies the picture, so black stays black. Pull its dot towards orange for warm highlights. 0 to 8, default 1.
+**Gain** – the bright parts. It multiplies the picture, so black stays black. 1.1–1.2 lifts dull highlights; pull its dot towards orange for warm highlights. 0 to 8, default 1.
 
-**Offset** – moves all tones together, dark and bright alike. Good for a quick overall colour balance. The wheel shows 25 for unchanged; 0 to 50, default 25.
+**Offset** – moves all tones together, dark and bright alike. A step of 1–3 is enough for an overall colour balance. The wheel shows 25 for unchanged; 0 to 50, default 25.
 
-**Color Boost** – adds saturation to the dull colours and leaves already strong ones alone, so skin does not go orange. −100 to 100, default 0.
+**Color Boost** – adds saturation to the dull colours and leaves already strong ones alone, so skin does not go orange. 20–40 freshens a flat picture. −100 to 100, default 0.
 
-**Shadows** – brightens or darkens the dark tones below mid grey. Black itself and the bright half stay as they are, and colours keep their hue. −100 to 100, default 0.
+**Shadows** – brightens or darkens the dark tones below mid grey. Black itself and the bright half stay as they are, and colours keep their hue. 20–40 opens up a dark stage. −100 to 100, default 0.
 
 **Highlights** – lower it to bring back bright areas: at −100 even overexposed parts stay below white. Raise it to stretch the bright range. Colours keep their hue. −100 to 100, default 0.
 
@@ -58,7 +58,7 @@ Four colour wheels in the middle, single values above and below. Every number ca
 
 **Hue** – turns every colour around the colour circle: red goes towards yellow or magenta. Small steps help against a wrong cast; big steps make unreal colours. 0 to 100, default 50 (unchanged).
 
-**Lum Mix** – shown, but it has no function yet.
+**Lum Mix** – shown greyed; it cannot be used.
 
 ### Exposure
 
@@ -91,10 +91,9 @@ The curves belong to the correction chosen under **Correction node**.
 ## Limits
 
 - A clip renders at most eight corrections.
-- The grade works in the normal 0–1 range: what is clipped to white after the grade stays white. For camera highlights above white, use **Superwhites**.
+- The grade works in the normal range from black to white: what is clipped to white stays white.
 - The grade of a clip changes only that clip. To grade several clips at once, grade an adjustment layer above them, use **Whole camera** or copy the colour.
-- Undo takes back one whole drag, reset or curve change at a time.
 
 ## Technical details
 
-The Color tab shows some values on a different scale than the stored grade: Temp, Tint, Color Boost, Shadows and Highlights are shown ×100, Saturation ×50, Hue as 0–100 for −180° to 180°, Offset as 25 ± 100 × the value, Gamma as (value − 1) × 1.27. The **Color** card in the Effects tab and the AI tools use the stored values (Saturation 1 is unchanged). More: [Color grading internals](./Color-Internals.md).
+The Color tab shows some values on a different scale than the stored grade: Temp, Tint, Color Boost, Shadows and Highlights are shown ×100, Saturation ×50, Hue as 0–100 for −180° to 180°, Offset as 25 ± 100 × the value, Gamma as (value − 1) × 1.27. The **Color** card in the Effects tab and the AI tools use the stored values (Saturation 1 is unchanged). Undo takes back one whole drag, reset or curve change at a time. More: [Color grading internals](./Color-Internals.md).

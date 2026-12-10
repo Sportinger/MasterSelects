@@ -2,7 +2,7 @@
 
 Color correction changes the light and colour of a clip: brighter faces, a warmer stage, a cooler night, or two cameras that look like one.
 
-<!-- picture pending: kind=editor-shot; shows=the Color tab of a video clip with the Primaries surface, four colour wheels and the graded clip in the Preview; callouts=1 Color tab, 2 Primaries, 3 Lift, 4 Gain, 5 Saturation; state=a stage clip on the timeline and selected, Properties → Color open, Primaries chosen, Gain pulled slightly warm and Saturation at 60; caption=1 — Color tab. 2 — Primaries. 3 — Lift: the shadows. 4 — Gain: the highlights. 5 — Saturation. -->
+<!-- picture pending: kind=editor-shot; shows=the Color tab of a video clip with the Primaries surface, four colour wheels and the graded clip in the Preview; callouts=1 Color, 2 Primaries, 3 Lift, 4 Gain, 5 Saturation; state=a stage clip on the timeline and selected, Properties → Color open, Primaries chosen, Gain pulled slightly warm and Saturation at 60; caption=1 — Color: the tab in Properties. 2 — Primaries. 3 — Lift: the shadows. 4 — Gain: the highlights. 5 — Saturation. -->
 
 Every grade lives on its clip. It moves, trims and saves with the clip, and the export shows exactly what the preview shows.
 
@@ -33,9 +33,13 @@ To compare, switch off the **Color** card in the **Effects** tab: the clip shows
 
 ## Find your way
 
-- **Color tab** in **Properties**: the wheels, exposure and curves of one clip.
-- **Color** card in the **Effects** tab: the same grade as a list of corrections, with versions and windows. Effects before and after the card see the picture before and after the grade.
-- **Color** workspace in the workspace bar: preview, clips, nodes, controls and scopes side by side.
+The same grade shows in three places: the **Color** tab in Properties, the **Color** card in the **Effects** tab, and the **Color** workspace. Effects above the card see the picture before the grade, effects below it after.
+
+| I want to… | Page |
+|---|---|
+| know what a wheel or slider does | [Primaries, exposure and curves](./Color-Controls.md) |
+| work with corrections, versions and windows | [Nodes, versions and windows](./Color-Nodes.md) |
+| grade with preview, clips and scopes side by side | [The Color workspace](./Color-Workspace.md) |
 
 The grade can also be keyframed ([Keyframes](./Keyframes.md)) and driven by a MIDI controller or by nodes ([Parameter sources](./Node-Parameter-Sources.md)). The colour effects (Levels, Hue Shift and more) are separate tools: [Color effects](./Effects-Color.md).
 

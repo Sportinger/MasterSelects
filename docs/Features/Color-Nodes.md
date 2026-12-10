@@ -6,11 +6,13 @@ A grade can hold several corrections, each with its own job, and several looks t
 
 Split a grade into small steps, such as "Camera match", "Faces" and "Look". Each step can be switched off on its own, so you see what it does.
 
-## The Color card
+## Options
+
+### The Color card
 
 The **Effects** tab in **Properties** shows the grade as the **Color** card, next to the clip's other effects.
 
-**On/off** – switches the whole grade off and on. Off shows the clip without colour correction.
+**Bypass Color** – the on/off button in the card's header; it switches the whole grade off and on. Off shows the clip without colour correction.
 
 **Nodes** – opens the colour graph of the clip in the **Nodes** panel ([The graph](#the-graph)).
 
@@ -26,9 +28,9 @@ Each correction is a section of the card, named in its header.
 
 **Window** – limits the correction to a shape: [Windows](#windows).
 
-**The value rows** – every value of the correction, grouped as **Tone**, **Levels**, **Creative**, **Balance**, one group per wheel and **Window**. They are the same values as in the Color tab, on their stored scale: Saturation 1 is unchanged here, 50 in the Color tab. Each row has a keyframe diamond and can be driven by a node ([Parameter sources](./Node-Parameter-Sources.md)); a driven value is locked in the Color tab.
+**Tone**, **Levels**, **Creative**, **Balance**, **Wheels / Lift** … **Wheels / Offset** and **Window** – every value of the correction as a number row. They are the values of the Color tab with their plain names and scale: **Vibrance** is Color Boost, **Black** and **White** are Black Point and White Point, and Saturation 1 is unchanged here (50 in the Color tab). Each row has a keyframe diamond and can be driven by a node ([Parameter sources](./Node-Parameter-Sources.md)); a driven value is locked in the Color tab.
 
-**On/off** in the header – bypasses this correction only.
+**Bypass** in the correction's header – switches this correction off and on.
 
 **×** in the header – removes the correction. The last one cannot be removed; switch it off instead.
 
@@ -44,7 +46,7 @@ A version is a complete look of the clip: its corrections and their values. Keep
 
 **Copy** – makes a new version from the one shown, named "… copy", and switches to it.
 
-**Delete** – removes the version shown. Clips showing it switch to another one.
+**Delete** – removes the version shown. Clips showing it switch to another one. Greyed while there is only one version.
 
 **Version name** – renames the version shown.
 
@@ -54,27 +56,27 @@ Keyframes of colour values belong to their version.
 
 A window limits a correction to an ellipse or a box, like a light that only falls on one place. Two corrections with the same window make a local grade: one brightens the performer inside, the other darkens the stage outside.
 
-<!-- picture pending: kind=doc-clip-operation; shows=choosing Ellipse in a correction's Window row, then dragging the ellipse in the Preview onto a face and pulling its right handle wider; callouts=1 Ellipse, 2 the window outline, 3 the right handle; state=a stage clip selected, Properties → Effects, Color card expanded with one correction, Exposure of that correction at +0.5 so the window shows clearly; caption=1 — Ellipse. 2 — Drag inside the outline to move the window. 3 — The right handle sets its width. -->
+<!-- picture pending: kind=doc-clip-operation; shows=choosing Ellipse in a correction's Window row, then dragging the ellipse in the Preview onto a face and pulling its right handle wider; callouts=; state=a stage clip selected, Properties → Effects, Color card expanded with one correction, Exposure of that correction at +0.5 so the window shows clearly; caption=Choose Ellipse, drag the window onto the face, widen it with the right handle. -->
 
 **Whole**, **Ellipse**, **Rect** – the shape. **Whole** corrects the entire picture and is the default. Choosing a shape shows the window in the Preview.
 
 **Invert** – corrects everything outside the window instead of inside. Off by default.
 
-**The eye** at the right of the row shows or hides the outline in the Preview. Your choice is remembered in this browser.
+**Show window outline** – the eye at the right of the row shows or hides the outline in the Preview. Your choice is remembered in this browser.
 
-**In the Preview**, a solid line marks the edge and dashed lines mark where the soft edge starts and ends. Drag inside the window or its centre point to move it, the right handle to change the width and the lower handle to change the height. The label "corrects inside ⇄ invert" switches **Invert**. Windows of several corrections that sit in the same place move together. The outline is hidden while you edit masks in the **Masks** tab.
+In the Preview, a solid line marks the edge and dashed lines mark where the soft edge starts and ends. Drag inside the window or its centre point to move it, the right handle to change the width and the lower handle to change the height. The label "corrects inside ⇄ invert" switches **Invert**. Windows of several corrections that sit in the same place move together. The outline is hidden while you edit masks in the **Masks** tab.
 
 The **Window** value group holds the same settings as numbers:
 
-**Shape** – 0 whole picture, 1 ellipse, 2 box. Default 0.
+**Shape (0 off, 1 ellipse, 2 box)** – 0 whole picture, 1 ellipse, 2 box. Default 0.
 
-**Center X** and **Center Y** – the middle of the window in the clip's own picture, before its transform: 0 is the left or top edge, 1 the right or bottom edge. A clip turned by 180° therefore has its window mirrored. −0.5 to 1.5, default 0.5.
+**Center X** and **Center Y** – the middle of the window in the clip's own picture, before its transform: 0 is the left or top edge, 1 the right or bottom edge. The window turns and moves with the clip, so it stays on the same part of the picture. −0.5 to 1.5, default 0.5.
 
 **Width** and **Height** – the size, as a share of the picture. 0.01 to 3, default 0.5.
 
 **Softness** – how gently the correction fades at the edge. 0 is a hard cut. 0 to 1, default 0.3.
 
-**Outside** – 0 corrects inside, 1 outside. Default 0.
+**Outside (0 in, 1 out)** – 0 corrects inside, 1 outside. Default 0.
 
 All window values can be keyframed, so a window can follow a performer. While a window is animated, dragging it in the Preview sets keyframes at the playhead.
 
@@ -109,7 +111,7 @@ An adjustment layer shares its grade the same way with every adjustment layer of
 
 ## The graph
 
-<!-- picture pending: kind=graph-shot; shows=the colour graph of a clip in the Color Nodes panel: Input, two Primaries nodes in a row and Output, with the Add color node list above; callouts=1 Input, 2 Primaries, 3 Output, 4 Add color node; state=Color workspace, a stage clip selected, its grade with two corrections wired Input → Primaries → Primaries → Output; caption=1 — Input: the clip's picture. 2 — Primaries: one correction. 3 — Output: what the clip shows. 4 — Add color node. -->
+<!-- picture pending: kind=graph-shot; shows=the colour graph of a clip in the Color Nodes panel: Input, two Primaries nodes in a row and Output, with the Add color node list above; callouts=1 Input, 2 Primaries, 3 Output, 4 Add color node…; state=Color workspace, a stage clip selected, its grade with two corrections wired Input → Primaries → Primaries → Output; caption=1 — Input: the clip's picture. 2 — Primaries: one correction. 3 — Output: what the clip shows. 4 — Add color node…. -->
 
 The graph shows the order of the corrections. Open it with **Nodes** on the Color card, or in the **Color Nodes** panel of the Color workspace. A new grade starts as **Input** → **Primaries** → **Output**.
 

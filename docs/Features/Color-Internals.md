@@ -6,18 +6,18 @@ For developers and agents. User docs: [Color Correction](./Color-Correction.md),
 
 <figure class="docs-shot docs-diagram">
 <svg viewBox="0 0 640 220" role="img" aria-labelledby="color-internals-flow-title">
-<title id="color-internals-flow-title">The clip's ColorCorrectionState is edited by the Color tab, the Color card, the Color Nodes graph and the AI tools. Layer building interpolates keyframes and parameter sources and compiles a RuntimeColorGrade, which the ColorPipeline applies on the GPU before the compositor.</title>
+<title id="color-internals-flow-title">The clip's ColorCorrectionState is edited by the Color tab, the Color card, the Color Nodes graph and the AI tools. Layer building interpolates keyframes and parameter sources and compiles a RuntimeColorGrade, which the compositor applies through the ColorPipeline at the grade's place among the layer's effects.</title>
 <rect class="docs-diagram-clip--alt" x="10" y="20" width="190" height="80" rx="4" />
 <text x="22" y="46">Color tab, Color card,</text>
 <text x="22" y="68">Color Nodes, AI tools</text>
 <text class="docs-diagram-muted" x="22" y="90">edit</text>
 <rect class="docs-diagram-clip" x="230" y="20" width="180" height="80" rx="4" />
 <text x="242" y="46">clip.colorCorrection</text>
-<text x="242" y="68">versions · nodes · edges</text>
+<text x="242" y="68">versions, nodes</text>
 <text class="docs-diagram-muted" x="242" y="90">saved with the project</text>
 <rect class="docs-diagram-clip" x="440" y="20" width="190" height="80" rx="4" />
 <text x="452" y="46">keyframes + sources</text>
-<text x="452" y="68">compileRuntimeColorGrade</text>
+<text x="452" y="68">compile grade</text>
 <text class="docs-diagram-muted" x="452" y="90">layer building</text>
 <rect class="docs-diagram-clip" x="230" y="130" width="180" height="70" rx="4" />
 <text x="242" y="158">RuntimeColorGrade</text>
@@ -25,10 +25,11 @@ For developers and agents. User docs: [Color Correction](./Color-Correction.md),
 <rect class="docs-diagram-clip--alt" x="440" y="130" width="190" height="70" rx="4" />
 <text x="452" y="158">ColorPipeline (WGSL)</text>
 <text class="docs-diagram-muted" x="452" y="182">preview, nested, export</text>
-<path class="docs-diagram-playhead" d="M200 60 L230 60" />
-<path class="docs-diagram-playhead" d="M410 60 L440 60" />
-<path class="docs-diagram-playhead" d="M535 100 L535 115 L320 115 L320 130" />
-<path class="docs-diagram-playhead" d="M410 165 L440 165" />
+<defs><marker id="color-internals-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor" /></marker></defs>
+<path class="docs-diagram-playhead" d="M200 60 L228 60" marker-end="url(#color-internals-arrow)" />
+<path class="docs-diagram-playhead" d="M410 60 L438 60" marker-end="url(#color-internals-arrow)" />
+<path class="docs-diagram-playhead" d="M535 100 L535 115 L320 115 L320 128" fill="none" marker-end="url(#color-internals-arrow)" />
+<path class="docs-diagram-playhead" d="M410 165 L438 165" marker-end="url(#color-internals-arrow)" />
 </svg>
 <figcaption>One saved grade per clip; everything else is a view of it or derived from it.</figcaption>
 </figure>
@@ -48,9 +49,9 @@ For developers and agents. User docs: [Color Correction](./Color-Correction.md),
 |---|---|
 | State and compilation | `src/types/colorCorrection.ts`, `colorCurves.ts`, `colorWindow.ts`, `colorGraphChain.ts`, `colorGradeOwnership.ts` |
 | Store | `src/stores/timeline/colorCorrectionSlice.ts`, `clipboardSlice.ts` (Copy/Paste Color) |
-| Controls | `src/components/panels/color/`, `properties/ColorTab.tsx`, `properties/ColorGraphEffectEntry.tsx` |
+| Controls | `src/components/panels/color/`, `src/components/panels/properties/ColorTab.tsx`, `ColorGraphEffectEntry.tsx` |
 | Workspace | `src/components/panels/color-workspace/`, `src/components/panels/scopes/` |
-| Preview overlays | `preview/colorWindowOverlay/`, `preview/colorReference/` |
+| Preview overlays | `src/components/preview/colorWindowOverlay/`, `colorReference/` |
 | Camera grade, reference | `src/services/colorGrades/` |
 | GPU | `src/engine/color/ColorPipeline.ts`, `shadowHighlightTone.ts`, `src/engine/render/Compositor.ts` |
 | Graph projection | `src/services/nodeGraph/clipGraphDocument.ts`, `colorNodeActions.ts` |
@@ -65,7 +66,7 @@ For developers and agents. User docs: [Color Correction](./Color-Correction.md),
 - **Display scales.** The Primaries surface shows Resolve-style numbers (`ResolveWheelColorControls.tsx`, `ResolveParameterControl.tsx`): Temp, Tint, Color Boost, Shadows and Highlights ×100, Saturation ×50, Hue `value / 3.6 + 50`, Offset `25 + 100 × value` within ±0.25, Gamma `(value − 1) × 1.27` up to √3.2. The stored values, the Effects card and the AI tools use the raw scale.
 - **Persistence.** `ProjectClip.colorCorrection` is cloned on save and load (`projectSave.ts`, `load/loadTimelineHydration.ts`); remote-grade ownership and each clip's preserved local grade serialize with it. The colour reference still is runtime only.
 - **Placeholders.** RGB Mixer, Motion Effects, Color Slice, Color Warper, Qualifier, Power Windows, Tracker, Blur, Node Key and Sizing in the tool row, Mid/Detail and Lum Mix on the Primaries surface, and LUTs and Export in the workspace bar are rendered disabled ("adapter pending" / "coming soon"); on the phone the tool-row placeholders are left out.
-- **Superwhites** sets `MediaFile.dataLevels = 'full'` for MXF AVC-Intra, AVC Long GOP, DNxHD and MPEG-2 files (`mediaDataLevels.ts`); see [MXF Browser Decode](./MXF-Browser-Decode.md#data-levels-superwhites).
+- **Superwhites** (`ColorDataLevelsToggle.tsx`) sets `MediaFile.dataLevels = 'full'` for files whose `videoCodecId` is MXF AVC-Intra, AVC Long GOP, DNxHD or MPEG-2 (`supportsDataLevelsOverride` in `mediaDataLevels.ts`). Those codec ids come only from the browser MXF reader, which `flags.mxfBrowserDecode` (`src/engine/featureFlags.ts`, `import.meta.env.DEV`) enables in development builds only; on masterselects.com the row never shows. See [MXF Browser Decode](./MXF-Browser-Decode.md#data-levels-superwhites).
 
 ## Tests
 
