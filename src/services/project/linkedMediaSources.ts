@@ -13,8 +13,19 @@ import { updateTimelineClips } from '../../stores/mediaStore/slices/fileManageSl
 import { getMediaInfo } from '../../stores/mediaStore/helpers/mediaInfoHelpers';
 import { createThumbnail } from '../../stores/mediaStore/helpers/thumbnailHelpers';
 import { Logger } from '../logger';
+import { runEditorBatch } from './repository/transaction/editorMutationRuntime';
+import { runEditorBackgroundWrite } from './repository/transaction/editorTransactionBinding';
 
 const log = Logger.create('LinkedMediaSources');
+
+/**
+ * How a source switch writes the media store. A person's choice runs in one editor batch (one Undo step, also across
+ * the awaits of probing the file): `inBatch`. Switching for an export and restoring the saved choice are not the
+ * person's edits: background revisions, never an Undo step.
+ */
+type SourceWrite = (write: () => void) => void;
+const inBatch: SourceWrite = write => write();
+const inBackground = (label: string): SourceWrite => write => runEditorBackgroundWrite(label, write);
 
 let linkedThumbnailQueue: Promise<void> = Promise.resolve();
 
@@ -47,11 +58,19 @@ export async function attachLinkedMediaSourceFile(
  * real time) to an existing media item and plays it. The original stays the media's
  * identity and can be selected again under Media Source.
  */
-export async function addLinkedMediaSourceFile(
+export function addLinkedMediaSourceFile(
   mediaId: string,
   file: File,
   handle?: FileSystemFileHandle,
   role: 'proxy' | 'alternate' = 'proxy',
+): Promise<string | null> {
+  return runEditorBatch('Link media source', () => addLinkedMediaSourceFileNow(mediaId, file, handle, role));
+}
+async function addLinkedMediaSourceFileNow(
+  mediaId: string,
+  file: File,
+  handle: FileSystemFileHandle | undefined,
+  role: 'proxy' | 'alternate',
 ): Promise<string | null> {
   const media = useMediaStore.getState().files.find((candidate) => candidate.id === mediaId);
   if (!media) return null;
@@ -76,6 +95,7 @@ export async function addLinkedMediaSourceFile(
  * the saved source choice stays unchanged.
  */
 export async function withOriginalMediaSources<T>(run: () => Promise<T>): Promise<T> {
+  const exportWrite = inBackground('Export with original media');
   const switched: Array<{ media: MediaFile; sourceId: string }> = [];
   for (const media of useMediaStore.getState().files) {
     const active = linkedMediaSourceRuntime.getActive(media.id);
@@ -86,7 +106,7 @@ export async function withOriginalMediaSources<T>(run: () => Promise<T>): Promis
       log.warn('Export keeps a linked proxy because its original is not available', { media: media.name });
       continue;
     }
-    await activateRuntimeFile(media, original.file, media.sourceSelection, { kind: 'original' });
+    await activateRuntimeFile(media, original.file, media.sourceSelection, { kind: 'original' }, {}, exportWrite);
     switched.push({ media, sourceId: active.sourceId });
   }
   try {
@@ -95,12 +115,23 @@ export async function withOriginalMediaSources<T>(run: () => Promise<T>): Promis
     for (const { media, sourceId } of switched) {
       const current = useMediaStore.getState().files.find((candidate) => candidate.id === media.id) ?? media;
       const linked = await resolveLinked(current, sourceId, false);
-      if (linked) await activateRuntimeFile(current, linked.file, current.sourceSelection ?? { mode: 'linked', sourceId }, { kind: 'linked', sourceId });
+      if (!linked) continue;
+      const selection = current.sourceSelection ?? { mode: 'linked' as const, sourceId };
+      await activateRuntimeFile(current, linked.file, selection, { kind: 'linked', sourceId }, {}, exportWrite);
     }
   }
 }
 
-export async function selectMediaSource(
+/** A person chooses the source of a media item: one Undo step, joining a batch already open (linking, relinking). */
+export function selectMediaSource(
+  mediaId: string,
+  selection: MediaSourceSelection,
+  options: { invalidateCaches?: boolean } = {},
+): Promise<boolean> {
+  return runEditorBatch('Choose media source', () => selectMediaSourceWith(inBatch, mediaId, selection, options));
+}
+async function selectMediaSourceWith(
+  write: SourceWrite,
   mediaId: string,
   selection: MediaSourceSelection,
   options: { invalidateCaches?: boolean; persistSelection?: boolean } = {},
@@ -109,16 +140,16 @@ export async function selectMediaSource(
   if (!media) return false;
   rememberOriginalRuntime(media);
   if (options.persistSelection !== false) {
-    setSourceSelection(media.id, selection);
+    write(() => setSourceSelection(media.id, selection));
   }
 
   if (selection.mode === 'original') {
     const original = await resolveOriginal(media, true);
     if (!original) {
-      setOfflineSource(media, selection);
+      write(() => setOfflineSource(media, selection));
       return true;
     }
-    await activateRuntimeFile(media, original.file, selection, { kind: 'original' }, options);
+    await activateRuntimeFile(media, original.file, selection, { kind: 'original' }, options, write);
     return true;
   }
 
@@ -131,13 +162,14 @@ export async function selectMediaSource(
       selection,
       { kind: 'linked', sourceId: selection.sourceId },
       options,
+      write,
     );
     return true;
   }
 
   const original = await resolveOriginal(media, false);
   if (original) {
-    await activateRuntimeFile(media, original.file, selection, { kind: 'original' }, options);
+    await activateRuntimeFile(media, original.file, selection, { kind: 'original' }, options, write);
     return true;
   }
   for (const source of media.linkedSources ?? []) {
@@ -149,17 +181,19 @@ export async function selectMediaSource(
       selection,
       { kind: 'linked', sourceId: source.id },
       options,
+      write,
     );
     return true;
   }
-  setOfflineSource(media, selection);
+  write(() => setOfflineSource(media, selection));
   return true;
 }
 
 export async function restoreSelectedMediaSource(mediaId: string): Promise<boolean> {
   const media = useMediaStore.getState().files.find((candidate) => candidate.id === mediaId);
   if (!media?.linkedSources?.length) return false;
-  return selectMediaSource(
+  return selectMediaSourceWith(
+    inBackground('Restore media source'),
     mediaId,
     media.sourceSelection ?? { mode: 'auto' },
     { invalidateCaches: false, persistSelection: false },
@@ -222,12 +256,13 @@ async function activateRuntimeFile(
   selection: MediaSourceSelection,
   active: { kind: 'original' } | { kind: 'linked'; sourceId: string },
   options: { invalidateCaches?: boolean } = {},
+  write: SourceWrite = inBatch,
 ): Promise<void> {
   const playbackMetadata = media.type === 'video'
     ? await readLinkedVideoPlaybackMetadata(file)
     : {};
   const url = await createRenderablePrimaryMediaObjectUrl(media.id, file);
-  useMediaStore.setState((state) => ({
+  write(() => useMediaStore.setState((state) => ({
     files: state.files.map((candidate) => candidate.id === media.id
       ? {
           ...candidate,
@@ -238,7 +273,7 @@ async function activateRuntimeFile(
           sourceSelection: selection,
         }
       : candidate),
-  }));
+  })));
   linkedMediaSourceRuntime.setActive(media.id, active);
   markTimelineClipsForReload(media.id);
   await updateTimelineClips(media.id, file, {

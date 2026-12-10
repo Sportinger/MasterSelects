@@ -2,7 +2,8 @@
 .project-media-copy-toast {
   position: fixed;
   left: 50%;
-  bottom: 64px;
+  /* Above the workspace bar and the transfers window, whichever are there (their heights, measured). */
+  bottom: calc(var(--workspace-bar-space, 8px) + var(--load-progress-space, 0px) + 20px);
   z-index: calc(var(--z-overlay) + 1);
   display: flex;
   flex-wrap: wrap;

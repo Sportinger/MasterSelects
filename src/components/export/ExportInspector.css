@@ -283,10 +283,10 @@
     min-width: 0;
     height: 23px;
     padding: 2px 6px;
-    border: 1px solid #0b0b0d;
+    border: 1px solid var(--input-border);
     border-radius: 2px;
-    background: #101012;
-    color: var(--text-primary);
+    background: var(--input-bg);
+    color: var(--input-text);
     font-size: 12px;
   }
 
@@ -298,7 +298,7 @@
     border: 1px solid var(--separator-color);
     border-radius: 1px;
     background: var(--input-bg);
-    color: #fff;
+    color: var(--input-text);
     font: inherit;
     font-weight: 400;
   }

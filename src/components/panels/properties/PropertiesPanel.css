@@ -204,7 +204,7 @@
   min-width: 0;
   background: var(--bg-primary);
   border-color: var(--accent);
-  color: #d7e7fb;
+  color: var(--input-text-editing);
 }
 
 /* AE-style rotation: "2x +30.0°" */

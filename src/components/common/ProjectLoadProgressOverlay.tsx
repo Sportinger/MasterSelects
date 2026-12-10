@@ -6,12 +6,14 @@ import { CloudTransfers } from '../collab/CloudTransfers';
 import { useCloudTransfersShown } from '../../services/collab/media/cloudUploadSummary';
 import { LiveInputReconnectPrompt } from './LiveInputReconnectPrompt';
 import { PremiereSequenceImportDialog } from './PremiereSequenceImportDialog';
+import { useBottomSpace } from '../../hooks/useBottomSpace';
 
 export function ProjectLoadProgressOverlay() {
   const progress = useMediaStore((state) => state.projectLoadProgress);
 
   const transferring = useCollabStore((state) => state.transfers.length > 0);
   const cloud = useCloudTransfersShown();
+  const bottomSpace = useBottomSpace('--load-progress-space');
 
   const percent = Math.max(0, Math.min(100, progress.percent));
   const itemText = progress.itemsTotal && progress.itemsTotal > 0
@@ -21,7 +23,7 @@ export function ProjectLoadProgressOverlay() {
   return (
     <>
       {(progress.active || transferring || cloud) && (
-        <div className="project-load-progress">
+        <div className="project-load-progress" ref={bottomSpace}>
           {progress.active && <div role="status" aria-live="polite">
           <div className="project-load-progress-head">
             <span>{progress.message}</span>

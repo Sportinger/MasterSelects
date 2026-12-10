@@ -91,6 +91,24 @@ export function checkEnteredPath(input: string, folderName: string): EnteredPath
   return { ok: true, path };
 }
 
+/**
+ * A path pasted anywhere in the editor that fits the open project: a full path (or file:// address) whose last folder
+ * has the project folder's name. Reads text/uri-list first, then the first line of text/plain. Null otherwise.
+ */
+export function projectPathFromPaste(data: { getData(type: string): string } | null, folderName: string): string | null {
+  if (!data || !folderName) return null;
+  const candidates = [
+    data.getData('text/uri-list').split(/\r?\n/).find(line => line.trim() && !line.startsWith('#')) ?? '',
+    data.getData('text/plain').split(/\r?\n/)[0] ?? '',
+  ];
+  for (const candidate of candidates) {
+    if (!candidate.trim() || candidate.length > 4096) continue;
+    const check = checkEnteredPath(candidate, folderName);
+    if (check.ok) return check.path;
+  }
+  return null;
+}
+
 export function resetEnteredPathsForTests(): void {
   version = 0;
   listeners.clear();

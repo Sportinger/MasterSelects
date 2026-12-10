@@ -70,6 +70,9 @@ export function updateUploadFile(id: string, next: Partial<Omit<CloudFileUpload,
   const at = files.findIndex(file => file.id === id);
   if (at < 0) return;
   const before = files[at]!, after = { ...before, ...next };
+  // A note belongs to the stage it was given with: a new stage without one drops the old ("Previews in the cloud; the
+  // original stays on the devices" from a pass before originals were kept must not stay on a file whose original is up).
+  if (next.stage !== undefined && !('note' in next)) delete after.note;
   const moved = after.stage === 'done' ? before.stage !== 'done' : after.done > before.done && after.stage === before.stage;
   useCloudUploadFiles.setState({ files: files.toSpliced(at, 1, after), updatedAt: moved ? Date.now() : updatedAt });
 }

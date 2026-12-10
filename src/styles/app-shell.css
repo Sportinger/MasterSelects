@@ -34,7 +34,8 @@
 .project-load-progress {
   position: fixed;
   left: 50%;
-  bottom: 18px;
+  /* Above the workspace bar at the bottom (its height, measured), not on it. */
+  bottom: calc(var(--workspace-bar-space, 8px) + 10px);
   z-index: var(--z-overlay);
   width: min(420px, calc(100vw - 32px));
   transform: translateX(-50%);

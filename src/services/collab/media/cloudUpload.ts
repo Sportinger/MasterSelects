@@ -91,10 +91,15 @@ export function pauseCloudUpload(paused: boolean): void {
 
 let wake: (() => void) | null = null;
 
+/** The device says it is on mobile data, or asks to save data. */
+export function knownMobileData(): boolean {
+  const line = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } }).connection;
+  return line?.type === 'cellular' || !!line?.saveData;
+}
 /** Mobile data is not used for uploads; a phone that does not say its connection could be on it. */
 export function onMobileData(): boolean {
-  const line = (navigator as Navigator & { connection?: { type?: string; saveData?: boolean } }).connection;
-  if (line?.type === 'cellular' || line?.saveData) return true;
+  if (knownMobileData()) return true;
+  const line = (navigator as Navigator & { connection?: { type?: string } }).connection;
   return !line?.type && isPhoneSizedTouchDevice(readPhoneEntryEnvironment());
 }
 

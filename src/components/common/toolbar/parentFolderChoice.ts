@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { chooseProjectParent, removeProjectParent } from '../../../services/project/core/projectParents';
-import { enteredPathKeyOf, type EnteredPathKey } from '../../../services/project/enteredProjectPath';
+import { enteredPathKeyOf, removeEnteredPath, type EnteredPathKey } from '../../../services/project/enteredProjectPath';
+import { PATH_FILE_PATH, removePathFile } from '../../../services/project/projectPathFile';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/activeRepositorySession';
 
 /** The last sentence about choosing a parent folder, shown in the "Where this project is saved" window. */
@@ -78,6 +79,24 @@ export function openProjectFolderName(): string {
 export function openProjectPathKey(): EnteredPathKey | null {
   const session = getActiveRepositorySession();
   return session?.location.kind === 'fsa' ? enteredPathKeyOf(session) : null;
+}
+
+/**
+ * "Remove": forgets the path in this browser and removes the file recorded in the project folder, so it does not
+ * come back from there. Only the tab that writes the project touches the folder; another one says so.
+ */
+export async function removeOpenProjectPath(): Promise<void> {
+  const session = getActiveRepositorySession();
+  if (session?.location.kind !== 'fsa') return;
+  removeEnteredPath(enteredPathKeyOf(session));
+  if (!session.opening.writable) {
+    publish({ text: 'Removed from this browser. The path recorded in the folder stays: this project is being edited in another tab.', error: true });
+    return;
+  }
+  const removed = await removePathFile(session.location.handle);
+  publish(removed
+    ? { text: 'Path removed from this browser and from the project folder.', error: false }
+    : { text: `Removed from this browser. ${PATH_FILE_PATH} in the project folder could not be removed.`, error: true });
 }
 
 export function resetParentFolderNoticeForTests(): void {

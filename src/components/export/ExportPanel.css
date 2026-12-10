@@ -855,7 +855,7 @@
   min-width: 0;
   max-width: 100%;
   padding: 8px 34px 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--input-border);
   border-radius: 999px;
   background: var(--bg-primary);
   color: var(--text-primary);

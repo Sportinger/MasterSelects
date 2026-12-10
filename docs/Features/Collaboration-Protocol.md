@@ -458,6 +458,8 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   `account_required`) or no connection. Everything else stays with its row and the other files go on
   (`fileOnlyProblem` in `cloudOriginals.ts`). Where the project keeps originals, the window counts them ("57 of 139
   originals in the cloud", `originalsLine` in the summary).
+  The window and the "Copied into project" notice sit above the workspace bar at the bottom: both measure what is
+  below them (`useBottomSpace`, CSS variables `--workspace-bar-space` and `--load-progress-space`).
 - **A preview that cannot be made** stops only its file: the file says "Preview could not be made", the window says
   "A preview of <file> could not be made at 0:46. The other files continue.", and the raw error goes to the log
   (`CloudUpload`). The info of that file is up, so its original still goes up; the other files, the analyses and the
@@ -508,7 +510,10 @@ acts like one more device of the room: `askAll` asks the devices first and the c
   (`PART_BYTES` in `src/collab/media/cloudFormat.ts`, the one place for the part size). The server keeps the parts in
   D1 (`cloud_media_parts`), so an interrupted upload goes on with the parts not yet there, from any device. Aborted
   uploads are removed by R2 after 7 days. Others read an original from the cloud only once all of it is there, and
-  never over mobile data; the media note then says "Waiting for Wi-Fi". A device alone in the room fetches originals
+  never over mobile data the device reports (`knownMobileData`: type cellular or save-data); the media note then says
+  "Waiting for Wi-Fi". A phone or tablet that does not report its connection (Safari on iPhone and iPad) is asked
+  instead: large originals show "Tap to load", whose sentence says it may use mobile data. Uploads from such a device
+  still wait (`onMobileData`). A device alone in the room fetches originals
   too (`bringOriginals` asks while `cloudKeepsMedia()`), and its note says "loading from the cloud"; without media in
   the cloud it does not look, since nobody could send them (`collabCloudAlone.test.ts`).
 - **Route:** `functions/api/collab/rooms/[id]/media.ts`. GET lists the objects and what this person may upload, GET
