@@ -8,7 +8,8 @@
 // caret: the own caret stays on its letters when the other types before it. undo: Ctrl+Z takes back only the own typing.
 // reload: the text survives a reload. offline: one types offline, also past the size limit, and nothing is missing after.
 // tabs: a second tab of one browser types along. mixed: a device without the part, and with --old-url an older build.
-// upgrade: a room shared before typing together moves to it; the other person gets a Reload note and keeps a waiting edit.
+// upgrade: a room shared before typing together moves to it when its sharer opens it with the part on; the other person
+// gets a Reload note and keeps a waiting edit.
 // Pictures (carets, notes) go to --shots, default /var/tmp/ms-shared-typing-shots.
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -151,21 +152,22 @@ try {
   }
   if (cases.has('upgrade')) {
     console.log('upgrade');
-    const eveBrowser = await browserOf('eve', { features: BASE }), eve = await openPage(eveBrowser), fredBrowser = await browserOf('fred', { features: BASE }), fred = await openPage(fredBrowser);
+    const eveBrowser = await browserOf('eve', { features: BASE }), eve = await openPage(eveBrowser), fred = await openPage(await browserOf('fred', { features: BASE }));
     const old = await newProject(eve, 'Shared before typing together', 'Draft one');
     await share(eve, 'Eve'); check(await rules(eve) === 1, 'a room shared with the part off keeps "the later value wins"');
     await join(eve, fred, 'Fred'); for (const page of [eve, fred]) await openField(page, old);
     await placeCaret(fred, -1); await field(fred).pressSequentially(' by Fred', { delay: 30 }); await same([eve, fred], old);
-    // Fred's server now offers typing together; he opens the project again and the room moves.
-    fredBrowser.features = WITH_TEXT; await fred.reload();
-    await until('Eve is asked to reload', async () => (await eve.locator('.collab-message').allInnerTexts()).some(text => text.includes('Typing together is on')), 60_000)
-      .catch(() => check(false, 'Eve is asked to reload'));
-    await picture(eve, 'upgrade-reload-note');
-    await placeCaret(eve, -1); await field(eve).pressSequentially(' and Eve waits', { delay: 30 });
-    await eve.locator('.collab-message-action', { hasText: 'Reload' }).click();
+    // Eve's server now offers typing together; she shared the project on this site, so her editor moves the room
+    // (an editor away from production moves only rooms shared on its own site).
+    eveBrowser.features = WITH_TEXT; await eve.reload();
+    await until('Fred is asked to reload', async () => (await fred.locator('.collab-message').allInnerTexts()).some(text => text.includes('Typing together is on')), 60_000)
+      .catch(() => check(false, 'Fred is asked to reload'));
+    await picture(fred, 'upgrade-reload-note');
+    await placeCaret(fred, -1); await field(fred).pressSequentially(' and Fred waits', { delay: 30 });
+    await fred.locator('.collab-message-action', { hasText: 'Reload' }).click();
     for (const page of [eve, fred]) { await until('live with the text rules', async () => await live(page) && await rules(page) === 2, 90_000).catch(() => check(false, 'live with the text rules')); await endGuide(page); await openField(page, old); }
     check(await rules(eve) === 2 && await rules(fred) === 2, 'both continue with the text rules');
-    check((await same([eve, fred], old))?.endsWith(' by Fred and Eve waits'), 'the edit Eve made while waiting is kept');
+    check((await same([eve, fred], old))?.endsWith(' by Fred and Fred waits'), 'the edit Fred made while waiting is kept');
     await placeCaret(eve, 0); await placeCaret(fred, -1);
     await Promise.all([field(eve).pressSequentially('Eve: ', { delay: 45 }), field(fred).pressSequentially(' (Fred)', { delay: 45 })]);
     const text = await same([eve, fred], old); check(text?.startsWith('Eve: ') && text.endsWith(' (Fred)'), `typing now merges: "${text}"`);
