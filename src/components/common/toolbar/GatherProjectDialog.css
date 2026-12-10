@@ -18,6 +18,10 @@
     cursor: pointer;
   }
 
+  .gather-mode > svg {
+    flex: none;
+  }
+
   button.gather-mode:disabled {
     cursor: not-allowed;
     opacity: 0.6;

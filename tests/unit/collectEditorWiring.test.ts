@@ -140,6 +140,24 @@ describe('collect wiring in the editor', () => {
     expect((copy as unknown as MockFile).removed).toBe(false);
   });
 
+  it('says up front that a refused folder is only copied, and knows files that already lie in the project folder', async () => {
+    const { project, scan } = await setup();
+    const locked = new MockDirectory('Locked', 'denied'); fileIn(locked, 'b.mov', Uint8Array.of(1, 2, 3));
+    world.roots.set('root:locked', locked);
+    const footage = await project.getDirectoryHandle('Footage', { create: true }); const inside = fileIn(footage, 'wrong.mp4', Uint8Array.of(4, 5));
+    world.handles.set('media_m5', inside);
+    world.files.push({ id: 'm5', name: 'Wrong', type: 'video', parentId: 'f1', hasFileHandle: true },
+      { id: 'm6', name: 'B', type: 'video', parentId: null, sourceRootId: 'root:locked', sourceRelativePath: 'b.mov' });
+    const ready = (id: string, bytes: number) => ({ id, name: id, type: 'video', bytes, status: 'ready', identity: { hash: `sha256:${id}`, length: bytes } });
+    const items = await collectSourceItems({ ...scan, items: [...scan.items, ready('m5', 2), ready('m6', 3)] } as never, asDir(project));
+    const byId = new Map(items.map(item => [item.mediaId, item]));
+    expect(byId.get('m6')!.keepSource).toMatch(/No permission to change the folder "Locked"/);
+    expect(byId.get('m5')).toMatchObject({ location: 'project-folder', projectPath: 'Footage/wrong.mp4', fileName: 'wrong.mp4' });
+    const plan = (includeProjectFiles: boolean) => planCollect(items.filter(item => ['m5', 'm6'].includes(item.mediaId)), { structure: 'panel', rename: false, mode: 'move', mediaFolder: 'Raw', includeProjectFiles });
+    expect(plan(false).entries.map(entry => [entry.target, entry.action])).toEqual([['Raw/b.mov', 'copy']]);
+    expect(plan(true).entries.map(entry => [entry.target, entry.action])).toEqual([['Raw/Shoot/wrong.mp4', 'move'], ['Raw/b.mov', 'copy']]);
+  });
+
   it('maps the logical media folder to the physical one and refuses projects it cannot write', async () => {
     const root = asDir(new MockDirectory('Show'));
     expect(physicalProjectPath(root, 'Raw/Shoot/a.mov')).toBe('Show Media/Shoot/a.mov');

@@ -36,6 +36,15 @@ export class MockDirectory {
     if (this.permission !== 'granted') throw new DOMException('denied', 'NotAllowedError');
     if (!this.entries.delete(name)) throw new DOMException('missing', 'NotFoundError');
   }
+  /** Path of `target` below this folder, like FileSystemDirectoryHandle.resolve(), or null. */
+  async resolve(target: unknown): Promise<string[] | null> {
+    for (const [name, entry] of this.entries) {
+      if (entry === target) return [name];
+      const below = entry instanceof MockDirectory ? await entry.resolve(target) : null;
+      if (below) return [name, ...below];
+    }
+    return null;
+  }
   async queryPermission() { return this.permission; }
   async requestPermission() { this.asked += 1; return this.permission === 'prompt' ? (this.permission = 'granted') : this.permission; }
 }

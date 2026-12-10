@@ -10,6 +10,7 @@ import { NativeHelperClient } from '../../../nativeHelper/NativeHelperClient';
 import { getMediaSourceRootHandle } from '../../mediaSourceRoots';
 import { PROJECT_FOLDER_MEDIA_SOURCE_ROOT_ID } from '../../types/project.types';
 import { PROJECT_FOLDERS } from '../../core/constants';
+import { getFsaProjectFolderPath } from '../../core/projectPackage';
 import type { GatherSourceItem, GatherSourceScan } from '../gatherSources';
 import type { CollectSourceItem } from './collectPlan';
 
@@ -56,7 +57,28 @@ async function isProjectFolder(directory: FileSystemDirectoryHandle): Promise<bo
 
 type Located = Pick<CollectSourceItem, 'location' | 'sourceKey' | 'sourceLabel' | 'projectPath' | 'keepSource'> & { fileName?: string };
 
-async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<string, FileSystemDirectoryHandle | null>, helper: boolean): Promise<Located> {
+type PermissionDirectory = FileSystemDirectoryHandle & { queryPermission?: (descriptor: { mode: 'readwrite' }) => Promise<PermissionState> };
+
+/** The browser already refused changing this folder ("Don't allow"); asking again in the confirm click would not help. */
+async function writeDenied(directory: FileSystemDirectoryHandle): Promise<boolean> {
+  const permission = directory as PermissionDirectory;
+  if (typeof permission.queryPermission !== 'function') return false;
+  try { return await permission.queryPermission({ mode: 'readwrite' }) === 'denied'; } catch { return false; }
+}
+
+/** "Footage/a.mov", or "Raw/…" for the physical media folder, when the file lies inside the open project folder. */
+async function pathInProject(projectRoot: FileSystemDirectoryHandle | null, handle: FileSystemFileHandle): Promise<string | null> {
+  if (!projectRoot) return null;
+  let parts: string[] | null = null;
+  try { parts = await projectRoot.resolve(handle); } catch { return null; }
+  if (!parts?.length) return null;
+  const physicalRaw = getFsaProjectFolderPath(projectRoot, 'RAW').split('/');
+  const inRaw = physicalRaw.every((part, index) => parts![index]?.toLowerCase() === part.toLowerCase());
+  return inRaw ? [PROJECT_FOLDERS.RAW, ...parts.slice(physicalRaw.length)].join('/') : parts.join('/');
+}
+
+async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<string, FileSystemDirectoryHandle | null>, helper: boolean,
+  projectRoot: FileSystemDirectoryHandle | null): Promise<Located> {
   if (item.status === 'fetch') return { location: 'remote', sourceKey: null, sourceLabel: 'Another device or the cloud' };
   if (item.status === 'embedded') {
     return { location: 'browser-storage', sourceKey: `blob:${item.identity!.hash}`, sourceLabel: 'Stored inside the project',
@@ -75,10 +97,15 @@ async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<strin
     const located: Located = { location: 'outside', sourceKey: `root:${media.sourceRootId}|${media.sourceRelativePath}`, sourceLabel: label };
     if (!root) return { ...located, keepSource: 'Its media folder is not connected in this browser, so it cannot be removed there.' };
     if (await isProjectFolder(root)) return { ...located, keepSource: `It lies in another project's folder ("${root.name}"); it is copied, not moved.` };
+    if (await writeDenied(root)) return { ...located, keepSource: `No permission to change the folder "${root.name}"; it is copied.` };
     return located;
   }
   const handle = media.hasFileHandle ? await projectDB.getStoredHandle(`media_${media.id}`).catch(() => null) : null;
   if (handle?.kind === 'file') {
+    const inProject = await pathInProject(projectRoot, handle as FileSystemFileHandle);
+    if (inProject) {
+      return { location: 'project-folder', sourceKey: `handle:${media.id}`, sourceLabel: inProject, projectPath: inProject, ...(media.file?.name ? {} : { fileName: handle.name }) };
+    }
     const located: Located = { location: 'outside', sourceKey: `handle:${media.id}`, sourceLabel: media.absolutePath ?? media.filePath ?? handle.name,
       ...(media.file?.name ? {} : { fileName: handle.name }) };
     if (typeof (handle as FileSystemFileHandle & { remove?: unknown }).remove !== 'function' && !(helper && media.absolutePath)) {
@@ -94,8 +121,8 @@ async function locate(media: MediaFile, item: GatherSourceItem, roots: Map<strin
     keepSource: 'The browser does not know where this file lies, so it cannot remove it; it is copied.' };
 }
 
-/** Plan input for every gatherable media item of the scan. */
-export async function collectSourceItems(scan: GatherSourceScan): Promise<CollectSourceItem[]> {
+/** Plan input for every gatherable media item of the scan; `projectRoot` recognises files that already lie in the project folder. */
+export async function collectSourceItems(scan: GatherSourceScan, projectRoot: FileSystemDirectoryHandle | null = null): Promise<CollectSourceItem[]> {
   const { files, folders } = useMediaStore.getState();
   const byId = new Map(files.map(file => [file.id, file]));
   const roots = new Map<string, FileSystemDirectoryHandle | null>();
@@ -110,7 +137,7 @@ export async function collectSourceItems(scan: GatherSourceScan): Promise<Collec
       items.push({ ...base, location: 'missing', sourceKey: null, sourceLabel: media.filePath ?? media.name, unavailable: scanned.reason ?? 'The file is not reachable.' });
       continue;
     }
-    items.push({ ...base, ...await locate(media, scanned, roots, helper) });
+    items.push({ ...base, ...await locate(media, scanned, roots, helper, projectRoot) });
   }
   return items;
 }

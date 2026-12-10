@@ -62,7 +62,7 @@ export async function prepareCollect(session: RepositorySession | null, scan: Ga
   if (reason || !root) return { kind: 'unavailable', reason: reason ?? 'No project folder.' };
   const previous = await projectFolderJournal(root, COLLECT_JOURNAL_PATH).read();
   if (isUnfinished(previous)) return { kind: 'unfinished', journal: previous, accessHandles: await removalAccessHandles(previous.entries) };
-  const items = await collectSourceItems(scan);
+  const items = await collectSourceItems(scan, root);
   const plan = planCollect(items, { ...choices, mediaFolder: PROJECT_FOLDERS.RAW, existingPaths: await existingMediaPaths(root) });
   await rememberSourceHandles(handleSourceIds(plan.entries));
   return { kind: 'plan', plan, accessHandles: await removalAccessHandles(plan.entries) };
