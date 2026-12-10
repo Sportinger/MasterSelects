@@ -88,7 +88,7 @@ These commands use the clip you chose in the Media panel or opened in the Source
 | **Pen / Keyframe** | add a keyframe on an open lane without changing the curve |
 | **MIDI Pencil** | draw MIDI clips on a MIDI track |
 
-**A** steps through the selection tools. You can give every tool its own key under **Settings → Shortcuts**.
+**A** steps through the selection tools. You can give every tool its own key under **Edit → Settings... → Shortcuts**.
 
 ## Limits
 

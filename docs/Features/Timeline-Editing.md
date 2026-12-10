@@ -18,7 +18,7 @@ The everyday moves: pick clips, shift them, copy them, and keep picture and soun
 | select several | drag a frame from an empty spot |
 | select nothing | click an empty spot |
 
-A second click keeps a clip selected. To change that, switch on **Settings → General → Timeline → Deselect selected clips on repeat click**.
+A second click keeps a clip selected. To change that, switch on **Edit → Settings... → General → Timeline → Deselect selected clips on repeat click**.
 
 After a page reload, your composition and your selection come back.
 

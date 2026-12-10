@@ -32,14 +32,14 @@ Find your way around the timeline, and leave signs for later.
 | see everything | right-click an empty spot, **Fit Comp to Window** |
 | do both with one bar | drag the bar below the tracks or its ends |
 
-The zoom follows the pointer. **Settings → General → Timeline → Zoom Anchor** makes it follow the playhead.
+The zoom follows the pointer. **Edit → Settings... → General → Timeline → Zoom Anchor** makes it follow the playhead.
 
 ## Markers
 
 **M** sets a marker at the playhead. Right-click it to jump or play from there.
 
 - **Stop Marker:** right-click the marker and choose **Enable Stop Marker**. Playback pauses when it gets there. Good for shows.
-- **MIDI:** switch on **Settings → MIDI → Enable MIDI**, then tie a key of your controller to a marker: jump, play from there, or jump and stop.
+- **MIDI:** switch on **Edit → Settings... → MIDI → Enable MIDI**, then tie a key of your controller to a marker: jump, play from there, or jump and stop.
 
 ## Rulers
 

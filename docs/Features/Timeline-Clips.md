@@ -17,7 +17,7 @@ What you can put on a track, and what is special about each kind.
 
 ## Video and images
 
-Drop a video on a video track and its sound lands on an audio track. Drop it on an audio track, and the sound goes exactly there and the picture to the lowest free video track.
+Drop a video on a video track and its sound lands on an audio track. A video or picture dropped on an audio track is not taken: the drop does nothing.
 
 New clips keep their own size. When a video or picture you drop on a track has another size than the composition, the editor asks: **Fit**, **Stretch** or **Keep**. Resize them later in Properties.
 
