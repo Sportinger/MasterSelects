@@ -4,6 +4,7 @@ import { readMediaSourceFingerprint } from '../project/mediaSourceValidation';
 import { useMediaStore } from '../../stores/mediaStore';
 import type { MediaFile } from '../../stores/mediaStore/types';
 import type { DepthMapMetadata } from '../../types/depthMap';
+import { runEditorAction } from '../project/repository/transaction/editorMutationRuntime';
 
 /** Bake once and retain provenance on the ordinary imported media asset. */
 export async function bakeDepthMedia(source: MediaFile, name: string, options: DepthBakeOptions,
@@ -30,8 +31,11 @@ export async function bakeDepthMedia(source: MediaFile, name: string, options: D
   if (!('type' in imported) || imported.type !== 'video') throw new Error('Depth bake was not imported as video.');
   // Provenance is attached even if the user changed selection during import.
   // Applying the result to an effect still requires a fresh context check.
-  useMediaStore.setState(state => ({ files: state.files.map(item => item.id === imported.id ? { ...item, depthMap }
-    : item.id === source.id && item.file === source.file && item.url === source.url ? { ...item, fileHash: fingerprint } : item) }));
+  // After the import's awaits no action is open any more: the provenance is its own action and Undo step.
+  runEditorAction('media', 'Bake depth', () => useMediaStore.setState(state => ({
+    files: state.files.map(item => item.id === imported.id ? { ...item, depthMap }
+      : item.id === source.id && item.file === source.file && item.url === source.url ? { ...item, fileHash: fingerprint } : item),
+  })));
   valid();
   return { ...imported, depthMap };
 }
