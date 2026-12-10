@@ -82,7 +82,7 @@ async function openEmbeddedOriginals(session: RepositorySession, items: readonly
   if (opened || failed) log.info('Embedded originals opened after activation', { opened, failed, total: items.length });
 }
 /** The verified byte identity under which the repository may hold this media's original. */
-function embeddedOriginalReference(session: RepositorySession | null, item: ProjectMedia): { hash: string; length: number } | null {
+export function embeddedOriginalReference(session: RepositorySession | null, item: Pick<ProjectMedia, 'id'>): { hash: string; length: number } | null {
   const projection = session?.coordinator?.getProjection();
   const key = entityKey('media', 'project', item.id);
   const authored = projection?.entities.has(key) ? object(decodeOwnedAggregate(key, projection.entities)) : {};

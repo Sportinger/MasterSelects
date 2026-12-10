@@ -218,6 +218,7 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Media Downloads](./Download-Panel.md) | yt-dlp-backed downloads, platform mapping, and cookie retry behavior |
 | [Screen Capture](./Screen-Capture.md) | Screen/window/tab recording, audio mixing, recovery, and diagnostics; the WebCodecs crop/scale tier is currently disabled |
 | [Projects and saving](./Project-Persistence.md) | Continuous saving, project handoff, storage backends, media relinking, archives and recovery |
+| [Gather project files](./Gather-Project-Files.md) | Put a project and every file it uses into one ZIP |
 | [Export](./Export.md) | Your first video file, which file for what, and the way to the other export pages |
 | [The Export panel](./Export-Panel.md) | Every control from presets to the Export button, the four methods and batch export |
 | [Formats](./Export-Formats.md) | Video, transparent video, GIF, pictures, sound and FCPXML |

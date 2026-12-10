@@ -1,4 +1,5 @@
 import { RepositoryArchiveDialog } from './toolbar/RepositoryArchiveDialog';
+import { GatherProjectDialog } from './toolbar/GatherProjectDialog';
 import { BrowserProjectOpenDialog } from './toolbar/BrowserProjectOpenDialog';
 import { LegacyImportTargetHost } from './toolbar/LegacyImportDialog';
 import { MediaReconnectHost } from './toolbar/MediaReconnectOverlay';
@@ -131,6 +132,7 @@ export function Toolbar({
   })));
 
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
+  const [showGatherDialog, setShowGatherDialog] = useState(false);
   const [showBrowserProjectDialog, setShowBrowserProjectDialog] = useState(false);
   const [showSavePermanently, setShowSavePermanently] = useState(false);
   const permanentSave = usePermanentSaveStatus();
@@ -370,6 +372,7 @@ export function Toolbar({
       <div className="menu-bar" ref={menuBarRef}>
         <FileMenu
           onExportArchive={() => { closeMenu(); setShowArchiveDialog(true); }}
+          onGatherFiles={() => { closeMenu(); setShowGatherDialog(true); }}
           hasUnsavedChanges={projectFileService.hasUnsavedChanges.bind(projectFileService)}
           isLoading={isLoading}
           isProjectOpen={isProjectOpen}
@@ -478,6 +481,7 @@ export function Toolbar({
 
       {isSettingsOpen && <SettingsDialog onClose={closeSettings} />}
       {showArchiveDialog && <RepositoryArchiveDialog projectName={isProjectOpen ? projectName : undefined} onClose={() => setShowArchiveDialog(false)} />}
+      {showGatherDialog && <GatherProjectDialog projectName={isProjectOpen ? projectName : undefined} onClose={() => setShowGatherDialog(false)} />}
       {showSavePermanently && (
         <SavePermanentlyDialog
           status={permanentSave}

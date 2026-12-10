@@ -32,6 +32,7 @@ interface FileMenuProps extends ToolbarMenuController {
   onSave: () => void;
   onSaveAs: () => void;
   onExportArchive: () => void;
+  onGatherFiles: () => void;
 }
 
 export function FileMenu({
@@ -48,6 +49,7 @@ export function FileMenu({
   onSave,
   onSaveAs,
   onExportArchive,
+  onGatherFiles,
   openMenu,
   recentProjects,
   shortcutLabels,
@@ -120,6 +122,7 @@ export function FileMenu({
             <span className="shortcut">{shortcutLabels.saveAs}</span>
           </button>
           <button className="menu-option" onClick={onExportArchive} disabled={isLoading || !isProjectOpen}><span>Export .msproj archive...</span></button>
+          <button className="menu-option" onClick={onGatherFiles} disabled={isLoading || !isProjectOpen}><span>Gather project files...</span></button>
           <button className="menu-option" onClick={onRename} disabled={isLoading || !isProjectOpen || readonly}>
             <span>Rename Project...</span>
           </button>
