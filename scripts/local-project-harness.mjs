@@ -12,7 +12,8 @@
 //   node scripts/local-project-harness.mjs --folder "/path/to/Project" [--url http://localhost:5174/editor]
 //     [--mount <name>=<folder> [--mount-include <name>=<path regex>]]...
 //     [--step open | --step restore | --step pick:<relative dir> | --step pick:@<mount>[/<dir>] | --step click:<button name regex> | --step wait:<ms>
-//      | --step waitText:<regex> | --step eval:<js expression> | --step shot:<png file>]... [--exclude <relative prefix>]...
+//      | --step waitText:<regex> | --step eval:<js expression> | --step shot:<png file>
+//      | --step reconnect:@<mount>]... [--exclude <relative prefix>]...
 //     [--profile <dir>] [--timeout <ms>] [--headed] [--channel chrome|chromium] [--report <file>] [--screenshot <file>]
 //     [--real-gpu] [--measure-pipelines] [--keep-open] [--debug-port <port>]
 // --keep-open leaves the visible window open after the steps (also after a failed step) until it is closed;
@@ -21,7 +22,11 @@
 // SwiftShader). --measure-pipelines additionally compiles every pipeline the editor creates
 // asynchronously and reports the driver compile time per pipeline label (heaviest first).
 // Mounts are further read-only folders (e.g. where offline media lives) for relink
-// and folder-access flows. Default steps: open. The report (JSON) has the progress trace, the visible
+// and folder-access flows. `reconnect:@<mount>` reconnects the project's offline media from that mount
+// (dev server only: it imports the editor's reconnect module). The editor accepts a folder as a known
+// media folder only if it holds one of that folder's first eight saved media, so a --mount-include
+// that keeps only the media one composition uses must keep one of those too (e.g. a small image).
+// To record a take on the project, pass this --profile to `tutorial-tab.mjs serve --profile`. Default steps: open. The report (JSON) has the progress trace, the visible
 // outcome, timings and the editor's runtime warnings/errors.
 import { createReadStream, statSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -300,7 +305,17 @@ async function main() {
         if (!base) throw new Error(`Unknown mount in ${step}`);
         await page.evaluate(next => window.__harness.queue.push(next), [base, ...rest].join('/').replace(/\/+$/, ''));
       }
-      else if (kind === 'click') await page.getByRole('button', { name: new RegExp(argument, 'i') }).first().click();
+      // A button that never shows fails the step instead of waiting forever.
+      else if (kind === 'click') await page.getByRole('button', { name: new RegExp(argument, 'i') }).first().click({ timeout: 30_000 });
+      else if (kind === 'reconnect') {
+        // The editor's own reconnect (as "Choose…" in Reconnect media) with a mount as the chosen folder.
+        const mount = mounts.find(entry => `@${entry.name}` === argument);
+        if (!mount) throw new Error(`Unknown mount in ${step}`);
+        report[`reconnect:${mount.name}`] = await page.evaluate(async folder => {
+          const { reconnectMedia } = await import('/src/services/project/mediaReconnect.ts');
+          return reconnectMedia(() => {}, await window.__harness.opfsDirectory(folder));
+        }, mount.target);
+      }
       else if (kind === 'wait') await page.waitForTimeout(Number(argument));
       else if (kind === 'waitText') await page.getByText(new RegExp(argument, 'i')).first().waitFor({ timeout: options.timeout });
       else if (kind === 'eval') report[`eval:${argument.slice(0, 40)}`] = await page.evaluate(argument);

@@ -55,7 +55,8 @@
 //   setup [step] (after the project opens, not recorded), scenes [scene],
 //   resume [step] (saved with this part's checkpoint: rebuild what a reload loses, such as the node graph's source
 //   and an expanded group; a part that continues from the checkpoint runs them before its setup) }
-// Scene: { id, say, speed (this line's ElevenLabs speed, 0.7–1.2), camera, captions: "top" | "bottom",
+// Scene: { id, say, speed (this line's ElevenLabs speed, 0.7–1.2), seconds (with --voice none: the scene lasts exactly this
+//   long, for a picture timed to a voice laid under it later), camera, captions: "top" | "bottom",
 //   tail (s after the last word: the pause before the next line), steps [step] }
 // Steps (scripts/tutorialSteps.mjs):
 //   { "card": { title, subtitle, brand }, "ms" }     a title card; "keep": true leaves it up
@@ -210,6 +211,7 @@ export async function main(args, { chrome, fresh = false } = {}) {
         return recording;
       };
       const scenes = [];
+      let schedule = 0;
       const timedScenes = recipe.scenes.map(item => narration.scenes.find(part => part.id === item.id)).filter(part => part?.words.length);
       for (const item of recipe.scenes) {
         const start = m.now();
@@ -219,8 +221,13 @@ export async function main(args, { chrome, fresh = false } = {}) {
         // A recorded voice keeps its pauses: the scene lasts until the next sentence starts. Lines spoken on their own
         // have no pause between them; the scene's tail is that pause.
         const next = timedScenes[timedScenes.indexOf(part) + 1];
-        const needed = !part?.words.length ? 0 : (narration.recorded || recipe.keepPauses && !narration.lines) && next
-          ? next.start - part.start : lead + (part.end - part.start) + (item.tail ?? 0.45);
+        // A scene with fixed `seconds` (no voice) ends on its schedule, so a scene that ran over is caught up by the next one
+        // and the picture stays in time with the voice laid under it later.
+        const fixed = narration.estimated && Number(item.seconds) > 0;
+        if (fixed) schedule += Number(item.seconds);
+        const needed = fixed ? schedule - (start - take.t0)
+          : !part?.words.length ? 0 : (narration.recorded || recipe.keepPauses && !narration.lines) && next
+            ? next.start - part.start : lead + (part.end - part.start) + (item.tail ?? 0.45);
         if (item.camera) await session.run({ camera: item.camera, ms: item.cameraMs });
         for (const [index, step] of (item.steps ?? []).entries()) {
           const begin = m.now() - take.t0;
