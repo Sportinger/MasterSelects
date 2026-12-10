@@ -6,9 +6,9 @@ Try it interactively: **Info → Tutorials → Media & Import**.
 
 ## 1. Drag your files in
 
-<!-- picture pending: kind=editor-shot; shows=files being dragged from the desktop onto the Media panel, the panel showing its drop hint; callouts=1 Drop files or folders to import, 2 Import; state=an empty project, a file manager window beside the editor with three videos and a folder Music being dragged; caption=1 — Drop files or folders to import: let go anywhere on the panel. 2 — Import: the same with a file dialog. -->
+<!-- picture pending: kind=editor-shot; shows=files being dragged from the desktop onto the Media panel, the panel showing its drop hint; callouts=1 Drop files or folders to import, 2 Import Media...; state=an empty project, a file manager window beside the editor with three videos and a folder Music being dragged; caption=1 — Drop files or folders to import: let go anywhere on the panel. 2 — Import Media...: the same with a file dialog, from the right-click menu. -->
 
-Drag files or whole folders from your computer onto the **Media** panel. It reads **Drop files or folders to import**. **Import** at the top of the panel does the same with a file dialog. More ways in: [Bring files in](../Media-Import.md).
+Drag files or whole folders from your computer onto the **Media** panel. It reads **Drop files or folders to import**. Right-click an empty spot and choose **Import Media...** for a file dialog. More ways in: [Bring files in](../Media-Import.md).
 
 ## 2. Let them get ready
 
@@ -30,17 +30,17 @@ Copy a video link, rest the pointer on the Media panel and press **Ctrl+V**. Cho
 
 ## 5. Sort it into folders
 
-<!-- picture pending: kind=editor-shot; shows=the + Add menu of the Media panel open, with Folder highlighted, and files being moved into a new folder; callouts=1 + Add, 2 Folder; state=a project with about ten imported files, Classic view; caption=1 — + Add: new items for the panel. 2 — Folder: a new folder to drag files into. -->
+<!-- picture pending: kind=editor-shot; shows=the right-click menu of an empty spot in the Media panel with Add open and Folder highlighted; callouts=1 Add, 2 Folder; state=a project with about ten imported files, Classic view; caption=1 — Add: new items for the panel. 2 — Folder: a new folder to drag files into. -->
 
-Click **+ Add** and choose **Folder**, then drag files into it. Give good takes a colour [label](../Media-Organize.md#colours) to find them again.
+Right-click an empty spot in the panel, choose **Add** and **Folder**, then drag files into it. Give good takes a colour [label](../Media-Organize.md#colours) to find them again.
 
 ## I want to…
 
 | I want to… | Do this |
 |---|---|
 | paste a picture I copied | rest the pointer on the Media panel, **Ctrl+V** |
-| use a live camera or screen | **+ Add > Live Input...** |
-| bring in a Gaussian splat | **+ Add > Import Gaussian Splat...** |
+| use a live camera or screen | right-click an empty spot, **Add > Live Input...** |
+| bring in a Gaussian splat | right-click an empty spot, **Add > Import Gaussian Splat...** |
 | open a Premiere project | drop the `.prproj` file onto the panel |
 | keep copies inside the project | before you import: **Edit > Settings...**, **Import**, **Copy media to project folder** |
 | find files that went grey | **Relink** at the top of the panel |

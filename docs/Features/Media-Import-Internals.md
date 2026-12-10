@@ -50,7 +50,7 @@ Click the **Import** button in the panel header. Uses the File System Access API
 On touch-first devices, including Android and iPadOS/iOS, the visible Import control is bound directly to the native file input so the browser keeps the required user activation and opens it with one tap. Its media-only filter offers the system photo/video library instead of forcing the Files browser. MasterSelects receives only the photos or videos the user explicitly selects; the browser never gets unrestricted device-file access.
 
 #### Add Menu
-The **+ Add** button in the header and the **Add** submenu of the right-click menu hold the same entries:
+The **Add** submenu of the right-click menu and the header's **+ Add** button hold the same entries (`MediaAddItemsMenu.tsx`). `MediaPanel.css` hides **+ Add** everywhere and the header **Import** except on coarse pointers, so the right-click menu is the visible way in:
 - **Composition**: a new composition (the Composition Settings dialog opens first)
 - **Folder**: a new folder
 - **Import files...**: the same picker as the Import button

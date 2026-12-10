@@ -13,7 +13,7 @@ A composition is one film with its own timeline. A project can have many.
 
 ## Make one
 
-- **Empty:** **+ Add → Composition**, then choose the size, frame rate and length.
+- **Empty:** right-click an empty spot in the Media panel, **Add → Composition**, then choose the size, frame rate and length.
 - **From a clip:** right-click it and choose **Create Comp**. Size and length come from the clip.
 
 Every composition opens as a tab above the timeline.
@@ -32,7 +32,7 @@ You see the new size in the preview at once. Your layers keep their size and dis
 
 ## Copy it
 
-Select it and press **Ctrl+D**. The copy is independent: change it and the original stays the same. Compositions inside it are still shared.
+Select it, point at the Media panel and press **Ctrl+D**. The copy is independent: change it and the original stays the same. Compositions inside it are still shared.
 
 ## Use one inside another
 

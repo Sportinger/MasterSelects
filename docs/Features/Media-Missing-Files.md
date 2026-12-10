@@ -7,11 +7,12 @@ A file is grey and its clips are empty? The browser cannot reach it. Your edit i
 ## Get them back
 
 1. Click **Relink** at the top of the Media panel. The number tells you how many are missing.
-2. Show it the folder with your files. Subfolders are searched too.
+2. Click **Search Folder...** and pick the folder with your files. Subfolders are searched too.
+3. Click **Apply**.
 
-Files are found by name. Two files with the same name in different folders? You choose the right one.
+Files are found by name. Two files with the same name in different folders? If the folder path does not decide, the file stays in the list: click it and pick the right one.
 
-**Only one file?** Double-click it and allow access. Or import it again: it takes its old place, as long as it is the same file.
+**Only one file?** Double-click it and allow access. If it was moved, use **Relink**. Or import it again: it takes its old place, as long as it is the same file.
 
 ## Why does this happen?
 

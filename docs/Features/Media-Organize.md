@@ -18,11 +18,11 @@ Switch with the three buttons beside the search field.
 | zoom | mouse wheel |
 | move a picture or a folder | drag it with the right button |
 | look through a video | move the pointer across it |
-| write a note | right-click, **Annotation** |
+| write a note | right-click an empty spot, **Annotation** |
 
 ## Folders
 
-**+ Add → Folder**, then drag things in. Folders can hold folders.
+Right-click an empty spot, **Add → Folder**, then drag things in. Folders can hold folders.
 
 ## Select
 
@@ -43,9 +43,9 @@ Click the dot in the list and choose one of 15 colours, or none. It works on eve
 | **P** | a [proxy](./Proxy-System.md) is ready |
 | **W** | the waveform is ready |
 | **A** blue | a sound copy for smooth playback is ready |
-| **T** | the speech is written down; click to read it |
-| **A** orange | the video is analysed; click to open it |
-| **!** | it failed; right-click to try again |
+| **T** | the speech is written down; click to read it in Properties (the file must be on the timeline) |
+| **A** orange | the video is analysed; click to open it in Properties (the file must be on the timeline) |
+| **P!**, **A!** | it failed; right-click to try again |
 
 A letter that fills up is still working.
 
@@ -64,9 +64,9 @@ Double-click a video or picture to open it in the **Source Monitor**. Mark In an
 
 ## Delete
 
-**Delete** removes a file from the project, with its proxies and analysis. Is it used in your film? Then the editor asks first, because those clips go too.
+**Delete** removes a file from the project, with its proxies and analysis kept in the browser. Is it used in your film? Then the editor asks first, because those clips go too.
 
-A copy inside the project folder is deleted. Your original elsewhere on the computer stays.
+Files on your computer stay, also copies in the project folder.
 
 ## Technical details
 
