@@ -171,16 +171,16 @@ drawn as a plane. Without such a model, or outside the projector clip, models ke
 
 ### Primitive Meshes and 3D Text
 
-Create primitive mesh clips and 3D text on the timeline: right-click empty space on a video track and choose `Add Layer > 3D`:
+Create primitive mesh clips and 3D text on the timeline: right-click empty space on a video track and choose `Add Layer > 3D`. The builders live in `src/engine/native3d/passes/meshPass/primitiveGeometry.ts`:
 
 | Primitive | Geometry | Notes |
 |---|---|---|
-| Cube | `BoxGeometry` | Default 0.6 x 0.6 x 0.6 |
-| Sphere | `SphereGeometry` | Default radius 0.35 |
-| Plane | `PlaneGeometry` | Default 0.8 x 0.8 |
-| Cylinder | `CylinderGeometry` | Default radius 0.25, height 0.6 |
-| Torus | `TorusGeometry` | Default radius 0.3, tube 0.1 |
-| Cone | `ConeGeometry` | Default radius 0.3, height 0.6 |
+| Cube | `createBoxGeometry` | Default 0.6 x 0.6 x 0.6 |
+| Sphere | `createSphereGeometry` | Default radius 0.35 |
+| Plane | `createPlaneGeometry` | Default 0.8 x 0.8 |
+| Cylinder | `createCylinderGeometry` | Default radius 0.25, height 0.6 |
+| Torus | `createTorusGeometry` | Default radius 0.3, tube 0.1 |
+| Cone | `createCylinderGeometry(0, …)` | Default radius 0.3, height 0.6 |
 | 3D Text | `text3d` mesh type | Editable text geometry with font, bevel, spacing, and scale controls |
 
 - Mesh items live in a `Meshes` folder in the Media Panel.

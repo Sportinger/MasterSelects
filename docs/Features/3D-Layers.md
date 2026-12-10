@@ -11,7 +11,7 @@ Put your clips into space: a video becomes a picture on a plane, next to models,
 
 ## Try it
 
-1. Click **3D** at the bottom of the window. The 3D layout opens and the timeline gets a camera clip.
+1. Click **3D** at the bottom of the window. The 3D layout opens and the timeline gets a camera clip, if it has none yet.
 2. Select a video clip and switch **2D | 3D** in **Properties → Transform** to 3D. The video is now a plane in the scene.
 3. Right-click empty space on a video track and choose **Add Layer → 3D → Cube**.
 4. Drag in the preview: the left button turns around the scene, **Shift** + left moves it, the right button looks around. **W A S D Q E** fly.
