@@ -92,6 +92,8 @@ How the in-app agent finds nodes, reads graphs and builds them: the catalog tool
 
 ### Codex Direct node stream
 
+Codex Direct runs over `/api/direct-codex/ws` and needs a session: a signed-in user or a guest session from `/api/me` (`functions/api/direct-codex/ws.ts` answers 401 otherwise, and 503 when the relay is not configured).
+
 The block is fenced exactly as `ms-nodegraph-v1` and holds JSON object records:
 
 1. `{"op":"begin","schemaVersion":1,"clipId":"<existing clip ID>"}`. Only after this complete record does the browser select the clip and open Nodes beside Preview. A Nodes panel already visible (a docked group's active tab, a floating panel, a detached window) is switched in place instead. A new clip must exist before the block.
