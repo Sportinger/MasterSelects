@@ -17,7 +17,7 @@ AI Studio is a panel for generating pictures, videos and sound with AI, several 
 3. Type "a paper boat on a dark lake, top view" into the prompt and press **Gen**, or **Ctrl+Enter**.
 4. A tile shows the waiting time. When it is done, drag it onto the timeline.
 
-Generating costs credits, from your account or your guest credits: [Sign in, account and plans](./Account-Menus.md).
+Generating costs credits, from your account or your guest credits: [Account, credits and plans](./Account-And-Credits.md).
 
 **Tip:** while one video is still working, type the next prompt. Each job runs on its own.
 
