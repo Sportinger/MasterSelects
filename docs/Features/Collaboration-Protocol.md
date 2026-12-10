@@ -202,6 +202,8 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
   Editors without rules 2 are turned away with "needs another MasterSelects version" and lose nothing.
 - **Moving a room to rules 2.** A room with rules 1 keeps "the later value wins" until someone with the part on and at
   least the edit role connects: that editor sends `raise-rules` on each connection (`services/collab/text/textRules.ts`).
+  Away from the production site (a preview, a dev server) an editor asks only for rooms shared on its own origin
+  (`sharedOn` in the room record), so a production invitation opened there by mistake moves no real project.
   The sequencer stores the new rules (in the cloud: in the Durable Object's room state, with the stored project) and
   turns every connection away with `rules`. Each editor then stores the new rules in its room record and starts again
   (a reload): the one that asked, and hidden tabs, at once; a person at work gets a **Reload** note. Own edits wait
@@ -235,7 +237,9 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
 Tests: `collabText.test.ts` (merging, network faults, offline, epochs, size, undo, carets), `collabTextEditor.test.ts`
 (the editor path with the real transaction coordinator, also 3D text), `collabTextField.test.tsx` (two people in the
 same field: draft, caret after others' typing, Ctrl+Z per person, IME, long paste, joining mid-typing),
-`collabTextRules.test.ts` and `collabRoom.test.ts` (moving a room of rules 1 on devices and in the cloud).
+`collabTextRules.test.ts` and `collabRoom.test.ts` (moving a room of rules 1 on devices and in the cloud, the preview
+lock), `collabTextOff.test.tsx` (with the part off the fields keep the 50 ms pause and the browser's undo, alone and in
+a rules-1 room, and Yjs stays out of the main bundle). Two real browsers: `scripts/check-shared-typing.mjs`.
 
 ### Tabs of one browser
 

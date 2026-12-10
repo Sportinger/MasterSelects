@@ -4,6 +4,8 @@
  * connection away with `rules`, and each editor saves the newer rules and starts again with them (a reload).
  * Nothing is lost: own edits wait in the outbox, which is stored, and are sent after the reload. Where the room
  * cannot move (a room on an older device or server, a locked cloud room), text fields say that the later text wins.
+ * Away from the production site (a preview, a dev server) an editor moves only rooms shared on its own origin, so a
+ * production invitation opened there by mistake cannot move a real project before the part is on in production.
  */
 import {
   COLLAB_RULES_VERSION,
@@ -23,14 +25,24 @@ const log = Logger.create('TextRules');
  * The room decides: it ignores the request while it is locked (unpaid cloud storage), and the fields keep saying
  * that the text typed last wins (`LaterTextWinsHint`).
  */
-export function shouldRaiseRules(rules: number, member: CollabMember | null, textOn: boolean): boolean {
+export function shouldRaiseRules(
+  rules: number,
+  member: CollabMember | null,
+  { textOn, sharedOn, origin }: { textOn: boolean; sharedOn: string | undefined; origin: string },
+): boolean {
   return (
     textOn &&
+    mayMoveRoomsHere(sharedOn, origin) &&
     rules < COLLAB_TEXT_RULES_VERSION &&
     !!member &&
     ROLE_RANK[member.role] >= ROLE_RANK.edit
   );
 }
+/** The sites where every shared project may move; MasterSelects in production. */
+export const PRODUCTION_ORIGINS: readonly string[] = ['https://www.masterselects.com', 'https://masterselects.com'];
+/** Whether an editor on `origin` may move a room that was shared on `sharedOn` (unknown: joined, or shared before it was noted). */
+export const mayMoveRoomsHere = (sharedOn: string | undefined, origin: string): boolean =>
+  PRODUCTION_ORIGINS.includes(origin) || sharedOn === origin;
 /** The next rules this editor can run after the room turned it away for `rules`; null when it knows none. */
 export const newerRules = (rules: number): number | null =>
   COLLAB_SUPPORTED_RULES.find(candidate => candidate > rules) ?? null;

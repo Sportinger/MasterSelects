@@ -93,6 +93,7 @@ export interface RoomRecord {
   /** Encrypts what passes through a room on the server. */ key?: string;
   /** Proves to the room that the same guest comes back, also after the browser data was cleared. */ guest?: string;
   /** Rules of the room (COLLAB_RULES_VERSION when absent); text rules where people type together. */ rules?: number;
+  /** Origin of the editor that shared the project here; absent where it was joined (see text/textRules.ts). */ sharedOn?: string;
 }
 export const roomJournal = (record: RoomRecord): { id: string; value: JsonValue } => ({
   id: ROOM_JOURNAL,
@@ -324,7 +325,8 @@ export function start(
     status: status => {
       if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
       // A room where the text typed last wins moves to merged typing (text/textRules.ts).
-      if (status.state === 'live' && shouldRaiseRules(project.client.rules, project.client.member, hasCollabFeature('text')))
+      const textOn = hasCollabFeature('text');
+      if (status.state === 'live' && shouldRaiseRules(project.client.rules, project.client.member, { textOn, sharedOn: record.sharedOn, origin: location.origin }))
         raised = project.client.raiseRules(COLLAB_TEXT_RULES_VERSION) || raised;
       if (status.state === 'denied' && status.code === 'rules')
         void followRoomRules({
@@ -579,6 +581,7 @@ export async function shareProject(where: 'internet' | 'network' = 'internet'): 
     start: { sequence: 0, ownOrdinal: 0, lineage: [{ term: crypto.randomUUID(), at: 0 }], devices: [] },
     ...(where === 'network' ? { lan: 'here' as const } : { key: createRoomKey() }),
     rules: rulesForNewRoom(hasCollabFeature('text')),
+    sharedOn: location.origin,
   };
   if (usesSharedText(record.rules!)) await loadSharedText();
   // Says what is missing before the project changes.
