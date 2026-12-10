@@ -10,7 +10,7 @@ import { readAggregate } from '../../src/collab/operations/aggregate';
 import { rebaseText } from '../../src/collab/text/textDiff';
 import { remoteCaretsIn } from '../../src/components/collab/sharedText/useRemoteTextCarets';
 import { mapSelection, useSharedTextDraft } from '../../src/components/collab/sharedText/useSharedTextDraft';
-import { connectSharedText, loadSharedText, ownTextCaret, type TextPlace } from '../../src/services/collab/text/collabText';
+import { connectSharedText, loadSharedText, ownTextCaret, undoSharedText, type TextPlace } from '../../src/services/collab/text/collabText';
 import type { PresencePerson, PresenceState } from '../../src/stores/presenceStore';
 import type { CollabCluster } from '../helpers/collab/collabCluster';
 import { SharedEditor } from '../helpers/collab/sharedEditor';
@@ -162,6 +162,34 @@ describe('typing together in a text field', () => {
     network.settle();
     expect(textOf(ben)).toBe('abY');
     expect(await anna.shared.navigate('undo')).toBeNull();
+  });
+
+  it('keeps own typing and its undo when the room answers while an edit with typing and another value is sent', async () => {
+    // In the browser the text tab commits the text together with another value of the clip; sending one of the two
+    // can hand in the room's answer to earlier typing before the other is sent.
+    const { network, anna, ben } = await pair('ab');
+    type(anna, 'aXb');
+    const client = anna.shared.client as { submit: typeof anna.shared.client.submit },
+      submit = client.submit.bind(client);
+    let answered = false;
+    client.submit = (...args) => {
+      const outcome = submit(...args);
+      if (!answered) {
+        answered = true;
+        network.settle();
+      }
+      return outcome;
+    };
+    anna.edit('Text', new Draft(anna.entities).patch('t', { textProperties: { ...props(anna), text: 'aXYb', fontSize: 99 } }).changes);
+    client.submit = submit;
+    expect(answered).toBe(true);
+    network.settle();
+    expect([textOf(anna), textOf(ben)]).toEqual(['aXYb', 'aXYb']);
+    // One run of typing: Ctrl+Z takes back both inputs, and the other value stays.
+    expect(undoSharedText(TEXT_CLIP, TEXT_PATH)).toBe(true);
+    network.settle();
+    expect([textOf(anna), textOf(ben)]).toEqual(['ab', 'ab']);
+    expect(props(ben).fontSize).toBe(99);
   });
 
   it('holds others’ typing during an IME composition and merges both when it ends', async () => {

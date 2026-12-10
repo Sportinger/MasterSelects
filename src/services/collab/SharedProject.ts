@@ -402,15 +402,21 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     if (!derived) return;
     const { typing, rest } = splitTyping(this.hooks.ownPart?.(derived.body) ?? derived.body),
       body = rest ?? { ...derived.body, steps: [] };
-    if (body.steps.length) this.submitEdit(edit, body, derived.intentful);
-    if (typing) this.submitTyping(typing, true);
+    // Typing first: it is already in its text session, and sending can hand in answers of the room, which must find
+    // it among the own operations (else the session drops it as not placed, and its undo with it).
+    const typed = typing !== null && this.submitTyping(typing);
+    if (body.steps.length) this.submitEdit(edit, body, derived.intentful, !typing);
+    // The project's Undo reaches the typing first, as before: it was the last thing done in the field.
+    if (typed)
+      for (const step of typing.steps) if (step.kind === 'text') this.undoStack.typed({ entity: step.entity, path: step.path });
   }
-  private submitEdit(edit: { label: string; source: string }, body: OperationBody, intentful: boolean): void {
+  /** `interrupts`: the edit ends a run of typing (an edit that comes with the typing itself does not). */
+  private submitEdit(edit: { label: string; source: string }, body: OperationBody, intentful: boolean, interrupts = true): void {
     if (!intentful)
       log.info(`"${edit.label}" is shared as plain clip values: its timeline intent could not be expressed exactly`);
     const operationId = crypto.randomUUID(),
       outcome = this.client.submit(operationId, body, this.scope());
-    if (outcome.status === 'applied') this.textSessions?.interrupt();
+    if (outcome.status === 'applied' && interrupts) this.textSessions?.interrupt();
     if (outcome.status === 'applied')
       this.undoStack.edited(
         operationId,
@@ -422,15 +428,14 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
   }
   /**
    * Typing in shared text: merged with the others' typing and taken back by its text session (per field and
-   * person). `ownStep`: a person's input, which `undoStack` marks so Undo reaches it in the right order.
+   * person). True when it applied here; a person's input is then marked in `undoStack` by `commit`.
    */
-  submitTyping(body: OperationBody, ownStep = false): void {
+  submitTyping(body: OperationBody): boolean {
     const operationId = crypto.randomUUID(),
       outcome = this.client.submit(operationId, body, this.scope(), writes => this.showEdited(writes));
     this.lastTyping = operationId;
-    if (ownStep && outcome.status === 'applied')
-      for (const step of body.steps) if (step.kind === 'text') this.undoStack.typed({ entity: step.entity, path: step.path });
     this.report(operationId, body, outcome);
+    return outcome.status === 'applied';
   }
   private lastTyping = '';
   /** Ctrl+Z inside a shared text field: this person's last typing there, apart from the project's other steps. */
