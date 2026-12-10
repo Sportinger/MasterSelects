@@ -20,6 +20,8 @@ export interface CloudFileUpload {
   note?: string;
   /** Something went wrong with this file only, said as a sentence; the other files go on. */
   problem?: string;
+  /** The file cannot be read here for lack of folder access: the window offers "Allow folder access". */
+  access?: boolean;
 }
 interface CloudUploadFilesStore {
   files: CloudFileUpload[];
@@ -32,8 +34,12 @@ interface CloudUploadFilesStore {
   /** The window shows only its one line; it folds itself after opening, until someone unfolds it in this pass. */
   collapsed: boolean;
   unfoldedInPass: boolean;
+  /** The project keeps originals in the cloud: the window counts them ("57 of 139 originals in the cloud"). */
+  originalsKept: boolean;
 }
-const EMPTY: CloudUploadFilesStore = { files: [], updatedAt: null, open: false, closedInPass: false, collapsed: false, unfoldedInPass: false };
+const EMPTY: CloudUploadFilesStore = {
+  files: [], updatedAt: null, open: false, closedInPass: false, collapsed: false, unfoldedInPass: false, originalsKept: false,
+};
 export const useCloudUploadFiles = create<CloudUploadFilesStore>(() => EMPTY);
 /** The store as it is now, for readers outside React (no store reads outside the sanctioned adapters). */
 let now: CloudUploadFilesStore = EMPTY;
@@ -42,14 +48,19 @@ useCloudUploadFiles.subscribe(next => {
 });
 export const readCloudUploadFiles = (): CloudUploadFilesStore => now;
 
-/** A new pass over the project: every own file waits until its turn. Files already up stay counted as done. */
-export function beginUploadFiles(files: { id: string; name: string }[]): void {
+/**
+ * A new pass over the project: every file waits until its turn. Files already up stay counted as done. A file this
+ * device cannot upload comes with its reason (`note`, `access`) and stays listed, never left out silently.
+ */
+export function beginUploadFiles(files: (Pick<CloudFileUpload, 'id' | 'name'> & Partial<CloudFileUpload>)[], originalsKept = false): void {
   const before = new Map(now.files.map(file => [file.id, file]));
   useCloudUploadFiles.setState({
     closedInPass: false,
     unfoldedInPass: false,
-    files: files.map(({ id, name }) => {
+    originalsKept,
+    files: files.map(({ id, name, ...given }) => {
       const known = before.get(id);
+      if (given.stage) return { id, name, done: 0, total: 0, ...given, stage: given.stage };
       return known?.stage === 'done' && !known.problem ? { ...known, name } : { id, name, stage: 'waiting', done: 0, total: 0 };
     }),
   });
@@ -69,13 +80,14 @@ export function updateUploadFile(id: string, next: Partial<Omit<CloudFileUpload,
 export function finishUploadFiles(originalsKept = true): void {
   for (const file of now.files) {
     if (file.stage !== 'waiting' && file.stage !== 'previews' && file.stage !== 'original') continue;
-    if (originalsKept || file.original) updateUploadFile(file.id, { stage: 'done', left: undefined });
+    if (file.original && file.done >= file.total) updateUploadFile(file.id, { stage: 'done', left: undefined });
+    else if (originalsKept) updateUploadFile(file.id, { stage: 'skipped', note: 'The original is not in the cloud yet; the next pass tries again.' });
     else if (file.total > 0) updateUploadFile(file.id, { stage: 'done', note: 'Previews in the cloud; the original stays on the devices.' });
     else updateUploadFile(file.id, { stage: 'skipped', note: 'Stays on the devices: originals are not kept in the cloud.' });
   }
 }
 export function clearUploadFiles(): void {
-  useCloudUploadFiles.setState({ files: [], open: false, closedInPass: false, collapsed: false, unfoldedInPass: false });
+  useCloudUploadFiles.setState({ files: [], open: false, closedInPass: false, collapsed: false, unfoldedInPass: false, originalsKept: false });
 }
 /** Folds the window to its line, or unfolds it; unfolding by hand keeps it open for the rest of the pass. */
 export function foldCloudTransfers(collapsed: boolean, byHand = true): void {

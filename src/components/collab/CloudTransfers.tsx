@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { pauseCloudUpload, useCloudUpload } from '../../services/collab/media/cloudUpload';
+import { pauseCloudUpload, useCloudUpload, wakeCloudUpload } from '../../services/collab/media/cloudUpload';
+import { resumeFolderAccess } from '../../services/project/folderAccess/folderAccessResume';
 import { foldCloudTransfers, openCloudTransfers, useCloudUploadFiles } from '../../services/collab/media/cloudUploadFiles';
 import { useCloudTransfersShown, useCloudUploadSummary } from '../../services/collab/media/cloudUploadSummary';
 import { pauseDownloads, useDownloadPause } from '../../services/collab/media/downloadPause';
@@ -32,6 +33,7 @@ export function CloudTransfers() {
   }, [shown, collapsed, unfolded, problem]);
   if (!shown) return null;
   const { listed, inCloud } = transferRows(files);
+  const needsAccess = files.some(file => file.access);
   const folded = collapsed && !problem;
   const bar = summary.percent !== null && summary.state !== 'done' && summary.state !== 'off';
   return (
@@ -54,6 +56,7 @@ export function CloudTransfers() {
       )}
       <div className="cloud-transfers-body" inert={folded}>
         <div>
+          {summary.originalsLine && <p className="cloud-transfers-why">{summary.originalsLine}</p>}
           {summary.why && (
             <p className={problem ? 'collab-error' : 'cloud-transfers-why'} role={problem ? 'alert' : 'status'}>
               {summary.why}
@@ -85,6 +88,12 @@ export function CloudTransfers() {
             </p>
           )}
           <div className="cloud-transfers-actions">
+            {needsAccess && (
+              // The browser's permission prompt needs this click: the resume starts synchronously in it.
+              <button type="button" onPointerUp={blurOnPointer} onClick={() => void resumeFolderAccess().then(() => wakeCloudUpload())}>
+                Allow folder access
+              </button>
+            )}
             {summary.state !== 'off' && (
               <button type="button" onPointerUp={blurOnPointer} onClick={() => pauseCloudUpload(!uploadPaused)}>
                 {uploadPaused ? 'Continue uploading' : 'Pause uploading'}
