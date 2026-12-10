@@ -22,11 +22,14 @@ function reloadPage() {
 function usePhoneProblems(): PhoneProblem[] {
   const { status } = usePhoneRuntime();
   const setupAdvice = useEngineStore((s) => s.engineInitSetupAdvice);
+  const missingWebGpu = useEngineStore((s) => s.engineInitMissingWebGpu);
   const problems: PhoneProblem[] = [];
   if (status.bootError) {
     problems.push({ key: `boot:${status.bootError}`, title: 'Project storage problem', message: status.bootError });
   }
-  if (status.engineError) {
+  // A browser without WebGPU gets the advice in the flow of the home screen and the preview (MissingWebGpuNotice,
+  // PhonePreview): a floating card here covered the first home card until it was dismissed.
+  if (status.engineError && !missingWebGpu) {
     problems.push({
       key: `engine:${status.engineError}`,
       title: 'Preview renderer is not working',

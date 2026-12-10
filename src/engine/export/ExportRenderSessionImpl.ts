@@ -1,4 +1,5 @@
 import { getGpuStartupProbe } from '../../services/diagnostics/gpuStartupProbe';
+import { describeMissingWebGpu } from '../../utils/missingWebGpu';
 import { stackExportAlpha } from './stackExportAlpha';
 import { opaqueExportPixels } from './opaqueExportPixels';
 import type {
@@ -246,6 +247,8 @@ export class ExportRenderSessionImpl implements ExportRenderSession {
     if (!ready) {
       const reason = getGpuStartupProbe()?.failure;
       if (!reason) throw new Error('The export renderer could not start. Reload the editor and export again.');
+      // No WebGPU interface at all: drivers and settings do not help, only another browser or a newer system.
+      if (reason === 'unsupported') throw new Error(describeMissingWebGpu());
       throw new Error(`The export needs WebGPU, but this browser gave the editor no working GPU (${reason}). Turn on hardware acceleration in the browser settings, update the graphics driver, or use another browser or device.`);
     }
 

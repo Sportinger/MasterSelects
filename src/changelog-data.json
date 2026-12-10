@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10",
+    "type": "fix",
+    "title": "MasterSelects 3.8.6",
+    "description": "A browser without WebGPU now gets advice that fits it: Safari on a Mac needs macOS 26, iPhone and iPad need iOS or iPadOS 26, an in-app browser should open the page in a normal browser, and others should use a current Chrome or Edge. The advice shows on the first screen with a Copy link button, on desktop and phone, and when an export cannot start."
+  },
+  {
+    "date": "2026-12-10",
     "type": "feature",
     "title": "MasterSelects 3.8.5",
     "description": "Gather project files can now collect everything into the project folder: every file the project uses is moved into its media folder, sorted like the Media panel or by type, optionally renamed, and the project then uses the new places. An overview shows first what moves, what is only copied and why, and how much space it needs. Each copy is checked before its original is removed, an interrupted run continues where it stopped, and a log lists every move. Works for projects saved in a folder."

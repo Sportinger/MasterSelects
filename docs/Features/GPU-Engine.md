@@ -55,6 +55,28 @@ specific failure instead of describing every failure as incompatible hardware.
 A timed-out request can still be pending inside the browser, so recovery does
 not queue additional requests behind it. Late GPU devices are destroyed.
 
+When the browser has no WebGPU interface at all (`'gpu' in navigator` is false), no reload, setting or
+driver helps, so the preview says *This browser has no WebGPU* with the one step that does, chosen in
+`src/utils/missingWebGpu.ts`:
+
+| Browser | Advice |
+|---|---|
+| Browser inside an app (Instagram, Telegram, WhatsApp, TikTok …) | Open the page in the normal browser. |
+| iPhone and iPad (every browser there is WebKit) | WebGPU comes with iOS and iPadOS 26: update the system. |
+| Safari on a Mac | Safari has WebGPU from macOS 26 on (older macOS lacks `navigator.gpu`, WebKit bug 299237); otherwise a current Chrome or Edge. |
+| Chrome or Edge without the interface | Update it, or a current Chrome or Edge. |
+| Firefox and others | A current Chrome or Edge. |
+
+Instead of **Reload editor** it offers **Copy link**, to open the page in another browser (not on iPhone and iPad,
+where only the system update helps); if the browser refuses the clipboard, the address is shown to copy by hand.
+The driver help line stays away. On a first visit the **Choose project** window covers the preview, so it shows the
+same advice with **Copy link** at its top (`src/components/common/MissingWebGpuNotice.tsx`); the window stays usable,
+since projects and the timeline work without WebGPU. The status in the menu bar reads **No WebGPU**, with the advice
+as its tooltip. The phone view (`/m`) shows the advice in the flow of its home screen and in the preview, not as a
+card over the first home card, and without **Reload**. An export started in such a browser fails with the same
+words. A browser that has the interface but no working GPU keeps *WebGPU is not working* with the setup advice.
+Tests: `missingWebGpu.test.ts`, `previewWebGPUFailure.test.tsx`, `editorProjectSelectionOverlay.test.tsx`.
+
 After unexpected device loss, the context drops the lost device after cache
 cleanup and makes up to three recovery attempts for settled failures. Recovery
 waits for asynchronous renderer resources before making the preview ready.

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useEngineStore } from '../../stores/engineStore';
+import { canOpenElsewhere } from '../../utils/missingWebGpu';
+import { CopyPageLinkButton, MISSING_WEBGPU_TITLE } from '../common/MissingWebGpuNotice';
 
 interface PreviewEngineFailureNoticeProps {
   error: string | null;
@@ -23,6 +25,8 @@ async function reloadAfterSaving(progress: (message: string) => void): Promise<s
 export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNoticeProps) {
   // Setup help is wrong when the GPU already worked in this session (recovery failure).
   const setupAdvice = useEngineStore((s) => s.engineInitSetupAdvice);
+  // No WebGPU interface at all: another browser or a newer system helps; reloading or a driver does not.
+  const missing = useEngineStore((s) => s.engineInitMissingWebGpu);
   const [reload, setReload] = useState<ReloadState>({ busy: false, message: null });
   const start = (): void => {
     setReload({ busy: true, message: 'Saving the project…' });
@@ -39,25 +43,29 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
   return (
     <div className="preview-webgpu-failure" role="alert" aria-live="assertive">
       <span className="preview-webgpu-failure-icon" aria-hidden="true">!</span>
-      <h2 className="preview-webgpu-failure-title">WebGPU is not working</h2>
+      <h2 className="preview-webgpu-failure-title">{missing ? MISSING_WEBGPU_TITLE : 'WebGPU is not working'}</h2>
       <p className="preview-webgpu-failure-message">
         {error || 'The preview renderer could not be initialized.'}
       </p>
-      {setupAdvice && (
+      {setupAdvice && !missing && (
         <p className="preview-webgpu-failure-help">
           Check hardware acceleration and your graphics driver. On Linux, Vulkan support may need to be enabled.
         </p>
       )}
-      <button
-        type="button"
-        className="preview-webgpu-failure-reload"
-        disabled={reload.busy}
-        // A pointer press must not leave a focus ring; the keyboard keeps :focus-visible.
-        onPointerUp={(event) => event.currentTarget.blur()}
-        onClick={start}
-      >
-        {reload.busy ? 'Saving…' : 'Reload editor'}
-      </button>
+      {missing ? (
+        canOpenElsewhere() && <CopyPageLinkButton className="preview-webgpu-failure-reload" linkClassName="preview-webgpu-failure-link" />
+      ) : (
+        <button
+          type="button"
+          className="preview-webgpu-failure-reload"
+          disabled={reload.busy}
+          // A pointer press must not leave a focus ring; the keyboard keeps :focus-visible.
+          onPointerUp={(event) => event.currentTarget.blur()}
+          onClick={start}
+        >
+          {reload.busy ? 'Saving…' : 'Reload editor'}
+        </button>
+      )}
       {reload.message && (
         <p className="preview-webgpu-failure-help" role="status">
           {reload.message}

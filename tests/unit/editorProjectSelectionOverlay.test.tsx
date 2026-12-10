@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditorProjectSelectionOverlay } from '../../src/components/common/EditorProjectSelectionOverlay';
 import { installAppInstallPromptCapture, resetAppInstallPromptForTests } from '../../src/services/pwa/appInstallPrompt';
+import { useEngineStore } from '../../src/stores/engineStore';
 
 const mocks = vi.hoisted(() => ({
   createBlankProject: vi.fn(),
@@ -128,6 +129,22 @@ describe('Editor project selection overlay', () => {
     expect(await screen.findByText('The project could not be opened.')).toBeInTheDocument();
     expect(screen.queryByText('No projects are stored on this device yet.')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Open existing/i })).not.toBeDisabled();
+  });
+
+  // Production: on a first visit in Safari on an older macOS the chooser covered the preview's advice.
+  it('shows the advice for a browser without WebGPU on the first screen, with Copy link, and stays usable', () => {
+    const agent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Safari/605.1.15');
+    render(<EditorProjectSelectionOverlay onProjectSelected={() => undefined} />);
+    expect(screen.queryByTestId('missing-webgpu-notice')).toBeNull();
+    act(() => useEngineStore.getState().setEngineInitFailed(true, 'x', { setupAdvice: false, missingWebGpu: true }));
+    const notice = screen.getByTestId('missing-webgpu-notice');
+    expect(notice.textContent).toContain('This browser has no WebGPU');
+    expect(notice.textContent).toContain('Safari offers it from macOS 26 on');
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /New project/ })).toBeTruthy();
+    act(() => useEngineStore.getState().setEngineInitFailed(false));
+    expect(screen.queryByTestId('missing-webgpu-notice')).toBeNull();
+    agent.mockRestore();
   });
 
   it('uses a simple editor-style chooser with new, existing, and recent projects', () => {

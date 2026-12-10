@@ -49,6 +49,8 @@ export type GaussianSplatLoadProgressUpdate = Omit<
 export interface EngineInitFailureOptions {
   /** Show GPU setup advice (Linux Vulkan banner, driver help). Default true. */
   setupAdvice?: boolean;
+  /** The browser has no WebGPU interface at all: another browser or a newer system helps, a reload does not. */
+  missingWebGpu?: boolean;
 }
 
 interface EngineState {
@@ -61,6 +63,7 @@ interface EngineState {
   linuxVulkanWarning: boolean;
   /** False when the failure is not a setup problem (e.g. recovery after the GPU already worked). */
   engineInitSetupAdvice: boolean;
+  engineInitMissingWebGpu: boolean;
   sceneNavClipId: string | null;
   // Effect-camera orbit mode: preview drags drive the named effect instance's
   // camera params (see EffectCameraInteraction). Ephemeral, clip-scoped.
@@ -202,6 +205,7 @@ export const useEngineStore = create<EngineState>()(
     gpuInfo: null,
     linuxVulkanWarning: false,
     engineInitSetupAdvice: true,
+    engineInitMissingWebGpu: false,
     sceneNavClipId: null,
     effectOrbitTarget: null,
     sceneNavOrbitTarget: null,
@@ -244,6 +248,7 @@ export const useEngineStore = create<EngineState>()(
         engineInitFailed: failed,
         engineInitError: error ?? null,
         engineInitSetupAdvice: setupAdvice,
+        engineInitMissingWebGpu: failed && options?.missingWebGpu === true,
         linuxVulkanWarning: failed && setupAdvice && isLinux && isChromiumBrowser()
           && !localStorage.getItem(LINUX_VULKAN_DISMISSED_KEY),
       });
