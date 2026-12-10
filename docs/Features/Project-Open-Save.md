@@ -22,7 +22,7 @@ It opens when the editor starts without a project.
 
 ### The File menu
 
-**New Project...** (Ctrl+N) asks for the name in *Create a new project*, then **Choose Location** opens the folder dialog (**Create Project** where projects live in browser storage). **Open Project...** (Ctrl+O) opens the folder dialog in Chrome and Edge. In other browsers it opens *Open project*: the projects stored in this browser and **Import .msproj archive…**. **Open Recent** lists your last projects; **Clear Recent Projects** empties that list and deletes no project.
+**New Project...** (Ctrl+N) asks for the name in *Create a new project*, then **Choose Location** opens the folder dialog (**Create Project** where projects live in browser storage). **Open Project...** (Ctrl+O) opens the folder dialog in Chrome and Edge; a folder holding a single `.msproj` file and nothing else opens that archive as a project. In other browsers it opens *Open project*: the projects stored in this browser and **Import .msproj archive…**. **Open Recent** lists your last projects; **Clear Recent Projects** empties that list and deletes no project.
 
 **Save now** (Ctrl+S) waits until every change, the playhead and the panel layout are written. Saving runs by itself; this is only for the moment you want to be sure.
 

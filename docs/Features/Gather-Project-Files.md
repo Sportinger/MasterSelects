@@ -7,8 +7,7 @@
 
 ## Export as ZIP
 
-The ZIP is a `.msproj` file. Open it with **File → Open** and the project comes back with all its media. On a
-computer that has no project open yet, the start screen ("Choose project") offers **Import .msproj** directly.
+The ZIP is a `.msproj` file. To open it, choose **Import .msproj** in **Choose project** when the editor starts; the project comes back with all its media. With a project open: in Chrome or Edge, put the `.msproj` alone into an empty folder and choose that folder with **File → Open Project...**; in Firefox and Safari, **File → Open Project...** offers **Import .msproj archive…**.
 
 1. Open **File → Gather project files…** and keep **Export as ZIP** selected. The editor first checks where every media file is.
 2. Read the overview: how many files are ready and how large they are together, how many have to be fetched from another device or the cloud, and how many are missing.
@@ -68,14 +67,14 @@ Every run writes a log into the project folder, under **Gather Logs**: a text fi
 
 - The ZIP is written piece by piece, so it can be larger than the memory of your computer, but the disk you save to needs room for the whole file.
 - Opening the ZIP copies the project into browser storage, which needs room for it there too.
-- Live inputs (cameras, screen capture) and frame sequences are not single files and are not included.
+- Live inputs (cameras, screen capture), 3D model sequences and splat sequences are not single files and are not included.
 - Saving to a chosen place needs Chrome or Edge on a computer. Other browsers save the ZIP as a download.
 - Collecting needs a project saved in a folder on your computer (Chrome or Edge). A project kept only in browser storage has no folder to collect into.
 - The copies need free space first, also for files that are moved: an original is removed only after its copy is complete.
 
 ## Technical details
 
-- The ZIP is a repository archive of the current state (`history: current`, workspace views, `media: self-contained`); see [Projects and saving](./Project-Persistence.md#archives-duplicates-and-backups).
+- The ZIP is a repository archive of the current state (`history: current`, workspace views, `media: self-contained`); see [Projects: inside](./Project-Internals.md#archives).
 - Writer: `src/services/project/repository/archive/zip64Writer.ts`. Stored entries, real CRC and sizes in every local header (the CRC is filled in through a positioned write; without one, each entry is read twice), ZIP64 extra fields, ZIP64 end record and locator only where needed. The manifest is the first entry, so `archiveManifestProbe.ts` finds it at offset 0 and also follows a ZIP64 end record.
 - Large originals (8 MB and more) are not copied into the export staging: `StreamedOriginals` (`archive/streamedOriginals.ts`) streams them from their source after the staged repository files and checks their SHA-256 on the way. The staging still verifies the repository through recovery proofs for these blobs; the restore verifies every blob again.
 - Sources: `src/services/project/gather/gatherSources.ts` sorts every media item into embedded, ready, fetch or missing (opening deferred linked media first); `gatherArchive.ts` fetches remote originals with `loadOriginalsForExport` and resolves each media record to its bytes. Missing originals are recorded in the manifest (`missingOriginals`, `selfContained: false`).

@@ -28,7 +28,7 @@ Choose **File > Export .msproj archive...**. Keep **History** on **Current state
 
 Choose **File > Gather project files...**, keep **Export as ZIP** and click **Export ZIP…**. It collects every file the project uses, wherever it lies. A missing file stays offline in the ZIP: **Show missing files** lists them, so you can relink them first.
 
-On the other computer, start the editor and choose **Import .msproj** in the **Choose project** dialog. In Firefox and Safari, **File > Open Project...** also offers **Import .msproj archive…**.
+On the other computer, start the editor and choose **Import .msproj** in the **Choose project** dialog. With a project already open: in Chrome or Edge, put the file alone into an empty folder and choose that folder with **File > Open Project...**; in Firefox and Safari, **File > Open Project...** offers **Import .msproj archive…**.
 
 ## 5. Bring missing media back
 
