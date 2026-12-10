@@ -19,7 +19,9 @@ import { chromium } from 'playwright';
 // Headless Chrome finds no WebGPU adapter without Vulkan through ANGLE; --disable-vulkan-surface lets
 // Vulkan run without a window surface (measured on Roman's AMD RDNA 3: hardware WebGPU, 26 fps screencast
 // at 2560×1440 with the whole page repainting).
-const headlessArgs = ['--headless=new', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface',
+// --mute-audio: a take plays the project's sound, and nobody at this computer should hear it (Roman, 2026-12-09/10);
+// the pipeline records no sound from the browser.
+const headlessArgs = ['--headless=new', '--mute-audio', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface',
   '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'];
 const TAB_NAME = 'masterselects-tutorial-recorder';
 
