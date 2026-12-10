@@ -144,12 +144,13 @@ HTTP CORS allows only the configured origin list (MasterSelects and local origin
 6. The helper's discovery endpoint returns its token to any client that can reach its loopback HTTP listener.
 7. Hosted AI prompts, responses, tool calls and billing metadata are stored in D1 when the hosted chat route is used; persisted payloads are redacted but still contain user-supplied content.
 8. The token-file permission hardening is Unix-specific; no equivalent Windows ACL is set.
+9. When an editor tab opens a room for sharing in the local network, the [Native Helper](./Native-Helper.md) opens one UDP port (WebSocket port + 2) on all IPv4 interfaces until about 30 seconds after the room's tab disconnects. Devices still have to be admitted by the editor. Sharing in the local network is not switched on on masterselects.com (`network` is missing from `COLLAB_FEATURES` in `[env.production.vars]` of `wrangler.toml`).
 
 ## Tests
 
 - `npm run test:security` runs `tests/security/` (dev bridge routes, local file access), the AI tool policy and both redaction suites.
 - Targeted unit files: `tests/unit/redact.test.ts`, `logRedaction.test.ts`, `hostedChatRedaction.test.ts`, `cspReport.test.ts`, `agentAccess.test.ts`, `creditClaims.test.ts`, `websiteFreeCreditOffer.test.ts`, `youtubeCredentialTransactions.test.ts`, `pagesMiddlewareRouting.test.ts`.
-- The GitHub **Security Checks** workflow (`.github/workflows/security.yml`) runs lint, the production build and its boot check, the repository and kernel boundary tests, the whole unit suite in six shards (fetching the reference video from Git LFS first), `npm audit` on both lockfiles (high or critical fails), the Native Helper's Rust tests on Linux and Windows, `cargo audit` of the helper's dependencies, and secret scanning. Advisory warnings stay visible in the log. The helper's TLS dependency is locked to rustls 0.23.46, for the October 2026 rustls advisories. Targeted regression tests cover these boundaries without invoking production providers or transactions.
+- The GitHub **Security Checks** workflow (`.github/workflows/security.yml`) runs lint, the production build and its boot check, the repository and kernel boundary tests, the whole unit suite in six shards (fetching the reference video from Git LFS first), `npm audit` on both lockfiles (high or critical fails), the Native Helper's Rust tests on Linux and Windows, `cargo audit` of the helper's dependencies, and secret scanning. A finding fails the job; one advisory is ignored behind a version guard, with its reason in the workflow file. Advisory warnings stay visible in the log. The helper's `Cargo.lock` pins rustls 0.23.46, for the October 2026 rustls advisories. Targeted regression tests cover these boundaries without invoking production providers or transactions.
 
 ## Debugging
 
