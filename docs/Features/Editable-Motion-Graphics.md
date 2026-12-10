@@ -1,103 +1,57 @@
-[Back to Index](./README.md)
-
 # Editable Motion Graphics
 
-MasterSelects can turn a focused FlashBoard request for an animated lower
-third into normal timeline content instead of rendering an overlay video.
-The result remains editable: text stays as text clips, backgrounds stay as
-native Motion shapes, and entrance/exit animation stays in the clip keyframes.
+Ask the AI agent for a title, a banner or a lower third, and it builds one from ordinary editor parts: text clips, motion shapes behind them and keyframes for the move in and out. No video is rendered, so you can change the words, the colours, the place and the timing afterwards like anything else on your timeline.
 
-## Current workflow
+You need the [AI chat](./AI-Integration.md), so an account with credits or guest credits.
 
-A request such as:
+## Try it
 
-> At 00:15, create a two-line lower third for Leonie Berger / Production
-> Manager. Fly it in from the right with a short overshoot, keep it readable,
-> then fade it out.
+1. Open the [AI chat](./AI-Integration.md): **Chat** at the bottom of the window with **Direkt**, or **AI Studio → Chat** in the editor.
+2. Type what you want, with the time, the words and the move, for example: *"At 00:15, create a two-line lower third for Leonie Berger / Production Manager. Fly it in from the right with a short overshoot, keep it readable, then fade it out."*
+3. The agent places it on the timeline. You can ask it to look at the result at several moments and correct it.
+4. Double-click the new composition clip and select one of its text clips: **Properties** opens on the **Hook** tab.
 
-goes through the Direct workflow of the editor chat, whichever model (Fast, Medium or
-Slow) is selected. The agent composes the registered title, Motion, keyframe and review
-tools, such as `createEditableTitleStack`, `manageEditableHook` and `refineEditableHook`.
+**Tip:** say how long it should stay readable and where it should come from. The agent keeps at least half a second of still, readable title between the move in and the move out.
 
-The editor also publishes three operations for such a graphic:
+## What you get
 
-1. `timeline.hook.preview.v1` reads the revision-bound timeline preflight.
-2. `timeline.hook.commit.v1` creates the complete editable graphic.
-3. `timeline.visual.capture-grid.v1` captures ordered review moments as one grid.
+The graphic, the agent calls it a *hook*, has one text clip and one bar (a rectangle motion shape) for every line. The agent packs them into one **composition clip** on your timeline; double-click it to see the parts. Their moves are normal position and opacity keyframes:
 
-The editor revalidates and executes every public operation.
+- **In** from the left, right, top or bottom, or as a fade, with a little overshoot if you ask for it.
+- **Out** to the left, right, top or bottom, or as a fade.
+- Without a distance, it starts and ends outside the picture.
 
-## Native timeline result
+The whole graphic arrives as one step: one **Ctrl+Z** removes it again. Ask in the chat for changes ("make the bar dark blue", "move it to the top"), or edit it yourself.
 
-A two-line lower third creates four linked visual clips under one stable
-`hookId`:
+<!-- picture pending: kind=doc-clip-loop; shows=a two-line lower third flying in from the right with a short overshoot, holding, then fading out; callouts=; state=a hook made by the chat, played from 1 s before its start to its end; caption=In from the right with overshoot, a readable hold, then a fade. -->
 
-- two native text clips;
-- two native Motion backplate clips; and
-- position/opacity keyframes on all four clips.
+## Options
 
-The motion request supports directional entrance and exit phases, easing,
-duration, travel distance, and entrance overshoot. A fade phase changes only
-opacity. Directional phases animate composition-pixel `position.x` or
-`position.y` values, so the stored keyframes remain inspectable and editable
-in the normal properties/keyframe UI.
+Select any text or bar inside a hook: **Properties** shows the **Hook** tab. Changes here keep all lines of the graphic in line with each other.
 
-The compiler rejects invalid geometry, colors, non-finite timing, motion
-outside the clip duration, and animation that leaves less than 0.5 seconds of
-readable hold. When distance is omitted, the editor uses the full composition
-width or height so the graphic begins outside the frame.
+<!-- picture pending: kind=editor-shot; shows=a two-line lower third "Leonie Berger / Production Manager" over footage, its composition opened in the timeline with two text clips and two shape clips, the Hook tab open in Properties; callouts=1 Hook, 2 Style Target, 3 Background, 4 Layout; state=a hook made by the chat at 00:15 on harbor_town footage, its composition opened by double-click, the first text row selected, Properties → Hook; caption=1 — Hook: the words of every row. 2 — Style Target: all rows or one. 3 — Background: the bar behind the words. 4 — Layout: place and size. -->
 
-No video, alpha movie, FFmpeg command, or generated Media Pool item is
-created. The user can later change the text, type style, colors, placement,
-and animation as ordinary MasterSelects content.
+**Hook** – one text field per line. Type to change the words; each line stays centred in its bar.
 
-## Transaction and review behavior
+**Style Target** – **All rows** changes every line at once; choose **Row 1**, **Row 2** … to give one line its own style.
 
-The commit participates in the editor's normal transaction/history boundary.
-Creating the text, backplates, stable identities, and every keyframe is one
-user-facing undo unit. When the hook is created through the AI tool path, a
-failure inside that history batch is rolled back to the pre-commit snapshot;
-the handler itself does not compensate partial writes, so callers outside the
-tool batch (direct handler use) must undo themselves.
+**Text** – the font, its weight, **Size** (8 to 500 pixels, default 64), **Line** (line height, 0.5 to 3, default 1.12), **Track** (letter spacing, −10 to 50 pixels, default 0) and the **Text** colour.
 
-Temporal review is required because a single still cannot prove an entrance
-or exit. The capture grid shows several timeline times from the actual editor
-renderer in one picture, so the agent can inspect the result and refine it.
+**Background** – the bar behind the words: its **Fill** colour, its **Opacity** (0 to 100 %, default 90 %) and the **Radius** of its corners (default 0). Tick **Stroke** for an outline with its own colour, **Width** (default 4 pixels), **Opacity** (default 100 %) and alignment (**Inside**, **Center**, **Outside**).
 
-## Current boundary and next work
+**Layout** – where the graphic sits and how big it is, in pixels: **X** and **Y** of its top-left corner, **W** (width) and **H** (height of one row), both at least 24, **Gap** between the rows (default 0) and **Pad X** and **Pad Y**, the room between the words and the edge of the bar.
 
-This is the first functional vertical slice of the larger native production
-compiler. `timeline.hook.preview.v1` is currently a revision-bound preflight,
-not a shadow-rendered preview of the proposed layers. Therefore the
-visual review happens after the atomic commit.
+To change the move itself, use the keyframes of the clips: [Keyframes](./Keyframes.md).
 
-The next architecture work is a truthful non-mutating preview executor with a
-digest-bound preview token, followed by commit of the exact reviewed program.
-The durable multi-stage Production workflow (research, creative direction,
-planning, assembly, graphics, finishing, review) is also still separate work.
+## Limits
 
-## Verification
+- A hook holds up to four lines.
+- If it looks wrong, ask again or press **Ctrl+Z**.
+- If you delete one text or bar of a hook, the agent can no longer change it; the Hook tab shows only the complete lines.
+- Parts on a locked track cannot be changed in the Hook tab.
+- A plain stack of titles, which the agent can also build, has no Hook tab: edit its text clips and shapes one by one.
+- Text in a hook is always centred in its bar.
 
-The feature is covered by focused tests for:
+## Technical details
 
-- invalid timing and readable-hold rejection;
-- native position/opacity keyframe authoring;
-- public operation-contract digest parity; and
-- one-step undo of the complete editor result.
-
-## Relevant source
-
-- `src/services/aiTools/handlers/editableHook.ts` (create/update/refine handlers)
-- `src/services/aiTools/handlers/editableHookParsing.ts` (request schemas and parsing)
-- `src/services/aiTools/handlers/editableHookMotion.ts` (entrance/exit keyframe authoring)
-- `src/services/aiTools/handlers/editableHookSubcomposition.ts` (named subcomposition wrapper)
-- `src/services/timelineSubcomposition.ts` (`createSubcompositionFromClipIds`)
-- `src/services/aiTools/definitions/text.ts`
-- `src/services/kernelClient/wp1Spike/publicOperationContracts.ts`
-
-
-## Tracked terrain graphics
-
-Terrain sequences can be authored as ordinary text, Motion path shapes and nested timeline compositions. Footprint silhouettes, tread, L/R labels, analysis cards and connectors remain editable using the existing tools. Shared tracking bindings project their content onto the retained terrain mesh. Candidate analysis uses staggered starts and durations, rejection states and lock timing; generated timing is represented by clips and keyframes rather than an opaque full-video overlay.
-
-Implementation: `nativeFootprintDesign.ts`, `nativeTerrainGraphics.ts`, `nativeTerrainSchedule.ts`, and `editableTerrainSequence.ts` under `src/services/planarTracking/`. Legacy shader HUDs remain supported.
+Each part carries the same hook id, so the agent finds and updates the whole graphic later. How the agent builds and checks it: [Editable Motion Graphics internals](./Editable-Motion-Graphics-Internals.md).
