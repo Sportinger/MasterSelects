@@ -19,7 +19,7 @@
 | **I** / **O** | set the start and the end of a range |
 | **Shift+L** | play the range again and again |
 
-A frame step always lands exactly on the next frame, at 24, 25, 30 or 60 frames per second. Stepping while the film plays stops it first.
+A frame step always lands exactly on the next frame, at 24, 25, 30 or 60 frames per second. The arrow keys do not stop playback: pause first to step frame by frame.
 
 ## Play only a part
 
@@ -37,7 +37,7 @@ With the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) 
 |---|---|
 | 4K or many layers stutter | click **Full** at the bottom left of the picture and choose **Half** or **Quarter** |
 | a big camera file stutters | make a [proxy](./Proxy-System.md) |
-| scrubbing back and forth is slow | give it more memory: **Settings → General → Performance → Timeline RAM cache** |
+| scrubbing back and forth is slow | give it more memory: **Edit → Settings... → General → Performance → Timeline RAM cache** |
 
 **Half** and **Quarter** only change the preview. Your export keeps its full size.
 
