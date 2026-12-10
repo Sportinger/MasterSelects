@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10",
+    "type": "improve",
+    "title": "MasterSelects 3.8.7",
+    "description": "Shared projects: letters you type into a text are kept when another person's change to the same text arrives at that moment, and the preview draws a text again as soon as someone else changes it. The groundwork for typing into the same text together is in place; it is not switched on yet."
+  },
+  {
+    "date": "2026-12-10",
     "type": "fix",
     "title": "MasterSelects 3.8.6",
     "description": "A browser without WebGPU now gets advice that fits it: Safari on a Mac needs macOS 26, iPhone and iPad need iOS or iPadOS 26, an in-app browser should open the page in a normal browser, and others should use a current Chrome or Edge. The advice shows on the first screen with a Copy link button, on desktop and phone, and when an export cannot start."
