@@ -22,6 +22,8 @@ import {
   untilExclusiveTimelineMutationLeaseEnds,
 } from '../../stores/timeline/exclusiveMutationLease';
 import { renderHostPort } from '../render/renderHostPort';
+import { layerBuilder } from '../layerBuilder';
+import { renderTimelineTextCanvasRuntime } from '../timeline/timelineGeneratedCanvasRuntime';
 import { authoredClipFields, changedFields, createClipShell, patchLiveClip } from './clipPatch';
 import { decodeFocus, focusChanges, idOfKey, members } from './focusedProject';
 
@@ -261,7 +263,8 @@ function patchTimeline(
 ): void {
   const state = timelineState(),
     files = new Map(mediaState().files.map(file => [file.id, file])),
-    patch: Fields = {};
+    patch: Fields = {},
+    redrawn: HTMLCanvasElement[] = [];
   const changed = new Set(changedFields(before ?? {}, after));
   for (const field of TIMELINE_FIELDS)
     if (changed.has(field)) patch[field] = (after as unknown as Fields)[field] ?? EMPTY[field];
@@ -297,7 +300,7 @@ function patchTimeline(
       if (!saved || !old || !state.clips.includes(clip)) return clip;
       const result = patchLiveClip(clip, old, saved, files.get(saved.mediaFileId));
       if (result.reload) reload.push(saved);
-      return result.clip;
+      return redrawText(result.clip, clip, redrawn);
     });
     for (const [id, saved] of newClips)
       if (
@@ -320,6 +323,29 @@ function patchTimeline(
     }
   }
   if (Object.keys(patch).length) getRepositoryStore('timeline')!.setState(patch);
+  if (redrawn.length) {
+    for (const canvas of redrawn) renderHostPort.updateCanvasTexture(canvas);
+    renderHostPort.invalidateCompositorBindings();
+    layerBuilder.invalidateCache();
+  }
+}
+
+/**
+ * Another person's text (typing, undo, a style): the clip's raster is drawn again, as the own edit does in
+ * `updateTextProperties`. The preview, thumbnails and the render read the raster, not the text.
+ */
+function redrawText(next: TimelineClip, before: TimelineClip, redrawn: HTMLCanvasElement[]): TimelineClip {
+  if (next.source?.type !== 'text' || !next.textProperties || next.textProperties === before.textProperties) return next;
+  const composition = mediaState().compositions.find(comp => comp.id === mediaState().activeCompositionId),
+    canvas = renderTimelineTextCanvasRuntime({
+      textProperties: next.textProperties,
+      currentCanvas: before.source?.textCanvas ?? null,
+      ...(composition?.width && composition.height
+        ? { dimensions: { width: Math.max(1, Math.round(composition.width)), height: Math.max(1, Math.round(composition.height)) } }
+        : {}),
+    });
+  redrawn.push(canvas);
+  return { ...next, source: { ...next.source, textCanvas: canvas } };
 }
 
 const loads = new Map<string, symbol>();
