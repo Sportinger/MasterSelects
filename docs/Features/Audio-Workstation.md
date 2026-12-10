@@ -2,7 +2,7 @@
 
 For developers and agents. User docs: [Audio](./Audio.md), [Volume, fades and effects](./Audio-Clips.md), [Mixer and recording](./Audio-Mixer.md), [Waveforms, spectrum and repair](./Audio-Detail.md) and [Stems, MIDI and synth sounds](./Audio-Stems-Midi.md).
 
-This page shows where audio state lives and how the parts fit together. The details of each part are on their own developer pages: [Audio internals](./Audio-Internals.md) (live playback, effects, loudness, stems, MIDI), [Audio processing: inside](./Audio-Processing-Internals.md) (waveforms, region editing, recording, mixdown, export) and [Audio Intelligence](./Audio-Intelligence.md) (voice activity, speech markers, room tone).
+This page shows where audio state lives and how the parts fit together. The details of each part are on their own developer pages: [Audio internals](./Audio-Internals.md) (live playback, effects, loudness, stems, MIDI), [Audio processing: inside](./Audio-Processing-Internals.md) (waveforms, region editing, recording, mixdown, export) and [Audio Intelligence internals](./Audio-Intelligence-Internals.md) (voice activity, speech markers, room tone).
 
 ## Architecture
 
@@ -47,7 +47,7 @@ Audio is a project-wide signal system. The timeline stays the main editing surfa
 
 ### Where audio state lives
 
-- **Source analysis artifacts** are project-addressable binary manifests and payloads: waveform pyramids, spectrogram tiles, loudness envelopes, beat and onset maps, frequency summaries, phase correlation, transcript timing, stem-separation results and the [Audio Intelligence](./Audio-Intelligence.md) results (voice activity, speech markers, prosody, room tone).
+- **Source analysis artifacts** are project-addressable binary manifests and payloads: waveform pyramids, spectrogram tiles, loudness envelopes, beat and onset maps, frequency summaries, phase correlation, transcript timing, stem-separation results and the [Audio Intelligence](./Audio-Intelligence-Internals.md) results (voice activity, speech markers, prosody, room tone).
 - **Clip `audioState`** holds the non-destructive edit stack, spectral image layers, stem-separation state, registry effect instances, refs to source and processed analysis, and the bake history.
 - **Track `audioState`** holds fader, pan, mute and solo, record arm, input monitor, sends, meter mode and track effects. Live meter snapshots are runtime state, not saved.
 - **`masterAudioState`** holds the master fader, limiter, target LUFS, true-peak ceiling, master effects and the export preflight and measurement state.
@@ -168,5 +168,6 @@ The Playwright fault journey `tests/playwright/persistence/project-folder-loss.s
 ## Debugging
 
 - **Lane badges.** `SRC`: the lane shows source or legacy data while edits, effects, speed or spectral layers need processed analysis. `PEND`, `MISS`, `ERR`: the processed artifact is loading, missing or failed. `CLIP` and `SIL` come from the visible waveform pyramid; clipping is only reported from real artifact peaks, normalized legacy thumbnails are used only for digital silence.
+- **Feature flags.** The audio entries in `src/engine/featureFlags.ts` (`advancedAudio`, `audioMixer`, `audioFocusMode`, `timelineAudioDetailMode`, `inlineSpectralCanvas`, `waveformPyramid`, `audioEffectRegistry`, `stemSeparation`, all `false`) are read nowhere and gate nothing; everything on this page is on. Only `stemSeparationWebGPU` (true) is read, by the stem worker.
 - **Logs.** `Logger.enable('TimelineAudioArtifactWarmup,ClipProcessedWaveformAnalysis,TimelineWaveformPyramid')` shows background generation, retries and failed derivations.
 - **Runtime meters** come from `runtimeAudioMeterBus` (`src/services/audio/runtimeAudioMeterBus.ts`); routing of live playback: [Live Playback](./Audio-Internals.md#live-playback).
