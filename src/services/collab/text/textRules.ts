@@ -14,7 +14,7 @@ import {
   type CollabMember,
 } from '../../../collab/protocol';
 import { ROLE_RANK } from '../../../collab/room/roomProtocol';
-import type { CollabMessage } from '../../../stores/collabStore';
+import { useCollabStore, type CollabMessage } from '../../../stores/collabStore';
 import { Logger } from '../../logger';
 import { loadSharedText } from './collabText';
 
@@ -40,6 +40,12 @@ export function shouldRaiseRules(
 }
 /** The sites where every shared project may move; MasterSelects in production. */
 export const PRODUCTION_ORIGINS: readonly string[] = ['https://www.masterselects.com', 'https://masterselects.com'];
+/**
+ * Calls `ask` whenever this editor's parts change; returns the stop. The editor starts with the parts it remembered,
+ * and the server's answer, which can turn `text` on, often comes after the room is live.
+ */
+export const onPartsChange = (ask: () => void): (() => void) => useCollabStore.subscribe(state => state.features, ask);
+
 /** Whether an editor on `origin` may move a room that was shared on `sharedOn` (unknown: joined, or shared before it was noted). */
 export const mayMoveRoomsHere = (sharedOn: string | undefined, origin: string): boolean =>
   PRODUCTION_ORIGINS.includes(origin) || sharedOn === origin;

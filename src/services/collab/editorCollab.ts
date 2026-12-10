@@ -50,7 +50,7 @@ import { cloudRoomRefusal } from './cloudRoomRefusal';
 import type { OverwrittenValue } from '../../collab/operations/applyOperation';
 import { readOutbox, SharedProject, type CollabNotice, type SharedProjectHooks } from './SharedProject';
 import { connectSharedText, loadSharedText, rulesForNewRoom, usesSharedText } from './text/collabText';
-import { followRoomRules, shouldRaiseRules } from './text/textRules';
+import { followRoomRules, onPartsChange, shouldRaiseRules } from './text/textRules';
 
 const log = Logger.create('EditorCollab');
 let tabsChanged = (): void => {},
@@ -320,14 +320,18 @@ export function start(
     }));
   let keepChecked = false,
     raised = false;
+  // A room where the text typed last wins moves to merged typing (text/textRules.ts). Asked when the room is live and
+  // when the server's parts arrive: the editor starts with the parts it remembered, which can lack `text` yet.
+  const raiseIfDue = (): void => {
+    const textOn = hasCollabFeature('text');
+    if (shouldRaiseRules(project.client.rules, project.client.member, { textOn, sharedOn: record.sharedOn, origin: location.origin }))
+      raised = project.client.raiseRules(COLLAB_TEXT_RULES_VERSION) || raised;
+  };
   const project = open(editor.hooks, {
     outbox: entries => setState({ waiting: entries.length }),
     status: status => {
       if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
-      // A room where the text typed last wins moves to merged typing (text/textRules.ts).
-      const textOn = hasCollabFeature('text');
-      if (status.state === 'live' && shouldRaiseRules(project.client.rules, project.client.member, { textOn, sharedOn: record.sharedOn, origin: location.origin }))
-        raised = project.client.raiseRules(COLLAB_TEXT_RULES_VERSION) || raised;
+      if (status.state === 'live') raiseIfDue();
       if (status.state === 'denied' && status.code === 'rules')
         void followRoomRules({
           current: project.client.rules,
@@ -350,6 +354,7 @@ export function start(
     presence: heardPresence,
   });
   setState({ waiting: project.client.pending.length });
+  const stopFeatures = onPartsChange(raiseIfDue);
   let links!: PeerLinks,
     media!: MediaExchange,
     pictures!: PictureLinks,
@@ -504,6 +509,7 @@ export function start(
   };
   const stop = (): void => {
     if (active?.session !== session) return;
+    stopFeatures();
     setActiveProject(null);
     editor.stop();
     tabsChanged();

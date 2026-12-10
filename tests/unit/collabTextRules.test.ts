@@ -5,7 +5,8 @@ import { COLLAB_RULES_VERSION, COLLAB_TEXT_RULES_VERSION } from '../../src/colla
 import { readAggregate } from '../../src/collab/operations/aggregate';
 import { MemorySequencerStore } from '../../src/collab/sequencer/MemorySequencerStore';
 import { loadSharedText } from '../../src/services/collab/text/collabText';
-import { followRoomRules, mayMoveRoomsHere, newerRules, shouldRaiseRules } from '../../src/services/collab/text/textRules';
+import { followRoomRules, mayMoveRoomsHere, newerRules, onPartsChange, shouldRaiseRules } from '../../src/services/collab/text/textRules';
+import { hasCollabFeature, useCollabStore } from '../../src/stores/collabStore';
 import { CollabCluster } from '../helpers/collab/collabCluster';
 import { SimulatedNetwork, seededRandom } from '../helpers/collab/simulatedNetwork';
 import { TEXT_CLIP, Typist, textProject } from '../helpers/collab/textFixture';
@@ -30,6 +31,17 @@ describe('when a room asks for the text rules', () => {
     expect(shouldRaiseRules(COLLAB_RULES_VERSION, null, at(true))).toBe(false);
     expect(newerRules(COLLAB_RULES_VERSION)).toBe(COLLAB_TEXT_RULES_VERSION);
     expect(newerRules(COLLAB_TEXT_RULES_VERSION)).toBeNull();
+  });
+
+  it('asks again when the server turns the part on after the room is live, as after the first reload once it is on', () => {
+    // The editor starts with the parts it remembered (without `text`); the server's answer comes later.
+    useCollabStore.setState({ features: ['review', 'show'] });
+    const asked: boolean[] = [],
+      stop = onPartsChange(() => asked.push(shouldRaiseRules(COLLAB_RULES_VERSION, member('edit'), at(hasCollabFeature('text')))));
+    useCollabStore.setState({ features: ['review', 'show', 'text'] });
+    stop();
+    useCollabStore.setState({ features: ['review'] });
+    expect(asked).toEqual([true]);
   });
 
   it('away from production moves only rooms shared on the same site, so a production link opened there by mistake moves nothing', () => {
