@@ -47,7 +47,7 @@ Then the treatment appears: the **scene production map**, scene by scene.
 - **Commons / archive** – real photos found on Wikimedia Commons, right under the picture they belong to.
 - **No Commons search planned** – this picture gets no search. **Needed · not found on Commons** means a search came back empty.
 
-<!-- picture pending: kind=editor-shot; shows=one scene of the scene production map, spoken line left, camera direction right, a row of Commons thumbnails below; callouts=1 Voiceover, 2 Camera & visual direction, 3 Commons / archive, 4 No Commons search planned; state=a Story run past the Direction step with Commons On; caption=The scene production map. 1 — Voiceover: the spoken line. 2 — Camera: how the picture is shot. 3 — Commons: photos found for this picture. 4 — No Commons search planned. -->
+<!-- picture pending: kind=editor-shot; shows=one scene of the scene production map, voiceover left, camera & visual direction right, a row of Commons thumbnails below; callouts=1 Voiceover, 2 Camera & visual direction, 3 Commons / archive, 4 No Commons search planned; state=a Story run past the Direction step with Commons On; caption=The scene production map. 1 — Voiceover: the spoken line. 2 — Camera: how the picture is shot. 3 — Commons: photos found for this picture. 4 — No Commons search planned. -->
 
 ### 2. Sources
 
