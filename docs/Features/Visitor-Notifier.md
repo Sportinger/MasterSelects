@@ -1,113 +1,75 @@
 # Visitor Notifier
 
-[Back to Index](./README.md)
+For developers and agents. User docs: none; this is operations tooling around `masterselects.com`.
 
-Operational sidecar for monitoring site visits through Cloudflare Pages/KV and a Windows tray notifier.
+The visitor notifier watches site visits. Cloudflare Pages middleware records visit events in KV, and a Windows tray app polls `/api/visits` and shows a local notification for each new visitor.
 
----
+## Architecture
 
-## Overview
+<svg class="docs-diagram" viewBox="0 0 680 120" role="img" aria-label="Pages middleware writes visit2 entries to KV; /api/visits reads them; the Windows tray app polls the feed and notifies">
+<rect x="10" y="38" width="160" height="44" rx="6" class="docs-diagram-box"/>
+<text x="90" y="58" text-anchor="middle">Pages middleware</text>
+<text x="90" y="74" text-anchor="middle" class="docs-diagram-muted">records visits</text>
+<rect x="200" y="38" width="120" height="44" rx="6" class="docs-diagram-box"/>
+<text x="260" y="58" text-anchor="middle">KV</text>
+<text x="260" y="74" text-anchor="middle" class="docs-diagram-muted">visit2: entries</text>
+<rect x="350" y="38" width="140" height="44" rx="6" class="docs-diagram-box"/>
+<text x="420" y="66" text-anchor="middle">GET /api/visits</text>
+<rect x="520" y="38" width="150" height="44" rx="6" class="docs-diagram-box"/>
+<text x="595" y="58" text-anchor="middle">Windows tray app</text>
+<text x="595" y="74" text-anchor="middle" class="docs-diagram-muted">polls, notifies</text>
+<line x1="170" y1="60" x2="196" y2="60" class="docs-diagram-line"/>
+<line x1="320" y1="60" x2="346" y2="60" class="docs-diagram-line"/>
+<line x1="490" y1="60" x2="516" y2="60" class="docs-diagram-line"/>
+</svg>
 
-This is an ops/support toolchain around `masterselects.com`.
+**Visit capture.** `functions/_middleware.ts` records eligible page visits in the background under the `visit2:` KV prefix. It tracks only successful HTML `GET` responses outside `/api/` and skips bot-like user agents. Unknown HTML paths return a real `404` at the Pages edge instead of loading and tracking the editor's SPA fallback; known entry paths and real static assets continue normally.
 
-The system has two halves:
+A stored entry can hold the time, the path, the country, coarse browser, operating-system and device classes, the referrer domain (never its path or query) and a daily rotating pseudonymous `visitorId`. The aggregate statistics service reads the `visit2:` metadata of the most recent hour for the live request, daily visitor, country and path summaries shown in Fassandra.
 
-- Cloudflare Pages middleware records visit events into KV
-- a Windows tray app polls `/api/visits` and shows local notifications for new visitors
+**Visit feed.** `GET /api/visits` returns recent visits from KV. It merges `visit2:` keys with legacy `visit:` keys, sorts them newest first and answers with a compact `{ count, visits }` JSON object. Optional `since` and `limit` parameters filter the answer.
 
----
+**Tray app.** `tools/visitor-tray/` polls `/api/visits` and can play an alert sound, show a clickable toast and open the visited path from it. Its tray icon opens a grouped, scrollable live log, grouped first by the daily `visitorId`.
 
-## Server Side
+## Key files
 
-### Visit Capture
+| File | Role |
+|---|---|
+| `functions/_middleware.ts` | Visit capture and the 404 for unknown pages |
+| `functions/api/visits.ts` | The visit feed |
+| `tools/visitor-tray/VisitorTray.ps1` | The tray app |
+| `tools/visitor-tray/start.cmd`, `start.vbs`, `start-debug.cmd` | Launchers |
+| `tools/visitor-tray/Install-Startup.ps1`, `Install-DesktopShortcut.ps1` | Autostart and desktop shortcut |
 
-`functions/_middleware.ts` records eligible page visits in the background and writes new entries under the `visit2:` KV prefix. It tracks only successful HTML `GET` responses outside `/api/` and skips bot-like user agents.
+## Contracts and invariants
 
-Unknown HTML paths return a real `404` at the Pages edge instead of loading and tracking the editor SPA fallback. Known entry paths and real static assets continue normally.
+- **Privacy.** The live log never stores the plain IP address, the city, the complete user agent or the complete referrer URL. Query strings are discarded, and dynamic credit-claim paths are reduced to their non-secret route.
+- **Daily visitor ID.** When `VISITOR_NOTIFY_SECRET` is configured, the middleware derives `visitorId` with a secret-key HMAC (key `VISITOR_NOTIFY_SECRET`, else `SESSION_SECRET`) over the UTC day and the request IP. It groups visits within one day but cannot link visits across days.
+- **Retention.** Entries expire after 180 days.
+- **Feed access.** `/api/visits` needs `VISITOR_NOTIFY_SECRET` on the server. Callers send it as `Authorization: Bearer …` or in the `X-Visitor-Secret` header; a query parameter is not accepted. Without the configured secret, or with a wrong one, the feed answers `401`.
+- **Feed size.** `limit` defaults to 50 and is clamped to 1–200.
 
-Stored metadata can include:
+**Tray configuration.** The tray app reads, in this order, the repository's `.dev.vars`, `.dev.vars.local`, `tools/visitor-tray/.env.local` and the process environment. Values:
 
-- timestamp
-- path
-- country
-- coarse browser, operating-system, and device classes
-- referrer domain (never its path or query)
-- daily rotating pseudonymous `visitorId`
+- `VISITOR_NOTIFY_SECRET` and `SITE_URL`;
+- optional `POLL_INTERVAL_MS`, `MAX_VISITS_PER_POLL` and `ALERT_SECONDS`;
+- optional `ENABLE_SOUND`, `ENABLE_BALLOON` (the clickable toast) and `OPEN_SITE_ON_BALLOON_CLICK`;
+- optional `HISTORY_LIMIT` and `ALERT_SOUND_PATH`.
 
-The live log never stores the plain IP address, city, complete user agent, or complete referrer URL. Query strings are
-discarded, and dynamic credit-claim paths are reduced to their non-secret route. When
-`VISITOR_NOTIFY_SECRET` is configured, the middleware derives `visitorId` with a secret-key HMAC over the UTC day and
-the request IP. The identifier therefore supports grouping within one day but cannot link visits across days.
+## Tests
 
-Entries expire after 180 days. The aggregate statistics service filters `visit2:` metadata to the most recent hour for
-the live request, daily-scoped visitor, country, and path summaries shown in Fassandra.
+```bash
+npx vitest run tests/unit/pagesMiddlewareRouting.test.ts tests/unit/cloudflareAdminRecentVisits.test.ts
+```
 
-### Visit Feed
+- `pagesMiddlewareRouting.test.ts`: the real 404 for unknown HTML fallbacks without tracking, supported pages and assets, privacy-minimized metadata kept for 180 days, the visitor ID rotating at the UTC day boundary and credit-claim secrets removed from stored paths.
+- `cloudflareAdminRecentVisits.test.ts`: the live summary stays limited to the last hour.
 
-`GET /api/visits` returns recent visits from KV.
+The tray app has no automated test.
 
-Requirements:
+## Debugging
 
-- `VISITOR_NOTIFY_SECRET` must be configured
-- callers pass the secret as a query parameter or `x-visitor-secret` header
-- optional `since` and `limit` parameters filter the response
-
-The route merges both `visit2:` and legacy `visit:` keys, sorts newest-first, and returns a compact `{ count, visits }` JSON payload. `limit` defaults to `50` and is constrained to `1`–`200`.
-
----
-
-## Windows Tray App
-
-The tray client lives in `tools/visitor-tray/`.
-
-Main files:
-
-- `VisitorTray.ps1`
-- `start.cmd`
-- `start.vbs`
-- `start-debug.cmd`
-- `Install-Startup.ps1`
-- `Install-DesktopShortcut.ps1`
-
-Behavior:
-
-- polls `/api/visits`
-- can play an alert sound
-- shows a custom, clickable toast notification when `ENABLE_BALLOON` is enabled
-- opens the visited site/path from the toast when `OPEN_SITE_ON_BALLOON_CLICK` is enabled
-- provides a grouped, scrollable live log from the tray icon; daily-scoped `visitorId` values are the primary grouping key
-
----
-
-## Configuration
-
-The tray app reads configuration from:
-
-1. repo `.dev.vars`
-2. repo `.dev.vars.local`
-3. `tools/visitor-tray/.env.local`
-4. process environment variables
-
-Important values:
-
-- `VISITOR_NOTIFY_SECRET`
-- `SITE_URL`
-- optional `POLL_INTERVAL_MS`, `MAX_VISITS_PER_POLL`, and `ALERT_SECONDS`
-- optional `ENABLE_SOUND`, `ENABLE_BALLOON`, and `OPEN_SITE_ON_BALLOON_CLICK`
-- optional `HISTORY_LIMIT`
-- optional `ALERT_SOUND_PATH`
-
----
-
-## Limitations
-
-- the tray app is Windows-only
-- this workflow is operational tooling
-- without `VISITOR_NOTIFY_SECRET`, `/api/visits` rejects requests
-
----
-
-## Related Features
-
-- [Kernel Client](Kernel-Client.md)
-- [Security](./Security.md)
+- The tray app is Windows-only; `start-debug.cmd` starts it in a visible console window instead of hidden.
+- *Startup poll failed. Check VISITOR_NOTIFY_SECRET or SITE_URL.*: the first poll was refused or did not reach the site.
+- */api/visits is not deployed on the target site yet*: the site answered with the app's HTML instead of JSON.
+- Related: [Security](./Security.md).
