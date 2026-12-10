@@ -7,8 +7,8 @@ Select a video clip and open **Properties > Tracking > Depth map**.
   a dedicated browser Cache Storage cache. A corrupt cached file is discarded.
   Cache failures leave the model usable for the session. No video is uploaded.
 - **Estimate frame** shows relative inverse depth: white is near, black
-  is far. **Live preview** follows the playhead until stopped or the panel
-  closes. The source timestamp and inference time are displayed; this is an
+  is far. **Live preview** follows the playhead until stopped, the panel
+  closes, or the playhead leaves the clip. The source timestamp and inference time are displayed; this is an
   asynchronous analysis preview, not guaranteed full-framerate playback.
 - **Fast** uses a 280-pixel long edge; **Detailed** uses 518. Input dimensions are
   multiples of 14. The source aspect ratio is retained when displaying/exporting.
@@ -20,7 +20,8 @@ Select a video clip and open **Properties > Tracking > Depth map**.
   is bounded to 120 seconds. The map starts at output time zero corresponding to
   **Source start**. It excludes clip transforms, effects, speed changes and audio;
   apply matching timing/transforms when aligning it with an edited clip. Once
-  baked, it uses ordinary media playback, project storage and export, without ML.
+  baked, it uses ordinary media playback, project storage and export, without ML. Baking
+  needs a browser that can encode H.264 video.
 - **Stop** (**Stop bake** during a bake) cancels decoding/download/inference and keeps previously imported
   results. **Unload model** releases the worker/GPU while retaining the download;
   **Clear model cache** also removes its downloaded weights.
@@ -46,17 +47,14 @@ The source model and conversion identify Apache-2.0; see
 ## Boundaries
 
 This produces **relative monocular depth**, not distances in meters or a complete
-3D mesh. The analysis preview is in source space. **Face Cables > Native 3D scene >
-Scene depth** reuses this model during cable baking to add a textured depth surface
+3D mesh. The analysis preview is in source space. **Face Cables > Light & face shadows > Native 3D scene > Scene depth
+(Depth for the rest of the image)** reuses this model during cable baking to add a textured depth surface
 outside the MediaPipe face. It stores calibrated depth alongside the cable scene;
 the standalone grayscale depth video is not required. The surface receives cable
 shadows and participates in scene depth testing. **Collide with scene depth** adds
 cable contact with that exterior surface while MediaPipe retains face contact.
 Depth and cable motion persist in the project; **Rebake physics** reuses the saved
 depth without inference when only cable settings or collision controls change.
-Voxel Relief depth sampling is not yet connected.
-The depth-aware Voxel Relief orchestration plan remains open; this feature does
-not mark its broader renderer/export/3D scope complete.
 
 ## Slit Scan time maps
 
@@ -77,5 +75,4 @@ tracking stops this aligned map instead of combining different coordinate spaces
 Video maps use shared source decoding and direct GPU upload, with a maximum
 640-pixel edge. They do not allocate a second full source-history atlas. Bake
 limits remain 120 source seconds and 10/15/30 FPS. Depth is relative and the H.264
-map is quantized. Live GPU, save/load and export verification of this integration
-is pending.
+map is quantized.
