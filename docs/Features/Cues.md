@@ -1,6 +1,6 @@
 # Cues: markers, stop markers and MIDI
 
-Run a show from the timeline. A **Marker** marks a moment, a **Stop Marker** pauses playback when the playhead gets there, and a key on your MIDI controller jumps to a marker or plays from it. Together they make a cue list: one key per cue, and the picture holds at the end of each cue until the next one.
+Run a show from the timeline. A **Marker** marks a moment, a **Stop Marker** pauses playback when the playhead gets there, and a key on your MIDI controller jumps to a marker or plays from it, learned with **Learn MIDI Note: Play From Marker** and its two siblings. Together they make a cue list: one key per cue, and the picture holds at the end of each cue until the next one.
 
 All of it sits in the right-click menu of a marker. MIDI needs a controller, a browser with Web MIDI, and MIDI switched on (see [MIDI control](./MIDI-Control.md)).
 
@@ -21,9 +21,9 @@ Repeat for every cue. Press the cue's key to go on.
 
 **M** – adds a marker at the playhead. In the After Effects shortcut preset it is **Numpad \*** or **Shift+8**. You can also right-click the ruler and choose **Add Marker**: it lands where you clicked.
 
-**Move** – drag the marker along the ruler. With snapping on, it snaps to clip edges, the playhead and the In and Out points.
+**Move** – drag the marker along the ruler. With snapping on, it snaps to clip edges, the playhead and the In and Out points; hold **Alt** to drag freely, or **Shift** to snap while snapping is off. Basics of markers: [Play, zoom and mark](./Timeline-Navigation.md#markers).
 
-**Colour** – markers are blue. In the [Color workspace](./Color-Correction.md), the right-click menu of a clip has **Markers** with a choice of colours; it adds a marker in that colour at the playhead.
+**Color** – markers are blue. In the [Color workspace](./Color-Correction.md), the right-click menu of a clip has **Markers** with a choice of colours; it adds a marker in that colour at the playhead.
 
 Point at a marker to see its time. Markers belong to the composition and are saved with the project.
 
@@ -43,7 +43,7 @@ Right-click a marker. **Esc** or a click elsewhere closes the menu.
 
 ### Stop Markers
 
-A stop marker pauses playback when the playhead crosses it, also when you play backwards. It glows amber, and its line is striped. The playhead stops exactly on the marker.
+A stop marker pauses playback when the playhead crosses it, also when you play backwards. Its head shows **S** instead of **M**, it glows amber, and its line is striped. The playhead stops exactly on the marker.
 
 Starting playback on a stop marker plays on past it, so the next cue starts where the last one held.
 
@@ -51,7 +51,7 @@ Starting playback on a stop marker plays on past it, so the next cue starts wher
 
 **Learn MIDI Note: Jump To Marker**, **Learn MIDI Note: Play From Marker** and **Learn MIDI Note: Jump To Marker And Stop** – each waits for the next key you press on your controller and ties it to that action of this marker. A marker can have all three, on three keys.
 
-While it waits, the menu shows **Cancel MIDI Learn**. A learned key shows in the menu with its channel and note, for example *Play From Marker: Ch 1 / C4 (60)*, with **Clear Play Binding**, **Clear Jump Binding** or **Clear Jump And Stop Binding** below it.
+While it waits, right-click the marker again for **Cancel MIDI Learn**. A learned key shows in the menu with its channel and note, for example *Play From Marker: Ch 1 / C4 (60)*, with **Clear Play Binding**, **Clear Jump Binding** or **Clear Jump And Stop Binding** below it.
 
 Use a key or a pad: marker actions take MIDI notes, not knobs or faders. A key that drives a marker stops driving anything else.
 
@@ -59,7 +59,8 @@ All marker keys are also listed in the **MIDI Mapping** panel, where you can tes
 
 ## Limits
 
-- On the computer, markers have no names. The phone editor can name and recolour them ([Phone editor](./Phone-Editor.md#pro-tools)).
+- On the computer you cannot type a marker name. Names set in the phone editor ([Phone editor](./Phone-Editor.md#pro-tools)) or by the AI chat show when you point at the marker.
+- Marker keys act on the composition open in the timeline. A marker in another composition reacts once you open it.
 - Stop markers act during playback only. Export renders past them.
 - Marker keys work only while MIDI is on, in this browser tab.
 
