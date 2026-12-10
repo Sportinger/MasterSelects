@@ -7,7 +7,8 @@ import { formatSavedAgo, readLastSavedAt } from '../../../services/project/saveL
 import { useAccountStore } from '../../../stores/accountStore';
 import { useCollabStore } from '../../../stores/collabStore';
 import { FolderParentControls } from './FolderParentControls';
-import { clearParentFolderNotice } from './parentFolderChoice';
+import { ProjectPathEntry } from './ProjectPathEntry';
+import { clearParentFolderNotice, setPathEntryOpen } from './parentFolderChoice';
 import { buildSaveLocationRows, type SaveLocationRow } from './saveLocationRows';
 import { closeSaveLocations as close, hoverKeep, hoverLeave, useSaveLocationsPopover } from './saveLocationsPopover';
 import type { SaveStatus } from './saveStatusModel';
@@ -123,7 +124,9 @@ export function ToolbarSaveLocations({ action, status }: { action: SaveLocations
 
   // A sentence about a parent folder belongs to this opening of the window only.
   useEffect(() => {
-    if (!isOpen) clearParentFolderNotice();
+    if (isOpen) return;
+    clearParentFolderNotice();
+    setPathEntryOpen(false);
   }, [isOpen]);
 
   if (!anchor) return null;
@@ -154,7 +157,12 @@ export function ToolbarSaveLocations({ action, status }: { action: SaveLocations
       <ul className="save-locations-list">
         {rows.map((row) => (
           <LocationRow key={row.kind} row={row}>
-            {row.kind === 'folder' && <FolderParentControls place={place} />}
+            {row.kind === 'folder' && (
+              <>
+                <ProjectPathEntry place={place} />
+                <FolderParentControls place={place} />
+              </>
+            )}
           </LocationRow>
         ))}
       </ul>

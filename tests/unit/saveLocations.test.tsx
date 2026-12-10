@@ -54,7 +54,7 @@ describe('save locations: what the code knows', () => {
     const helped = projectPlaceOf({ kind: 'fsa', handle: folderHandle }, {
       helperPath: '/home/me/Videos/Shows/The Last Replay', parent: { segments: ['Shows', 'The Last Replay'], key: 'projectsFolder' },
     });
-    expect(helped).toEqual({ kind: 'folder', segments: ['Videos', 'Shows', 'The Last Replay'], source: 'helper-path' });
+    expect(helped).toEqual({ kind: 'folder', segments: ['Videos', 'Shows', 'The Last Replay'], source: 'helper-path', fullPath: '/home/me/Videos/Shows/The Last Replay' });
     vi.stubGlobal('showDirectoryPicker', vi.fn());
     expect(canChooseParent(helped)).toBe(false);
     expect(canChooseParent(projectPlaceOf({ kind: 'fsa', handle: folderHandle }))).toBe(true);

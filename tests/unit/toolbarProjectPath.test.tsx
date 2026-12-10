@@ -47,7 +47,8 @@ describe('project path in the middle of the toolbar', () => {
     render(<ToolbarProjectPath isProjectOpen projectName="The Last Replay" />);
     const path = screen.getByRole('button', { name: /The Last Replay\. Where this project is saved/ });
     expect(path).toHaveTextContent('Videos / Shows / The Last Replay / The Last Replay');
-    expect(path.title).toContain('Folder: Videos / Shows / The Last Replay');
+    // The whole path in the title where it is known.
+    expect(path.title).toContain('Folder: /home/me/Videos/Shows/The Last Replay');
   });
 
   it('shows the projects folder above a picked folder only when the browser confirms it holds the project', async () => {
@@ -58,8 +59,8 @@ describe('project path in the middle of the toolbar', () => {
     render(<ToolbarProjectPath isProjectOpen projectName="The Last Replay" />);
     await act(async () => {});
     expect(screen.getByRole('button', { name: /Where this project is saved/ })).toHaveTextContent('Shows / The Last Replay / The Last Replay');
-    // Three levels are not known yet: the folder-plus sign offers more.
-    expect(screen.getByRole('button', { name: 'Choose parent folder' })).toBeTruthy();
+    // Three levels are not known yet: the folder-plus sign offers the path.
+    expect(screen.getByRole('button', { name: 'Add the path' })).toBeTruthy();
 
     cleanup();
     state.parent = { kind: 'directory', name: 'Elsewhere', resolve: async () => null };

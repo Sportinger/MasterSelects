@@ -3,6 +3,7 @@ import { isBrowserStorageFallbackActive } from '../../../services/project/core/b
 import { projectParentsVersion, subscribeProjectParents } from '../../../services/project/core/projectParents';
 import { getActiveRepositorySession } from '../../../services/project/repository/lifecycle/activeRepositorySession';
 import type { RepositoryLocation } from '../../../services/project/repository/storageWorkerProtocol';
+import { enteredPathKeyOf, enteredPathsVersion, readEnteredPath, subscribeEnteredPaths } from '../../../services/project/enteredProjectPath';
 import { learnProjectPath, onHelperConnected } from '../../../services/project/projectPathFromHelper';
 import { projectPlaceOf, readParentSegments, type ParentLevels, type ProjectPlace } from '../../../services/project/saveLocations';
 
@@ -34,6 +35,8 @@ export function useProjectPlace(): ProjectPlace | null {
   // A parent folder chosen or forgotten anywhere reads the levels again.
   const parentsVersion = useSyncExternalStore(subscribeProjectParents, projectParentsVersion, projectParentsVersion);
   const [parent, setParent] = useState<{ handle: FileSystemDirectoryHandle; levels: ParentLevels | null } | null>(null);
+  // A path entered or removed anywhere shows at once.
+  useSyncExternalStore(subscribeEnteredPaths, enteredPathsVersion, enteredPathsVersion);
   const [helperPath, setHelperPath] = useState<{ handle: FileSystemDirectoryHandle; path: string | null } | null>(null);
 
   useEffect(() => {
@@ -67,7 +70,10 @@ export function useProjectPlace(): ProjectPlace | null {
   }, [location]);
 
   if (!location) return null;
+  const session = getActiveRepositorySession();
+  const enteredKey = location.kind === 'fsa' && session?.location === location ? enteredPathKeyOf(session) : null;
   return projectPlaceOf(location, {
+    enteredPath: enteredKey ? readEnteredPath(enteredKey) : null,
     parent: location.kind === 'fsa' && parent?.handle === location.handle ? parent.levels : null,
     helperPath: location.kind === 'fsa' && helperPath?.handle === location.handle ? helperPath.path : null,
     temporary: location.kind === 'opfs' && isBrowserStorageFallbackActive(),

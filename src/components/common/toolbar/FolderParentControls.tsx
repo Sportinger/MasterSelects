@@ -11,14 +11,14 @@ function pointerBlur(event: React.MouseEvent<HTMLButtonElement>): void {
  */
 export function FolderParentControls({ place }: { place: ProjectPlace | null }) {
   const notice = useParentFolderNotice();
-  if (place?.kind !== 'folder' || place.source === 'native-path') return null;
+  if (place?.kind !== 'folder' || place.source === 'native-path' || place.source === 'entered-path') return null;
   if (place.source === 'helper-path') {
     return <span className="save-locations-sub">The path comes from the MasterSelects helper on this computer.</span>;
   }
   const choose = canChooseParent(place);
   const why = place.source === 'picked-folder-in-parent'
     ? `Folder names start at “${place.segments[0]}”, a folder you chose. The browser never shows the full path.`
-    : 'The browser only tells the folder’s name. Choose the folder above it once to see the path.';
+    : 'The browser only tells the folder’s name. Add its path once, or choose the folder above it.';
   return (
     <div className="save-locations-parent">
       <span className="save-locations-sub">{why}</span>

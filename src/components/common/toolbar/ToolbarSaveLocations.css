@@ -137,6 +137,37 @@
     color: #ffb4b4;
   }
 
+  .save-locations-path-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .save-locations-path-input {
+    width: 100%;
+    min-width: 0;
+    padding: 5px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.28);
+    color: rgba(255, 255, 255, 0.92);
+    font: inherit;
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+
+  .save-locations-path-input:focus {
+    outline: none;
+    border-color: var(--accent-hover);
+  }
+
+  .save-locations-path-full {
+    color: rgba(255, 255, 255, 0.88);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+
   .save-locations-small {
     padding: 3px 10px;
     border: 1px solid rgba(255, 255, 255, 0.14);

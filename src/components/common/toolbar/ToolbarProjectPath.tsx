@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { IconBrowser, IconCloud, IconFolder, IconFolderPlus } from '@tabler/icons-react';
 import { fetchCloudView } from '../../../services/collab/cloudStorage';
 import { useCollabStore } from '../../../stores/collabStore';
-import { canChooseParent, middleEllipsis, type ProjectPlace } from '../../../services/project/saveLocations';
-import { chooseParentForOpenProject } from './parentFolderChoice';
+import { canAddPath, middleEllipsis, type ProjectPlace } from '../../../services/project/saveLocations';
+import { setPathEntryOpen } from './parentFolderChoice';
 import { hoverEnter, hoverLeave, openPinned, togglePinned } from './saveLocationsPopover';
 import { useProjectPlace } from './useProjectPlace';
 import './ToolbarProjectPath.css';
@@ -38,11 +38,17 @@ function folderLevels(place: ProjectPlace | null): string[] {
   return place?.kind === 'folder' ? place.segments : [];
 }
 
+function folderWhere(place: ProjectPlace): string {
+  if (place.source === 'entered-path') return `Folder: ${place.fullPath} (path as you entered it)`;
+  if (place.fullPath) return `Folder: ${place.fullPath}`;
+  return `Folder: ${place.segments.join(' / ')} (names only, the browser never shows the full path)`;
+}
+
 function describePlace(place: ProjectPlace | null, name: string, cloud: boolean | null): string {
   const where = !place
     ? 'Not saved yet'
     : place.kind === 'folder'
-      ? `Folder: ${place.segments.join(' / ')}${place.source === 'native-path' || place.source === 'helper-path' ? '' : ' (names only, the browser never shows the full path)'}`
+      ? folderWhere(place)
       : place.source === 'browser-recovery'
         ? 'Recovery copy in this browser'
         : place.source === 'browser-temporary'
@@ -89,16 +95,17 @@ export function ToolbarProjectPath({ isProjectOpen, projectName }: { isProjectOp
       )}
       <span className="toolbar-project-path-name" aria-hidden="true">{middleEllipsis(projectName, NAME_MAX)}</span>
     </button>
-    {canChooseParent(place) && (
+    {canAddPath(place) && (
       <button
-        aria-label="Choose parent folder"
+        aria-label="Add the path"
         className="toolbar-project-path-parent"
         onClick={(event) => {
           if (event.detail > 0) event.currentTarget.blur();
-          // The picker starts inside the click; afterwards the window says what happened.
-          void chooseParentForOpenProject().then(() => openPinned('path'));
+          // The window opens with the path field; "Choose parent folder" sits there too.
+          setPathEntryOpen(true);
+          openPinned('path');
         }}
-        title="Choose parent folder: pick the folder that holds this project to see its name here and allow all projects inside it at once"
+        title="Add the path: paste the folder's path once, or choose the folder above it"
         type="button"
       >
         <IconFolderPlus size={13} stroke={1.9} aria-hidden="true" />

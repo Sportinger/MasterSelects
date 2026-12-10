@@ -21,9 +21,11 @@ export interface ProjectPlace {
   /** Known folder levels, outermost first, the project folder last; at most MAX_PATH_LEVELS. Empty in the browser. */
   segments: string[];
   /** How the levels are known, for the tooltip and the docs. */
-  source: 'native-path' | 'helper-path' | 'picked-folder' | 'picked-folder-in-parent' | 'browser' | 'browser-temporary' | 'browser-recovery';
+  source: 'native-path' | 'entered-path' | 'helper-path' | 'picked-folder' | 'picked-folder-in-parent' | 'browser' | 'browser-temporary' | 'browser-recovery';
   /** The remembered parent folder the levels come from (its key in the browser database), so it can be forgotten. */
   parentKey?: string;
+  /** The whole path where one is known (native, entered by the user, or from the helper), for the title and Copy path. */
+  fullPath?: string;
 }
 
 /** The levels above a picked project folder, from a remembered parent folder that contains it. */
@@ -43,14 +45,20 @@ export function lastPathSegments(path: string, levels = MAX_PATH_LEVELS): string
  */
 export function projectPlaceOf(
   location: RepositoryLocation,
-  options: { parent?: ParentLevels | null; helperPath?: string | null; temporary?: boolean } = {},
+  options: { parent?: ParentLevels | null; enteredPath?: string | null; helperPath?: string | null; temporary?: boolean } = {},
 ): ProjectPlace {
   if (location.kind === 'native') {
-    return { kind: 'folder', segments: lastPathSegments(location.path), source: 'native-path' };
+    return { kind: 'folder', segments: lastPathSegments(location.path), source: 'native-path', fullPath: location.path };
   }
   if (location.kind === 'fsa') {
     // The real path, found by the helper on this computer, says more than names from a chosen parent folder.
-    if (options.helperPath) return { kind: 'folder', segments: lastPathSegments(options.helperPath), source: 'helper-path' };
+    // Which source wins: the path the user entered, then the helper's, then a parent folder's levels, then the name.
+    if (options.enteredPath) {
+      return { kind: 'folder', segments: lastPathSegments(options.enteredPath), source: 'entered-path', fullPath: options.enteredPath };
+    }
+    if (options.helperPath) {
+      return { kind: 'folder', segments: lastPathSegments(options.helperPath), source: 'helper-path', fullPath: options.helperPath };
+    }
     const parent = options.parent && options.parent.segments.length > 1 ? options.parent : null;
     return parent
       ? { kind: 'folder', segments: parent.segments.slice(-MAX_PATH_LEVELS), source: 'picked-folder-in-parent', parentKey: parent.key }
@@ -74,10 +82,15 @@ export async function readParentSegments(project: FileSystemDirectoryHandle): Pr
   }
 }
 
+/** Whether the path of the open project can be entered: a picked folder whose full path is not known otherwise. */
+export function canAddPath(place: ProjectPlace | null): boolean {
+  return place?.kind === 'folder' && (place.source === 'picked-folder' || place.source === 'picked-folder-in-parent');
+}
+
 /** Whether "Choose parent folder" can name more levels: a picked folder with fewer than MAX_PATH_LEVELS known. */
 export function canChooseParent(place: ProjectPlace | null): boolean {
   const picker = typeof (globalThis as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
-  const real = place?.source === 'native-path' || place?.source === 'helper-path';
+  const real = place?.source === 'native-path' || place?.source === 'helper-path' || place?.source === 'entered-path';
   return picker && place?.kind === 'folder' && !real && place.segments.length < MAX_PATH_LEVELS;
 }
 
