@@ -69,9 +69,13 @@ driver helps, so the preview says *This browser has no WebGPU* with the one step
 
 Instead of **Reload editor** it offers **Copy link**, to open the page in another browser (not on iPhone and iPad,
 where only the system update helps); if the browser refuses the clipboard, the address is shown to copy by hand.
-The driver help line stays away. The phone view (`/m`) shows the same words without **Reload**, and an export
-started in such a browser fails with them. A browser that has the interface but no working GPU keeps *WebGPU is
-not working* with the setup advice. Tests: `missingWebGpu.test.ts`, `previewWebGPUFailure.test.tsx`.
+The driver help line stays away. On a first visit the **Choose project** window covers the preview, so it shows the
+same advice with **Copy link** at its top (`src/components/common/MissingWebGpuNotice.tsx`); the window stays usable,
+since projects and the timeline work without WebGPU. The status in the menu bar reads **No WebGPU**, with the advice
+as its tooltip. The phone view (`/m`) shows the advice in the flow of its home screen and in the preview, not as a
+card over the first home card, and without **Reload**. An export started in such a browser fails with the same
+words. A browser that has the interface but no working GPU keeps *WebGPU is not working* with the setup advice.
+Tests: `missingWebGpu.test.ts`, `previewWebGPUFailure.test.tsx`, `editorProjectSelectionOverlay.test.tsx`.
 
 After unexpected device loss, the context drops the lost device after cache
 cleanup and makes up to three recovery attempts for settled failures. Recovery

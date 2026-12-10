@@ -344,3 +344,18 @@
 /* Temporary IndexedDB fallback: shown above everything else in the chooser. */
 .editor-project-storage-notice strong { display: block; color: #f0c4b6; margin-bottom: 0.3rem; }
 .editor-project-storage-notice p { margin: 0.25rem 0 0; }
+.editor-project-webgpu-copy {
+  background: #3a2622;
+  border: 1px solid #7a4d44;
+  border-radius: 6px;
+  color: #f0c4b6;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  margin-top: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.editor-project-webgpu-copy:hover { border-color: #b06a5c; }
+.editor-project-webgpu-copy:focus { outline: none; }
+.editor-project-webgpu-copy:focus-visible { outline: 2px solid #999; outline-offset: 2px; }

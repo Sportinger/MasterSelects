@@ -24,6 +24,7 @@ import {
 import { getProjectWriteSupportError, resolveProjectRootMode } from '../../services/project/core/projectRootAccess';
 import { isBrowserStorageFallbackActive } from '../../services/project/core/browserStorageRoot';
 import { TemporaryStorageNotice } from './TemporaryStorageNotice';
+import { MissingWebGpuNotice } from './MissingWebGpuNotice';
 import { orderRecentProjectsForChoice, recentProjectLocation } from '../../services/project/recentProjectLocation';
 import { describeBrowserStorageFailure } from '../../services/project/core/browserStorageFailure';
 import { describeExpectedProjectRejection, isExpectedArchiveImportRejection } from '../../services/project/projectBackendAvailability';
@@ -313,6 +314,7 @@ export function EditorProjectSelectionOverlay({
             <h1 id="editor-project-heading">Choose project</h1>
           </div>
           <TemporaryStorageNotice className="editor-project-error editor-project-storage-notice" />
+          <MissingWebGpuNotice className="editor-project-error editor-project-storage-notice" buttonClassName="editor-project-webgpu-copy" />
 
           {isNamingProject ? (
             <form className="editor-project-name-form" onSubmit={handleCreateProject}>
