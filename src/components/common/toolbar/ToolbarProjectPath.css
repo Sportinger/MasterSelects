@@ -59,6 +59,45 @@
     text-overflow: ellipsis;
   }
 
+  .toolbar-project-path-group {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* "Choose parent folder": a small folder-plus sign right of the path, while fewer levels are known than could be. */
+  .toolbar-project-path-parent {
+    display: inline-grid;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toolbar-project-path-parent:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .toolbar-project-path-parent:focus {
+    outline: none;
+  }
+
+  .toolbar-project-path-parent:focus-visible {
+    outline: 2px solid var(--accent-color, #8ab4f8);
+    outline-offset: 1px;
+  }
+
   .toolbar-spacer.has-project-path {
     display: flex;
     justify-content: center;

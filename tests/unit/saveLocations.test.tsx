@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CloudView } from '../../src/services/collab/cloudStorage';
 import {
   formatSavedAgo,
+  canChooseParent,
   lastPathSegments,
   middleEllipsis,
   projectPlaceOf,
@@ -47,8 +48,18 @@ describe('save locations: what the code knows', () => {
     expect(projectPlaceOf({ kind: 'fsa', handle: folderHandle })).toEqual({
       kind: 'folder', segments: ['The Last Replay'], source: 'picked-folder',
     });
-    expect(projectPlaceOf({ kind: 'fsa', handle: folderHandle }, { parentSegments: ['Shows', 'The Last Replay'] }).segments)
+    expect(projectPlaceOf({ kind: 'fsa', handle: folderHandle }, { parent: { segments: ['Shows', 'The Last Replay'], key: 'projectsFolder' } }).segments)
       .toEqual(['Shows', 'The Last Replay']);
+    // The real path from the helper wins over names from a chosen parent; then no "Choose parent folder" is offered.
+    const helped = projectPlaceOf({ kind: 'fsa', handle: folderHandle }, {
+      helperPath: '/home/me/Videos/Shows/The Last Replay', parent: { segments: ['Shows', 'The Last Replay'], key: 'projectsFolder' },
+    });
+    expect(helped).toEqual({ kind: 'folder', segments: ['Videos', 'Shows', 'The Last Replay'], source: 'helper-path' });
+    vi.stubGlobal('showDirectoryPicker', vi.fn());
+    expect(canChooseParent(helped)).toBe(false);
+    expect(canChooseParent(projectPlaceOf({ kind: 'fsa', handle: folderHandle }))).toBe(true);
+    vi.unstubAllGlobals();
+    expect(canChooseParent(projectPlaceOf({ kind: 'fsa', handle: folderHandle }))).toBe(false);
     expect(projectPlaceOf({ kind: 'opfs', path: 'repository-scratch/x' }).source).toBe('browser-recovery');
     expect(projectPlaceOf({ kind: 'opfs', path: 'Show' }, { temporary: true }).source).toBe('browser-temporary');
   });

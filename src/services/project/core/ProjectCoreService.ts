@@ -5,6 +5,7 @@ import { projectDB } from '../../projectDB';
 import type { FileStorageService } from './FileStorageService';
 import type { ProjectFile, ProjectMediaFile, ProjectComposition, ProjectFolder } from '../types';
 import { acquireProjectRoot, getProjectWriteSupportError, requestPersistentStorage, resolveProjectRootMode, listProjectFolderNames } from './projectRootAccess';
+import { allowProjectFolder } from './projectParents';
 import { directoryHandleExists, forgetLastProjectFolder, readProjectParent, rememberLastProject, rememberLastStoredProject, rememberProjectParent } from './projectDirectoryPersistence';
 import { withBrowserStorageRescue } from './browserStorageRescue';
 import { newProjectFolderPickerId, PROJECT_OPEN_PICKER_ID } from '../pickerMemory';
@@ -56,16 +57,17 @@ export class ProjectCoreService {
   needsPermission(): boolean { return this.pendingHandle !== null; }
   getPendingProjectName(): string | null { return this.pendingHandle?.name ?? null; }
   async requestPendingPermission(): Promise<boolean> {
-    const handle = this.pendingHandle; if (!handle) return false;
-    if (await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') return false;
+    const pending = this.pendingHandle; if (!pending) return false;
+    // Through a remembered parent folder when one holds the project, else the project folder itself, as before.
+    const handle = await allowProjectFolder(pending, 'readwrite'); if (!handle) return false;
     if (!await directoryHandleExists(handle)) {
       // Resuming can never work again; the recent entry stays and asks for the folder's new place.
-      this.pendingHandle = null; await forgetLastProjectFolder(handle);
+      this.pendingHandle = null; await forgetLastProjectFolder(pending);
       throw new RepositoryError('io', `The project folder "${handle.name}" was not found. It was moved, renamed or deleted. Open it from the recent projects to choose its new place.`);
     }
     // Same click as the folder prompt: media folders and linked files lost access with the browser session too.
-    await requestMediaSourceRootAccess(await getRecentFsaProjectMediaSourceRootIds(handle));
-    await requestMediaFileAccess(await getRecentFsaProjectMediaFileIds(handle));
+    await requestMediaSourceRootAccess(await getRecentFsaProjectMediaSourceRootIds(pending));
+    await requestMediaFileAccess(await getRecentFsaProjectMediaFileIds(pending));
     const opened = await this.loadProject(handle); if (opened) this.pendingHandle = null; return opened;
   }
   async createProject(name: string, preserveCurrent = false, composition?: NewProjectComposition): Promise<boolean> {

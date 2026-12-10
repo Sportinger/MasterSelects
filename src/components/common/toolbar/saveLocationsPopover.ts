@@ -78,6 +78,12 @@ export function hoverKeep(): void {
   closeTimer = null;
 }
 
+/** Opens pinned under this opener (stays open until Esc, Close or a click elsewhere). */
+export function openPinned(anchor: SaveLocationsAnchor): void {
+  clearTimers();
+  publish({ anchor, pinned: true });
+}
+
 /** Opens pinned, or closes when the same opener has it pinned already. */
 export function togglePinned(anchor: SaveLocationsAnchor): void {
   clearTimers();
