@@ -49,7 +49,9 @@ const picture = async (who, name) => {
 const TELEMETRY = /\/api\/(analytics|logs|visits|diag|diagnostics?|errors?|telemetry|client-?errors?|report|beacon)(\/|\?|$)/i;
 const parse = (payload) => { try { return JSON.parse(String(payload)); } catch { return null; } };
 
-const contexts = [], folders = [];
+const contexts = [], folders = [], everyone = [];
+/** Closes a person's browser (its page errors stay counted at the end). */
+const leave = (who) => who.context.close().catch(() => {});
 /** One person in a browser profile of its own, signed in with `login` on `origin`. `withoutText`: the server's parts reach it without `text`. */
 async function person(name, login, { origin = url, file = accountsFile, list = accounts, withoutText = false } = {}) {
   const folder = mkdtempSync(path.join(tmpdir(), 'ms-typing-build-')); folders.push(folder);
@@ -65,6 +67,8 @@ async function person(name, login, { origin = url, file = accountsFile, list = a
   });
   await context.addInitScript(() => {
     delete window.showDirectoryPicker;
+    // Past the default 250 entries a later chunk (Yjs) would not be listed for `lazy`.
+    performance.setResourceTimingBufferSize(100_000);
     localStorage.setItem('ms.announcement.sharing', '1');
     // Every collab message the page shows, also those that vanish again before a check looks.
     window.__messagesSeen = [];
@@ -75,7 +79,7 @@ async function person(name, login, { origin = url, file = accountsFile, list = a
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   const page = context.pages()[0] ?? await context.newPage();
-  const who = { name, page, context, origin, hellos: [], raised: [], problems: [] };
+  const who = { name, page, context, origin, hellos: [], raised: [], problems: [] }; everyone.push(who);
   page.on('pageerror', error => who.problems.push(String(error).slice(0, 300)));
   page.on('websocket', socket => {
     if (!/\/api\/collab\/rooms\//.test(socket.url())) return;
@@ -174,10 +178,14 @@ async function same(people, clipId, text = 'the text is the same everywhere') {
     .catch(() => check(false, `${text}: ${JSON.stringify(last)}`));
   return last[0];
 }
-/** The displayed preview as pixels, at the same time on the timeline for everybody. */
+/**
+ * The displayed preview as pixels, at the same time on the timeline for everybody. Only the canvas: presence frames,
+ * names and handles over it differ per person by design and are hidden for the picture.
+ */
+const CANVAS_ONLY = 'body * { visibility: hidden !important; } canvas.preview-canvas { visibility: visible !important; }';
 async function preview(who) {
   await atSecond(who); await sleep(1500);
-  return (await who.page.locator('canvas.preview-canvas').first().screenshot()).toString('base64');
+  return (await who.page.locator('canvas.preview-canvas').first().screenshot({ style: CANVAS_ONLY, animations: 'disabled' })).toString('base64');
 }
 /** Share of lit pixels that differ clearly between two screenshots of the same size. */
 const difference = (who, a, b) => who.page.evaluate(async ([first, second]) => {
@@ -224,6 +232,7 @@ try {
 
   if (cases.has('together')) {
     console.log('together');
+    const before = await preview(ann);
     await placeCaret(ann, -1); await placeCaret(ben, 0);
     const typing = Promise.all([type(ann, ', and Ann types at the end'), type(ben, 'Ben types first. ')]);
     await sleep(500); await Promise.all([picture(ann, 'together-ann'), picture(ben, 'together-ben')]); await typing;
@@ -233,6 +242,9 @@ try {
     check((await caretNames(ann)).includes('Ben'), `Ann sees Ben's caret with his name (${await caretNames(ann)})`);
     check((await caretNames(ben)).includes('Ann'), `Ben sees Ann's caret with her name (${await caretNames(ben)})`);
     await atRest([ann, ben], clip, 'together');
+    // Equal previews could still both be old: Ann's must have changed with the typing.
+    const changed = await difference(ann, before, await preview(ann));
+    check(changed > 0.05, `Ann's preview changed with the typing (${(changed * 100).toFixed(1)} % of lit pixels)`);
     const overwritten = [...await messagesSeen(ann), ...await messagesSeen(ben)].filter(message => /changed a value you had just set/.test(message));
     check(overwritten.length === 0, `no "changed a value you had just set" while typing together (${overwritten.join(' | ') || 'none'})`);
     await Promise.all([picture(ann, 'carets-ann'), picture(ben, 'carets-ben')]);
@@ -264,6 +276,8 @@ try {
   }
   if (cases.has('upgrade')) {
     console.log('upgrade');
+    // Eve and Fred use Ann's and Ben's accounts in browsers of their own; the first room is done.
+    await Promise.all([leave(ann), leave(ben)]);
     const eve = await person('Eve', accounts[0], { withoutText: true }), fred = await person('Fred', accounts[1]);
     const old = await newProject(eve, 'Shared before typing together (check)', 'Draft one');
     await join(fred, await invite(eve)); for (const who of [eve, fred]) await openField(who, old);
@@ -307,7 +321,7 @@ try {
     check((await same([pat, gus], prodClip))?.endsWith(' and Gus'), 'the room still works as before');
     await Promise.all([picture(pat, 'production-pat'), picture(gus, 'production-gus')]);
   }
-  for (const who of [ann, ben]) if (who.problems.length) check(false, `${who.name}: page errors: ${[...new Set(who.problems)].slice(0, 3).join(' | ')}`);
+  for (const who of everyone) if (who.problems.length) check(false, `${who.name}: page errors: ${[...new Set(who.problems)].slice(0, 3).join(' | ')}`);
 } catch (error) { failed += 1; console.log(`FAILED ${String(error).slice(0, 600)}`); }
 for (const context of contexts) await context.close().catch(() => {});
 for (const folder of folders) rmSync(folder, { recursive: true, force: true });
