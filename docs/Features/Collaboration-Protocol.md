@@ -193,30 +193,49 @@ edits leave out values they picked up from it.
 
 ### Shared text
 
-Behind the part `text` (`COLLAB_FEATURES`, unannounced, off by default) two people can type in the same text at once.
-Only the text of a text clip uses it so far; other text kinds are added as entries of `SHARED_TEXT_FIELDS`
-(`src/collab/text/sharedText.ts`), not as copies.
+Behind the part `text` (`COLLAB_FEATURES`, unannounced, off by default) several people type in the same text at once.
+The fields are entries of `SHARED_TEXT_FIELDS` (`src/collab/text/sharedText.ts`), not copies of the code: the text of
+a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.text`).
 
 - **Rules per room.** A room shared while the part is on runs rules version 2 (`COLLAB_TEXT_RULES_VERSION`); the version
-  is kept in the room record, so switching the part off later does not change running rooms. A room with rules 1 keeps the
-  later value for text, as before. Joining tries the version a new room would get here, then the other one.
+  is kept in the room record. Joining tries the version a new room would get here, then the other one.
   Editors without rules 2 are turned away with "needs another MasterSelects version" and lose nothing.
+- **Moving a room to rules 2.** A room with rules 1 keeps "the later value wins" until someone with the part on and at
+  least the edit role connects: that editor sends `raise-rules` once per connection (`services/collab/text/textRules.ts`).
+  The sequencer stores the new rules (in the cloud: in the Durable Object's room state, with the stored project) and
+  turns every connection away with `rules`. Each editor then stores the new rules in its room record and starts again
+  (a reload): the one that asked, and hidden tabs, at once; a person at work gets a **Reload** note. Own edits wait
+  in the stored outbox and are sent with the new rules; an edit made under rules 1 means the same under rules 2.
+  Editors that know only rules 1 stay turned away with the "newer version" note. Rules never go down. A viewer, a
+  locked cloud room and a room ordered by an older device or server cannot move; there the text fields say that the
+  text typed last wins (`LaterTextWinsHint`), so nobody relies on merging unknowingly.
 - **Step.** Typing travels as a `text` step: a Yjs update (Yjs 13.6.33, MIT, about 26 KB gzip, loaded only for such
   rooms) for one field and one epoch, encrypted like every operation. The Yjs state is stored next to the plain text
-  (`textProperties.textCrdt`), so a project still opens as plain text everywhere. Updates merge in any order and twice;
+  (`textCrdt`), so a project still opens as plain text everywhere. Updates merge in any order and twice;
   the sequencer order only decides between a text step and a plain replacement of the text.
 - **Epochs.** A text that was replaced as a whole (undo of a style edit, an older device, a paste) starts a new epoch
   seeded from the ordered text. Typing for an older epoch is not applied and its author is told.
 - **Size.** When the state grows past 32 KB and 8 times its text, the next step starts a new epoch from the text and keeps
   the old state for 30 days, so typing still on its way (offline, slow line) is typed in again. After that it is lost
   with a log entry. Measured: about 8 to 18 bytes of state per character of text when people type for real.
+- **Fields.** `useSharedTextDraft` (`src/components/collab/sharedText/`) keeps what a field shows apart from the stored
+  text. Others' typing is laid under own unsent input (`rebaseText`), never over it; in a shared field every input is
+  committed at once. The own caret follows its Yjs position (`ownTextCaretIn`), elsewhere a diff of the old and new text.
+  A running IME composition is not touched; it is laid onto the newest text when it ends. Used by the Text tab, the
+  preview text editor, the 3D text tab and the hook rows.
 - **Undo.** Each person's typing is taken back by its own `Y.UndoManager`, others' typing stays. Undo reaches it in the
-  order of the own work: the UndoStack holds a typing mark per uninterrupted run in one field.
-- **Carets.** Presence carries `text` (Yjs relative positions); `shareTextCaret` and `resolveTextCaret`
-  (`src/services/collab/text/collabText.ts`) set and read them. Nothing draws them yet.
+  order of the own work: the UndoStack holds a typing mark per uninterrupted run in one field. Ctrl+Z (and the
+  browser's `historyUndo`) inside a shared field takes back the own typing of that field (`SharedProject.undoTyping`)
+  and moves its mark to redo, so the project's Undo does not take it back twice.
+- **Carets.** Presence carries `text` (Yjs relative positions, `shareTextCaret`, set on every selection change of a
+  focused shared field). `useRemoteTextCarets` resolves the others' carets in the text shown here; `SharedTextCarets`
+  draws them over a textarea or input (measured with a hidden copy of the field), the preview draws them with its own
+  text layout (`textPreviewRemoteMarks.ts`). Assistants have no caret; the quiet mode hides them.
 
-Tests: `collabText.test.ts` (merging, network faults, offline, epochs, size, undo, carets) and
-`collabTextEditor.test.ts` (the editor path with the real transaction coordinator).
+Tests: `collabText.test.ts` (merging, network faults, offline, epochs, size, undo, carets), `collabTextEditor.test.ts`
+(the editor path with the real transaction coordinator, also 3D text), `collabTextField.test.tsx` (two people in the
+same field: draft, caret after others' typing, Ctrl+Z per person, IME, long paste, joining mid-typing),
+`collabTextRules.test.ts` and `collabRoom.test.ts` (moving a room of rules 1 on devices and in the cloud).
 
 ### Tabs of one browser
 

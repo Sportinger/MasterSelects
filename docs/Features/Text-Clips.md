@@ -107,6 +107,23 @@ When a 2D text clip is selected and the preview is in Edit mode, the preview sho
 - The bounds are stored as `textBounds` using mask-style vertices plus legacy `boxX`, `boxY`, `boxWidth`, and `boxHeight` fallback values.
 - Preview text editing is disabled during playback, source monitor, scene navigation, and mask navigation.
 
+## Typing together
+
+In a shared project, two or more people can type in the same text at the same time, as in a shared document. It
+works in the **Text** tab, in the preview, in the 3D text tab and in the rows of a hook.
+
+- Every keystroke reaches the others at once. When two people type in the same place, both texts stay.
+- The others' carets and selections show in the field with their name and color. Your own caret stays on its
+  letters when someone types before it.
+- **Ctrl+Z** in the field takes back only your own typing; **Ctrl+Shift+Z** or **Ctrl+Y** brings it back. The
+  others' typing stays. Undo outside the field reaches your typing in the order you worked.
+- Composed input (Japanese, Chinese, accents) is never interrupted: what the others type meanwhile is added when
+  you finish the character.
+
+Tip: a project shared before typing together existed switches over the first time someone who may edit opens it.
+Everyone else gets a **Reload** note; your edits are kept and sent after the reload. Until then the text field says
+that the text typed last replaces the other.
+
 ## Rendering
 
 `src/services/textRenderer.ts` renders text with Canvas2D and supports:
@@ -152,6 +169,11 @@ Fonts are loaded by injecting Google Fonts CSS and waiting on `document.fonts.lo
 ## Serialization
 
 Text clips persist their text properties. On load, the text canvas is recreated from those properties at the active composition resolution.
+
+In a shared project with typing together, `textProperties.textCrdt` (and `text3DProperties.textCrdt` for 3D text)
+holds the merge state next to the plain text. The text stays readable without it; how it merges is in
+[Collaboration protocol, Shared text](./Collaboration-Protocol.md#shared-text). The fields use
+`src/components/collab/sharedText/useSharedTextDraft.ts`.
 
 Relevant files:
 
