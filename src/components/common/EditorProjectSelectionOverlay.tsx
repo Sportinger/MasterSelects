@@ -452,8 +452,8 @@ export function EditorProjectSelectionOverlay({
                 </span>
                 <IconArrowRight aria-hidden="true" />
               </button>
-              {/* With folder access "Open existing" picks a folder, so the archive import must be offered here too. */}
-              {storageMode === 'fsa' && importArchiveBox}
+              {/* Offered here on every device: with folder access "Open existing" picks a folder and never shows it. */}
+              {importArchiveBox}
               {orderRecentProjectsForChoice(recentProjects, fallbackActive).map((project, index) => {
                 // The same name can exist as a folder project and as a kept temporary copy.
                 const location = recentProjectLocation(project, fallbackActive);
