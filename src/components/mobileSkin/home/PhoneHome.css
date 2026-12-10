@@ -235,3 +235,17 @@
 /* Temporary IndexedDB fallback: what the person must know before working in this browser. */
 .mobile-skin .phone-home__storage-notice strong { display: block; margin-bottom: 4px; }
 .mobile-skin .phone-home__storage-notice p { margin: 4px 0 0; }
+.mobile-skin .phone-home__webgpu-copy {
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--phone-danger);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--phone-danger-text);
+  font: inherit;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-skin .phone-home__webgpu-copy:focus { outline: none; }
+.mobile-skin .phone-home__webgpu-copy:focus-visible { outline: 2px solid var(--phone-danger); outline-offset: 2px; }

@@ -82,6 +82,7 @@ export function Toolbar({
   const { isEngineReady, createOutputWindow } = useEngine();
   const engineInitFailed = useEngineStore((s) => s.engineInitFailed);
   const engineInitError = useEngineStore((s) => s.engineInitError);
+  const engineInitMissingWebGpu = useEngineStore((s) => s.engineInitMissingWebGpu);
   const targets = useRenderTargetStore((s) => s.targets);
   const outputTargets = useMemo(() => {
     const result: { id: string; name: string }[] = [];
@@ -469,8 +470,9 @@ export function Toolbar({
         )}
         <ToolbarLiveStatus onOpen={() => activatePanelType('go-live')} />
         {!isEngineReady && engineInitFailed && (
+          // The title carries the advice: for a browser without WebGPU, which browser or system helps.
           <span className="status error" title={engineInitError ?? 'WebGPU initialization failed'}>
-            {'\u2715 WebGPU failed'}
+            {engineInitMissingWebGpu ? '\u2715 No WebGPU' : '\u2715 WebGPU failed'}
           </span>
         )}
         {!isEngineReady && !engineInitFailed && (

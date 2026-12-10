@@ -13,8 +13,6 @@ interface PhoneProblem {
   title: string;
   message: string;
   help?: string;
-  /** False when reloading cannot help (no WebGPU in this browser). */
-  reload?: boolean;
 }
 
 function reloadPage() {
@@ -29,14 +27,14 @@ function usePhoneProblems(): PhoneProblem[] {
   if (status.bootError) {
     problems.push({ key: `boot:${status.bootError}`, title: 'Project storage problem', message: status.bootError });
   }
-  if (status.engineError) {
+  // A browser without WebGPU gets the advice in the flow of the home screen and the preview (MissingWebGpuNotice,
+  // PhonePreview): a floating card here covered the first home card until it was dismissed.
+  if (status.engineError && !missingWebGpu) {
     problems.push({
       key: `engine:${status.engineError}`,
-      title: missingWebGpu ? 'This browser has no WebGPU' : 'Preview renderer is not working',
-      reload: !missingWebGpu,
+      title: 'Preview renderer is not working',
       message: status.engineError,
-      // Without the interface the message already says what helps; a reload or the settings do not.
-      help: missingWebGpu ? undefined : setupAdvice
+      help: setupAdvice
         ? 'Use a current Chrome, Edge or Safari with hardware acceleration turned on, then reload.'
         : 'The renderer stopped during this session. Reload to restart it.',
     });
@@ -70,11 +68,9 @@ export function PhoneBootStatus() {
           <p className="phone-boot-status__detail">{problem.message}</p>
           {problem.help && <p className="phone-boot-status__detail">{problem.help}</p>}
           <div className="phone-boot-status__actions">
-            {problem.reload !== false && (
-              <button type="button" className="phone-boot-status__button is-primary" onClick={reloadPage}>
-                Reload
-              </button>
-            )}
+            <button type="button" className="phone-boot-status__button is-primary" onClick={reloadPage}>
+              Reload
+            </button>
             <button
               type="button"
               className="phone-boot-status__button"

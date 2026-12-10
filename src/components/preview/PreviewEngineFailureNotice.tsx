@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useEngineStore } from '../../stores/engineStore';
 import { canOpenElsewhere } from '../../utils/missingWebGpu';
+import { CopyPageLinkButton, MISSING_WEBGPU_TITLE } from '../common/MissingWebGpuNotice';
 
 interface PreviewEngineFailureNoticeProps {
   error: string | null;
 }
 
 type ReloadState = { busy: boolean; message: string | null };
-type CopyState = 'idle' | 'copied' | 'failed';
 
 /**
  * Reloads like the Update button: a running save, media copies and an export finish first, and the page
@@ -28,12 +28,6 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
   // No WebGPU interface at all: another browser or a newer system helps; reloading or a driver does not.
   const missing = useEngineStore((s) => s.engineInitMissingWebGpu);
   const [reload, setReload] = useState<ReloadState>({ busy: false, message: null });
-  const [copy, setCopy] = useState<CopyState>('idle');
-  const copyLink = (): void => {
-    const link = window.location.href;
-    void Promise.resolve(navigator.clipboard?.writeText(link).then(() => true, () => false) ?? false)
-      .then((done) => setCopy(done ? 'copied' : 'failed'));
-  };
   const start = (): void => {
     setReload({ busy: true, message: 'Saving the project…' });
     const progress = (message: string): void =>
@@ -49,7 +43,7 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
   return (
     <div className="preview-webgpu-failure" role="alert" aria-live="assertive">
       <span className="preview-webgpu-failure-icon" aria-hidden="true">!</span>
-      <h2 className="preview-webgpu-failure-title">{missing ? 'This browser has no WebGPU' : 'WebGPU is not working'}</h2>
+      <h2 className="preview-webgpu-failure-title">{missing ? MISSING_WEBGPU_TITLE : 'WebGPU is not working'}</h2>
       <p className="preview-webgpu-failure-message">
         {error || 'The preview renderer could not be initialized.'}
       </p>
@@ -59,28 +53,7 @@ export function PreviewEngineFailureNotice({ error }: PreviewEngineFailureNotice
         </p>
       )}
       {missing ? (
-        canOpenElsewhere() && (
-          <>
-            <button
-              type="button"
-              className="preview-webgpu-failure-reload"
-              // A pointer press must not leave a focus ring; the keyboard keeps :focus-visible.
-              onPointerUp={(event) => event.currentTarget.blur()}
-              onClick={copyLink}
-            >
-              {copy === 'copied' ? 'Link copied' : 'Copy link'}
-            </button>
-            {copy === 'failed' && (
-              <input
-                className="preview-webgpu-failure-link"
-                readOnly
-                value={window.location.href}
-                aria-label="Address of this page"
-                onFocus={(event) => event.currentTarget.select()}
-              />
-            )}
-          </>
-        )
+        canOpenElsewhere() && <CopyPageLinkButton className="preview-webgpu-failure-reload" linkClassName="preview-webgpu-failure-link" />
       ) : (
         <button
           type="button"
