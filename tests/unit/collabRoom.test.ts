@@ -273,6 +273,13 @@ it('moves a room to the text rules on the devices and in the cloud, turning ever
     world.room.create(ann.identity); ann.join(); world.settle();
     if (cloud) { ann.room.setMode('room'); world.settle(); expect(ann.room.getView().host).toBe(ROOM_HOST); }
     ann.paint('red');
+    if (cloud) {
+      // While the cloud storage is unpaid the room takes nothing new, also no new rules.
+      world.room.setLocked(true); world.settle();
+      ann.client.raiseRules(COLLAB_TEXT_RULES_VERSION); world.settle();
+      expect(refusals).toEqual([]); expect(world.store.room()!.rules).toBe(COLLAB_RULES_VERSION);
+      world.room.setLocked(false); world.settle();
+    }
     expect(ann.client.raiseRules(COLLAB_TEXT_RULES_VERSION)).toBe(true); world.settle();
     expect(refusals).toEqual(['rules']);
     // The cloud keeps the new rules with the project it stores.

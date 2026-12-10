@@ -324,9 +324,8 @@ export function start(
     status: status => {
       if (connection !== 'refused') showConnection(status.state === 'denied' ? 'refused' : status.state);
       // A room where the text typed last wins moves to merged typing (text/textRules.ts).
-      const locked = !!useCollabStore.getState().room?.locked;
-      if (status.state === 'live' && !raised && shouldRaiseRules(project.client.rules, project.client.member, { textOn: hasCollabFeature('text'), locked }))
-        raised = project.client.raiseRules(COLLAB_TEXT_RULES_VERSION);
+      if (status.state === 'live' && shouldRaiseRules(project.client.rules, project.client.member, hasCollabFeature('text')))
+        raised = project.client.raiseRules(COLLAB_TEXT_RULES_VERSION) || raised;
       if (status.state === 'denied' && status.code === 'rules')
         void followRoomRules({
           current: project.client.rules,

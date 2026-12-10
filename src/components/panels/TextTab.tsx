@@ -13,7 +13,7 @@ import { editTextSelection, getTextEditTargets, type EditableTextClip } from './
 import { useTimelineStore } from '../../stores/timeline';
 import { LaterTextWinsHint } from '../collab/sharedText/LaterTextWinsHint';
 import { SharedTextCarets } from '../collab/sharedText/SharedTextCarets';
-import { useClipTextPlace, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
+import { useClipTextPlace, useClipTextReader, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
 import { useSharedTextDraft } from '../collab/sharedText/useSharedTextDraft';
 import { DEFAULT_TEXT_PROPERTIES } from '../../stores/timeline/constants';
 import { googleFontsService, POPULAR_FONTS } from '../../services/googleFontsService';
@@ -217,10 +217,11 @@ export function TextTab({
   // selected clip. Others' typing in a shared project is laid under unsent input, never over it.
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textPlace = useClipTextPlace(liveText ? null : clipId);
+  const readText = useClipTextReader('textProperties');
   const { text: localText, onChange: handleTextChange } = useSharedTextDraft({
     owner: clipId,
     value: textProperties.text,
-    read: owner => useTimelineStore.getState().clips.find(clip => clip.id === owner)?.textProperties?.text,
+    read: readText,
     commit: (owner, text) => updateTextProperties(owner, { text }),
     place: textPlace,
     textareaRef,

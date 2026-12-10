@@ -4,7 +4,7 @@ import type { Text3DProperties } from '../../../types';
 import { useTimelineStore } from '../../../stores/timeline';
 import { LaterTextWinsHint } from '../../collab/sharedText/LaterTextWinsHint';
 import { SharedTextCarets } from '../../collab/sharedText/SharedTextCarets';
-import { useClipTextPlace, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
+import { useClipTextPlace, useClipTextReader, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
 import { useSharedTextDraft } from '../../collab/sharedText/useSharedTextDraft';
 import { DEFAULT_TEXT_3D_PROPERTIES } from '../../../stores/timeline/constants';
 import { startBatch, endBatch } from '../../../stores/historyStore';
@@ -78,10 +78,11 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
   // Others' typing in a shared project is laid under unsent input; the own caret stays on its characters.
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const textPlace = useClipTextPlace(clipId, CLIP_TEXT_3D_PATH);
+  const readText = useClipTextReader('text3DProperties');
   const { text: localText, onChange: changeText } = useSharedTextDraft({
     owner: clipId,
     value: text3DProperties.text,
-    read: owner => useTimelineStore.getState().clips.find(entry => entry.id === owner)?.text3DProperties?.text,
+    read: readText,
     commit: (owner, text) => updateText3DProperties(owner, { text }),
     place: textPlace,
     textareaRef,

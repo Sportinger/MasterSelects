@@ -201,13 +201,13 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
   is kept in the room record. Joining tries the version a new room would get here, then the other one.
   Editors without rules 2 are turned away with "needs another MasterSelects version" and lose nothing.
 - **Moving a room to rules 2.** A room with rules 1 keeps "the later value wins" until someone with the part on and at
-  least the edit role connects: that editor sends `raise-rules` once per connection (`services/collab/text/textRules.ts`).
+  least the edit role connects: that editor sends `raise-rules` on each connection (`services/collab/text/textRules.ts`).
   The sequencer stores the new rules (in the cloud: in the Durable Object's room state, with the stored project) and
   turns every connection away with `rules`. Each editor then stores the new rules in its room record and starts again
   (a reload): the one that asked, and hidden tabs, at once; a person at work gets a **Reload** note. Own edits wait
   in the stored outbox and are sent with the new rules; an edit made under rules 1 means the same under rules 2.
-  Editors that know only rules 1 stay turned away with the "newer version" note. Rules never go down. A viewer, a
-  locked cloud room and a room ordered by an older device or server cannot move; there the text fields say that the
+  Editors that know only rules 1 stay turned away with the "newer version" note. Rules never go down. A viewer cannot
+  move a room; a locked cloud room (unpaid storage) and a room ordered by an older device or server ignore the request; there the text fields say that the
   text typed last wins (`LaterTextWinsHint`), so nobody relies on merging unknowingly.
 - **Step.** Typing travels as a `text` step: a Yjs update (Yjs 13.6.33, MIT, about 26 KB gzip, loaded only for such
   rooms) for one field and one epoch, encrypted like every operation. The Yjs state is stored next to the plain text

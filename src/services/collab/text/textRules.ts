@@ -18,15 +18,14 @@ import { loadSharedText } from './collabText';
 
 const log = Logger.create('TextRules');
 
-/** Whether this device asks its room to merge typing now. */
-export function shouldRaiseRules(
-  rules: number,
-  member: CollabMember | null,
-  options: { textOn: boolean; locked: boolean },
-): boolean {
+/**
+ * Whether this device asks its room to merge typing, on every connection until the room moved.
+ * The room decides: it ignores the request while it is locked (unpaid cloud storage), and the fields keep saying
+ * that the text typed last wins (`LaterTextWinsHint`).
+ */
+export function shouldRaiseRules(rules: number, member: CollabMember | null, textOn: boolean): boolean {
   return (
-    options.textOn &&
-    !options.locked &&
+    textOn &&
     rules < COLLAB_TEXT_RULES_VERSION &&
     !!member &&
     ROLE_RANK[member.role] >= ROLE_RANK.edit

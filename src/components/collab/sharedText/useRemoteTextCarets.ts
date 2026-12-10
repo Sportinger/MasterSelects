@@ -1,5 +1,5 @@
 /** Which text fields are typed in together right now, and where the others' carets are in them. */
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { OperationPath } from '../../../collab/protocol';
 import { CLIP_TEXT_PATH } from '../../../collab/text/sharedText';
 import { entityKey } from '../../../services/project/repository/domains/jsonBoundary';
@@ -7,6 +7,8 @@ import { resolveTextCaret, sharedTextPlace, type TextPlace } from '../../../serv
 import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { usePresenceStore, type PresencePerson } from '../../../stores/presenceStore';
+import { useTimelineStore } from '../../../stores/timeline';
+import type { TimelineClip } from '../../../types/timeline';
 
 /** A text of a clip in the open composition (`path`: a module constant), when it is typed in together; else null. */
 export function useClipTextPlace(clipId: string | null | undefined, path: OperationPath = CLIP_TEXT_PATH): TextPlace | null {
@@ -50,4 +52,17 @@ export function useRemoteTextCarets(place: TextPlace | null, text: string): Remo
 /** In a shared project whose room still lets the text typed last win, although this editor could merge typing. */
 export function useLaterTextWins(): boolean {
   return useCollabStore(state => state.together && !state.typingTogether && state.features.includes('text'));
+}
+
+/**
+ * Reads the stored text of a clip at the moment of the call: others' typing may have arrived since the last render.
+ * Follows the clips by subscription, so the field does not render again for every change of another clip.
+ */
+export function useClipTextReader(field: 'textProperties' | 'text3DProperties'): (clipId: string) => string | undefined {
+  const clips = useRef<readonly TimelineClip[]>([]);
+  useEffect(
+    () => useTimelineStore.subscribe(state => state.clips, next => { clips.current = next; }, { fireImmediately: true }),
+    [],
+  );
+  return useCallback((clipId: string) => clips.current.find(clip => clip.id === clipId)?.[field]?.text, [field]);
 }

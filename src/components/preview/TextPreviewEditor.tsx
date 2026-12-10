@@ -33,9 +33,8 @@ import type {
 } from './textPreview/textPreviewTypes';
 import { useTextSelectionState } from './textPreview/useTextSelectionState';
 import { buildRemoteTextMarks } from './textPreview/textPreviewRemoteMarks';
-import { useClipTextPlace, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
+import { useClipTextPlace, useClipTextReader, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
 import { useSharedTextDraft } from '../collab/sharedText/useSharedTextDraft';
-import { useTimelineStore } from '../../stores/timeline';
 import {
   getCanvasSnapPoints,
   getRectSnapPoints,
@@ -88,9 +87,10 @@ export function TextPreviewEditor({
   const [isEditing, setIsEditing] = useState(false);
   // Others' typing (shared project) is laid under the own input; the own caret stays on its characters.
   const textPlace = useClipTextPlace(clip.id);
+  const readText = useClipTextReader('textProperties');
   const { text: draftText, onChange: changeDraft } = useSharedTextDraft({
     owner: clip.id, value: textProperties?.text ?? '', place: textPlace, textareaRef,
-    read: owner => useTimelineStore.getState().clips.find(candidate => candidate.id === owner)?.textProperties?.text,
+    read: readText,
     commit: (owner, text) => updateTextProperties(owner, { text }),
   });
   const remoteCarets = useRemoteTextCarets(textPlace, draftText);

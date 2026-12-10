@@ -19,14 +19,13 @@ const steady = () => new SimulatedNetwork(seededRandom(3), { minDelay: 10, maxDe
 const member = (role: 'view' | 'comment' | 'edit' | 'manage') => ({ memberId: 'm', name: 'M', kind: 'person' as const, role });
 
 describe('when a room asks for the text rules', () => {
-  it('only an editor with the part on asks, once, in a room that is not locked', () => {
-    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('edit'), { textOn: true, locked: false })).toBe(true);
-    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('manage'), { textOn: true, locked: false })).toBe(true);
-    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('comment'), { textOn: true, locked: false })).toBe(false);
-    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('edit'), { textOn: false, locked: false })).toBe(false);
-    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('edit'), { textOn: true, locked: true })).toBe(false);
-    expect(shouldRaiseRules(COLLAB_TEXT_RULES_VERSION, member('edit'), { textOn: true, locked: false })).toBe(false);
-    expect(shouldRaiseRules(COLLAB_RULES_VERSION, null, { textOn: true, locked: false })).toBe(false);
+  it('only an editor with the part on asks', () => {
+    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('edit'), true)).toBe(true);
+    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('manage'), true)).toBe(true);
+    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('comment'), true)).toBe(false);
+    expect(shouldRaiseRules(COLLAB_RULES_VERSION, member('edit'), false)).toBe(false);
+    expect(shouldRaiseRules(COLLAB_TEXT_RULES_VERSION, member('edit'), true)).toBe(false);
+    expect(shouldRaiseRules(COLLAB_RULES_VERSION, null, true)).toBe(false);
     expect(newerRules(COLLAB_RULES_VERSION)).toBe(COLLAB_TEXT_RULES_VERSION);
     expect(newerRules(COLLAB_TEXT_RULES_VERSION)).toBeNull();
   });

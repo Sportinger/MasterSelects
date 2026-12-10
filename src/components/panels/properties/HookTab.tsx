@@ -7,7 +7,7 @@ import { endBatch, startBatch } from '../../../stores/historyStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import { SharedTextCarets } from '../../collab/sharedText/SharedTextCarets';
-import { useClipTextPlace, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
+import { useClipTextPlace, useClipTextReader, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
 import { useSharedTextDraft } from '../../collab/sharedText/useSharedTextDraft';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import {
@@ -275,10 +275,11 @@ function HookRowTextInput({
   // Others' typing in a shared project is laid under the own input; there every input is committed at once.
   const inputRef = useRef<HTMLInputElement>(null);
   const place = useClipTextPlace(clipId);
+  const readText = useClipTextReader('textProperties');
   const { text, onChange, revert } = useSharedTextDraft({
     owner: clipId,
     value,
-    read: owner => useTimelineStore.getState().clips.find(clip => clip.id === owner)?.textProperties?.text,
+    read: readText,
     commit: onCommit,
     place,
     textareaRef: inputRef,
