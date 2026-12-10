@@ -72,6 +72,8 @@ export interface TextClipProperties {
 
 export interface Text3DProperties {
   text: string;
+  /** Merge state for typing together in a shared project (collab/text/sharedText.ts); only `text` steps write it. */
+  textCrdt?: SharedTextState;
   fontFamily: 'helvetiker' | 'optimer' | 'gentilis';
   fontWeight: 'regular' | 'bold';
   size: number;

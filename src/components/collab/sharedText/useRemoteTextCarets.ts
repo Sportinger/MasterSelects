@@ -8,13 +8,13 @@ import { useCollabStore } from '../../../stores/collabStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { usePresenceStore, type PresencePerson } from '../../../stores/presenceStore';
 
-/** The text of a clip in the open composition, when it is typed in together; null otherwise. */
-export function useClipTextPlace(clipId: string | null | undefined): TextPlace | null {
+/** A text of a clip in the open composition (`path`: a module constant), when it is typed in together; else null. */
+export function useClipTextPlace(clipId: string | null | undefined, path: OperationPath = CLIP_TEXT_PATH): TextPlace | null {
   const together = useCollabStore(state => state.together),
     composition = useMediaStore(state => state.activeCompositionId);
   return useMemo(
-    () => (together && composition && clipId ? sharedTextPlace(entityKey('clip', composition, clipId), CLIP_TEXT_PATH) : null),
-    [together, composition, clipId],
+    () => (together && composition && clipId ? sharedTextPlace(entityKey('clip', composition, clipId), path) : null),
+    [together, composition, clipId, path],
   );
 }
 

@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
+import { CLIP_TEXT_3D_PATH } from '../../../collab/text/sharedText';
 import type { Text3DProperties } from '../../../types';
 import { useTimelineStore } from '../../../stores/timeline';
+import { SharedTextCarets } from '../../collab/sharedText/SharedTextCarets';
+import { useClipTextPlace, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
+import { useSharedTextDraft } from '../../collab/sharedText/useSharedTextDraft';
 import { DEFAULT_TEXT_3D_PROPERTIES } from '../../../stores/timeline/constants';
 import { startBatch, endBatch } from '../../../stores/historyStore';
 import type { MIDIParameterTarget } from '../../../types/midi';
@@ -69,21 +73,20 @@ function LabeledNumber({
 
 export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) {
   const clip = useTimelineStore((state) => state.clips.find((entry) => entry.id === clipId));
-  const [localText, setLocalText] = useState(text3DProperties.text);
   const { updateText3DProperties, updateClipTransform } = useTimelineStore.getState();
-
-  useEffect(() => {
-    setLocalText(text3DProperties.text);
-  }, [text3DProperties.text]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (localText !== text3DProperties.text) {
-        updateText3DProperties(clipId, { text: localText });
-      }
-    }, 50);
-    return () => window.clearTimeout(timer);
-  }, [clipId, localText, text3DProperties.text, updateText3DProperties]);
+  // Others' typing in a shared project is laid under unsent input; the own caret stays on its characters.
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const textPlace = useClipTextPlace(clipId, CLIP_TEXT_3D_PATH);
+  const { text: localText, onChange: changeText } = useSharedTextDraft({
+    owner: clipId,
+    value: text3DProperties.text,
+    read: owner => useTimelineStore.getState().clips.find(entry => entry.id === owner)?.text3DProperties?.text,
+    commit: (owner, text) => updateText3DProperties(owner, { text }),
+    place: textPlace,
+    textareaRef,
+    delayMs: 50,
+  });
+  const remoteCarets = useRemoteTextCarets(textPlace, localText);
 
   const scale = useMemo(() => ({
     x: clip?.transform.scale.x ?? 1,
@@ -127,14 +130,18 @@ export function ThreeDTextTab({ clipId, text3DProperties }: ThreeDTextTabProps) 
     <div className="properties-tab-content transform-tab-compact text3d-inspector">
       <ResolveInspectorSection indicator="none" title="Text">
         <ResolveInspectorRow label="Content">
-          <textarea
-            aria-label="3D text content"
-            className="text3d-inspector-textarea"
-            onChange={(event) => setLocalText(event.target.value)}
-            placeholder="3D Text..."
-            rows={2}
-            value={localText}
-          />
+          <div className="shared-text-field">
+            <textarea
+              ref={textareaRef}
+              aria-label="3D text content"
+              className="text3d-inspector-textarea"
+              onChange={changeText}
+              placeholder="3D Text..."
+              rows={2}
+              value={localText}
+            />
+            <SharedTextCarets textareaRef={textareaRef} carets={remoteCarets} text={localText} />
+          </div>
         </ResolveInspectorRow>
         <ResolveInspectorRow label="Font">
           <div className="text3d-inspector-select-pair">

@@ -22,7 +22,7 @@ export function SharedTextCarets({
   carets,
   text,
 }: {
-  textareaRef: RefObject<HTMLTextAreaElement | null>;
+  textareaRef: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
   carets: readonly RemoteCaret[];
   text: string;
 }) {

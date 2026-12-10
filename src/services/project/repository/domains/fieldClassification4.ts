@@ -271,6 +271,7 @@ export const ProjectTempoMapFields = {
 
 export const ProjectText3DPropertiesFields = {
   "text": { class: 'content', owner: 'timeline' },
+  "textCrdt": { class: 'content', owner: 'timeline' },
   "fontFamily": { class: 'content', owner: 'timeline' },
   "fontWeight": { class: 'content', owner: 'timeline' },
   "size": { class: 'content', owner: 'timeline' },

@@ -24,12 +24,17 @@ export interface SharedTextDraftOptions {
   commit(owner: string, text: string): void;
   /** The shared text field, or null when nobody types in it together. */
   place: TextPlace | null;
-  textareaRef: RefObject<HTMLTextAreaElement | null>;
+  textareaRef: RefObject<TextField | null>;
   /** Delay before committing outside a shared field (a short pause keeps the preview cheap). */
   delayMs?: number;
+  /** Outside a shared field, commit only when the field is left (a shared field commits every input). */
+  commitOnBlur?: boolean;
+  /** Cleans an input before it is shown (a single-line field drops line breaks). */
+  normalize?(text: string): string;
   /** Nothing is committed (read-only field). */
   readOnly?: boolean;
 }
+type TextField = HTMLTextAreaElement | HTMLInputElement;
 interface Draft {
   owner: string;
   /** What the field shows. */
@@ -65,7 +70,9 @@ const undoDirection = (event: KeyboardEvent): 'undo' | 'redo' | null => {
 
 export function useSharedTextDraft(options: SharedTextDraftOptions): {
   text: string;
-  onChange(event: ChangeEvent<HTMLTextAreaElement>): void;
+  onChange(event: ChangeEvent<TextField>): void;
+  /** Drops own input that was not committed yet (Escape in a field that commits on leaving). */
+  revert(): void;
 } {
   const { owner, value, textareaRef } = options;
   const [draft, setDraft] = useState<Draft>({ owner, text: value, base: value });
@@ -83,7 +90,7 @@ export function useSharedTextDraft(options: SharedTextDraftOptions): {
     live.current = next;
     setDraft(next);
   }, []);
-  const focused = useCallback((): HTMLTextAreaElement | null => {
+  const focused = useCallback((): TextField | null => {
     const textarea = textareaRef.current;
     return textarea && textarea.ownerDocument.activeElement === textarea ? textarea : null;
   }, [textareaRef]);
@@ -94,6 +101,7 @@ export function useSharedTextDraft(options: SharedTextDraftOptions): {
       textarea = focused();
     if (!target || !textarea || live.current.text !== live.current.base) return;
     const { selectionStart: start, selectionEnd: end, selectionDirection } = textarea;
+    if (start === null || end === null) return;
     const [anchor, head] = selectionDirection === 'backward' ? [end, start] : [start, end];
     shareTextCaret(target.entity, target.path, anchor, head);
   }, [focused]);
@@ -111,7 +119,7 @@ export function useSharedTextDraft(options: SharedTextDraftOptions): {
           const at = caretAtChange(before, next.text);
           range = { start: at, end: at };
         } else if (own) range = { start: Math.min(own.anchor, own.head), end: Math.max(own.anchor, own.head) };
-        else range = mapSelection(before, next.text, textarea.selectionStart, textarea.selectionEnd);
+        else range = mapSelection(before, next.text, textarea.selectionStart ?? before.length, textarea.selectionEnd ?? before.length);
         const backward = own ? own.anchor > own.head : textarea.selectionDirection === 'backward';
         restore.current = {
           start: Math.min(range.start, next.text.length),
@@ -144,7 +152,8 @@ export function useSharedTextDraft(options: SharedTextDraftOptions): {
   }, [replaceShown, shareCaret]);
 
   const schedule = useCallback(() => {
-    const { place: target, delayMs = 0 } = latest.current;
+    const { place: target, delayMs = 0, commitOnBlur } = latest.current;
+    if (!target && commitOnBlur) return;
     if (!target && delayMs > 0) {
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(flush, delayMs);
@@ -180,7 +189,8 @@ export function useSharedTextDraft(options: SharedTextDraftOptions): {
   });
 
   useEffect(() => {
-    const textarea = textareaRef.current;
+    // Both kinds of field send the same events; one type keeps the listeners typed.
+    const textarea = textareaRef.current as HTMLTextAreaElement | null;
     if (!textarea) return;
     const takeBack = (direction: 'undo' | 'redo') => {
       const target = latest.current.place;
@@ -245,12 +255,18 @@ export function useSharedTextDraft(options: SharedTextDraftOptions): {
   );
 
   const onChange = useCallback(
-    (event: ChangeEvent<HTMLTextAreaElement>) => {
-      show({ ...live.current, text: event.target.value });
+    (event: ChangeEvent<TextField>) => {
+      const { normalize } = latest.current;
+      show({ ...live.current, text: normalize ? normalize(event.target.value) : event.target.value });
       if (composing.current || (event.nativeEvent as InputEvent).isComposing) return;
       schedule();
     },
     [schedule, show],
   );
-  return { text: draft.owner === owner ? draft.text : value, onChange };
+  const revert = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    show({ ...live.current, text: live.current.base });
+  }, [show]);
+  return { text: draft.owner === owner ? draft.text : value, onChange, revert };
 }

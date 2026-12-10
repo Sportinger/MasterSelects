@@ -3,6 +3,9 @@
  * same way. Positions are relative to the textarea's border box and follow its scrolling.
  */
 
+/** A textarea or a single-line input: the copy measures both. */
+export type TextField = HTMLTextAreaElement | HTMLInputElement;
+
 export interface MarkRect {
   left: number;
   top: number;
@@ -26,7 +29,7 @@ const COPIED = [
 ] as const;
 
 /** A hidden copy of `textarea` holding `text`, with the characters from `start` to `end` in a span. */
-function mirror(textarea: HTMLTextAreaElement, text: string, start: number, end: number) {
+function mirror(textarea: TextField, text: string, start: number, end: number) {
   const doc = textarea.ownerDocument,
     view = doc.defaultView,
     style = view?.getComputedStyle(textarea);
@@ -41,7 +44,7 @@ function mirror(textarea: HTMLTextAreaElement, text: string, start: number, end:
     top: '0',
     left: '-9999px',
     boxSizing: 'border-box',
-    whiteSpace: 'pre-wrap',
+    whiteSpace: textarea instanceof HTMLInputElement ? 'pre' : 'pre-wrap',
     overflow: 'hidden',
     width: `${textarea.offsetWidth - scrollbar}px`,
     height: `${textarea.offsetHeight}px`,
@@ -56,7 +59,7 @@ function mirror(textarea: HTMLTextAreaElement, text: string, start: number, end:
 }
 
 /** The caret at `head` and the selection between `anchor` and `head` in `text` as the textarea shows it. */
-export function measureTextMark(textarea: HTMLTextAreaElement, text: string, anchor: number, head: number): TextMark | null {
+export function measureTextMark(textarea: TextField, text: string, anchor: number, head: number): TextMark | null {
   const start = Math.min(anchor, head),
     end = Math.max(anchor, head);
   const { copy, span } = mirror(textarea, text, start, end);
@@ -64,9 +67,11 @@ export function measureTextMark(textarea: HTMLTextAreaElement, text: string, anc
     const origin = copy.getBoundingClientRect(),
       dx = textarea.scrollLeft,
       dy = textarea.scrollTop;
+    // A single-line input centers its line vertically; the copy puts it at the top.
+    const single = textarea instanceof HTMLInputElement;
     const relative = (rect: DOMRect): MarkRect => ({
       left: rect.left - origin.left - dx,
-      top: rect.top - origin.top - dy,
+      top: single ? (textarea.offsetHeight - rect.height) / 2 : rect.top - origin.top - dy,
       width: rect.width,
       height: rect.height,
     });
@@ -85,5 +90,5 @@ export function measureTextMark(textarea: HTMLTextAreaElement, text: string, anc
 }
 
 /** Whether a mark is inside the visible part of the field (a scrolled-away caret is not drawn). */
-export const markVisible = (rect: MarkRect, textarea: HTMLTextAreaElement): boolean =>
+export const markVisible = (rect: MarkRect, textarea: TextField): boolean =>
   rect.top + rect.height > 0 && rect.top < textarea.clientHeight && rect.left >= -1 && rect.left <= textarea.clientWidth + 1;

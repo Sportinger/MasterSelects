@@ -49,8 +49,11 @@ export interface SharedTextField {
 
 /** Where the text of a text clip is. */
 export const CLIP_TEXT_PATH: OperationPath = ['textProperties', 'text'];
+/** Where the text of a 3D text clip is. */
+export const CLIP_TEXT_3D_PATH: OperationPath = ['text3DProperties', 'text'];
 export const SHARED_TEXT_FIELDS: readonly SharedTextField[] = [
   { id: 'text-clip', matches: isClipKey, text: CLIP_TEXT_PATH, state: ['textProperties', 'textCrdt'] },
+  { id: 'text-3d-clip', matches: isClipKey, text: CLIP_TEXT_3D_PATH, state: ['text3DProperties', 'textCrdt'] },
 ];
 
 const samePath = (a: OperationPath, b: OperationPath): boolean =>

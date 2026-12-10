@@ -6,6 +6,9 @@ import { createTextBoundsFromRect, resolveTextBoxRect } from '../../../services/
 import { endBatch, startBatch } from '../../../stores/historyStore';
 import { useMediaStore } from '../../../stores/mediaStore';
 import { useTimelineStore } from '../../../stores/timeline';
+import { SharedTextCarets } from '../../collab/sharedText/SharedTextCarets';
+import { useClipTextPlace, useRemoteTextCarets } from '../../collab/sharedText/useRemoteTextCarets';
+import { useSharedTextDraft } from '../../collab/sharedText/useSharedTextDraft';
 import type { TimelineClip, TimelineTrack } from '../../../types/timeline';
 import {
   createColorFillAppearance,
@@ -258,38 +261,51 @@ function HookColorControl({
 
 function HookRowTextInput({
   disabled = false,
+  clipId,
   index,
   value,
   onCommit,
 }: {
   disabled?: boolean;
+  clipId: string;
   index: number;
   value: string;
-  onCommit: (value: string) => void;
+  onCommit: (clipId: string, value: string) => void;
 }) {
-  const [draftState, setDraftState] = useState({ source: value, value });
-  const draft = draftState.source === value ? draftState.value : value;
+  // Others' typing in a shared project is laid under the own input; there every input is committed at once.
+  const inputRef = useRef<HTMLInputElement>(null);
+  const place = useClipTextPlace(clipId);
+  const { text, onChange, revert } = useSharedTextDraft({
+    owner: clipId,
+    value,
+    read: owner => useTimelineStore.getState().clips.find(clip => clip.id === owner)?.textProperties?.text,
+    commit: onCommit,
+    place,
+    textareaRef: inputRef,
+    commitOnBlur: true,
+    normalize: typed => typed.replace(/[\r\n]+/g, ' '),
+    readOnly: disabled,
+  });
+  const carets = useRemoteTextCarets(place, text);
 
   return (
     <label className="hook-row-text">
       <span>Row {index + 1}</span>
-      <input
-        aria-label={`Hook row ${index + 1} text`}
-        disabled={disabled}
-        type="text"
-        value={draft}
-        onBlur={() => {
-          if (draft !== value) onCommit(draft);
-        }}
-        onChange={(event) => setDraftState({
-          source: value,
-          value: event.target.value.replace(/[\r\n]+/g, ' '),
-        })}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') event.currentTarget.blur();
-          if (event.key === 'Escape') setDraftState({ source: value, value });
-        }}
-      />
+      <span className="shared-text-field">
+        <input
+          ref={inputRef}
+          aria-label={`Hook row ${index + 1} text`}
+          disabled={disabled}
+          type="text"
+          value={text}
+          onChange={onChange}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') event.currentTarget.blur();
+            if (event.key === 'Escape') revert();
+          }}
+        />
+        <SharedTextCarets textareaRef={inputRef} carets={carets} text={text} />
+      </span>
     </label>
   );
 }
@@ -447,11 +463,12 @@ export function HookTab({ hookId }: HookTabProps) {
           {rows.map((row) => (
             <HookRowTextInput
               key={row.textClip.id}
+              clipId={row.textClip.id}
               disabled={lockedTrackIds.has(row.textClip.trackId)}
               index={row.index}
               value={row.textClip.textProperties?.text ?? ''}
-              onCommit={(value) => runDiscrete('Edit hook text', () => {
-                useTimelineStore.getState().updateTextProperties(row.textClip.id, {
+              onCommit={(clipId, value) => runDiscrete('Edit hook text', () => {
+                useTimelineStore.getState().updateTextProperties(clipId, {
                   text: value,
                   textAlign: 'center',
                   verticalAlign: 'middle',
