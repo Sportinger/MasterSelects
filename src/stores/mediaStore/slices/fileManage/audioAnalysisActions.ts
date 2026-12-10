@@ -8,6 +8,7 @@ import {
   readTimelineSpectrogramTileSet,
 } from '../../../../services/audio/timelineSpectrogramCache';
 import { startMediaFileWaveformGeneration } from '../../helpers/mediaWaveformHelpers';
+import { runEditorBackgroundWrite } from '../../../../services/project/repository/transaction/editorTransactionBinding';
 import type { FileManageActions } from '../fileManageSlice';
 import { fileManageLog as log } from './log';
 import {
@@ -112,7 +113,7 @@ export const createMediaAudioAnalysisActions: MediaSliceCreator<Pick<
         ], tileSet);
 
         const refId = generated.artifact.manifestRef.artifactId;
-        set((state) => ({
+        runEditorBackgroundWrite('Spectrogram', () => set((state) => ({
           files: state.files.map((file) => {
             if (file.id !== id) return file;
             return {
@@ -125,7 +126,7 @@ export const createMediaAudioAnalysisActions: MediaSliceCreator<Pick<
               waveformProgress: file.waveform?.length ? 100 : (previousWaveformProgress ?? 0),
             };
           }),
-        }));
+        })));
       } catch (error) {
         updateMediaFileWaveform(set, id, {
           waveformStatus: 'error',

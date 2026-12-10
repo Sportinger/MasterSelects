@@ -119,6 +119,7 @@ import {
 } from '../../src/services/colorGrades/remoteColorGradeCommands';
 import { runEditorAsyncAction } from '../../src/services/project/repository/transaction/editorTransactionBinding';
 import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLevels';
+import { startMediaFileWaveformGeneration } from '../../src/stores/mediaStore/helpers/mediaWaveformHelpers';
 import { canonicalJson } from '../../src/services/project/repository/segments/canonical';
 import type { RepositorySession } from '../../src/services/project/repository/RepositorySession';
 import type { EntityDTO } from '../../src/services/project/repository/contracts';
@@ -595,6 +596,31 @@ describe('one Undo step per user action in a repository session', () => {
       extra: { domain: 'timeline', fields: expect.arrayContaining(['clips']) },
     });
     expect(event.extra.caller).toContain('renameFromAService');
+    // The writer's callers as plain positions, to be found in the live chunk.
+    expect(event.extra.frames.length).toBeGreaterThan(0);
+    for (const frame of event.extra.frames) expect(frame).toMatch(/^[^\s()?]+:\d+:\d+$/);
     expect(JSON.stringify(event)).not.toContain('secret');
+  });
+  it('writes waveform results as background revisions: no Undo step, no write outside an action', async () => {
+    const project = await openProject();
+    resetUnscopedEditorWrites();
+    const revisionsBefore = (await project.userRevisions()).length;
+    // A result after an await, as when an analysis finishes: here the job skips a source too large to analyse.
+    await tick();
+    const large = new File(['x'], 'm1.mp4', { type: 'video/mp4' });
+    Object.defineProperty(large, 'size', { value: 8 * 1024 ** 4 });
+    startMediaFileWaveformGeneration({ ...useMediaStore.getState().files[0]!, file: large }, (id, updates) =>
+      useMediaStore.setState(state => ({
+        files: state.files.map(file => (file.id === id
+          ? { ...file, ...updates, audioAnalysisRefs: { waveformPyramidId: 'pyramid-m1' } }
+          : file)),
+      })));
+    await tick();
+    expect(useMediaStore.getState().files[0]).toMatchObject({
+      waveformStatus: 'skipped',
+      audioAnalysisRefs: { waveformPyramidId: 'pyramid-m1' },
+    });
+    expect(getUnscopedEditorWrites()).toEqual([]);
+    expect(await project.userRevisions()).toHaveLength(revisionsBefore);
   });
 });

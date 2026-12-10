@@ -67,7 +67,12 @@ outside every action, transaction and background write (after an await, from a t
 `setState` from a service) would become its own revision `Modify <domain>`, and Ctrl+Z would take back
 only that fragment. The runtime logs such a write once per caller with its fields (`EditorMutation`,
 `transaction/editorUnscopedWrites.ts`); production builds also send it once per caller as a diagnostic
-event (`editor_unscoped_write`: domain, field names and code location, never values). A service command with several writes runs as one named action
+event (`editor_unscoped_write`: domain, field names and code location, never values). The caller is the frame
+below the setter the write entered the store through, found by that function itself (`Error.captureStackTrace`
+with the store's setters as cut points), so it holds in minified builds; `extra.frames` adds the next six frames as
+`chunk:line:column` to find the writer in the live chunk. Browsers without `captureStackTrace` fall back to file
+names. Waveform and spectrogram results are background writes (`mediaWaveformHelpers.ts`,
+`fileManage/sourceResolution.ts`). A service command with several writes runs as one named action
 (`runEditorAction`: color grade commands, data levels, the editable terrain HUD). An async action whose
 result arrives in phases after awaits runs them through `runEditorAsyncAction`
 (`transaction/editorTransactionBinding.ts`): the phases form one revision that opens with the first
