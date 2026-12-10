@@ -93,8 +93,9 @@ async function atRest(pages, clipId, name) {
 
 try {
   const annBrowser = await browserOf('ann', { features: WITH_TEXT }), ann = await openPage(annBrowser);
-  if (flag('gpu')) console.log(`  GPU: ${await requireRealGpu(ann)}`);
   const clip = await newProject(ann, 'Shared typing', 'Hello world');
+  // Only on the editor's page: a blank page has no WebGPU.
+  if (flag('gpu')) console.log(`  GPU: ${await requireRealGpu(ann)}`);
   if (cases.has('lazy')) {
     console.log('lazy');
     check(!await ann.evaluate(() => performance.getEntriesByType('resource').some(entry => /yjs/i.test(entry.name))), 'Yjs is not loaded before a room with the text rules');
