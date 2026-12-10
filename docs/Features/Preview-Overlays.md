@@ -28,7 +28,7 @@ The preview draws help over the picture: handles, the 3D grid, rulers, safe area
 <figcaption>The overlay button (1) and its menu: main switch (2), mode (3), all on, all off and reset (4), and the single overlays (5).</figcaption>
 </figure>
 
-- **Click** the button to hide or show all overlays of this preview. Your settings stay as they are.
+- **Click** the button to hide or show all overlays of this preview. Your settings stay as they are. The Edit button, the source menu and the buttons below the picture hide with them.
 - **Right-click** it to choose single overlays. On a touch screen, hold it; with the keyboard, focus it and press Arrow Down. Escape or a click outside closes the menu.
 
 **Mode** picks which settings you see. The menu starts with the mode the preview is in, marked **now**, and follows it until you pick another one.

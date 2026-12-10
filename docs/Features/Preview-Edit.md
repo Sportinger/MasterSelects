@@ -34,7 +34,7 @@ One finger drags layers, masks and the arrows and rings of 3D objects. Two finge
 
 ## Each preview on its own
 
-**Edit** only switches the preview where you click it. One preview can stay clean while the other shows handles. **Tab** switches the preview you are working in.
+**Edit** only switches the preview where you click it. One preview can stay clean while the other shows handles. **Tab** switches Edit on or off in the preview you are working in.
 
 ## 3D scenes
 

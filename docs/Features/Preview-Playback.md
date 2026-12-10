@@ -25,11 +25,11 @@ A frame step always lands exactly on the next frame, at 24, 25, 30 or 60 frames 
 
 Press **I** at the start and **O** at the end. Play now runs inside that range. Click a lit In or Out flag below the picture to remove it again.
 
-With In and Out set, the clock shows the time inside the range.
+With the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) on and In and Out set, the clock shows the length of the range in place of the film's length.
 
 ## The clock
 
-Double-click the time to switch between time and frames. In the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) you can click the length to change it: **Enter** keeps it, **Escape** cancels.
+With the [smaller timeline toolbar](./Timeline-Navigation.md#a-smaller-toolbar) on, double-click the time to switch between time and frames, and click the length to change it: **Enter** keeps it, **Escape** cancels.
 
 ## Smooth playback
 
@@ -37,18 +37,17 @@ Double-click the time to switch between time and frames. In the [smaller timelin
 |---|---|
 | 4K or many layers stutter | click **Full** at the bottom left of the picture and choose **Half** or **Quarter** |
 | a big camera file stutters | make a [proxy](./Proxy-System.md) |
-| a part with heavy effects stutters | render it to memory: [RAM preview](#ram-preview) |
 | scrubbing back and forth is slow | give it more memory: **Settings → General → Performance → Timeline RAM cache** |
 
 **Half** and **Quarter** only change the preview. Your export keeps its full size.
 
 ### RAM preview
 
-The preview renders the part around the playhead into memory and then plays it from there. The rendered part is green on the timeline ruler. Frames that are only in the scrub memory are yellow.
+Rendering a part into memory for smooth playback is built, but not switched on yet on masterselects.com. Frames that are in the scrub memory are yellow on the timeline ruler.
 
 ## Let it run on its own
 
-A noise background or a signal effect can keep moving while the timeline stands still. Switch **Lock** to **Free** at the top of the Transform tab of a clip.
+A noise background or a signal effect can keep moving while the timeline stands still. Put it in a composition, select the composition clip, and switch **Lock** to **Free** at the top of its Transform tab. Video clips have the same switch.
 
 | What | Where |
 |---|---|
