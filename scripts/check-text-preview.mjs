@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { requireRealGpu } from './tab-checks/realGpu.mjs';
 
 const argument = (name, fallback) => { const index = process.argv.indexOf(name); return index > 0 ? process.argv[index + 1] : fallback; };
 const url = argument('--url', 'http://localhost:5174').replace(/\/$/, ''), gpu = process.argv.includes('--gpu');
@@ -32,11 +33,22 @@ page.on('console', message => {
 });
 const store = () => page.evaluate(() => window.__timelineStoreModule.useTimelineStore.getState());
 
-async function open() {
+async function open(settle = true) {
   await page.goto(`${url}/editor`);
   await page.waitForFunction(() => window.__timelineStoreModule?.useTimelineStore, null, { timeout: 120_000 });
+  // The editor may still restore its last browser project and replace the timeline: wait until clips stay put.
+  await page.waitForSelector('.toolbar-save-status', { state: 'attached', timeout: 90_000 }).catch(() => {});
   await sleep(6000);
   for (let i = 0; i < 3; i++) await page.keyboard.press('Escape').catch(() => {});
+  // Only on the first start: a probe clip added and removed after a reload would itself meet a stale preview.
+  for (let probe = 0; settle && probe < 10; probe++) {
+    const id = await addText('settle');
+    await sleep(3000);
+    const kept = (await store()).clips.some(clip => clip.id === id);
+    await removeClip(id);
+    if (kept) break;
+    console.log('  (the editor replaced the timeline while starting; waiting)');
+  }
   // A fresh profile shows "Choose project"; it only blocks pointers, the untitled browser project behind it is used.
   await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-backdrop * { display: none !important; }' });
 }
@@ -103,7 +115,7 @@ async function typing(label, delay) {
 /** The reference: the same project after a reload draws everything anew. */
 async function matchesReload(clipId, label, shown) {
   await sleep(2000);
-  await open();
+  await open(false);
   const kept = (await store()).clips.some(clip => clip.id === clipId);
   check(kept, 'the text clip is still there after the reload (reference)');
   if (!kept) return;
@@ -124,6 +136,7 @@ async function newClip() {
 
 try {
   await open();
+  if (gpu) console.log(`  GPU: ${await requireRealGpu(page)}`);
   await typing('fast', 45);
   await typing('slow', 150);
   await newClip();
