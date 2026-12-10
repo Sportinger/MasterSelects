@@ -42,6 +42,13 @@ async function newProject(page, title, text) {
   }, text);
   await endGuide(page); return id;
 }
+/** Starts recording every collab message the page shows (they may vanish again before a check looks). */
+const watchMessages = (page) => page.evaluate(async () => {
+  const { useCollabStore } = await import('/src/stores/collabStore.ts');
+  window.__collabMessages = [];
+  useCollabStore.subscribe(state => state.messages, messages => { for (const item of messages) window.__collabMessages.push(item.text); });
+});
+const messagesSeen = (page) => page.evaluate(() => window.__collabMessages ?? []);
 /** Selects the clip and shows its Text tab. */
 async function openField(page, clipId) {
   await page.keyboard.press('Escape').catch(() => {});
@@ -112,6 +119,7 @@ try {
 
   if (cases.has('together')) {
     console.log('together');
+    await Promise.all([watchMessages(ann), watchMessages(ben)]);
     await placeCaret(ann, -1); await placeCaret(ben, 0);
     const typing = Promise.all([field(ann).pressSequentially(', and Ann types at the end', { delay: 45 }), field(ben).pressSequentially('Ben types first. ', { delay: 45 })]);
     await sleep(500); await Promise.all([picture(ann, 'together-ann'), picture(ben, 'together-ben')]); await typing;
@@ -121,6 +129,9 @@ try {
     check((await caretNames(ann)).includes('Ben'), `Ann sees Ben's caret with his name (${await caretNames(ann)})`);
     check((await caretNames(ben)).includes('Ann'), `Ben sees Ann's caret with her name (${await caretNames(ben)})`);
     await atRest([ann, ben], clip, 'together');
+    // Typing together merges: nobody is told that the other one overwrote a value.
+    const overwritten = [...await messagesSeen(ann), ...await messagesSeen(ben)].filter(text => /changed a value you had just set/.test(text));
+    check(overwritten.length === 0, `no "changed a value you had just set" while typing together (${overwritten.join(' | ') || 'none'})`);
     await Promise.all([picture(ann, 'carets-ann'), picture(ben, 'carets-ben')]);
   }
   if (cases.has('caret')) {
