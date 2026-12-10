@@ -97,8 +97,9 @@ try {
     console.log('lazy');
     check(!await ann.evaluate(() => performance.getEntriesByType('resource').some(entry => /yjs/i.test(entry.name))), 'Yjs is not loaded before a room with the text rules');
     if (dist) {
-      const assets = path.join(dist, 'assets'), files = readdirSync(assets).filter(name => name.endsWith('.js')), holding = files.filter(name => readFileSync(path.join(assets, name), 'utf8').includes('UndoManager'));
-      check(holding.length === 1 && !holding[0].startsWith('index-'), `Yjs is a chunk of its own in the build (${holding.join(', ') || 'none'})`);
+      // Class names do not survive minifying; Yjs' own error text does.
+      const assets = path.join(dist, 'assets'), files = readdirSync(assets).filter(name => name.endsWith('.js')), holding = files.filter(name => readFileSync(path.join(assets, name), 'utf8').includes('Unexpected content type'));
+      check(holding.length > 0 && holding.every(name => !name.startsWith('index-')), `Yjs is in chunks of its own in the build (${holding.join(', ') || 'none'})`);
     }
   }
   await share(ann, 'Ann'); const annRules = await rules(ann); check(annRules === 2, `a room shared with the part on runs the text rules (${annRules})`);
