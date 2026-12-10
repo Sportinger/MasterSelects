@@ -1,30 +1,79 @@
 # Notebook
 
-The Notebook holds the project's texts: notes, a libretto or a screenplay, with scenes, labels and media marked in the text. Open it from the **+** at the end of any tab bar, group **Editing → Notebook** (it is not in View → Panels). Related: [Annotations](./Annotations.md) for timed notes on the timeline, [Story Workflow](./Seedance-Preproduction.md).
+The Notebook keeps the texts of your project next to the footage: notes, a libretto, an interview transcript or a screenplay. Mark scenes and labels in the text, link passages to media and clips, and drag a passage onto the timeline. Everything is saved with the project.
 
-An empty Notebook is immediately writable: typing creates the first note in one undo step. **New note** opens another blank writing surface. A title is optional; the first nonempty line names an untitled note in the note picker, Media panel and Story start screen. The active note is saved with the project.
+For timed notes on the timeline itself, use [Annotations](./Annotations.md).
 
-The writing surface supports selection across paragraphs, Enter for a paragraph, Shift+Enter for a line break, paste, bold, italic, headings, lists and quotes. Search highlights actual text and provides previous/next navigation. The **Add** menu and a toolbar beside a text selection attach labels, scene ranges, comments and media links. A label changes no text or paragraph style; it can have a name and color, and labels may overlap. Scene ranges may cross paragraphs and have optional name, location, interior/exterior setting, time of day, labels and media. Click a scene in the annotation area to edit its properties, change its range, continue writing outside it or remove the scene mark while keeping the text. The **Focus** control hides supporting panels until **Exit focus** is selected.
+## Try it
 
-Scene and label entries can be dragged from **Add** onto the current selection or another passage. The highlighted drop target is the range used by the drop. Media and annotations can also be dropped onto text. Keyboard and touch users can use selection and the Add controls. References whose passage was deleted remain repairable; a missing media target can be replaced or the reference removed.
+1. Click the **+** at the end of any tab bar and choose **Editing → Notebook**.
+2. Start typing. The first line names the note.
+3. Select a few lines and click **Scene** in the small toolbar above the selection.
+4. Click the scene in the list on the right. Give it a name and a place, and pick its footage under **Choose media…**.
 
-The Notebook menu contains **Import**, **Rename note**, **Export text** and **Delete note**. Screenplays also offer PDF, Fountain and FDX export there. Files can be dropped onto the Notebook or Media panel for import. Imported PDFs appear in the **Notebook** strip of the Media panel; double-click one to open it. Project notes also appear among the Story start screen's project files.
+## Write
 
-**Write** shows editable project text. **Original** shows a preserved imported source, including the retained PDF pages for a newly imported PDF. For a screenplay written in the Notebook, the second view is **Production layout**. Older Story PDF imports retained extracted text but may not have the source pages; the panel marks those as **Extracted text only**. Re-import the PDF to make its original pages available.
+Type straight away; the **+** beside the note picker starts another note. The menu beside the note picker holds **Import**, **Rename note**, **Export text**, **New screenplay** and **Delete note**. A title is optional: an untitled note is named after its first line.
 
-The importer accepts PDF, TXT and other readable text files, Markdown, HTML, Fountain, FDX, DOCX, ODT and RTF. Formats with limited layout extraction are labelled in the panel. Scanned PDFs remain viewable in Original, but their text is not searchable without an OCR step. Files over 40 MB and extracted text over eight million characters are rejected rather than silently shortened.
+- **Enter** starts a new paragraph, **Shift+Enter** a new line in the same one.
+- The format menu turns a paragraph into **Text**, **Heading**, **List**, **Quote**, **Code** or **Table**. **Ctrl+B** and **Ctrl+I** (**⌘** on a Mac) make bold and italic.
+- **Search** lights up every match; the arrows jump to the previous and next one.
+- **Outline** lists the headings and scenes; click one to jump there.
+- **Focus** hides everything but the text, until **Exit focus**.
 
-Project saves write document revisions as separate versioned artifacts. Preserved binary originals, including PDF and supported office files, live in their own artifacts and are reused when only the editable text changes. Loading checks each artifact's digest before restoring the document and its original view.
+Typing is undone in short steps with **Ctrl+Z**; **Ctrl+Shift+Z** or **Ctrl+Y** redoes.
 
-Use **New screenplay** or turn on screenplay mode for the current note to access typed elements, Letter/A4 pages, page and scene locks, revisions, and PDF/Fountain/FDX export. Normal writing has no screenplay-specific Enter rules. Linked media opens in the Source monitor or timeline. Notebook changes participate in project save and undo/redo; consecutive typing is grouped into short undo steps.
+## Mark the text
 
-In a screenplay, **Enter** at the end of a scene heading, character cue, parenthetical, transition, or page break creates the next appropriate element. **Enter** in an empty dialogue element changes it to action. **Ctrl/⌘+Enter** starts the next element from anywhere in a block; **Shift+Enter** inserts a line break within the current element.
+Select a passage. The small toolbar above it offers **Label**, **Scene**, **Comment** and **Link…**; the **Add** menu offers the same and a few more.
 
-Fountain import preserves scene headings and numbers, character cues (including forced `@` cues), parentheticals, dialogue, dual-dialogue cues, page breaks, and title/author/contact fields, including indented multiline fields, as screenplay structure. The **Original** view retains the Fountain source including its markup. Production pages place paired dialogue in parallel columns. Multi-page dialogue uses `(MORE)` and `(CONT'D)` on every continuation page, including locked page boundaries, in both the production view and PDF export.
-FDX import and export preserve paired dialogue with a `DualDialogue` group and carry numbered scenes. Other Final Draft production metadata remains a best-effort import.
+<!-- picture pending: kind=editor-shot; shows=the Notebook with a libretto, one passage marked as a scene with its details on the right, a label in colour, a comment beside the text and the Add menu open; callouts=1 Label, 2 Scene, 3 Comment, 4 Add; state=a note with a pasted libretto, one scene "Act 1 – Garden" marked and selected on the right, a red label "cue", one comment, Add menu open; caption=1 — Label: a coloured mark. 2 — Scene: the marked passage and its details. 3 — Comment: a note beside the text. 4 — Add: everything you can attach to a passage. -->
 
-Select text and use **Annotate clip** to create a clip-scoped annotation linked back to the passage. **Drag passage to clip** does the same on the clip under the drop point; the timeline previews the target. The annotation covers the full clip, and undo removes both the annotation and document link together. Undo preserves the active document when it still exists in the restored snapshot.
+**Label** – a coloured mark with a name, such as "cue" or "light". It does not change the text, and labels may overlap. Change its colour in the list beside the text; labels you made before are offered again under **Add**.
 
-Source-media and source-annotation links can be dragged from the document onto a compatible timeline track. A linked source interval becomes the inserted clip's in/out range; unbounded source links place the complete media. The timeline uses its usual drop preview and placement rules.
+**Scene** – a part of the text that belongs together, across paragraphs if needed. Scenes cannot overlap. Click a scene to give it a name, a location, **Interior** or **Exterior**, a time of day, labels and its media. **Change range to selection** moves its edges, **Continue outside scene** lets you write after it, and **Remove scene** removes the mark but keeps the text.
 
-Locked screenplay pages use text-position anchors. Text inserted before a locked page can flow onto a suffixed page, while the locked page retains its number. Page locks follow edits in the anchored block, including changes to line wrapping.
+**Comment** – a note on the passage, shown beside it.
+
+**Link…** (**Link media…** under **Add**) – ties the passage to a file of your project. **Link clip**, under **Add** only, ties it to the clip selected on the timeline. Click a link to open the file in the Source monitor or to jump to the clip.
+
+You can also drag **Scene** or **Label** from the **Add** menu onto a passage, or drag a file from the Media panel or an annotation onto the text: the passage that lights up is the one that gets it. **Escape** cancels the drag.
+
+When the text of a mark was deleted, the mark stays and asks to be repaired: select a passage and click **Repair passage**, choose new media, or remove the reference.
+
+## From text to timeline
+
+**Annotate clip** puts the selected passage as an [annotation](./Annotations.md) on the selected clip, linked back to the text. **Drag passage to clip** does the same with the clip you drop it on; the timeline shows which one. One **Ctrl+Z** removes both the annotation and the link.
+
+Drag a media link from the list beside the text onto a track to place its media there. If the link covers part of the file, only that part becomes the clip.
+
+<!-- picture pending: kind=doc-clip-operation; shows=dragging a selected passage from the Notebook onto a clip in the timeline, the clip highlighting, an annotation appearing over the full clip; callouts=; state=Notebook beside the timeline, a passage selected, two clips on a video track; caption=Drag a passage onto a clip: it becomes an annotation on that clip. -->
+
+## Bring texts in and out
+
+**Import** in the Notebook menu, or drop a file onto the Notebook or the Media panel. The Notebook reads PDF, plain text, Markdown, HTML, Fountain, Final Draft (FDX), Word (DOCX), OpenDocument (ODT), RTF, subtitles (SRT, VTT), CSV, JSON and YAML. Every note is also listed under **Notebook** in the Media panel; double-click it to open it.
+
+An imported note has two views: **Write** is your editable copy, **Original** shows the file as it came, with the pages of a PDF. **Source and save details** says where it came from and whether the PDF pages are kept.
+
+If the Notebook cannot tell how a text file is encoded, it asks: choose the encoding (**Western (Windows-1252)**, **Latin-1**, **UTF-16 LE** or **UTF-16 BE**) and click **Retry import**.
+
+**Export text** saves a note as a plain text file, without formatting. Screenplays can also go out as PDF, Fountain and FDX: [Screenplays](./Documents-Screenplay.md).
+
+## Limits
+
+- Files over 40 MB, and texts over eight million characters, are not imported. Nothing is shortened silently.
+- The text of a scanned PDF cannot be searched or edited: the Notebook does not read text from pictures. The pages still show under **Original**.
+- Some formats keep less of their layout; the Notebook says so after the import.
+- A PDF imported in an older version may show **Extracted text only**. Import it again to get its pages back.
+
+## Find your way
+
+| I want to… | Page |
+|---|---|
+| write a screenplay | [Screenplays](./Documents-Screenplay.md) |
+| put timed notes on clips | [Annotations](./Annotations.md) |
+| plan a film from a script with AI | [Story Workflow](./Seedance-Preproduction.md) |
+
+## Technical details
+
+Notes are saved with the project as versioned files; an imported original is stored once and reused while only your copy changes. More: [Notebook internals](./Documents-Internals.md).
