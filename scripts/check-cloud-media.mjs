@@ -1,6 +1,9 @@
 // Smoke run of media in the cloud (part `cloud-media`) against a real deployment, e.g. the preview with real R2:
 //   node scripts/check-cloud-media.mjs --url https://<alias>.masterselects.pages.dev --accounts <file>
-//     [--megabytes 300] [--shots <dir>] [--work <dir>]
+//     [--megabytes 300] [--shots <dir>] [--work <dir>] [--gpu]
+// --gpu: Ann's editor in a window on the current display with its real graphics card (nvidia-smi and the WebGPU adapter
+// are checked, a software adapter stops the run). Without it, WebGPU runs on SwiftShader and the bytes sent while
+// playing are not measured: software rendering drops frames and loads the main thread, which says nothing about a user.
 // --accounts: JSON for two ordinary accounts of that deployment, outside the repository, as for check-cloud-storage.mjs:
 // [{ "link": "<sign-in link>" }, …] or [{ "cookies": […] }, …]. A link works once; the script then keeps the session.
 // The first account pays: it needs about 20 credits plus the rest of this month.
@@ -23,7 +26,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, openSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
+import { requireRealGpu } from './tab-checks/realGpu.mjs';
 
 const argument = (name) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -127,15 +132,24 @@ console.log(`media: ${wavName} ${wavSize} bytes (${parts} parts), ${pngName}, ma
 // --- People and the editor (as in check-cloud-storage.mjs) -----------------------------------------------------------
 const profiles = {};
 const open = new Set();
-async function person(name, login, { mobile = false, touch = false } = {}) {
+const gpu = process.argv.includes('--gpu');
+if (gpu) {
+  try {
+    console.log(`nvidia-smi: ${execFileSync('nvidia-smi', ['--query-gpu=name,driver_version', '--format=csv,noheader']).toString().trim()}`);
+  } catch (error) {
+    throw new Error(`--gpu needs a working NVIDIA driver, but nvidia-smi failed: ${String(error).slice(0, 200)}`);
+  }
+}
+const realGpuArgs = ['--use-angle=vulkan', '--enable-features=Vulkan', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'];
+async function person(name, login, { mobile = false, touch = false, onGpu = false } = {}) {
   profiles[name] ??= mkdtempSync(path.join(tmpdir(), 'ms-cloud-media-'));
   const context = await chromium.launchPersistentContext(profiles[name], {
     channel: 'chrome',
-    headless: true,
+    headless: !onGpu,
     viewport: { width: 1400, height: 850 },
     // A tablet: touch and a phone-sized screen, in the full editor.
     ...(touch ? { hasTouch: true, screen: { width: 390, height: 844 } } : {}),
-    args: ['--mute-audio', '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'],
+    args: ['--mute-audio', '--enable-unsafe-webgpu', ...(onGpu ? realGpuArgs : ['--use-webgpu-adapter=swiftshader'])],
   });
   open.add(context);
   await context.route(/\/api\/(analytics|logs|visits)(\/|\?|$)/, route => route.fulfill({ status: 204, body: '' }));
@@ -265,8 +279,10 @@ const cookieHeader = (login) => login.cookies.filter(cookie => url.includes(cook
 let ann, ben, phone, link, room;
 try {
   console.log('1. Ann shares a project with both files and keeps it in the cloud, originals too');
-  ann = await person('Ann', accounts[0]);
+  ann = await person('Ann', accounts[0], { onGpu: gpu });
   await ann.page.goto(`${url}/editor`);
+  // Only on the editor's page: a blank page has no WebGPU.
+  console.log(`  GPU of Ann: ${gpu ? await requireRealGpu(ann.page) : 'SwiftShader (software), no --gpu'}`);
   const status = (await api(ann, '/api/collab/status')).body;
   const features = status?.features ?? [];
   if (!check(features.includes('cloud') && features.includes('cloud-media'), 'the deployment has cloud and cloud-media', features)) {
@@ -355,8 +371,9 @@ try {
   }, 0);
   const inFlight = partsOf(ann).filter(entry => entry.status === null).length;
   await ann.page.evaluate(() => window.__timelineStoreModule.useTimelineStore.getState().pause());
-  check(bytesWhilePlaying > 0, 'bytes go up while Ann plays',
-    `${(bytesWhilePlaying / 1048576).toFixed(1)} MB in ${playedFor} s, ${sentWhilePlaying().length} parts done, ${inFlight} on the way`);
+  const sentText = `${(bytesWhilePlaying / 1048576).toFixed(1)} MB in ${playedFor} s, ${sentWhilePlaying().length} parts done, ${inFlight} on the way`;
+  if (gpu) check(bytesWhilePlaying > 0, 'bytes go up while Ann plays', sentText);
+  else console.log(`  --  bytes while Ann plays not judged on software WebGPU (run with --gpu): ${sentText}`);
   check(saidSlower, 'the transfers window says it is slower while playing');
 
   console.log('3. closed at 40 %, opened again: only the missing parts go up');
@@ -364,7 +381,7 @@ try {
   const doneBefore = partsDone(ann).length;
   await leave(ann);
   console.log(`      closed after ${doneBefore} of ${parts} parts`);
-  ann = await person('Ann', accounts[0]);
+  ann = await person('Ann', accounts[0], { onGpu: gpu });
   await editor(ann);
   const reopened = performance.now();
   await must('Ann is back in the room', async () => ann.room === room, 60_000);
@@ -472,7 +489,7 @@ try {
   await leave(tablet);
 
   console.log('8. size and charge');
-  ann = await person('Ann', accounts[0]);
+  ann = await person('Ann', accounts[0], { onGpu: gpu });
   await ann.page.goto(`${url}/editor`);
   const view = (await api(ann, `/api/collab/rooms/${room}/cloud`)).body;
   check(view?.tier === 'originals' && view?.media?.bytes >= sealed, 'the cloud view counts the media', { tier: view?.tier, media: view?.media });
