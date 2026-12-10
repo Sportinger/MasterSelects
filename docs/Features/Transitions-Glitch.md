@@ -30,13 +30,17 @@ Choose one under **Glitch** in Properties.
 
 ## Options
 
-**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). **Duration** runs from 0.1 to 5 seconds unless a kind names another limit; choosing another kind keeps the current length.
+**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging the edges in the timeline or choosing another kind does not hold that upper limit. Choosing another kind keeps the current length.
 
 **Seed** – picks another random arrangement of the blocks, for **Blocks**. Any whole number from 0 to 1,000,000; default 0. The same seed always gives the same result.
 
+**Data Rate** (Datamosh) – how rough the glitch is, 0.25 to 20 Mbps, default 8; lower is rougher. Below it, **Codec Bake** with **Bake Datamosh** renders the glitch once: [Datamosh](./Transition-Compositions.md#datamosh).
+
 ## Limits
 
-- **Tear**, **Corrupt**, **VHS** in the Glitch list are shown, but clicking them does nothing.
+- Until it is baked, Datamosh shows only the next shot, like a hard cut.
+- **Tear**, **Corrupt** and **VHS** are shown in the Glitch list, but clicking them does nothing.
+- Choosing another kind builds the transition anew; changes you made inside its composition are lost: [Transition compositions](./Transition-Compositions.md#what-stays-yours).
 - The sound of the two clips is not blended; for a sound fade use a Crossfade with **Include audio**: [Dissolve](./Transitions-Dissolve.md).
 - Where two partly see-through layers overlap during the transition, such as a title over a title, the colour comes out slightly too bright.
 

@@ -14,7 +14,7 @@ How to add, change and remove transitions in general: [Using transitions](./guid
 
 ## The kinds
 
-Choose one under **Pattern** in Properties. Dropped on its own, most last 1.1 seconds; Puzzle, Shatter and Magnetic 1.25.
+Choose one under **Pattern** in Properties. When the panel's length field is empty (**Auto**), most last 1.1 seconds; Puzzle, Shatter and Magnetic 1.25.
 
 **Checker** – a checkerboard of squares.
 
@@ -36,17 +36,19 @@ Choose one under **Pattern** in Properties. Dropped on its own, most last 1.1 se
 
 **Shatter** – the last shot breaks into pieces of glass over the next one.
 
-**Magnetic** – tiles fly in, drawn to a point in the middle.
+**Magnetic** – tiles grow out from the middle and slide into place, the middle ones first.
 
 ## Options
 
-**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). **Duration** runs from 0.1 to 5 seconds unless a kind names another limit; choosing another kind keeps the current length.
+**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging the edges in the timeline or choosing another kind does not hold that upper limit. Choosing another kind keeps the current length.
 
-**Seed** – picks another random arrangement, for **Puzzle**, **Shatter** and **Magnetic**. Any whole number from 0 to 1,000,000; default 0. The same seed always gives the same result.
+**Seed** – picks another random break, for **Shatter**. Any whole number from 0 to 1,000,000; default 0. The same seed always gives the same result.
 
 ## Limits
 
+- **Seed** also shows for **Puzzle** and **Magnetic**, but changes nothing there, or almost nothing.
 - **Hex** and **Ink** are greyed out and cannot be chosen.
+- Choosing another kind builds the transition anew; changes you made inside its composition are lost: [Transition compositions](./Transition-Compositions.md#what-stays-yours).
 - The sound of the two clips is not blended; for a sound fade use a Crossfade with **Include audio**: [Dissolve](./Transitions-Dissolve.md).
 - Where two partly see-through layers overlap during the transition, such as a title over a title, the colour comes out slightly too bright.
 

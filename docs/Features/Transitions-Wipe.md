@@ -14,7 +14,7 @@ How to add, change and remove transitions in general: [Using transitions](./guid
 
 ## The kinds
 
-Choose one under **Wipe** in Properties. Dropped on its own, a wipe lasts 2 seconds, a barn door 1.2.
+Choose one under **Wipe** in Properties. When the panel's length field is empty (**Auto**), a wipe lasts 2 seconds, a barn door 1.2.
 
 **Left** – the edge travels to the left.
 
@@ -24,7 +24,7 @@ Choose one under **Wipe** in Properties. Dropped on its own, a wipe lasts 2 seco
 
 **Down** – the edge travels down.
 
-**Center** – the next shot opens from the middle outwards to both sides; it looks the same as **Barn H**, only longer when dropped on its own.
+**Center** – the next shot opens from the middle outwards to both sides; it looks the same as **Barn H**, only longer when the panel's length field is **Auto**.
 
 **Clock** – the next shot sweeps in clockwise from 12 o'clock, like a clock hand.
 
@@ -34,10 +34,11 @@ Choose one under **Wipe** in Properties. Dropped on its own, a wipe lasts 2 seco
 
 ## Options
 
-**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). **Duration** runs from 0.1 to 5 seconds unless a kind names another limit; choosing another kind keeps the current length.
+**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging the edges in the timeline or choosing another kind does not hold that upper limit. Choosing another kind keeps the current length.
 
 ## Limits
 
+- Choosing another kind builds the transition anew; changes you made inside its composition are lost: [Transition compositions](./Transition-Compositions.md#what-stays-yours).
 - The sound of the two clips is not blended; for a sound fade use a Crossfade with **Include audio**: [Dissolve](./Transitions-Dissolve.md).
 - Where two partly see-through layers overlap during the transition, such as a title over a title, the colour comes out slightly too bright.
 
