@@ -7,6 +7,8 @@ import type {
   RefObject,
 } from 'react';
 import type { DragSelection, EditorGeometry, SelectionPolygon } from './textPreviewTypes';
+import type { RemoteTextMark } from './textPreviewRemoteMarks';
+import '../../collab/sharedText/sharedText.css';
 
 interface TextPreviewChromeProps {
   layerRef: RefObject<HTMLDivElement | null>;
@@ -17,6 +19,8 @@ interface TextPreviewChromeProps {
   geometry: EditorGeometry;
   dragSelection: DragSelection | null;
   selectionPolygons: SelectionPolygon[];
+  /** Others typing in this text: their carets and selections. */
+  remoteMarks?: RemoteTextMark[];
   selectionClipPathId: string;
   onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
   onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
@@ -57,6 +61,7 @@ export function TextPreviewChrome({
   geometry,
   dragSelection,
   selectionPolygons,
+  remoteMarks = [],
   selectionClipPathId,
   onPointerMove,
   onPointerUp,
@@ -114,6 +119,14 @@ export function TextPreviewChrome({
             </clipPath>
           </defs>
         )}
+        {remoteMarks.map(mark => (
+          <g key={mark.id} aria-hidden="true">
+            {mark.selection.map(polygon => (
+              <polygon key={polygon.id} className="preview-text-remote-selection" points={polygon.points} fill={mark.color} />
+            ))}
+            {mark.caret && <polygon points={mark.caret} fill={mark.color} />}
+          </g>
+        ))}
         {selectionPolygons.map(polygon => (
           <polygon
             key={polygon.id}
@@ -162,6 +175,16 @@ export function TextPreviewChrome({
           />
         ))}
       </svg>
+      {remoteMarks.map(mark => mark.label && (
+        <div
+          key={mark.id}
+          aria-hidden="true"
+          className="preview-text-remote-name"
+          style={{ left: mark.label.x, top: mark.label.y, background: mark.color }}
+        >
+          {mark.name}
+        </div>
+      ))}
     </div>
   );
 }

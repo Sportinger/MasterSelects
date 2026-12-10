@@ -118,7 +118,7 @@ interface ActiveProject {
 let active: ActiveProject | null = null;
 export const getActiveProject = (): ActiveProject | null => active;
 connectChat(getActiveProject);
-connectSharedText(() => active?.project.textSessions ?? null);
+connectSharedText(() => active?.project ?? null);
 export function setActiveProject(next: ActiveProject | null): void {
   active = next;
   useCollabStore.setState({ together: next !== null });

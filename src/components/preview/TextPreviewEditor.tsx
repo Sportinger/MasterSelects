@@ -32,6 +32,10 @@ import type {
   TextPreviewEditorProps,
 } from './textPreview/textPreviewTypes';
 import { useTextSelectionState } from './textPreview/useTextSelectionState';
+import { buildRemoteTextMarks } from './textPreview/textPreviewRemoteMarks';
+import { useClipTextPlace, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
+import { useSharedTextDraft } from '../collab/sharedText/useSharedTextDraft';
+import { useTimelineStore } from '../../stores/timeline';
 import {
   getCanvasSnapPoints,
   getRectSnapPoints,
@@ -81,29 +85,21 @@ export function TextPreviewEditor({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dragStateRef = useRef<DragState | null>(null);
   const selectAllOnFocusRef = useRef(false);
-  const [draftText, setDraftText] = useState(textProperties?.text ?? '');
   const [isEditing, setIsEditing] = useState(false);
+  // Others' typing (shared project) is laid under the own input; the own caret stays on its characters.
+  const textPlace = useClipTextPlace(clip.id);
+  const { text: draftText, onChange: changeDraft } = useSharedTextDraft({
+    owner: clip.id, value: textProperties?.text ?? '', place: textPlace, textareaRef,
+    read: owner => useTimelineStore.getState().clips.find(candidate => candidate.id === owner)?.textProperties?.text,
+    commit: (owner, text) => updateTextProperties(owner, { text }),
+  });
+  const remoteCarets = useRemoteTextCarets(textPlace, draftText);
   const [dragSelection, setDragSelection] = useState<{ start: OverlayPoint; current: OverlayPoint } | null>(null);
   const {
     textSelection,
     setTextSelection,
     syncTextSelection,
   } = useTextSelectionState({ textareaRef, isEditing });
-
-  useEffect(() => {
-    if (!isEditing) {
-      let cancelled = false;
-      queueMicrotask(() => {
-        if (!cancelled) {
-          setDraftText(textProperties?.text ?? '');
-        }
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-    return undefined;
-  }, [clip.id, isEditing, textProperties?.text]);
 
   useEffect(() => {
     dragStateRef.current = null;
@@ -604,14 +600,12 @@ export function TextPreviewEditor({
   }, [finishDrag]);
 
   const handleTextChange = useCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
-    const nextText = event.target.value;
-    setDraftText(nextText);
+    changeDraft(event);
     setTextSelection({
       start: Math.min(event.target.selectionStart, event.target.selectionEnd),
       end: Math.max(event.target.selectionStart, event.target.selectionEnd),
     });
-    updateTextProperties(clip.id, { text: nextText });
-  }, [clip.id, setTextSelection, updateTextProperties]);
+  }, [changeDraft, setTextSelection]);
 
   const handleTextKeyDown = useCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
     event.stopPropagation();
@@ -656,6 +650,11 @@ export function TextPreviewEditor({
     });
   }, [draftText, geometry, isEditing, textProperties, textSelection]);
 
+  const remoteMarks = useMemo(
+    () => buildRemoteTextMarks(geometry, textProperties, draftText, remoteCarets),
+    [draftText, geometry, remoteCarets, textProperties],
+  );
+
   const selectionClipPathId = `preview-text-selection-clip-${clip.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
   if (!enabled || !textProperties || !geometry || !editorStyle) {
@@ -672,6 +671,7 @@ export function TextPreviewEditor({
       geometry={geometry}
       dragSelection={dragSelection}
       selectionPolygons={selectionPolygons}
+      remoteMarks={remoteMarks}
       selectionClipPathId={selectionClipPathId}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

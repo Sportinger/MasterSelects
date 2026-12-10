@@ -38,7 +38,7 @@ import type {
   SharedRevision,
 } from '../project/repository/transaction/ProjectTransactionCoordinator';
 import { isAgentRevisionSource, isSystemRevisionSource } from '../project/repository/transaction/historyNavigationPlan';
-import { UndoStack } from './UndoStack';
+import { UndoStack, type TypingPlace } from './UndoStack';
 import { compactedOwnSteps, openSharedText, splitTyping } from './text/collabText';
 import type { TextSessions } from '../../collab/text/textSessions';
 
@@ -433,6 +433,12 @@ export class SharedProject<Client extends ProjectClient = CollabClient> implemen
     this.report(operationId, body, outcome);
   }
   private lastTyping = '';
+  /** Ctrl+Z inside a shared text field: this person's last typing there, apart from the project's other steps. */
+  undoTyping(place: TypingPlace, direction: 'undo' | 'redo'): boolean {
+    if (!this.textSessions?.undo(place.entity, place.path, direction)) return false;
+    this.undoStack.movedTyping(direction, place);
+    return true;
+  }
   /** Puts back own values someone replaced. An ordinary edit: the timeline rules apply and it can be undone. */
   restoreValues(values: readonly OverwrittenValue[], label: string): void {
     const entities = this.client.replica.entities,

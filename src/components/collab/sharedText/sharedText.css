@@ -1,0 +1,15 @@
+/* Others' carets and selections in a shared text field (SharedTextCarets.tsx, TextPreviewChrome.tsx). */
+@layer overlays {
+  .shared-text-field { position: relative; flex: 1 1 auto; width: 100%; min-width: 0; }
+  .shared-text-carets { position: absolute; z-index: 1; pointer-events: none; }
+  .shared-text-selection { position: absolute; opacity: 0.25; border-radius: 1px; }
+  .shared-text-caret { position: absolute; margin-left: -1px; border-radius: 1px; overflow: visible; }
+  .shared-text-caret-name {
+    position: absolute; bottom: 100%; left: 0; max-width: 120px; padding: 0 4px; border-radius: 3px 3px 3px 0;
+    overflow: hidden; color: #10141a; font: 600 10px/14px var(--font-ui, sans-serif); white-space: nowrap; text-overflow: ellipsis;
+  }
+  .preview-text-remote-selection { opacity: 0.25; }
+  .preview-text-remote-name {
+    position: absolute; transform: translateY(-100%); pointer-events: none; padding: 0 4px; border-radius: 3px 3px 3px 0; color: #10141a; font: 600 10px/14px var(--font-ui, sans-serif); white-space: nowrap;
+  }
+}

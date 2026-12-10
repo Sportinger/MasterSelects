@@ -47,8 +47,10 @@ export interface SharedTextField {
   state: OperationPath;
 }
 
+/** Where the text of a text clip is. */
+export const CLIP_TEXT_PATH: OperationPath = ['textProperties', 'text'];
 export const SHARED_TEXT_FIELDS: readonly SharedTextField[] = [
-  { id: 'text-clip', matches: isClipKey, text: ['textProperties', 'text'], state: ['textProperties', 'textCrdt'] },
+  { id: 'text-clip', matches: isClipKey, text: CLIP_TEXT_PATH, state: ['textProperties', 'textCrdt'] },
 ];
 
 const samePath = (a: OperationPath, b: OperationPath): boolean =>

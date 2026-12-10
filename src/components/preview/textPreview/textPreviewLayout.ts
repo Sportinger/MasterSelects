@@ -85,6 +85,95 @@ export function buildTextEditorStyle(params: {
   };
 }
 
+/** The text's lines as the preview lays them out, for marking ranges in it. */
+export interface PreviewTextLayout {
+  ctx: CanvasRenderingContext2D;
+  lines: ReturnType<typeof wrapTextToShapeLines>;
+  lineHeightPx: number;
+  geometry: EditorGeometry;
+  textProperties: TextClipProperties;
+}
+export function layoutPreviewText(geometry: EditorGeometry, textProperties: TextClipProperties, text: string): PreviewTextLayout | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.font = getFontCss(textProperties);
+  const lineHeightPx = textProperties.fontSize * textProperties.lineHeight;
+  const topBaseline = geometry.box.y + textProperties.fontSize;
+  const wrap = (baseline: number) => wrapTextToShapeLines(
+    ctx,
+    text,
+    geometry.bounds,
+    geometry.box,
+    geometry.sourceWidth,
+    geometry.sourceHeight,
+    textProperties.fontSize,
+    textProperties.lineHeight,
+    textProperties.letterSpacing,
+    baseline,
+    textProperties.wrapMode,
+  );
+  const totalHeight = wrap(topBaseline).length * lineHeightPx;
+  const startY = textProperties.verticalAlign === 'bottom'
+    ? geometry.box.y + Math.max(0, geometry.box.height - totalHeight) + textProperties.fontSize
+    : textProperties.verticalAlign === 'middle'
+      ? geometry.box.y + Math.max(0, (geometry.box.height - totalHeight) / 2) + textProperties.fontSize
+      : topBaseline;
+  return { ctx, lines: wrap(startY), lineHeightPx, geometry, textProperties };
+}
+
+/** Source x of position `index` of a line's text. */
+function lineX(layout: PreviewTextLayout, line: PreviewTextLayout['lines'][number], index: number): number {
+  const { ctx, textProperties } = layout;
+  const leftEdge = selectionLineLeft(ctx, line.text, line.left, line.right, line.width, textProperties);
+  return leftEdge + measureTextWithLetterSpacing(ctx, line.text.slice(0, index), textProperties.letterSpacing);
+}
+function quad(layout: PreviewTextLayout, left: number, right: number, line: PreviewTextLayout['lines'][number]): string {
+  const yTop = line.y - layout.textProperties.fontSize;
+  const yBottom = yTop + layout.lineHeightPx;
+  return pointString([
+    layout.geometry.projectSourcePoint(left, yTop),
+    layout.geometry.projectSourcePoint(right, yTop),
+    layout.geometry.projectSourcePoint(right, yBottom),
+    layout.geometry.projectSourcePoint(left, yBottom),
+  ]);
+}
+
+/** One polygon per line for the characters from `selectionStart` to `selectionEnd`. */
+export function rangePolygons(layout: PreviewTextLayout, selectionStart: number, selectionEnd: number, id = 'selection'): SelectionPolygon[] {
+  const polygons: SelectionPolygon[] = [];
+  for (let index = 0; index < layout.lines.length; index += 1) {
+    const line = layout.lines[index]!;
+    const start = Math.max(selectionStart, line.start);
+    const end = Math.min(selectionEnd, line.end);
+    if (end <= start || line.text.length === 0) continue;
+
+    const visualStart = Math.max(0, Math.min(line.text.length, start - line.start));
+    const visualEnd = Math.max(visualStart, Math.min(line.text.length, end - line.start));
+    if (visualEnd <= visualStart) continue;
+    const selectedLeft = lineX(layout, line, visualStart);
+    const selectedRight = lineX(layout, line, visualEnd);
+    if (selectedRight <= selectedLeft) continue;
+    polygons.push({ id: `${id}-${index}-${start}-${end}`, points: quad(layout, selectedLeft, selectedRight, line) });
+  }
+  return polygons;
+}
+
+/** A caret at position `index`: a thin polygon of the line's height, and the point above it for a name. */
+export function caretPolygon(layout: PreviewTextLayout, index: number): { points: string; top: OverlayPoint } | null {
+  const { lines, textProperties, geometry } = layout;
+  if (!lines.length) return null;
+  const line = lines.find(candidate => index >= candidate.start && index <= candidate.end) ?? lines.at(-1)!;
+  const x = lineX(layout, line, Math.max(0, Math.min(line.text.length, index - line.start)));
+  const width = 2 / Math.max(0.0001, geometry.scaleX);
+  return {
+    points: quad(layout, x - width / 2, x + width / 2, line),
+    top: geometry.projectSourcePoint(x, line.y - textProperties.fontSize),
+  };
+}
+
 export function buildSelectionPolygons(params: {
   geometry: EditorGeometry;
   textProperties: TextClipProperties;
@@ -96,87 +185,11 @@ export function buildSelectionPolygons(params: {
   if (!isEditing || textSelection.start === textSelection.end) {
     return [];
   }
-  if (typeof document === 'undefined') return [];
-
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return [];
-
-  ctx.font = getFontCss(textProperties);
-  const lineHeightPx = textProperties.fontSize * textProperties.lineHeight;
-  const topBaseline = geometry.box.y + textProperties.fontSize;
-  const firstPassLines = wrapTextToShapeLines(
-    ctx,
-    draftText,
-    geometry.bounds,
-    geometry.box,
-    geometry.sourceWidth,
-    geometry.sourceHeight,
-    textProperties.fontSize,
-    textProperties.lineHeight,
-    textProperties.letterSpacing,
-    topBaseline,
-    textProperties.wrapMode,
+  const layout = layoutPreviewText(geometry, textProperties, draftText);
+  if (!layout) return [];
+  return rangePolygons(
+    layout,
+    Math.min(textSelection.start, textSelection.end),
+    Math.max(textSelection.start, textSelection.end),
   );
-  const totalHeight = firstPassLines.length * lineHeightPx;
-  const startY = textProperties.verticalAlign === 'bottom'
-    ? geometry.box.y + Math.max(0, geometry.box.height - totalHeight) + textProperties.fontSize
-    : textProperties.verticalAlign === 'middle'
-      ? geometry.box.y + Math.max(0, (geometry.box.height - totalHeight) / 2) + textProperties.fontSize
-      : topBaseline;
-  const lines = wrapTextToShapeLines(
-    ctx,
-    draftText,
-    geometry.bounds,
-    geometry.box,
-    geometry.sourceWidth,
-    geometry.sourceHeight,
-    textProperties.fontSize,
-    textProperties.lineHeight,
-    textProperties.letterSpacing,
-    startY,
-    textProperties.wrapMode,
-  );
-
-  const selectionStart = Math.min(textSelection.start, textSelection.end);
-  const selectionEnd = Math.max(textSelection.start, textSelection.end);
-  const polygons: SelectionPolygon[] = [];
-
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]!;
-    const start = Math.max(selectionStart, line.start);
-    const end = Math.min(selectionEnd, line.end);
-    if (end <= start || line.text.length === 0) continue;
-
-    const visualStart = Math.max(0, Math.min(line.text.length, start - line.start));
-    const visualEnd = Math.max(visualStart, Math.min(line.text.length, end - line.start));
-    if (visualEnd <= visualStart) continue;
-
-    const leftEdge = selectionLineLeft(ctx, line.text, line.left, line.right, line.width, textProperties);
-    const selectedLeft = leftEdge + measureTextWithLetterSpacing(
-      ctx,
-      line.text.slice(0, visualStart),
-      textProperties.letterSpacing,
-    );
-    const selectedRight = leftEdge + measureTextWithLetterSpacing(
-      ctx,
-      line.text.slice(0, visualEnd),
-      textProperties.letterSpacing,
-    );
-    if (selectedRight <= selectedLeft) continue;
-
-    const yTop = line.y - textProperties.fontSize;
-    const yBottom = yTop + lineHeightPx;
-    polygons.push({
-      id: `selection-${index}-${start}-${end}`,
-      points: pointString([
-        geometry.projectSourcePoint(selectedLeft, yTop),
-        geometry.projectSourcePoint(selectedRight, yTop),
-        geometry.projectSourcePoint(selectedRight, yBottom),
-        geometry.projectSourcePoint(selectedLeft, yBottom),
-      ]),
-    });
-  }
-
-  return polygons;
 }

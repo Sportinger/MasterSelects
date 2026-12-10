@@ -63,6 +63,18 @@ export class UndoStack {
     this[direction === 'undo' ? 'redo' : 'undo'].push({ source: 'user', operations: [], typing: place });
   }
   /**
+   * Typing taken back or restored from inside its field (Ctrl+Z there): the latest step of that field moves to the
+   * other list, wherever it is, so the project's Undo does not take the same typing back a second time.
+   */
+  movedTyping(direction: 'undo' | 'redo', place: TypingPlace): void {
+    const from = this[direction],
+      index = from.findLastIndex(
+        step => step.typing?.entity === place.entity && JSON.stringify(step.typing.path) === JSON.stringify(place.path),
+      );
+    if (index >= 0) from.splice(index, 1);
+    this.reversedTyping(direction, place);
+  }
+  /**
    * A background result of this device (media load, waveform, proxy) that writes to what an own step wrote finishes that
    * step: it becomes the step's latest value, so undo still recognizes the value as its own and takes the step back
    * whole, the late result with it. Without this, the guard sees a changed clip and keeps the whole paste.

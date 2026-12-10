@@ -117,3 +117,22 @@ export function mapIndex(index: number, edits: readonly TextEdit[]): number {
   }
   return index + shift;
 }
+
+/** `edits` made on some text, moved onto that text after `seen` (others' edits on the same text) were applied. */
+export function rebaseEdits(edits: readonly TextEdit[], seen: readonly TextEdit[]): TextEdit[] {
+  return edits.map(edit => {
+    const at = mapIndex(edit.at, seen);
+    return { at, remove: Math.max(0, mapIndex(edit.at + edit.remove, seen) - at), insert: edit.insert };
+  });
+}
+
+/**
+ * The text of a field after both sides changed it from `base`: `mine` (this person's input not stored yet) laid onto
+ * `theirs` (the stored text, with others' typing). Nothing of either side is dropped unless one removed what the
+ * other changed.
+ */
+export function rebaseText(base: string, mine: string, theirs: string): string {
+  if (mine === base || mine === theirs) return theirs;
+  if (theirs === base) return mine;
+  return applyEdits(theirs, rebaseEdits(textEdits(base, mine).edits, textEdits(base, theirs).edits));
+}

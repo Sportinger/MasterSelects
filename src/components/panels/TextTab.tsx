@@ -3,7 +3,7 @@
  * Inspired by After Effects / professional NLE text panels
  */
 
-import { useState, useCallback, useEffect, useMemo, useContext } from 'react';
+import { useCallback, useEffect, useMemo, useContext, useRef } from 'react';
 import { KeyframeDiamondIcon } from './properties/KeyframeDiamondIcon';
 import { createTextBoundsPathProperty } from '../../types/animationProperties';
 import type { Keyframe } from '../../types/keyframes';
@@ -11,6 +11,9 @@ import type { TextClipProperties } from '../../types/text';
 import { TextSelectionContext } from './properties/TextSelectionContext';
 import { editTextSelection, getTextEditTargets, type EditableTextClip } from './properties/textSelectionEditing';
 import { useTimelineStore } from '../../stores/timeline';
+import { SharedTextCarets } from '../collab/sharedText/SharedTextCarets';
+import { useClipTextPlace, useRemoteTextCarets } from '../collab/sharedText/useRemoteTextCarets';
+import { useSharedTextDraft } from '../collab/sharedText/useSharedTextDraft';
 import { DEFAULT_TEXT_PROPERTIES } from '../../stores/timeline/constants';
 import { googleFontsService, POPULAR_FONTS } from '../../services/googleFontsService';
 import { LabeledValue } from './properties/transformTab/ValueControls';
@@ -209,26 +212,22 @@ export function TextTab({
   const update = useCallback((props: Partial<TextClipProperties>) => {
     edit(clip => useTimelineStore.getState().updateTextProperties(clip.id, props));
   }, [edit]);
-  // The draft belongs to one clip: a selection change must never commit the
-  // previous clip's text into the newly selected clip.
-  const [draft, setDraft] = useState({ clipId, text: textProperties.text });
-  const localText = draft.clipId === clipId ? draft.text : textProperties.text;
-
-  // Sync local text with props
-  useEffect(() => {
-    queueMicrotask(() => setDraft({ clipId, text: textProperties.text }));
-  }, [clipId, textProperties.text]);
-
-  // Debounced text update - 50ms for near-instant preview
-  useEffect(() => {
-    if (liveText || disabled || locked || draft.clipId !== clipId) return;
-    const timer = setTimeout(() => {
-      if (draft.text !== textProperties.text) {
-        updateTextProperties(clipId, { text: draft.text });
-      }
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [liveText, disabled, locked, draft, clipId, textProperties.text, updateTextProperties]);
+  // The draft belongs to one clip: a selection change must never commit the previous clip's text into the newly
+  // selected clip. Others' typing in a shared project is laid under unsent input, never over it.
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const textPlace = useClipTextPlace(liveText ? null : clipId);
+  const { text: localText, onChange: handleTextChange } = useSharedTextDraft({
+    owner: clipId,
+    value: textProperties.text,
+    read: owner => useTimelineStore.getState().clips.find(clip => clip.id === owner)?.textProperties?.text,
+    commit: (owner, text) => updateTextProperties(owner, { text }),
+    place: textPlace,
+    textareaRef,
+    // 50 ms keeps the preview near-instant without rendering every keystroke when nobody else types here.
+    delayMs: 50,
+    readOnly: liveText || disabled || locked,
+  });
+  const remoteCarets = useRemoteTextCarets(textPlace, localText);
 
   // Load font when component mounts
   useEffect(() => {
@@ -239,10 +238,6 @@ export function TextTab({
     if (!selectionPills) return;
     void googleFontsService.preloadFont(textProperties.fontFamily);
   }, [selectionPills, textProperties.fontFamily]);
-
-  const handleTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setDraft({ clipId, text: e.target.value });
-  }, [clipId]);
 
   const updateProp = useCallback(<K extends keyof TextClipProperties>(
     key: K,
@@ -353,15 +348,19 @@ export function TextTab({
       {!hideContent && (scope === 'all' || scope === 'content') && (
         <ResolveInspectorSection indicator="none" title="Content">
           <ResolveInspectorRow label="Text">
-            <textarea
-              aria-label={liveText ? 'Caption text is supplied live from the transcript' : 'Text content'}
-              className="tt-textarea"
-              disabled={liveText}
-              onChange={handleTextChange}
-              placeholder={liveText ? undefined : 'Enter text...'}
-              rows={2}
-              value={liveText ? 'Live from transcript' : localText}
-            />
+            <div className="shared-text-field">
+              <textarea
+                ref={textareaRef}
+                aria-label={liveText ? 'Caption text is supplied live from the transcript' : 'Text content'}
+                className="tt-textarea"
+                disabled={liveText}
+                onChange={handleTextChange}
+                placeholder={liveText ? undefined : 'Enter text...'}
+                rows={2}
+                value={liveText ? 'Live from transcript' : localText}
+              />
+              <SharedTextCarets textareaRef={textareaRef} carets={remoteCarets} text={localText} />
+            </div>
           </ResolveInspectorRow>
           {!liveText && <TextSelectionContext.Provider value={false}><TextValueControls clipId={clipId} textProperties={textProperties} disabled={disabled || locked} /></TextSelectionContext.Provider>}
         </ResolveInspectorSection>

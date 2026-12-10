@@ -10,7 +10,7 @@ import { readAggregate, type EntityReader } from '../operations/aggregate';
 import type { OperationBody, OperationPath, TextStep } from '../protocol';
 import { readAt, validState } from './applyTextStep';
 import { readSharedTextState, seedEpoch, sharedTextField, type SharedTextField, type SharedTextState } from './sharedText';
-import { textEdits, mapIndex, type TextEdit } from './textDiff';
+import { rebaseEdits, textEdits, type TextEdit } from './textDiff';
 import type { TextStepMaker } from '../operations/deriveOperation';
 import { yjsTextEngine as engine, fromBase64, isIncomplete, seedDoc, textOf, toBase64, TEXT_TYPE } from './yjsTextEngine';
 
@@ -111,13 +111,7 @@ export class TextSessions {
     const current = textOf(session.doc);
     let { edits } = textEdits(before, after);
     // Others typed while this input was made: its edits move with the text they were made in.
-    if (current !== before) {
-      const seen = textEdits(before, current).edits;
-      edits = edits.map(edit => {
-        const at = mapIndex(edit.at, seen);
-        return { at, remove: Math.max(0, mapIndex(edit.at + edit.remove, seen) - at), insert: edit.insert };
-      });
-    }
+    if (current !== before) edits = rebaseEdits(edits, textEdits(before, current).edits);
     session.type(edits);
     return session.take();
   };
