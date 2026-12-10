@@ -208,7 +208,8 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
   (`sharedOn` in the room record), so a production invitation opened there by mistake moves no real project.
   The sequencer stores the new rules (in the cloud: in the Durable Object's room state, with the stored project) and
   turns every connection away with `rules`. Each editor then stores the new rules in its room record and starts again
-  (a reload): the one that asked, and hidden tabs, at once; a person at work gets a **Reload** note. Own edits wait
+  (a reload): the one that asked, and hidden tabs, at once; a person at work gets a **Reload** note, and the share
+  chip says "Reload needed" (connection state `reload`; "No access" stays for a real lock-out). Own edits wait
   in the stored outbox and are sent with the new rules; an edit made under rules 1 means the same under rules 2.
   Editors that know only rules 1 stay turned away with the "newer version" note. Rules never go down. A viewer cannot
   move a room; a locked cloud room (unpaid storage) and a room ordered by an older device or server ignore the request; there the text fields say that the
@@ -237,7 +238,13 @@ a text clip (`textProperties.text`) and of a 3D text clip (`text3DProperties.tex
 - **Carets.** Presence carries `text` (Yjs relative positions, `shareTextCaret`, set on every selection change of a
   focused shared field). `useRemoteTextCarets` resolves the others' carets in the text shown here; `SharedTextCarets`
   draws them over a textarea or input (measured with a hidden copy of the field), the preview draws them with its own
-  text layout (`textPreviewRemoteMarks.ts`). Assistants have no caret; the quiet mode hides them.
+  text layout (`textPreviewRemoteMarks.ts`). Assistants have no caret; the quiet mode hides them. A caret's name tag
+  stands above the field's top edge over the caret's column (opening to the left in the right half), so it covers no
+  letters in any line and takes no pointer events; while the caret is drawn, the person's frame around the field
+  leaves the name out.
+- **Preview.** A text clip's preview draws from its raster (`source.textCanvas`). Others' typing and Undo reach the
+  editor through the projection (`editorProjection.ts`), which draws the raster again when the text properties of a
+  text clip change, as the own edit does in `updateTextProperties`.
 
 Tests: `collabText.test.ts` (merging, network faults, offline, epochs, size, undo, carets), `collabTextEditor.test.ts`
 (the editor path with the real transaction coordinator, also 3D text), `collabTextField.test.tsx` (two people in the
