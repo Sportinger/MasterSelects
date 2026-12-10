@@ -11,13 +11,17 @@ vi.mock('../../src/services/collab/editorCollab', () => ({
   getActiveProject: () => ({ record, session: { follower: null, coordinator: { getEntities: () => entities } } }),
 }));
 const asked: string[] = [];
+/** A file whose second preview piece cannot be made, like a video whose decoder ends early. */
+const broken = vi.hoisted(() => ({ media: '' }));
 vi.mock('../../src/services/collab/media/mediaOffer', () => ({
-  answerMedia: async (ask: { kind: string; index?: number }) => {
+  answerMedia: async (ask: { kind: string; index?: number; media?: string }) => {
     asked.push(ask.kind === 'piece' ? `piece ${ask.index}` : ask.kind);
     if (ask.kind === 'info') {
       const original = { name: 'Interview.mp4', type: 'video/mp4', size: 9 };
-      return { data: { version: 'v1', stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original } };
+      const version = ask.media === broken.media ? 'v-broken' : ask.media?.startsWith('x-') ? `v-${ask.media}` : 'v1';
+      return { data: { version, stream: { duration: 5, video: null, audio: { channels: 2 } }, size: 9, original } };
     }
+    if (ask.kind === 'piece' && ask.media === broken.media && ask.index === 1) throw new Error('No decoded source frame at 46.46666666666667.');
     if (ask.kind === 'piece') return { bytes: new TextEncoder().encode(`secret piece ${ask.index}`) };
     if (ask.kind === 'artifact') return { data: { artifactId: 'waves-1', mimeType: 'application/json' }, bytes: new TextEncoder().encode('secret waves') };
     return null;
@@ -31,17 +35,19 @@ vi.mock('../../src/stores/mediaStore', async () => {
 });
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
-const { pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
+const { FAILED_HERE, pauseCloudUpload, startCloudUpload, uploadCloudMediaNow, useCloudUpload, wakeCloudUpload } = await import(
   '../../src/services/collab/media/cloudUpload'
 );
 const { askCloud, cloudOriginalWaits } = await import('../../src/services/collab/media/cloudSource');
-const { readCloudUploadSummary } = await import('../../src/services/collab/media/cloudUploadSummary');
+const { readCloudUploadSummary, summarizeCloudUpload } = await import('../../src/services/collab/media/cloudUploadSummary');
 const { openCloudTransfers, readCloudUploadFiles } = await import('../../src/services/collab/media/cloudUploadFiles');
 
 /** The media route in memory: what was stored, open originals with their parts, and what the next list answers. */
 const stored = new Map<string, { kind: CloudMediaKind; bytes: Uint8Array }>();
 const opened = new Map<string, Map<number, Uint8Array>>();
 let refused: string | null = null, puts = 0, originals = false, lists = 0, mediaOff = 0;
+/** Original names whose start the route refuses, with the reason. */
+const refuseStart = new Map<string, string>();
 vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
   const url = new URL(input, 'https://editor.test'), name = url.searchParams.get('name');
   if (mediaOff) {
@@ -70,6 +76,8 @@ vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
   }
   if (init.method === 'POST') {
     const body = JSON.parse(String(init.body)) as { action: string; name: string };
+    const refusal = refuseStart.get(body.name);
+    if (body.action === 'start' && refusal) return Response.json({ error: refusal }, { status: refusal === 'originals_off' ? 409 : 402 });
     if (body.action === 'start') {
       if (stored.has(body.name)) return Response.json({ uploadId: '', parts: 1, done: true });
       if (!opened.has(body.name)) opened.set(body.name, new Map());
@@ -169,11 +177,33 @@ describe('uploading the media of a shared project', () => {
     expect(asked.filter(kind => kind.startsWith('piece'))).toEqual(['piece 0', 'piece 1', 'piece 2']);
   });
 
+  it('goes on while the person edits, and only goes slower while playing, saying so', async () => {
+    const { useTimelineStore } = await import('../../src/stores/timeline');
+    const seen: string[] = [];
+    const unsubscribe = useCloudUpload.subscribe(({ status }) => {
+      if (status.state === 'uploading' && status.slower) seen.push(status.slower);
+      if (status.state === 'waiting') seen.push(status.why);
+    });
+    useTimelineStore.setState({ isPlaying: true });
+    try {
+      const pass = uploadCloudMediaNow();
+      for (let key = 0; key < 5; key++) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+      await pass;
+    } finally {
+      useTimelineStore.setState({ isPlaying: false });
+      unsubscribe();
+    }
+    expect(useCloudUpload.getState().status).toMatchObject({ state: 'done' });
+    expect(asked.filter(kind => kind.startsWith('piece'))).toEqual(['piece 0', 'piece 1', 'piece 2']);
+    expect(seen).toContain('Slower while playing or exporting.');
+    expect(seen.filter(why => why.startsWith('Waits'))).toEqual([]);
+  }, 20_000);
+
   it('looks again at once when woken (cloud or originals switched on), also while a pass runs', async () => {
     lists = 0;
     const stop = startCloudUpload();
     try {
-      // The first pass starts after the idle time; wakening during it asks for one more right after.
+      // The first pass starts after the files settled; wakening during it asks for one more right after.
       wakeCloudUpload();
       await vi.waitFor(() => expect(lists).toBe(1), { timeout: 5000 });
       wakeCloudUpload();
@@ -306,3 +336,127 @@ describe('originals in the cloud', () => {
   }, 60_000);
 });
 
+
+describe('a paused original after a reload', () => {
+  it('shows the original with the parts already up, not its finished previews', async () => {
+    stored.clear(); opened.clear(); refused = null; puts = 0; originals = false;
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const size = PART_BLOCKS * BLOCK + 5000, plain = new Uint8Array(size);
+    const file = new NodeFile([plain], 'Long.wav', { type: 'audio/wav' }) as unknown as File;
+    useMediaStore.setState({ files: [{ id: 'm6', name: 'Long.wav', type: 'audio', file, fileSize: size } as never] });
+    // The previews are up from an earlier pass; part 1 of the original from an earlier tab.
+    await uploadCloudMediaNow();
+    const seal = await CloudSeal.create(record.key), name = await seal.originalName('v1');
+    const { sealPart } = await import('../../src/services/collab/media/cloudOriginals');
+    const { partSize, sealedSize } = await import('../../src/collab/media/cloudFormat');
+    opened.set(name, new Map([[1, await sealPart(file, await seal.fileKey('v1'), name, 1)]]));
+    originals = true;
+    pauseCloudUpload(true);
+    const pass = uploadCloudMediaNow();
+    try {
+      await vi.waitFor(() => expect(useCloudUpload.getState().status).toMatchObject({ state: 'waiting' }), { timeout: 5000 });
+      const sealed = sealedSize(size);
+      expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'original', done: partSize(sealed, 1), total: sealed });
+    } finally {
+      pauseCloudUpload(false);
+      await pass;
+    }
+    expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'done' });
+  });
+});
+
+describe('one file whose preview cannot be made', () => {
+  it('keeps its own problem, while the other files, the analyses and every original go up', async () => {
+    stored.clear(); opened.clear(); refused = null; puts = 0; originals = true; asked.length = 0;
+    broken.media = 'bad';
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+    const bad = new NodeFile([new Uint8Array(3000)], 'Broken.mp4') as unknown as File;
+    const good = new NodeFile([new Uint8Array(2000)], 'Good.mp4') as unknown as File;
+    useMediaStore.setState({ files: [
+      { id: 'bad', name: 'Broken.mp4', type: 'video', file: bad, fileSize: 3000 },
+      { id: 'good', name: 'Good.mp4', type: 'video', file: good, fileSize: 2000 },
+    ] as never });
+    try {
+      await uploadCloudMediaNow();
+      const seal = await CloudSeal.create(record.key);
+      expect(stored.get(await seal.originalName('v-broken'))?.kind).toBe('original');
+      expect(stored.get(await seal.originalName('v1'))?.kind).toBe('original');
+      expect(stored.has(await seal.pieceName('v1', 2))).toBe(true);
+      expect(stored.has(await seal.artifactName('waves-1'))).toBe(true);
+      const summary = readCloudUploadSummary();
+      expect(summary).toMatchObject({ state: 'done', problems: 1, line: 'In the cloud, 1 with a problem' });
+      expect(summary.why).toContain('A preview of Broken.mp4 could not be made at 0:02. The other files continue.');
+      expect(summary.why).not.toMatch(/decoded|46\./);
+      expect(readCloudUploadFiles().files.find(file => file.id === 'bad')?.problem).toBeTruthy();
+      // Tried again in later passes, but not for ever.
+      for (let pass = 0; pass < 4; pass++) await uploadCloudMediaNow();
+      expect(asked.filter(kind => kind === 'piece 1').length).toBeLessThanOrEqual(4);
+    } finally {
+      broken.media = '';
+    }
+  });
+  it('says a failure on this device as a failure, without its internals, and a refusal only when the cloud refuses', () => {
+    const files = [{ id: 'a', name: 'a.mp4', stage: 'done' as const, done: 1, total: 1 }];
+    expect(summarizeCloudUpload({ state: 'failed', message: FAILED_HERE }, false, files, null)).toMatchObject({
+      state: 'failed', line: 'Cloud upload failed', why: FAILED_HERE,
+    });
+  });
+});
+
+describe('no file is left out silently', () => {
+  const bytes = (size: number, fill: number) => new NodeFile([new Uint8Array(size).fill(fill)], 'f') as unknown as File;
+  const unreadable = { size: 4000, name: 'gone.mov', type: 'video/quicktime', slice: () => ({
+    arrayBuffer: () => Promise.reject(new DOMException('The file changed on disk', 'NotReadableError')),
+  }) } as unknown as File;
+  beforeEach(() => {
+    stored.clear(); opened.clear(); refused = null; puts = 0; originals = true; refuseStart.clear();
+    pauseCloudUpload(false);
+    useCollabStore.setState({ features: ['cloud', 'cloud-media'] });
+  });
+
+  it('keeps going past an original the cloud refuses, one it cannot read, and one this device has no access to', async () => {
+    const seal = await CloudSeal.create(record.key);
+    refuseStart.set(await seal.originalName('v-x-big'), 'credits_short');
+    useMediaStore.setState({ files: [
+      { id: 'x-big', name: 'Big.mov', type: 'video', file: bytes(5000, 1), fileSize: 5000 },
+      { id: 'x-gone', name: 'Gone.mov', type: 'video', file: unreadable, fileSize: 4000 },
+      { id: 'x-away', name: 'Away.mov', type: 'video', fileSize: 9000 },
+      { id: 'x-small', name: 'Small.wav', type: 'audio', file: bytes(3000, 2), fileSize: 3000 },
+    ] as never });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await uploadCloudMediaNow();
+    expect(stored.get(await seal.originalName('v-x-small'))?.kind).toBe('original');
+    const rows = Object.fromEntries(readCloudUploadFiles().files.map(file => [file.id, file]));
+    expect(rows['x-small']).toMatchObject({ stage: 'done', original: true });
+    expect(rows['x-big']).toMatchObject({ stage: 'skipped', problem: 'The credits of the paying person would not carry a month at the new size.' });
+    expect(rows['x-gone']).toMatchObject({ stage: 'skipped', access: true });
+    expect(rows['x-away']).toMatchObject({ stage: 'skipped', access: true });
+    const summary = readCloudUploadSummary();
+    expect(summary).toMatchObject({ state: 'done', originalsLine: '1 of 4 originals in the cloud', problems: 3 });
+    vi.restoreAllMocks();
+  });
+
+  it('says why a file from another device does not go up from here', async () => {
+    const { markStandIn } = await import('../../src/services/mediaRuntime/remoteFile');
+    const copy = markStandIn(new File(['preview only'], 'There.mov'));
+    useMediaStore.setState({ files: [{ id: 'x-there', name: 'There.mov', type: 'video', file: copy, fileSize: 100 }] as never });
+    await uploadCloudMediaNow();
+    expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'skipped', note: 'The original is on another device; it goes up from there.' });
+  });
+
+  it('stops the pass only for what holds for every file', async () => {
+    const seal = await CloudSeal.create(record.key);
+    refuseStart.set(await seal.originalName('v-x-one'), 'originals_off');
+    useMediaStore.setState({ files: [
+      { id: 'x-one', name: 'One.mov', type: 'video', file: bytes(2000, 3), fileSize: 2000 },
+      { id: 'x-two', name: 'Two.mov', type: 'video', file: bytes(2000, 4), fileSize: 2000 },
+    ] as never });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await uploadCloudMediaNow();
+    expect(useCloudUpload.getState().status).toMatchObject({ state: 'refused', message: 'Originals are not kept in the cloud for this project.' });
+    expect(stored.has(await seal.originalName('v-x-two'))).toBe(false);
+    vi.restoreAllMocks();
+  });
+});

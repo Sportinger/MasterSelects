@@ -8,6 +8,7 @@ import {
   mapSourceWaveformPyramidProgress,
 } from '../../../services/audio/timelineWaveformPyramidCache';
 import { Logger } from '../../../services/logger';
+import { runEditorBackgroundWrite } from '../../../services/project/repository/transaction/editorTransactionBinding';
 import { isUndecodableAudioSourceError } from '../../../services/audio/decode/errors';
 import { shouldSkipWaveform } from '../../timeline/helpers/waveformHelpers';
 
@@ -69,11 +70,15 @@ export function shouldPrepareMediaWaveform(
 
 export function startMediaFileWaveformGeneration(
   mediaFile: MediaFile,
-  updateMediaFile: UpdateMediaWaveform,
+  updateMediaFileInStore: UpdateMediaWaveform,
   resolveMediaFile?: ResolveMediaFile,
   options: StartMediaFileWaveformGenerationOptions = {},
 ): void {
   if (!shouldPrepareMediaWaveform(mediaFile, options)) return;
+  // The waveform is an analysis result: it arrives after awaits, when the action or import that asked for it has
+  // ended. Each write is its own background revision, never an Undo step and never part of an open transaction.
+  const updateMediaFile: UpdateMediaWaveform = (id, updates) =>
+    runEditorBackgroundWrite('Waveform', () => updateMediaFileInStore(id, updates));
 
   const file = mediaFile.file;
   if (!file) return;

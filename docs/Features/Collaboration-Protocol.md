@@ -397,19 +397,46 @@ so a project without media in the cloud sends no request for every file it misse
 acts like one more device of the room: `askAll` asks the devices first and the cloud after them (`cloudSource.ts`).
 
 - **What goes up:** for every shared file its info (the offer), the preview pieces of video and sound, pictures, and
-  the analyses (`artifact-manifest:` entities); with originals switched on also the originals. Uploads run only while
-  this device is idle (no input for 4 s, no playback, no export), not over mobile data, only from the leading tab of a
-  browser, and can be stopped per room on this device. The dialog shows the file, the progress in MB and the time
-  left; every refusal says why (`CLOUD_MEDIA_REFUSALS`). Uploader: `src/services/collab/media/cloudUpload.ts`.
+  the analyses (`artifact-manifest:` entities); with originals switched on also the originals. Uploads go on while the
+  person edits; only "Pause uploading" stops them (Roman, 2026-12-10). While the editor plays or exports, each piece
+  waits a short breath (`BREATHE_MS`), and the window says "Slower while playing or exporting."; a tab in the
+  background says that the browser holds it back. Mobile data still stops them ("Waits for a connection without
+  mobile data."), and only the leading tab of a browser uploads. The dialog shows the file, the progress in MB and the
+  time left; every refusal says why (`CLOUD_MEDIA_REFUSALS`). Uploader: `src/services/collab/media/cloudUpload.ts`.
+- **No file left out silently:** the transfers window lists every file of the project, not only those this device can
+  read, and says for each original that is not in the cloud why: waiting, going up, paused, "Not readable on this
+  device" (no folder access or a changed file; the window then offers "Allow folder access", which resumes the folder
+  access and wakes the upload), "The original is on another device; it goes up from there", sequences that stay on
+  the devices, or the cloud's sentence when it refused this one file (`credits_short`, `room_full`, …). Only what holds
+  for every file stops a pass: a refusal for the whole room (`not_in_cloud`, `originals_off`, `read_only`, `role`,
+  `account_required`) or no connection. Everything else stays with its row and the other files go on
+  (`fileOnlyProblem` in `cloudOriginals.ts`). Where the project keeps originals, the window counts them ("57 of 139
+  originals in the cloud", `originalsLine` in the summary).
+  The window and the "Copied into project" notice sit above the workspace bar at the bottom: both measure what is
+  below them (`useBottomSpace`, CSS variables `--workspace-bar-space` and `--load-progress-space`).
+- **A preview that cannot be made** stops only its file: the file says "Preview could not be made", the window says
+  "A preview of <file> could not be made at 0:46. The other files continue.", and the raw error goes to the log
+  (`CloudUpload`). The info of that file is up, so its original still goes up; the other files, the analyses and the
+  originals go on, and the pass ends "In the cloud, 1 with a problem". Later passes try the piece again, at most three
+  times per tab. Only an answer of the cloud with a reason is "refused"; any other stop is "failed" with a sentence
+  without internals. The source frames under a preview (`SourceFrameReader`) fall back to the last frame the decoder
+  presents when the packet index lists frames it never gives out (packets past the edit list, a last frame dropped
+  on flush), and log that once.
 - **Seeing and pausing transfers:** a line beside "Saved" in the toolbar says how far this device is ("Uploading to
   cloud: 3 of 12 files", "In the cloud", "Cloud upload paused", or "Cloud upload refused" with the sentence); a click
   opens the transfers window in the status card at the bottom. It lists every file of this device with its stage
-  (previews x of y, original MB of MB with the time left, waiting, in the cloud, or why it stays on the devices) and
-  has "Pause uploading" and "Pause downloading". The window opens by itself when something really goes up or the
-  cloud refuses, stays closed for the rest of a pass once closed, and hides while the person edits or plays. One
+  (previews x of y, "No preview needed" for files without previews such as 3D models, original MB of MB with the time
+  left, waiting, in the cloud, or why it stays on the devices: without originals in the cloud a file without previews
+  says "Stays on the devices") and has "Pause uploading" and "Pause downloading". Files with a problem and running
+  files come first; from seven files on, those in the cloud are one line ("14 in the cloud"). The window opens large
+  by itself when something really goes up or fails, folds itself after 4 s (animated; none with
+  `prefers-reduced-motion`) to one line with the progress ("Uploading 3 of 20 · 41 %") and a bar, and unfolds on a
+  click, which it keeps for the rest of the pass. It does not fold while a problem is shown or the keyboard focus is
+  inside; folded, its rows are `inert`. Opened from the toolbar it opens large. It stays closed for the rest of a pass
+  once closed and stays while the person edits or plays. One
   readable state serves all of them: `readCloudUploadSummary()` / `useCloudUploadSummary()` in
   `src/services/collab/media/cloudUploadSummary.ts` (state, files, filesDone, line, why, updatedAt, bytesDone,
-  bytesTotal), fed per file by the uploader through `cloudUploadFiles.ts`.
+  bytesTotal, percent, problems), fed per file by the uploader through `cloudUploadFiles.ts`.
 - **Pausing downloads:** "Pause downloading" (also in the transfers of shared media) holds the originals coming to
   this device, from the cloud or from other devices (`downloadPause.ts`). It is no abort: the next byte range waits,
   what arrived stays in browser storage, and the copy goes on at the same place. The pause is kept per project and
@@ -425,7 +452,13 @@ acts like one more device of the room: `askAll` asks the devices first and the c
 - **Sealed:** the server never sees names or content. Object names are HMACs under a key from the room key, each
   object is sealed with XChaCha20-Poly1305 and bound to its name and place; a file key per version sits in the info,
   which is sealed with the room key (`src/collab/media/cloudSeal.ts`). Originals are sealed in blocks of 1 MiB, so any
-  range can be read and checked on its own (`cloudOriginalRead.ts`).
+  range can be read and checked on its own (`cloudOriginalRead.ts`). Sealing a part (64 MB) and opening the windows
+  read back run in one worker (`src/workers/cloudSeal.worker.ts`, client `cloudSealWorker.ts`, the pure block code in
+  `src/collab/media/cloudBlocks.ts`), so uploads and downloads do not hold up playback or input. The worker also sends
+  each sealed part itself (`putPartOffThread`): handing the 64 MB back to the main thread for its `fetch` held the
+  editor for 5–10 s per part in a measurement on 3.8.2-rc (Chrome, long animation frames in `Worker.onmessage`). Where no worker
+  starts, the main thread does it in slices of at most 8 ms with a turn for the browser between them, and logs that
+  (`CloudSeal`).
 - **Originals:** only managing people switch them on, after "I hold the rights to this material and accept these
   costs" (POST action `originals`, tier `originals`). They go up as R2 multipart uploads in parts of 64 sealed blocks
   (`PART_BYTES` in `src/collab/media/cloudFormat.ts`, the one place for the part size). The server keeps the parts in

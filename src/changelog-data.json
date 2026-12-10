@@ -2,6 +2,18 @@
   {
     "date": "2026-12-10",
     "type": "feature",
+    "title": "MasterSelects 3.8.2",
+    "description": "Cloud uploads: the transfer window folds down to one line, uploading no longer pauses on its own and goes on while you play, sealing and sending run in a background worker, one file no longer holds up the others, and every media file says why its original is not in the cloud yet. The top bar shows the project folder before the name; add the path once or choose a parent folder to see more levels. New: File, Gather project files exports the project with all its media as one ZIP."
+  },
+  {
+    "date": "2026-12-10",
+    "type": "fix",
+    "title": "MasterSelects 3.8.1",
+    "description": "Uploading a shared project to the cloud no longer stops when the preview of one file cannot be made: the other files and all originals go up, and the window names the file with the problem. A video whose decoder ends a frame early now shows its last frame instead of failing."
+  },
+  {
+    "date": "2026-12-10",
+    "type": "feature",
     "title": "MasterSelects 3.8.0",
     "description": "New sharing window: invite in three steps, people, cloud plans as cards with their price, and what the project uses. The top bar shows the project name and where it is saved, and Saved opens a list of every place that holds the project. Uploads to the cloud show file by file and can be paused, as can downloads. A device that is alone in a project now loads originals from the cloud. The new windows stay readable in the light theme."
   },

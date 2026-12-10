@@ -3,6 +3,7 @@ import { IconBrowser, IconCloud, IconFolder } from '@tabler/icons-react';
 import { fetchCloudView } from '../../../services/collab/cloudStorage';
 import { useCollabStore } from '../../../stores/collabStore';
 import { middleEllipsis, type ProjectPlace } from '../../../services/project/saveLocations';
+import { ToolbarAddPath } from './ToolbarAddPath';
 import { hoverEnter, hoverLeave, togglePinned } from './saveLocationsPopover';
 import { useProjectPlace } from './useProjectPlace';
 import './ToolbarProjectPath.css';
@@ -32,16 +33,27 @@ function useKeptInCloud(roomId: string | null): boolean | null {
   return roomId && kept?.roomId === roomId ? kept.kept : null;
 }
 
-/** The folder levels above the project folder; the project folder itself is shown as the project name. */
-function parentLevels(place: ProjectPlace | null): string[] {
-  return place?.kind === 'folder' ? place.segments.slice(0, -1) : [];
+/**
+ * The known folder levels before the name, the project folder included. A lone folder with the project's own name is
+ * shown once (as the name): "Frida Trailer / Frida Trailer" looks like a mistake. With levels above it, it stays.
+ */
+function folderLevels(place: ProjectPlace | null, projectName: string): string[] {
+  if (place?.kind !== 'folder') return [];
+  return place.segments.length === 1 && place.segments[0] === projectName ? [] : place.segments;
+}
+
+function folderWhere(place: ProjectPlace): string {
+  if (place.source === 'entered-path') return `Folder: ${place.fullPath} (path as you entered it)`;
+  if (place.source === 'folder-file') return `Folder: ${place.fullPath} (path as last recorded in this folder)`;
+  if (place.fullPath) return `Folder: ${place.fullPath}`;
+  return `Folder: ${place.segments.join(' / ')} (names only, the browser never shows the full path)`;
 }
 
 function describePlace(place: ProjectPlace | null, name: string, cloud: boolean | null): string {
   const where = !place
     ? 'Not saved yet'
     : place.kind === 'folder'
-      ? `Folder: ${place.segments.join(' / ')}`
+      ? folderWhere(place)
       : place.source === 'browser-recovery'
         ? 'Recovery copy in this browser'
         : place.source === 'browser-temporary'
@@ -58,8 +70,9 @@ export function ToolbarProjectPath({ isProjectOpen, projectName }: { isProjectOp
   const inCloud = useKeptInCloud(roomId);
   if (!isProjectOpen) return null;
 
-  const parents = parentLevels(place);
+  const parents = folderLevels(place, projectName);
   return (
+    <span className="toolbar-project-path-group">
     <button
       aria-haspopup="dialog"
       aria-label={`${projectName}. Where this project is saved`}
@@ -87,5 +100,7 @@ export function ToolbarProjectPath({ isProjectOpen, projectName }: { isProjectOp
       )}
       <span className="toolbar-project-path-name" aria-hidden="true">{middleEllipsis(projectName, NAME_MAX)}</span>
     </button>
+    <ToolbarAddPath place={place} />
+    </span>
   );
 }

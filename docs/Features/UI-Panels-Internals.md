@@ -417,6 +417,10 @@ Composite, Speed Change, Cropping, and Stabilization. Transform and Composite
 open by default; Speed Change and Cropping start closed; Stabilization remains
 gray and cannot be opened until it has an implementation.
 
+- Value fields (these numbers, the Export panel's text fields and selects, caption inputs) take their colours from
+  tokens: `--input-bg`, `--input-border`, `--input-text` (white in the dark themes, the theme text in the light one) and
+  `--input-text-editing` while a number is typed. A fixed dark background or white text there is unreadable in one
+  theme; `tests/unit/lightThemeFields.test.ts` guards it.
 - Zoom X/Y use Resolve multiplier units and can be linked or edited independently.
 - Position retains composition-pixel units for 2D clips and scene units for 3D clips.
 - Rotation Angle, Pitch, and Yaw share compact draggable values and slider controls.

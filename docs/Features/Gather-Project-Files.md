@@ -2,7 +2,8 @@
 
 **File → Gather project files…** puts a project and every file it uses into one ZIP, wherever the files are: in the project folder, in other folders, in browser storage, or only on another device or in the cloud. Use it to hand a project to someone, to move it to another computer or to keep a complete copy.
 
-The ZIP is a `.msproj` file. Open it with **File → Open** and the project comes back with all its media.
+The ZIP is a `.msproj` file. Open it with **File → Open** and the project comes back with all its media. On a
+computer that has no project open yet, the start screen ("Choose project") offers **Import .msproj** directly.
 
 1. Open **File → Gather project files…**. The editor first checks where every media file is.
 2. Read the overview: how many files are ready and how large they are together, how many have to be fetched from another device or the cloud, and how many are missing.

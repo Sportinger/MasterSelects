@@ -1,6 +1,7 @@
 import { BLOCK, SEALED_BLOCK, sealedSize } from '../../../collab/media/cloudFormat';
-import { openBlock, type CloudInfo } from '../../../collab/media/cloudSeal';
+import type { CloudInfo } from '../../../collab/media/cloudSeal';
 import { readCloudObject, type CloudRoom } from './cloudMediaClient';
+import { openBlocksOffThread } from './cloudSealWorker';
 
 /** Blocks fetched in one request: the download asks four 1-MB ranges ahead, which then share one request. */
 const WINDOW_BLOCKS = 8,
@@ -16,12 +17,9 @@ function readWindow(room: CloudRoom, info: CloudInfo, window: number): Promise<U
   const blocks = (async () => {
     const bytes = await readCloudObject(room, original.name, start, end);
     if (!bytes || bytes.length !== end - start) throw new Error('The cloud copy of the original is incomplete');
-    const opened: Uint8Array<ArrayBuffer>[] = [];
-    for (let at = 0, index = first; at < bytes.length; at += SEALED_BLOCK, index++) {
-      const block = openBlock(info.fileKey, original.name, index, bytes.subarray(at, Math.min(bytes.length, at + SEALED_BLOCK)));
-      if (!block) throw new Error('A block of the original in the cloud does not open: changed on the way');
-      opened.push(block);
-    }
+    // Opened off the main thread: reading an original from the cloud must not hold up playback.
+    const opened = await openBlocksOffThread(info.fileKey, original.name, first, bytes);
+    if (!opened) throw new Error('A block of the original in the cloud does not open: changed on the way');
     return opened;
   })();
   windows.set(key, blocks);

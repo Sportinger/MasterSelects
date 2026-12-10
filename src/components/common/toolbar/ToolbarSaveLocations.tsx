@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconBrowser, IconCloud, IconFolder } from '@tabler/icons-react';
 import { useShallow } from 'zustand/react/shallow';
 import { fetchCloudView, type CloudView } from '../../../services/collab/cloudStorage';
@@ -6,6 +6,9 @@ import { getActiveRepositorySession } from '../../../services/project/repository
 import { formatSavedAgo, readLastSavedAt } from '../../../services/project/saveLocations';
 import { useAccountStore } from '../../../stores/accountStore';
 import { useCollabStore } from '../../../stores/collabStore';
+import { FolderParentControls } from './FolderParentControls';
+import { ProjectPathEntry } from './ProjectPathEntry';
+import { clearParentFolderNotice, setPathEntryOpen } from './parentFolderChoice';
 import { buildSaveLocationRows, type SaveLocationRow } from './saveLocationRows';
 import { closeSaveLocations as close, hoverKeep, hoverLeave, useSaveLocationsPopover } from './saveLocationsPopover';
 import type { SaveStatus } from './saveStatusModel';
@@ -34,7 +37,7 @@ function positionUnder(anchor: string): CSSProperties {
   return { left: Math.max(12, Math.min(left, window.innerWidth - width - 12)), top: rect.bottom + 6, width };
 }
 
-function LocationRow({ row }: { row: SaveLocationRow }) {
+function LocationRow({ row, children }: { row: SaveLocationRow; children?: ReactNode }) {
   const Icon = ICONS[row.kind];
   return (
     <li className="save-locations-row" data-state={row.state}>
@@ -52,6 +55,7 @@ function LocationRow({ row }: { row: SaveLocationRow }) {
           <span className="save-locations-sub">Last saved {formatSavedAgo(row.savedAt)}</span>
         )}
         {row.detail && <span className="save-locations-sub">{row.detail}</span>}
+        {children}
       </div>
     </li>
   );
@@ -118,6 +122,13 @@ export function ToolbarSaveLocations({ action, status }: { action: SaveLocations
     };
   }, [anchor, pinned]);
 
+  // A sentence about a parent folder belongs to this opening of the window only.
+  useEffect(() => {
+    if (isOpen) return;
+    clearParentFolderNotice();
+    setPathEntryOpen(false);
+  }, [isOpen]);
+
   if (!anchor) return null;
   const rows = buildSaveLocationRows({
     cloud: { connection, roomId, signedIn, view, waiting },
@@ -144,7 +155,16 @@ export function ToolbarSaveLocations({ action, status }: { action: SaveLocations
         )}
       </div>
       <ul className="save-locations-list">
-        {rows.map((row) => <LocationRow key={row.kind} row={row} />)}
+        {rows.map((row) => (
+          <LocationRow key={row.kind} row={row}>
+            {row.kind === 'folder' && (
+              <>
+                <ProjectPathEntry place={place} />
+                <FolderParentControls place={place} />
+              </>
+            )}
+          </LocationRow>
+        ))}
       </ul>
       {action && (
         <button

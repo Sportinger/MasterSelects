@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   openExistingProject: vi.fn(),
   openRecentProject: vi.fn(),
   openStoredProject: vi.fn(),
+  openProjectArchive: vi.fn(),
   needsPermission: vi.fn(),
   getPendingProjectName: vi.fn(),
   resumePendingProject: vi.fn(),
@@ -45,6 +46,7 @@ vi.mock('../../src/services/projectSync', () => ({
   loadProjectToStores: mocks.loadProjectToStores,
   openExistingProject: mocks.openExistingProject,
   openStoredProject: mocks.openStoredProject,
+  openProjectArchive: mocks.openProjectArchive,
 }));
 
 beforeEach(() => {
@@ -136,6 +138,24 @@ describe('Editor project selection overlay', () => {
     expect(screen.getByRole('button', { name: /Open existing/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Interview Cut/i })).toBeInTheDocument();
     expect(screen.queryByText('Start with AI')).not.toBeInTheDocument();
+  });
+
+  it('imports an exported .msproj from the first screen also where "Open existing" picks a folder', async () => {
+    mocks.resolveProjectRootMode.mockReturnValue('fsa');
+    mocks.openProjectArchive.mockResolvedValue(true);
+    const onProjectSelected = vi.fn();
+    const { container } = render(<EditorProjectSelectionOverlay onProjectSelected={onProjectSelected} />);
+    expect(screen.getByRole('button', { name: /Import \.msproj/i })).toBeEnabled();
+    const archive = new File(['PK'], 'Gather.msproj');
+    fireEvent.change(container.querySelector('input[accept=".msproj"]')!, { target: { files: [archive] } });
+    await waitFor(() => expect(mocks.openProjectArchive).toHaveBeenCalledWith(archive, expect.any(AbortSignal)));
+    await waitFor(() => expect(onProjectSelected).toHaveBeenCalled());
+  });
+
+  it('offers Import .msproj on the first screen in browser storage too', () => {
+    mocks.resolveProjectRootMode.mockReturnValue('opfs');
+    render(<EditorProjectSelectionOverlay onProjectSelected={() => undefined} />);
+    expect(screen.getByRole('button', { name: /Import \.msproj/i })).toBeEnabled();
   });
 
   it('tells a folder project and its kept temporary copy apart and lists the folder project first', () => {

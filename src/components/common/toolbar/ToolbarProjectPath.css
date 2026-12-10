@@ -59,6 +59,80 @@
     text-overflow: ellipsis;
   }
 
+  .toolbar-project-path-group {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* "Add path": readable button right of the path while no full path is known; its field opens right below. */
+  .toolbar-add-path {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+
+  .toolbar-add-path-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--font-sm);
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toolbar-add-path-button:hover,
+  .toolbar-add-path-button[aria-expanded="true"] {
+    border-style: solid;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .toolbar-add-path-button:focus {
+    outline: none;
+  }
+
+  .toolbar-add-path-button:focus-visible {
+    outline: 2px solid var(--accent-color, #8ab4f8);
+    outline-offset: 1px;
+  }
+
+  /* Same dark glass as the "Where this project is saved" window, in every theme. */
+  .toolbar-add-path-pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 1001;
+    display: flex;
+    width: min(420px, 90vw);
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #1c1e21, #141517);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 12px;
+    text-align: left;
+    transform: translateX(-50%);
+  }
+
+  .toolbar-add-path-pop .save-locations-path-form {
+    margin-top: 0;
+  }
+
   .toolbar-spacer.has-project-path {
     display: flex;
     justify-content: center;
@@ -68,6 +142,10 @@
 
   @media (max-width: 1100px) {
     .toolbar-project-path-parents {
+      display: none;
+    }
+
+    .toolbar-add-path-button > span {
       display: none;
     }
   }

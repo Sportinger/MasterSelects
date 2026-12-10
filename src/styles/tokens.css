@@ -158,6 +158,12 @@
   --credit-gold: var(--gold-300);
   --credit-gold-dim: color-mix(in srgb, var(--gold-300) 14%, transparent);
   --credit-gold-border: color-mix(in srgb, var(--gold-300) 42%, transparent);
+  /* Short status text on the toolbar (Saved chip, cloud upload line): needs attention, failed. */
+  --status-attention: #e7c276;
+  --status-failed: #ff8d8d;
+  /* Text in value fields on --input-bg (inspector numbers, export name), and while a number is being typed. */
+  --input-text: #fff;
+  --input-text-editing: #d7e7fb;
 
   --info: var(--blue-300);
   --info-dim: rgba(96, 165, 250, 0.15);
@@ -379,6 +385,10 @@
   --credit-gold: var(--gold-700);
   --credit-gold-dim: color-mix(in srgb, var(--gold-700) 12%, transparent);
   --credit-gold-border: color-mix(in srgb, var(--gold-700) 40%, transparent);
+  --status-attention: var(--amber-700);
+  --status-failed: var(--danger);
+  --input-text: var(--text-primary);
+  --input-text-editing: var(--text-primary);
 
   /* Backgrounds */
   --bg-primary: #f5f5f5;

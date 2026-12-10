@@ -155,7 +155,7 @@
   height: 2px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.085);
+  background: color-mix(in srgb, var(--credit-gold) 16%, transparent);
 }
 
 .credit-burn-fill {

@@ -13,6 +13,7 @@ import type { SavedDockLayout } from '../../types/dock';
 import { WorkspaceBarBrand } from './WorkspaceBarBrand';
 import { WorkspacePageIcon } from './WorkspacePageIcon';
 import { openPhoneEditor } from './openPhoneEditor';
+import { useBottomSpace } from '../../hooks/useBottomSpace';
 import './WorkspaceBar.css';
 
 function getVisibleLayouts(layouts: SavedDockLayout[]): SavedDockLayout[] {
@@ -104,13 +105,15 @@ export function WorkspaceBar() {
     window.setTimeout(() => setPhoneEditorOpening(false), result.ok ? 4000 : 0);
   };
 
+  const bottomSpace = useBottomSpace('--workspace-bar-space');
+
   const selectLayout = (layoutId: string) => {
     loadSavedLayout(layoutId);
     setMenuOpen(false);
   };
 
   return (
-    <nav aria-label="Workspaces" className="workspace-bar">
+    <nav aria-label="Workspaces" className="workspace-bar" ref={bottomSpace}>
       <WorkspaceBarBrand />
 
       <div aria-label="Favorite workspaces" className="workspace-bar-modes" role="group">

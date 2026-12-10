@@ -4,6 +4,7 @@ import { requestMediaFileAccess, requestMediaSourceRootAccess } from '../mediaSo
 import type { NativeProjectCoreService } from '../core/NativeProjectCoreService';
 import type { ProjectCoreService } from '../core/ProjectCoreService';
 import { directoryHandleExists } from '../core/projectDirectoryPersistence';
+import { allowProjectFolder } from '../core/projectParents';
 import { isProjectFolder } from '../core/projectRootAccess';
 import { rememberPickerIdUsed } from '../pickerMemory';
 import {
@@ -159,21 +160,19 @@ async function openRecentFsaFolder(
   projectHandle: FileSystemDirectoryHandle,
   onMissingFolder?: () => Promise<boolean>,
 ): Promise<boolean> {
-  let permission = await projectHandle.queryPermission({ mode: 'readwrite' });
-  if (permission !== 'granted') {
-    permission = await projectHandle.requestPermission({ mode: 'readwrite' });
-  }
-
-  if (permission !== 'granted') {
+  // Through a remembered parent folder when one holds the project (one prompt for every project inside it),
+  // else the project folder itself, as before.
+  const allowed = await allowProjectFolder(projectHandle, 'readwrite');
+  if (!allowed) {
     throw new Error(`Folder access was not granted for "${recentProject.name}". Retry or use Open existing to reconnect it.`);
   }
-  if (onMissingFolder && !await directoryHandleExists(projectHandle)) return onMissingFolder();
+  if (onMissingFolder && !await directoryHandleExists(allowed)) return onMissingFolder();
   // Media folders and linked files whose handles are gone are skipped; the reconnect dialog offers them.
   await requestMediaSourceRootAccess(recentProject.mediaSourceRootIds ?? []);
   await requestMediaFileAccess(recentProject.mediaFileIds ?? []);
 
   context.activateFsaBackend();
-  const loaded = await context.coreService.loadProject(projectHandle);
+  const loaded = await context.coreService.loadProject(allowed);
   if (!loaded) {
     throw new Error(`"${recentProject.name}" could not be read. Its folder link has been kept; retry or choose its folder with Open existing.`);
   }

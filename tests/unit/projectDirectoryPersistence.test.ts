@@ -23,7 +23,8 @@ describe('FSA project handle persistence', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['parent folder', rememberProjectParent, ['projectsFolder']],
+    // The place is also kept as a parent folder, so the toolbar names it above every project made there.
+    ['parent folder', rememberProjectParent, ['projectsFolder', 'projectParent:']],
     ['last project', rememberLastProject, ['lastProject:', 'lastProject']],
   ] as const)('requests persistent storage before caching the %s handle', async (_label, remember, keyPrefixes) => {
     const callOrder: string[] = [];

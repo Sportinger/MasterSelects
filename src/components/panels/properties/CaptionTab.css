@@ -202,9 +202,9 @@
   margin: -2px 0;
   padding: 1px 20px 1px 6px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--input-border);
   border-radius: 4px;
-  background-color: rgba(0, 0, 0, 0.24);
+  background-color: var(--input-bg);
   color: var(--text-secondary);
   font: inherit;
   font-size: 10px;
@@ -470,8 +470,8 @@
 }
 
 .caption-transcript-range-actions input {
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 4px;
   color: var(--text-primary);
   font: inherit;
@@ -499,7 +499,7 @@
   border: 1px solid var(--accent);
   border-radius: 4px;
   outline: none;
-  background: rgba(0, 0, 0, 0.42);
+  background: var(--input-bg);
   color: var(--text-primary);
   font: inherit;
   font-size: 12px;

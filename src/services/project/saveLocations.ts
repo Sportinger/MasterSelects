@@ -5,7 +5,7 @@
 import type { RepositoryLocation } from './repository/storageWorkerProtocol';
 import type { MetadataPage, RevisionMetadata } from './repository/contracts';
 import type { RepositorySession } from './repository/RepositorySession';
-import { readProjectParent } from './core/projectDirectoryPersistence';
+import { findProjectParent } from './core/projectParents';
 import { Logger } from '../logger';
 
 const log = Logger.create('SaveLocations');
@@ -21,7 +21,17 @@ export interface ProjectPlace {
   /** Known folder levels, outermost first, the project folder last; at most MAX_PATH_LEVELS. Empty in the browser. */
   segments: string[];
   /** How the levels are known, for the tooltip and the docs. */
-  source: 'native-path' | 'picked-folder' | 'picked-folder-in-parent' | 'browser' | 'browser-temporary' | 'browser-recovery';
+  source: 'native-path' | 'entered-path' | 'folder-file' | 'helper-path' | 'picked-folder' | 'picked-folder-in-parent' | 'browser' | 'browser-temporary' | 'browser-recovery';
+  /** The remembered parent folder the levels come from (its key in the browser database), so it can be forgotten. */
+  parentKey?: string;
+  /** The whole path where one is known (native, entered by the user, or from the helper), for the title and Copy path. */
+  fullPath?: string;
+}
+
+/** The levels above a picked project folder, from a remembered parent folder that contains it. */
+export interface ParentLevels {
+  segments: string[];
+  key: string;
 }
 
 /** Splits a native path ("/home/me/Videos/Show" or "C:\\Videos\\Show") into its last levels. */
@@ -35,39 +45,58 @@ export function lastPathSegments(path: string, levels = MAX_PATH_LEVELS): string
  */
 export function projectPlaceOf(
   location: RepositoryLocation,
-  options: { parentSegments?: string[] | null; temporary?: boolean } = {},
+  options: {
+    parent?: ParentLevels | null; enteredPath?: string | null; filePath?: string | null; helperPath?: string | null; temporary?: boolean;
+  } = {},
 ): ProjectPlace {
   if (location.kind === 'native') {
-    return { kind: 'folder', segments: lastPathSegments(location.path), source: 'native-path' };
+    return { kind: 'folder', segments: lastPathSegments(location.path), source: 'native-path', fullPath: location.path };
   }
   if (location.kind === 'fsa') {
-    const inParent = options.parentSegments && options.parentSegments.length > 1;
-    return inParent
-      ? { kind: 'folder', segments: options.parentSegments!.slice(-MAX_PATH_LEVELS), source: 'picked-folder-in-parent' }
+    // Which source wins: the path entered in this browser, the one recorded in the folder (projectPathFile.ts), the
+    // helper's, then a parent folder's levels, then the name.
+    if (options.enteredPath) {
+      return { kind: 'folder', segments: lastPathSegments(options.enteredPath), source: 'entered-path', fullPath: options.enteredPath };
+    }
+    if (options.filePath) {
+      return { kind: 'folder', segments: lastPathSegments(options.filePath), source: 'folder-file', fullPath: options.filePath };
+    }
+    if (options.helperPath) {
+      return { kind: 'folder', segments: lastPathSegments(options.helperPath), source: 'helper-path', fullPath: options.helperPath };
+    }
+    const parent = options.parent && options.parent.segments.length > 1 ? options.parent : null;
+    return parent
+      ? { kind: 'folder', segments: parent.segments.slice(-MAX_PATH_LEVELS), source: 'picked-folder-in-parent', parentKey: parent.key }
       : { kind: 'folder', segments: [location.handle.name], source: 'picked-folder' };
   }
   if (location.path.startsWith('repository-scratch/')) return { kind: 'browser', segments: [], source: 'browser-recovery' };
   return { kind: 'browser', segments: [], source: options.temporary ? 'browser-temporary' : 'browser' };
 }
 
-type ResolvableHandle = FileSystemDirectoryHandle & {
-  resolve?: (possibleDescendant: FileSystemHandle) => Promise<string[] | null>;
-};
-
 /**
- * The remembered projects folder and the levels down to the project folder, only when the browser confirms that
- * the project folder lies inside it. Null when there is no such folder or the browser cannot tell.
+ * The remembered parent folder that names the most levels above the project folder, only when the browser confirms
+ * that the project folder lies inside it. Null when there is no such folder or the browser cannot tell.
  */
-export async function readParentSegments(project: FileSystemDirectoryHandle): Promise<string[] | null> {
+export async function readParentSegments(project: FileSystemDirectoryHandle): Promise<ParentLevels | null> {
   try {
-    const parent = await readProjectParent() as ResolvableHandle | null;
-    if (!parent || parent.kind !== 'directory' || typeof parent.resolve !== 'function') return null;
-    const inside = await parent.resolve(project);
-    return inside && inside.length > 0 ? [parent.name, ...inside] : null;
+    const match = await findProjectParent(project);
+    return match ? { segments: [match.handle.name, ...match.inside], key: match.key } : null;
   } catch (error) {
-    log.debug('Could not tell whether the projects folder holds the open project', error);
+    log.debug('Could not tell whether a remembered parent folder holds the open project', error);
     return null;
   }
+}
+
+/** Whether the path of the open project can be entered: a picked folder whose full path is not known otherwise. */
+export function canAddPath(place: ProjectPlace | null): boolean {
+  return place?.kind === 'folder' && (place.source === 'picked-folder' || place.source === 'picked-folder-in-parent');
+}
+
+/** Whether "Choose parent folder" can name more levels: a picked folder with fewer than MAX_PATH_LEVELS known. */
+export function canChooseParent(place: ProjectPlace | null): boolean {
+  const picker = typeof (globalThis as { showDirectoryPicker?: unknown }).showDirectoryPicker === 'function';
+  const real = !!place?.fullPath;
+  return picker && place?.kind === 'folder' && !real && place.segments.length < MAX_PATH_LEVELS;
 }
 
 /** When the newest saved version of the project was written, from its history; null when it cannot be read. */
