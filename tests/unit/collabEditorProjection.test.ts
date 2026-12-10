@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.unmock('../../src/stores/mediaStore');
 vi.unmock('../../src/services/fileSystemService');
 vi.mock('../../src/stores/mediaStore/init', () => ({ triggerTimelineSave: vi.fn(), establishTimelineCompositionSaveBaseline: vi.fn() }));
+// The text raster of a text clip: a marker that records the words it was drawn with.
+vi.mock('../../src/services/timeline/timelineGeneratedCanvasRuntime', async original => ({
+  ...(await original<object>()),
+  renderTimelineTextCanvasRuntime: vi.fn(({ textProperties }: { textProperties: { text: string } }) => ({ drawn: textProperties.text })),
+}));
 
 import { useTimelineStore } from '../../src/stores/timeline';
 import { useMediaStore } from '../../src/stores/mediaStore';
@@ -155,6 +160,19 @@ describe('changes of other members in the open editor', () => {
   it('updates a composition that is not open', () => {
     remote({ [entityKey('composition', 'project', 'other')]: value => ({ ...value, name: 'Second' }) });
     expect(useMediaStore.getState().compositions.map(item => item.name)).toEqual(['main', 'Second']); expectSavedEqualsShown();
+  });
+  it('draws the text of a text clip again when another person typed in it, so the preview shows the new words', () => {
+    const raster = { drawn: 'Hello' } as unknown as HTMLCanvasElement,
+      text = createMockClip({ id: 't', trackId: 'video-1', file: undefined, name: 'Hello', startTime: 8, duration: 2, outPoint: 2,
+        source: { type: 'text', naturalDuration: 2, textCanvas: raster } as TimelineClip['source'], textProperties: { text: 'Hello', fontSize: 40 } } as Partial<TimelineClip>);
+    shared.close(); cleanup?.();
+    withRepositoryHydration(() => useTimelineStore.setState({ clips: [...timeline().clips, text] }));
+    install();
+    remote({ [key('a')]: value => ({ ...value, startTime: 1 }) });
+    expect(clip('t').source?.textCanvas).toBe(raster);
+    remote({ [key('t')]: value => ({ ...value, textProperties: { ...(value.textProperties as object), text: 'Hello world' } }) });
+    expect(clip('t').textProperties?.text).toBe('Hello world');
+    expect(clip('t').source?.textCanvas).toEqual({ drawn: 'Hello world' });
   });
   it('undoes an own edit in the stores and leaves the edit of the other', async () => {
     timeline().updateClipTransform('a', { opacity: 0.2 }); remote({ [key('b')]: value => ({ ...value, name: 'Theirs' }) });
