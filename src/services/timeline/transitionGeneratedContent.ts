@@ -136,8 +136,8 @@ function matchesPrevious<T extends { id: string }>(
   previous: readonly T[] | undefined,
   isUntouched: (item: T, previous: T) => boolean,
 ): boolean {
-  const match = previous?.find((candidate) => candidate.id === item.id);
-  return match !== undefined && isUntouched(item, match);
+  // Several older revisions may have generated an item with this id.
+  return previous?.some((candidate) => candidate.id === item.id && isUntouched(item, candidate)) ?? false;
 }
 
 /**

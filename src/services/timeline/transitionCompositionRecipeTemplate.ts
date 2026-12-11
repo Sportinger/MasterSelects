@@ -540,21 +540,30 @@ export function buildTransitionTimelineData(input: {
     const transformKeyframes = buildTransformKeyframesFromRecipe(recipe, target, clip, duration);
     const effects = buildEffectMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition));
     const masks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'fitted', input.frameSize);
-    const legacyMasks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'legacy');
+    // What older revisions generated, so an upgrade recognizes stored, untouched items (see
+    // RevealMaskGeometry). Each revision is cut to the segment on its own: their tracks must not mix.
+    const seed = getTransitionSeed(transition);
+    const olderMasks = [
+      buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, seed, 'legacy'),
+      buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, seed, 'stretched', input.frameSize),
+    ].filter((built) => built.masks.length > 0);
     const previousRecipeKeyframes = definition?.previousRecipe ? [
       ...buildOpacityKeyframesFromRecipe(definition.previousRecipe, target, clip.id, duration, clip.transform.opacity),
       ...buildTransformKeyframesFromRecipe(definition.previousRecipe, target, clip, duration),
     ] : [];
-    if (legacyMasks.masks.length > 0 || previousRecipeKeyframes.length > 0) {
-      const legacyClip = { ...clip, masks: [...(clip.masks ?? []), ...legacyMasks.masks] };
+    if (olderMasks.length > 0 || previousRecipeKeyframes.length > 0) {
+      const slice = (olderClipMasks: readonly ClipMask[], keyframes: Keyframe[]) => sliceGeneratedKeyframesForSegment(
+        { ...clip, masks: [...(clip.masks ?? []), ...olderClipMasks] },
+        keyframes,
+        clip.startTime,
+        clip.duration,
+      );
       previousGeneratedContent.set(clip.id, {
-        masks: legacyMasks.masks,
-        keyframes: sliceGeneratedKeyframesForSegment(
-          legacyClip,
-          [...legacyMasks.keyframes, ...previousRecipeKeyframes],
-          clip.startTime,
-          clip.duration,
-        ),
+        masks: olderMasks.flatMap((built) => built.masks),
+        keyframes: [
+          ...olderMasks.flatMap((built) => slice(built.masks, built.keyframes)),
+          ...slice([], previousRecipeKeyframes),
+        ],
       });
     }
     const transitionRecipeBlendWindows = buildTransitionRecipeBlendWindows(recipe, target, duration);

@@ -6,7 +6,8 @@ import { evaluateTransitionMappedAnimation } from '../../src/services/compositio
 import { Logger } from '../../src/services/logger';
 import { hydrateTransitionCompositionTimeline } from '../../src/services/layerBuilder/layerBuilderTransitionComposition';
 import { buildNestedLayerBase } from '../../src/services/layerBuilder/layerBuilderNestedLayers';
-import { buildGenericRevealMask, buildMaskMaterializationFromRecipe } from '../../src/services/timeline/transitionCompositionMasks';
+import { buildGenericRevealMask, buildMaskMaterializationFromRecipe, collapseMaskVertices } from '../../src/services/timeline/transitionCompositionMasks';
+import { getFrameCoverage } from '../../src/services/timeline/transitionCompositionMaskGeometry';
 import { getTransition } from '../../src/transitions';
 import type { Composition } from '../../src/stores/mediaStore';
 import type { CompositionTimelineData, SerializableClip, TimelineClip } from '../../src/types/timeline';
@@ -130,6 +131,24 @@ function storedBefore(current: Composition, editClip: (clip: SerializableClip) =
     ...current,
     transitionComp: { ...current.transitionComp!, templateParamsKey: JSON.stringify({ params: [], revision: [1, 0] }) },
     timelineData: { ...current.timelineData!, clips: current.timelineData!.clips.map(editClip) },
+  };
+}
+
+/**
+ * The incoming clip as an older revision stored it: one reveal mask in `stored`
+ * geometry, keyed only at the segment start (collapsed) and end (the shape).
+ */
+function storedWithGeometry(clip: SerializableClip, stored: NonNullable<SerializableClip['masks']>[number]): SerializableClip {
+  return {
+    ...clip,
+    masks: [stored],
+    keyframes: clip.keyframes
+      ?.filter((keyframe) => !keyframe.pathValue || keyframe.id.endsWith(':start') || keyframe.id.endsWith(':end'))
+      .map((keyframe) => {
+        if (!keyframe.pathValue) return keyframe;
+        const vertices = keyframe.id.endsWith(':end') ? structuredClone(stored.vertices) : collapseMaskVertices(stored.vertices);
+        return { ...keyframe, pathValue: { ...keyframe.pathValue, vertices } };
+      }),
   };
 }
 
@@ -304,17 +323,9 @@ describe('transition composition timing', () => {
     const current = buildComposition('circle-iris');
     const primitive = getTransition('circle-iris')!.recipe.find((candidate) => candidate.kind === 'mask')!;
     // The stored composition as revision 2 wrote it: the oversized circle and its end path keyframe.
-    const oversized = (clip: SerializableClip): SerializableClip => {
-      if (clip.id !== INCOMING_ID) return clip;
-      const legacy = buildGenericRevealMask(clip.masks![0].id, primitive as never, 'legacy');
-      return {
-        ...clip,
-        masks: [legacy],
-        keyframes: clip.keyframes?.map((keyframe) => keyframe.pathValue && keyframe.time > 0
-          ? { ...keyframe, pathValue: { ...keyframe.pathValue, vertices: structuredClone(legacy.vertices) } }
-          : keyframe),
-      };
-    };
+    const oversized = (clip: SerializableClip): SerializableClip => (clip.id === INCOMING_ID
+      ? storedWithGeometry(clip, buildGenericRevealMask(clip.masks![0].id, primitive as never, 'legacy'))
+      : clip);
     const stale = storedBefore(current, oversized);
     expect(maskSpanX(masksAt(clipById(stale.timelineData!, INCOMING_ID), 1)[0])[1]).toBeGreaterThan(2.5);
     Logger.clear();
@@ -331,6 +342,71 @@ describe('transition composition timing', () => {
     Logger.clear();
     const kept = buildComposition('circle-iris', undefined, edited);
     expect(clipById(kept.timelineData!, INCOMING_ID).masks?.[0].feather).toBe(5);
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
+  });
+
+  it('Nachtrag 2: iris shapes keep their proportions and a narrow edge relative to the frame at any size', () => {
+    const iris = (type: string, frame: { width: number; height: number }) => {
+      const recipe = getTransition(type)!.recipe;
+      const { masks, keyframes } = buildMaskMaterializationFromRecipe(recipe, 'incoming', 'clip', 1, 0, 'fitted', frame);
+      const half = keyframes.find((keyframe) => keyframe.time === 0.5)!.pathValue!.vertices;
+      // In frame pixels around the center.
+      const px = half.map((vertex) => [(vertex.x - 0.5) * frame.width, (vertex.y - 0.5) * frame.height] as const);
+      return { mask: masks[0], half, px };
+    };
+    for (const frame of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 1080, height: 1920 }]) {
+      const shortSide = Math.min(frame.width, frame.height);
+      for (const type of ['circle-iris', 'diamond-iris', 'cross-iris', 'star-iris']) {
+        const { mask, half } = iris(type, frame);
+        // Edge: a Gaussian of 1.2 % of the short side (13 px at 1080p), not a fixed 80 px.
+        expect(mask.feather / shortSide, `${type} ${frame.width}x${frame.height}`).toBeCloseTo(0.012, 3);
+        // Half the transition reveals half the frame.
+        expect(getFrameCoverage(half.map((vertex) => [vertex.x, vertex.y] as const)), type).toBeCloseTo(0.5, 2);
+      }
+      // A circle is round in pixels, whatever the aspect ratio.
+      const circle = iris('circle-iris', frame).px;
+      const radii = circle.map(([x, y]) => Math.hypot(x, y));
+      expect(Math.min(...radii) / Math.max(...radii)).toBeGreaterThan(0.99);
+      // The star keeps its points: tips 2.5 / 1.05 as far out as the notches, and its blurred edge
+      // (2.5 standard deviations) stays far inside the arms, so the star cannot blur into a disc.
+      const { px: star, mask: starMask } = iris('star-iris', frame);
+      const starRadii = star.map(([x, y]) => Math.hypot(x, y));
+      const inner = Math.min(...starRadii);
+      expect(Math.max(...starRadii) / inner).toBeCloseTo(2.5 / 1.05, 2);
+      expect((2.5 * starMask.feather) / inner).toBeLessThan(0.2);
+    }
+    // Wipe and Barn Door edges keep their 1080p width relative to the frame.
+    const feather = (type: string, frame: { width: number; height: number }) =>
+      buildMaskMaterializationFromRecipe(getTransition(type)!.recipe, 'incoming', 'clip', 1, 0, 'fitted', frame).masks[0].feather;
+    expect(feather('wipe-left', { width: 1920, height: 1080 })).toBe(24);
+    expect(feather('wipe-left', { width: 1280, height: 720 })).toBe(16);
+    expect(feather('barn-door-horizontal', { width: 1920, height: 1080 })).toBe(60);
+    expect(feather('barn-door-horizontal', { width: 1280, height: 720 })).toBe(40);
+    expect(feather('barn-door-horizontal', { width: 1080, height: 1920 })).toBe(60);
+  });
+
+  it('Nachtrag 2: upgrades iris masks stored by revisions 3 and 4 and keeps a mask the user edited', () => {
+    const current = buildComposition('star-iris');
+    const primitive = getTransition('star-iris')!.recipe.find((candidate) => candidate.kind === 'mask')!;
+    const frame = { width: 1920, height: 1080 };
+    const stretched = (clip: SerializableClip): SerializableClip => (clip.id === INCOMING_ID
+      ? storedWithGeometry(clip, buildGenericRevealMask(clip.masks![0].id, primitive as never, 'stretched', frame))
+      : clip);
+    const stale = storedBefore(current, stretched);
+    expect(clipById(stale.timelineData!, INCOMING_ID).masks![0].feather).toBe(80);
+    Logger.clear();
+    const upgraded = clipById(buildComposition('star-iris', undefined, stale).timelineData!, INCOMING_ID);
+    expect(upgraded.masks![0].feather).toBeCloseTo(13, 0);
+    expect(upgraded.keyframes!.filter((keyframe) => keyframe.pathValue).length).toBeGreaterThan(2);
+    expect(Logger.search('generated items edited inside it were kept')).toHaveLength(0);
+
+    const edited = storedBefore(current, (clip) => {
+      const old = stretched(clip);
+      return old.id === INCOMING_ID ? { ...old, masks: [{ ...old.masks![0], feather: 30 }] } : old;
+    });
+    Logger.clear();
+    const kept = buildComposition('star-iris', undefined, edited);
+    expect(clipById(kept.timelineData!, INCOMING_ID).masks?.[0].feather).toBe(30);
     expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
   });
 
