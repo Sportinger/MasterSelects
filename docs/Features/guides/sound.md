@@ -19,20 +19,18 @@ With the Select tool, point at the music clip (zoom in on a short one). A small 
 
 <div class="docs-shot-stage">
 
-![The Audio layout with the Audio Mixer: one strip for the voice track, one for the music track and the Master strip, their meters moving while the film plays](../assets/audio/sound-mixer.webp)
+![The Audio Mixer: one strip for the voice track, one for the music track and the Master strip, with faders and meters moving while the film plays](../assets/audio/sound-mixer.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 291" aria-hidden="true" focusable="false">
 <defs><marker id="sound-mixer-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M425 525 L425 609" marker-end="url(#sound-mixer-arrow)" />
-<circle class="docs-shot-number" cx="425" cy="525" r="18" /><text x="425" y="525" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M59 561 L143 561" marker-end="url(#sound-mixer-arrow)" />
-<circle class="docs-shot-number" cx="59" cy="561" r="18" /><text x="59" y="561" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M233 446 L233 530" marker-end="url(#sound-mixer-arrow)" />
-<circle class="docs-shot-number" cx="233" cy="446" r="18" /><text x="233" y="446" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M22 218 L106 218" marker-end="url(#sound-mixer-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="218" r="18" /><text x="22" y="218" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M221 95 L221 179" marker-end="url(#sound-mixer-arrow)" />
+<circle class="docs-shot-number" cx="221" cy="95" r="18" /><text x="221" y="95" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
-<figcaption>1 — Audio: opens the mixer. 2 — Fader: the level of the whole track. 3 — Meter: how loud it plays.</figcaption>
+<figcaption>The mixer of the Audio layout (Audio in the workspace bar at the bottom). 1 — Fader: the level of the whole track. 2 — Meter: how loud it plays.</figcaption>
 </figure>
 
 Click **Audio** at the bottom of the window. The mixer opens below the timeline, one strip per track. Play the film and drag the **Fader** of the music track down until it sits under the voice; −12 dB is a good start. Watch the **Meter**. Double-click a fader for 0 dB.

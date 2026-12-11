@@ -55,12 +55,8 @@
           "pause": 2500
         }
       ],
-      "crop": "window",
+      "crop": "css:.audio-mixer-console",
       "marks": [
-        {
-          "target": "title:Load Audio",
-          "label": "Audio"
-        },
         {
           "target": "css:.audio-mixer-strip-fader",
           "from": "left",
@@ -73,8 +69,9 @@
           "label": "Meter"
         }
       ],
-      "alt": "The Audio layout with the Audio Mixer: one strip for the voice track, one for the music track and the Master strip, their meters moving while the film plays",
-      "caption": "1 — Audio: opens the mixer. 2 — Fader: the level of the whole track. 3 — Meter: how loud it plays."
+      "alt": "The Audio Mixer: one strip for the voice track, one for the music track and the Master strip, with faders and meters moving while the film plays",
+      "caption": "The mixer of the Audio layout (Audio in the workspace bar at the bottom). 1 — Fader: the level of the whole track. 2 — Meter: how loud it plays.",
+      "pad": 8
     },
     {
       "name": "sound-compressor-picker",
