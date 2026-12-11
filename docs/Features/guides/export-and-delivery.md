@@ -6,7 +6,23 @@ You make the right file for where your film goes next: the show PC, a layer with
 
 Open the **Export** tab on the right. Press **I** where your film starts and **O** where it ends. Open **Range & Summary** and check that it says **In / Out markers**; with **Full timeline**, the export runs as long as the composition.
 
-<!-- picture pending: kind=editor-shot; shows=the Export tab with Range & Summary set to In / Out markers and the In and Out points on the timeline; callouts=1 Export, 2 In / Out markers; state=Video layout, a 14 s film in a 60 s composition, In at 0 s and Out at 14 s, the Export tab open and scrolled to Range & Summary; caption=1 — Export: the tab beside Properties. 2 — In / Out markers: the export ends at your Out point. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The editor with the Export tab open at the right and its Range & Summary section set to In / Out markers; on the timeline the range from In to Out is marked over two clips](../assets/export/delivery-range.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="delivery-range-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M832 125 L832 41" marker-end="url(#delivery-range-arrow)" />
+<circle class="docs-shot-number" cx="832" cy="125" r="18" /><text x="832" y="125" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M720 366 L804 366" marker-end="url(#delivery-range-arrow)" />
+<circle class="docs-shot-number" cx="720" cy="366" r="18" /><text x="720" y="366" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Export: the tab with all export settings. 2 — In / Out markers: only the part between In and Out is exported.</figcaption>
+</figure>
 
 ## 2. For the show PC
 
@@ -18,7 +34,25 @@ A media server or VJ software plays smoothest from files its graphics card unpac
 
 HAP files are large. Copy one to the show PC and play it there before the show.
 
-<!-- picture pending: kind=editor-shot; shows=the Output and Video sections of the Export tab set for HAP; callouts=1 Container, 2 Method, 3 Codec; state=Container .mov, Method HAP GPU, Codec HAP, Same as composition on; caption=1 — Container: .mov. 2 — Method: HAP GPU. 3 — Codec: HAP, HAP Alpha or HAP Q. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Export tab set for a media server: Container .mov, Method HAP GPU and Codec HAP](../assets/export/delivery-hap.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 823" aria-hidden="true" focusable="false">
+<defs><marker id="delivery-hap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M291 233 L207 233" marker-end="url(#delivery-hap-arrow)" />
+<circle class="docs-shot-number" cx="291" cy="233" r="18" /><text x="291" y="233" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M328 267 L244 267" marker-end="url(#delivery-hap-arrow)" />
+<circle class="docs-shot-number" cx="328" cy="267" r="18" /><text x="328" y="267" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M290 361 L206 361" marker-end="url(#delivery-hap-arrow)" />
+<circle class="docs-shot-number" cx="290" cy="361" r="18" /><text x="290" y="361" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Container: .mov. 2 — Method: HAP GPU. 3 — Codec: HAP, HAP Alpha or HAP Q.</figcaption>
+</figure>
 
 ## 3. With a transparent background
 
@@ -30,7 +64,23 @@ For a layer that goes over other pictures, such as a title or a mask, keep the b
 
 Keep the tracks below your layer empty, or nothing stays transparent.
 
-<!-- picture pending: kind=editor-shot; shows=the Video section set for ProRes 4444 with Alpha Channel on; callouts=1 Profile, 2 Alpha Channel; state=Container .mov, Method FFmpeg CPU, FFmpeg loaded, Codec ProRes, Profile ProRes 4444, Alpha Channel on; caption=1 — Profile: ProRes 4444 keeps transparency. 2 — Alpha Channel: on. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Video section of the Export tab with Codec Apple ProRes, Profile ProRes 4444 and Alpha Channel ticked](../assets/export/delivery-prores-alpha.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 807" aria-hidden="true" focusable="false">
+<defs><marker id="delivery-prores-alpha-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M356 387 L272 387" marker-end="url(#delivery-prores-alpha-arrow)" />
+<circle class="docs-shot-number" cx="356" cy="387" r="18" /><text x="356" y="387" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M23 487 L107 487" marker-end="url(#delivery-prores-alpha-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="487" r="18" /><text x="23" y="487" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Profile: ProRes 4444 keeps transparency. 2 — Alpha: Alpha Channel on.</figcaption>
+</figure>
 
 ## 4. For the web
 
@@ -40,7 +90,23 @@ Keep the tracks below your layer empty, or nothing stays transparent.
 
 Keep the browser tab open until the export is done.
 
-<!-- picture pending: kind=editor-shot; shows=the Export button with the expected size and the Bitrate slider; callouts=1 Bitrate, 2 Export; state=Container .mp4, Bitrate 15 Mbps, a 14 s range, the Export button showing the expected size; caption=1 — Bitrate: quality against file size. 2 — Export: starts it and shows the expected size. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Export tab with Container .mp4, the Bitrate slider at 15 Mbps and the Export button showing the expected file size](../assets/export/delivery-web.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 823" aria-hidden="true" focusable="false">
+<defs><marker id="delivery-web-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M543 597 L543 513" marker-end="url(#delivery-web-arrow)" />
+<circle class="docs-shot-number" cx="543" cy="597" r="18" /><text x="543" y="597" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M295 682 L295 766" marker-end="url(#delivery-web-arrow)" />
+<circle class="docs-shot-number" cx="295" cy="682" r="18" /><text x="295" y="682" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Bitrate: quality against file size. 2 — Export: starts it and shows the expected size.</figcaption>
+</figure>
 
 ## 5. As stills
 
@@ -50,7 +116,23 @@ Keep the browser tab open until the export is done.
 
 PNG keeps transparency. For a quick look, right-click a clip and choose **Export Current Frame** (a JPG without transparency).
 
-<!-- picture pending: kind=editor-shot; shows=the Image section of the Export tab; callouts=1 Container, 2 Mode; state=Container .png, Mode Current frame, the playhead on a frame with a title; caption=1 — Container: .png. 2 — Mode: Current frame or Image sequence. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Export tab with Container .png and the Image section with Mode set to Current frame](../assets/export/delivery-still.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 823" aria-hidden="true" focusable="false">
+<defs><marker id="delivery-still-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M288 233 L204 233" marker-end="url(#delivery-still-arrow)" />
+<circle class="docs-shot-number" cx="288" cy="233" r="18" /><text x="288" y="233" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M355 326 L271 326" marker-end="url(#delivery-still-arrow)" />
+<circle class="docs-shot-number" cx="355" cy="326" r="18" /><text x="355" y="326" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Container: .png. 2 — Mode: Current frame or Image sequence.</figcaption>
+</figure>
 
 ## Change it
 
