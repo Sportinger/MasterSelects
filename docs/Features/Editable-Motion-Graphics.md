@@ -19,18 +19,19 @@ goes through the Direct workflow of the editor chat, whichever model (Fast, Medi
 Slow) is selected. The agent composes the registered title, Motion, keyframe and review
 tools, such as `createEditableTitleStack`, `manageEditableHook` and `refineEditableHook`.
 
-The editor also publishes three operations for such a graphic:
+The editor also publishes four operations for such a graphic. Only the kernel Normal Path uses them (in production: **Auto** on the Chat screen); Direct calls `manageEditableHook` and `refineEditableHook` itself.
 
 1. `timeline.hook.preview.v1` reads the revision-bound timeline preflight.
 2. `timeline.hook.commit.v1` creates the complete editable graphic.
-3. `timeline.visual.capture-grid.v1` captures ordered review moments as one grid.
+3. `timeline.hook.refine.commit.v1` changes an existing graphic.
+4. `timeline.visual.capture-grid.v1` captures ordered review moments as one grid.
 
 The editor revalidates and executes every public operation.
 
 ## Native timeline result
 
 A two-line lower third creates four linked visual clips under one stable
-`hookId`:
+`hookId`, inside a new nested composition; the timeline gets one composition clip:
 
 - two native text clips;
 - two native Motion backplate clips; and
@@ -47,8 +48,8 @@ outside the clip duration, and animation that leaves less than 0.5 seconds of
 readable hold. When distance is omitted, the editor uses the full composition
 width or height so the graphic begins outside the frame.
 
-No video, alpha movie, FFmpeg command, or generated Media Pool item is
-created. The user can later change the text, type style, colors, placement,
+No video, alpha movie or FFmpeg render is created; the only new Media panel
+item is that composition. The user can later change the text, type style, colors, placement,
 and animation as ordinary MasterSelects content.
 
 ## Transaction and review behavior
@@ -60,9 +61,10 @@ failure inside that history batch is rolled back to the pre-commit snapshot;
 the handler itself does not compensate partial writes, so callers outside the
 tool batch (direct handler use) must undo themselves.
 
-Temporal review is required because a single still cannot prove an entrance
-or exit. The capture grid shows several timeline times from the actual editor
-renderer in one picture, so the agent can inspect the result and refine it.
+Temporal review matters because a single still cannot prove an entrance
+or exit. On the Normal Path the capture grid shows several timeline times from the actual editor
+renderer in one picture, so the agent can inspect the result and refine it. Direct may
+check with `getFramesAtTimes`, but nothing enforces it.
 
 ## Current boundary and next work
 
