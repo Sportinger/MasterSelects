@@ -327,7 +327,20 @@ async function openLinkedMedia(item: ProjectMedia, current: () => boolean, trust
     }
   }
   if (readMediaEntry(item.id)?.file) return 'open';
-  const [hydrated] = await convertProjectMediaToStore([item], { hydrateFiles: true, deferCacheChecks: true, trustSavedLocation });
+  let [hydrated] = await convertProjectMediaToStore([item], { hydrateFiles: true, deferCacheChecks: true, trustSavedLocation });
+  // Saved without a project path and not under Raw/<name>: look for it by name in the whole project folder.
+  const projectFolder = session ? sessionProjectFolder(session) : null;
+  if (!hydrated?.file && !item.projectPath && projectFolder && current()) {
+    const { findMediaInProjectFolder } = await import('../../load/projectFolderNameSearch');
+    const found = await findMediaInProjectFolder(projectFolder, item);
+    if (found && current() && !readMediaEntry(item.id)?.file) {
+      // Checked already: the next open takes this handle straight away.
+      const { cacheProjectFileHandle } = await import('../../mediaSourceResolver');
+      await cacheProjectFileHandle(item.id, found.handle, true);
+      [hydrated] = await convertProjectMediaToStore([item], { hydrateFiles: true, deferCacheChecks: true, trustSavedLocation: true });
+      if (hydrated?.file) log.info('Found media by name in the project folder', { id: item.id, name: item.name });
+    }
+  }
   if (!hydrated?.file || !current()) return null;
   noteMediaOpened(item);
   return hydrated;

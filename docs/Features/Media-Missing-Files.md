@@ -18,6 +18,10 @@ Chrome does not hand out whole system folders such as Downloads, Documents, Desk
 
 **Only one file?** Double-click it and allow access. If it was moved, use **Relink**. Or import it again: it takes its old place, as long as it is the same file.
 
+**Files somewhere in the project folder?** A file that the project does not know a place for is looked for by name in the whole project folder, subfolders too (for example `Material/`), before it counts as missing. Several files of that name? Only the one with the same size is taken.
+
+**Folder access missing?** That is not a missing file: see [Folder access missing](./Project-Problems.md#folder-access-missing).
+
 ## Why does this happen?
 
 - The file was moved, renamed or deleted.
