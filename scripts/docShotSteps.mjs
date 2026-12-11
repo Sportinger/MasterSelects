@@ -59,6 +59,7 @@
 // labels) of the area searched: a picture is never made without what it should show.
 import fs from 'node:fs';
 import path from 'node:path';
+import { answerFolderPicker } from './docShotBrowser.mjs';
 import { applyEditorTheme, docShotSettings, findMedia, REPO_ROOT } from './docShotSettings.mjs';
 
 /** A target, step or wait that found nothing; `screenshot` is the page at that moment, `area` its text. */
@@ -361,12 +362,7 @@ export const editorTool = (page) => async (name, input = {}) => {
  * Prepares a browser context for throwaway projects: project folders come from the browser's private file
  * system instead of the native picker, and the session does not count as product usage. Call before newPage.
  */
-export async function prepareContext(context, folder = 'docs-shot') {
-  await context.addInitScript((name) => {
-    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
-    Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
-  }, folder);
-}
+export const prepareContext = (context, folder = 'docs-shot') => answerFolderPicker(context, folder);
 
 /** The absolute file of a media name (Effect Lab footage and stills, see docShotSettings.mjs). */
 export function mediaFile(name) {

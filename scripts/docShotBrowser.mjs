@@ -231,14 +231,28 @@ export async function launchDocShotBrowser({ window: size = { width: 1600, heigh
 }
 
 /**
+ * Lets a window-less browser make editor projects: the folder picker (which nobody can answer without a window)
+ * answers with a folder of the context's private file system, and the session does not count as product usage.
+ * Call before the context's first page. docShotPage does it; ui-shot does it through docShotSteps.prepareContext.
+ */
+export async function answerFolderPicker(context, folder = 'docs-shot') {
+  await context.addInitScript((name) => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(name, { create: true });
+    Object.defineProperty(Navigator.prototype, 'doNotTrack', { configurable: true, get: () => '1' });
+  }, folder);
+}
+
+/**
  * A docs browser with one fresh context: { browser, context, page, adapter, close }. `viewport` and
  * `deviceScaleFactor` go to the context; the window is made large enough for the viewport. Further options
- * (acceptDownloads, …) go to browser.newContext.
+ * (acceptDownloads, …) go to browser.newContext. The folder picker is answered (answerFolderPicker), so
+ * "New project" works without a window.
  */
 export async function docShotPage({ viewport = { width: 1600, height: 900 }, deviceScaleFactor = 1, name, contextOptions = {}, ...launch } = {}) {
   const shot = await launchDocShotBrowser({ name, window: { width: Math.max(viewport.width, 800), height: Math.max(viewport.height, 600) }, ...launch });
   try {
     const context = await shot.browser.newContext({ viewport, deviceScaleFactor, acceptDownloads: true, ...contextOptions });
+    await answerFolderPicker(context, name ?? 'docs-shot');
     const page = await context.newPage();
     return { ...shot, context, page };
   } catch (error) {
