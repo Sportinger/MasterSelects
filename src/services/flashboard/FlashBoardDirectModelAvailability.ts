@@ -3,8 +3,9 @@
 // a ChatGPT account", code model_not_found, subreason model_not_in_accessible_catalog). The relay allows
 // every OpenAI model, so the editor only learns it from this error. It becomes one typed error with a
 // readable sentence: the chat moves on to another profile, and the raw provider JSON stays in the log.
+// It is a fact about the server's account, not a failure of the editor: a warning, never an error group
+// (3.7.6 reported it as "Codex Direct model is not available for the server account").
 
-import { reportRuntimeError } from '../diagnostics/diagnosticReporter';
 import { Logger } from '../logger';
 import { resolveDirectModelProfile, type DirectModelProfileId } from './FlashBoardDirectModelProfile';
 
@@ -38,31 +39,17 @@ export function isDirectModelUnavailableError(error: unknown): error is DirectMo
   return error instanceof DirectModelUnavailableError;
 }
 
-/** Short provider tokens worth counting (code, subreason); never free text from the answer. */
+/** Short provider tokens (code, subreason); never free text from the answer. */
 function providerTokens(rawText: string): string[] {
   return [...new Set(rawText.match(/\bmodel_not_found\b|\bmodel_not_in_accessible_catalog\b|\binvalid_request_error\b/gi) ?? [])]
     .map(token => token.toLowerCase());
 }
 
-/**
- * Turns the raw provider answer into the typed error. Production counts it as one diagnostic per profile
- * (fixed message, profile, model and provider codes; never the prompt or the raw answer).
- */
-export function directModelUnavailableError(
-  profileId: DirectModelProfileId,
-  rawText: string,
-  isDevelopment: boolean = import.meta.env.DEV,
-): DirectModelUnavailableError {
+/** Turns the raw provider answer into the typed error; the warning names model, profile and provider codes. */
+export function directModelUnavailableError(profileId: DirectModelProfileId, rawText: string): DirectModelUnavailableError {
   const error = new DirectModelUnavailableError(profileId);
-  log.warn(`${error.message} The run moves on to another profile if one is left.`, rawText.slice(0, 600));
-  if (!isDevelopment) {
-    reportRuntimeError({
-      component: 'direct-codex',
-      errorName: 'DirectModelUnavailable',
-      extra: { model: error.model, profile: profileId, provider: providerTokens(rawText).join(',') },
-      message: 'Codex Direct model is not available for the server account',
-      stage: 'direct_model',
-    });
-  }
+  log.warn(`${error.message} The run moves on to another profile if one is left.`, {
+    model: error.model, profile: profileId, provider: providerTokens(rawText).join(','), answer: rawText.slice(0, 600),
+  });
   return error;
 }

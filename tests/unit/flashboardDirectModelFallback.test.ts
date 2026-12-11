@@ -23,6 +23,7 @@ import {
 } from '../../src/components/panels/flashboard/flashBoardDirectModelFallback';
 import type { FlashBoardChatAgentMode } from '../../src/services/flashboard/FlashBoardChatService';
 import { HostedChatAccessError } from '../../src/services/flashboard/hostedChatAccess';
+import { Logger } from '../../src/services/logger';
 
 /** What production 3.7.1 answered a guest on Slow, as the app-server forwards it. */
 const PRODUCTION_ERROR = JSON.stringify({
@@ -94,8 +95,13 @@ describe('Direct model the server account cannot run', () => {
     expect(isDirectModelNotAvailableText('Rate limit reached for model gpt-5.6-sol.')).toBe(false);
   });
 
-  it('turns the raw provider JSON into one readable sentence, clears the reload snapshot and counts one diagnostic without the prompt', async () => {
+  // Production 3.7.6: the missing model arrived as the error group "Codex Direct model is not available for the
+  // server account". It is the server account's catalogue, not an editor failure: a warning, no error report.
+  it('turns the raw provider JSON into one readable sentence, clears the reload snapshot and reports no error', async () => {
     vi.stubEnv('DEV', false);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    Logger.enable('FlashBoardDirectModelAvailability');
+    Logger.clear();
     const server = installAccountWithoutModel();
     const failure = await sendDirectCodexChat({
       agentPath: 'direct-codex', conversationRef: `model-${Math.random()}`, directModelProfile: 'codex',
@@ -106,20 +112,13 @@ describe('Direct model the server account cannot run', () => {
     expect((failure as Error).message).not.toMatch(/[{}]|invalid_request_error/);
     expect(server.turnStarts[0]).toMatchObject({ model: 'gpt-5.6-sol' });
     expect(hasDirectCodexReloadSnapshot('assistant-1')).toBe(false);
-    expect(diagnostics.reportRuntimeError).toHaveBeenCalledOnce();
-    const [report] = diagnostics.reportRuntimeError.mock.calls[0];
-    expect(report).toMatchObject({ component: 'direct-codex', errorName: 'DirectModelUnavailable', stage: 'direct_model',
-      extra: { model: 'gpt-5.6-sol', profile: 'codex', provider: 'invalid_request_error,model_not_found,model_not_in_accessible_catalog' } });
-    expect(JSON.stringify(report)).not.toContain(PROMPT);
-    expect(JSON.stringify(report)).not.toContain('ChatGPT account');
-  });
-
-  it('development builds report nothing', async () => {
-    vi.stubEnv('DEV', true);
-    installAccountWithoutModel();
-    await expect(sendDirectCodexChat({ agentPath: 'direct-codex', conversationRef: `dev-${Math.random()}`, directModelProfile: 'codex',
-      model: 'm', prompt: PROMPT, provider: 'kie', temperature: 0.2 })).rejects.toBeInstanceOf(DirectModelUnavailableError);
     expect(diagnostics.reportRuntimeError).not.toHaveBeenCalled();
+    expect(Logger.getBuffer('ERROR')).toEqual([]);
+    const warning = Logger.getBuffer('WARN').find(entry => entry.module === 'FlashBoardDirectModelAvailability');
+    expect(warning?.data).toMatchObject({ model: 'gpt-5.6-sol', profile: 'codex',
+      provider: 'invalid_request_error,model_not_found,model_not_in_accessible_catalog' });
+    expect(JSON.stringify(warning)).not.toContain(PROMPT);
+    warn.mockRestore();
   });
 });
 
