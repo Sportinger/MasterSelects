@@ -1,0 +1,188 @@
+{
+  "out": "docs/Features/assets/timeline",
+  "page": "guides/play-scrub-loop.md",
+  "shots": [
+    {
+      "name": "transport-play-stop",
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            3
+          ]
+        }
+      ],
+      "crop": [
+        "panel:Preview >> aria:Set In point at playhead",
+        "panel:Preview >> aria:Enable loop"
+      ],
+      "pad": 10,
+      "layout": "detail",
+      "marks": [
+        {
+          "target": "panel:Preview >> aria:Play",
+          "from": "above",
+          "label": "Play"
+        },
+        {
+          "target": "panel:Preview >> aria:Stop",
+          "from": "below",
+          "label": "Stop"
+        }
+      ],
+      "alt": "The playback buttons below the preview: In point, previous edit, previous frame, Stop, Play, next frame, next edit, Out point and Loop",
+      "caption": "1 — Play: plays and pauses. 2 — Stop: back to the start."
+    },
+    {
+      "name": "transport-frames-edits",
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            6
+          ]
+        }
+      ],
+      "crop": [
+        "panel:Preview >> aria:Set In point at playhead",
+        "panel:Preview >> aria:Enable loop"
+      ],
+      "pad": 10,
+      "layout": "detail",
+      "marks": [
+        {
+          "target": "panel:Preview >> aria:Previous frame",
+          "from": "above",
+          "label": "Previous frame"
+        },
+        {
+          "target": "panel:Preview >> aria:Next frame",
+          "from": "above",
+          "label": "Next frame"
+        },
+        {
+          "target": "panel:Preview >> aria:Previous edit",
+          "from": "below",
+          "label": "Previous edit"
+        },
+        {
+          "target": "panel:Preview >> aria:Next edit",
+          "from": "below",
+          "label": "Next edit"
+        }
+      ],
+      "alt": "The playback buttons below the preview with the frame steps and the edit jumps",
+      "caption": "1 — Previous frame. 2 — Next frame. 3 — Previous edit: the cut before. 4 — Next edit: the cut after."
+    },
+    {
+      "name": "in-out-loop",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            4
+          ]
+        },
+        {
+          "key": "i"
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            9
+          ]
+        },
+        {
+          "key": "o"
+        },
+        {
+          "key": "Shift+L"
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            6.5
+          ]
+        },
+        {
+          "wait": "aria:Disable loop"
+        }
+      ],
+      "crop": [
+        "panel:Preview",
+        "css:.out-marker .marker-flag",
+        "css:.track-header"
+      ],
+      "marks": [
+        {
+          "target": "css:.in-marker .marker-flag",
+          "from": "below",
+          "label": "In point"
+        },
+        {
+          "target": "css:.out-marker .marker-flag",
+          "from": "below",
+          "label": "Out point"
+        },
+        {
+          "target": "panel:Preview >> aria:Disable loop",
+          "from": "right",
+          "label": "Loop"
+        }
+      ],
+      "alt": "In point at 4 s and Out point at 9 s in the timeline ruler around the cut between two shots; the Loop button below the preview is lit",
+      "caption": "1 — In point: the start of the part. 2 — Out point: its end. 3 — Loop: plays it again and again."
+    }
+  ]
+}
