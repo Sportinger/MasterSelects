@@ -77,7 +77,10 @@ Text in braces that is none of these stays as you typed it.
 
 **Value** appears in the Content section. Give it keyframes from 0 to 100, and the number counts up. **Follow** lets another clip drive it instead: pick a clip, then its **Property**, for example the **Speed** of a video during a speed ramp, its opacity or its position. The own Value row then hides. If the followed clip is deleted, the text prints its own Value again and Follow shows **Missing clip**; choose **None (own keyframes)** to get the Value row back.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a text clip "Speed {value:2}x" printing the changing speed of a video clip during a speed ramp; callouts=; state=video clip with speed keys 1 → 0.3 → 1, text clip above with Follow set to that video and Property Speed; caption=The text follows the video's Speed while it ramps down and up again. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/text/text-speed-value.mp4" poster="assets/text/text-speed-value.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The dancer turning while the shot slows down and speeds up again; a white line at the bottom reads Speed 1.00x, falls to 0.30x and climbs back to 1.00x"></video>
+<figcaption>The text follows the video's Speed while it ramps down and up again.</figcaption>
+</figure>
 
 ## In a shared project
 

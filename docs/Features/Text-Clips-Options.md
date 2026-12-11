@@ -100,7 +100,10 @@ Writes the text on, letter by letter. Key **Reveal** from 0 to 1 and the words a
 
 **Cursor** – for Typewriter and Decode: **Block** shows a block cursor at the end of the written text. Default **Off**.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the four reveal modes writing "Summer Nights" on, in a 2 × 2 grid labelled Typewriter, Decode, Fade, Rise; callouts=; state=four text clips with Reveal keyed 0 → 1 over 2 s, Reveal Spread 3, Cursor Block for Typewriter and Decode; caption=Typewriter, Decode, Fade and Rise with Reveal running from 0 to 1. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/text/text-reveal-modes.mp4" poster="assets/text/text-reveal-modes.webp" width="966" height="398" autoplay muted loop playsinline preload="none" aria-label="Four black cells, each writing the white words Summer Nights on: Typewriter adds the letters one by one behind a block cursor, Decode scrambles them into place, Fade fades them in with a soft edge, Rise lifts them up as they fade in"></video>
+<figcaption>Typewriter, Decode, Fade and Rise with Reveal running from 0 to 1.</figcaption>
+</figure>
 
 ### Shadow
 

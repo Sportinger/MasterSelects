@@ -1,0 +1,429 @@
+{
+ "note": "Text and caption clips taken over from docs-text-motion (#2874). Transcript words are set by hand: the test footage has no speech.",
+ "out": "docs/Features/assets/text",
+ "clips": [
+  {
+   "name": "text-reveal-modes",
+   "page": "Text-Clips-Options.md",
+   "kind": "variant-grid",
+   "sources": [
+    "black_1080_10s.mp4"
+   ],
+   "setup": [
+    {
+     "place": "black_1080_10s.mp4",
+     "start": 0,
+     "duration": 3
+    }
+   ],
+   "variants": [
+    {
+     "label": "Typewriter",
+     "setup": [
+      {
+       "tool": "createTextClip",
+       "args": {
+        "text": "Summer Nights",
+        "startTime": 0,
+        "duration": 3,
+        "fontSize": 190,
+        "color": "#ffffff",
+        "revealMode": "typewriter",
+        "revealSpread": 3,
+        "reveal": 0,
+        "revealCursor": true,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+       }
+      },
+      {
+       "tool": "addKeyframe",
+       "args": {
+        "clipId": "$last",
+        "keys": {
+         "text.reveal": [
+          [
+           0.3,
+           0
+          ],
+          [
+           2.3,
+           1
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Decode",
+     "setup": [
+      {
+       "tool": "createTextClip",
+       "args": {
+        "text": "Summer Nights",
+        "startTime": 0,
+        "duration": 3,
+        "fontSize": 190,
+        "color": "#ffffff",
+        "revealMode": "decode",
+        "revealSpread": 3,
+        "reveal": 0,
+        "revealCursor": true,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+       }
+      },
+      {
+       "tool": "addKeyframe",
+       "args": {
+        "clipId": "$last",
+        "keys": {
+         "text.reveal": [
+          [
+           0.3,
+           0
+          ],
+          [
+           2.3,
+           1
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Fade",
+     "setup": [
+      {
+       "tool": "createTextClip",
+       "args": {
+        "text": "Summer Nights",
+        "startTime": 0,
+        "duration": 3,
+        "fontSize": 190,
+        "color": "#ffffff",
+        "revealMode": "fade",
+        "revealSpread": 3,
+        "reveal": 0,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+       }
+      },
+      {
+       "tool": "addKeyframe",
+       "args": {
+        "clipId": "$last",
+        "keys": {
+         "text.reveal": [
+          [
+           0.3,
+           0
+          ],
+          [
+           2.3,
+           1
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Rise",
+     "setup": [
+      {
+       "tool": "createTextClip",
+       "args": {
+        "text": "Summer Nights",
+        "startTime": 0,
+        "duration": 3,
+        "fontSize": 190,
+        "color": "#ffffff",
+        "revealMode": "rise",
+        "revealSpread": 3,
+        "reveal": 0,
+        "textAlign": "center",
+        "verticalAlign": "middle"
+       }
+      },
+      {
+       "tool": "addKeyframe",
+       "args": {
+        "clipId": "$last",
+        "keys": {
+         "text.reveal": [
+          [
+           0.3,
+           0
+          ],
+          [
+           2.3,
+           1
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "range": [
+    0,
+    3
+   ],
+   "loop": 0.4,
+   "columns": 2,
+   "cellWidth": 480,
+   "labels": true,
+   "alt": "Four black cells, each writing the white words Summer Nights on: Typewriter adds the letters one by one behind a block cursor, Decode scrambles them into place, Fade fades them in with a soft edge, Rise lifts them up as they fade in",
+   "caption": "Typewriter, Decode, Fade and Rise with Reveal running from 0 to 1.",
+   "crop": [
+    160,
+    300,
+    1600,
+    480
+   ]
+  },
+  {
+   "name": "text-speed-value",
+   "page": "Text-Clips.md",
+   "kind": "loop",
+   "sources": [
+    "dancer_stage_motion.mp4"
+   ],
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addKeyframe",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "keys": {
+       "speed": [
+        [
+         0,
+         1
+        ],
+        [
+         1.5,
+         0.3,
+         "ease-in-out"
+        ],
+        [
+         3.5,
+         1,
+         "ease-in-out"
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "tool": "createTextClip",
+     "args": {
+      "text": "Speed {value:2}x",
+      "startTime": 0,
+      "duration": 6,
+      "fontSize": 110,
+      "fontWeight": 700,
+      "color": "#ffffff",
+      "verticalAlign": "bottom",
+      "boxEnabled": true,
+      "boxX": 0,
+      "boxY": 760,
+      "boxWidth": 1920,
+      "boxHeight": 220,
+      "shadowEnabled": true,
+      "valueLink": {
+       "clipId": "$clip:dancer_stage_motion.mp4",
+       "property": "speed"
+      }
+     }
+    }
+   ],
+   "range": [
+    0,
+    5
+   ],
+   "width": 960,
+   "loop": 0.4,
+   "alt": "The dancer turning while the shot slows down and speeds up again; a white line at the bottom reads Speed 1.00x, falls to 0.30x and climbs back to 1.00x",
+   "caption": "The text follows the video's Speed while it ramps down and up again."
+  },
+  {
+   "name": "caption-highlight-styles",
+   "page": "Captions.md",
+   "kind": "variant-grid",
+   "sources": [
+    "dancer_stage_motion.mp4"
+   ],
+   "setup": [
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "trackId": null,
+      "startTime": 0,
+      "inPoint": 0,
+      "outPoint": 6,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "setClipTranscript",
+     "args": {
+      "clipId": "$clip:dancer_stage_motion.mp4",
+      "words": [
+       {
+        "text": "I",
+        "start": 0.3,
+        "end": 0.48
+       },
+       {
+        "text": "was",
+        "start": 0.5,
+        "end": 0.78
+       },
+       {
+        "text": "there",
+        "start": 0.8,
+        "end": 1.18
+       },
+       {
+        "text": "before",
+        "start": 1.2,
+        "end": 1.58
+       },
+       {
+        "text": "the",
+        "start": 1.6,
+        "end": 1.78
+       },
+       {
+        "text": "music",
+        "start": 1.8,
+        "end": 2.28
+       },
+       {
+        "text": "started,",
+        "start": 2.3,
+        "end": 2.78
+       },
+       {
+        "text": "and",
+        "start": 3.0,
+        "end": 3.2
+       },
+       {
+        "text": "I",
+        "start": 3.22,
+        "end": 3.36
+       },
+       {
+        "text": "stayed",
+        "start": 3.4,
+        "end": 3.8
+       },
+       {
+        "text": "until",
+        "start": 3.85,
+        "end": 4.2
+       },
+       {
+        "text": "the",
+        "start": 4.22,
+        "end": 4.36
+       },
+       {
+        "text": "very",
+        "start": 4.4,
+        "end": 4.7
+       },
+       {
+        "text": "end.",
+        "start": 4.75,
+        "end": 5.3
+       }
+      ]
+     }
+    }
+   ],
+   "variants": [
+    {
+     "label": "Color",
+     "setup": [
+      {
+       "tool": "createCaptionClip",
+       "args": {
+        "sourceClipId": "$clip:dancer_stage_motion.mp4",
+        "highlight": {
+         "enabled": true,
+         "mode": "active-word",
+         "style": "text"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Background",
+     "setup": [
+      {
+       "tool": "createCaptionClip",
+       "args": {
+        "sourceClipId": "$clip:dancer_stage_motion.mp4",
+        "highlight": {
+         "enabled": true,
+         "mode": "active-word",
+         "style": "background"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Underline",
+     "setup": [
+      {
+       "tool": "createCaptionClip",
+       "args": {
+        "sourceClipId": "$clip:dancer_stage_motion.mp4",
+        "highlight": {
+         "enabled": true,
+         "mode": "active-word",
+         "style": "underline"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "at": 1.0,
+   "columns": 3,
+   "cellWidth": 520,
+   "crop": [
+    420,
+    700,
+    1080,
+    330
+   ],
+   "labels": true,
+   "alt": "The same caption I was there before the three times over the dancer; the word there is lit up: in yellow, on a box behind it, and with a line under it",
+   "caption": "Color, Background and Underline on the same word."
+  }
+ ]
+}

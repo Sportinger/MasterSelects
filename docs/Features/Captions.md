@@ -63,7 +63,12 @@ The font, size, colour, outline and the text box, as in the [Text tab](./Text-Cl
 
 **Scale** – makes the lit word grow a little; **Peak** sets how much, 100 to 300 %, default 118 %. Off at first.
 
-<!-- picture pending: kind=compare; shows=the same caption with the highlight styles Color, Background and Underline side by side; callouts=; state=one caption frame, Word highlight on, Timing Current, three styles; caption=Color, Background and Underline on the same word. -->
+<figure class="docs-shot">
+
+![The same caption I was there before the three times over the dancer; the word there is lit up: in yellow, on a box behind it, and with a line under it](assets/text/caption-highlight-styles.webp)
+
+<figcaption>Color, Background and Underline on the same word.</figcaption>
+</figure>
 
 ## Limits
 
