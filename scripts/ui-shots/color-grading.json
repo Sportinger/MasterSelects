@@ -1,0 +1,346 @@
+{
+ "out": "docs/Features/assets/color",
+ "shots": [
+  {
+   "name": "grade-workspace",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 4
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 8,
+     "in": 2,
+     "duration": 4
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clips=T.getState().clips.filter(c=>['video','image'].includes(c.source?.type));\nfor (const c of clips){ const r=await window.aiTools.execute('addEffect',{clipId:c.id,effectType:'levels',params:args}); if(!r?.success) throw new Error('addEffect '+JSON.stringify(r)); T.getState().ensureColorCorrection(c.id); T.getState().setColorCorrectionStackIndex(c.id,1);}\nreturn clips.length;",
+     "args": {
+      "inputBlack": 0,
+      "inputWhite": 1,
+      "gamma": 1.5,
+      "outputBlack": 0.22,
+      "outputWhite": 0.7
+     }
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 0,
+      "time": 2
+     }
+    },
+    {
+     "wait": "tab:Color Controls"
+    },
+    {
+     "waitPainted": "panel:Scopes >> css:.scopes-panel-content",
+     "min": 0.05
+    },
+    {
+     "click": "panel:Scopes >> css:.scope-type-selector-trigger"
+    },
+    {
+     "click": "role:menuitemradio:Waveform"
+    }
+   ],
+   "crop": "window",
+   "marks": [
+    {
+     "target": "css:.workspace-bar-mode.active",
+     "label": "Color in the workspace bar"
+    },
+    {
+     "target": "tab:Clips",
+     "label": "Clips: one tile per shot"
+    },
+    {
+     "target": "tab:Color Controls",
+     "label": "Color Controls"
+    },
+    {
+     "target": "tab:Scopes",
+     "label": "Scopes"
+    }
+   ],
+   "alt": "The Color workspace with a flat stage shot in the Preview, three tiles in Clips, the Mini Timeline, Color Controls on Primaries and Scopes on Waveform",
+   "caption": "1 — Color in the workspace bar. 2 — Clips: one tile per shot. 3 — Color Controls. 4 — Scopes."
+  },
+  {
+   "name": "grade-waveform-flat",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 4
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 8,
+     "in": 2,
+     "duration": 4
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clips=T.getState().clips.filter(c=>['video','image'].includes(c.source?.type));\nfor (const c of clips){ const r=await window.aiTools.execute('addEffect',{clipId:c.id,effectType:'levels',params:args}); if(!r?.success) throw new Error('addEffect '+JSON.stringify(r)); T.getState().ensureColorCorrection(c.id); T.getState().setColorCorrectionStackIndex(c.id,1);}\nreturn clips.length;",
+     "args": {
+      "inputBlack": 0,
+      "inputWhite": 1,
+      "gamma": 1.5,
+      "outputBlack": 0.22,
+      "outputWhite": 0.7
+     }
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 0,
+      "time": 2
+     }
+    },
+    {
+     "waitPainted": "panel:Scopes >> css:.scopes-panel-content",
+     "min": 0.05
+    },
+    {
+     "click": "panel:Scopes >> css:.scope-type-selector-trigger"
+    },
+    {
+     "click": "role:menuitemradio:Waveform"
+    }
+   ],
+   "crop": "panel:Scopes",
+   "pad": 0,
+   "marks": [
+    {
+     "target": "css:.scopes-panel-content",
+     "label": "Waveform: the ungraded shot uses only the middle"
+    }
+   ],
+   "alt": "The Waveform of the flat ungraded stage shot, its trace bunched in the middle of the height",
+   "caption": "1 — Waveform: the ungraded shot uses only the middle."
+  },
+  {
+   "name": "grade-temp-parade",
+   "viewport": {
+    "width": 1600,
+    "height": 1250
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 4
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 8,
+     "in": 2,
+     "duration": 4
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clips=T.getState().clips.filter(c=>['video','image'].includes(c.source?.type));\nfor (const c of clips){ const r=await window.aiTools.execute('addEffect',{clipId:c.id,effectType:'levels',params:args}); if(!r?.success) throw new Error('addEffect '+JSON.stringify(r)); T.getState().ensureColorCorrection(c.id); T.getState().setColorCorrectionStackIndex(c.id,1);}\nreturn clips.length;",
+     "args": {
+      "inputBlack": 0,
+      "inputWhite": 1,
+      "gamma": 1.5,
+      "outputBlack": 0.22,
+      "outputWhite": 0.7
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "liftY": -0.28,
+        "gainY": 1.9,
+        "temperature": 0.15
+       }
+      }
+     ]
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 0,
+      "time": 2
+     }
+    },
+    {
+     "waitPainted": "panel:Scopes >> css:.scopes-panel-content",
+     "min": 0.05
+    },
+    {
+     "click": "panel:Scopes >> css:.scope-type-selector-trigger"
+    },
+    {
+     "click": "role:menuitemradio:Parade"
+    }
+   ],
+   "crop": [
+    "panel:Color Controls",
+    "panel:Scopes"
+   ],
+   "marks": [
+    {
+     "target": "panel:Color Controls >> text:Temp",
+     "from": "above",
+     "label": "Temp: warmer or cooler"
+    },
+    {
+     "target": "panel:Scopes >> css:.scope-type-selector-trigger",
+     "from": "left",
+     "label": "Parade: red, green and blue side by side"
+    }
+   ],
+   "alt": "Primaries with Temp at 15 next to the Parade, the red trace a little higher than the blue",
+   "caption": "1 — Temp: warmer or cooler. 2 — Parade: red, green and blue side by side."
+  },
+  {
+   "name": "grade-wipe",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 4
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 8,
+     "in": 2,
+     "duration": 4
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clips=T.getState().clips.filter(c=>['video','image'].includes(c.source?.type));\nfor (const c of clips){ const r=await window.aiTools.execute('addEffect',{clipId:c.id,effectType:'levels',params:args}); if(!r?.success) throw new Error('addEffect '+JSON.stringify(r)); T.getState().ensureColorCorrection(c.id); T.getState().setColorCorrectionStackIndex(c.id,1);}\nreturn clips.length;",
+     "args": {
+      "inputBlack": 0,
+      "inputWhite": 1,
+      "gamma": 1.5,
+      "outputBlack": 0.22,
+      "outputWhite": 0.7
+     }
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "liftY": -0.28,
+        "gainY": 1.9,
+        "temperature": 0.15
+       }
+      }
+     ]
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 0,
+      "time": 2
+     }
+    },
+    {
+     "script": "const {captureColorReference}=await docShot.importApp('/src/services/colorGrades/colorReference.ts');\nconst ok=await captureColorReference({time:args.time,label:args.label});\nif(!ok) throw new Error('reference capture failed');\nreturn ok;",
+     "args": {
+      "time": 2,
+      "label": "dancer_stage_motion.mp4"
+     }
+    },
+    {
+     "layout": "factory-color"
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nconst clip=T.getState().clips.find(c=>Math.abs(c.startTime-args.at)<0.01 && ['video','image'].includes(c.source?.type));\nif(!clip) throw new Error('no clip at '+args.at);\nawait window.aiTools.execute('selectClips',{clipIds:[clip.id]});\nawait window.aiTools.execute('setPlayhead',{time:args.time});\nreturn clip.id;",
+     "args": {
+      "at": 4,
+      "time": 6
+     }
+    },
+    {
+     "wait": "Wipe"
+    },
+    {
+     "waitPainted": "preview:0.75,0.5",
+     "min": 0.05
+    }
+   ],
+   "crop": "preview",
+   "marks": [
+    {
+     "target": "role:toolbar:Color reference >> text:Wipe",
+     "label": "Wipe: reference and live picture, split by a line",
+     "from": "below"
+    },
+    {
+     "target": "role:toolbar:Color reference >> text:Side by side",
+     "label": "Side by side",
+     "from": "below"
+    }
+   ],
+   "alt": "The Preview in Wipe mode: the graded dancer shot left of the line, the ungraded opera house shot right of it, the reference bar at the top",
+   "caption": "1 — Wipe: reference and live picture, split by a line. 2 — Side by side.",
+   "settle": 1200
+  }
+ ]
+}
