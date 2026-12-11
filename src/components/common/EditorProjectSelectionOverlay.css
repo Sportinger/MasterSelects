@@ -1,7 +1,9 @@
 @layer overlays {
 .editor-project-backdrop {
   align-items: center;
-  animation: editor-project-backdrop-in 200ms ease-out both;
+  /* backwards, not both: a held opacity animation makes the backdrop a Backdrop Root and the dialog glass
+     would blur nothing (U8). */
+  animation: editor-project-backdrop-in 200ms ease-out backwards;
   background: transparent;
   display: flex;
   inset: 0;
