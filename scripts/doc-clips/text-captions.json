@@ -619,6 +619,14 @@
    "alt": "Screen recording: the caption We sang there songs until the very end. sits over the paused dancer; the pointer double-clicks the word there, a small field opens on it, their is typed, Enter is pressed and the caption repaints as We sang their songs",
    "caption": "Double-click a word in the preview, type, Enter.",
    "blocked": "Product bug K22: the preview word field selects its whole text again after every keystroke (CaptionWordPreviewEditor focus effect runs on each draft change), so typing their saves only r."
+  },
+  {
+   "name": "rive-states",
+   "page": "Vector-Animation.md",
+   "kind": "loop",
+   "blocked": "No Rive file: the repository and tests/browser/effect-lab hold no .riv file, and downloading one is not allowed for docs pictures (claude #2576).",
+   "alt": "A Rive button changing from idle to hover to pressed at three state keyframes",
+   "caption": "Three state keys switch the button from idle to hover to pressed."
   }
  ]
 }

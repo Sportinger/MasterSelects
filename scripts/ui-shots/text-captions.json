@@ -160,6 +160,13 @@
    ],
    "alt": "The editor with the dancer on stage and a two-line caption I was there before the music started, and at the bottom of the Preview, the word there in yellow; a Captions clip on Video 2 above the dancer clip; Properties shows the Captions tab with the Transcript words, Caption layout, the folded Text section, Caption background and Word highlight",
    "caption": "1 — Transcript: every word, click to jump there. 2 — Caption layout: how many words and lines. 3 — Caption background: a box behind the words. 4 — Word highlight: how the spoken word stands out."
+  },
+  {
+   "name": "rive-tab",
+   "page": "Vector-Animation.md",
+   "blocked": "No Rive file: the repository and tests/browser/effect-lab hold no .riv file, and downloading one is not allowed for docs pictures (claude #2576).",
+   "alt": "A Rive character clip over footage with the Rive tab open in Properties",
+   "caption": "1 — Loop. 2 — Mode. 3 — State Machine. 4 — Data Binding."
   }
  ]
 }

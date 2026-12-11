@@ -32,7 +32,7 @@ The top of the tab shows the clip's name, the animation's size and its frame rat
 
 **Animation** – which animation plays, when the file has several.
 
-**Resolution** – the size in pixels the animation is drawn at, from 16 to 8192 per side; a value outside that range falls back to the file's size. It starts at the file's own size. **1:1**, on at first, gives both sides the value you type, so the size becomes square; switch it off to set width and height apart. **Original** goes back to the file's size. A larger size costs more time per frame.
+**Resolution** – the size in pixels the animation is drawn at, from 16 to 8192 per side; a value outside that range falls back to the file's size. It starts at the file's own size. **1:1**, on at first, gives both sides the value you type, so the size becomes square; a file that is not square then sits in that square as **Fit** says, so with Contain it keeps its shape and leaves empty space at the sides. Switch it off to set width and height apart. **Original** goes back to the file's size. A larger size costs more time per frame.
 
 ### State Machine
 
