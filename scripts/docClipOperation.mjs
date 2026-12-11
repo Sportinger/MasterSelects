@@ -68,6 +68,12 @@ export function stepRunner(page, { mouse, ctx }) {
     if (step.dblclick) return mouse.press(step.dblclick, { ...options, dblclick: true });
     if (step.rightclick) return mouse.press(step.rightclick, { ...options, button: 'right' });
     if (step.click) return step.button || step.modifiers || step.label || step.count === 2 ? mouse.press(step.click, { ...options, dblclick: step.count === 2 }) : mouse.click(step.click, step);
+    // "by": [dx, dy] drags from the target by that many CSS px (relative controls such as the mask Feather slider,
+    // which follow the pointer's movement, not its place).
+    if ((step.dragFrom ?? step.drag) !== undefined && step.by) {
+      const from = await mouse.locate(step.dragFrom ?? step.drag), [dx, dy = 0] = [step.by].flat();
+      return mouse.dragFrom(step.dragFrom ?? step.drag, `@${Math.round(from.x + dx)},${Math.round(from.y + dy)}`, options);
+    }
     if (step.dragFrom) return mouse.dragFrom(step.dragFrom, step.to, options);
     if (step.drag !== undefined && [step.to].flat().every(value => typeof value === 'number')) return mouse.drag(step.drag, step.to, step);
     if (step.drag !== undefined) return mouse.dragFrom(step.drag, step.to, options);

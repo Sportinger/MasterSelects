@@ -572,6 +572,9 @@ pressed combinations appear as key caps at the bottom.
     at a target and glides through each of the others before letting go. A target is looked up again when the
     pointer reaches it, so a handle that appears on hover is found.
   - `{ "drag": "<row label>", "to": [12, 40] }` moves a slider row through values.
+  - `{ "dragFrom": target, "by": [dx, dy] }` drags from a target by that many CSS px: for controls that follow the
+    pointer's movement, not its place (the mask Feather slider: `"css:.precision-slider"`), whose values a
+    `"drag"` row cannot place.
   - `{ "key": "Shift+C", "label": "Shift+C" }` shows its key cap; `"label": false` hides it.
   - `"ms"` sets the length of a move, `"timeoutMs"` the limit of a step (60 s, tool steps 300 s).
 - **Editor targets** (`scripts/docShotCanvasTargets.mjs`, registered for ui-shot too) name project content

@@ -62,6 +62,7 @@
 //   steps   { "move": target } | { "click": target, "button", "modifiers", "label" } | { "dblclick": target }
 //           | { "dragFrom": target, "to": target or [targets], "button", "modifiers": ["Shift"], "label", "ms",
 //             "holdAtEnd" } | { "drag": "<card row label>", "to": value or [values] } (a slider)
+//           | { "dragFrom": target, "by": [dx, dy] } (from a target by CSS px: relative controls, the Feather slider)
 //           | { "key": "Shift+C", "label": "Shift+C" or false } (with a key cap) | { "type": "text" }
 //           | { "pause": ms } | any setup entry ({ "tool": "play" }, { "wait": target })
 //           "ms" sets a move's duration; "timeoutMs" a step's limit (60 s, tool calls 300 s).

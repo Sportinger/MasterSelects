@@ -182,16 +182,51 @@ export function editorTarget(target) {
     const preview = firstVisible('[data-guided-target="preview"]') ?? firstVisible('.preview-canvas-wrapper');
     if (!mask) return missing(`the selected clip has no mask ${n} (masks: ${clip?.masks?.length ?? 0}; select the clip in the setup)`, preview);
     const id = CSS.escape(mask.id);
-    let element;
+    // Edges are SVG paths: their box leaves out the stroke, so a straight horizontal or vertical edge is 0 px high
+    // or wide. Points come from the path itself (getPointAtLength through its screen matrix).
+    const edgePaths = from => [...document.querySelectorAll(`path[data-guided-mask-edge^="${id}:${from}"]`)]
+      .filter(path => path.getTotalLength?.() > 0 && path.getScreenCTM());
+    const onScreen = (path, at) => {
+      const point = path.getPointAtLength(at), matrix = path.getScreenCTM();
+      return { x: matrix.a * point.x + matrix.c * point.y + matrix.e, y: matrix.b * point.x + matrix.d * point.y + matrix.f };
+    };
+    const dot = (point, size = 6) => ({ x: point.x, y: point.y, left: point.x - size, top: point.y - size, right: point.x + size, bottom: point.y + size });
     if (kind === 'inside') {
-      const outline = [...document.querySelectorAll(`[data-guided-mask-edge^="${id}:"]`)].filter(visible);
-      if (!outline.length) return missing(`mask ${n} shows no outline (open the Masks tab or select the clip)`, preview);
-      const boxes = outline.map(box);
-      return centre({ left: Math.min(...boxes.map(b => b.left)), top: Math.min(...boxes.map(b => b.top)), right: Math.max(...boxes.map(b => b.right)), bottom: Math.max(...boxes.map(b => b.bottom)) });
+      // A point well inside the outline that hits no edge, point or handle (those would be dragged instead).
+      const paths = edgePaths('');
+      if (!paths.length) return missing(`mask ${n} shows no outline (open the Masks tab or select the clip)`, preview);
+      const outline = paths.flatMap(path => Array.from({ length: 16 }, (_, index) => onScreen(path, path.getTotalLength() * index / 16)));
+      const inside = (x, y) => {
+        let hit = false;
+        for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+          const a = outline[i], b = outline[j];
+          if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) hit = !hit;
+        }
+        return hit;
+      };
+      const free = (x, y) => {
+        const element = document.elementFromPoint(x, y);
+        return !element?.closest('[data-guided-mask-edge], [data-guided-mask-vertex], [data-guided-mask-handle-index], [data-guided-target^="mask-rotation"]');
+      };
+      const xs = outline.map(p => p.x), ys = outline.map(p => p.y);
+      const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+      const centreX = xs.reduce((sum, x) => sum + x, 0) / xs.length, centreY = ys.reduce((sum, y) => sum + y, 0) / ys.length;
+      const candidates = [];
+      for (let gy = 1; gy < 12; gy += 1) for (let gx = 1; gx < 12; gx += 1) {
+        const x = left + (right - left) * gx / 12, y = top + (bottom - top) * gy / 12;
+        const edgeDistance = Math.min(...outline.map(p => Math.hypot(p.x - x, p.y - y)));
+        candidates.push({ x, y, score: edgeDistance - 0.25 * Math.hypot(x - centreX, y - centreY) });
+      }
+      const best = candidates.filter(c => inside(c.x, c.y) && free(c.x, c.y)).toSorted((a, b) => b.score - a.score)[0];
+      return best ? dot(best) : missing(`mask ${n} has no free point inside its outline (too thin, or covered by points and edges)`, preview);
     }
-    if (kind === 'handle') element = firstVisible(`[data-guided-mask-handle-index="${id}:${rest[0]}:${rest[1]}"]`);
-    else if (kind === 'edge') element = [...document.querySelectorAll(`[data-guided-mask-edge^="${id}:${rest[0]}:"]`)].find(visible);
-    else element = firstVisible(`[data-guided-mask-vertex-index="${id}:${kind}"]`);
+    if (kind === 'edge') {
+      const path = edgePaths(`${rest[0]}:`)[0];
+      return path ? dot(onScreen(path, path.getTotalLength() / 2))
+        : missing(`${target} is not drawn in the preview (mask edges show while the Masks tab is open and the mask is edited)`, preview);
+    }
+    const element = kind === 'handle' ? firstVisible(`[data-guided-mask-handle-index="${id}:${rest[0]}:${rest[1]}"]`)
+      : firstVisible(`[data-guided-mask-vertex-index="${id}:${kind}"]`);
     return element ? centre(box(element)) : missing(`${target} is not drawn in the preview (mask points show while the Masks tab is open)`, preview);
   }
   if (target.startsWith('slot:')) {
