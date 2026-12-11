@@ -68,10 +68,23 @@ Each project has four places, always in the same order. An empty place means the
 
 Under the name stand when you last opened the project and, for cloud projects, their size. A temporary copy also says **Temporary**.
 
+## Passphrase
+
+Shared projects of your account that are not on this device show **Shared project** without a name until you unlock them. Your passphrase is the key: set it once, and every device you sign in on shows the names after you type it there once.
+
+**Passphrase** in the header of the list sets it: type it twice and click **Set passphrase**. On a device that does not know it yet, the button reads **Unlock**. Once unlocked, a small key button changes it.
+
+With the names, the projects open from the list: a click on a shared project that is not on this device gets you a copy of it, the same way an invitation link does.
+
+**Good to know:** MasterSelects keeps your names and room keys only locked with your passphrase and cannot read them. If you forget it, set a new one on a device that is still unlocked. Otherwise the names and room keys in the list are lost; the projects on your devices stay.
+
 ## Limits
 
 - Signed out, the overview shows only the projects of this device.
-- A shared project that was never opened on this device has no name in the list: the server never learns project names. It shows **Shared project** and cannot be opened from here yet; open its invitation link once.
+- A shared project that was never opened on this device has no name in the list until you unlock it with your passphrase: the server never learns project names. Without a passphrase it shows **Shared project**; open its invitation link once.
+- The name of a shared project reaches your account the next time it is opened on an unlocked device.
+- Changing the passphrase makes a new key: your other devices ask for the new passphrase once.
+- Twelve tries an hour at most on one account: after that the passphrase can be tried again in an hour.
 - Projects shared in your own network never reach the server and appear only on the devices that have them.
 - A project appears in the account's list from the first time it is opened or shared with this version of MasterSelects.
 
@@ -81,4 +94,7 @@ Under the name stand when you last opened the project and, for cloud projects, t
 - **Account list:** `GET /api/collab/projects` (`functions/api/collab/projects.ts`, `functions/lib/accountRooms.ts`). The door of a room (`functions/api/collab/rooms/[id].ts`) notes every account that comes in, in the D1 table `account_rooms` (migration `0035`); a room the account created gets `created = 1`. The list adds the rooms the account pays cloud storage for, asks each room (`X-Collab-Internal: member`, falling back to `role` for rooms from before) whether the account still belongs to it and drops it otherwise. It returns role, member count, cloud tier, size, standing, open uploads and the lock state, never a name. Contract: `src/collab/accountProjects.ts`.
 - **Folder access** is read with `queryPermission` for the project folder and its linked media folders (`src/services/collab/accountProjects.ts`); nothing is asked for until the project is opened.
 - **Opening from Account:** the dialog closes and sends `masterselects-open-recent-project`; the toolbar opens the project with its usual progress and messages (`useToolbarProjectActions.ts`).
-- **Code:** `src/components/common/projectOverview/` (`ProjectOverview.tsx`, `projectOverviewModel.ts`). Tests: `tests/unit/projectOverviewModel.test.ts`, `tests/unit/accountProjectsRoute.test.ts`, `tests/unit/editorProjectSelectionOverlay.test.tsx`.
+- **Account key:** made in the browser (`createAccountKey`, 32 random bytes, id `kid`), never sent in the clear. The server keeps it wrapped in locks (`account_key_locks`, migration `0036`; format `src/collab/accountKeyFormat.ts`). The passphrase lock derives its key with PBKDF2-SHA-256 and 600,000 rounds in WebCrypto, salt and rounds stored with the lock (`accountKeyCrypto.ts`); PBKDF2 needs no extra module, and the stored parameters let a later lock use more rounds or Argon2id. Further kinds (`passkey` with WebAuthn PRF, `device` for linking a device) fit the same list. A device keeps the opened key as a non-extractable `CryptoKey` in IndexedDB `ms-account-key` (`accountKeyStore.ts`), together with the rooms it knows. Setting a passphrase always makes a new key, because a non-extractable key cannot be wrapped again; a device that holds the old key moves every sealed entry over in the same request (`PUT /api/account/key`, `previousKid` must match). `GET /api/account/key?locks=1` hands the locks out at most 12 times an hour per account; the server never learns whether a passphrase was right.
+- **Sealed entries:** per room the name, room key, who shared it and where the copy lives, sealed with AES-GCM under the account key and bound to the room id (`sealForRoom`). Stored in `account_rooms.sealed` through `PUT /api/collab/projects/<room>` (members only, current key only) and listed with the projects. A shared project that connects seals its entry (`services/account/sharedRooms.ts`); unchanged entries are not sent again.
+- **Opening from the account:** a row with a room key opens the join dialog with a link built from it; the room admits the account as a member, so no invitation is needed.
+- **Code:** `src/components/common/projectOverview/` (`ProjectOverview.tsx`, `projectOverviewModel.ts`). Tests: `tests/unit/projectOverviewModel.test.ts`, `tests/unit/accountProjectsRoute.test.ts`, `tests/unit/accountKeyCrypto.test.ts`, `tests/unit/accountKeyRoute.test.ts`, `tests/unit/editorProjectSelectionOverlay.test.tsx`.

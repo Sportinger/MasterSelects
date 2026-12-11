@@ -170,6 +170,8 @@ export const servicesTexts: Catalog = {
   'Animated 3D transforms are not supported.': 'Animierte 3D-Transformationen werden nicht unterstützt.',
   'Animatic exports run on this device only. Choose "This device" under Render on.':
     'Animatic-Exporte laufen nur auf diesem Gerät. Wähle „Dieses Gerät“ unter „Rendern auf“.',
+  'Another device changed the passphrase meanwhile. Open the list again.':
+    'Ein anderes Gerät hat das Schlüsselwort inzwischen geändert. Öffne die Liste neu.',
   'Another device or the cloud': 'Ein anderes Gerät oder die Cloud',
   'Another file appeared at the target meanwhile; nothing was copied.':
     'Am Ziel ist inzwischen eine andere Datei aufgetaucht; nichts wurde kopiert.',
@@ -1590,7 +1592,7 @@ export const servicesTexts: Catalog = {
   'That computer does not have the newest edits yet.': 'Der Computer hat die neuesten Änderungen noch nicht.',
   'That computer is already exporting for someone.': 'Der Computer exportiert schon für jemanden.',
   'That device is a phone.': 'Das Gerät ist ein Telefon.',
-  'That did not work. Try again.': 'Hat nicht geklappt. Versuch es erneut.',
+  'That passphrase does not open your projects.': 'Dieses Schlüsselwort öffnet deine Projekte nicht.',
   'The {artifact} still needs a correction': '{artifact} braucht noch eine Korrektur',
   'The 3D points do not form a sufficiently connected surface. Try another reference area.':
     'Die 3D-Punkte bilden keine ausreichend zusammenhängende Fläche. Versuch einen anderen Referenzbereich.',
@@ -1750,6 +1752,11 @@ export const servicesTexts: Catalog = {
     'Das Original ist noch nicht in der Cloud; der nächste Durchgang versucht es erneut.',
   'The original is on another device; it goes up from there.':
     'Das Original ist auf einem anderen Gerät; es wird von dort hochgeladen.',
+  'The passphrase could not be checked. Try again.':
+    'Schlüsselwort nicht geprüft. Versuch es neu.',
+  'The passphrase could not be saved. Try again.':
+    'Schlüsselwort nicht gespeichert. Versuch es neu.',
+  'The passphrase is too short.': 'Das Schlüsselwort ist zu kurz.',
   'The payment can only go to someone who manages this project.':
     'Die Zahlung kann nur an jemanden gehen, der dieses Projekt verwaltet.',
   'The permanent copy could not be created. The temporary project was kept.':
@@ -1973,6 +1980,8 @@ export const servicesTexts: Catalog = {
     'Das ist kein vollständiger Pfad. Kopiere ihn aus der Adresszeile deines Dateimanagers.',
   'This link does not fit the project. Ask for a new one.':
     'Dieser Link passt nicht zum Projekt. Bitte um einen neuen.',
+  'This lock is made in a way this editor does not know.':
+    'Dieses Schloss stammt aus einer neueren Version des Editors.',
   'This looks temporary. Your existing work was preserved; return to the last review and try again.':
     'Das sieht vorübergehend aus. Deine bisherige Arbeit ist erhalten; geh zur letzten Prüfung zurück und versuch es erneut.',
   'This MP4 export uses Opus audio in MP4 instead, which some players and editors (e.g. QuickTime) cannot open. For AAC, choose the .mov container (FFmpeg export with AAC audio), or use Chrome on Windows or macOS.':
@@ -2044,6 +2053,8 @@ export const servicesTexts: Catalog = {
     'Zu wenige verlässliche 3D-Kameraposen. Versuch einen kürzeren Bereich mit strukturiertem Boden und Kamerabewegung.',
   'Too many stored projects share this name. Rename the archive file and try again.':
     'Zu viele gespeicherte Projekte heißen so. Benenne die Archivdatei um und versuch es erneut.',
+  'Too many tries. Wait an hour, then try again.':
+    'Zu viele Versuche. Versuch es in einer Stunde neu.',
   'Torso': 'Rumpf',
   'Torso passes through {name}.': 'Der Rumpf geht durch {name}.',
   'Track "{name}" is locked.': 'Spur „{name}“ ist gesperrt.',

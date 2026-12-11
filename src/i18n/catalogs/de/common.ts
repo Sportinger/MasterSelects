@@ -120,6 +120,8 @@ export const commonTexts: Catalog = {
   'A copied folder reaches the browser without its path. Copy the path as text instead (Windows: Shift+right-click, Copy as path; Mac: Option+Cmd+C; Linux: Ctrl+L in Files, then copy) and paste it here.':
     'Ein kopierter Ordner kommt ohne seinen Pfad im Browser an. Kopiere den Pfad stattdessen als Text (Windows: Umschalt+Rechtsklick, Als Pfad kopieren; Mac: Option+Cmd+C; Linux: Strg+L in Dateien, dann kopieren) und füge ihn hier ein.',
   'A live source could not be reconnected.': 'Live-Quelle nicht wieder verbunden.',
+  'A new passphrase on this device loses the names and room keys kept in your account so far. Your projects on your devices stay.':
+    'Ein neues Schlüsselwort auf diesem Gerät verwirft die bisher im Konto gespeicherten Namen und Raumschlüssel. Deine Projekte auf deinen Geräten bleiben.',
   'About MasterSelects': 'Über MasterSelects',
   'Access paused': 'Zugriff pausiert',
   'Access was not granted for “{folders}”.': 'Für „{folders}“ wurde kein Zugriff erlaubt.',
@@ -225,6 +227,7 @@ export const commonTexts: Catalog = {
   'Asking other tab…': 'Frage anderen Tab…',
   'Asking…': 'Frage…',
   'Asks the browser not to delete MasterSelects data.': 'Bittet den Browser, MasterSelects-Daten nicht zu löschen.',
+  'At least {count} characters.': 'Mindestens {count} Zeichen.',
   'Audio Mixing': 'Audiomischung',
   'Audio Properties': 'Audioeigenschaften',
   'Audio Tracks': 'Audiospuren',
@@ -289,6 +292,7 @@ export const commonTexts: Catalog = {
   'Ch {channel} / Note On / {note} ({number}) / Vel {velocity}':
     'Kanal {channel} / Note On / {note} ({number}) / Vel. {velocity}',
   'Change': 'Ändern',
+  'Change passphrase': 'Schlüsselwort ändern',
   'Change the name the editor shows for this project. Its folder on disk keeps its name.':
     'Ändert den Namen, den der Editor für dieses Projekt zeigt. Der Ordner auf der Festplatte behält seinen Namen.',
   'Change to {plan}': 'Zu {plan} wechseln',
@@ -559,7 +563,10 @@ export const commonTexts: Catalog = {
   'English Horn': 'Englischhorn',
   'Enter': 'Eingabe',
   'Enter a project name.': 'Gib einen Projektnamen ein.',
+  'Enter my passphrase': 'Mein Schlüsselwort eingeben',
   'Enter value': 'Wert eingeben',
+  'Enter your passphrase once to see your shared projects with their names on this device.':
+    'Gib dein Schlüsselwort einmal ein, dann siehst du deine geteilten Projekte auf diesem Gerät mit Namen.',
   'Enter your six-digit gift code.': '6-stelligen Geschenkcode eingeben.',
   'Enter YouTube API key...': 'YouTube-API-Schlüssel eingeben …',
   'Environment is set up. Download the model weights to complete installation.':
@@ -626,6 +633,9 @@ export const commonTexts: Catalog = {
   'Forget parent folder': 'Ordner vergessen',
   'Forget this conversation on this device and start a new one':
     'Dieses Gespräch auf diesem Gerät vergessen und ein neues beginnen',
+  'Forgot it?': 'Vergessen?',
+  'Forgot it? Set a new one on a device that is still unlocked. Otherwise the names and room keys in this overview are lost; the projects on your devices stay.':
+    'Vergessen? Setz ein neues auf einem Gerät, das noch entsperrt ist. Sonst gehen Namen und Raumschlüssel dieser Übersicht verloren; die Projekte auf deinen Geräten bleiben.',
   'Four independent layers (A-D) run simultaneously with wall-clock time. Each row represents one layer.':
     'Vier unabhängige Ebenen (A–D) laufen gleichzeitig nach der echten Uhrzeit. Jede Zeile ist eine Ebene.',
   'Free, for AI': 'Kostenlos, für KI',
@@ -641,6 +651,7 @@ export const commonTexts: Catalog = {
     'Künftige Importe bleiben verknüpft; das änderst du unter Einstellungen › Import.',
   'Gather project files': 'Projektdateien sammeln',
   'Gather project files...': 'Projektdateien sammeln…',
+  'Get a copy of “{name}” on this device': '„{name}“ auf dieses Gerät holen',
   'Get API Key': 'API-Schlüssel',
   'Get more credits': 'Mehr Credits holen',
   'Getting started': 'Erste Schritte',
@@ -983,6 +994,7 @@ export const commonTexts: Catalog = {
     'Auf diesem Gerät ({where}); Ordnerzugriff muss neu erlaubt werden',
   'One .msproj file in Files → Downloads.': 'Eine .msproj-Datei in Dateien → Downloads.',
   'One .msproj file with the whole project.': 'Eine .msproj-Datei mit dem ganzen Projekt.',
+  'One moment…': 'Einen Moment …',
   'Open account.': 'Konto öffnen.',
   'Open an earlier conversation': 'Ein früheres Gespräch öffnen',
   'Open Clippy chat': 'Clippy-Chat öffnen',
@@ -1050,6 +1062,7 @@ export const commonTexts: Catalog = {
   'Panels': 'Panels',
   'Panels live in panes': 'Panels liegen in Bereichen',
   'Parent folder forgotten. Nothing on disk changed.': 'Ordner vergessen. Auf der Platte ist nichts geändert.',
+  'Passphrase': 'Schlüsselwort',
   'Paste one or more video URLs. Downloads use the same Media tray queue as generated media.':
     'Füge Video-URLs ein. Downloads laufen in derselben Liste wie erzeugte Medien.',
   'Paste URLs': 'URLs einfügen',
@@ -1202,6 +1215,7 @@ export const commonTexts: Catalog = {
   'Rename Project...': 'Projekt umbenennen…',
   'Render your project with different codecs and settings.':
     'Rendere dein Projekt mit verschiedenen Codecs und Einstellungen.',
+  'Repeat the passphrase': 'Schlüsselwort wiederholen',
   'Replay Clippy': 'Clippy erneut',
   'Replay View': 'Wiedergabeansicht',
   'Replies appear here automatically': 'Antworten erscheinen hier automatisch',
@@ -1325,6 +1339,7 @@ export const commonTexts: Catalog = {
   'Sent to {email}. Not there? Check your spam folder.':
     'Gesendet an {email}. Nicht angekommen? Sieh im Spam-Ordner nach.',
   'Session': 'Sitzung',
+  'Set a passphrase': 'Schlüsselwort festlegen',
   'Set as default': 'Als Standard festlegen',
   'Set Current as Default': 'Aktuelles als Standard festlegen',
   'Set In (I) and Out (O) points to define the export range.':
@@ -1335,6 +1350,7 @@ export const commonTexts: Catalog = {
     'Setze In-Punkt (I) und Out-Punkt (O), um nur einen Teil deiner Timeline zu exportieren. X löscht sie.',
   'Set mask mode to Add, Subtract, or Intersect. Adjust feathering for soft edges and use expansion to grow/shrink.':
     'Maskenmodus: Addieren, Subtrahieren oder Schnittmenge. Weiche Kante macht Ränder sanft, Ausweitung vergrößert oder verkleinert.',
+  'Set passphrase': 'Festlegen',
   'Set up environment': 'Umgebung einrichten',
   'Setting up environment...': 'Umgebung wird eingerichtet …',
   'Settings...': 'Einstellungen…',
@@ -1518,6 +1534,7 @@ export const commonTexts: Catalog = {
   'The source clip is no longer available.': 'Der Quellclip ist nicht mehr da.',
   'The texts of the chosen language could not be loaded, so English is shown: {reason}':
     'Die Texte der gewählten Sprache konnten nicht geladen werden, deshalb wird Englisch gezeigt: {reason}',
+  'The two passphrases differ.': 'Die Eingaben sind verschieden.',
   'The Windows MSI installs the helper and yt-dlp together, so no separate pip or winget step is needed for downloads.':
     'Die Windows-MSI installiert den Helper zusammen mit yt-dlp, für Downloads ist also kein eigener Schritt mit pip oder winget nötig.',
   'Their originals stay': 'Ihre Originale bleiben',
@@ -1590,7 +1607,11 @@ export const commonTexts: Catalog = {
     'Lerne die Vorschaufläche und die Wiedergabeoptionen kennen.',
   'Unfavorite {name}': '{name} kein Favorit',
   'Uninstall': 'Deinstallieren',
+  'Unlock': 'Entsperren',
   'Unlock device names': 'Gerätenamen freischalten',
+  'Unlock with your passphrase': 'Mit deinem Schlüsselwort entsperren',
+  'Unlock with your passphrase to see and open it':
+    'Zum Sehen und Öffnen mit Schlüsselwort entsperren',
   'Unsaved changes': 'Ungespeichert',
   'Untitled edit': 'Unbenannter Schnitt',
   'Up to date': 'Aktuell',
@@ -1675,6 +1696,8 @@ export const commonTexts: Catalog = {
   'Your keyboard shortcuts now follow the {layout} layout. You can change this anytime in Settings → Shortcuts.':
     'Deine Tastenkürzel folgen jetzt der Belegung von {layout}. Du kannst das jederzeit unter Einstellungen → Tastenkürzel ändern.',
   'Your note was sent.': 'Deine Notiz wurde gesendet.',
+  'Your passphrase shows the names of your shared projects on every device you sign in on. MasterSelects cannot read it.':
+    'Mit deinem Schlüsselwort siehst du die Namen deiner geteilten Projekte auf jedem Gerät, auf dem du dich anmeldest. MasterSelects kann es nicht lesen.',
   'Your project is safe': 'Dein Projekt ist sicher',
   'Your project is saved in this browser. Choose Save to select a project folder.':
     'Dein Projekt ist in diesem Browser gespeichert. Wähle Speichern, um einen Projektordner auszuwählen.',

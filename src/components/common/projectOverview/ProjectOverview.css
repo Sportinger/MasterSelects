@@ -172,3 +172,72 @@
 @media (prefers-reduced-motion: reduce) {
   .project-overview-pic.is-busy { animation: none; }
 }
+
+/* The passphrase of the account key (AccountKeyPanel.tsx). */
+.project-overview-keybutton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: #cfe5fb;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.project-overview-keybutton svg { width: 13px; height: 13px; }
+.project-overview-keybutton.is-quiet { padding: 3px 6px; border-color: var(--po-line); background: transparent; color: var(--po-dim); }
+
+.project-overview-key {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 2px 10px;
+  padding: 12px;
+  border: 1px solid var(--po-line);
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.project-overview-key-text,
+.project-overview-key-warning,
+.project-overview-key-error { margin: 0; font-size: 12px; line-height: 1.45; }
+.project-overview-key-text { color: rgba(255, 255, 255, 0.78); }
+.project-overview-key-warning { color: #f2b544; }
+.project-overview-key-error { color: var(--danger-light, #f87171); }
+
+.project-overview-key-field {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+
+.project-overview-key-field:focus { outline: none; }
+.project-overview-key-field:focus-visible { border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
+.project-overview-key-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+
+.project-overview-key-primary,
+.project-overview-key-secondary,
+.project-overview-key-link {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.project-overview-key-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+.project-overview-key-primary:disabled { opacity: 0.45; cursor: default; }
+.project-overview-key-link { margin-right: auto; border-color: transparent; color: var(--po-muted); text-decoration: underline; }

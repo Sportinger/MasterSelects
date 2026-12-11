@@ -2,6 +2,7 @@
  * Rows of the project overview (docs/Features/Project-Overview.md): this device's recent projects joined with the shared
  * projects of the account. Pure, so the joining rules are tested without a browser.
  */
+import type { SealedRoomEntry } from '../../../collab/accountKeyFormat';
 import type { AccountProject } from '../../../collab/accountProjects';
 import type { ProjectRoomNote } from '../../../services/project/projectRoomNotes';
 import type { RecentProjectEntry } from '../../../services/project/recentProjects';
@@ -18,11 +19,13 @@ export type OverviewGroup = 'all' | 'mine' | 'shared';
 
 export interface OverviewRow {
   key: string;
-  /** Null for a shared project this device has never opened: the server knows no names. */
+  /** Null for a shared project this device has never opened and the account key did not reveal: the server knows no names. */
   name: string | null;
   lastOpenedAt: number | null;
   recent: RecentProjectEntry | null;
   roomId: string | null;
+  /** A shared project not on this device that the account key lets this device join: its room key. */
+  joinKey: string | null;
   cloud: OverviewCloud;
   device: OverviewDevice;
   sharing: OverviewSharing;
@@ -47,9 +50,9 @@ function paymentOf(project: AccountProject | undefined): OverviewPayment {
   return standing === 'warning' && project?.cloud?.payer === 'you' ? 'low' : 'none';
 }
 
-function sharingOf(note: ProjectRoomNote | undefined, project: AccountProject | undefined): OverviewSharing {
+function sharingOf(note: ProjectRoomNote | undefined, project: AccountProject | undefined, entry?: SealedRoomEntry): OverviewSharing {
   if (!note && !project) return 'none';
-  if (project?.created || note?.sharedByMe || project?.cloud?.payer === 'you') return 'mine';
+  if (project?.created || note?.sharedByMe || entry?.sharedByMe || project?.cloud?.payer === 'you') return 'mine';
   return 'theirs';
 }
 
@@ -58,6 +61,8 @@ export function buildOverviewRows(
   notes: ReadonlyMap<string, ProjectRoomNote>,
   account: readonly AccountProject[],
   access: FolderAccess = new Map(),
+  /** Sealed entries this device opened with the account key, per room. */
+  opened: ReadonlyMap<string, SealedRoomEntry> = new Map(),
 ): OverviewRow[] {
   const byRoom = new Map(account.map(project => [project.roomId, project]));
   const shown = new Set<string>();
@@ -67,7 +72,7 @@ export function buildOverviewRows(
     const project = note ? byRoom.get(note.roomId) : undefined;
     if (note) shown.add(note.roomId);
     return {
-      key: entry.id, name: entry.name, lastOpenedAt: entry.lastOpenedAt, recent: entry, roomId: note?.roomId ?? null,
+      key: entry.id, name: entry.name, lastOpenedAt: entry.lastOpenedAt, recent: entry, roomId: note?.roomId ?? null, joinKey: null,
       cloud: cloudOf(project), device: access.get(entry.id) === 'prompt' ? 'access' : 'here',
       sharing: sharingOf(note, project), payment: paymentOf(project), bytes: project?.cloud?.bytes ?? null,
     };
@@ -76,10 +81,11 @@ export function buildOverviewRows(
   const remote: OverviewRow[] = [];
   for (const project of account) {
     if (shown.has(project.roomId)) continue;
-    const seen = project.lastSeenAt ? Date.parse(project.lastSeenAt) : NaN;
+    const seen = project.lastSeenAt ? Date.parse(project.lastSeenAt) : NaN, entry = opened.get(project.roomId);
     remote.push({
-      key: `room:${project.roomId}`, name: null, lastOpenedAt: Number.isFinite(seen) ? seen : null, recent: null, roomId: project.roomId,
-      cloud: cloudOf(project), device: 'none', sharing: sharingOf(undefined, project), payment: paymentOf(project), bytes: project.cloud?.bytes ?? null,
+      key: `room:${project.roomId}`, name: entry?.name ?? null, lastOpenedAt: Number.isFinite(seen) ? seen : null, recent: null, roomId: project.roomId,
+      joinKey: entry?.key ?? null, cloud: cloudOf(project), device: 'none', sharing: sharingOf(undefined, project, entry), payment: paymentOf(project),
+      bytes: project.cloud?.bytes ?? null,
     });
   }
   for (const row of remote.toSorted((left, right) => (right.lastOpenedAt ?? 0) - (left.lastOpenedAt ?? 0))) {

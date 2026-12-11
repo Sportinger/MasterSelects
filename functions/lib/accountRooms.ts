@@ -1,3 +1,4 @@
+import { isSealedRecord, type SealedRecord } from '../../src/collab/accountKeyFormat';
 import type { AccountProject, AccountProjectCloud } from '../../src/collab/accountProjects';
 import type { CollabRole } from '../../src/collab/protocol';
 import { accountIdentity } from './collabIdentity';
@@ -22,7 +23,7 @@ export async function noteAccountRoom(db: AppD1Database, userId: string, roomId:
 }
 
 type RoomAsker = (roomId: string, question: string, member: string) => Promise<Response>;
-interface IndexRow { room_id: string; created: number; last_seen_at: string | null }
+interface IndexRow { room_id: string; created: number; last_seen_at: string | null; sealed?: string | null }
 type CloudRow = CloudProjectRow & { locked_at?: string | null; deleted_at?: string | null };
 
 /** What the room says about one account: its role and how many take part. Rooms from before `member` answer `role`. */
@@ -42,8 +43,11 @@ async function askMember(ask: RoomAsker, roomId: string, member: string): Promis
  * answer stays listed without a role.
  */
 export async function listAccountRooms(env: Env, db: AppD1Database, userId: string, ask: RoomAsker): Promise<AccountProject[]> {
-  const index = (await db.prepare('SELECT room_id, created, last_seen_at FROM account_rooms WHERE user_id = ? ORDER BY last_seen_at DESC LIMIT ?')
-    .bind(userId, ACCOUNT_ROOMS_LIMIT).all<IndexRow>().catch(() => ({ results: [] as IndexRow[] }))).results ?? [];
+  // Without migration 0036 there are no sealed entries yet.
+  const index = (await db.prepare('SELECT room_id, created, last_seen_at, sealed FROM account_rooms WHERE user_id = ? ORDER BY last_seen_at DESC LIMIT ?')
+    .bind(userId, ACCOUNT_ROOMS_LIMIT).all<IndexRow>()
+    .catch(() => db.prepare('SELECT room_id, created, last_seen_at FROM account_rooms WHERE user_id = ? ORDER BY last_seen_at DESC LIMIT ?').bind(userId, ACCOUNT_ROOMS_LIMIT).all<IndexRow>())
+    .catch(() => ({ results: [] as IndexRow[] }))).results ?? [];
   const paid = (await db.prepare("SELECT * FROM cloud_projects WHERE payer_user_id = ? AND tier != 'off' LIMIT ?")
     .bind(userId, ACCOUNT_ROOMS_LIMIT).all<CloudRow>()).results ?? [];
   const rooms = new Map<string, IndexRow>(index.map(row => [row.room_id, row]));
@@ -58,9 +62,14 @@ export async function listAccountRooms(env: Env, db: AppD1Database, userId: stri
       return null;
     }
     return { roomId: row.room_id, role: said?.role ?? null, created: row.created === 1, members: said?.members ?? null, lastSeenAt: row.last_seen_at,
-      cloud: cloudRow && cloudRow.tier !== 'off' ? await cloudOf(db, cloudRow, payer, balance) : null };
+      cloud: cloudRow && cloudRow.tier !== 'off' ? await cloudOf(db, cloudRow, payer, balance) : null, sealed: sealedOf(row.sealed) };
   }));
   return listed.filter((project): project is AccountProject => project !== null);
+}
+
+function sealedOf(text: string | null | undefined): SealedRecord | null {
+  if (!text) return null;
+  try { const record = JSON.parse(text) as unknown; return isSealedRecord(record) ? record : null; } catch { return null; }
 }
 
 async function cloudOf(db: AppD1Database, row: CloudRow, payer: boolean, balance: number): Promise<AccountProjectCloud> {

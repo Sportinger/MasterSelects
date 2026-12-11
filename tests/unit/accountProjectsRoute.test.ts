@@ -49,7 +49,7 @@ describe('the shared projects of an account', () => {
     expect(response.status).toBe(201);
     await Promise.all(waiting);
     const { body } = await list('ann');
-    expect(body).toEqual({ available: true, projects: [expect.objectContaining({ roomId: ROOM_A, role: 'manage', created: true, members: 2, cloud: null })] });
+    expect(body).toEqual({ available: true, kid: null, projects: [expect.objectContaining({ roomId: ROOM_A, role: 'manage', created: true, members: 2, cloud: null })] });
   });
 
   it('drops a room the account no longer belongs to, and asks older rooms for the role', async () => {

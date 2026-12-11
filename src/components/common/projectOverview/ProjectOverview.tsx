@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   IconChevronDown, IconChevronUp, IconCloud, IconCloudOff, IconCloudUpload, IconCloudX, IconCreditCardOff,
-  IconDeviceDesktopOff, IconDeviceLaptop, IconFolders, IconList, IconLock, IconPhoto, IconUser, IconUsers, IconUserShare,
+  IconDeviceDesktopOff, IconDeviceLaptop, IconFolders, IconKey, IconList, IconLock, IconPhoto, IconUser, IconUsers, IconUserShare,
 } from '@tabler/icons-react';
-import type { AccountProject } from '../../../collab/accountProjects';
+import type { SealedRoomEntry } from '../../../collab/accountKeyFormat';
+import type { AccountProjectsAnswer } from '../../../collab/accountProjects';
+import {
+  ACCOUNT_KEY_CHANGED_EVENT, openSealedEntries, readAccountKeyState, sealKnownRooms, setPassphrase as setAccountPassphrase, unlockAccountKey,
+  type AccountKeyState,
+} from '../../../services/account/accountKey';
+import type { StoredAccountKey } from '../../../services/account/accountKeyStore';
+import { useCollabStore } from '../../../stores/collabStore';
+import { AccountKeyPanel } from './AccountKeyPanel';
 import { fetchAccountProjects, readFolderAccess } from '../../../services/collab/accountProjects';
 import { readProjectRoomNotes } from '../../../services/project/projectRoomNotes';
 import type { RecentProjectEntry } from '../../../services/project/recentProjects';
@@ -32,6 +40,8 @@ interface ProjectOverviewProps {
   recent: readonly RecentProjectEntry[];
   /** Opens a project of this device. */
   onOpen(entry: RecentProjectEntry): void;
+  /** Called before the join dialog opens for a shared project from the account (the account dialog closes). */
+  onJoin?(): void;
   /** The recent entry being opened, and what its row says meanwhile. */
   busyId?: string | null;
   busyLabel?: string;
@@ -88,37 +98,88 @@ function relativeTime(at: number | null, now: number): string {
   return new Intl.DateTimeFormat(getLanguage(), { day: 'numeric', month: 'short', year: now - at > 300 * 86_400_000 ? 'numeric' : undefined }).format(at);
 }
 
+interface OverviewData {
+  rows: OverviewRow[];
+  loadingAccount: boolean;
+  /** Null signed out or where the server offers no sharing. */
+  keyState: AccountKeyState | null;
+  setPassphrase(passphrase: string): Promise<void>;
+  unlock(passphrase: string): Promise<void>;
+}
+
 /** The data of the overview: this device's recent projects, their rooms, and the shared projects of the account. */
-function useOverviewRows(recent: readonly RecentProjectEntry[], fallbackActive: boolean): { rows: OverviewRow[]; loadingAccount: boolean } {
+function useOverviewRows(recent: readonly RecentProjectEntry[], fallbackActive: boolean): OverviewData {
   // Null until the account's list arrived; a signed-out person sees only this device's projects.
-  const [answer, setAnswer] = useState<AccountProject[] | null>(null);
+  const [answer, setAnswer] = useState<AccountProjectsAnswer | null>(null);
   const [access, setAccess] = useState<FolderAccess>(new Map());
+  const [key, setKey] = useState<{ state: AccountKeyState; key: StoredAccountKey | null } | null>(null);
+  const [opened, setOpened] = useState<ReadonlyMap<string, SealedRoomEntry>>(new Map());
+  const [version, setVersion] = useState(0);
   const signedIn = useAccountStore(state => state.session?.authenticated === true);
+  const userId = useAccountStore(state => state.user?.id ?? null);
   useEffect(() => {
     let current = true;
     void readFolderAccess(recent).then(next => { if (current) setAccess(next); });
     return () => { current = false; };
   }, [recent]);
   useEffect(() => {
+    const again = () => setVersion(value => value + 1);
+    window.addEventListener(ACCOUNT_KEY_CHANGED_EVENT, again);
+    return () => window.removeEventListener(ACCOUNT_KEY_CHANGED_EVENT, again);
+  }, []);
+  useEffect(() => {
     if (!signedIn) return;
     const abort = new AbortController();
-    void fetchAccountProjects(abort.signal).then(next => { if (!abort.signal.aborted) setAnswer(next.projects); });
+    void fetchAccountProjects(abort.signal).then(next => { if (!abort.signal.aborted) setAnswer(next); });
     return () => abort.abort();
-  }, [signedIn]);
-  const account = useMemo(() => (signedIn ? answer ?? [] : []), [signedIn, answer]), loadingAccount = signedIn && answer === null;
-  const rows = useMemo(() => buildOverviewRows(orderRecentProjectsForChoice(recent, fallbackActive), readProjectRoomNotes(), account, access),
-    [recent, fallbackActive, account, access]);
-  return { rows, loadingAccount };
+  }, [signedIn, version]);
+  // The account key of this device, and the names it opens.
+  useEffect(() => {
+    if (!signedIn || !userId || !answer?.available) return;
+    let current = true;
+    void readAccountKeyState(userId, answer.kid).then(async next => {
+      if (!current) return;
+      setKey(next);
+      if (!next.key) { setOpened(new Map()); return; }
+      const names = await openSealedEntries(next.key, answer.projects);
+      if (current) setOpened(names);
+      // Shared projects of this device whose entry is missing go up now.
+      void sealKnownRooms(userId);
+    });
+    return () => { current = false; };
+  }, [signedIn, userId, answer]);
+  const account = useMemo(() => (signedIn ? answer?.projects ?? [] : []), [signedIn, answer]);
+  const rows = useMemo(() => buildOverviewRows(orderRecentProjectsForChoice(recent, fallbackActive), readProjectRoomNotes(), account, access, opened),
+    [recent, fallbackActive, account, access, opened]);
+  const keyState = signedIn && answer?.available ? key?.state ?? null : null;
+  return {
+    rows,
+    loadingAccount: signedIn && answer === null,
+    keyState,
+    setPassphrase: async passphrase => {
+      if (!userId || !answer) return;
+      await setAccountPassphrase(userId, passphrase, { kid: answer.kid ?? null, projects: answer.projects }, key?.key ?? null);
+    },
+    unlock: async passphrase => { if (userId) await unlockAccountKey(userId, passphrase); },
+  };
+}
+
+/** Opens a shared project that is not on this device through the join dialog: the account is a member already. */
+function joinFromAccount(roomId: string, key: string): void {
+  const secret = [...crypto.getRandomValues(new Uint8Array(24))].map(byte => byte.toString(16).padStart(2, '0')).join('');
+  useCollabStore.getState().setDialog('join', `${window.location.origin}/editor?join#join=${roomId}.${secret}.${key}`);
 }
 
 /**
  * The projects of this person: recently opened ones of this device first, and the shared projects of the account
  * (docs/Features/Project-Overview.md). Shown in the account dialog and in the project choice at the start.
  */
-export function ProjectOverview({ recent, onOpen, busyId = null, busyLabel, disabled = false, className = '' }: ProjectOverviewProps) {
+export function ProjectOverview({ recent, onOpen, onJoin, busyId = null, busyLabel, disabled = false, className = '' }: ProjectOverviewProps) {
   // Read on every render: the tab picks its browser store (OPFS or the temporary fallback) during startup.
   const fallbackActive = isBrowserStorageFallbackActive();
-  const { rows, loadingAccount } = useOverviewRows(recent, fallbackActive);
+  const { rows, loadingAccount, keyState, setPassphrase, unlock } = useOverviewRows(recent, fallbackActive);
+  const [keyOpen, setKeyOpen] = useState(false);
+  const keyLabel = keyState === 'unlocked' ? t('Change passphrase') : keyState === 'locked' ? t('Unlock with your passphrase') : t('Set a passphrase');
   const [group, setGroup] = useState<OverviewGroup>('all');
   const [expanded, setExpanded] = useState(false);
   // When the overview opened; relative times do not need to tick while it is shown.
@@ -153,14 +214,29 @@ export function ProjectOverview({ recent, onOpen, busyId = null, busyLabel, disa
             ))}
           </div>
         )}
+        {keyState && (
+          <button
+            aria-expanded={keyOpen}
+            aria-label={keyLabel}
+            className={`project-overview-keybutton ${keyState === 'unlocked' ? 'is-quiet' : ''}`}
+            onClick={() => setKeyOpen(value => !value)}
+            onPointerUp={event => event.currentTarget.blur()}
+            title={keyLabel}
+            type="button"
+          >
+            {keyState === 'locked' ? <IconLock aria-hidden="true" /> : <IconKey aria-hidden="true" />}
+            {keyState !== 'unlocked' && <span aria-hidden="true">{keyState === 'locked' ? t('Unlock') : t('Passphrase')}</span>}
+          </button>
+        )}
       </header>
+      {keyOpen && keyState && <AccountKeyPanel onClose={() => setKeyOpen(false)} onSet={setPassphrase} onUnlock={unlock} state={keyState} />}
       {shown.length === 0
         ? <p className="project-overview-empty">{loadingAccount ? t('Loading…') : t('No recent projects')}</p>
         : (
           <ol className="project-overview-rows">
             {shown.map((row, index) => {
               const name = row.name ?? t('Shared project');
-              const unavailable = !row.recent;
+              const joinKey = row.joinKey, unavailable = !row.recent && !joinKey;
               const location = row.recent ? recentProjectLocation(row.recent, fallbackActive) : null;
               // Only a temporary copy says where it is: the same name may also exist as a permanent project.
               const detail = [location === 'Temporary' ? LOCATION_LABELS.Temporary : '', relativeTime(row.lastOpenedAt, now), row.bytes ? formatBytes(row.bytes) : '']
@@ -172,9 +248,14 @@ export function ProjectOverview({ recent, onOpen, busyId = null, busyLabel, disa
                     data-device={row.device}
                     data-location={location ?? undefined}
                     disabled={disabled || unavailable || busyId !== null}
-                    onClick={() => { if (row.recent) onOpen(row.recent); }}
+                    onClick={() => {
+                      if (row.recent) onOpen(row.recent);
+                      else if (row.roomId && joinKey) { onJoin?.(); joinFromAccount(row.roomId, joinKey); }
+                    }}
                     onPointerUp={event => event.currentTarget.blur()}
-                    title={unavailable ? t('Open it once on this device from its invitation link') : row.recent?.path || name}
+                    title={unavailable
+                      ? keyState === 'locked' ? t('Unlock with your passphrase to see and open it') : t('Open it once on this device from its invitation link')
+                      : row.recent?.path || (joinKey ? t('Get a copy of “{name}” on this device', { name }) : name)}
                     type="button"
                   >
                     <span aria-hidden="true" className="project-overview-index">{String(index + 1).padStart(2, '0')}</span>

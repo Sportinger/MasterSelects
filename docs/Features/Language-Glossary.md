@@ -274,6 +274,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Cello | Cello |
 | Center or edge | Mitte oder Rand |
 | Change | Ändern |
+| Change passphrase | Schlüsselwort ändern |
 | Chat with dev | Dev-Chat |
 | Check again | Erneut prüfen |
 | Check connection | Verbindung prüfen |
@@ -392,6 +393,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | End (key) | Ende |
 | English Horn | Englischhorn |
 | Enter | Eingabe |
+| Enter my passphrase | Mein Schlüsselwort eingeben |
 | Enter value | Wert eingeben |
 | Esc anytime | Esc jederzeit |
 | Export & Delivery | Export & Auslieferung |
@@ -595,6 +597,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Panel Layout | Panel-Layout |
 | Panels | Panels |
 | Panels live in panes | Panels liegen in Bereichen |
+| Passphrase | Schlüsselwort |
 | Paste URLs | URLs einfügen |
 | Payment confirmed | Zahlung bestätigt |
 | Phone editor | Handy-Editor |
@@ -657,6 +660,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Relinking media | Verknüpfe Medien neu |
 | Reload needed | Neu laden nötig |
 | Remove from header switcher | Aus Kopfleiste entfernen |
+| Repeat the passphrase | Schlüsselwort wiederholen |
 | Replay Clippy | Clippy erneut |
 | Replay View | Wiedergabeansicht |
 | Replies appear here automatically | Antworten erscheinen hier automatisch |
@@ -702,8 +706,10 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Send again | Erneut senden |
 | Send link | Link senden |
 | Session | Sitzung |
+| Set a passphrase | Schlüsselwort festlegen |
 | Set as default | Als Standard festlegen |
 | Set Current as Default | Aktuelles als Standard festlegen |
+| Set passphrase | Festlegen |
 | Set up environment | Umgebung einrichten |
 | Setup required | Einrichtung nötig |
 | Setup Status | Einrichtung |
@@ -782,7 +788,9 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Tuba | Tuba |
 | Tutorials | Tutorials |
 | Uninstall | Deinstallieren |
+| Unlock | Entsperren |
 | Unlock device names | Gerätenamen freischalten |
+| Unlock with your passphrase | Mit deinem Schlüsselwort entsperren |
 | Unsaved changes | Ungespeichert |
 | Untitled edit | Unbenannter Schnitt |
 | Up (key) | Hoch |

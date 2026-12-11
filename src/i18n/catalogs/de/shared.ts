@@ -1223,6 +1223,7 @@ export const sharedTexts: Catalog = {
   'Text & Glyph': 'Text & Glyphe',
   'Text content': 'Textinhalt',
   'Texture': 'Textur',
+  'That did not work. Try again.': 'Hat nicht geklappt. Versuch es erneut.',
   'The clip is locked or unavailable.': 'Der Clip ist gesperrt oder nicht verfügbar.',
   'The clip is unavailable, locked or exporting.': 'Der Clip fehlt, ist gesperrt oder wird exportiert.',
   'The live source could not be opened.': 'Die Live-Quelle konnte nicht geöffnet werden.',

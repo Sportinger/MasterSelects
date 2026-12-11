@@ -48,6 +48,13 @@ describe('project overview rows', () => {
     ]);
   });
 
+  it('names a shared project from its entry opened with the account key and offers to join it', () => {
+    const rows = buildOverviewRows([], new Map(), [room('room-x')], new Map(),
+      new Map([['room-x', { name: 'Hamlet', key: 'room-key', sharedByMe: true, updatedAt: 1 }]]));
+    expect(rows[0]).toMatchObject({ name: 'Hamlet', joinKey: 'room-key', device: 'none', sharing: 'mine' });
+    expect(buildOverviewRows([], new Map(), [room('room-x')])[0]).toMatchObject({ name: null, joinKey: null });
+  });
+
   it('groups own and shared-with-me projects', () => {
     const rows = buildOverviewRows([recent('own', 1), recent('joined', 2, 'repo-j')], new Map([['repo-j', note('room-j', false)]]), [room('room-j')]);
     expect(rowsInGroup(rows, 'mine').map(row => row.key)).toEqual(['own']);

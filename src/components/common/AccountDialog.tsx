@@ -220,7 +220,7 @@ export function AccountDialog({ initialRedeemCode = '', onClose, onRedeemed }: A
             </p>
           )}
 
-          <ProjectOverview className="account-projects" onOpen={openProject} recent={recentProjects} />
+          <ProjectOverview className="account-projects" onJoin={handleClose} onOpen={openProject} recent={recentProjects} />
 
           <div className="account-actions">
             {!androidApp && (
