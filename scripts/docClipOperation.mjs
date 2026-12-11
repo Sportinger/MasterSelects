@@ -33,10 +33,18 @@ async function within(ms, what, action) {
 
 /** The animated pointer in the form docShotSteps.runSteps drives (menu, fill, scroll by, …). */
 function stepPointer(page, mouse) {
+  // A second press on the same spot within 500 ms counts as a double click (clickCount 2), as a hand's would:
+  // without it the editor never sees a dblclick (Piano Roll, Score, text editing).
+  let last = { time: 0, x: NaN, y: NaN, count: 0 };
   return {
     move: (point, step = {}) => mouse.glide({ x: point.x, y: point.y }, { ms: step.ms, straight: Boolean(step.drag) }),
-    down: (button = 'left') => page.mouse.down({ button }),
-    up: (button = 'left') => page.mouse.up({ button }),
+    down: (button = 'left') => {
+      const { x, y } = mouse.position(), now = Date.now();
+      const count = now - last.time < 500 && Math.hypot(x - last.x, y - last.y) < 4 ? last.count + 1 : 1;
+      last = { time: now, x, y, count };
+      return page.mouse.down({ button, clickCount: count });
+    },
+    up: (button = 'left') => page.mouse.up({ button, clickCount: last.count || 1 }),
     wheel: (dx, dy) => page.mouse.wheel(dx, dy),
     get position() { return mouse.position(); },
   };
@@ -51,6 +59,10 @@ export function stepRunner(page, { mouse, ctx }) {
   return async step => {
     const options = { ms: step.ms, button: step.button, modifiers: step.modifiers, label: step.label, holdAtEnd: step.holdAtEnd ?? step.holdMs };
     if (step.pause !== undefined) return pause(step.pause);
+    // Steps that open or switch windows (Score, Piano Roll) are docShotSteps' own: it follows the new window.
+    if (step.popup || step.window) return runSetup(page, ctx, [step], { pointer });
+    // While the steps work in another window than this runner's (setup after a popup), docShotSteps runs them there.
+    if (ctx.page && ctx.page !== page && !ctx.page.isClosed()) return runSetup(page, ctx, [step], { pointer });
     if (step.move || step.hover) return mouse.move(step.move ?? step.hover, step);
     if (step.dblclick) return mouse.press(step.dblclick, { ...options, dblclick: true });
     if (step.rightclick) return mouse.press(step.rightclick, { ...options, button: 'right' });
@@ -194,26 +206,55 @@ export async function operationClip(page, clip, { work, out, viewport, project }
   let editor;
   try {
     editor = await prepareEditor(page, clip, project, { viewport });
+    // A setup that ends in another window (a step with "popup": the Score, the Piano Roll) records that window:
+    // pointer, frame, callouts and screencast move there; editor steps still run in the editor.
+    const main = page;
+    if (editor.ctx.page && editor.ctx.page !== main) {
+      page = editor.ctx.page;
+      // Chrome only paints (and screencasts) the window in front.
+      await page.bringToFront();
+      const size = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+      viewport = { width: size.width, height: size.height };
+      const mouse = await humanMouse(page, { x: viewport.width / 2, y: viewport.height / 2 }, { scale: clip.pointerScale ?? 1, locate: targetLocator(page, editor.ctx) });
+      editor = { ...editor, mouse, locate: target => mouse.locate(target), run: stepRunner(page, { mouse, ctx: editor.ctx }) };
+      console.log(`${clip.name}: recording the window the setup opened (${page.url().replace(/^https?:\/\/[^/]+/, '')}, ${viewport.width}x${viewport.height})`);
+    }
     const { mouse, locate, run } = editor;
     await page.mouse.move(viewport.width / 2, viewport.height - 4);
     await pause(clip.settle ?? 2500);
-    const crop = await frameBox(page, clip, locate);
+    // A popup has no dock groups: without frame or panels it is recorded whole.
+    const crop = await frameBox(page, page === main || clip.frame || clip.panels ? clip : { ...clip, frame: ['window'] }, locate);
     await mouse.glide(clip.start ? await locate(clip.start) : { x: (crop.left + crop.right) / 2, y: (crop.top + crop.bottom) / 2 }, { ms: 1 });
     await pause(800);
 
-    // Screencast: a frame whenever the page changes, with its time; encodeRecording evens them out.
-    const cdp = await page.context().newCDPSession(page);
+    // Screencast: a frame whenever the page changes, with its time; encodeRecording evens them out. A popup window
+    // sends Chrome's screencast only a few frames, so it is captured by screenshots in a loop instead (as fast as
+    // the page gives them, about 10–20 a second); "capture": "screencast" | "screenshots" picks one.
+    const capture = clip.capture ?? (page === main ? 'screencast' : 'screenshots');
     const frames = [];
     const frameDir = path.join(work, `${clip.name}.frames`);
     fs.rmSync(frameDir, { recursive: true, force: true });
     fs.mkdirSync(frameDir, { recursive: true });
-    cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
-      const file = path.join(frameDir, `${String(frames.length).padStart(5, '0')}.jpg`);
-      fs.writeFileSync(file, Buffer.from(data, 'base64'));
-      frames.push({ file, time: metadata.timestamp });
-      cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
-    });
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: clip.jpegQuality ?? 88, everyNthFrame: 1 });
+    const frameFile = () => path.join(frameDir, `${String(frames.length).padStart(5, '0')}.jpg`);
+    let cdp, capturing = true, shooting;
+    if (capture === 'screenshots') {
+      shooting = (async () => {
+        while (capturing) {
+          const time = Date.now() / 1000, file = frameFile();
+          const data = await page.screenshot({ type: 'jpeg', quality: clip.jpegQuality ?? 88, timeout: 10000 }).catch(() => undefined);
+          if (data && capturing) { fs.writeFileSync(file, data); frames.push({ file, time }); }
+        }
+      })();
+    } else {
+      cdp = await page.context().newCDPSession(page);
+      cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+        const file = frameFile();
+        fs.writeFileSync(file, Buffer.from(data, 'base64'));
+        frames.push({ file, time: metadata.timestamp });
+        cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+      });
+      await cdp.send('Page.startScreencast', { format: 'jpeg', quality: clip.jpegQuality ?? 88, everyNthFrame: 1 });
+    }
     const recordingStart = Date.now();
     const stopCallouts = runCallouts(page, clip.callouts, { locate, scale: clip.pointerScale ?? 1, start: recordingStart });
     await pause(400);
@@ -225,11 +266,13 @@ export async function operationClip(page, clip, { work, out, viewport, project }
       await stopCallouts();
     }
     const end = Date.now() / 1000;
-    await cdp.send('Page.stopScreencast');
+    capturing = false;
+    if (cdp) await cdp.send('Page.stopScreencast');
+    else await shooting;
     const moves = await mouse.moveStats();
-    if (frames.length < 10) throw new Error(`only ${frames.length} screencast frames (a still page sends none)`);
+    if (frames.length < 10) throw new Error(`only ${frames.length} ${capture} frames (a still page sends no screencast; a popup window needs "capture": "screenshots")`);
     const gaps = frames.slice(1).map((frame, index) => frame.time - frames[index].time).toSorted((a, b) => a - b);
-    console.log(`${clip.name}: ${frames.length} screencast frames, median gap ${(gaps[gaps.length >> 1] * 1000).toFixed(0)} ms, `
+    console.log(`${clip.name}: ${frames.length} ${capture} frames, median gap ${(gaps[gaps.length >> 1] * 1000).toFixed(0)} ms, `
       + `90th percentile ${(gaps[Math.floor(gaps.length * 0.9)] * 1000).toFixed(0)} ms (a still page sends none); pointer moves ${JSON.stringify(moves)}`);
     if (moves.foreign) console.warn(`${clip.name}: WARNING ${moves.foreign} pointer events did not come from the script; check the clip for hover effects.`);
     const first = probeVideo(frames[0].file), ratio = first.width / viewport.width;

@@ -70,6 +70,9 @@
 //           playhead, clip:<name>[:start|end|<0–1>|<s>s], fade:<clip>:in|out, transition:<clip>[:start|end|middle],
 //           keyframe:[<clip>:]<property>@<s>, mask:<n>:<point>|inside|handle:…|edge:…, slot:A1, node:<id or title>,
 //           aria:<label>, css:<selector>
+//   A setup step with "popup": true (a dblclick that opens the Score or Piano Roll window) makes the clip record that
+//   window instead: pointer, steps, frame (default the whole window) and callouts work there. capture: "screencast"
+//   (default) | "screenshots" (default for a popup, whose screencast sends only a few frames; about 15 a second).
 //   callouts [{ "n": 1, "target", "from": s, "to": s, "side": "above|below|left|right" }]: numbered docs-yellow
 //           badges beside their targets while the recording runs (they follow a moving target)
 //   width (default 1280), fps (30), maxBytes (default 1.5 MB), poster, jpegQuality (screencast, 88)

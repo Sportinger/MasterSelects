@@ -578,6 +578,10 @@ pressed combinations appear as key caps at the bottom.
   `left-group`), cropped together. `frame` takes the union of targets instead (`"row:Band Size"`,
   `"preview:0.2,0,0.8,1"`, `"panel:Timeline"`, `"clip:a.mp4"`). `viewport`, `scale` (default 2) and `dock`
   split ratios set the window. `properties` opens a Properties tab first: without a setup it is Effects.
+- **Popup windows:** a setup step with `"popup": true` (a double click that opens the Score or the Piano Roll)
+  makes the clip record that window. The pointer, the steps, the frame (by default the whole window) and the
+  callouts then work there; editor steps such as `tool` still run in the editor. Chrome's screencast sends only a
+  few frames of a popup, so it is captured by screenshots instead (about 15 a second; `"capture"` picks either).
 - **Callouts:** `callouts: [{ "n": 1, "target", "from": s, "to": s, "side": "above" }]` shows numbered badges
   in docs yellow beside their targets while the recording runs. They follow a target that moves.
 
