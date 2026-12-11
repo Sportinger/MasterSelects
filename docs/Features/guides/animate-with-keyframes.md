@@ -32,13 +32,19 @@ Move the playhead one second further and drag **Opacity** to 100 %. A second key
 
 Press **Space**. The picture fades in.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the dancer picture fading in from black over one second, the Opacity value counting up small in a corner; callouts=; state=same clip, Opacity keys 0 % at 0 s and 100 % at 1 s; caption=Two keys on Opacity: the picture fades in. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/keyframes/clips/keys-fade-in.mp4" poster="../assets/keyframes/clips/keys-fade-in.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The dancer picture fades in from black over one second while the small Opacity value at the bottom left counts from 0 to 100 %"></video>
+<figcaption>Two keys on Opacity: the picture fades in.</figcaption>
+</figure>
 
 ## 3. Let it slide in
 
 Go back to the start of the clip. Click the X value of **Position** and type a value that puts the picture outside the frame on the left, for a 1920 px wide film about `-1920`. X counts pixels from the centre. Click the **diamond** next to **Position**; its tooltip says **Add position keyframes**, and it keys X and Y together. Move the playhead to one second and set X back to `0`.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the dancer picture sliding in from the left while it fades in, stopping hard in the middle; callouts=; state=same clip, Position keys at 0 s (outside left) and 1 s (centre), Opacity keys as before; caption=Position keys: the picture slides in, at an even pace. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/keyframes/clips/keys-slide-in.mp4" poster="../assets/keyframes/clips/keys-slide-in.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The dancer picture slides in from the left at an even pace while it fades in, and stops hard in the middle"></video>
+<figcaption>Position keys: the picture slides in, at an even pace.</figcaption>
+</figure>
 
 ## 4. Find the keys on the timeline
 

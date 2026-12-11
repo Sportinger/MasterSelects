@@ -1,0 +1,141 @@
+{
+ "out": "docs/Features/assets/keyframes/clips",
+ "page": "guides/animate-with-keyframes.md",
+ "sources": [
+  "dancer_stage.jpg"
+ ],
+ "clips": [
+  {
+   "name": "keys-fade-in",
+   "kind": "loop",
+   "setup": [
+    {
+     "place": "dancer_stage.jpg",
+     "start": 0,
+     "duration": 5
+    },
+    {
+     "tool": "addKeyframe",
+     "args": {
+      "clipId": "$last",
+      "keys": {
+       "opacity": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         1,
+         "linear"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "range": [
+    0,
+    2.5
+   ],
+   "loop": 0,
+   "sweep": {
+    "label": "Opacity",
+    "unit": " %",
+    "decimals": 0,
+    "keys": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      100
+     ]
+    ]
+   },
+   "alt": "The dancer picture fades in from black over one second while the small Opacity value at the bottom left counts from 0 to 100 %",
+   "caption": "Two keys on Opacity: the picture fades in.",
+   "poster": 1.6
+  },
+  {
+   "name": "keys-slide-in",
+   "kind": "loop",
+   "setup": [
+    {
+     "place": "dancer_stage.jpg",
+     "start": 0,
+     "duration": 5
+    },
+    {
+     "tool": "addKeyframe",
+     "args": {
+      "clipId": "$last",
+      "keys": {
+       "opacity": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         1,
+         "linear"
+        ]
+       ],
+       "position.x": [
+        [
+         0,
+         -1920,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ],
+       "position.y": [
+        [
+         0,
+         0,
+         "linear"
+        ],
+        [
+         1,
+         0,
+         "linear"
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "range": [
+    0,
+    2.5
+   ],
+   "loop": 0,
+   "sweep": {
+    "label": "Position X",
+    "unit": " px",
+    "decimals": 0,
+    "keys": [
+     [
+      0,
+      -1920
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "alt": "The dancer picture slides in from the left at an even pace while it fades in, and stops hard in the middle",
+   "caption": "Position keys: the picture slides in, at an even pace.",
+   "poster": 1.6
+  }
+ ]
+}
