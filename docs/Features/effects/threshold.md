@@ -16,7 +16,7 @@ Group: [Color & Tone](../Effects-Color.md) · [How to add an effect](../Effects.
 - **Level** – the brightness where black turns into white.
 - **Softness** – a soft grey edge instead of a hard cut.
 
-**Tip:** put Threshold on a copy of the clip above the original and set the copy's blend mode to **Screen** in the Transform panel: white burns the brightest parts out, black leaves the rest as it was. With noisy footage raise **Softness** a little (0.05–0.1), so the edge stops crawling.
+**Tip:** put Threshold on a copy of the clip above the original and set the copy's blend mode to **Screen** in **Properties → Transform**: white burns the brightest parts out, black leaves the rest as it was. With noisy footage raise **Softness** a little (0.05–0.1), so the edge stops crawling.
 
 ## Presets
 

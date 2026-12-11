@@ -36,7 +36,7 @@ Related looks in other groups: [Film Prism](./effects/film-prism.md), [Holo](./e
 
 ![The stage folders of Glitch from left to right: Parameters feed Burst Clock; Burst Clock feeds Torn Rows and Block Copies; both feed Read Position & RGB Split, which feeds Channel Reads & Swap; Block Copies also sends Swap Channels and the Input Frame sends the frame to Channel Reads & Swap, which feeds Colour & Alpha](assets/effects/graphs/glitch-stages.svg)
 
-<figcaption>The stage folders of Glitch and the main signals between them (a diagram; the Node Workspace also shows the Constants and Coordinates folders and each folder's ports).</figcaption>
+<figcaption>The stage folders of Glitch and the main signals between them (a diagram; the Node Workspace also shows the Constants and Coordinates &amp; Resources folders and each folder's ports).</figcaption>
 </figure>
 
 CRT Screen, Glitch, Film Prism, Holo and Ribbon Scan are small node graphs you can open and change; the first three open as stage folders. All of them first decide **where** to read the picture, then **what light** to show. In Glitch, **Burst Clock** decides when the signal breaks, **Torn Rows** and **Block Copies** decide where, and the last stages read the picture there and put the colours back together. CRT Screen bends the read position into a tube, Film Prism spreads it into seven reads along a rainbow.

@@ -56,4 +56,4 @@ Real film grain shows most in the mid-tones. **Grain Strength** takes the bright
 - **Values.** Fringe 0 with Grain 0 leaves every pixel unchanged. Values outside a control's range are clamped and reported.
 - **Saved projects.** A Film Prism saved before the 2026-10 rebuild keeps its earlier look and controls; add the effect again for the current version.
 
-The integer hash behind the grain: [Node Catalog: random nodes](../Node-Catalog.md#random-nodes). More analog effects: [Analog & Glitch](../Effects-Analog.md).
+The integer hash behind the grain: [Node Catalog: random nodes](../Node-Catalog.md#random-nodes). Related looks: [Analog & Glitch](../Effects-Analog.md).

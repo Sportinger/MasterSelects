@@ -28,7 +28,7 @@ on these pages show that).
 
 - **Overlay** is the colour of the box, lines or particles, **Amount** how strongly they show and
   **Speed** how fast they move.
-- **Face Cables** needs the more precise face pass instead: **Properties → Tracking → Track face**,
+- **Face Cables** needs the more precise face pass instead: **Properties → Tracking → Face tracking → Track face**,
   then **Bake cables** in the effect card.
 
 HUD Tracker, CCTV, Stardust, Rain Reveal and Tracked Scene are styles of one overlay engine: the
@@ -36,5 +36,5 @@ HUD Tracker, CCTV, Stardust, Rain Reveal and Tracked Scene are styles of one ove
 
 ## Technical details
 
-Tracking runs in the browser and stays on this computer. More:
+Tracking runs in the browser and your video stays on this computer; the first run downloads the tracking models once (**Bake cables** also a depth model). More:
 [Effect system: landmark tracking effects](./Effect-System.md#landmark-tracking-effects).

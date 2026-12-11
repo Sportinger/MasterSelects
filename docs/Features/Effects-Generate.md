@@ -19,17 +19,17 @@ stick figure. Add one in **Properties → Effects → + Add Effect → Generate*
 
 ## The shared idea
 
-A generator draws its own picture over the clip; on a **Blank** clip only that picture shows. They
-build it in three ways:
+A generator draws its own picture over the clip; on a **Blank** clip only that picture shows. The three generators of this group draw it in one fixed step; generators in other groups build it
+in two more ways:
 
 - **One fixed drawing:** Color Wheel, Perspective Grid and Stick Figure each draw their picture in a
   single built-in step. Everything you can change is in the card: sliders with units (%, px, °), a ◇
   to set keyframes and ↺ to reset. Values a generator cannot draw, such as a Stick Figure scaled to 0
   or standing outside the picture, are named in the card instead of failing silently, in the same
   units as the rows.
-- **An image graph:** [Memory Leak](./effects/memory-leak.md#node-setup) is a small node graph that
+- **An image graph** (Analog & Glitch): [Memory Leak](./effects/memory-leak.md#node-setup) is a small node graph that
   turns bytes into pixels. You can open and rewire it like the distort or blur effects.
-- **A 3D scene:** [Weave](./effects/weave.md#node-setup) and [Flocking](./effects/flocking.md) build
+- **A 3D scene** (3D & Particles): [Weave](./effects/weave.md#node-setup) and [Flocking](./effects/flocking.md) build
   threads or a swarm in the editor's 3D scene, above the clip. Their graphs work on curves and
   particles, not on pixels.
 
