@@ -2,7 +2,25 @@
 
 Audio Intelligence listens to the speech in a clip. It finds where someone speaks, breathes, hesitates or pauses, measures pitch and pace, and remembers the quietest stretches of room sound. Silence Cleanup, Fill Tone and the AI chat use what it finds.
 
-<!-- picture pending: kind=editor-shot; shows=Properties > Analysis of an interview clip: the Audio intelligence card with its marker count, the open Analysis settings with the Audio intelligence block, and the overview with the Audio and Markers lanes; callouts=1 Audio intelligence, 2 Re-run, 3 Analysis settings, 4 Markers; state=an interview clip with speech and a transcript, Audio intelligence run once, Analysis settings opened with the gear button; caption=1 — Audio intelligence: starts the analysis and shows its state. 2 — Re-run: runs it again. 3 — Analysis settings: the age of each result. 4 — Markers: breaths, fillers and pauses in the overview. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![Properties, Analysis of a voice clip after Audio intelligence ran without a transcript: the open Analysis settings list VAD, markers, prosody and room tone as present and alignment as absent, with Re-run; below them the Transcript settings and the Analysis map](assets/audio/audio-intelligence.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 1214" aria-hidden="true" focusable="false">
+<defs><marker id="audio-intelligence-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M23 223 L107 223" marker-end="url(#audio-intelligence-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="223" r="18" /><text x="23" y="223" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M474 108 L474 192" marker-end="url(#audio-intelligence-arrow)" />
+<circle class="docs-shot-number" cx="474" cy="108" r="18" /><text x="474" y="108" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M491 648 L491 564" marker-end="url(#audio-intelligence-arrow)" />
+<circle class="docs-shot-number" cx="491" cy="648" r="18" /><text x="491" y="648" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Audio intelligence: a click starts it. 2 — Analysis settings: which results exist and how old they are. 3 — Re-run: runs it again.</figcaption>
+</figure>
 
 **Use it for:** taking the pauses out of an interview · finding every "um" · filling a gap with the room's own sound.
 
