@@ -25,6 +25,7 @@ import { TimelineGesturePreview, type GesturePreviewRejection } from './Timeline
 import { revertFieldWrite } from './editorRollbackMerge';
 import { Logger } from '../../../logger';
 import { reportUnscopedEditorWrite } from './editorUnscopedWrites';
+import { isEditRejection } from '../../../editRejection';
 
 const log = Logger.create('EditorMutation');
 
@@ -488,7 +489,16 @@ const boundary: StoreMutationBoundary = {
     if (_domain === 'timeline' && preparation.prepared) projectTimelineMutationForTransaction(projectionsOf(preparation.token ?? preparation.scope.token), preparation.before as TimelineStore, after as TimelineStore);
     for (const { id, value } of preparation.plan.journals) {
       if (JSON.stringify(runtime.journalValues.get(id)) === JSON.stringify(value)) continue;
-      session().coordinator.appendJournal(id, value);
+      // Journals here carry conversation and job state only (content was refused in prepare). The store
+      // already holds the change: a tab that may not write (read-only, handoff) keeps showing it unsaved,
+      // like a view, instead of throwing into the component that switched a chat. The next write retries.
+      try { session().coordinator.appendJournal(id, value); }
+      catch (error) {
+        if (!isEditRejection(error)) throw error;
+        warnUnsaved(`Journal ${id.split('/').slice(0, 2).join('/')}`, error.message);
+        resetFlashBoardJournalMembership();
+        continue;
+      }
       runtime.journalValues.set(id, structuredClone(value));
     }
     for (const view of preparation.plan.views) {
