@@ -185,11 +185,12 @@ function drawMaskPath(
   mask: ClipMask,
   width: number,
   height: number,
+  pad = 0,
 ): void {
   ctx.beginPath();
 
   if (mask.inverted) {
-    ctx.rect(0, 0, width, height);
+    ctx.rect(-pad, -pad, width + 2 * pad, height + 2 * pad);
   }
 
   if (!traceMaskPath(ctx, mask, width, height)) {
@@ -227,16 +228,18 @@ function traceMaskEdge(
   }
 }
 
-function applyEdgeFeathersToShapeCanvas(mask: ClipMask, width: number, height: number, featherScale: number): void {
+function applyEdgeFeathersToShapeCanvas(mask: ClipMask, width: number, height: number, featherScale: number, pad: number): void {
   const edgeFeathers = mask.edgeFeathers;
   if (!edgeFeathers || Object.keys(edgeFeathers).length === 0) return;
 
   const verticesById = new Map(mask.vertices.map(vertex => [vertex.id, vertex]));
-  const tempCtx = ensureBlurCanvas(width, height);
-  const shapeCtx = ensureMaskShapeCanvas(width, height);
+  const tempCtx = ensureBlurCanvas(width + 2 * pad, height + 2 * pad);
+  const shapeCtx = ensureMaskShapeCanvas(width + 2 * pad, height + 2 * pad);
 
+  tempCtx.setTransform(1, 0, 0, 1, 0, 0);
   tempCtx.globalCompositeOperation = 'source-over';
-  tempCtx.clearRect(0, 0, width, height);
+  tempCtx.clearRect(0, 0, width + 2 * pad, height + 2 * pad);
+  tempCtx.setTransform(1, 0, 0, 1, pad, pad);
   tempCtx.strokeStyle = '#ffffff';
   tempCtx.lineCap = 'round';
   tempCtx.lineJoin = 'round';
@@ -258,8 +261,38 @@ function applyEdgeFeathersToShapeCanvas(mask: ClipMask, width: number, height: n
   }
 
   tempCtx.filter = 'none';
+  tempCtx.setTransform(1, 0, 0, 1, 0, 0);
+  shapeCtx.setTransform(1, 0, 0, 1, 0, 0);
   shapeCtx.globalCompositeOperation = 'source-over';
   shapeCtx.drawImage(blurCanvas!, 0, 0);
+}
+
+/** A Gaussian blur reaches about three standard deviations; the canvas filter blur uses the value as one. */
+const BLUR_REACH_SIGMAS = 3;
+/**
+ * Upper bound for the padding around the frame. A larger feather is still drawn correctly
+ * inside the frame; only shape parts further than this outside the frame stop contributing.
+ */
+const MAX_MASK_PAD_PIXELS = 2048;
+
+/**
+ * Pixels the shape is drawn beyond each frame edge before it is blurred. The canvas blur treats
+ * everything outside its canvas as empty, so a shape drawn only inside the frame faded at every
+ * frame border it touched (a Barn Door or a full-frame mask kept a soft rim of the other clip).
+ * Drawing the shape's real geometry into this margin lets the feather soften only its own edges.
+ */
+function getMaskFeatherPad(mask: ClipMask, featherScale: number): number {
+  const feather = Math.max(0, (mask.feather || 0) * featherScale);
+  let reach = feather > 0.5 ? feather * BLUR_REACH_SIGMAS : 0;
+  for (const value of Object.values(mask.edgeFeathers ?? {})) {
+    const edgeFeather = Math.max(0, value * featherScale);
+    // Edge feathers stroke 2x their value wide with a blur of half their value.
+    if (edgeFeather > 0.5) reach = Math.max(reach, edgeFeather + edgeFeather * 0.5 * BLUR_REACH_SIGMAS);
+  }
+  const offset = Math.abs((mask.featherOffset ?? 0) * featherScale);
+  if (reach > 0 && Number.isFinite(offset)) reach += offset;
+  if (!Number.isFinite(reach) || reach <= 0) return 0;
+  return Math.min(MAX_MASK_PAD_PIXELS, Math.ceil(reach));
 }
 
 function getFeatherQualityScale(featherQuality: number | undefined): number {
@@ -269,13 +302,15 @@ function getFeatherQualityScale(featherQuality: number | undefined): number {
   return 1;
 }
 
-function renderMaskAlpha(mask: ClipMask, width: number, height: number, featherScale: number): OffscreenCanvas {
-  const shapeCtx = ensureMaskShapeCanvas(width, height);
+function renderMaskAlpha(mask: ClipMask, width: number, height: number, featherScale: number, pad: number): OffscreenCanvas {
+  const shapeCtx = ensureMaskShapeCanvas(width + 2 * pad, height + 2 * pad);
+  shapeCtx.setTransform(1, 0, 0, 1, 0, 0);
   shapeCtx.globalCompositeOperation = 'source-over';
   shapeCtx.filter = 'none';
-  shapeCtx.clearRect(0, 0, width, height);
+  shapeCtx.clearRect(0, 0, width + 2 * pad, height + 2 * pad);
+  shapeCtx.setTransform(1, 0, 0, 1, pad, pad);
   shapeCtx.fillStyle = '#ffffff';
-  drawMaskPath(shapeCtx, mask, width, height);
+  drawMaskPath(shapeCtx, mask, width, height, pad);
   const offset = (mask.featherOffset ?? 0) * featherScale;
   if (Number.isFinite(offset) && offset !== 0) {
     shapeCtx.beginPath();
@@ -288,10 +323,12 @@ function renderMaskAlpha(mask: ClipMask, width: number, height: number, featherS
     shapeCtx.stroke();
     shapeCtx.globalCompositeOperation = 'source-over';
   }
-  applyEdgeFeathersToShapeCanvas(mask, width, height, featherScale);
+  shapeCtx.setTransform(1, 0, 0, 1, 0, 0);
+  applyEdgeFeathersToShapeCanvas(mask, width, height, featherScale, pad);
   return maskShapeCanvas!;
 }
 
+/** Blurs the padded shape canvas (width and height include the padding on both sides). */
 function applyFeatherToShapeCanvas(
   width: number,
   height: number,
@@ -360,18 +397,19 @@ export function generateMaskTexture(
 
   // Process each mask
   for (const mask of enabledMasks) {
-    renderMaskAlpha(mask, width, height, featherScale);
+    const pad = getMaskFeatherPad(mask, featherScale);
+    renderMaskAlpha(mask, width, height, featherScale, pad);
     const feather = (mask.feather || 0) * featherScale;
     const baseFeatherQualityScale = getFeatherQualityScale(mask.featherQuality);
     const featherQualityScale = options.maxFeatherQualityScale
       ? Math.min(baseFeatherQualityScale, options.maxFeatherQualityScale)
       : baseFeatherQualityScale;
-    const maskCanvasSource = applyFeatherToShapeCanvas(width, height, feather, featherQualityScale);
+    const maskCanvasSource = applyFeatherToShapeCanvas(width + 2 * pad, height + 2 * pad, feather, featherQualityScale);
     if ((mask.featherBalance ?? 0) !== 0) {
-      const shapeCtx = ensureMaskShapeCanvas(width, height);
-      const pixels = shapeCtx.getImageData(0, 0, width, height);
+      const shapeCtx = ensureMaskShapeCanvas(width + 2 * pad, height + 2 * pad);
+      const pixels = shapeCtx.getImageData(pad, pad, width, height);
       applyMaskFeatherBalance(pixels.data, mask.inverted ? -mask.featherBalance! : mask.featherBalance!);
-      shapeCtx.putImageData(pixels, 0, 0);
+      shapeCtx.putImageData(pixels, pad, pad);
     }
 
     // Set composite operation based on mask mode
@@ -390,7 +428,8 @@ export function generateMaskTexture(
         break;
     }
 
-    ctx.drawImage(maskCanvasSource, 0, 0);
+    // Only the frame part of the padded shape canvas becomes the mask.
+    ctx.drawImage(maskCanvasSource, pad, pad, width, height, 0, 0, width, height);
   }
 
   ctx.globalCompositeOperation = 'source-over';
