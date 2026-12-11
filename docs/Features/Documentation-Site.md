@@ -554,7 +554,9 @@ is one JSON shot list per docs page or group of pages, in `scripts/doc-clips/<pa
   - **Editor compare** (`"kind": "editor-compare"`): the frame of an operation clip as two screenshots, without
     and with the part named in `without`, as one [compare slider](#compare-sliders) picture.
 - **Stills:** `at` instead of `range` exports two frames there and writes one WebP (at most 200 KB and 1600 px)
-  instead of a clip. A loop with `"layout": "compare"` and `at` becomes a compare slider picture.
+  instead of a clip. The export starts `preroll` seconds earlier (default 1) and keeps the frames from `at`: a
+  render that starts mid-transition would otherwise miss the outgoing clip. A loop with `"layout": "compare"` and
+  `at` becomes a compare slider picture.
 - **Layouts** of exported clips: `single`, `pair` (original | effect), `compare` (the same without a gap),
   `split` (one picture, original left of a thin line) or `detail` (the frame | a 3× detail at `detail` [x, y]).
   `crop` is in pixels of the 1920 × 1080 docs frame. The last `loop` seconds (default 0.5) fade into the first,

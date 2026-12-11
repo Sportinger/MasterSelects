@@ -4,6 +4,8 @@
 //   openDocProject(page, { url, sources, place, theme })  a new project with the media imported; `place`
 //                      (one file name) also puts that file on the timeline, filling the docs frame
 //   exportRange(page, { start, end, fps, width, height }, file)  debugExport → FrameExporter → MP4 file
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { docShotSettings } from './docShotSettings.mjs';
 import { editorTool, openProject } from './docShotSteps.mjs';
@@ -37,7 +39,7 @@ export async function openDocProject(page, { url, sources = [], place, theme = d
  * Exports [start, end] through the editor's FrameExporter (the export panel's path) and saves the MP4. A source the
  * exporter finds not ready gets one more try after the playhead moved to `start` and the preview had time to load it.
  */
-export async function exportRange(page, { start, end, fps, width, height }, file) {
+export async function exportRange(page, { start, end, keepFrom, fps, width, height }, file) {
   for (let attempt = 1; ; attempt += 1) {
     const download = page.waitForEvent('download', { timeout: 300000 });
     download.catch(() => {}); // a failed export never downloads; its wait must not end the run when the page closes
@@ -54,5 +56,13 @@ export async function exportRange(page, { start, end, fps, width, height }, file
   const probe = probeVideo(file);
   const expected = Math.round((end - start) * fps);
   if (Math.abs(probe.frames - expected) > 1) throw new Error(`${path.basename(file)}: ${probe.frames} frames, expected ${expected}`);
+  // `keepFrom`: the run-up before it is cut off (losslessly re-encoded), so the file starts at that time.
+  if (keepFrom !== undefined && keepFrom > start) {
+    const cut = `${file}.cut.mp4`;
+    const run = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-vf', `trim=start=${(keepFrom - start).toFixed(4)},setpts=PTS-STARTPTS`,
+      '-an', '-c:v', 'libx264', '-qp', '0', '-pix_fmt', 'yuv420p', cut], { encoding: 'utf8' });
+    if (run.status !== 0) throw new Error(`${path.basename(file)}: cutting the run-up failed: ${run.stderr.slice(0, 300)}`);
+    fs.renameSync(cut, file);
+  }
   return file;
 }

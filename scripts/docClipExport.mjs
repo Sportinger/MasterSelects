@@ -17,7 +17,10 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** The exported span: `range` [start, end], or two frames from `at` for a still. */
 function span(clip, duration, fps) {
-  if (clip.at !== undefined) return { start: clip.at, end: clip.at + 2 / fps, still: true };
+  // A still is exported with a run-up (`preroll` s, default 1) and keeps only its frames from `at`: an export that
+  // starts at `at` itself can meet sources the preview never prepared (mid-transition the outgoing clip goes
+  // missing or the export stops), one with a run-up renders `at` the way playback reaches it.
+  if (clip.at !== undefined) return { start: Math.max(0, clip.at - (clip.preroll ?? 1)), end: clip.at + 2 / fps, keepFrom: clip.at, still: true };
   const [start, end] = clip.range ?? [0, duration];
   return { start, end, still: false };
 }
@@ -62,9 +65,9 @@ export async function effectClip(page, clip, { work, out, open }) {
   const project = await open();
   const { tool, item, clipId, duration } = project;
   const fps = clip.exportFps ?? item.fps ?? 30;
-  const { start, end, still } = span(clip, duration, fps);
+  const { start, end, keepFrom, still } = span(clip, duration, fps);
   const frame = docShotSettings().frame;
-  const range = { start, end, fps, width: frame.width, height: frame.height };
+  const range = { start, end, keepFrom, fps, width: frame.width, height: frame.height };
   if (clip.setup?.length) await runSetup(page, project.ctx, clip.setup);
   const original = ORIGINAL_LAYOUTS.includes(clip.layout) ? await exportRange(page, range, path.join(work, `${clip.name}.original.mp4`)) : undefined;
   const effectId = await addClipEffect(page, clip, project);
@@ -80,9 +83,9 @@ export async function presetsClip(page, clip, { work, out, open }) {
   const project = await open();
   const { tool, item, clipId, duration } = project;
   const fps = clip.exportFps ?? item.fps ?? 30;
-  const { start, end, still } = span(clip, duration, fps);
+  const { start, end, keepFrom, still } = span(clip, duration, fps);
   const frame = docShotSettings().frame;
-  const range = { start, end, fps, width: frame.width, height: frame.height };
+  const range = { start, end, keepFrom, fps, width: frame.width, height: frame.height };
   const presets = clip.flock?.presets?.map(id => ({ name: id, flock: id }))
     ?? await page.evaluate(async id => (await window.__docShot.importApp('/src/effects/index.ts')).getEffect(id)?.presets?.map(preset => ({ name: preset.name, params: preset.params })), clip.effect);
   if (!presets?.length) throw new Error(`${clip.name}: ${clip.effect} declares no presets`);
@@ -118,9 +121,9 @@ export async function loopClip(page, clip, { work, out, open }) {
   const project = await open();
   const { ctx } = project;
   const { width, height, fps } = exportFrame(clip);
-  const { start, end, still } = span(clip, clip.duration ?? 5, fps);
+  const { start, end, keepFrom, still } = span(clip, clip.duration ?? 5, fps);
   if (!clip.range && clip.at === undefined) throw new Error(`${clip.name}: a loop names its "range" [start, end] (or "at" for a still)`);
-  const range = { start, end, fps, width, height };
+  const range = { start, end, keepFrom, fps, width, height };
   const needsOriginal = ORIGINAL_LAYOUTS.includes(clip.layout);
   if (needsOriginal && !clip.without) throw new Error(`${clip.name}: layout ${clip.layout} needs "without": the setup part its original leaves out`);
   const part = needsOriginal ? (clip.setup ?? []).filter(entry => [clip.without].flat().includes(entry.part)) : [];
@@ -139,7 +142,7 @@ export async function variantGrid(page, clip, { work, out, open }) {
   if (!clip.variants?.length) throw new Error(`${clip.name}: a variant grid lists its "variants": [{ "label", "setup" }]`);
   const { width, height, fps } = exportFrame(clip);
   if (!clip.range && clip.at === undefined) throw new Error(`${clip.name}: a variant grid names its "range" [start, end] (or "at" for a still)`);
-  const { start, end, still } = span(clip, 0, fps);
+  const { start, end, keepFrom, still } = span(clip, 0, fps);
   const exports = [];
   for (const [index, variant] of clip.variants.entries()) {
     const project = await open();
@@ -150,7 +153,7 @@ export async function variantGrid(page, clip, { work, out, open }) {
       throw error;
     }
     await pause(clip.settle ?? 1000);
-    exports.push({ file: await exportRange(page, { start, end, fps, width, height }, path.join(work, `${clip.name}.variant-${index}.mp4`)), label: variant.label });
+    exports.push({ file: await exportRange(page, { start, end, keepFrom, fps, width, height }, path.join(work, `${clip.name}.variant-${index}.mp4`)), label: variant.label });
   }
   fs.writeFileSync(path.join(work, `${clip.name}.presets.json`), JSON.stringify(exports));
   return finish(clip, out, { still, clipEncode: files => encodePresetGrid(clip, { exports, ...files }), stillEncode: output => encodeGridStill(clip, { exports, output }) });
