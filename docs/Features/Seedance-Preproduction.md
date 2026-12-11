@@ -2,7 +2,7 @@
 
 Story plans a film with you before anything is generated. It needs a signed-in account. From your prompt and your project's videos it suggests directions, writes a treatment with a scene map, proposes four looks and builds keyframes. At the end you get a generation pack: one prompt and its pictures for every segment. For a short cut from footage you already have, it can also edit the film directly.
 
-<!-- picture pending: kind=editor-shot; shows=the Story panel docked on the right at the Direction step, two direction cards and the step rail on top; callouts=1 Step rail, 2 Choose direction, 3 Start over; state=a test project with one interview video, Story started from the Media AI chat with the prompt "a 60-second portrait of the speaker", Directions set to 5; caption=The Story panel. 1 — Step rail. 2 — Choose direction. 3 — Start over. -->
+<!-- picture pending: kind=editor-shot; shows=the Story run at the Direction step, two direction cards and the step rail on top; callouts=1 Step rail, 2 Choose direction, 3 Start over; state=a test project with one interview video, Story started on the Chat screen with the prompt "a 60-second portrait of the speaker", Directions set to 5; caption=The Story panel. 1 — Step rail. 2 — Choose direction. 3 — Start over. -->
 
 - **Step rail** – where you are: Direction, Sources, Master look, Keyframes, Generation pack.
 - **Choose direction** – takes one of the suggested directions.
@@ -11,12 +11,12 @@ Story plans a film with you before anything is generated. It needs a signed-in a
 ## Try it
 
 1. Import at least one video into the project.
-2. Click **Chat** in the AI tray of the Media panel.
-3. Click **Auto** left of the **Chat** button and choose **Story**.
-4. Describe the film: "A 60-second portrait of the speaker, calm and warm." Press **Chat**.
-5. The **Story** panel opens. Pick a direction and follow the steps.
+2. Click **Chat** in the bar at the bottom of the editor. The Chat screen opens.
+3. Above the prompt, choose **Story**.
+4. Describe the film: "A 60-second portrait of the speaker, calm and warm." Send it with the arrow button.
+5. Story runs on the Chat screen. Pick a direction and follow the steps.
 
-You can also start Story on the Chat screen ([AI chat](./AI-Integration.md#direkt-auto-or-story)); there it runs inside the chat page. **Story** in the chat of AI Studio is something else: the agent stops at decisions and offers options. Story uses the videos you dragged onto the prompt, or all videos of the project when there are none.
+The **Story** panel (in the **+** menu of any panel, under **AI**) stays empty at the moment: it asks for the Media panel's AI chat, which the editor no longer shows. **Story** in the chat of AI Studio is something else: the agent stops at decisions and offers options. Story uses the project files you select under **Project files** on the Chat screen, or all files of the project when none is selected.
 
 **Tip:** if you already have a script, put it in the prompt or the project. Story keeps your words and builds around them.
 
