@@ -31,7 +31,7 @@
         "panel:Preview >> aria:Set In point at playhead",
         "panel:Preview >> aria:Enable loop"
       ],
-      "pad": 10,
+      "pad": 6,
       "layout": "detail",
       "marks": [
         {
@@ -41,7 +41,7 @@
         },
         {
           "target": "panel:Preview >> aria:Stop",
-          "from": "below",
+          "from": "above",
           "label": "Stop"
         }
       ],
@@ -77,7 +77,7 @@
         "panel:Preview >> aria:Set In point at playhead",
         "panel:Preview >> aria:Enable loop"
       ],
-      "pad": 10,
+      "pad": 6,
       "layout": "detail",
       "marks": [
         {
@@ -92,12 +92,12 @@
         },
         {
           "target": "panel:Preview >> aria:Previous edit",
-          "from": "below",
+          "from": "above",
           "label": "Previous edit"
         },
         {
           "target": "panel:Preview >> aria:Next edit",
-          "from": "below",
+          "from": "above",
           "label": "Next edit"
         }
       ],
