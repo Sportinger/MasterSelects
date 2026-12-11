@@ -300,7 +300,7 @@ export const propertiesTexts: Catalog = {
   'Analysis failed.': 'Analyse fehlgeschlagen.',
   'Analysis has not run.': 'Noch keine Analyse.',
   'Analysis is still running.': 'Die Analyse läuft noch.',
-  'Analysis map': 'Analysekarte',
+  'Analysis map': 'Analyse­karte',
   'Analysis overview': 'Analyseübersicht',
   'Analysis overview from {start} to {end}.': 'Analyseübersicht von {start} bis {end}.',
   'Analysis overview playhead': 'Abspielkopf der Analyseübersicht',
@@ -512,6 +512,7 @@ export const propertiesTexts: Catalog = {
   'Chroma Key spill method': 'Chroma Key Spill-Methode',
   'Chroma Key view': 'Chroma Key Ansicht',
   'Chromatic aberration': 'Chromatische Aberration',
+  'cleanup|Analyze': 'Prüfen',
   'Clear cache': 'Cache leeren',
   'Clear MIDI Binding': 'MIDI-Zuordnung löschen',
   'Clear model cache': 'Modell-Cache leeren',
@@ -1191,7 +1192,7 @@ export const propertiesTexts: Catalog = {
   'No simulation host': 'Kein Simulations-Host',
   'No solved camera on this frame — 3D overlay hidden.':
     'Keine berechnete Kamera auf diesem Frame – 3D-Overlay ausgeblendet.',
-  'No speech in this scene': 'Keine Sprache in dieser Szene',
+  'No speech in this scene': 'Ohne Sprache',
   'No strong transients found': 'Keine starken Transienten gefunden',
   'No tagged event': 'Kein markiertes Ereignis',
   'No timeline clips': 'Keine Timeline-Clips',
@@ -1208,7 +1209,7 @@ export const propertiesTexts: Catalog = {
   'node': 'Node',
   'Node source failed: {error}. Using the keyframe value.':
     'Node-Quelle fehlgeschlagen: {error}. Der Keyframe-Wert wird benutzt.',
-  'None (own keyframes)': 'Keiner (eigene Keyframes)',
+  'None (own keyframes)': 'Eigene Keyframes',
   'None (scan profile)': 'Keine (Scan-Profil)',
   'Normalized tracked surface coordinates': 'Normierte Koordinaten der getrackten Fläche',
   'Not a number, used at its default: {names}.': 'Keine Zahl, Standardwert verwendet: {names}.',
@@ -1407,7 +1408,7 @@ export const propertiesTexts: Catalog = {
   'Reconstructing camera and surface…': 'Kamera und Fläche werden rekonstruiert…',
   'Reconstruction units': 'Rekonstruktionseinheiten',
   'Reconstruction URL': 'Rekonstruktions-URL',
-  'Rect': 'Rechteck',
+  'Rect': 'Eckig',
   'Ref': 'Ref',
   'Reference (source s)': 'Referenz (Quelle s)',
   'Reference protection mask created · edit it in Masks':
@@ -1543,8 +1544,8 @@ export const propertiesTexts: Catalog = {
   'Scene {index} · described scene': 'Szene {index} · beschriebene Szene',
   'Scene {index} · described scene · speech {part}/{count}':
     'Szene {index} · beschriebene Szene · Sprache {part}/{count}',
-  'Scene {index} · shot': 'Szene {index} · Einstellung',
-  'Scene {index} · shot · speech {part}/{count}': 'Szene {index} · Einstellung · Sprache {part}/{count}',
+  'Scene {index} · shot': 'Szene {index} · Shot',
+  'Scene {index} · shot · speech {part}/{count}': 'Szene {index} · Shot · Sprache {part}/{count}',
   'Scene {scene}': 'Szene {scene}',
   'Scene {scene}, speech segment {part} of {count}': 'Szene {scene}, Sprachsegment {part} von {count}',
   'Scene and transcript segments': 'Szenen- und Transkriptsegmente',
@@ -1944,7 +1945,7 @@ export const propertiesTexts: Catalog = {
   'Transient Cleanup': 'Transienten bereinigen',
   'Transient softening failed': 'Transienten nicht abgeschwächt',
   'Transition effect': 'Übergangseffekt',
-  'TRANSITION Parameters': 'ÜBERGANG Parameter',
+  'TRANSITION Parameters': 'Übergangsparameter',
   'Transition time remapping is not available for this analysis view.':
     'Die Zeitumrechnung von Übergängen ist in dieser Analyseansicht nicht verfügbar.',
   'Trigger this slot, then right-click a parameter name and choose Learn MIDI.':
@@ -2020,6 +2021,7 @@ export const propertiesTexts: Catalog = {
   'Whole camera': 'Ganze Kamera',
   'Whole photo': 'Ganzes Foto',
   'Width × height in pixels (1 to 16384).': 'Breite × Höhe in Pixeln (1 bis 16384).',
+  'window|Invert': 'Außen',
   'Wire': 'Gitter',
   'Word background': 'Wort-Hintergrund',
   'Word highlight': 'Wort-Hervorhebung',

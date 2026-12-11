@@ -4,6 +4,7 @@ import type { compositionGraphLayout } from './compositionGraphLayout';
 import { finite } from './compositionGraphPrimitives';
 import { indexCompositionClipNodes } from './compositionGraphClipPairs';
 import { msg } from '../../../i18n';
+import { localizedText } from '../../../utils/localizedDetail';
 
 type Segment = NonNullable<NonNullable<NodeGraphNode['summary']>['segments']>[number];
 
@@ -42,7 +43,7 @@ export function projectTrackStripSegments(input: CompositionGraphProjectionInput
     const row = segments.get(anchor.trackId) ?? [];
     row.push({ id: `track-transition:${binding.transitionId}`, clipId: anchor.id, nodeId: node.id,
       transitionId: binding.transitionId, start: normalized(center - duration / 2), end: normalized(center + duration / 2),
-      label: `${node.label} transition (${duration} s)` });
+      label: localizedText(msg('{name} transition ({duration} s)'), { name: { name: node.label }, duration: { name: String(duration) } }) });
     segments.set(anchor.trackId, row);
   }
   for (const node of graph.nodes) if (node.binding?.kind === 'composition-track') {

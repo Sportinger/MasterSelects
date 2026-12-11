@@ -27,7 +27,7 @@ import { useMediaStore } from '../../../stores/mediaStore';
 import { resolveMediaFileSourceFile } from '../../../stores/mediaStore/slices/fileManage/sourceResolution';
 import { useTimelineStore } from '../../../stores/timeline';
 import './CameraSolveWorkspace.css';
-import { formatNumber, plural, t } from '../../../i18n';
+import { formatNumber, plural, t, getLanguage } from '../../../i18n';
 import { tr } from '../../../i18n/rich';
 
 interface CameraSolveWorkspaceProps {
@@ -40,7 +40,7 @@ function describeError(error: unknown): string {
 }
 
 function formatSolveDate(timestamp: number): string {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     hour: '2-digit',
     minute: '2-digit',
   }).format(new Date(timestamp));

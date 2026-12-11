@@ -12,7 +12,7 @@ import { RECENT_PROJECTS_CHANGED_EVENT, requestOpenRecentProject, type RecentPro
 import { useDialogKeys } from './useDialogKeys';
 import './menuDialogs.css';
 import './AccountDialog.css';
-import { formatNumber, t } from '../../i18n';
+import { formatNumber, t, getLanguage } from '../../i18n';
 
 type AccountPanel = 'gift' | 'usage' | null;
 
@@ -47,7 +47,7 @@ function formatBillingDate(value: string | null | undefined): string | null {
     return null;
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getLanguage(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

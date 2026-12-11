@@ -7,6 +7,7 @@ import { FlockPortConnections } from './FlockPortConnections';
 import { FLOCK_RUNTIME_STATE_LABELS, useFlockRuntimeStatus } from './useFlockRuntimeStatus';
 import type { FlockGraphActions } from './useFlockGraphActions';
 import { t } from '../../../../i18n';
+import { nodeText } from '../nodeText';
 
 export function FlockNodeInspector({
   clip,
@@ -59,7 +60,7 @@ export function FlockNodeInspector({
           onBlur={(event) => commitRename(event.currentTarget.value)}
           onKeyDown={handleRenameKey}
         />
-        <p>{node.description === undefined ? undefined : t(node.description)}</p>
+        <p>{node.description === undefined ? undefined : nodeText(node.description)}</p>
       </div>
 
       <div className="node-workspace-inspector-meta">

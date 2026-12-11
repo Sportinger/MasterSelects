@@ -164,7 +164,7 @@ export const PhoneAudioFxSheet: PhoneSheetComponent = () => {
                 <button key={effect.id} type="button" className="phone-audiofx__card" aria-disabled={!target.clipId || undefined}
                   data-testid={IDS.card} data-descriptor={effect.id} onPointerUp={blurAfterPointer} onClick={() => { void add(effect.id); }}>
                   <span className="phone-audiofx__card-icon" aria-hidden="true"><PhoneIcon name={audioFxIcon(effect.category)} size={22} /></span>
-                  <span className="phone-audiofx__card-label">{effect.name}</span>
+                  <span className="phone-audiofx__card-label">{t(effect.name)}</span>
                 </button>
               ))}
             </div>

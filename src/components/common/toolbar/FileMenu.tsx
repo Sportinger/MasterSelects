@@ -4,14 +4,14 @@ import { orderRecentProjectsForChoice, recentProjectLocation } from '../../../se
 import type { RecentProjectEntry } from '../../../services/project/recentProjects';
 import { clearAllCacheAndReload } from './cacheActions';
 import type { ToolbarMenuController, ToolbarShortcutLabels } from './menuTypes';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 
 function formatRecentProjectDate(timestamp: number): string {
   if (!Number.isFinite(timestamp)) {
     return '';
   }
 
-  return new Date(timestamp).toLocaleDateString(undefined, {
+  return new Date(timestamp).toLocaleDateString(getLanguage(), {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',

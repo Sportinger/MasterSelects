@@ -188,7 +188,6 @@ export const commonTexts: Catalog = {
   'Also allow project folders on this computer': 'Auch Projektordner auf diesem Computer erlauben',
   'Also re-sort files already in the project folder': 'Auch Dateien neu sortieren, die schon im Projektordner liegen',
   'Also temporary: {projects}.': 'Ebenfalls temporär: {projects}.',
-  'Alt': 'Alt',
   'An agent anywhere, also in the cloud, gets the editor tools of this tab with the key. Signed-in accounts only. Local files, project folders and logs stay closed unless you tick them. The key ends when you disconnect, close this tab, after 15 minutes without a call, or after 8 hours.':
     'Mit dem Schlüssel bekommt ein Agent an einem beliebigen Ort, auch in der Cloud, die Editor-Werkzeuge dieses Tabs. Nur für angemeldete Konten. Lokale Dateien, Projektordner und Logs bleiben zu, solange du sie nicht ankreuzt. Der Schlüssel endet, wenn du trennst, diesen Tab schließt, nach 15 Minuten ohne Aufruf oder nach 8 Stunden.',
   'An agent connected over the relay can read and edit the open project of this tab.':
@@ -241,7 +240,6 @@ export const commonTexts: Catalog = {
   'Available credits': 'Verfügbare Credits',
   'Available right now': 'Jetzt verfügbar',
   'Back to latest': 'Zur neuesten',
-  'Backspace': 'Rücktaste',
   'Baritone Sax': 'Baritonsaxofon',
   'Base latency: {base} ms | Output latency: {output} ms | Routes: {routes} | Refresh: {refresh}':
     'Grundlatenz: {base} ms | Ausgabelatenz: {output} ms | Routen: {routes} | Aktualisiert: {refresh}',
@@ -328,7 +326,7 @@ export const commonTexts: Catalog = {
   'Clarinet': 'Klarinette',
   'Claude Code': 'Claude Code',
   'Clean Electric Guitar': 'Cleane E-Gitarre',
-  'Clear All Cache & Reload': 'Gesamten Cache leeren und neu laden',
+  'Clear All Cache & Reload': 'Cache leeren und neu laden',
   'Clear filter': 'Filter leeren',
   'Clear Recent Projects': 'Letzte Projekte leeren',
   'Click': 'Klicken',
@@ -439,7 +437,6 @@ export const commonTexts: Catalog = {
   'Created {count} MIDI tracks.': { one: '{count} MIDI-Spur erstellt.', other: '{count} MIDI-Spuren erstellt.' },
   'Creating...': 'Erstellt …',
   'Creative Tools': 'Kreativwerkzeuge',
-  'Ctrl': 'Strg',
   'Ctrl + Scroll here to zoom the interface': 'Strg + Scrollen hier zoomt die Oberfläche',
   "Ctrl + Scroll zoom is disabled across the app to avoid accidental zoom. To scale the whole interface, hold {key} and scroll inside the box below — it uses your browser's native page zoom.":
     'Zoomen mit Strg + Scrollen ist in der ganzen App aus, damit nicht versehentlich gezoomt wird. Um die ganze Oberfläche zu skalieren, halte {key} und scrolle im Feld unten – das nutzt den Seitenzoom deines Browsers.',
@@ -561,7 +558,6 @@ export const commonTexts: Catalog = {
   'Enable Medium design': 'Medium-Design einschalten',
   'Enable Native Helper': 'Native Helper einschalten',
   'English Horn': 'Englischhorn',
-  'Enter': 'Eingabe',
   'Enter a project name.': 'Gib einen Projektnamen ein.',
   'Enter my passphrase': 'Mein Schlüsselwort eingeben',
   'Enter value': 'Wert eingeben',
@@ -766,7 +762,6 @@ export const commonTexts: Catalog = {
   'key|Del': 'Entf',
   'key|Down': 'Runter',
   'key|End': 'Ende',
-  'key|Home': 'Pos1',
   'key|Insert': 'Einfg',
   'key|Key': 'Taste',
   'key|Left': 'Links',
@@ -1409,7 +1404,6 @@ export const commonTexts: Catalog = {
     'Sortiere deine Medien nach Name, Dauer, Auflösung, Codec oder Dateigröße. Klick zum Sortieren auf die Spaltenköpfe.',
   'Source sizing': 'Größe der Quelle',
   'Source: {name}': 'Quelle: {name}',
-  'Space': 'Leertaste',
   'Spaces are allowed. The project folder will use this name.':
     'Leerzeichen sind erlaubt. Der Projektordner bekommt diesen Namen.',
   'Start a conversation': 'Ein Gespräch beginnen',

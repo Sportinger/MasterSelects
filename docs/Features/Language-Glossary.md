@@ -81,6 +81,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Sine In-Out | Sine In-Out |
 | Sine Out | Sine Out |
 | Sound on | Ton an |
+| Unbound | Nicht belegt |
 | Watch | Ansehen |
 | Watch and comment | Ansehen und kommentieren |
 | Wavetable Synth | Wavetable-Synth |
@@ -237,7 +238,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | All prices | Alle Preise |
 | Allow all | Alle erlauben |
 | Allowing folder access | Ordnerzugriff wird erlaubt |
-| Alt | Alt |
 | Animation Budget | Animationsdauer |
 | Arial | Arial |
 | As chosen | Wie gewählt |
@@ -251,7 +251,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Available credits | Verfügbare Credits |
 | Available right now | Jetzt verfügbar |
 | Back to latest | Zur neuesten |
-| Backspace | Rücktaste |
 | Baritone Sax | Baritonsaxofon |
 | Bassoon | Fagott |
 | Billing | Abrechnung |
@@ -333,7 +332,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Create a new project | Neues Projekt erstellen |
 | Create Project | Projekt erstellen |
 | Creative Tools | Kreativwerkzeuge |
-| Ctrl | Strg |
 | CUDA | CUDA |
 | CUDA GPU | CUDA-GPU |
 | Current plan | Aktueller Plan |
@@ -392,7 +390,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Enable Native Helper | Native Helper einschalten |
 | End (key) | Ende |
 | English Horn | Englischhorn |
-| Enter | Eingabe |
 | Enter my passphrase | Mein Schlüsselwort eingeben |
 | Enter value | Wert eingeben |
 | Esc anytime | Esc jederzeit |
@@ -436,7 +433,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | High readability colors | Farben für gute Lesbarkeit |
 | History change | Änderung im Verlauf |
 | Hold + drag | Halten + ziehen |
-| Home (key) | Pos1 |
 | Hosted AI needs billing | Gehostete KI: Zahlung nötig |
 | Hosted AI ready | Gehostete KI bereit |
 | Hosted Deepgram | Gehostetes Deepgram |
@@ -739,7 +735,6 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Social | Social Media |
 | Soprano And Alto Sax | Sopran- und Altsaxofon |
 | Source sizing | Größe der Quelle |
-| Space | Leertaste |
 | Start a conversation | Ein Gespräch beginnen |
 | Start editing | Bearbeiten starten |
 | Start Export | Export starten |
@@ -2693,7 +2688,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Unlink resolution dimensions | Breite und Höhe trennen |
 | Unreference from AI Prompt | Nicht mehr im KI-Prompt verwenden |
 | Use (tracking) | Nutzen |
-| Use as Slot Output | Als Slot-Ausgabe verwenden |
+| Use as Slot Output | Als Slot-Ausgabe |
 | Use MS Proxies | MS-Proxys verwenden |
 | Use Track | Tracking nutzen |
 | video | Video |
@@ -4089,6 +4084,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Lines per Row | Linien pro Reihe |
 | Link Distance | Linienabstand |
 | Linked audio | Verknüpftes Audio |
+| linked audio clip | verknüpfter Audioclip |
 | Links Per Particle | Linien pro Partikel |
 | Lip stabilization | Lippenstabilisierung |
 | Lit & Lifted | Licht & Lift |
@@ -5022,6 +5018,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Text Line | Textzeile |
 | Text Random | Textzufall |
 | Text Turns | Textumdrehungen |
+| texture | Textur |
 | Texture & material | Textur & Material |
 | Texture disconnected | Textur getrennt |
 | Theta | Theta |
@@ -6521,7 +6518,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 
 | English | Deutsch |
 |---|---|
-| [IDLE] | [LEERLAUF] |
+| [IDLE] | [RUHT] |
 | ○ Silent | ○ Still |
 | ● Active | ● Aktiv |
 | ● Idle (saving power) | ● Leerlauf (spart Strom) |
@@ -6816,13 +6813,14 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Along terrain | Entlang des Geländes |
 | Alpha Add (blend mode) | Alpha addieren |
 | Amp Envelope | Amp-Hüllkurve |
-| Analysis map | Analysekarte |
+| Analysis map | Analyse­karte |
 | Analysis overview | Analyseübersicht |
 | Analysis overview playhead | Abspielkopf der Analyseübersicht |
 | Analysis profile | Analyseprofil |
 | Analysis scope | Analysebereich |
 | Analysis settings | Analyse-Einstellungen |
 | Analyze | Analysieren |
+| Analyze (cleanup) | Prüfen |
 | Analyze all | Alles analysieren |
 | Analyzing | Analysiere |
 | Anchor Point | Ankerpunkt |
@@ -7214,6 +7212,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Invalid falloff shape | Ungültige Abfallform |
 | Invalid scene | Ungültige Szene |
 | Inversion | Umkehrung |
+| Invert (window) | Außen |
 | Invert falloff | Abfall umkehren |
 | Invert near / far | Nah / fern umkehren |
 | Keep Pitch | Tonhöhe behalten |
@@ -7346,7 +7345,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | No tracks | Keine Trackings |
 | No transients softened | Keine Transienten abgeschwächt |
 | node | Node |
-| None (own keyframes) | Keiner (eigene Keyframes) |
+| None (own keyframes) | Eigene Keyframes |
 | None (scan profile) | Keine (Scan-Profil) |
 | Normal (blend mode) | Normal |
 | Normalized tracked surface coordinates | Normierte Koordinaten der getrackten Fläche |
@@ -7455,7 +7454,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Reconstruct | Rekonstruieren |
 | Reconstruction units | Rekonstruktionseinheiten |
 | Reconstruction URL | Rekonstruktions-URL |
-| Rect | Rechteck |
+| Rect | Eckig |
 | Ref | Ref |
 | Reference (source s) | Referenz (Quelle s) |
 | Reference view | Referenzansicht |
@@ -7720,7 +7719,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Transient Cleanup | Transienten bereinigen |
 | Transient softening failed | Transienten nicht abgeschwächt |
 | Transition effect | Übergangseffekt |
-| TRANSITION Parameters | ÜBERGANG Parameter |
+| TRANSITION Parameters | Übergangsparameter |
 | Trim End | Ende trimmen |
 | Trim in | In trimmen |
 | Trim Offset | Trim-Versatz |
@@ -8063,6 +8062,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Jump + stop | Springen + Stopp |
 | Jump Air (pose) | Sprung Luft |
 | Jump to | Springen zu |
+| just now | gerade eben |
 | Keep background changes | Änderungen im Hintergrund behalten |
 | Key hints | Tastenhinweise |
 | Kick (pose) | Tritt |
@@ -8472,6 +8472,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Allow | Erlauben |
 | Allow folder access | Ordnerzugriff erlauben |
 | Alpha | Alpha |
+| Alt | Alt |
 | Ambient | Umgebung |
 | Amount | Stärke |
 | Analog | Analog |
@@ -8510,6 +8511,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Avatar | Avatar |
 | Back | Zurück |
 | Background | Hintergrund |
+| Backspace | Rücktaste |
 | Bake | Backen |
 | Baked | Gebacken |
 | Balanced | Ausgewogen |
@@ -8653,6 +8655,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Crop Top | Oben |
 | Crossfade | Überblendung |
 | CRT Screen | CRT-Bildschirm |
+| Ctrl | Strg |
 | Cube | Würfel |
 | Cumulative | Kumulativ |
 | Curl Strength | Einrollstärke |
@@ -8761,6 +8764,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | End walkthrough | Rundgang beenden |
 | End X | Ende X |
 | End Y | Ende Y |
+| Enter | Eingabe |
 | Entry | Eingabe |
 | Equal gain | Gleicher Pegel |
 | Equal power | Gleiche Leistung |
@@ -8887,6 +8891,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Histogram | Histogramm |
 | History | Verlauf |
 | Hold | Halten |
+| Home (key) | Pos1 |
 | Horizontal | Horizontal |
 | Hue | Farbton |
 | Hue Rotation | Farbtondrehung |
@@ -9435,6 +9440,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Source | Quelle |
 | Source Angle | Quellwinkel |
 | Sources | Quellen |
+| Space | Leertaste |
 | Spacing | Abstand |
 | Spacing X | Abstand X |
 | Spacing Y | Abstand Y |

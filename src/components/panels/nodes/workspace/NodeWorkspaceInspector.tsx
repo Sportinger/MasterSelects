@@ -387,7 +387,7 @@ export function NodeInspector({
       <div className="node-workspace-inspector-header">
         <span>{typeof node.params?.categoryLabel === 'string' ? t(node.params.categoryLabel) : node.kind}</span>
         <h3>{nodeText(node.label)}</h3>
-        <p>{node.description === undefined ? undefined : t(node.description)}</p>
+        <p>{node.description === undefined ? undefined : nodeText(node.description)}</p>
       </div>
 
       <div className="node-workspace-inspector-meta">

@@ -3,6 +3,7 @@ import type { NodeGraphNode } from '../../../../types/nodeGraph';
 import { getNodeSummarySegments } from './canvasGeometry';
 import { drawSummarySegments } from './rendering/paintNodeCanvas';
 import './nodeSummarySegments.css';
+import { nodeText } from '../nodeText';
 import { t } from '../../../../i18n';
 
 /** Dense strips keep one roving keyboard target; all pointer hits use the same canvas geometry. */
@@ -42,7 +43,7 @@ export function NodeSummarySegments({ node, canvasRendered, selectedClipIds, onS
     <div className="node-summary-source-track" aria-hidden="true" style={{ height: bar.timeline ? bar.height : bar.lanes * 22 - 2 }} />
     {targets.map(segment => <button key={dense ? 'keyboard-segment' : segment.id} type="button"
       className="node-summary-segment" data-compact={segment.compact || undefined} data-transition={!!segment.transitionId || undefined}
-      data-rule={segment.highlighted || undefined} aria-label={t('Select {name}', { name: segment.label })} title={t('Select {name}', { name: segment.label })}
+      data-rule={segment.highlighted || undefined} aria-label={t('Select {name}', { name: nodeText(segment.label) })} title={t('Select {name}', { name: nodeText(segment.label) })}
       aria-pressed={segment.selected ?? (!segment.transitionId && selectedClipIds?.has(segment.clipId)) ?? false}
       style={{ left: segment.x - bar.x, top: segment.y - bar.y, width: Math.max(1, segment.width), height: segment.height }}
       onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}

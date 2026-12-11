@@ -10,11 +10,11 @@ import { historyCollectionCount } from './history/historyCollections';
 import { HistoryViewSelect } from './history/HistoryViewSelect';
 import { VariantsView } from './history/VariantsView';
 import './HistoryPanel.css';
-import { plural, t } from '../../i18n';
+import { plural, t, getLanguage } from '../../i18n';
 const ROW_HEIGHT = 42;
 const readOnlyPrefixed = (writable: boolean, detail: string): string => writable ? detail : t('Read only - {detail}', { detail });
 const loadingSuffixed = (state: string, loading: boolean): string => loading ? t('{state} - Loading…', { state }) : state;
-const dateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const dateFormatter = new Intl.DateTimeFormat(getLanguage(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 interface IndexStatus { phase: 'ready' | 'rebuilding' | 'fallback'; scannedRecords: number; writable: boolean; }
 /** History of the project, its variants, and own edits that did not end up as made. */
 export function HistoryPanel() {
@@ -151,8 +151,10 @@ function RevisionHistory() {
   const first = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 4);
   const last = Math.min(count, first + Math.ceil(height / ROW_HEIGHT) + 9);
   const rows = Array.from({ length: Math.max(0, last - first) }, (_, i) => ({ position: first + i, row: rowAt(first + i) }));
+  // Cut off with an ellipsis when the panel is narrow; the tooltip keeps the whole line.
+  const summary = session ? readOnlyPrefixed(session.opening.writable, total === undefined ? t('Retained history') : historyCollectionCount(collection, total)) : t('No project open');
   return <div className="history-panel" onPointerUpCapture={event => { const target = event.target as HTMLElement; target.closest<HTMLButtonElement>('button')?.blur(); }}>
-    <div className="history-panel-toolbar"><div className="history-panel-heading"><h2>{t('History')}</h2><span>{session ? readOnlyPrefixed(session.opening.writable, total === undefined ? t('Retained history') : historyCollectionCount(collection, total)) : t('No project open')}</span></div>
+    <div className="history-panel-toolbar"><div className="history-panel-heading"><h2>{t('History')}</h2><span title={summary}>{summary}</span></div>
       <div className="history-panel-actions">
         <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.undo())}>{t('Undo')}</button>
         <button type="button" disabled={!session || !status?.revisionId} onClick={() => session && void run(() => session.coordinator.redoRevision())}>{t('Redo')}</button>

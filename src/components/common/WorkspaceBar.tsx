@@ -16,6 +16,7 @@ import { openPhoneEditor } from './openPhoneEditor';
 import { useBottomSpace } from '../../hooks/useBottomSpace';
 import './WorkspaceBar.css';
 import { t } from '../../i18n';
+import { dockLayoutDisplayName } from '../../stores/dockStore/panelRegistry';
 
 function getVisibleLayouts(layouts: SavedDockLayout[]): SavedDockLayout[] {
   return layouts.filter((layout) => !isWorkspaceOverLayoutId(layout.id));
@@ -35,11 +36,11 @@ function WorkspaceButton({ active, layout, onSelect }: WorkspaceButtonProps) {
       data-layout-id={layout.id}
       onClick={() => onSelect(layout.id)}
       onPointerUp={(event) => event.currentTarget.blur()}
-      title={t('Load {name}', { name: t(layout.name) })}
+      title={t('Load {name}', { name: dockLayoutDisplayName(layout) })}
       type="button"
     >
       <WorkspacePageIcon layoutId={layout.id} size={20} />
-      <span>{t(layout.name)}</span>
+      <span>{dockLayoutDisplayName(layout)}</span>
     </button>
   );
 }
@@ -189,7 +190,7 @@ export function WorkspaceBar() {
                   type="button"
                 >
                   <WorkspacePageIcon layoutId={layout.id} size={16} />
-                  <span>{t(layout.name)}</span>
+                  <span>{dockLayoutDisplayName(layout)}</span>
                   {layout.favorite && (
                     <span aria-hidden="true" className="workspace-bar-favorite" title={t('Favorite')}>★</span>
                   )}

@@ -5,7 +5,7 @@ import { isOpenedElsewhere, MOVED_PROJECT_ACTION, MOVED_PROJECT_DETAIL } from '.
 import { HANDOVER_STALE_NOTICE, type WriterHandoverState } from '../../../services/project/repository/lifecycle/writerHandover';
 import { focusStableToolbarControl } from './toolbarFocusFallback';
 import './ToolbarSaveStatus.css';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 
 interface WriteAccessView { label: string; detail: string; busy: boolean; notice: string | null; stale: boolean }
 
@@ -14,7 +14,7 @@ const BUSY_LABELS: Partial<Record<WriterHandoverState['phase'], string>> = {
 };
 function describeWriter(state: WriterHandoverState): string {
   if (state.writer) {
-    const since = new Date(state.writer.since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const since = new Date(state.writer.since).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' });
     return state.writer.visible
       ? t('Another tab has been editing this project since {time}.', { time: since })
       : t('Another tab has been editing this project since {time} (it is in the background).', { time: since });

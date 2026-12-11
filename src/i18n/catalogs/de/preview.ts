@@ -2,7 +2,7 @@ import type { Catalog } from '../../catalog';
 
 /** The preview. Which file a text stands in and the order come from `node scripts/i18n.mjs arrange`; edit the translations. */
 export const previewTexts: Catalog = {
-  '[IDLE]': '[LEERLAUF]',
+  '[IDLE]': '[RUHT]',
   '{axis} {position} px — drag onto the ruler to remove':
     '{axis} {position} px – zum Entfernen auf das Lineal ziehen',
   '{count} videos': { one: '{count} Video', other: '{count} Videos' },

@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-11",
+    "type": "improve",
+    "title": "MasterSelects 3.9.1",
+    "description": "German interface, second pass. English and German were measured side by side on a real GPU, and the places where German broke the layout are fixed: shorter words where they exist, otherwise the label is cut off with an ellipsis and shows its full text on hover. Texts that were still English are translated: the node canvas, the layout names Color and Image, shortcut keys (Leertaste, Entf, Strg, Umschalt, Pos1), and two audio effect names in the phone editor. Dates and times follow the interface language instead of the browser language. Still English in places: messages built from numbers and names, and history labels."
+  },
+  {
+    "date": "2026-12-11",
     "type": "new",
     "title": "MasterSelects 3.9.0",
     "description": "The interface has a language setting. Settings, General, Language offers English, German and Automatic, which follows the language of your browser; English stays the default. Every text of the editor and the phone editor now goes through one language system. The German translation is new: labels can still be cut off or wrap in places, and a few messages with numbers stay English. Changing the language saves the project and reloads the editor. Names in your project, the documentation and the answers of the assistant are not translated. The credits pill and the account button in the toolbar are one button. Fixed: HAP, ProRes and HEVC clips inside nested compositions show their picture, also during playback. Feathered masks no longer get a soft edge at the border of the frame, so the Barn Door transition opens over the whole picture; projects with feathered masks that touch the frame edge look slightly different, also in exports."

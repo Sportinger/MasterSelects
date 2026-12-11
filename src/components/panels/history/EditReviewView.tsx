@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useEditReviewStore } from '../../../stores/editReviewStore';
 import { HistoryViewSelect } from './HistoryViewSelect';
-import { t } from '../../../i18n';
+import { t, getLanguage } from '../../../i18n';
 
-const timeFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const timeFormatter = new Intl.DateTimeFormat(getLanguage(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const collab = () => import('../../../services/collab/editorCollab');
 
 /** Own edits in a shared project that did not end up as made, to go through one by one. */

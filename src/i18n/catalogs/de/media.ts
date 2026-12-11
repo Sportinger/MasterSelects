@@ -317,7 +317,7 @@ export const mediaTexts: Catalog = {
     'Versuch ein Motiv, eine Vorlage, Reaktion, Soundeffekt, Textur, Overlay oder einen Ort.',
   'Unlink resolution dimensions': 'Breite und Höhe trennen',
   'Unreference from AI Prompt': 'Nicht mehr im KI-Prompt verwenden',
-  'Use as Slot Output': 'Als Slot-Ausgabe verwenden',
+  'Use as Slot Output': 'Als Slot-Ausgabe',
   'Use MS Proxies': 'MS-Proxys verwenden',
   'Use Track': 'Tracking nutzen',
   'Uses the previous preview frame of "{name}". Transform the clip to create feedback trails.':

@@ -25,7 +25,7 @@ import {
   getNodeWidth,
 } from './canvasGeometry';
 import { plural, t } from '../../../../i18n';
-import { nodeText } from '../nodeText';
+import { nodeKindLabel, nodeRuntimeLabel, nodeText } from '../nodeText';
 
 export interface NodeGraphNodeCardProps {
   node: NodeGraphNode;
@@ -59,7 +59,7 @@ export interface NodeGraphNodeCardProps {
 
 function getNodeHeaderLabel(node: NodeGraphNode): string {
   const categoryLabel = node.params?.categoryLabel;
-  return typeof categoryLabel === 'string' ? t(categoryLabel) : node.kind;
+  return typeof categoryLabel === 'string' ? t(categoryLabel) : nodeKindLabel(node.kind);
 }
 
 export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
@@ -110,7 +110,7 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
       role="button"
       tabIndex={0}
       aria-label={laneRow ? `${laneRow.title}: ${laneRow.text}` : canvasRendered ? nodeText(node.label) : undefined}
-      aria-description={canvasRendered && node.description !== undefined ? t(node.description) : undefined}
+      aria-description={canvasRendered && node.description !== undefined ? nodeText(node.description) : undefined}
       className={[
         'node-workspace-node',
         inlineNumericPorts(node) ? 'node-inline-math' : '',
@@ -190,13 +190,13 @@ export const NodeGraphNodeCard = memo(function NodeGraphNodeCard({
               {t('Byp')}
             </button>
           )}
-          <span>{node.runtime}</span>
+          <span>{nodeRuntimeLabel(node.runtime)}</span>
           {onTogglePreview && <NodeViewerButton node={node} onToggle={onTogglePreview} />}
         </div>
       </div>
       {!canvasRendered && <><div className="node-workspace-node-title" title={nodeText(node.label)} style={collapsedGroupId ? { paddingLeft: 30 } : undefined}>{nodeText(node.label)}</div>
-      <div className="node-workspace-node-description" title={node.description === undefined ? undefined : t(node.description)}>
-        {node.description === undefined ? t('Built-in processing node') : t(node.description)}
+      <div className="node-workspace-node-description" title={node.description === undefined ? undefined : nodeText(node.description)}>
+        {node.description === undefined ? t('Built-in processing node') : nodeText(node.description)}
       </div></>}
       {node.binding?.kind === 'keyframe-node' && !canvasRendered && <KeyframeNodeCardPreview node={node} />}
       {!canvasRendered && node.summary?.bar && <div className="node-composition-mini-bar" aria-hidden="true"><span style={{

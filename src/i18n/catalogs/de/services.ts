@@ -49,6 +49,7 @@ export const servicesTexts: Catalog = {
   '{count} saved items recovered': '{count} Einträge wiederhergestellt',
   '{detected}/{total} frames with face · 478 points': '{detected}/{total} Frames mit Gesicht · 478 Punkte',
   '{first} and {second} overlap by {seconds} s.': '{first} und {second} überlappen um {seconds} s.',
+  '{hours} h ago': 'vor {hours} Std.',
   '{items} and {last}': '{items} und {last}',
   '{joint} turns {degrees}° in one frame.': '{joint} dreht sich in einem Frame um {degrees}°.',
   '{label} is not possible': '{label} ist nicht möglich',
@@ -63,6 +64,7 @@ export const servicesTexts: Catalog = {
   '{look} has no {from}: {to} starts at its default (Undo brings back {from}).':
     '{look} hat kein {from}: {to} startet beim Standardwert (Rückgängig holt {from} zurück).',
   '{marker} at {time}': '{marker} bei {time}',
+  '{minutes} min ago': 'vor {minutes} Min.',
   '{name} (not analyzed)': '{name} (nicht analysiert)',
   '{name} (processed)': '{name} (bearbeitet)',
   '{name} (source)': '{name} (Quelle)',
@@ -807,6 +809,7 @@ export const servicesTexts: Catalog = {
     'Sein Medienordner ist in diesem Browser nicht verbunden, deshalb lässt es sich dort nicht entfernen.',
   'Jump + stop': 'Springen + Stopp',
   'Jump to': 'Springen zu',
+  'just now': 'gerade eben',
   'Keep background changes': 'Änderungen im Hintergrund behalten',
   'Keeping originals in the cloud is not available.': 'Originale in der Cloud zu behalten ist nicht verfügbar.',
   'Keeping projects in the cloud is not available.': 'Projekte in der Cloud zu behalten ist nicht verfügbar.',
