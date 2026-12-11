@@ -6,20 +6,18 @@ A text clip puts a title, a caption, a credit or a counter into the picture. It 
 
 <div class="docs-shot-stage">
 
-![The editor with the white title Summer Nights on an empty composition, its text bounds drawn in the preview with red corners, the text clip on the timeline and the Text tab open in Properties](assets/text/text-clip-editor.webp)
+![The preview with the white title Summer Nights on an empty composition and its text bounds drawn with red corners, beside the Text tab open in Properties](assets/text/text-clip-editor.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 1017 501" aria-hidden="true" focusable="false">
 <defs><marker id="text-clip-editor-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M729 45 L813 45" marker-end="url(#text-clip-editor-arrow)" />
-<circle class="docs-shot-number" cx="729" cy="45" r="18" /><text x="729" y="45" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M207 351 L291 351" marker-end="url(#text-clip-editor-arrow)" />
-<circle class="docs-shot-number" cx="207" cy="351" r="18" /><text x="207" y="351" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M43 496 L127 496" marker-end="url(#text-clip-editor-arrow)" />
-<circle class="docs-shot-number" cx="43" cy="496" r="18" /><text x="43" y="496" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M680 34 L764 34" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="680" cy="34" r="18" /><text x="680" y="34" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 419 L106 419" marker-end="url(#text-clip-editor-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="419" r="18" /><text x="22" y="419" class="docs-shot-number-text">2</text>
 </svg>
 </div>
 
-<figcaption>1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners. 3 — Text clip: on the timeline it shows a T and the first words.</figcaption>
+<figcaption>1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners.</figcaption>
 </figure>
 
 ## Try it

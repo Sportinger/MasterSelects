@@ -11,7 +11,7 @@ Every transition can be opened as a small composition: the two clips of the cut 
 
 <figure class="docs-shot">
 
-![The opened Blur Dissolve composition in its own timeline tab: the outgoing and incoming clip stacked on two tracks with their keyframes, the parent timeline tab beside it](assets/transitions/transition-composition.webp)
+![The opened Blur Dissolve composition in its own timeline tab beside Main Comp: the incoming clip above the outgoing clip on two tracks, each with its opacity keyframe line across the 1.5-second transition](assets/transitions/transition-composition.webp)
 
 <figcaption>The transition as a composition: both clips and its own keyframes.</figcaption>
 </figure>

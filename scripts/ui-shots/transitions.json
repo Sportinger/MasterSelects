@@ -157,9 +157,9 @@
           "pause": 1500
         }
       ],
-      "crop": "window",
+      "crop": "panel:timeline-group",
       "marks": [],
-      "alt": "The opened Blur Dissolve composition in its own timeline tab: the outgoing and incoming clip stacked on two tracks with their keyframes, the parent timeline tab beside it",
+      "alt": "The opened Blur Dissolve composition in its own timeline tab beside Main Comp: the incoming clip above the outgoing clip on two tracks, each with its opacity keyframe line across the 1.5-second transition",
       "caption": "The transition as a composition: both clips and its own keyframes.",
       "note": "serves guides/using-transitions.md step 5 and Transition-Compositions.md"
     },

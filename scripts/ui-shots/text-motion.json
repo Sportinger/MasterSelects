@@ -43,7 +43,10 @@
      "dblclick": "preview:0.5,0.5"
     }
    ],
-   "crop": "window",
+   "crop": [
+    "panel:Preview",
+    "panel:Properties"
+   ],
    "layout": "full",
    "marks": [
     {
@@ -53,14 +56,10 @@
     {
      "target": "textbox-corner:bottom-left",
      "label": "Text bounds"
-    },
-    {
-     "target": "clip:Summer Nights",
-     "label": "Text clip"
     }
    ],
-   "alt": "The editor with the white title Summer Nights on an empty composition, its text bounds drawn in the preview with red corners, the text clip on the timeline and the Text tab open in Properties",
-   "caption": "1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners. 3 — Text clip: on the timeline it shows a T and the first words."
+   "alt": "The preview with the white title Summer Nights on an empty composition and its text bounds drawn with red corners, beside the Text tab open in Properties",
+   "caption": "1 — Text tab: the words and their look. 2 — Text bounds: the box the words wrap in; drag its red corners."
   },
   {
    "name": "text-tab-all",
