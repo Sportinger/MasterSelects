@@ -97,9 +97,14 @@ function isAudioClip(clip: TimelineClip | null): boolean {
 
 
 /**
- * Kinds that are only planned (Smooth Cut, Smoke, VHS, Melt …) stay visible as
- * disabled buttons that say so, instead of a click that silently does nothing.
+ * Planned kinds (Smooth Cut, Smoke, VHS, Melt …) follow the Transitions panel:
+ * production builds do not offer them, dev builds show them as disabled buttons
+ * titled "planned" instead of a click that silently does nothing.
  */
+function isTransitionChoiceOffered(type: string): boolean {
+  return import.meta.env.DEV || Boolean(getRuntimeTransition(type));
+}
+
 function getTransitionChoiceAvailability(type: string): { 'aria-disabled'?: true; title?: string } {
   // aria-disabled like the Transitions panel: still focusable, so keyboard users read the title;
   // updateTransitionType ignores kinds without a runtime.
@@ -325,6 +330,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {(isAudioOnlyTransition ? ['crossfade'] as const : DISSOLVE_TRANSITION_OPTIONS).map((option) => {
               const nextType = DISSOLVE_TRANSITION_GROUP.transitions[option];
               const isActive = option === dissolveOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -350,6 +356,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {WIPE_TRANSITION_OPTIONS.map((option) => {
               const nextType = WIPE_TRANSITION_GROUP.transitions[option];
               const isActive = option === wipeOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -380,6 +387,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {TRANSITION_DIRECTIONS.map((direction) => {
               const nextType = directionalGroup.transitions[direction];
               const isActive = direction === activeDirection;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={direction}
@@ -408,6 +416,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {IRIS_TRANSITION_OPTIONS.map((option) => {
               const nextType = IRIS_TRANSITION_GROUP.transitions[option];
               const isActive = option === irisOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -432,6 +441,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
           <div className="transition-choice-grid transition-three-d-grid">
             {(Object.entries(threeDGroup.transitions) as [ThreeDTransitionOption, TransitionType][]).map(([option, nextType]) => {
               const isActive = option === threeDOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -457,6 +467,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {LIGHT_TRANSITION_OPTIONS.map((option) => {
               const nextType = LIGHT_TRANSITION_GROUP.transitions[option];
               const isActive = option === lightOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -482,6 +493,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {MOTION_BLUR_TRANSITION_OPTIONS.map((option) => {
               const nextType = MOTION_BLUR_TRANSITION_GROUP.transitions[option];
               const isActive = option === motionBlurOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -507,6 +519,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {GLITCH_TRANSITION_OPTIONS.map((option) => {
               const nextType = GLITCH_TRANSITION_GROUP.transitions[option];
               const isActive = option === glitchOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -532,6 +545,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {PATTERN_TRANSITION_OPTIONS.map((option) => {
               const nextType = PATTERN_TRANSITION_GROUP.transitions[option];
               const isActive = option === patternOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -557,6 +571,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {ZOOM_TRANSITION_OPTIONS.map((option) => {
               const nextType = ZOOM_TRANSITION_GROUP.transitions[option];
               const isActive = option === zoomOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -582,6 +597,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {STYLIZE_TRANSITION_OPTIONS.map((option) => {
               const nextType = STYLIZE_TRANSITION_GROUP.transitions[option];
               const isActive = option === stylizeOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -607,6 +623,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
             {ROTATE_TRANSITION_OPTIONS.map((option) => {
               const nextType = ROTATE_TRANSITION_GROUP.transitions[option];
               const isActive = option === rotateOption;
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}
@@ -633,6 +650,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
               const nextType = DIP_TRANSITION_GROUP.transitions[option];
               const isActive = option === dipOption;
               const swatch = option === 'custom' ? dipColorValue : DIP_SWATCHES[option];
+              if (!isTransitionChoiceOffered(nextType)) return null;
               return (
                 <button
                   key={option}

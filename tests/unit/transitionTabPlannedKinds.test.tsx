@@ -15,9 +15,9 @@ function videoClip(id: string, startTime: number): TimelineClip {
 }
 
 describe('TransitionTab planned kinds (X9) and clamp notice (X16)', () => {
-  afterEach(() => cleanup());
+  afterEach(() => { cleanup(); vi.unstubAllEnvs(); });
 
-  it('shows planned Dissolve kinds as disabled buttons that say so, and never switches to them', () => {
+  it('dev build: shows planned Dissolve kinds as disabled buttons that say so, and never switches to them', () => {
     const outgoing = videoClip('out', 0);
     const incoming = videoClip('in', 3);
     outgoing.transitionOut = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'in' };
@@ -40,6 +40,19 @@ describe('TransitionTab planned kinds (X9) and clamp notice (X16)', () => {
     expect(blur).not.toHaveAttribute('title');
     fireEvent.click(blur);
     expect(apply).toHaveBeenCalledWith(expect.objectContaining({ type: 'transition-update-type', transitionType: 'blur-dissolve' }), expect.anything());
+  });
+
+  it('production build: does not offer planned kinds at all, like the Transitions panel', () => {
+    vi.stubEnv('DEV', false);
+    const outgoing = videoClip('out', 0);
+    const incoming = videoClip('in', 3);
+    outgoing.transitionOut = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'in' };
+    incoming.transitionIn = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'out' };
+    useTimelineStore.setState({ clips: [outgoing, incoming], applyTimelineEditOperation: vi.fn(() => ({ success: true, warnings: [] })) } as never);
+
+    render(<TransitionTab clip={outgoing} edge="out" transitionId="t1" />);
+    for (const label of ['Smooth', 'Flow', 'Luma']) expect(screen.queryByRole('button', { name: label }), label).toBeNull();
+    expect(screen.getByRole('button', { name: 'Blur' })).not.toHaveAttribute('aria-disabled');
   });
 
   it('says so when a kind change clamped the length to the new kind\'s maximum (X16)', () => {
