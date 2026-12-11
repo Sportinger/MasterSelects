@@ -7,7 +7,7 @@ import type {
   DocumentSource, ProjectDocument, ScreenplayLayout,
 } from '../types/documents';
 import type { NotebookFormat, NotebookLabel, NotebookScene } from '../types/documents';
-import { nextProductionSuffix, paginateScreenplay } from '../services/documents/screenplayLayout';
+import { lockedSceneNumberAt, paginateScreenplay } from '../services/documents/screenplayLayout';
 import { notebookAnchor, replaceNotebookText, type NotebookPoint } from '../services/documents/notebookRange';
 
 const uid = () => crypto.randomUUID();
@@ -108,15 +108,7 @@ function createDocumentsStore() {
       const index = afterBlockId ? doc.blocks.findIndex(item => item.id === afterBlockId) + 1 : 0;
       const blocks = [...doc.blocks];
       block.revisionId = doc.screenplay?.activeRevisionId;
-      if (kind === 'scene' && doc.screenplay?.scenesLocked) {
-        const prior = blocks.slice(0, index).toReversed().find(item => item.kind === 'scene');
-        const number = prior?.sceneNumber ?? '0';
-        const base = number.match(/^\d+/u)?.[0] ?? '0';
-        const used = new Set(blocks.filter(item => item.kind === 'scene').map(item => item.sceneNumber));
-        let suffix = 0;
-        while (used.has(`${base}${nextProductionSuffix(suffix)}`)) suffix++;
-        block.sceneNumber = `${base}${nextProductionSuffix(suffix)}`;
-      }
+      if (kind === 'scene' && doc.screenplay?.scenesLocked) block.sceneNumber = lockedSceneNumberAt(blocks, index);
       blocks.splice(index, 0, block);
       return { ...doc, blocks, revision: doc.revision + 1, updatedAt: Date.now() };
     }));
@@ -139,6 +131,12 @@ function createDocumentsStore() {
     const edited = replaceNotebookText(doc, from, to, text);
     const nextBlocks = edited.blocks.map((block, index) => ({ ...block, kind: kinds[index] ?? block.kind }));
     if (nextBlocks.length !== kinds.length) return edited;
+    // A scene heading written after the numbers were locked gets a letter number such as 1A (X12).
+    if (doc.screenplay?.scenesLocked) {
+      nextBlocks.forEach((block, index) => {
+        if (block.kind === 'scene' && !block.sceneNumber) nextBlocks[index] = { ...block, sceneNumber: lockedSceneNumberAt(nextBlocks, index) };
+      });
+    }
     const nextFormats: NotebookFormat[] = formats.map(format => ({ id: uid(), kind: format.kind,
       anchor: notebookAnchor(nextBlocks, format.from, format.to) }));
     return { ...edited, schemaVersion: 2, blocks: nextBlocks, formats: nextFormats,

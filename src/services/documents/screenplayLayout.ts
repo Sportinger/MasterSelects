@@ -117,6 +117,19 @@ export function nextProductionSuffix(index: number): string {
   return label;
 }
 
+/**
+ * The production number of a scene added at blocks[index] after the scene numbers were locked: the number
+ * of the scene before it plus the first free letter (1A, 1B, ...; 0A before the first scene).
+ */
+export function lockedSceneNumberAt(blocks: readonly DocumentBlock[], index: number): string {
+  const prior = blocks.slice(0, index).toReversed().find(item => item.kind === 'scene' && item.sceneNumber);
+  const base = prior?.sceneNumber?.match(/^\d+/u)?.[0] ?? '0';
+  const used = new Set(blocks.filter(item => item.kind === 'scene').map(item => item.sceneNumber));
+  let suffix = 0;
+  while (used.has(`${base}${nextProductionSuffix(suffix)}`)) suffix++;
+  return `${base}${nextProductionSuffix(suffix)}`;
+}
+
 function pageLabels(pages: ScreenplayPage[], document: ProjectDocument): void {
   const locks = document.screenplay?.pageLocks;
   const legacyLocks = document.screenplay?.lockedPages;
