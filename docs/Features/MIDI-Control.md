@@ -46,7 +46,7 @@ You need a MIDI controller and a browser with Web MIDI; the browser asks once fo
 
 ### Learn MIDI on a setting
 
-Right-click the name of a number setting in Properties: opacity, position, scale, rotation and many more. The number settings of effects in the **Effects** tab, such as the **Radius** of Gaussian Blur, do not open this menu.
+Right-click the name of a number setting in Properties: opacity, position, scale, rotation, the number settings of effects such as the **Radius** of Gaussian Blur, and many more. A value that a node drives has no **Learn MIDI**.
 
 - **Learn MIDI** – waits for the next knob, fader or key. While it waits, the entry reads **Restart MIDI Learn**, and **Cancel MIDI Learn** stops waiting.
 - **Bound:** – once tied, the menu names the control, for example **Bound: Ch 1 / CC 21**. Below it:
