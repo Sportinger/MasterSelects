@@ -7,6 +7,8 @@ const runtime = vi.hoisted(() => ({
   preview: vi.fn((source: unknown, trackId: string, shared: boolean) => ({ ...(source as object), runtimeSessionKey: `preview:${trackId}:${shared}` })),
   scrub: vi.fn((source: unknown, trackId: string, shared: boolean) => ({ ...(source as object), runtimeSessionKey: `scrub:${trackId}:${shared}` })),
 }));
+const logger = vi.hoisted(() => ({ warn: vi.fn(), info: vi.fn(), debug: vi.fn(), error: vi.fn() }));
+vi.mock('../../src/services/logger', () => ({ Logger: { create: () => logger } }));
 vi.mock('../../src/services/mediaRuntime/runtimePlayback', () => ({
   ensureRuntimeFrameProvider: runtime.ensure,
   getPreviewRuntimeSource: runtime.preview,
@@ -45,5 +47,17 @@ describe('codec-provider clips inside nested and transition compositions', () =>
     expect(syncNestedCodecProviderClip({ nestedClip: html, compositionTime: 1, compositionRate: 1, ctx: paused, shouldSeekPaused: () => true })).toBe(false);
     syncNestedCodecProviderClip({ nestedClip: clip, compositionTime: 1, compositionRate: 1, ctx: paused, shouldSeekPaused: () => false });
     expect(runtime.provider.seek).not.toHaveBeenCalled();
+  });
+
+  it('says once when no decoder can start, instead of leaving the clip silently black', async () => {
+    runtime.provider = null;
+    logger.warn.mockClear();
+    const hap = { ...clip, id: 'hap', name: 'hap.mov' } as TimelineClip;
+    for (let i = 0; i < 3; i++) {
+      syncNestedCodecProviderClip({ nestedClip: hap, compositionTime: 1, compositionRate: 1, ctx: paused, shouldSeekPaused: () => true });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(logger.warn).toHaveBeenCalledTimes(1);
+    expect(logger.warn.mock.calls[0][0]).toContain('hap.mov');
   });
 });
