@@ -20,9 +20,10 @@ export type KeyChange =
   | { ok: false; status: number; error: string };
 
 /**
- * Replaces the locks of the account key. A new key (`kid` changes) also replaces every sealed entry: the old ones are of
- * no use without the old key. `previousKid` must name the key the browser started from, so two devices do not replace
- * each other's key unseen.
+ * Replaces locks of the account key. For the same key only the kinds of lock sent are replaced (a new passphrase lock
+ * leaves a passkey or device lock alone); sealed entries stay. A new key (`kid` changes) replaces every lock and every
+ * sealed entry: the old ones are of no use without the old key. `previousKid` must name the key the browser started
+ * from, so two devices do not replace each other's key unseen.
  */
 export async function replaceAccountKey(db: AppD1Database, userId: string, body: { kid?: unknown; previousKid?: unknown; locks?: unknown; entries?: unknown }, now = new Date()): Promise<KeyChange> {
   const { kid, locks, entries } = body;
@@ -35,9 +36,13 @@ export async function replaceAccountKey(db: AppD1Database, userId: string, body:
   }
   const current = await readAccountKey(db, userId);
   if (current.kid !== null && current.kid !== kid && body.previousKid !== current.kid) return { ok: false, status: 409, error: 'key_changed' };
+  const sameKey = current.kid === kid, kinds = [...new Set((locks as AccountKeyLock[]).map(lock => lock.kind))];
+  if (sameKey && current.locks.filter(lock => !kinds.includes(lock.kind)).length + locks.length > ACCOUNT_KEY_MAX_LOCKS) return { ok: false, status: 400, error: 'invalid_locks' };
   const at = now.toISOString();
   const statements = [
-    db.prepare('DELETE FROM account_key_locks WHERE user_id = ?').bind(userId),
+    sameKey
+      ? db.prepare(`DELETE FROM account_key_locks WHERE user_id = ? AND kind IN (${kinds.map(() => '?').join(', ')})`).bind(userId, ...kinds)
+      : db.prepare('DELETE FROM account_key_locks WHERE user_id = ?').bind(userId),
     ...(locks as AccountKeyLock[]).map(lock => db.prepare('INSERT INTO account_key_locks (user_id, lock_id, kind, kid, body, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(userId, lock.lockId, lock.kind, kid, JSON.stringify(lock), lock.createdAt || at)),
     ...(current.kid !== kid ? [db.prepare('UPDATE account_rooms SET sealed = NULL, sealed_kid = NULL, sealed_at = NULL WHERE user_id = ?').bind(userId)] : []),

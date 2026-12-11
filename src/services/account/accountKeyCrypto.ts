@@ -23,7 +23,7 @@ const hex = (bytes: Uint8Array): string => [...bytes].map(byte => byte.toString(
 const lockData = (kid: string, lockId: string) => encoder.encode(`masterselects-account-key:${kid}:${lockId}`);
 const roomData = (roomId: string) => encoder.encode(`masterselects-account-room:${roomId}`);
 
-/** A new account key. Extractable only so that this call can wrap it; what a device keeps is imported without that. */
+/** A new account key, as bytes for its locks; it is used as a key that cannot be read out (`importAccountKey`). */
 export async function createAccountKey(): Promise<{ kid: string; raw: Uint8Array<ArrayBuffer> }> {
   return { kid: hex(randomBytes(16)), raw: randomBytes(32) };
 }
@@ -49,16 +49,35 @@ export async function lockWithPassphrase(kid: string, raw: Uint8Array<ArrayBuffe
   return { lockId, kind: 'passphrase', kid, derivation, iv: toBase64(iv), wrapped: toBase64(wrapped), createdAt: new Date().toISOString() };
 }
 
-/** Opens a passphrase lock; null when the passphrase is wrong (the server never learns whether it was). */
-export async function openPassphraseLock(lock: AccountKeyLock, passphrase: string): Promise<CryptoKey | null> {
+/** Opens a passphrase lock to the account key's bytes; null when the passphrase is wrong (the server never learns whether it was). */
+export async function openPassphraseLock(lock: AccountKeyLock, passphrase: string): Promise<Uint8Array<ArrayBuffer> | null> {
   try {
-    const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(lock.iv), additionalData: lockData(lock.kid, lock.lockId) },
-      await passphraseKey(passphrase, lock.derivation), fromBase64(lock.wrapped));
-    return await importAccountKey(new Uint8Array(raw));
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(lock.iv), additionalData: lockData(lock.kid, lock.lockId) },
+      await passphraseKey(passphrase, lock.derivation), fromBase64(lock.wrapped)));
   } catch (error) {
     if (error instanceof UnknownLockError) throw error;
     return null;
   }
+}
+
+/**
+ * How a device keeps the account key: wrapped under a key of this device that cannot be read out of the browser.
+ * Opened into memory when used, so the same account key can be locked anew (a new passphrase) without changing it.
+ */
+export interface DeviceWrappedKey { kid: string; deviceKey: CryptoKey; iv: Uint8Array<ArrayBuffer>; wrapped: Uint8Array<ArrayBuffer> }
+const deviceData = (kid: string) => encoder.encode(`masterselects-account-device:${kid}`);
+
+export async function wrapForDevice(kid: string, raw: Uint8Array<ArrayBuffer>): Promise<DeviceWrappedKey> {
+  const deviceKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), iv = randomBytes(12);
+  const wrapped = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: deviceData(kid) }, deviceKey, raw));
+  return { kid, deviceKey, iv, wrapped };
+}
+
+/** The account key's bytes from what the device keeps; null when it was changed. */
+export async function unwrapForDevice(kept: DeviceWrappedKey): Promise<Uint8Array<ArrayBuffer> | null> {
+  try {
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: kept.iv, additionalData: deviceData(kept.kid) }, kept.deviceKey, kept.wrapped));
+  } catch { return null; }
 }
 
 /** Seals `value` for one room under the account key. */

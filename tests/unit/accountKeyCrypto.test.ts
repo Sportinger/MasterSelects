@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
-  createAccountKey, importAccountKey, lockWithPassphrase, openForRoom, openPassphraseLock, PASSPHRASE_ROUNDS, sealForRoom,
+  createAccountKey, importAccountKey, lockWithPassphrase, openForRoom, openPassphraseLock, PASSPHRASE_ROUNDS, sealForRoom, unwrapForDevice, wrapForDevice,
 } from '../../src/services/account/accountKeyCrypto';
 
 const ROUNDS = 1000;
@@ -13,10 +13,10 @@ describe('account key: passphrase lock and sealed entries', () => {
     expect(lock).toMatchObject({ kind: 'passphrase', kid, derivation: { name: 'PBKDF2', hash: 'SHA-256', iterations: ROUNDS } });
     expect(JSON.stringify(lock)).not.toContain('opera');
     const opened = await openPassphraseLock(lock, 'opera night in winter');
-    expect(opened?.extractable).toBe(false);
+    expect(opened).toEqual(raw);
     expect(await openPassphraseLock(lock, 'opera night in summer')).toBeNull();
     // What the opened key seals, the original key opens: it is the same key.
-    const sealed = await sealForRoom(opened!, kid, 'room-1', { name: 'Frida' });
+    const sealed = await sealForRoom(await importAccountKey(opened!), kid, 'room-1', { name: 'Frida' });
     expect(await openForRoom(await importAccountKey(raw), 'room-1', sealed)).toEqual({ name: 'Frida' });
   });
 
@@ -34,6 +34,16 @@ describe('account key: passphrase lock and sealed entries', () => {
     expect(await openForRoom(key, 'room-2', sealed)).toBeNull();
     const other = await importAccountKey((await createAccountKey()).raw);
     expect(await openForRoom(other, 'room-1', sealed)).toBeNull();
+  });
+
+  it('keeps the key on a device wrapped under a device key that cannot be read out, and finds a changed wrap', async () => {
+    const { kid, raw } = await createAccountKey();
+    const kept = await wrapForDevice(kid, raw);
+    expect(kept.deviceKey.extractable).toBe(false);
+    expect(kept.wrapped).not.toEqual(raw);
+    expect(await unwrapForDevice(kept)).toEqual(raw);
+    expect(await unwrapForDevice({ ...kept, kid: 'e'.repeat(32) })).toBeNull();
+    expect((await importAccountKey(raw)).extractable).toBe(false);
   });
 
   it('uses the recommended count of rounds by default', () => {

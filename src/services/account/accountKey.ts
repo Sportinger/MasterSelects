@@ -9,7 +9,7 @@ import { getRecentProjects } from '../project/recentProjects';
 import {
   createAccountKey, importAccountKey, lockWithPassphrase, openForRoom, openPassphraseLock, sealForRoom, PASSPHRASE_MIN_CHARS, UnknownLockError,
 } from './accountKeyCrypto';
-import { keepAccountKey, readAccountKey, readAccountKeyByKid, readRooms, type StoredAccountKey, type StoredRoom } from './accountKeyStore';
+import { keepAccountKey, readAccountKey, readAccountKeyByKid, readAccountKeyBytes, readRooms, type StoredAccountKey, type StoredRoom } from './accountKeyStore';
 
 /** No key yet; a key exists but this device cannot open it; or this device holds it. */
 export type AccountKeyState = 'none' | 'locked' | 'unlocked';
@@ -44,12 +44,31 @@ function entryFor(room: StoredRoom): SealedRoomEntry | null {
   return { name: recent.name, ...(room.key ? { key: room.key } : {}), sharedByMe: room.sharedByMe, place: room.place, updatedAt: recent.lastOpenedAt };
 }
 
+const SAVE_FAILED = () => new AccountKeyError('failed', msg('The passphrase could not be saved. Try again.'));
+const KEY_CHANGED = () => new AccountKeyError('changed', msg('Another device changed the passphrase meanwhile. Open the list again.'));
+
 /**
- * Sets the passphrase, first or anew. It always makes a new account key: a device keeps its key only in a form that
- * cannot be read out, so it cannot wrap it again. A device that holds the old key moves every sealed entry over;
- * without it, what was sealed is lost except what this device can seal again. Other devices enter the new passphrase once.
+ * Sets the passphrase, first or anew. A device that holds the account's key only locks the same key anew: the
+ * passphrase lock is replaced, every other lock and every unlocked device stay as they are. Without the key (none yet,
+ * or forgotten on a locked device) a new account key is made (`replaceAccountKey`).
  */
 export async function setPassphrase(userId: string, passphrase: string, account: { kid: string | null; projects: readonly AccountProject[] }, keep: StoredAccountKey | null): Promise<void> {
+  if (passphrase.length < PASSPHRASE_MIN_CHARS) throw new AccountKeyError('short', msg('The passphrase is too short.'));
+  const held = keep && account.kid && keep.kid === account.kid ? await readAccountKeyBytes(userId) : null;
+  if (!held || held.kid !== account.kid) return replaceAccountKey(userId, passphrase, account, keep);
+  const lock = await lockWithPassphrase(held.kid, held.raw, passphrase);
+  const answer = await request('/api/account/key', put({ kid: held.kid, previousKid: held.kid, locks: [lock] }));
+  if (answer.status === 409) throw KEY_CHANGED();
+  if (answer.status !== 200) throw SAVE_FAILED();
+  changed();
+}
+
+/**
+ * Makes a new account key, for a first passphrase, a forgotten one, or a key that counts as given away. A device that
+ * holds the old key moves every sealed entry over; without it, what was sealed is lost except what this device can seal
+ * again. Every other device and lock then has to be set up again.
+ */
+export async function replaceAccountKey(userId: string, passphrase: string, account: { kid: string | null; projects: readonly AccountProject[] }, keep: StoredAccountKey | null): Promise<void> {
   if (passphrase.length < PASSPHRASE_MIN_CHARS) throw new AccountKeyError('short', msg('The passphrase is too short.'));
   const fresh = await createAccountKey(), kid = fresh.kid, key = await importAccountKey(fresh.raw);
   const entries: { roomId: string; sealed: SealedRecord }[] = [];
@@ -69,9 +88,9 @@ export async function setPassphrase(userId: string, passphrase: string, account:
   }
   const lock = await lockWithPassphrase(kid, fresh.raw, passphrase);
   const answer = await request<AccountKeyRecord & { error?: string }>('/api/account/key', put({ kid, previousKid: account.kid, locks: [lock], entries }));
-  if (answer.status === 409) throw new AccountKeyError('changed', msg('Another device changed the passphrase meanwhile. Open the list again.'));
-  if (answer.status !== 200) throw new AccountKeyError('failed', msg('The passphrase could not be saved. Try again.'));
-  await keepAccountKey({ userId, kid, key });
+  if (answer.status === 409) throw KEY_CHANGED();
+  if (answer.status !== 200) throw SAVE_FAILED();
+  await keepAccountKey(userId, kid, fresh.raw);
   changed();
 }
 
@@ -82,8 +101,8 @@ export async function unlockAccountKey(userId: string, passphrase: string): Prom
   if (answer.status !== 200 || !answer.body?.kid) throw new AccountKeyError('failed', msg('The passphrase could not be checked. Try again.'));
   for (const lock of answer.body.locks) {
     if (lock.kind !== 'passphrase' || lock.kid !== answer.body.kid) continue;
-    const key = await openPassphraseLock(lock, passphrase).catch(error => { if (error instanceof UnknownLockError) return null; throw error; });
-    if (key) { await keepAccountKey({ userId, kid: lock.kid, key }); changed(); return; }
+    const raw = await openPassphraseLock(lock, passphrase).catch(error => { if (error instanceof UnknownLockError) return null; throw error; });
+    if (raw) { await keepAccountKey(userId, lock.kid, raw); changed(); return; }
   }
   throw new AccountKeyError('wrong', msg('That passphrase does not open your projects.'));
 }
