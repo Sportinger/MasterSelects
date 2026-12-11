@@ -4,7 +4,23 @@ Play the editor like an instrument. Knobs and faders on a MIDI controller move s
 
 You need a MIDI controller and a browser with Web MIDI; the browser asks once for MIDI access. If your browser has no Web MIDI, the MIDI settings say so and suggest Chrome or Edge.
 
-<!-- picture pending: kind=editor-shot; shows=the Properties panel with the right-click menu of a parameter name open, and the MIDI Mapping panel beside it with three cards; callouts=1 Learn MIDI, 2 MIDI Mapping; state=MIDI on with one controller, a clip with a Blur effect selected, the menu of Blur Amount open, the MIDI Mapping panel showing a Transport card for Play / Pause, a Marker card and a Parameter card for Blur Amount; caption=1 — Learn MIDI: the next knob, fader or key you touch drives this setting. 2 — MIDI Mapping: every tie in the project, with its range. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![Properties of a clip with the right-click menu of its Opacity setting open on Learn MIDI; beside it the MIDI Mapping panel with three cards: a Parameter card for Opacity on a knob, Transport for Play / Pause and a Marker card](assets/ui-panels/midi-learn-mapping.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="midi-learn-mapping-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M767 311 L851 311" marker-end="url(#midi-learn-mapping-arrow)" />
+<circle class="docs-shot-number" cx="767" cy="311" r="18" /><text x="767" y="311" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M490 27 L406 27" marker-end="url(#midi-learn-mapping-arrow)" />
+<circle class="docs-shot-number" cx="490" cy="27" r="18" /><text x="490" y="27" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Learn MIDI: the next knob, fader or key you touch drives this setting. 2 — MIDI Mapping: every tie in the project, with its range.</figcaption>
+</figure>
 
 ## Try it
 
