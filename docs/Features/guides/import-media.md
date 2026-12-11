@@ -2,8 +2,6 @@
 
 You bring videos, sounds and pictures into the Media panel, fetch a video from a link and sort everything into folders.
 
-Try it interactively: **Info → Tutorials → Media & Import**.
-
 ## 1. Drag your files in
 
 <!-- picture pending: kind=editor-shot; shows=files being dragged from the desktop onto the Media panel, the panel showing its drop hint; callouts=1 Drop files or folders to import, 2 Import Media...; state=an empty project, a file manager window beside the editor with three videos and a folder Music being dragged; caption=1 — Drop files or folders to import: let go anywhere on the panel. 2 — Import Media...: the same with a file dialog, from the right-click menu. -->

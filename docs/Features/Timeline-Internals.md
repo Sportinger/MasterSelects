@@ -244,7 +244,7 @@ Linked clip selections use a shared outline that follows the outer contour of th
 
 ## Performance features
 
-- RAM preview caches 30 fps frames.
+- RAM preview caches 30 fps frames. It is built, but switched off (`RAM_PREVIEW_FEATURE_ENABLED = false` in `timelineHostConstants.ts`).
 - Composition video bake regions render a compressed preview proxy through the export pipeline and use it as a single layer during editor preview playback. Clip-scoped video bake regions use the transient RAM preview path.
 - Video bake proxy artifacts are runtime-only; project persistence keeps the region marks and resets volatile bake status after reload or timeline cache invalidation.
 - Unbaking or removing a composition region while it bakes stops the bake render at once; it no longer keeps rendering in the background and holding the tab's export slot.

@@ -140,7 +140,7 @@ The engine render loop is RAF-based and has three important behaviors:
 
 ## RAM Preview
 
-RAM preview is implemented by `RamPreviewEngine` and the timeline RAM preview slice.
+RAM preview is implemented by `RamPreviewEngine` and the timeline RAM preview slice. It is built, but switched off: `RAM_PREVIEW_FEATURE_ENABLED = false` in `src/components/timeline/utils/timelineHostConstants.ts`, read by `useTimelineRamPreviewFeatureGate.ts`. The behaviour below applies once the switch is on.
 
 ### Current Behavior
 

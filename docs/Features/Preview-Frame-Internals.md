@@ -24,7 +24,7 @@ while retaining cached frames. During HTML-video playback, already decoded frame
 also populate the cache opportunistically, with one bitmap conversion in flight
 and no extra decoder. Seeking, busy conversions and a disabled RAM tier skip this
 playback capture to prioritize playback.
-Proxy caches, temporal effects and rendered RAM previews keep their own budgets.
+Proxy caches, temporal effects and rendered RAM previews keep their own budgets (RAM preview is built, but switched off: `RAM_PREVIEW_FEATURE_ENABLED = false`).
 
 Allocations evict older entries first. Catchable CPU capture failures lower the
 effective RAM budget for the current cache owner; Settings reports the reduction.

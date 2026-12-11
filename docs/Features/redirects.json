@@ -2,7 +2,7 @@
   "about": "Published /docs URLs that moved, old → new (Documentation-Site.md, Redirects). A redirect waits while its old page is still published and starts working once that page is gone. \"anchors\": sections that left a page that stays published; a visit with that #anchor is sent on to the new place.",
   "redirects": {
     "/docs/features/time-stack/": "/docs/effects/time-stack/",
-    "/docs/features/slit-scan-3d/": "/docs/effects/slit-scan/#3d-time-surfaces",
+    "/docs/features/slit-scan-3d/": "/docs/effects/slit-scan/#3d-geometry",
     "/docs/features/memory-leak/": "/docs/effects/memory-leak/",
     "/docs/features/scene-cut-detection/": "/docs/features/proxy-system/#scene-cuts"
   },
@@ -802,7 +802,6 @@
       "key-types": "/docs/features/security/#credentials-in-the-browser",
       "patterns-detected": "/docs/features/security/#log-redaction",
       "preserved": "/docs/features/security/#log-redaction",
-      "reporting-issues": "/docs/features/security/#security",
       "secret-handling": "/docs/features/security/#hosted-requests",
       "sign-in-email": "/docs/features/security/#hosted-requests",
       "storage": "/docs/features/security/#credentials-in-the-browser",

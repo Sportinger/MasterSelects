@@ -13,7 +13,7 @@ The ending of a file says little. An `.mov` or `.mp4` is a container: what count
 | H.264 | in every browser (8-bit) | `.mp4` |
 | H.265 (HEVC) | everywhere, in `.mp4` and `.mov` | `.mp4`, where the browser can write it |
 | VP8, VP9, AV1 | where the browser can play them | VP9, AV1: `.webm`, `.mp4` |
-| ProRes 422 (Proxy, LT, HQ), 4444, 4444 XQ | everywhere | `.mov` |
+| ProRes 422 (Proxy, LT, HQ), 4444, 4444 XQ | checked in Chrome and Edge; Firefox and Safari not checked | `.mov` |
 | HAP, HAP Alpha, HAP Q, HAP Q Alpha | everywhere, in `.mov` | `.mov` (not HAP Q Alpha) |
 | [DXV](./DXV.md) 3 and 2 | everywhere, in `.mov` | `.mov` (DXV 3) |
 | DNxHD, DNxHR | no | DNxHR: `.mov`, `.mxf` |

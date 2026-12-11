@@ -157,3 +157,12 @@ HTTP CORS allows only the configured origin list (MasterSelects and local origin
 - A bridge call answers 401 "Invalid bridge token" after the token rotated (a `dev:full` restart, a second Vite or a vitest run): read `.ai-bridge-token` again.
 - CSP reports arrive at `/api/analytics/csp-report` (`functions/api/analytics/csp-report.ts`); report-only observations are labelled as such.
 - Redaction can be checked in the browser console with `Logger.search(...)`: a redacted value never appears in the buffer.
+
+## Reporting issues
+
+If you discover a security vulnerability:
+
+1. Do not open a public GitHub issue.
+2. Contact the maintainers privately.
+3. Include steps to reproduce the issue.
+4. Allow reasonable time for a fix before disclosure.
