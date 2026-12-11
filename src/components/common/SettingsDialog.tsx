@@ -1,6 +1,6 @@
 // Settings Dialog - After Effects style preferences with sidebar navigation
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSettingsStore, type SettingsCategoryId } from '../../stores/settingsStore';
 import { useDraggableDialog } from './settings/useDraggableDialog';
 import { AppearanceSettings } from './settings/AppearanceSettings';
@@ -52,6 +52,21 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
     onClose();
   }, [localYouTubeApiKey, setYouTubeApiKey, onClose]);
 
+  // Escape closes like Cancel. A control inside that handles Escape itself (an open menu, the shortcut recorder)
+  // marks or stops the event, and only that control closes.
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  // Keyboard users start inside the dialog; the frame itself shows no focus ring (SettingsDialog.css).
+  useEffect(() => { dialogRef.current?.focus({ preventScroll: true }); }, []);
+
   const renderCategoryContent = () => {
     switch (activeCategory) {
       case 'general': return <GeneralSettings />;
@@ -76,6 +91,10 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
     <div className="settings-container">
       <div
         ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-dialog-title"
+        tabIndex={-1}
         className={`settings-dialog ${isDragging ? 'dragging' : ''}`}
         style={{
           left: position.x,
@@ -87,8 +106,8 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
           className="settings-header"
           onMouseDown={handleMouseDown}
         >
-          <h1>{t('Preferences')}</h1>
-          <button className="settings-close" onClick={onClose} onMouseDown={(e) => e.stopPropagation()}>{'\u00D7'}</button>
+          <h1 id="settings-dialog-title">{t('Preferences')}</h1>
+          <button className="settings-close" aria-label={t('Close')} onClick={onClose} onMouseDown={(e) => e.stopPropagation()}>{'\u00D7'}</button>
         </div>
 
         {/* Main content with sidebar */}

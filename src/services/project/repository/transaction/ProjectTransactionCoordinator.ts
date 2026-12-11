@@ -184,7 +184,8 @@ export class ProjectTransactionCoordinator {
   touch(token: TransactionToken, key: EntityKey): void {
     const tx = this.requireTransaction(token);
     const owner = this.entityOwners.get(key);
-    if (owner && owner !== token.owner) throw new RepositoryError('ownership', `Entity ${key} belongs to another transaction`);
+    // Name the holder: without it the message cannot tell which open gesture, batch or job blocks the write.
+    if (owner && owner !== token.owner) throw new RepositoryError('ownership', `Entity ${key} belongs to another transaction ("${this.transactions.get(owner)?.label ?? owner.description}")`);
     if (!tx.before.has(key)) tx.before.set(key, this.entities.get(key) ?? null);
     this.entityOwners.set(key, token.owner);
   }

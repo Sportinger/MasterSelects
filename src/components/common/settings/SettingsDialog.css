@@ -21,6 +21,11 @@
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
+/* The frame takes focus on open so keyboard users start inside it; it is not a control and shows no ring. */
+.settings-dialog:focus {
+  outline: none;
+}
+
 .settings-dialog.dragging {
   cursor: grabbing;
   user-select: none;
