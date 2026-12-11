@@ -10,7 +10,7 @@ The result is an estimate. It has no real-world scale, and small stones or cover
 
 <div class="docs-shot-stage">
 
-![The Preview in 3D view with the reconstruction of the opera house dolly shot as a coarse wireframe of 11 triangles, and the Tracking tab with the 3D track, the Video and 3D buttons, Reconstruct and Create 3D scene.](./assets/tracking/ground-3d.webp)
+![The Preview in 3D view with the reconstruction of the opera house dolly shot as a coarse wireframe, and the Tracking tab with the 3D track, the Video and 3D buttons, Reconstruct and Create 3D scene.](./assets/tracking/ground-3d.webp)
 
 <svg class="docs-shot-overlay" viewBox="0 0 1017 715" aria-hidden="true" focusable="false">
 <defs><marker id="ground-3d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
