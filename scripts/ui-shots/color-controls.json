@@ -1,0 +1,448 @@
+{
+ "out": "docs/Features/assets/color",
+ "shots": [
+  {
+   "name": "color-correction-main",
+   "viewport": {
+    "width": 2000,
+    "height": 1150
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "gainR": 1.3,
+        "gainG": 1.04,
+        "gainB": 0.8,
+        "saturation": 1.2
+       }
+      }
+     ]
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "dock": {
+      "resolve-video-root-split": 0.04,
+      "center-right-split": 0.3,
+      "resolve-video-main-split": 0.62
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Color"
+    },
+    {
+     "wait": "Correction node"
+    },
+    {
+     "waitGone": "Building thumbnails",
+     "timeout": 30000
+    }
+   ],
+   "crop": [
+    "preview",
+    "panel:Properties"
+   ],
+   "marks": [
+    {
+     "target": "panel:Properties >> text:Color",
+     "label": "Color: the tab in Properties",
+     "from": "above"
+    },
+    {
+     "target": "panel:Properties >> title:Primaries",
+     "label": "Primaries",
+     "from": "below"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-wheel-ring-control.is-lift",
+     "from": "left",
+     "label": "Lift: the shadows"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-wheel-ring-control.is-gain",
+     "from": "left",
+     "label": "Gain: the highlights"
+    },
+    {
+     "target": "panel:Properties >> text:Saturation",
+     "label": "Saturation",
+     "from": "above"
+    }
+   ],
+   "alt": "The Color tab of a stage clip with Primaries chosen: Gain pulled slightly warm, Saturation at 60, and the warmer clip in the Preview",
+   "caption": "1 — Color: the tab in Properties. 2 — Primaries. 3 — Lift: the shadows. 4 — Gain: the highlights. 5 — Saturation."
+  },
+  {
+   "name": "color-controls-top",
+   "viewport": {
+    "width": 2000,
+    "height": 1150
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "tool": "getTimelineState",
+     "args": {}
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "dock": {
+      "resolve-video-root-split": 0.04,
+      "center-right-split": 0.3,
+      "resolve-video-main-split": 0.62
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Color"
+    },
+    {
+     "wait": "Correction node"
+    }
+   ],
+   "crop": "panel:Properties",
+   "marks": [
+    {
+     "target": "panel:Properties >> text:Correction node",
+     "label": "Correction node"
+    },
+    {
+     "target": "panel:Properties >> title:Primaries",
+     "label": "Primaries",
+     "from": "below"
+    },
+    {
+     "target": "panel:Properties >> title:Exposure",
+     "label": "Exposure",
+     "from": "below"
+    },
+    {
+     "target": "panel:Properties >> title:Custom Curves",
+     "label": "Custom Curves",
+     "from": "below"
+    },
+    {
+     "target": "panel:Properties >> title:Scopes",
+     "label": "Scopes",
+     "from": "below"
+    }
+   ],
+   "alt": "The Color tab from the top: the Correction node row, the row of colour tools and the Primaries surface with its top row, four wheels and bottom row",
+   "caption": "1 — Correction node. 2 — Primaries. 3 — Exposure. 4 — Custom Curves. 5 — Scopes."
+  },
+  {
+   "name": "color-controls-primaries",
+   "viewport": {
+    "width": 1800,
+    "height": 1150
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "gainR": 1.3,
+        "gainG": 1.04,
+        "gainB": 0.8
+       }
+      }
+     ]
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "dock": {
+      "resolve-video-root-split": 0.04,
+      "center-right-split": 0.3,
+      "resolve-video-main-split": 0.62
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Color"
+    },
+    {
+     "wait": "Correction node"
+    }
+   ],
+   "crop": "panel:Properties >> css:.color-workspace-wheels",
+   "marks": [
+    {
+     "target": "panel:Properties >> text:Temp",
+     "label": "Temp",
+     "from": "above"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-wheel-ring-control.is-lift",
+     "label": "Lift: shadows",
+     "from": "left"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-wheel-ring-control.is-gamma",
+     "label": "Gamma: mid tones",
+     "from": "left"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-wheel-ring-control.is-gain",
+     "label": "Gain: highlights",
+     "from": "left"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-wheel-ring-control.is-offset",
+     "label": "Offset: everything at once",
+     "from": "left"
+    }
+   ],
+   "alt": "The Primaries surface: Temp, Tint, Contrast and Pivot on top, the wheels Lift, Gamma, Gain and Offset with their numbers and luminance sliders, the dot of Gain off centre towards orange, and the bottom row",
+   "caption": "1 — Temp. 2 — Lift: shadows. 3 — Gamma: mid tones. 4 — Gain: highlights. 5 — Offset: everything at once."
+  },
+  {
+   "name": "color-controls-exposure",
+   "viewport": {
+    "width": 1800,
+    "height": 1300
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "exposure": 0.5
+       }
+      }
+     ]
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "dock": {
+      "resolve-video-root-split": 0.04,
+      "center-right-split": 0.3,
+      "resolve-video-main-split": 0.62
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Color"
+    },
+    {
+     "wait": "Correction node"
+    },
+    {
+     "click": "panel:Properties >> title:Exposure"
+    },
+    {
+     "wait": "panel:Properties >> text:Black Point"
+    }
+   ],
+   "crop": [
+    "panel:Properties >> text:Correction node",
+    "panel:Properties >> css:.resolve-exposure-row"
+   ],
+   "marks": [
+    {
+     "target": "panel:Properties >> css:.resolve-exposure >> text:Exposure",
+     "from": "below",
+     "label": "Exposure"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-exposure >> text:Black Point",
+     "from": "below",
+     "label": "Black Point"
+    },
+    {
+     "target": "panel:Properties >> css:.resolve-exposure >> text:White Point",
+     "from": "below",
+     "label": "White Point"
+    }
+   ],
+   "alt": "The Exposure surface with Exposure at 0.5, Black Point and White Point, each with its keyframe diamond",
+   "caption": "1 — Exposure. 2 — Black Point. 3 — White Point."
+  },
+  {
+   "name": "color-controls-curves",
+   "viewport": {
+    "width": 1800,
+    "height": 1100
+   },
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "script": "const {useTimelineStore:T}=await docShot.importApp('/src/stores/timeline/index.ts');\nfor (const g of args){\n const clip=T.getState().clips.find(c=>Math.abs(c.startTime-g.at)<0.01 && ['video','image'].includes(c.source?.type));\n if(!clip) throw new Error('no clip at '+g.at);\n T.getState().ensureColorCorrection(clip.id);\n const cc=T.getState().clips.find(c=>c.id===clip.id).colorCorrection;\n const v=cc.versions.find(x=>x.id===cc.activeVersionId);\n const n=v.nodes.find(x=>x.type==='primary'||x.type==='wheels');\n for(const [k,val] of Object.entries(g.params)) T.getState().updateColorNodeParam(clip.id,v.id,n.id,k,val);\n}\nreturn true;",
+     "args": [
+      {
+       "at": 0,
+       "params": {
+        "curveY": "[{\"id\": \"curve-y-black\", \"x\": 0, \"y\": 0}, {\"id\": \"curve-y-low\", \"x\": 0.25, \"y\": 0.15}, {\"id\": \"curve-y-high\", \"x\": 0.75, \"y\": 0.86}, {\"id\": \"curve-y-white\", \"x\": 1, \"y\": 1}]"
+       }
+      }
+     ]
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "setPlayhead",
+     "args": {
+      "time": 2
+     }
+    },
+    {
+     "dock": {
+      "resolve-video-root-split": 0.04,
+      "center-right-split": 0.3,
+      "resolve-video-main-split": 0.62
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "Color"
+    },
+    {
+     "wait": "Correction node"
+    },
+    {
+     "click": "panel:Properties >> title:Custom Curves"
+    },
+    {
+     "wait": "panel:Properties >> title:Reset curve"
+    },
+    {
+     "click": "panel:Properties >> css:circle.curve-editor-keyframe",
+     "nth": 3
+    }
+   ],
+   "crop": "panel:Properties >> css:.color-tool-dock-content",
+   "marks": [
+    {
+     "target": "panel:Properties >> role:group:Curve channel >> text:Y",
+     "label": "Y and the colour channels",
+     "from": "left"
+    },
+    {
+     "target": "panel:Properties >> title:Add curve point",
+     "label": "+ adds a point",
+     "from": "above"
+    },
+    {
+     "target": "panel:Properties >> title:Reset curve",
+     "label": "Reset",
+     "from": "above"
+    },
+    {
+     "target": "panel:Properties >> text:Input",
+     "label": "Input and Output of the selected point",
+     "from": "left"
+    }
+   ],
+   "alt": "Custom Curves with the Y channel: a soft S curve of four points, the upper middle point selected and its Input and Output numbers on the right",
+   "caption": "1 — Y and the colour channels. 2 — + adds a point. 3 — Reset. 4 — Input and Output of the selected point."
+  }
+ ]
+}

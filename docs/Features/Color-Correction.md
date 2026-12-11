@@ -2,7 +2,29 @@
 
 Color correction changes the light and colour of a clip: brighter faces, a warmer stage, a cooler night, or two cameras that look like one.
 
-<!-- picture pending: kind=editor-shot; shows=the Color tab of a video clip with the Primaries surface, four colour wheels and the graded clip in the Preview; callouts=1 Color, 2 Primaries, 3 Lift, 4 Gain, 5 Saturation; state=a stage clip on the timeline and selected, Properties → Color open, Primaries chosen, Gain pulled slightly warm and Saturation at 60; caption=1 — Color: the tab in Properties. 2 — Primaries. 3 — Lift: the shadows. 4 — Gain: the highlights. 5 — Saturation. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Color tab of a stage clip with Primaries chosen: Gain pulled slightly warm, Saturation at 60, and the warmer clip in the Preview](assets/color/color-correction-main.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 546" aria-hidden="true" focusable="false">
+<defs><marker id="color-correction-main-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M391 22 L391 40" marker-end="url(#color-correction-main-arrow)" />
+<circle class="docs-shot-number" cx="391" cy="22" r="18" /><text x="391" y="22" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M327 212 L327 128" marker-end="url(#color-correction-main-arrow)" />
+<circle class="docs-shot-number" cx="327" cy="212" r="18" /><text x="327" y="212" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M270 326 L354 326" marker-end="url(#color-correction-main-arrow)" />
+<circle class="docs-shot-number" cx="270" cy="326" r="18" /><text x="270" y="326" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M625 326 L709 326" marker-end="url(#color-correction-main-arrow)" />
+<circle class="docs-shot-number" cx="625" cy="326" r="18" /><text x="625" y="326" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M700 437 L700 521" marker-end="url(#color-correction-main-arrow)" />
+<circle class="docs-shot-number" cx="700" cy="437" r="18" /><text x="700" y="437" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Color: the tab in Properties. 2 — Primaries. 3 — Lift: the shadows. 4 — Gain: the highlights. 5 — Saturation.</figcaption>
+</figure>
 
 Every grade lives on its clip. It moves, trims and saves with the clip, and the export shows exactly what the preview shows.
 

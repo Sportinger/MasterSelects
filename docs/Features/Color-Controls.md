@@ -2,7 +2,29 @@
 
 The controls of the **Color** tab, from top to bottom. First steps: [Color Correction](./Color-Correction.md).
 
-<!-- picture pending: kind=editor-shot; shows=the Color tab of a video clip from the top: the Correction node row, the row of colour tools and the Primaries surface with its top row, four wheels and bottom row; callouts=1 Correction node, 2 Primaries, 3 Exposure, 4 Custom Curves, 5 Scopes; state=a stage clip selected, Properties → Color open, Primaries chosen, grade neutral; caption=1 — Correction node. 2 — Primaries. 3 — Exposure. 4 — Custom Curves. 5 — Scopes. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Color tab from the top: the Correction node row, the row of colour tools and the Primaries surface with its top row, four wheels and bottom row](assets/color/color-controls-top.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 673" aria-hidden="true" focusable="false">
+<defs><marker id="color-controls-top-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M23 76 L107 76" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="76" r="18" /><text x="23" y="76" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M133 220 L133 136" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="133" cy="220" r="18" /><text x="133" y="220" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M189 220 L189 136" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="189" cy="220" r="18" /><text x="189" y="220" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M355 220 L355 136" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="355" cy="220" r="18" /><text x="355" y="220" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M989 220 L989 136" marker-end="url(#color-controls-top-arrow)" />
+<circle class="docs-shot-number" cx="989" cy="220" r="18" /><text x="989" y="220" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Correction node. 2 — Primaries. 3 — Exposure. 4 — Custom Curves. 5 — Scopes.</figcaption>
+</figure>
 
 The tab shows the selected clip. In the **Color** workspace the **Color Controls** panel shows the same controls for the clip you select there ([The Color workspace](./Color-Workspace.md)).
 
@@ -24,7 +46,29 @@ Some rows appear only when they matter.
 
 ### Primaries
 
-<!-- picture pending: kind=editor-shot; shows=the Primaries surface: top row, the four wheels Lift, Gamma, Gain and Offset with their numbers and luminance sliders, bottom row; callouts=1 Temp, 2 Lift, 3 Gamma, 4 Gain, 5 Offset; state=a stage clip selected, Properties → Color → Primaries, Gain pulled slightly towards orange so a dot sits off centre; caption=1 — Temp. 2 — Lift: shadows. 3 — Gamma: mid tones. 4 — Gain: highlights. 5 — Offset: everything at once. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Primaries surface: Temp, Tint, Contrast and Pivot on top, the wheels Lift, Gamma, Gain and Offset with their numbers and luminance sliders, the dot of Gain off centre towards orange, and the bottom row](assets/color/color-controls-primaries.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 719" aria-hidden="true" focusable="false">
+<defs><marker id="color-controls-primaries-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M167 22 L167 106" marker-end="url(#color-controls-primaries-arrow)" />
+<circle class="docs-shot-number" cx="167" cy="22" r="18" /><text x="167" y="22" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M23 385 L107 385" marker-end="url(#color-controls-primaries-arrow)" />
+<circle class="docs-shot-number" cx="23" cy="385" r="18" /><text x="23" y="385" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M266 385 L350 385" marker-end="url(#color-controls-primaries-arrow)" />
+<circle class="docs-shot-number" cx="266" cy="385" r="18" /><text x="266" y="385" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M509 385 L593 385" marker-end="url(#color-controls-primaries-arrow)" />
+<circle class="docs-shot-number" cx="509" cy="385" r="18" /><text x="509" y="385" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M753 385 L837 385" marker-end="url(#color-controls-primaries-arrow)" />
+<circle class="docs-shot-number" cx="753" cy="385" r="18" /><text x="753" y="385" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Temp. 2 — Lift: shadows. 3 — Gamma: mid tones. 4 — Gain: highlights. 5 — Offset: everything at once.</figcaption>
+</figure>
 
 Four colour wheels in the middle, single values above and below. Every number can be dragged sideways, typed in or reset with a double-click.
 
@@ -62,7 +106,25 @@ Four colour wheels in the middle, single values above and below. Every number ca
 
 ### Exposure
 
-<!-- picture pending: kind=editor-shot; shows=the Exposure surface with Exposure, Black Point and White Point and their keyframe diamonds; callouts=1 Exposure, 2 Black Point, 3 White Point; state=a stage clip selected, Properties → Color → Exposure, Exposure at 0.5; caption=1 — Exposure. 2 — Black Point. 3 — White Point. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Exposure surface with Exposure at 0.5, Black Point and White Point, each with its keyframe diamond](assets/color/color-controls-exposure.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 245" aria-hidden="true" focusable="false">
+<defs><marker id="color-controls-exposure-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M74 223 L74 139" marker-end="url(#color-controls-exposure-arrow)" />
+<circle class="docs-shot-number" cx="74" cy="223" r="18" /><text x="74" y="223" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M420 223 L420 139" marker-end="url(#color-controls-exposure-arrow)" />
+<circle class="docs-shot-number" cx="420" cy="223" r="18" /><text x="420" y="223" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M759 223 L759 139" marker-end="url(#color-controls-exposure-arrow)" />
+<circle class="docs-shot-number" cx="759" cy="223" r="18" /><text x="759" y="223" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Exposure. 2 — Black Point. 3 — White Point.</figcaption>
+</figure>
 
 Click the sun in the tool row. Three values, each with its own keyframe diamond.
 
@@ -74,7 +136,27 @@ Click the sun in the tool row. Three values, each with its own keyframe diamond.
 
 ### Custom Curves
 
-<!-- picture pending: kind=editor-shot; shows=the Custom Curves surface with the Y channel chosen, a gentle S curve of four points, one point selected and its Input and Output numbers on the right; callouts=1 Y, 2 +, 3 Reset, 4 Input; state=a stage clip selected, Properties → Color → Custom Curves, Y curve bent into a soft S, the upper middle point selected; caption=1 — Y and the colour channels. 2 — + adds a point. 3 — Reset. 4 — Input and Output of the selected point. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![Custom Curves with the Y channel: a soft S curve of four points, the upper middle point selected and its Input and Output numbers on the right](assets/color/color-controls-curves.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 738" aria-hidden="true" focusable="false">
+<defs><marker id="color-controls-curves-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M739 119 L823 119" marker-end="url(#color-controls-curves-arrow)" />
+<circle class="docs-shot-number" cx="739" cy="119" r="18" /><text x="739" y="119" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M943 23 L943 107" marker-end="url(#color-controls-curves-arrow)" />
+<circle class="docs-shot-number" cx="943" cy="23" r="18" /><text x="943" y="23" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M981 23 L981 107" marker-end="url(#color-controls-curves-arrow)" />
+<circle class="docs-shot-number" cx="981" cy="23" r="18" /><text x="981" y="23" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M816 183 L900 183" marker-end="url(#color-controls-curves-arrow)" />
+<circle class="docs-shot-number" cx="816" cy="183" r="18" /><text x="816" y="183" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Y and the colour channels. 2 — + adds a point. 3 — Reset. 4 — Input and Output of the selected point.</figcaption>
+</figure>
 
 A curve maps every input brightness to an output brightness. Bend it up to brighten that range, down to darken it. A soft S curve gives contrast without clipping.
 
