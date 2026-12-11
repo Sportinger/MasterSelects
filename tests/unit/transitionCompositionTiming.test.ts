@@ -4,6 +4,8 @@ import { ensureTransitionCompositionForPair } from '../../src/services/timeline/
 import { reuseExistingTimelineData } from '../../src/services/timeline/transitionCompositionReuse';
 import { evaluateTransitionMappedAnimation } from '../../src/services/compositionRender/transitionMappedAnimation';
 import { Logger } from '../../src/services/logger';
+import { hydrateTransitionCompositionTimeline } from '../../src/services/layerBuilder/layerBuilderTransitionComposition';
+import { buildNestedLayerBase } from '../../src/services/layerBuilder/layerBuilderNestedLayers';
 import type { Composition } from '../../src/stores/mediaStore';
 import type { CompositionTimelineData, SerializableClip, TimelineClip } from '../../src/types/timeline';
 
@@ -178,5 +180,19 @@ describe('transition composition timing', () => {
     const upgraded = reuseExistingTimelineData(stale, generated, true);
     expect(upgraded.tracks.map((track) => track.id)).toEqual(['user-track', incomingTrack.id, outgoingTrack.id, solidTrack.id]);
     expect(Logger.search('Upgraded a stored transition composition')).toHaveLength(1);
+  });
+
+  it('X19: Clock, pattern, Noise and Blocks transitions carry their shader mask into the rendered layer, at the right progress', () => {
+    for (const type of ['clock-wipe', 'checker-wipe', 'venetian-blinds-horizontal', 'noise-dissolve', 'block-glitch']) {
+      const composition = buildComposition(type);
+      const { clips } = hydrateTransitionCompositionTimeline({ composition, activeTransition: {} as never });
+      const incoming = clips.find((clip) => clip.id === INCOMING_ID)!;
+      expect(incoming.transitionRender, type).toBeDefined();
+      const progressAt = (time: number) => buildNestedLayerBase(incoming, time, { clips, timelineTime: time })
+        ?.baseLayer.transitionRender?.progress;
+      expect(progressAt(0), type).toBeCloseTo(0);
+      expect(progressAt(0.5), type).toBeCloseTo(0.5);
+      expect(progressAt(1), type).toBeCloseTo(1);
+    }
   });
 });
