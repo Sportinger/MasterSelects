@@ -12,7 +12,27 @@ Most effects are small node setups: a few cards that take the clip's picture, wo
 4. The blur works in two steps, **Horizontal Pass** and **Vertical Pass**; click the **›** of a folder, or double-click it, to see its cards. Press **Byp** in the blur's header to compare with and without, then press it again.
 5. Press **Ctrl+Z** to undo anything you tried.
 
-<!-- picture pending: kind=graph-shot; shows=the Nodes tab with a clip's Gaussian Blur opened: Input Frame on the left, the Radius card selected, the folded stage folders Horizontal Pass and Vertical Pass, Output on the right, the group header with Byp; callouts=1 ›, 2 Radius, 3 Horizontal Pass, 4 Byp; state=a new project, a picture clip with Gaussian Blur at Radius 10, Nodes tab with Source set to the clip, Gaussian Blur expanded, Radius card selected; caption=1 — › opens the effect. 2 — Radius, the same value as in Properties. 3 — Horizontal Pass, one step of the blur. 4 — Byp switches the whole effect off. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The Nodes tab with the Gaussian Blur of a picture clip opened as a group: Input Frame and the selected Radius card on the left, the folded folders Constants, Coordinates & Resources, Radius & Tap Count, Premultiplied Source, Horizontal Pass, Vertical Pass and Straight Alpha Output in the middle, Output on the right, and Byp in the group header](assets/effects/effect-nodes-gaussian-blur.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 535" aria-hidden="true" focusable="false">
+<defs><marker id="effect-nodes-gaussian-blur-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 23 L106 23" marker-end="url(#effect-nodes-gaussian-blur-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="23" r="18" /><text x="22" y="23" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M27 495 L111 495" marker-end="url(#effect-nodes-gaussian-blur-arrow)" />
+<circle class="docs-shot-number" cx="27" cy="495" r="18" /><text x="27" y="495" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M311 417 L311 377" marker-end="url(#effect-nodes-gaussian-blur-arrow)" />
+<circle class="docs-shot-number" cx="311" cy="417" r="18" /><text x="311" y="417" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M460 23 L544 23" marker-end="url(#effect-nodes-gaussian-blur-arrow)" />
+<circle class="docs-shot-number" cx="460" cy="23" r="18" /><text x="460" y="23" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — The arrow opens and folds the effect. 2 — Radius, the same value as in Properties. 3 — Horizontal Pass, one step of the blur. 4 — Byp switches the whole effect off.</figcaption>
+</figure>
 
 ## Open an effect
 

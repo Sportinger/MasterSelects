@@ -1,0 +1,116 @@
+{
+ "out": "docs/Features/assets/effects",
+ "shots": [
+  {
+   "name": "effect-nodes-gaussian-blur",
+   "viewport": {
+    "width": 1600,
+    "height": 1200
+   },
+   "media": [
+    "dancer_stage.jpg"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage.jpg",
+     "duration": 5
+    },
+    {
+     "tool": "addEffect",
+     "args": {
+      "clipId": "$last",
+      "effectType": "gaussian-blur",
+      "params": {
+       "radius": 10
+      }
+     }
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "tool": "focusNodeGraph",
+     "args": {
+      "clipId": "$last"
+     }
+    },
+    {
+     "waitPainted": "panel:Nodes",
+     "min": 0.05,
+     "timeout": 45000
+    },
+    {
+     "wait": "node:Gaussian Blur",
+     "timeout": 45000
+    },
+    {
+     "click": "node:Gaussian Blur"
+    },
+    {
+     "pause": 800
+    },
+    {
+     "click": "node:Gaussian Blur:expand"
+    },
+    {
+     "wait": "aria:Collapse Gaussian Blur group",
+     "timeout": 20000
+    },
+    {
+     "wait": "node:Radius",
+     "timeout": 20000
+    },
+    {
+     "click": "node:Radius"
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "click": "aria:Focus Gaussian Blur group",
+     "optional": true
+    },
+    {
+     "pause": 1200
+    },
+    {
+     "click": "node:Radius"
+    },
+    {
+     "pause": 800
+    }
+   ],
+   "crop": "aria:Gaussian Blur node group",
+   "alt": "The Nodes tab with the Gaussian Blur of a picture clip opened as a group: Input Frame and the selected Radius card on the left, the folded folders Constants, Coordinates & Resources, Radius & Tap Count, Premultiplied Source, Horizontal Pass, Vertical Pass and Straight Alpha Output in the middle, Output on the right, and Byp in the group header",
+   "caption": "1 — The arrow opens and folds the effect. 2 — Radius, the same value as in Properties. 3 — Horizontal Pass, one step of the blur. 4 — Byp switches the whole effect off.",
+   "marks": [
+    {
+     "target": "aria:Collapse Gaussian Blur group",
+     "label": "› opens the effect"
+    },
+    {
+     "target": "node:Radius",
+     "label": "Radius, the same value as in Properties"
+    },
+    {
+     "target": "node:Horizontal Pass",
+     "label": "Horizontal Pass, one step of the blur",
+     "from": "below",
+     "reach": 40
+    },
+    {
+     "target": "aria:Bypass Gaussian Blur group",
+     "label": "Byp switches the whole effect off"
+    }
+   ],
+   "pad": 12,
+   "gutter": 70,
+   "layout": "detail"
+  }
+ ]
+}
