@@ -179,6 +179,18 @@
     }
    ],
    "alt": "The History panel: the list Changes, the search field, the newest change Add timeline clip marked Current at the top, an arrow on each change to restore the version before it, and the field Name current version filled with Before the cut above Save version"
+  },
+  {
+   "name": "start-dialog",
+   "page": "Project-Persistence.md",
+   "placeholder": "the Choose project dialog",
+   "blocked": "ui-shot always opens a project first; a reload reopens it and File > New Project shows only Create a new project, so the start dialog with recent projects needs a start without a project (asked of docs-shot-tool)."
+  },
+  {
+   "name": "access-paused",
+   "page": "Project-Problems.md",
+   "placeholder": "folder access is paused",
+   "blocked": "Folder permission cannot be revoked genuinely in a throwaway profile: the station answers the folder picker with an OPFS folder, whose permission never lapses, and faking queryPermission would not be a real state."
   }
  ]
 }

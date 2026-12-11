@@ -167,6 +167,12 @@
     }
    ],
    "alt": "The right-click menu of an empty spot in the Media panel with Add open: Composition, Folder, Import files, Live Input and Import Gaussian Splat"
+  },
+  {
+   "name": "import-download",
+   "page": "guides/import-media.md",
+   "placeholder": "the download window",
+   "blocked": "The download window needs the Native Helper, which the station does not run."
   }
  ]
 }

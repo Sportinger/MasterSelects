@@ -193,6 +193,12 @@
     }
    ],
    "alt": "The window Gather project files with Export as ZIP chosen, the overview of the files and their size, and the button Export ZIP"
+  },
+  {
+   "name": "relink-missing",
+   "page": "guides/save-backup-move.md",
+   "placeholder": "two grey files and the Relink button",
+   "blocked": "No genuine missing-file state yet: every import is copied into the project, so a reload keeps the media; removing the project's copy only blanks the metadata without a Relink button. Needs a linked (not copied) import opened in a fresh profile, e.g. via scripts/local-project-harness.mjs."
   }
  ]
 }
