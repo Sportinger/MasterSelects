@@ -4,7 +4,15 @@ import type { TransitionRenderState } from '../../types/layers';
 import type { TransitionPrimitive } from '../../transitions';
 import { makeKeyframe, makeMaskPathKeyframe } from './transitionCompositionKeyframes';
 import { TRANSITION_RENDER_PROGRESS_PROPERTY } from '../../utils/transitionRenderInterpolation';
-import { fitOutlineToCoverFrame, getFeatherMargin, getWipeTravel } from './transitionCompositionMaskGeometry';
+import {
+  fitOutlineToCoverFrame,
+  getEvenCoverageScales,
+  getFeatherMargin,
+  getFrameShortSide,
+  getWipeTravel,
+  scaleAboutCenter,
+  toAspectCorrectOutline,
+} from './transitionCompositionMaskGeometry';
 import type { FrameSize } from './transitionCompositionMaskGeometry';
 
 export function makeMaskVertex(maskId: string, index: number, x: number, y: number): ClipMask['vertices'][number] {
@@ -42,7 +50,19 @@ export function buildIncomingRevealMask(maskId: string): ClipMask {
   };
 }
 
-export function buildWipeMask(maskId: string, direction: 'left' | 'right' | 'up' | 'down', feather: number | undefined): ClipMask {
+/** Feather pixels of a value made for a 1080-pixel short side, at the frame's size (unknown frame: as given). */
+function scaleFeatherToFrame(pixelsAt1080: number, frame: FrameSize | undefined): number {
+  if (!frame) return pixelsAt1080;
+  return Math.round(pixelsAt1080 * getFrameShortSide(frame) / 1080 * 10) / 10;
+}
+
+export function buildWipeMask(
+  maskId: string,
+  direction: 'left' | 'right' | 'up' | 'down',
+  feather: number | undefined,
+  /** Composition size: the edge keeps its 1080p width relative to the frame (rev 5). Omitted: fixed pixels. */
+  frame?: FrameSize,
+): ClipMask {
   const vertices = direction === 'left'
     ? [[0, -3], [3, -3], [3, 3], [0, 3]]
     : direction === 'up'
@@ -57,7 +77,7 @@ export function buildWipeMask(maskId: string, direction: 'left' | 'right' | 'up'
     mode: 'add',
     inverted: false,
     opacity: 1,
-    feather: Math.max(0, Math.round((feather ?? 0.02) * 1200)),
+    feather: scaleFeatherToFrame(Math.max(0, Math.round((feather ?? 0.02) * 1200)), frame),
     featherQuality: 80,
     enabled: true,
     visible: true,
@@ -125,21 +145,78 @@ function getLegacyRevealOutline(primitive: RevealMaskPrimitive): [number, number
   return [[-2, -2], [3, -2], [3, 3], [-2, 3]];
 }
 
-/** Which end-shape size to build: the current fitted one, or the one stored before revision 3. */
-export type RevealMaskGeometry = 'fitted' | 'legacy';
+/**
+ * Which masks to build:
+ * - 'fitted' (revision 5): iris shapes keep their proportions in any frame, have a
+ *   narrow edge relative to the frame, and reveal the frame evenly over the transition;
+ * - 'stretched' (revisions 3–4): end shapes fitted to the frame but stretched to its
+ *   aspect ratio, 80/60 px edges, one ease-in-out growth;
+ * - 'legacy' (before revision 3): end shapes two to five frames large.
+ * The older two are built only to recognize stored, untouched masks on upgrade.
+ */
+export type RevealMaskGeometry = 'fitted' | 'stretched' | 'legacy';
 
-function getRevealFeather(primitive: RevealMaskPrimitive): number {
-  return primitive.mask === 'shape' ? 80 : 60;
+/** Iris edge: a Gaussian blur of 1.2 % of the frame's short side (13 px at 1080p), soft but narrow. */
+const SHAPE_FEATHER_SHORT_SIDE = 0.012;
+/** Keyframes of the even reveal: the frame coverage grows by 1/8 per step. */
+const EVEN_REVEAL_STEPS = 8;
+
+/**
+ * Transient transition compositions (no stored composition) are rebuilt for every
+ * preview and export frame: keep the coverage search out of that loop. The fitted
+ * outline depends only on shape and frame size, so its points are the key.
+ */
+const evenCoverageScalesCache = new Map<string, number[]>();
+/** Fitted iris end shapes by shape and frame size (their feather follows from the frame). */
+const fittedOutlineCache = new Map<string, [number, number][]>();
+
+function getCachedEvenCoverageScales(fitted: readonly [number, number][]): number[] {
+  const key = fitted.map(([x, y]) => `${x.toFixed(6)},${y.toFixed(6)}`).join(';');
+  let scales = evenCoverageScalesCache.get(key);
+  if (!scales) {
+    if (evenCoverageScalesCache.size > 64) evenCoverageScalesCache.clear();
+    scales = getEvenCoverageScales(fitted, EVEN_REVEAL_STEPS);
+    evenCoverageScalesCache.set(key, scales);
+  }
+  return scales;
+}
+
+function getRevealFeather(primitive: RevealMaskPrimitive, geometry: RevealMaskGeometry, frame?: FrameSize): number {
+  if (geometry !== 'fitted') return primitive.mask === 'shape' ? 80 : 60;
+  if (primitive.mask === 'shape') return Math.round(getFrameShortSide(frame) * SHAPE_FEATHER_SHORT_SIDE * 10) / 10;
+  return scaleFeatherToFrame(60, frame ?? { width: 1920, height: 1080 });
+}
+
+/** Iris shapes in units of the frame's short side around the center (current geometry). */
+function getUnitRevealShape(primitive: RevealMaskPrimitive): [number, number][] {
+  const shape = primitive.mask === 'shape' ? primitive.shape : undefined;
+  if (shape === 'circle' || shape === 'oval') {
+    return Array.from({ length: 64 }, (_, index) => {
+      const angle = (index / 64) * Math.PI * 2;
+      return [Math.cos(angle) * (shape === 'oval' ? 1.6 : 1), Math.sin(angle)];
+    });
+  }
+  if (shape === 'rect') return [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  // The other shapes keep their legacy proportions, centered.
+  return getLegacyRevealOutline(primitive).map(([x, y]) => [x - 0.5, y - 0.5]);
 }
 
 function getRevealOutline(primitive: RevealMaskPrimitive, geometry: RevealMaskGeometry, frame?: FrameSize): [number, number][] {
   const legacy = getLegacyRevealOutline(primitive);
   if (geometry === 'legacy') return legacy;
-  const margin = getFeatherMargin(getRevealFeather(primitive), frame);
-  if (primitive.mask !== 'shape' || primitive.shape === 'rect') {
+  const margin = getFeatherMargin(getRevealFeather(primitive, geometry, frame), frame);
+  if (primitive.mask !== 'shape' || (geometry === 'stretched' && primitive.shape === 'rect')) {
     return [[-margin.x, -margin.y], [1 + margin.x, -margin.y], [1 + margin.x, 1 + margin.y], [-margin.x, 1 + margin.y]];
   }
-  return fitOutlineToCoverFrame(legacy, margin).map(([x, y]) => [x, y]);
+  if (geometry === 'stretched') return fitOutlineToCoverFrame(legacy, margin).map(([x, y]) => [x, y]);
+  const key = `${primitive.mask === 'shape' ? primitive.shape : ''}|${frame?.width ?? ''}x${frame?.height ?? ''}`;
+  let fitted = fittedOutlineCache.get(key);
+  if (!fitted) {
+    if (fittedOutlineCache.size > 64) fittedOutlineCache.clear();
+    fitted = fitOutlineToCoverFrame(toAspectCorrectOutline(getUnitRevealShape(primitive), frame), margin).map(([x, y]) => [x, y]);
+    fittedOutlineCache.set(key, fitted);
+  }
+  return fitted.map(([x, y]) => [x, y]);
 }
 
 export function buildGenericRevealMask(
@@ -155,7 +232,7 @@ export function buildGenericRevealMask(
     mode: 'add',
     inverted: false,
     opacity: 1,
-    feather: getRevealFeather(primitive),
+    feather: getRevealFeather(primitive, geometry, frame),
     featherQuality: 80,
     enabled: true,
     visible: true,
@@ -222,7 +299,7 @@ export function buildMaskMaterializationFromRecipe(
 
     const maskId = `transition-comp:${clipId}:mask:${index}`;
     if (primitive.mask === 'wipe') {
-      const mask = buildWipeMask(maskId, primitive.direction, primitive.feather);
+      const mask = buildWipeMask(maskId, primitive.direction, primitive.feather, geometry === 'fitted' ? frame : undefined);
       masks.push(mask);
       const legacyTravel = primitive.direction === 'left' || primitive.direction === 'up' ? 1.2 : -1.2;
       const travel = geometry === 'legacy'
@@ -236,6 +313,17 @@ export function buildMaskMaterializationFromRecipe(
     const mask = buildGenericRevealMask(maskId, primitive, geometry, frame);
     masks.push(mask);
     keyframes.push(makeMaskPathKeyframe(clipId, maskId, 0, getCollapsedRevealVertices(maskId, primitive, mask, geometry, frame)));
+    if (geometry === 'fitted' && primitive.mask === 'shape') {
+      // The iris reveals the frame evenly: its shape stays in view over the whole transition.
+      const fitted = mask.vertices.map((vertex): [number, number] => [vertex.x, vertex.y]);
+      const scales = getCachedEvenCoverageScales(fitted);
+      for (let step = 1; step < EVEN_REVEAL_STEPS; step += 1) {
+        const points = scaleAboutCenter(fitted, scales[step]).map(([x, y]): [number, number] => [x, y]);
+        keyframes.push(makeMaskPathKeyframe(clipId, maskId, duration * step / EVEN_REVEAL_STEPS, buildPolygonMaskVertices(maskId, points)));
+      }
+      keyframes.push(makeMaskPathKeyframe(clipId, maskId, duration, mask.vertices));
+      return;
+    }
     keyframes.push(makeMaskPathKeyframe(clipId, maskId, duration, mask.vertices, 'ease-in-out'));
   });
   return { masks, keyframes, transitionRender };
