@@ -57,6 +57,8 @@ The clicked control stays selected: a cyan ring, and a line under the picture na
 
 ## From a parameter's right-click menu
 
+Every number parameter of an effect has this menu, also the ones that can take a node source (`ParameterSourceNumberRow`). While a node drives the value, the menu has no **Learn MIDI**: MIDI would not move it.
+
 The MIDI menu of a parameter name in Properties also has an entry for the controller this panel shows, for example **Akai MIDImix ▸**. It lists **Knobs row 1**, **Knobs row 2**, **Knobs row 3** and **Faders** (strip faders and the master fader); a generic controller lists its knobs. Each control shows what it drives now (**free** when nothing), and clicking one assigns the parameter to it, the same as **Assign…**. Buttons are not listed: a parameter slider takes a knob or a fader. The control the parameter is on has a check mark, and the entry names its code (for example **K1.2**). While the controller is unplugged or MIDI is off, the entry says **not connected**; the assignment works once it is back.
 
 ## Custom presets: re-learn the controller map
