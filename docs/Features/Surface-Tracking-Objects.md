@@ -18,7 +18,27 @@ The new mask sits in the clip's **Masks** tab ([Mask settings](./Masks-Settings.
 
 ### Selection
 
-<!-- picture pending: kind=editor-shot; shows=a dancer in the Preview with a six-point outline around her and a green include point, and the Tracking tab with the Selection section; callouts=1 + Include, 2 − Exclude, 3 Points, 4 Padding; state=dancer_stage_motion.mp4 selected, Properties → Tracking → Object & surface, one object track, one include click on the dancer, outline at 6 points and 10 % padding; caption=1 — + Include. 2 — − Exclude. 3 — Points of the outline. 4 — Padding around the object. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The dancer in the Preview with a six-point outline around her and a green include point, and the Tracking tab with the Selection section: + Include, − Exclude, Points and Padding.](./assets/tracking/object-selection.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 717" aria-hidden="true" focusable="false">
+<defs><marker id="object-selection-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M663 365 L747 365" marker-end="url(#object-selection-arrow)" />
+<circle class="docs-shot-number" cx="663" cy="365" r="18" /><text x="663" y="365" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M955 365 L871 365" marker-end="url(#object-selection-arrow)" />
+<circle class="docs-shot-number" cx="955" cy="365" r="18" /><text x="955" y="365" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M687 430 L771 430" marker-end="url(#object-selection-arrow)" />
+<circle class="docs-shot-number" cx="687" cy="430" r="18" /><text x="687" y="430" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M612 454 L762 454" marker-end="url(#object-selection-arrow)" />
+<circle class="docs-shot-number" cx="612" cy="454" r="18" /><text x="612" y="454" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — + Include. 2 — − Exclude. 3 — Points of the outline. 4 — Padding around the object.</figcaption>
+</figure>
 
 **+ Include** and **− Exclude** – what a click in the Preview does: add a region to the object or leave it out. **Ctrl**/**Cmd**-click always leaves out. You can click again while the editor is still thinking; it uses your latest clicks. With the keyboard, the arrow keys move a dashed cursor in the Preview (**Shift** moves further), and **Enter** or **Space** clicks there.
 
