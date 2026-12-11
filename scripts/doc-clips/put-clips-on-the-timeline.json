@@ -144,7 +144,9 @@
         }
       ],
       "alt": "Screen recording: the pointer drags harbor_town.jpg up to the top edge of the timeline; the strip + Drop to create new Video Track appears and the picture lands on a new video track",
-      "caption": "1 — New track: drag up to the top edge of the tracks."
+      "caption": "1 — New track: drag up to the top edge of the tracks.",
+      "blocked": "The recorded drag to the top edge of the tracks puts the picture behind the clip on Video 1 instead of on a new track, so the clip would not show the new-track drop.",
+      "page": "guides/put-clips-on-the-timeline.md"
     }
   ]
 }
