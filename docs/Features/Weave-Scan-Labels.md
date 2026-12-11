@@ -23,7 +23,27 @@ The cards are flat 3D planes: objects in front of them hide them, and they stay 
 
 The groups below are this page's own, to make the long list easier to read; in the node's inspector the controls stand in one list.
 
-<!-- picture pending: kind=editor-shot; shows=the Curve Scan Labels node selected in the Nodes tab with its inspector open on the first sections; callouts=1 Cards, 2 Card Style, 3 Camera Follow (s), 4 Avoid Curves, 5 Scan Labels; state=the jellyfish setup above, Curve Scan Labels selected, inspector scrolled to the top; caption=1 — Cards: how many. 2 — Card Style: plain or mixed shapes and fonts. 3 — Camera Follow (s): the lag behind the camera. 4 — Avoid Curves: keep clear of the threads. 5 — Scan Labels: the headings. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Nodes tab inside the Jellyfish — Video Reconstruction Weave group, with the Curve Scan Labels card selected; its inspector at the right starts the one long list of controls with Cards, Opacity, Camera Follow (s), Camera Distance and Card Width](assets/weave/weave-scan-labels-inspector.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 967" aria-hidden="true" focusable="false">
+<defs><marker id="weave-scan-labels-inspector-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M602 255 L686 255" marker-end="url(#weave-scan-labels-inspector-arrow)" />
+<circle class="docs-shot-number" cx="602" cy="255" r="18" /><text x="602" y="255" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M602 307 L686 307" marker-end="url(#weave-scan-labels-inspector-arrow)" />
+<circle class="docs-shot-number" cx="602" cy="307" r="18" /><text x="602" y="307" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M602 360 L686 360" marker-end="url(#weave-scan-labels-inspector-arrow)" />
+<circle class="docs-shot-number" cx="602" cy="360" r="18" /><text x="602" y="360" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M602 568 L686 568" marker-end="url(#weave-scan-labels-inspector-arrow)" />
+<circle class="docs-shot-number" cx="602" cy="568" r="18" /><text x="602" y="568" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Cards: how many. 2 — Opacity: how strong the cards are. 3 — Camera Follow (s): the lag behind the camera. 4 — Card Width: the size of a card.</figcaption>
+</figure>
 
 ### Cards and lines
 
