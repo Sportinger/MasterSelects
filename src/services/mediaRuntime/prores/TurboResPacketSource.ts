@@ -12,6 +12,7 @@ import {
   getTurboResProResFourCC,
   type TurboResProResFourCC,
 } from './turboResCodecIdentity';
+import { FileBlobSource } from '../fileBlobSource';
 
 const MAX_PRORES_DIMENSION = 16_384;
 
@@ -84,7 +85,7 @@ export class TurboResPacketSource implements TurboResPacketReader {
 
     const input = new Input({
       formats: [MP4, QTFF],
-      source: new BlobSource(file, { maxCacheSize: TURBORES_BLOB_CACHE_BYTES }),
+      source: new FileBlobSource(file, { maxCacheSize: TURBORES_BLOB_CACHE_BYTES }),
     });
 
     try {

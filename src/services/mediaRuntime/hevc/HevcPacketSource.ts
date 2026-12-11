@@ -2,6 +2,7 @@ import { BlobSource, EncodedPacketSink, Input, MP4, QTFF, type EncodedPacket } f
 import type { CodecPacketReader, CodecPacketSourceMetadata } from '../codec/CodecFrameProviderBase';
 import type { GopPacket, GopPacketSource } from '../codec/GopPacketSource';
 import { msg } from '../../../i18n/mark';
+import { FileBlobSource } from '../fileBlobSource';
 
 /** MP4-Pakete bleiben komprimiert auf Platte; nur der Zeitindex liegt im Speicher. */
 export class HevcPacketSource implements CodecPacketReader<GopPacket>, GopPacketSource {
@@ -41,7 +42,7 @@ export class HevcPacketSource implements CodecPacketReader<GopPacket>, GopPacket
   }
 
   static async create(file: File): Promise<HevcPacketSource> {
-    const input = new Input({ formats: [MP4, QTFF], source: new BlobSource(file, { maxCacheSize: 16 * 1024 * 1024 }) });
+    const input = new Input({ formats: [MP4, QTFF], source: new FileBlobSource(file, { maxCacheSize: 16 * 1024 * 1024 }) });
     try {
       const track = await input.getPrimaryVideoTrack();
       if (!track || track.codec !== 'hevc') throw new Error(msg('The source has no HEVC video.'));

@@ -1,8 +1,9 @@
 import { createHevcFrameProvider, type HevcFrameProvider } from '../hevc/HevcFrameProvider';
-import { ALL_FORMATS, BlobSource, EncodedPacketSink, Input, UrlSource, VideoSampleSink } from 'mediabunny';
+import { ALL_FORMATS, EncodedPacketSink, Input, UrlSource, VideoSampleSink } from 'mediabunny';
 import type { VideoSample } from 'mediabunny';
 import { surfaceFrameIndex, type SurfaceFrameStamp } from '../../planarTracking/surfaceFrameReader';
 import { Logger } from '../../logger';
+import { FileBlobSource } from '../fileBlobSource';
 
 const log = Logger.create('SourceFrames');
 
@@ -16,7 +17,7 @@ export interface SourceFrameSurface extends SurfaceFrameStamp {
  * requests; seeking it never moves the editor's playback decoder. No canvas/pixels. */
 export async function openSourceFrameReader(asset: SourceFrameAsset, signal: AbortSignal) {
   const input = new Input({ formats: ALL_FORMATS, source: asset.file?.size
-    ? new BlobSource(asset.file, { maxCacheSize: 16 * 1024 * 1024 }) : new UrlSource(asset.url) });
+    ? new FileBlobSource(asset.file, { maxCacheSize: 16 * 1024 * 1024 }) : new UrlSource(asset.url) });
   let hevc: HevcFrameProvider | null = null;
   let cursor: AsyncIterableIterator<VideoSample> | undefined;
   let lastTime = -Infinity;

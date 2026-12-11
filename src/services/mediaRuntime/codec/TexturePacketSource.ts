@@ -12,6 +12,7 @@ import {
   type InputVideoTrack,
 } from 'mediabunny';
 import { PACKET_TIME_EPSILON, type CodecPacket } from './CodecFrameProviderBase';
+import { FileBlobSource } from '../fileBlobSource';
 
 const MAX_TEXTURE_DIMENSION = 16_384;
 const TEXTURE_BLOB_CACHE_BYTES = 32 * 1024 * 1024;
@@ -85,7 +86,7 @@ export class TexturePacketSource<TFourCC extends string> implements TexturePacke
 
     const input = new Input({
       formats: [MP4, QTFF],
-      source: new BlobSource(file, { maxCacheSize: TEXTURE_BLOB_CACHE_BYTES }),
+      source: new FileBlobSource(file, { maxCacheSize: TEXTURE_BLOB_CACHE_BYTES }),
     });
 
     try {

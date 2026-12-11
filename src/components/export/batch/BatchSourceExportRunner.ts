@@ -30,6 +30,7 @@ import type {
   BatchSourceExportProgressCallback,
   BatchSourceExportResult,
 } from './batchSourceExportTypes';
+import { FileBlobSource } from '../../../services/mediaRuntime/fileBlobSource';
 
 type MediaConversion = Awaited<ReturnType<typeof Conversion.init>>;
 
@@ -231,7 +232,7 @@ export class BatchSourceExportRunner {
 
     const sourceInput = new Input({
       formats: ALL_FORMATS,
-      source: new BlobSource(file),
+      source: new FileBlobSource(file),
     });
     this.activeInput = sourceInput;
     const target = new BufferTarget();

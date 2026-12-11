@@ -1,6 +1,7 @@
 import { t } from '../../i18n';
-import { ALL_FORMATS, BlobSource, EncodedPacketSink, Input, UrlSource, VideoSampleSink } from 'mediabunny';
+import { ALL_FORMATS, EncodedPacketSink, Input, UrlSource, VideoSampleSink } from 'mediabunny';
 import type { VideoSample } from 'mediabunny';
+import { FileBlobSource } from '../mediaRuntime/fileBlobSource';
 
 export interface SurfaceFrameStamp { time: number; duration: number }
 export interface SurfaceDecodedFrame extends SurfaceFrameStamp { pixels: ImageData }
@@ -19,7 +20,7 @@ export async function openSurfaceFrames(url: string, signal: AbortSignal, file?:
   if (!Number.isInteger(maxEdge) || maxEdge < 1 || maxEdge > 16384) throw new Error(t('Invalid source frame resolution.'));
   signal.throwIfAborted();
   const input = new Input({ formats: ALL_FORMATS, source: file?.size
-    ? new BlobSource(file, { maxCacheSize: 16 * 1024 * 1024 }) : new UrlSource(url) });
+    ? new FileBlobSource(file, { maxCacheSize: 16 * 1024 * 1024 }) : new UrlSource(url) });
   let closed = false;
   const close = () => { if (!closed) { closed = true; input.dispose(); } signal.removeEventListener('abort', close); };
   signal.addEventListener('abort', close, { once: true });
