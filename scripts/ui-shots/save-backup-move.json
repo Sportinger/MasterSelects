@@ -196,9 +196,80 @@
   },
   {
    "name": "relink-missing",
-   "page": "guides/save-backup-move.md",
-   "placeholder": "two grey files and the Relink button",
-   "blocked": "Product defect: after a reload, linked imports (importLinked, with a file handle, no copy) lose their handles, also the file still on disk, and the Media panel shows them as normal, without a missing state or Relink button (docs-shot-tool, #2888). Take it after the fix with importLinked, deleteDiskFile and reload."
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "note": "Linked imports (importLinked: real disk handles, no copy) placed on the timeline, then both files deleted on the run's disk and the editor reloaded: the honest missing state (docs-shot-tool, #2906).",
+   "steps": [
+    {
+     "importLinked": [
+      "harbor_town.jpg",
+      "opera_house_dolly.mp4"
+     ]
+    },
+    {
+     "place": "harbor_town.jpg",
+     "start": 0,
+     "duration": 4
+    },
+    {
+     "place": "opera_house_dolly.mp4",
+     "start": 4,
+     "duration": 6
+    },
+    {
+     "wait": "Saved",
+     "timeout": 30000
+    },
+    {
+     "pause": 2000
+    },
+    {
+     "deleteDiskFile": "Media on disk/harbor_town.jpg"
+    },
+    {
+     "deleteDiskFile": "Media on disk/opera_house_dolly.mp4"
+    },
+    {
+     "reload": true,
+     "wait": "Reconnect media"
+    },
+    {
+     "pause": 1500
+    },
+    {
+     "key": "Escape"
+    },
+    {
+     "waitGone": "Reconnect media"
+    },
+    {
+     "pause": 1000
+    }
+   ],
+   "crop": [
+    "panel:Media >> Search or *.mp4",
+    "panel:Media >> contains:Relink",
+    "panel:Media >> opera_house_dolly.mp4"
+   ],
+   "pad": 12,
+   "loading": false,
+   "marks": [
+    {
+     "target": "panel:Media >> contains:Relink",
+     "from": "below",
+     "label": "Relink: shows how many files are missing"
+    },
+    {
+     "target": "panel:Media >> contains:Reconnect",
+     "nth": 1,
+     "from": "right",
+     "label": "Missing file: grey, with Reconnect beside it"
+    }
+   ],
+   "alt": "The Media panel with Relink (2) and the grey files harbor_town.jpg and opera_house_dolly.mp4, each with a Reconnect button.",
+   "layout": "full"
   }
  ]
 }

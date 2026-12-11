@@ -98,9 +98,25 @@ On the other computer, start the editor and choose **Import .msproj** in the **C
 
 ## 5. Bring missing media back
 
-<!-- picture pending: kind=editor-shot; shows=the Media panel with two grey files and the Relink button; callouts=1 Relink, 2 Missing file; state=a project opened on another computer whose media folder is not there yet; caption=1 — Relink: shows how many files are missing. 2 — Missing file: grey, its clips are empty. -->
+<figure class="docs-shot">
 
-Moved only the project folder? Then files from other folders are grey: each **Missing file** has empty clips. Click **Relink** at the top of the Media panel and show it the folder with your files: [Missing files](../Media-Missing-Files.md).
+<div class="docs-shot-stage">
+
+![The Media panel with Relink (2) and the grey files harbor_town.jpg and opera_house_dolly.mp4, each with a Reconnect button.](../assets/project/relink-missing.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 365" aria-hidden="true" focusable="false">
+<defs><marker id="relink-missing-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M924 166 L924 82" marker-end="url(#relink-missing-arrow)" />
+<circle class="docs-shot-number" cx="924" cy="166" r="18" /><text x="924" y="166" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M719 262 L635 262" marker-end="url(#relink-missing-arrow)" />
+<circle class="docs-shot-number" cx="719" cy="262" r="18" /><text x="719" y="262" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Relink: shows how many files are missing. 2 — Missing file: grey, with Reconnect beside it.</figcaption>
+</figure>
+
+Moved only the project folder? Then files from other folders are missing. On opening, **Reconnect media** lists them: **Allow** lets the browser reach them again, **Other folder or drive…** looks elsewhere. Files that stay missing are grey, with **Reconnect** beside them, and their clips in the timeline are red and read **OFFLINE**. Click **Relink** at the top of the Media panel and show it the folder with your files: [Missing files](../Media-Missing-Files.md).
 
 ## I want to…
 
