@@ -53,7 +53,7 @@
 // editor excerpts. Needs a running Vite of this checkout (`npx vite --port 5176 --strictPort`).
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { launchDocShotBrowser } from './docShotBrowser.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mjs';
 import { applyEditorTheme, docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mjs';
@@ -104,9 +104,9 @@ const parseShot = (spec) => {
   return { effect, query: params.toString(), name: name || effect, marks, layout, allowCrossings };
 };
 
-const launchArgs = ['--enable-unsafe-webgpu', '--enable-features=Vulkan,VulkanFromANGLE', '--use-angle=vulkan',
-  '--ignore-gpu-blocklist', '--window-position=0,0'];
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: launchArgs });
+// Window-less, muted Chrome on the real GPU (scripts/docShotBrowser.mjs); the viewport grows per graph.
+const docBrowser = await launchDocShotBrowser({ name: 'effect-graph', window: { width: 2400, height: 1600 } });
+const { browser } = docBrowser;
 const results = [], failures = [];
 try {
   const context = await browser.newContext({ deviceScaleFactor: scale, viewport: { width: cssWidth, height: 600 } });
@@ -229,5 +229,5 @@ try {
   console.log(JSON.stringify({ results, failures, errors: [...new Set(errors)] }, null, 1));
   if (failures.length) process.exitCode = 1;
 } finally {
-  await browser.close();
+  await docBrowser.close();
 }

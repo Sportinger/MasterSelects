@@ -1,8 +1,9 @@
 // Shared by tutorial-video.mjs and tutorial-tab.mjs: the browser a tutorial is recorded in.
 //
-// Default: a headless Chrome with the hardware GPU at 2560×1440 CSS px and scale 1, so the screencast
-// delivers real 2560×1440 frames (a visible window cannot be larger than the monitor, and an emulated
-// device scale does not raise the screencast size). Its profile is a folder of the take, usually a copy
+// Default: a window-less, muted Chrome on the hardware GPU (scripts/docShotBrowser.mjs: gamescope's headless
+// backend; Chrome's own --headless=new never composites a WebGPU canvas on this machine) at 2560×1440 CSS px
+// and scale 1, so the screencast delivers real 2560×1440 frames (an emulated device scale does not raise the
+// screencast size). Its profile is a folder of the take, usually a copy
 // of a checkpoint (scripts/tutorialCheckpoint.mjs). Nothing appears on the desktop, the real mouse cannot
 // cross it, and Chrome asks for no permission.
 //
@@ -15,31 +16,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { launchDocShotBrowser } from './docShotBrowser.mjs';
 
-// Headless Chrome finds no WebGPU adapter without Vulkan through ANGLE; --disable-vulkan-surface lets
-// Vulkan run without a window surface (measured on Roman's AMD RDNA 3: hardware WebGPU, 26 fps screencast
-// at 2560×1440 with the whole page repainting).
-const headlessArgs = ['--headless=new', '--use-angle=vulkan', '--enable-features=Vulkan', '--disable-vulkan-surface',
-  '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--hide-scrollbars'];
 const TAB_NAME = 'masterselects-tutorial-recorder';
 
 export const DEFAULT_VIEWPORT = { width: 2560, height: 1440 };
 
 /**
- * A headless Chrome on `profile` (a folder; created when missing) at `viewport` CSS px, scale 1.
- * Returns { page, context, done }: done() closes Chrome, which also flushes the profile to disk. Call warmGpu
+ * A window-less Chrome on the real GPU (scripts/docShotBrowser.mjs: gamescope, muted) on `profile` (a folder;
+ * created when missing and kept), its page filling a screen of `viewport` CSS px at scale 1 (kiosk).
+ * Returns { page, context, done }: done() quits Chrome, which also flushes the profile to disk. Call warmGpu
  * before the editor loads.
  */
 export async function launchTutorialChrome({ profile, viewport = DEFAULT_VIEWPORT }) {
-  fs.mkdirSync(profile, { recursive: true });
-  // A Chrome that crashed leaves its lock behind, and the next launch on that profile then fails.
-  for (const lock of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) fs.rmSync(path.join(profile, lock), { force: true });
-  const context = await chromium.launchPersistentContext(profile, {
-    channel: 'chrome', headless: false, args: [...headlessArgs, `--window-size=${viewport.width},${viewport.height}`],
-    viewport, deviceScaleFactor: 1, acceptDownloads: true,
-  });
-  const page = context.pages()[0] ?? await context.newPage();
-  return { page, context, headless: true, done: () => context.close() };
+  const shot = await launchDocShotBrowser({ name: 'tutorial', profile, window: viewport, kiosk: true });
+  const { context, page } = shot;
+  return { page, context, headless: true, done: () => shot.close() };
 }
 
 /**

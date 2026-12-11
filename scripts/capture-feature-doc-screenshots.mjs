@@ -141,6 +141,7 @@ async function captureShot(browserPath, baseUrl, shot) {
 
   const browserArgs = [
     '--headless=new',
+    '--mute-audio',
     '--no-first-run',
     '--disable-extensions',
     '--disable-background-timer-throttling',

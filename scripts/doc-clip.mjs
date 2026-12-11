@@ -49,14 +49,14 @@
 //           Targets: the exact visible text ("+ Add Effect", "Glitch"), "slider:<row label>",
 //           "preview:<x>,<y>" (0–1) or "@<x>,<y>" (CSS px)
 //   width (default 1280), fps (30), maxBytes (default 1.5 MB), poster, jpegQuality (screencast, 88)
-//   Keep the real mouse away from the browser window while it records: the script warns when
-//   pointer events arrived that it did not send.
+//   The browser has no window (scripts/docShotBrowser.mjs), so the real mouse cannot reach it; the
+//   script still warns when pointer events arrived that it did not send.
 // Both: alt, caption, float ("left" | "right") go into the printed figure.
 // Needs a Vite of this checkout (`npx vite --port 5192 --strictPort`) and ffmpeg.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { launchDocShotBrowser } from './docShotBrowser.mjs';
 import { humanMouse } from './docClipPointer.mjs';
 import { applyEditorTheme, appModuleUrl, docLogicalPath, docOutput, docShotSettings, findMedia, mediaDirs } from './docShotSettings.mjs';
 import { recordShotList, shotListParts } from './docsMediaRecipes.mjs';
@@ -78,8 +78,6 @@ const settings = docShotSettings();
 const keep = option('--keep');
 const reencode = args.includes('--reencode');
 if (reencode && !keep) throw new Error('--reencode needs --keep <folder> with earlier exports');
-const launchArgs = ['--enable-unsafe-webgpu', '--enable-features=Vulkan,VulkanFromANGLE', '--use-angle=vulkan',
-  '--ignore-gpu-blocklist', '--window-position=0,0', '--autoplay-policy=no-user-gesture-required'];
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 function mediaPath(name) {
@@ -323,7 +321,9 @@ try {
       continue;
     }
     const viewport = clip.viewport ?? { width: 1600, height: 900 };
-    const browser = await chromium.launch({ channel: 'chrome', headless: false, args: [...launchArgs, `--window-size=${viewport.width},${viewport.height + 120}`] });
+    // Window-less, muted Chrome on the real GPU (scripts/docShotBrowser.mjs).
+    const docBrowser = await launchDocShotBrowser({ name: 'doc-clip', window: viewport });
+    const { browser } = docBrowser;
     try {
       const context = await browser.newContext({ viewport, deviceScaleFactor: clip.kind === 'operation' ? clip.scale ?? 2 : 1, acceptDownloads: true });
       // Project folders come from the browser's private file system instead of the native picker,
@@ -339,7 +339,7 @@ try {
         : clip.kind === 'presets' ? await presetsClip(page, clip, work) : await effectClip(page, clip, work);
       report(clip, result, errors);
     } finally {
-      await browser.close();
+      await docBrowser.close();
     }
   }
 } finally {

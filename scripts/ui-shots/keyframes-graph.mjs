@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchDocShotBrowser } from '../docShotBrowser.mjs';
 import { encodeDocShotWebp } from '../docShotWebp.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -15,7 +15,9 @@ const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i
 const base = arg('--base', 'http://localhost:5173');
 const out = path.resolve(repoRoot, arg('--out', 'docs/Features/assets/keyframes/graph-mode.webp'));
 
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--window-size=1200,1300'] });
+// Window-less, muted Chrome on the real GPU (scripts/docShotBrowser.mjs).
+const docBrowser = await launchDocShotBrowser({ name: 'keyframes-graph', window: { width: 1200, height: 1300 } });
+const { browser } = docBrowser;
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 2 });
   await page.goto(`${base}/editor`);
@@ -63,5 +65,5 @@ try {
   fs.writeFileSync(out, webp.buffer);
   console.log(`${path.relative(repoRoot, out)} ${webp.width}x${webp.height} ${webp.size} bytes`);
 } finally {
-  await browser.close();
+  await docBrowser.close();
 }

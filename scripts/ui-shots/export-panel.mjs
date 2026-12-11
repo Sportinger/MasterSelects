@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchDocShotBrowser } from '../docShotBrowser.mjs';
 import { encodeDocShotWebp } from '../docShotWebp.mjs';
 import { calloutOverlay, docsFigure } from '../docShotFigure.mjs';
 
@@ -18,7 +18,9 @@ const out = path.resolve(repoRoot, arg('--out', 'docs/Features/assets/export/exp
 const TARGETS = ['Presets', 'Output', 'Video', 'Audio', 'Range & Summary', 'Render Quality', 'export-button'];
 const GUTTER = 96; // CSS px of plain panel colour left of the panel, where the callout numbers sit
 
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--window-size=1400,1800'] });
+// Window-less, muted Chrome on the real GPU (scripts/docShotBrowser.mjs).
+const docBrowser = await launchDocShotBrowser({ name: 'export-panel', window: { width: 1400, height: 1800 } });
+const { browser } = docBrowser;
 try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1660 }, deviceScaleFactor: 2 });
   await page.goto(`${base}/editor`);
@@ -73,5 +75,5 @@ try {
   console.log(docsFigure({ file: out, alt: 'ALT', caption: 'CAPTION', classes: 'docs-shot--detail',
     svg: calloutOverlay({ name: 'export-panel', layout: 'detail', crop, boxes, marks }) }));
 } finally {
-  await browser.close();
+  await docBrowser.close();
 }

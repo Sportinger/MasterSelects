@@ -52,7 +52,7 @@
 // Needs a running Vite of this checkout (`npx vite --port 5175 --strictPort`).
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { launchDocShotBrowser } from './docShotBrowser.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { docOutput } from './docShotSettings.mjs';
 import { recordShotList } from './docsMediaRecipes.mjs';
@@ -198,10 +198,9 @@ function onlyEntries(entries, key, file) {
   if (missing.length) throw new Error(`No entry ${missing.join(', ')} in ${file}`);
   return entries.filter(entry => only.includes(entry[key]));
 }
-const launchArgs = ['--enable-unsafe-webgpu', '--enable-features=Vulkan,VulkanFromANGLE', '--use-angle=vulkan',
-  '--ignore-gpu-blocklist', '--window-position=0,0', '--window-size=480,320'];
-
-const browser = await chromium.launch({ channel: 'chrome', headless: false, args: launchArgs });
+// Window-less, muted Chrome on the real GPU (scripts/docShotBrowser.mjs).
+const docBrowser = await launchDocShotBrowser({ name: 'effect-lab', window: { width: 1280, height: 800 } });
+const { browser } = docBrowser;
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -335,5 +334,5 @@ try {
     }
   }
 } finally {
-  await browser.close();
+  await docBrowser.close();
 }

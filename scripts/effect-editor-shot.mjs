@@ -49,7 +49,7 @@
 // a throwaway browser context.
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import { launchDocShotBrowser } from './docShotBrowser.mjs';
 import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mjs';
 import { applyEditorTheme, docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mjs';
@@ -71,9 +71,6 @@ const imageDir = path.resolve(settings.imageDir);
 const defaultViewport = { width: 1600, height: 900 };
 /** The current shot's browser window (set per shot below; the helpers read it). */
 let viewport = defaultViewport;
-
-const launchArgs = ['--enable-unsafe-webgpu', '--enable-features=Vulkan,VulkanFromANGLE', '--use-angle=vulkan',
-  '--ignore-gpu-blocklist', '--window-position=0,0'];
 
 async function openNodes(page, shot) {
   await page.getByRole('tab', { name: 'Nodes', exact: true }).first().click();
@@ -303,7 +300,9 @@ function figure(shot, file, crop, boxes) {
 for (const shot of shots) {
   // A shot's viewport (or width/height) overrides the default browser window.
   viewport = { ...defaultViewport, ...(shot.width ? { width: shot.width } : {}), ...(shot.height ? { height: shot.height } : {}), ...(shot.viewport ?? {}) };
-  const browser = await chromium.launch({ channel: 'chrome', headless: false, args: [...launchArgs, `--window-size=${viewport.width},${viewport.height + 120}`] });
+  // Window-less, muted Chrome on the real GPU (scripts/docShotBrowser.mjs).
+  const docBrowser = await launchDocShotBrowser({ name: 'effect-editor', window: viewport });
+  const { browser } = docBrowser;
   try {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
     // Project folders come from the browser's private file system instead of the native picker,
@@ -349,6 +348,6 @@ for (const shot of shots) {
       + `${pageErrors.length ? `, page errors: ${pageErrors.join(' | ')}` : ''}\n`);
     console.log(figure(shot, docLogicalPath(file), crop, marks));
   } finally {
-    await browser.close();
+    await docBrowser.close();
   }
 }
