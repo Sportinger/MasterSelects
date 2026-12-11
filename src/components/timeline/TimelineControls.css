@@ -38,6 +38,13 @@
   transform: translate(-50%, -50%);
 }
 
+/* The z-index above makes this box the popover's stacking context, so its z-index 1100 only counted inside it and
+   the ruler and track lines drew over the open Master window (A24). Lift the whole box while the window is open. */
+.timeline-timebar .timeline-master-audio.is-open,
+.timeline-master-audio.is-open {
+  z-index: 1100;
+}
+
 .timeline-toolbar-utility {
   justify-content: flex-end;
 }

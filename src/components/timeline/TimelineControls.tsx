@@ -315,7 +315,7 @@ function TimelineControlsComponent({
       )}
       {showUtilityControls && (
         <>
-      {!compactTimelineToolbar && <div className="timeline-master-audio" ref={masterDropdownRef}>
+      {!compactTimelineToolbar && <div className={`timeline-master-audio${masterDropdownOpen ? ' is-open' : ''}`} ref={masterDropdownRef}>
         <button
           ref={masterTriggerRef}
           aria-expanded={masterDropdownOpen}
