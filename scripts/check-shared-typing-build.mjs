@@ -2,7 +2,10 @@
 // accounts, the sharing dialog, the Text tab and the keyboard. It needs no dev server and imports no editor module.
 //   node scripts/check-shared-typing-build.mjs --url https://<alias>.masterselects.pages.dev --accounts <file>
 //     [--prod-accounts <file>] [--prod-url https://www.masterselects.com]
-//     [--cases lazy,together,caret,undo,reload,upgrade,production] [--shots <folder>] [--gpu]
+//     [--cases lazy,together,caret,undo,reload,upgrade,production] [--shots <folder>] [--gpu [--windowless]]
+// --gpu: the real graphics card (the script stops if WebGPU runs in software). --windowless (with --gpu): each Chrome
+// runs under `gamescope --backend headless`, so no window opens on the desktop, and takes a free Raster slot
+// docs-gpu-1 … docs-gpu-4 for as long as it is open (at most four test browsers on the machine at once).
 // --accounts: two ordinary accounts of that deployment, outside the repository, as for check-cloud-storage.mjs:
 // [{ "link": "<sign-in link>" }, …] or [{ "cookies": […] }, …]. A link works once; the script then keeps the session
 // in the file (mode 600). Shred the file after the run.
@@ -19,7 +22,8 @@
 // she opens it with the part on, and the other person gets the Reload note and keeps a waiting edit.
 // production: a room shared on the production site, opened here through its invitation, does not move.
 // Every browser starts muted; telemetry of the tested deployment is blocked. Pictures go to --shots.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
@@ -27,7 +31,7 @@ import { requireRealGpu } from './tab-checks/realGpu.mjs';
 
 const argument = (name) => { const at = process.argv.indexOf(`--${name}`); return at < 0 ? undefined : process.argv[at + 1]; };
 const flag = (name) => process.argv.includes(`--${name}`);
-const url = argument('url')?.replace(/\/$/, ''), accountsFile = argument('accounts'), gpu = flag('gpu');
+const url = argument('url')?.replace(/\/$/, ''), accountsFile = argument('accounts'), gpu = flag('gpu'), windowless = gpu && flag('windowless');
 const prodUrl = (argument('prod-url') ?? 'https://www.masterselects.com').replace(/\/$/, ''), prodAccountsFile = argument('prod-accounts');
 const cases = new Set((argument('cases') ?? 'lazy,together,caret,undo,reload,upgrade,production').split(','));
 const shots = argument('shots') ?? '/var/tmp/ms-shared-typing-build-shots';
@@ -49,15 +53,45 @@ const picture = async (who, name) => {
 const TELEMETRY = /\/api\/(analytics|logs|visits|diag|diagnostics?|errors?|telemetry|client-?errors?|report|beacon)(\/|\?|$)/i;
 const parse = (payload) => { try { return JSON.parse(String(payload)); } catch { return null; } };
 
-const contexts = [], folders = [], everyone = [];
+const closers = [], folders = [], everyone = [];
 /** Closes a person's browser (its page errors stay counted at the end). */
-const leave = (who) => who.context.close().catch(() => {});
+const leave = (who) => who.close();
+const CHROME_FLAGS = ['--mute-audio', '--enable-unsafe-webgpu', '--disable-features=WebRtcHideLocalIpsWithMdns', '--no-first-run', '--no-default-browser-check'];
+/** A free Raster slot docs-gpu-N (exit code 2: taken); waits while all four are taken. */
+async function takeSlot(name) {
+  for (let round = 0; round < 600; round += 1) {
+    for (let slot = 1; slot <= 4; slot += 1) {
+      try { execFileSync('raster', ['claim', `docs-gpu-${slot}`, '--note', `check-shared-typing-build: ${name}`], { stdio: 'ignore' }); return `docs-gpu-${slot}`; } catch (error) { if (error.status !== 2) throw error; }
+    }
+    if (round === 0) console.log(`  (${name}: all four docs-gpu slots are taken; waiting)`);
+    await sleep(5000);
+  }
+  throw new Error('No docs-gpu slot became free within 50 minutes');
+}
+/** Chrome on the real graphics card without a window: under gamescope's headless backend, driven over CDP. */
+async function windowlessBrowser(folder, name) {
+  const slot = await takeSlot(name);
+  const child = spawn('nice', ['-n', '19', 'gamescope', '--backend', 'headless', '-W', '1000', '-H', '700', '--', 'google-chrome-stable',
+    `--user-data-dir=${folder}`, '--remote-debugging-port=0', '--ozone-platform=x11', '--use-gl=angle', '--use-angle=vulkan',
+    '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+    '--window-size=1000,700', ...CHROME_FLAGS, 'about:blank'], { detached: true, stdio: 'ignore' });
+  const stop = () => { try { process.kill(-child.pid, 'SIGTERM'); } catch { /* already gone */ } try { execFileSync('raster', ['release', slot], { stdio: 'ignore' }); } catch { /* released */ } };
+  try {
+    const portFile = path.join(folder, 'DevToolsActivePort');
+    await until(`${name}'s Chrome under gamescope starts`, async () => existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0].trim() !== '', 60_000);
+    const browser = await chromium.connectOverCDP(`http://127.0.0.1:${readFileSync(portFile, 'utf8').split('\n')[0].trim()}`);
+    return { context: browser.contexts()[0], close: async () => { await browser.close().catch(() => {}); stop(); } };
+  } catch (error) { stop(); throw error; }
+}
 /** One person in a browser profile of its own, signed in with `login` on `origin`. `withoutText`: the server's parts reach it without `text`. */
 async function person(name, login, { origin = url, file = accountsFile, list = accounts, withoutText = false } = {}) {
   const folder = mkdtempSync(path.join(tmpdir(), 'ms-typing-build-')); folders.push(folder);
-  const context = await chromium.launchPersistentContext(folder, { channel: 'chrome', headless: !gpu, viewport: { width: 1000, height: 640 },
-    args: ['--mute-audio', '--enable-unsafe-webgpu', '--enable-features=Vulkan', ...(gpu ? ['--use-angle=vulkan', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] : ['--use-webgpu-adapter=swiftshader'])] });
-  contexts.push(context);
+  const browser = windowless ? await windowlessBrowser(folder, name) : await (async () => {
+    const context = await chromium.launchPersistentContext(folder, { channel: 'chrome', headless: !gpu, viewport: { width: 1000, height: 640 },
+      args: [...CHROME_FLAGS, '--enable-features=Vulkan', ...(gpu ? ['--use-angle=vulkan', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] : ['--use-webgpu-adapter=swiftshader'])] });
+    return { context, close: () => context.close().catch(() => {}) };
+  })();
+  const { context } = browser; closers.push(browser.close);
   await context.route(TELEMETRY, route => route.fulfill({ status: 204, body: '' }));
   context.withoutText = withoutText;
   await context.route('**/api/collab/status', async route => {
@@ -79,7 +113,8 @@ async function person(name, login, { origin = url, file = accountsFile, list = a
     }).observe(document, { childList: true, subtree: true, characterData: true });
   });
   const page = context.pages()[0] ?? await context.newPage();
-  const who = { name, page, context, origin, hellos: [], raised: [], problems: [] }; everyone.push(who);
+  if (windowless) await page.setViewportSize({ width: 1000, height: 640 });
+  const who = { name, page, context, origin, close: browser.close, hellos: [], raised: [], problems: [] }; everyone.push(who);
   page.on('pageerror', error => who.problems.push(String(error).slice(0, 300)));
   page.on('websocket', socket => {
     if (!/\/api\/collab\/rooms\//.test(socket.url())) return;
@@ -323,6 +358,6 @@ try {
   }
   for (const who of everyone) if (who.problems.length) check(false, `${who.name}: page errors: ${[...new Set(who.problems)].slice(0, 3).join(' | ')}`);
 } catch (error) { failed += 1; console.log(`FAILED ${String(error).slice(0, 600)}`); }
-for (const context of contexts) await context.close().catch(() => {});
+for (const close of closers) await close();
 for (const folder of folders) rmSync(folder, { recursive: true, force: true });
 console.log(failed ? `${failed} checks failed` : 'all checks passed'); process.exit(failed ? 1 : 0);
