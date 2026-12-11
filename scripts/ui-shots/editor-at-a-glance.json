@@ -1,0 +1,90 @@
+{
+  "out": "docs/Features/assets/ui-panels",
+  "page": "guides/editor-at-a-glance.md",
+  "shots": [
+    {
+      "name": "editor-at-a-glance",
+      "media": [
+        "opera_house_dolly.mp4",
+        "dancer_stage_motion.mp4",
+        "harbor_town.jpg",
+        "test_music_chords.mp3"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6,
+          "as": "first"
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 6
+        },
+        {
+          "place": "test_music_chords.mp3",
+          "start": 0,
+          "duration": 12
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$clip:opera_house_dolly.mp4"
+            ]
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            3
+          ]
+        },
+        {
+          "waitPainted": "preview"
+        },
+        {
+          "waitGone": "Building thumbnails...",
+          "timeout": 45000,
+          "optional": true
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "crop:0.1,0.27",
+          "from": "below",
+          "reach": 70,
+          "label": "Media"
+        },
+        {
+          "target": "crop:0.62,0.9",
+          "from": "above",
+          "label": "Timeline"
+        },
+        {
+          "target": "tab:Preview",
+          "from": "right",
+          "label": "Preview"
+        },
+        {
+          "target": "tab:Properties",
+          "from": "left",
+          "label": "Properties"
+        },
+        {
+          "target": "Layouts",
+          "from": "left",
+          "label": "Layouts"
+        }
+      ],
+      "alt": "The whole editor in the Video layout: Media with four files at the left, the Preview with the empty hall of an opera house in the middle, Properties of the selected clip at the right, two video clips and a song on the Timeline below and the workspace bar at the bottom",
+      "caption": "1 — Media: your files and compositions. 2 — Timeline: your clips in time. 3 — Preview: the picture of your film. 4 — Properties: the settings of what you selected. 5 — Layouts: every ready-made arrangement of the panels."
+    }
+  ]
+}

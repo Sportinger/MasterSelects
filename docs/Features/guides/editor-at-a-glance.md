@@ -4,7 +4,29 @@ You take a short walk through the five main areas of the editor, **Media**, **Ti
 
 Try it interactively: **Info → Tutorials → Workspace Tour**.
 
-<!-- picture pending: kind=editor-shot; shows=the whole editor in the Video layout with a short project: files in Media, two clips on the Timeline, a picture in the Preview, a selected clip in Properties; callouts=1 Media, 2 Timeline, 3 Preview, 4 Properties, 5 Layouts; state=Video layout, a project with three videos and a song in Media, two video clips and the song on the Timeline, the first clip selected, Properties on its first tab, the playhead in the middle of the first clip; caption=1 — Media: your files and compositions. 2 — Timeline: your clips in time. 3 — Preview: the picture of your film. 4 — Properties: the settings of what you selected. 5 — Layouts: every ready-made arrangement of the panels. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The whole editor in the Video layout: Media with four files at the left, the Preview with the empty hall of an opera house in the middle, Properties of the selected clip at the right, two video clips and a song on the Timeline below and the workspace bar at the bottom](../assets/ui-panels/editor-at-a-glance.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="editor-at-a-glance-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M102 248 L102 178" marker-end="url(#editor-at-a-glance-arrow)" />
+<circle class="docs-shot-number" cx="102" cy="248" r="18" /><text x="102" y="248" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M631 482 L631 566" marker-end="url(#editor-at-a-glance-arrow)" />
+<circle class="docs-shot-number" cx="631" cy="482" r="18" /><text x="631" y="482" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M430 27 L346 27" marker-end="url(#editor-at-a-glance-arrow)" />
+<circle class="docs-shot-number" cx="430" cy="27" r="18" /><text x="430" y="27" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M719 27 L803 27" marker-end="url(#editor-at-a-glance-arrow)" />
+<circle class="docs-shot-number" cx="719" cy="27" r="18" /><text x="719" y="27" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M897 614 L981 631" marker-end="url(#editor-at-a-glance-arrow)" />
+<circle class="docs-shot-number" cx="897" cy="614" r="18" /><text x="897" y="614" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Media: your files and compositions. 2 — Timeline: your clips in time. 3 — Preview: the picture of your film. 4 — Properties: the settings of what you selected. 5 — Layouts: every ready-made arrangement of the panels.</figcaption>
+</figure>
 
 ## 1. Media: your files
 
