@@ -29,6 +29,7 @@ import {
   buildMotionSource,
   getCompositionSize,
   getExportImageElement,
+  requireExportImageElement,
   getExportVideoElement,
 } from './sourceLookup';
 import { buildTextLikeLayer, isTextLikeClipSource } from './textLayers';
@@ -411,13 +412,10 @@ function buildNestedLayerForExport(
   }
 
   if (nestedClip.source?.type === 'image') {
-    const imageElement = getExportImageElement(nestedClip, clipStates);
-    return imageElement
-      ? {
-          ...baseLayer,
-          source: { type: 'image', imageElement },
-        }
-      : null;
+    return {
+      ...baseLayer,
+      source: { type: 'image', imageElement: requireExportImageElement(nestedClip, clipStates, mainTimelineTime) },
+    };
   }
 
   if (nestedClip.source?.type === 'motion-shape') {

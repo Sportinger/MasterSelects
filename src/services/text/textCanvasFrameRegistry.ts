@@ -1,4 +1,5 @@
 import { markDynamicCanvasUpdated } from '../canvasVersion';
+import { getCanvasDisplaySize } from '../../utils/canvasDisplaySize';
 
 /**
  * A generated text raster may hold only the pixels its text covers. The frame records
@@ -38,12 +39,15 @@ export function clearTextCanvasFrame(canvas: HTMLCanvasElement): void {
   frames.delete(canvas);
 }
 
-/** The size of the source a canvas represents (the composition raster for cropped text). */
+/**
+ * The size of the source a canvas represents: the composition raster for cropped
+ * text, the declared display size for a canvas drawn at lower resolution
+ * (transition overlays, see markCanvasDisplaySize), else the canvas itself.
+ */
 export function getCanvasSourceSize(canvas: HTMLCanvasElement): { width: number; height: number } {
   const frame = frames.get(canvas);
-  return frame
-    ? { width: frame.frameWidth, height: frame.frameHeight }
-    : { width: canvas.width, height: canvas.height };
+  if (frame) return { width: frame.frameWidth, height: frame.frameHeight };
+  return getCanvasDisplaySize(canvas) ?? { width: canvas.width, height: canvas.height };
 }
 
 /** Where the canvas pixels sit inside its source, normalized; undefined for full-size canvases. */
@@ -82,12 +86,13 @@ const fullFrameCopies = new WeakMap<HTMLCanvasElement, { version: string; canvas
 
 /**
  * Full-size pixels for consumers that read the raster directly (3D planes, worker
- * transfers, previews). Returns the canvas itself when it is not cropped; cropped
- * canvases get a cached composition-sized copy that follows the canvas version.
+ * transfers, previews). Returns the canvas itself when it is its own full-size
+ * source; cropped canvases and canvases drawn below their display size get a
+ * cached source-sized copy that follows the canvas version.
  */
 export function getFullFrameCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const frame = frames.get(canvas);
-  if (!frame) return canvas;
+  if (!frame) return getDisplaySizedCanvas(canvas);
   const version = `${canvas.dataset.masterselectsVersion ?? '0'}:${frame.x},${frame.y},${canvas.width}x${canvas.height}`;
   const cached = fullFrameCopies.get(canvas);
   if (cached?.version === version) return cached.canvas;
@@ -98,6 +103,26 @@ export function getFullFrameCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement
   if (ctx) {
     ctx.clearRect(0, 0, copy.width, copy.height);
     if (canvas.width > 0 && canvas.height > 0) ctx.drawImage(canvas, frame.x, frame.y);
+  }
+  markDynamicCanvasUpdated(copy, 'text');
+  fullFrameCopies.set(canvas, { version, canvas: copy });
+  return copy;
+}
+
+/** A canvas drawn below its declared display size, scaled up to it (cached per canvas version). */
+export function getDisplaySizedCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const display = getCanvasDisplaySize(canvas);
+  if (!display || (display.width === canvas.width && display.height === canvas.height)) return canvas;
+  const version = `${canvas.dataset.masterselectsVersion ?? '0'}:${canvas.width}x${canvas.height}->${display.width}x${display.height}`;
+  const cached = fullFrameCopies.get(canvas);
+  if (cached?.version === version) return cached.canvas;
+  const copy = cached?.canvas ?? document.createElement('canvas');
+  copy.width = display.width;
+  copy.height = display.height;
+  const ctx = copy.getContext('2d');
+  if (ctx) {
+    ctx.clearRect(0, 0, copy.width, copy.height);
+    if (canvas.width > 0 && canvas.height > 0) ctx.drawImage(canvas, 0, 0, copy.width, copy.height);
   }
   markDynamicCanvasUpdated(copy, 'text');
   fullFrameCopies.set(canvas, { version, canvas: copy });

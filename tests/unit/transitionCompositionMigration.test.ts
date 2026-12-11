@@ -453,7 +453,7 @@ describe('transition composition load migration', () => {
     expect(upgradedOutgoing.effects).toEqual([grade]);
     expect(upgradedOutgoing.keyframes?.filter((keyframe) => keyframe.property === 'opacity').map((keyframe) => keyframe.value))
       .toEqual([1, 0]);
-    expect(JSON.parse(upgraded.transitionComp!.templateParamsKey!)).toEqual({ params: [], revision: [1, 1] });
+    expect(JSON.parse(upgraded.transitionComp!.templateParamsKey!)).toEqual({ params: [], revision: [5, 1] });
   });
   it('keeps a generated wipe mask and keyframe edited inside a stored composition when it is upgraded on load', () => {
     const outgoing = clip('out', 0);
@@ -507,7 +507,7 @@ describe('transition composition load migration', () => {
     // Untouched generated content is still the template's.
     const otherKeyframes = masked.keyframes!.filter((keyframe) => keyframe.id !== generatedKeyframe.id);
     expect(upgradedClip.keyframes?.filter((keyframe) => keyframe.id !== generatedKeyframe.id)).toEqual(otherKeyframes);
-    expect(JSON.parse(upgraded.transitionComp!.templateParamsKey!).revision).toEqual([1, 0]);
+    expect(JSON.parse(upgraded.transitionComp!.templateParamsKey!).revision).toEqual([5, 0]);
   });
 
   it('upgrades unscaled opacity keyframes when the clip opacity changed after the composition was made', () => {

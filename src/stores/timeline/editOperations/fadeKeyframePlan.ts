@@ -1,12 +1,8 @@
 import type { Keyframe, TimelineClip } from '../../../types';
 import { uniqueIds } from './editOperationResults';
+import { fadeTargetLevel, findFadePair } from './fadeCurveShape';
 
 const FADE_DURATION_EPSILON = 0.01;
-const FADE_TIME_TOLERANCE = 0.01;
-
-function nearlyEquals(left: number, right: number, tolerance = FADE_TIME_TOLERANCE): boolean {
-  return Math.abs(left - right) <= tolerance;
-}
 
 function clampFadeDuration(duration: number, clipDuration: number): number {
   return Math.max(0, Math.min(duration, clipDuration * 0.5));
@@ -29,39 +25,6 @@ function createStableFadeKeyframeId(
   let index = 1;
   while (existingIds.has(`${base}_${index}`)) index += 1;
   return `${base}_${index}`;
-}
-
-function findFadePair(
-  keyframes: readonly Keyframe[],
-  property: string,
-  edge: 'left' | 'right',
-  clipDuration: number,
-): { zeroKeyframe?: Keyframe; oneKeyframe?: Keyframe } {
-  const propertyKeyframes = keyframes
-    .filter(keyframe => keyframe.property === property)
-    .toSorted((left, right) => left.time - right.time);
-
-  if (edge === 'left') {
-    const zeroKeyframe = propertyKeyframes.find(keyframe =>
-      nearlyEquals(keyframe.time, 0) && nearlyEquals(keyframe.value, 0)
-    );
-    const oneKeyframe = propertyKeyframes.find(keyframe =>
-      keyframe.value >= 0.99 &&
-      keyframe.time > FADE_TIME_TOLERANCE &&
-      keyframe.time <= Math.max(clipDuration * 0.5, FADE_TIME_TOLERANCE)
-    );
-    return { zeroKeyframe, oneKeyframe };
-  }
-
-  const zeroKeyframe = propertyKeyframes.find(keyframe =>
-    nearlyEquals(keyframe.time, clipDuration) && nearlyEquals(keyframe.value, 0)
-  );
-  const oneKeyframe = propertyKeyframes.findLast(keyframe =>
-    keyframe.value >= 0.99 &&
-    keyframe.time >= Math.min(clipDuration * 0.5, clipDuration - FADE_TIME_TOLERANCE) &&
-    keyframe.time < clipDuration - FADE_TIME_TOLERANCE
-  );
-  return { zeroKeyframe, oneKeyframe };
 }
 
 function resolveFadeKeyframePair(
@@ -141,7 +104,15 @@ export function applyFadeKeyframePlan(
     ...(keyframePlan.removedKeyframeIds ?? []),
   ].filter((keyframeId): keyframeId is string => Boolean(keyframeId)));
 
-  let nextKeyframes = existingKeyframes.filter(keyframe => !removableIds.includes(keyframe.id));
+  // The fade runs to the level that is set, not to 1 (A1): a clip at -6 dB fades to -6 dB.
+  const level = fadeTargetLevel(clip, keyframePlan.property);
+  const otherEdge = findFadePair(existingKeyframes, keyframePlan.property, keyframePlan.edge === 'left' ? 'right' : 'left', clip.duration);
+  const otherPlateauId = otherEdge.zeroKeyframe && otherEdge.oneKeyframe && !removableIds.includes(otherEdge.oneKeyframe.id)
+    ? otherEdge.oneKeyframe.id : undefined;
+  let nextKeyframes = existingKeyframes
+    .filter(keyframe => !removableIds.includes(keyframe.id))
+    // A fade pair written before A1 peaks at 1: touching either fade brings both to the level.
+    .map(keyframe => keyframe.id === otherPlateauId && keyframe.value !== level ? { ...keyframe, value: level } : keyframe);
 
   if (resolvedDuration > FADE_DURATION_EPSILON) {
     const zeroTime = keyframePlan.edge === 'left' ? 0 : clip.duration;
@@ -173,7 +144,7 @@ export function applyFadeKeyframePlan(
         clip.id,
         keyframePlan.property,
         oneTime,
-        1,
+        level,
         keyframePlan.edge === 'left' ? 'linear' : 'ease-in',
       ),
     ];

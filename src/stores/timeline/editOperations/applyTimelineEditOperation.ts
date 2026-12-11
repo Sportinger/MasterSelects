@@ -75,6 +75,7 @@ export const createTimelineEditOperationSlice: SliceCreator<TimelineEditOperatio
             incomingClip: clipB,
             transitionType: operation.transitionType,
             requestedDuration: operation.requestedDuration,
+            limitToMaxDuration: true,
             placement: DEFAULT_TRANSITION_PLACEMENT,
             edgePolicy: 'hold',
             junctionTime: junction?.junctionTime,

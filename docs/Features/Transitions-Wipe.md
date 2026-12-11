@@ -2,7 +2,12 @@
 
 An edge moves across the picture and uncovers the next shot behind it. Clear and graphic, good for a change of place or a list of items.
 
-<!-- picture pending: kind=compare; shows=the same cut at 50 % as Left, Clock, Barn H and Barn V side by side; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=The middle of the same cut as Left, Clock, Barn H and Barn V. -->
+<figure class="docs-shot">
+
+![The same cut at its middle as Wipe Left, Clock, Barn H and Barn V: the harbour and the dancer split by a soft straight edge, a clock hand, and an opening across and up and down](assets/transitions/wipe-kinds.webp)
+
+<figcaption>The middle of the same cut as Left, Clock, Barn H and Barn V.</figcaption>
+</figure>
 
 ## Try it
 
@@ -34,7 +39,7 @@ Choose one under **Wipe** in Properties. When the panel's length field is empty 
 
 ## Options
 
-**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging the edges in the timeline or choosing another kind does not hold that upper limit. Choosing another kind keeps the current length.
+**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging an edge in the timeline or choosing another kind also stops at that limit and says so, for example “Flash lasts at most 3 s; the requested 4.5 s was set to 3 s.” Choosing another kind keeps the current length if the new kind allows it.
 
 ## Limits
 

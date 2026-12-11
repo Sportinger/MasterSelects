@@ -1,4 +1,5 @@
 import { getMotionRenderSize } from '../../engine/motion/MotionTypes';
+import { getDisplaySizedCanvas } from '../text/textCanvasFrameRegistry';
 import type { Layer } from '../../types/layers';
 import { createMotionMediaSourceReference } from '../motionDesign/media/sourceReferencePlanner';
 import type { MotionAdjustmentRenderSurface } from '../motionDesign/adjustment/supportedEffects';
@@ -260,7 +261,8 @@ function buildSources(
         sources.push(bitmapSource(layer, source.imageElement, 'image'));
         break;
       case 'text':
-        sources.push(bitmapSource(layer, source.textCanvas, 'text'));
+        // Transition overlays are drawn below their display size; workers get display-sized pixels.
+        sources.push(bitmapSource(layer, source.textCanvas ? getDisplaySizedCanvas(source.textCanvas) : undefined, 'text'));
         break;
       case 'solid':
       case 'color': {

@@ -146,17 +146,18 @@ const CATALOG = define({
     section: 'layers', label: 'Layer names', title: 'Name above every layer frame',
     on: ['edit', 'text'], off: ['playback'], playbackNeedsEdit: true,
   },
+  // A selected text clip is moved like any 2D clip, so its path shows in Text mode too (X27).
   motionPath: {
     section: 'layers', label: 'Motion path', title: 'Path and position keyframes of the selected layer',
-    on: ['edit'], off: NONE,
+    on: ['edit', 'text'], off: NONE,
   },
   motionPathHandles: {
     section: 'layers', label: 'Path handles', title: 'Curve handles of the motion path',
-    on: ['edit'], off: NONE,
+    on: ['edit', 'text'], off: NONE,
   },
   motionPathGhosts: {
     section: 'layers', label: 'Path neighbors', title: 'Where the layer is one frame earlier and later',
-    on: ['edit'], off: NONE,
+    on: ['edit', 'text'], off: NONE,
   },
   nullHandle: {
     section: 'layers', label: 'Null handle', title: 'Handle of the selected Motion Null',

@@ -36,7 +36,7 @@ Some rows appear only when they matter.
 
 **Correction node** – which correction the controls below change, when the clip has several ([Nodes and versions](./Color-Nodes.md)). The list is greyed while there is only one.
 
-**Primaries**, **Exposure** and **Custom Curves** – the row of tool icons picks which controls the panel shows. The other icons in the row are greyed and cannot be used. At the right end, **Keyframes** opens the colour keyframes of the clip and **Scopes** opens the scopes ([Scopes](./Color-Workspace.md#scopes)).
+**Primaries**, **Exposure** and **Custom Curves** – the row of tool icons picks which controls the panel shows. The other icons in the row are greyed and cannot be used. At the right end, **Keyframes** opens the colour keyframes of the clip and **Scopes** opens the scopes ([Scopes](./Color-Workspace.md#scopes)). In a narrow panel these two stay at the right end and the other tool buttons scroll under them: use the mouse wheel or drag with the middle mouse button.
 
 ### Primaries
 

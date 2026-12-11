@@ -59,32 +59,28 @@
       ],
       "steps": [
         {
-          "place": "harbor_town.jpg",
-          "start": 0,
-          "duration": 3,
-          "args": {
-            "visualScaleMode": "fill"
-          },
-          "as": "a"
+          "drag": "panel:Media >> harbor_town.jpg",
+          "to": "@214,778"
         },
         {
-          "place": "dancer_stage_motion.mp4",
-          "start": 3,
-          "in": 1,
-          "duration": 3,
-          "args": {
-            "visualScaleMode": "fill"
-          },
-          "as": "b"
+          "drag": "panel:Media >> dancer_stage_motion.mp4",
+          "to": "@463,778"
         },
         {
-          "tool": "addTransition",
-          "args": {
-            "clipAId": "$a.clips.0.id",
-            "clipBId": "$b.clips.0.id",
-            "type": "crossfade",
-            "duration": 1
-          }
+          "click": "css:.dock-tab-add"
+        },
+        {
+          "click": "Editing"
+        },
+        {
+          "click": "Transitions"
+        },
+        {
+          "wait": "panel:Transitions >> Drag onto clip junction"
+        },
+        {
+          "drag": "panel:Transitions >> Dissolve",
+          "to": "@462,778"
         },
         {
           "click": "css:.timeline-transition"
@@ -113,7 +109,8 @@
         }
       ],
       "alt": "Properties of a selected Crossfade: the Effect list at the top, the Dissolve buttons with Crossfade active, then Timing with Duration",
-      "caption": "1 — Effect: another family. 2 — The kinds of this family. 3 — The kind in use."
+      "caption": "1 — Effect: another family. 2 — The kinds of this family. 3 — The kind in use.",
+      "note": "UI steps only, for the built editor: node scripts/ui-shot.mjs scripts/ui-shots/transitions.json --only transition-properties --url http://localhost:5198 (a built editor offers no planned kinds, the dev editor shows them greyed). The drop points assume the default 1600 × 1000 window: 0 s at x 211, 50 px per second, Video 1 at y 778."
     },
     {
       "name": "transition-composition",

@@ -35,7 +35,7 @@ Choose one under **Dissolve** in Properties:
 
 **Effect** – switches to another kind of transition altogether, such as a wipe or a dip. Switching keeps the current duration.
 
-**Duration** – how long the blend takes, from 0.1 to 5 seconds, in whole frames. Default 1 second. **Range** below it shows where the transition starts and ends and how many frames it has.
+**Duration** – how long the blend takes, from 0.1 to 5 seconds, in whole frames. Default 1 second. **Range** below it shows where the transition starts and ends and how many frames it has. Dragging an edge stops at the limit too, with a note. A transition saved longer than its limit by an earlier version keeps playing at that length; **Properties** says so, and the next change of length or kind sets it to the limit.
 
 **Source Handles** – **Real** shows how much of the trimmed-off footage the transition uses, **Hold** how long a frame is held because there was not enough. **Audio** shows how long the sound fades, or **Cut (retimed clip)** and **Cut (no extra sound)** when it cannot fade.
 
@@ -57,7 +57,6 @@ Titles, logos and keyed clips dissolve cleanly too: the old one fades away while
 
 - The sound fades only where both clips have sound beyond the cut.
 - Retimed or reversed clips cut their sound at the edit. Clips that play separated stems cut it in the preview only; the export blends them.
-- **Smooth**, **Flow** and **Luma** in the Dissolve list are shown, but clicking them does nothing.
 - Between two clips on an audio track, only Crossfade is offered.
 - Where two partly see-through layers overlap during a dissolve, such as a title over a title, the colour comes out slightly too bright.
 

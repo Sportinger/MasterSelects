@@ -33,7 +33,9 @@ export type TimelineEditWarningCode =
   | 'invalid-range'
   | 'clip-overlap'
   | 'no-op'
-  | 'unsupported';
+  | 'unsupported'
+  /** The change was applied with a value clamped to the allowed range (e.g. a transition's maximum length). */
+  | 'clamped';
 
 export interface TimelineEditWarning {
   code: TimelineEditWarningCode;

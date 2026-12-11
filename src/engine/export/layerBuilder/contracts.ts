@@ -21,6 +21,8 @@ export interface ExportClipStateLike {
   isSequential: boolean;
   preciseVideoElement?: HTMLVideoElement | null;
   exportImageElement?: HTMLImageElement | null;
+  /** Why the image could not be prepared; the frame that needs it fails with this reason. */
+  exportImageFailure?: string;
 }
 
 export interface BaseLayerPropsLike {

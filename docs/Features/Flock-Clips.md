@@ -136,7 +136,7 @@ The folded **Simulation status** below shows how much graphics memory the swarm 
 
 **Persist for reopen** – keeps the calculated range in the browser, so it is still there after a reload. Off by default.
 
-**Precompute** calculates the range now, **Cancel** stops it, **Clear cache** forgets what was calculated. **Cache** then says whether the stored result still fits the swarm: any change to the swarm's movement makes it **Outdated**.
+**Precompute** calculates the range now, **Cancel** stops it, **Clear cache** forgets what was calculated. **Cache** then says whether the stored result still fits the swarm: any change to the swarm's movement makes it **Outdated**. A change to the swarm, its keyframes or its sound while the calculation runs stops it, and the status says why.
 
 ## Timeline thumbnails
 

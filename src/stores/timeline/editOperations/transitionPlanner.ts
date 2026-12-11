@@ -79,6 +79,13 @@ export interface PlanTransitionInput {
   junctionTime?: number;
   bodyOffset?: number;
   getMediaDuration?: TransitionSourceDurationResolver;
+  /**
+   * True when the plan sets a new length (add, edge drag, length field, kind
+   * change): the length is clamped to the kind's maximum. Playback, export and
+   * display leave it false, so a transition saved longer than its maximum keeps
+   * playing at its stored length until the next such edit.
+   */
+  limitToMaxDuration?: boolean;
 }
 
 export interface FindActiveTransitionPlanInput {
@@ -493,6 +500,22 @@ function getBlockedReason(
   return undefined;
 }
 
+/** A sentence for the user when the plan had to shorten or lengthen the requested duration, else null. */
+export function getTransitionDurationClampMessage(plan: TransitionPlan): string | null {
+  if (Math.abs(plan.resolvedDuration - plan.requestedDuration) <= EPSILON) return null;
+  const seconds = (value: number) => `${Number(value.toFixed(2))} s`;
+  const limit = plan.resolvedDuration < plan.requestedDuration ? 'at most' : 'at least';
+  return `${plan.definition.name} lasts ${limit} ${seconds(plan.resolvedDuration)}; `
+    + `the requested ${seconds(plan.requestedDuration)} was set to ${seconds(plan.resolvedDuration)}.`;
+}
+
+/** The kind's maximum when a stored transition is longer than it (saved before lengths were clamped), else null. */
+export function getStoredTransitionOverMaxDuration(transition: { type: string; duration: number }): number | null {
+  const maxDuration = getRuntimeTransition(transition.type)?.maxDuration;
+  if (maxDuration === undefined || !(transition.duration > maxDuration + EPSILON)) return null;
+  return maxDuration;
+}
+
 export function planTransition(input: PlanTransitionInput): TransitionPlan | null {
   const definition = getRuntimeTransition(input.transitionType);
   if (!definition) return null;
@@ -500,7 +523,12 @@ export function planTransition(input: PlanTransitionInput): TransitionPlan | nul
 
   const placement = definition.defaultPlacement ?? input.placement ?? DEFAULT_TRANSITION_PLACEMENT;
   const edgePolicy = input.edgePolicy ?? 'hold';
-  const resolvedDuration = Math.max(definition.minDuration, input.requestedDuration);
+  // Edits clamp to [min, max] and report it through getTransitionDurationClampMessage;
+  // stored lengths above the maximum stay as saved (see limitToMaxDuration).
+  const atLeastMin = Math.max(definition.minDuration, input.requestedDuration);
+  const resolvedDuration = input.limitToMaxDuration
+    ? Math.min(Math.max(definition.minDuration, definition.maxDuration ?? Number.POSITIVE_INFINITY), atLeastMin)
+    : atLeastMin;
   const params = normalizeTransitionParamsForDefinition(definition, input.params);
   const junctionTime = input.junctionTime ?? getClipEnd(input.outgoingClip);
   const bodyOffset = Number.isFinite(input.bodyOffset) ? input.bodyOffset ?? 0 : 0;
@@ -546,31 +574,67 @@ export function findActiveTransitionPlanForTrack(
   if (!trackClips) return null;
 
   for (const outgoingClip of trackClips) {
-    const transition = outgoingClip.transitionOut;
-    if (!transition) continue;
-
-    const incomingClip = clipsById.get(transition.linkedClipId);
-    if (!incomingClip) continue;
-
-    const junctionTime = getClipEnd(outgoingClip);
-    const plan = planTransition({
-      outgoingClip,
-      incomingClip,
-      transitionType: transition.type,
-      requestedDuration: transition.duration,
-      params: transition.params,
-      placement: input.placement ?? DEFAULT_TRANSITION_PLACEMENT,
-      edgePolicy: input.edgePolicy ?? 'hold',
-      junctionTime,
-      bodyOffset: transition.offset ?? 0,
-      getMediaDuration: input.getMediaDuration,
-    });
-    if (!plan) continue;
-
-    if (input.time >= plan.bodyStart && input.time < plan.bodyEnd) {
-      return { plan, outgoingClip, incomingClip };
+    const active = planOutgoingTransition(outgoingClip, clipsById, input);
+    if (active && input.time >= active.plan.bodyStart && input.time < active.plan.bodyEnd) {
+      return active;
     }
   }
 
   return null;
+}
+
+export interface FindTransitionPlansInRangeInput extends Omit<FindActiveTransitionPlanInput, 'trackId' | 'time'> {
+  /** Half-open range [startTime, endTime) on the clips' timeline. */
+  startTime: number;
+  endTime: number;
+  /** Only transitions whose outgoing clip lies on one of these tracks. */
+  trackIds?: ReadonlySet<string>;
+}
+
+/**
+ * Every transition whose body overlaps [startTime, endTime). Inside a transition both
+ * participants are visible, also where the range does not touch a participant's own span
+ * (a range that starts after the outgoing clip ended, or ends before the incoming one starts).
+ */
+export function findTransitionPlansOverlappingRange(
+  input: FindTransitionPlansInRangeInput,
+): ActiveTransitionPlan[] {
+  const { clipsById, candidatesByTrack } = getTransitionCandidateIndex(input.clips);
+  const plans: ActiveTransitionPlan[] = [];
+  for (const [trackId, trackClips] of candidatesByTrack) {
+    if (input.trackIds && !input.trackIds.has(trackId)) continue;
+    for (const outgoingClip of trackClips) {
+      const active = planOutgoingTransition(outgoingClip, clipsById, input);
+      if (active && active.plan.bodyStart < input.endTime && active.plan.bodyEnd > input.startTime) {
+        plans.push(active);
+      }
+    }
+  }
+  return plans;
+}
+
+function planOutgoingTransition(
+  outgoingClip: TimelineClip,
+  clipsById: ReadonlyMap<string, TimelineClip>,
+  input: Pick<FindActiveTransitionPlanInput, 'placement' | 'edgePolicy' | 'getMediaDuration'>,
+): ActiveTransitionPlan | null {
+  const transition = outgoingClip.transitionOut;
+  if (!transition) return null;
+
+  const incomingClip = clipsById.get(transition.linkedClipId);
+  if (!incomingClip) return null;
+
+  const plan = planTransition({
+    outgoingClip,
+    incomingClip,
+    transitionType: transition.type,
+    requestedDuration: transition.duration,
+    params: transition.params,
+    placement: input.placement ?? DEFAULT_TRANSITION_PLACEMENT,
+    edgePolicy: input.edgePolicy ?? 'hold',
+    junctionTime: getClipEnd(outgoingClip),
+    bodyOffset: transition.offset ?? 0,
+    getMediaDuration: input.getMediaDuration,
+  });
+  return plan ? { plan, outgoingClip, incomingClip } : null;
 }

@@ -204,22 +204,22 @@
    "layout": "full",
    "marks": [
     {
-     "target": "css:.editor-project-dialog >> New project",
+     "target": "css:.editor-project-box.is-new",
      "from": "left",
      "label": "New project: an empty timeline"
     },
     {
-     "target": "css:.editor-project-dialog >> Open existing",
+     "target": "css:.editor-project-box.is-existing:not([data-testid=editor-project-import-archive])",
      "from": "above",
      "label": "Open existing: a project folder"
     },
     {
-     "target": "css:.editor-project-dialog >> Import .msproj",
+     "target": "css:[data-testid=editor-project-import-archive]",
      "from": "below",
      "label": "Import .msproj: a project file someone sent you"
     },
     {
-     "target": "css:.editor-project-dialog >> Interview",
+     "target": "css:.editor-project-grid .editor-project-box:not(.is-new):not(.is-existing):not(.is-resume)",
      "from": "left",
      "label": "Recent project: its place and when you last opened it"
     }
@@ -227,7 +227,7 @@
    "alt": "The Choose project dialog: New project, Open existing and Import .msproj, and below them the recent projects Interview and Stage Lights, both in a folder.",
    "page": "Project-Persistence.md",
    "placeholder": "the Choose project dialog",
-   "blocked": "Product defect: the held opacity animation on .editor-project-backdrop makes it the backdrop root, so the glass dialog has nothing to blur and the editor shows sharp through it (in every Chrome; docs-shot-tool, #2888). Take it after the fix, without init CSS."
+   "note": "Take it in the built editor (5198): the dialog glass blurs since U8 (412e43625). The backdrop is transparent on purpose, so the editor around the dialog stays sharp."
   },
   {
    "name": "access-paused",

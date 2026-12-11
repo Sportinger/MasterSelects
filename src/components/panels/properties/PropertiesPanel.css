@@ -388,6 +388,15 @@
   color: var(--text-primary);
 }
 
+.transition-choice-button[aria-disabled='true'],
+.transition-choice-button[aria-disabled='true']:hover {
+  border-color: var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
 .transition-choice-button.active {
   border-color: color-mix(in srgb, var(--accent) 66%, var(--border-color));
   background: color-mix(in srgb, var(--accent) 18%, var(--bg-primary));
@@ -1518,6 +1527,16 @@
   color: var(--text-secondary);
 }
 
+.transition-clamp-notice {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--warning, #e0a030) 45%, var(--border-color));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warning, #e0a030) 12%, var(--bg-primary));
+  color: var(--text-primary);
+  font-size: var(--font-xs);
+}
+
 .transition-remove-button {
   align-self: flex-start;
   padding: 6px 10px;
@@ -2510,6 +2529,10 @@
   border-radius: 3px;
   white-space: nowrap;
   z-index: 4;
+}
+
+.audio-bus-control-row input[type="range"].is-off {
+  opacity: 0.4;
 }
 
 .audio-bus-control-row input[type="range"],

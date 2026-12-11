@@ -12,7 +12,7 @@ import {
   buildModelSource,
   buildMotionSource,
   getCompositionSize,
-  getExportImageElement,
+  requireExportImageElement,
 } from './layerBuilder/sourceLookup';
 import { getClipSourceWindowTime } from './layerBuilder/timing';
 import { buildBaseLayerProps } from './layerBuilder/baseLayers';
@@ -230,14 +230,10 @@ function buildExportLayerForClip(
   }
   // Handle image clips
   if (clip.source?.type === 'image') {
-    const imageElement = getExportImageElement(clip, clipStates);
-    if (imageElement) {
-      return {
-        ...baseLayerProps,
-        source: { type: 'image', imageElement },
-      };
-    }
-    return null;
+    return {
+      ...baseLayerProps,
+      source: { type: 'image', imageElement: requireExportImageElement(clip, clipStates, ctx.time) },
+    };
   }
   // Handle motion shape clips
   if (clip.source?.type === 'motion-shape') {

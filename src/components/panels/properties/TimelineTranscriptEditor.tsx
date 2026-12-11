@@ -16,6 +16,7 @@ import type {
 } from '../../../services/captions/captionTimelineTranscript';
 import type { TranscriptReviewOmission } from '../../../services/captions/transcriptReviewEdits';
 import './CaptionTab.css';
+import { useFocusSelectOnOpen } from '../../../hooks/useFocusSelectOnOpen';
 
 interface TranscriptActionResult {
   error?: string;
@@ -116,10 +117,8 @@ export function TimelineTranscriptEditor({
     ? 'Click to select · Shift-click selects a range · Double-click edits · Right-click removes · The first eye shows your removed words and pauses.'
     : helpMessage;
 
-  useEffect(() => {
-    if (!editing) return;
-    window.requestAnimationFrame(() => { editInputRef.current?.focus({ preventScroll: true }); editInputRef.current?.select(); });
-  }, [editing]);
+  // Once per opened word: `editing` holds the draft, so it must not drive the selection (K22).
+  useFocusSelectOnOpen(editInputRef, editing?.eventKey ?? null);
 
   useEffect(() => { if (activeKey) activeEventRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [activeKey]);
   useEffect(() => {

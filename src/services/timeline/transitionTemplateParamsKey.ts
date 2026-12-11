@@ -9,8 +9,17 @@ import { getRuntimeTransition } from '../../transitions';
  * upgrade of its generated content once (see transitionCompositionReuse).
  * 1: recipe opacity keyframes scale the clip's own opacity (1 for a clip at
  *    static opacity 0, see getTransitionOpacityReference).
+ * 2: recipe translateX/Y count whole frames; before, they were added to the
+ *    layer position as half frames, so Push and Slide started half across.
+ * 3: Wipe, Iris and Barn Door masks end just past the frame instead of two to
+ *    five frames out, so the reveal runs over the whole transition.
+ * 4: overlay bands (Film Burn, Light Sweep, Lens Flare, Chroma Leak) are
+ *    placed at their center in frame units instead of half a frame off.
+ * 5: iris shapes keep their proportions in any frame, have an edge of 1.2 % of
+ *    the frame's short side instead of 80 px and reveal the frame evenly, so
+ *    the shape stays readable; wipe and Barn Door edges scale with the frame.
  */
-export const TRANSITION_MATERIALIZER_REVISION = 1;
+export const TRANSITION_MATERIALIZER_REVISION = 5;
 
 interface ParsedTemplateParamsKey {
   params: string;

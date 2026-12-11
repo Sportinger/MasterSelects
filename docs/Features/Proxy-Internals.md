@@ -42,7 +42,7 @@ A proxy is a JPEG sequence of the source at up to 30 fps and up to 1280 px wide,
 
 `ProxyGeneratorWebCodecs` (`src/services/proxyGenerator.ts`) runs the pass:
 
-1. MP4Box parses the source. The codec configuration comes from the sample entry (`avcC`, `hvcC`, `vpcC` or `av1C`) and is passed to a WebCodecs `VideoDecoder`.
+1. MP4Box parses the source. The codec configuration comes from the sample entry (`avcC`, `hvcC`, `vpcC` or `av1C`) and is passed to a WebCodecs `VideoDecoder`. `findSupportedVideoDecoderConfig` (`src/engine/webcodecs/videoDecoderSupport.ts`) asks for the preferred acceleration first and then the others, so a browser without a hardware decoder decodes in software; the proxy generator then reports `softwareDecode`, which raises the Linux notice `video-software-decode`.
 2. Samples are decoded in batches of 30. Frames are thinned to the proxy frame rate: the source rate, at most 30 fps (`getExpectedProxyFps`).
 3. With Dedicated Workers available, each kept `VideoFrame` is transferred to a pool of encode workers (`src/workers/proxyFrameEncodeWorker.ts`): up to 8, leaving 2 hardware threads free. Otherwise a main-thread pool of 8 `OffscreenCanvas` slots does the work. Each slot scales the frame to at most 1280 px wide and encodes JPEG at quality 0.82.
 4. Backpressure pauses decoding when more than 64 frames wait for the encoders (`MAX_PENDING_ENCODE_FRAMES`) and resumes at 32 (`BACKPRESSURE_TARGET_FRAMES`).

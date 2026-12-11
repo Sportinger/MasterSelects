@@ -110,6 +110,7 @@ export function createTransientTransitionComposition(
         serializableClips: [outgoingSource, incomingSource],
         outgoingMediaDuration,
         incomingMediaDuration,
+        frameSize: { width, height },
       });
   const timelineData = generated.timelineData;
 
@@ -387,6 +388,8 @@ function hydrateTransitionClip(
     transitionSourceHold: clip.transitionSourceHold,
     transitionSourceMap: optionalClone(clip.transitionSourceMap),
     transitionRecipeBlendWindows: optionalClone(clip.transitionRecipeBlendWindows),
+    // The shader mask of Clock, pattern, Noise and Blocks transitions (driven by transitionRender.progress keyframes).
+    transitionRender: optionalClone(clip.transitionRender),
     is3D: clip.is3D,
     meshType: clip.meshType,
     isLoading: false,

@@ -125,6 +125,7 @@ export function applyMergeMidiClipsOperation(
     })),
     mergedStartTime,
     makeNote,
+    mergedEnd,
   );
 
   const mergedClipId = makeClipId();

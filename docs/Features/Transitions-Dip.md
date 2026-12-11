@@ -2,7 +2,12 @@
 
 The picture fades out to a colour, then the next shot fades up from it. A pause between two scenes: a new day, a new act.
 
-<!-- picture pending: kind=compare; shows=the middle of the same cut as Black, White and a red Color dip; callouts=; state=one cut from the harbour to the dancer, the transition switched between its kinds, playhead in the middle of the transition; caption=Dip to Black, to White and to a chosen colour at the middle of the cut. -->
+<figure class="docs-shot">
+
+![The same cut at 30 % of the transition as Dip to Black, to White and to a deep red: the harbour fading into each colour](assets/transitions/dip-kinds.webp)
+
+<figcaption>Dip to Black, to White and to a chosen colour at 30 % of the cut.</figcaption>
+</figure>
 
 ## Try it
 
@@ -24,7 +29,7 @@ Choose one under **Dip Color** in Properties. When the panel's length field is e
 
 ## Options
 
-**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging the edges in the timeline or choosing another kind does not hold that upper limit. Choosing another kind keeps the current length.
+**Effect**, **Duration**, **Source Handles** and **Remove Transition** work as for every transition: [Dissolve options](./Transitions-Dissolve.md#options). In the **Duration** field you can set 0.1 to 5 seconds, unless a kind names another limit; dragging an edge in the timeline or choosing another kind also stops at that limit and says so, for example “Flash lasts at most 3 s; the requested 4.5 s was set to 3 s.” Choosing another kind keeps the current length if the new kind allows it.
 
 ## Limits
 

@@ -52,8 +52,22 @@ export function reportLinuxCodecSupport(
   return show;
 }
 
+let loggedSoftwareDecode = false;
+
+/**
+ * Proxies and scene-cut scans fell back to the software decoder because the browser has no
+ * hardware decoder for this codec. Logged on every platform; the passive banner shows on Linux.
+ */
+export function reportSoftwareVideoDecode(sourceName: string): void {
+  if (getRuntimeDeviceContext().platform !== 'linux' && !loggedSoftwareDecode) {
+    loggedSoftwareDecode = true;
+    log.warn('No hardware video decoder: proxies and scene-cut scans decode in software, which is slower.', { sourceName });
+  }
+  reportLinuxCodecSupport('video-software-decode', false, { sourceName });
+}
+
 /** Raised on every project open with such media, not by a user choice: shown once, then only logged. */
-const PASSIVE_NOTICES = new Set<LinuxCodecNoticeId>(['h265-decode']);
+const PASSIVE_NOTICES = new Set<LinuxCodecNoticeId>(['h265-decode', 'video-software-decode']);
 export const PASSIVE_NOTICE_MS = 15_000;
 
 /** The condition that raised the notice no longer applies; nothing is remembered. */
@@ -69,4 +83,5 @@ export function dismissLinuxCodecNotice(id: LinuxCodecNoticeId, options: { keepV
 
 export function resetLinuxCodecNoticeLogForTests(): void {
   loggedNotices.clear();
+  loggedSoftwareDecode = false;
 }

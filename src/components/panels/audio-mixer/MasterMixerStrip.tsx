@@ -101,7 +101,7 @@ function MasterMixerStripComponent({
       />
 
       <div className="audio-mixer-master-readout">
-        <span>LUFS {measurement?.integratedLufs?.toFixed(1) ?? (masterAudio.targetLufs ?? -14).toFixed(1)}</span>
+        <span>LUFS {measurement?.integratedLufs?.toFixed(1) ?? masterAudio.targetLufs?.toFixed(1) ?? '-'}</span>
         <span>TP {measurement?.truePeakDbtp?.toFixed(1) ?? masterAudio.truePeakCeilingDb.toFixed(1)}</span>
         <em className={status.className}>{status.label}</em>
       </div>

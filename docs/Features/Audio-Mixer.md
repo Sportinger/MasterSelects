@@ -21,33 +21,35 @@ The meters show peak and average level and both channels of a stereo track. How 
 
 ## Loud enough for YouTube?
 
-Click **Master** in the timeline toolbar. Its first row, **Volume**, opens hidden under the timeline ruler; set the master volume on the master strip of the **Audio Mixer** instead.
+Click **Master** in the timeline toolbar. Its first row, **Volume**, sets the master volume, like the master strip of the **Audio Mixer**.
 
 <figure class="docs-shot docs-shot--detail">
 
 <div class="docs-shot-stage">
 
-![The master settings: Limiter, True Peak −1, Target LUFS set to −16, + Add Effect, and Export Preflight with Check and Measure](./assets/audio/master.webp)
+![The master settings: Volume, Limiter, True Peak −1, Target LUFS typed in as −16, + Add Effect, and Export Preflight with Check and Measure](./assets/audio/master.webp)
 
-<svg class="docs-shot-overlay" viewBox="0 0 610 451" aria-hidden="true" focusable="false">
+<svg class="docs-shot-overlay" viewBox="0 0 610 487" aria-hidden="true" focusable="false">
 <defs><marker id="master-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
-<path class="docs-shot-arrow" d="M23 22 L107 22" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="23" cy="22" r="18" /><text x="23" y="22" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M23 60 L107 60" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="23" cy="60" r="18" /><text x="23" y="60" class="docs-shot-number-text">2</text>
-<path class="docs-shot-arrow" d="M23 103 L107 103" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="23" cy="103" r="18" /><text x="23" y="103" class="docs-shot-number-text">3</text>
-<path class="docs-shot-arrow" d="M494 429 L494 345" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="494" cy="429" r="18" /><text x="494" y="429" class="docs-shot-number-text">4</text>
-<path class="docs-shot-arrow" d="M572 429 L572 345" marker-end="url(#master-arrow)" />
-<circle class="docs-shot-number" cx="572" cy="429" r="18" /><text x="572" y="429" class="docs-shot-number-text">5</text>
+<path class="docs-shot-arrow" d="M25 74 L109 74" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="74" r="18" /><text x="25" y="74" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M25 110 L109 110" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="110" r="18" /><text x="25" y="110" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M25 151 L109 151" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="151" r="18" /><text x="25" y="151" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M476 464 L476 380" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="476" cy="464" r="18" /><text x="476" y="464" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M550 464 L550 380" marker-end="url(#master-arrow)" />
+<circle class="docs-shot-number" cx="550" cy="464" r="18" /><text x="550" y="464" class="docs-shot-number-text">5</text>
 </svg>
 </div>
 
-<figcaption>1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be. Set it with the arrow keys or the small arrows in the field; a typed number lands at −36. The −14 shown at first is not applied. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness.</figcaption>
+<figcaption>1 — <b>Limiter</b>. 2 — <b>True Peak</b>: the highest level the export may reach. 3 — <b>Target LUFS</b>: how loud the export should be; empty ("Off") until you type a value. 4 — <b>Check</b> looks for problems in the routing. 5 — <b>Measure</b> renders the export range and shows its loudness.</figcaption>
 </figure>
 
-**Measure** shows the loudness (LUFS), true peak and sample peak. **Target LUFS** applies only after you set a value with the arrow keys or the small arrows in the field; a typed number lands at −36, and the −14 shown at first is not applied. With a target set, the export is made that loud, by at most 24 dB more or less.
+**Measure** shows the loudness (LUFS), true peak and sample peak.
+
+**Target LUFS** stays empty ("Off") until you type a value, and the export keeps its own loudness. Type a number and press **Enter** or click elsewhere: a value outside −36 to −5 is set to the nearest end, an empty field turns the target off, and **Escape** brings back the value from before. **True Peak** takes typed values the same way. With a target set, the export is made that loud, by at most 24 dB more or less.
 
 ## Record
 

@@ -28,6 +28,7 @@ import {
   sourcePointFromContainer,
 } from './textPreview/textPreviewGeometry';
 import type { EditorGeometry } from './textPreview/textPreviewTypes';
+import { useFocusSelectOnOpen } from '../../hooks/useFocusSelectOnOpen';
 
 interface CaptionWordPreviewEditorProps {
   canvasInContainer: { x: number; y: number; width: number; height: number };
@@ -117,13 +118,8 @@ export function CaptionWordPreviewEditor({
   const cancelledRef = useRef(false);
   const [editor, setEditor] = useState<WordEditorState | null>(null);
 
-  useEffect(() => {
-    if (!editor) return;
-    window.requestAnimationFrame(() => {
-      inputRef.current?.focus({ preventScroll: true });
-      inputRef.current?.select();
-    });
-  }, [editor]);
+  // Once per opened word: the draft lives in `editor`, so it must not drive the selection (K22).
+  useFocusSelectOnOpen(inputRef, editor ? `${editor.clipId}\u0000${editor.wordId}` : null);
 
   useEffect(() => {
     if (editorEnabled) return;
@@ -302,9 +298,9 @@ export function CaptionWordPreviewEditor({
         className={`preview-caption-word-editor${editor.error ? ' invalid' : ''}`}
         style={createEditorStyle(editor)}
         value={editor.draft}
-        aria-label="Caption-Wort bearbeiten"
+        aria-label="Edit caption word"
         aria-invalid={Boolean(editor.error)}
-        title={editor.error ?? 'Enter speichert · leer + Enter schneidet · Esc bricht ab'}
+        title={editor.error ?? 'Enter saves · Enter on an empty word cuts it · Esc cancels'}
         onBlur={() => commit(false)}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

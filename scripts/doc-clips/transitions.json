@@ -335,9 +335,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Wipe Left, Clock, Barn H and Barn V: the harbour and the dancer split by a straight edge, a clock hand and two door pairs",
-   "caption": "The middle of the same cut as Left, Clock, Barn H and Barn V.",
-   "blocked": "Wipe and barn door masks finish long before the set length, and Clock Wipe cuts hard at the start (X19), so the middle frame shows no wipe."
+   "alt": "The same cut at its middle as Wipe Left, Clock, Barn H and Barn V: the harbour and the dancer split by a soft straight edge, a clock hand, and an opening across and up and down",
+   "caption": "The middle of the same cut as Left, Clock, Barn H and Barn V."
   },
   {
    "name": "push-directions",
@@ -431,8 +430,7 @@
    "labels": true,
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Push Left, Right, Up and Down: the harbour pushed half out of the frame by the dancer",
-   "caption": "Push Left, Right, Up and Down at the middle of the cut.",
-   "blocked": "Push and Slide start with the next shot already covering half the frame, a jump at the first frame, because the recipe moves by frame widths but the layer position counts half widths (X24)."
+   "caption": "Push Left, Right, Up and Down at the middle of the cut."
   },
   {
    "name": "slide-directions",
@@ -526,8 +524,7 @@
    "labels": true,
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Slide Left, Right, Up and Down: the dancer half slid in over the still harbour",
-   "caption": "Slide Left, Right, Up and Down at the middle of the cut.",
-   "blocked": "Push and Slide start with the next shot already covering half the frame, a jump at the first frame, because the recipe moves by frame widths but the layer position counts half widths (X24)."
+   "caption": "Slide Left, Right, Up and Down at the middle of the cut."
   },
   {
    "name": "dip-kinds",
@@ -612,10 +609,9 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Dip to Black, to White and to a deep red: three flat frames",
-   "caption": "Dip to Black, to White and to a chosen colour at the middle of the cut.",
-   "note": "at the exact middle a dip is a flat colour; if that reads as empty, use 0.4 of the transition",
-   "blocked": "The dip colour solid lies above both clips for the whole transition, so a dip shows only black, white or the colour from start to end (X22)."
+   "alt": "The same cut at 30 % of the transition as Dip to Black, to White and to a deep red: the harbour fading into each colour",
+   "caption": "Dip to Black, to White and to a chosen colour at 30 % of the cut.",
+   "note": "at the exact middle a dip is a flat colour; if that reads as empty, use 0.4 of the transition"
   },
   {
    "name": "iris-shapes",
@@ -710,7 +706,7 @@
    "out": "docs/Features/assets/transitions",
    "alt": "The same cut at its middle as Circle, Diamond, Cross and Star iris: the dancer inside a growing shape over the harbour",
    "caption": "Circle, Diamond, Cross and Star at the middle of the cut.",
-   "blocked": "The iris shapes grow far beyond the frame and fill it after a quarter of the length (X19), so the middle frame shows no iris."
+   "blocked": "Fixed in X31 (abe1b2f4f), not taken yet: the docs browser found no GPU, because the desktop session ended on 11 Dec 2026 at 09:02 and the render node went to the login screen."
   },
   {
    "name": "light-kinds",
@@ -803,9 +799,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Flash, Leak, Flare and Burn: the frame white, a pale beam over the harbour, a light streak across both shots and a glowing orange patch",
-   "caption": "Flash, Leak, Flare and Burn at the middle of the cut.",
-   "blocked": "Leak and Burn draw their light as a hard-edged rectangle in the middle of the frame instead of a soft band washing in from the edge (X23)."
+   "alt": "The same cut at its middle as Flash, Leak, Flare and Burn: the frame white, a pale beam over the harbour, a light streak across both shots and a warm orange glow over both",
+   "caption": "Flash, Leak, Flare and Burn at the middle of the cut."
   },
   {
    "name": "motion-blur-kinds",
@@ -964,9 +959,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Blocks, CRT, RGB and Mosaic glitch",
-   "caption": "Blocks, CRT, RGB and Mosaic at the middle of the cut.",
-   "blocked": "Blocks cuts hard at the start of the transition (X19), so its cell would show no glitch."
+   "alt": "The same cut at its middle as Blocks, CRT, RGB and Mosaic: the dancer through glitching blocks, the harbour collapsed into a thin line, split colours and large pixels",
+   "caption": "Blocks, CRT, RGB and Mosaic at the middle of the cut."
   },
   {
    "name": "pattern-kinds",
@@ -1059,9 +1053,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Checker, Dots, Blinds H and Shatter: the dancer showing through squares, dots, blinds and broken glass",
-   "caption": "Checker, Dots, Blinds H and Shatter at the middle of the cut.",
-   "blocked": "Checker, Dots and Blinds cut hard at the start of the transition (X19), so the middle frame shows no pattern."
+   "alt": "The same cut at its middle as Checker, Dots, Blinds H and Shatter: the dancer showing through squares, dots and blinds, and the harbour broken into pieces flying off the dancer",
+   "caption": "Checker, Dots, Blinds H and Shatter at the middle of the cut."
   },
   {
    "name": "stylize-kinds",
@@ -1154,9 +1147,8 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut at its middle as Noise, Water, Swirl and Kaleido",
-   "caption": "Noise, Water, Swirl and Kaleido at the middle of the cut.",
-   "blocked": "Noise cuts hard at the start of the transition (X19), so its cell would show no dissolve."
+   "alt": "The same cut at its middle as Noise, Water, Swirl and Kaleido: the shots mixed through grain, pinched in the middle, twisted and mirrored into prisms",
+   "caption": "Noise, Water, Swirl and Kaleido at the middle of the cut."
   },
   {
    "name": "rotate-kinds",
@@ -1423,10 +1415,9 @@
    "cellWidth": 480,
    "labels": true,
    "out": "docs/Features/assets/transitions",
-   "alt": "The same cut as Flip H, Card Spin, Tumble and 3D Roll, each turned in depth",
-   "caption": "Flip H, Card Spin, Tumble and 3D Roll during the cut.",
-   "note": "not the exact middle: Flip H and Card Spin are empty there (both pictures edge-on), see produktfehler",
-   "blocked": "Flip H, Card Spin and 3D Roll show an empty black frame in their middle (X17)."
+   "alt": "The same cut at 40 % of the transition as Flip H, Card Spin, Tumble and 3D Roll: the harbour picture turned in depth against black, with the dancer showing through in Tumble",
+   "caption": "Flip H, Card Spin, Tumble and 3D Roll at 40 % of the cut.",
+   "note": "not the exact middle: Flip H and Card Spin are empty there (both pictures edge-on), see produktfehler"
   }
  ],
  "sources": [

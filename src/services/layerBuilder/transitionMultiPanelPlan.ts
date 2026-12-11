@@ -43,7 +43,8 @@ function sanitizeAxis(value: number): number {
   return clamp(Math.round(value), 1, MAX_PANEL_AXIS);
 }
 
-function hash01(seed: number, index: number): number {
+/** Deterministic 0..1 value for one panel (or any index) and seed. */
+export function hash01(seed: number, index: number): number {
   let state = Math.imul(index + 0x9e3779b9, 0x85ebca6b) ^ Math.trunc(seed);
   state ^= state >>> 16;
   state = Math.imul(state, 0xc2b2ae35);
@@ -51,6 +52,15 @@ function hash01(seed: number, index: number): number {
   state = Math.imul(state, 0x27d4eb2f);
   state ^= state >>> 15;
   return (state >>> 0) / 0xffffffff;
+}
+
+/**
+ * Point Magnetic Tiles assemble at: the middle for seed 0, as before; other
+ * seeds pick another point. The panel order and the panel motion share it.
+ */
+export function getMagneticPoint(seed: number): { x: number; y: number } {
+  if (!Number.isFinite(seed) || seed === 0) return { x: 0.5, y: 0.5 };
+  return { x: 0.15 + hash01(seed, 101) * 0.7, y: 0.15 + hash01(seed, 102) * 0.7 };
 }
 
 function getPanelRank(
@@ -98,7 +108,7 @@ export function createTransitionMultiPanelPlan(
   const order = input.order ?? 'row-major';
   const seed = Number.isFinite(input.seed) ? input.seed ?? 0 : 0;
   const stagger = clamp01(input.stagger ?? 0);
-  const magneticPoint = input.magneticPoint ?? { x: 0.5, y: 0.5 };
+  const magneticPoint = input.magneticPoint ?? getMagneticPoint(seed);
 
   const ranked = Array.from({ length: panelCount }, (_, index) => {
     const row = Math.floor(index / columns);

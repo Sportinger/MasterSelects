@@ -1,4 +1,5 @@
 import type { TransitionOverlayPattern } from '../../transitions';
+import { markCanvasDisplaySize } from '../../utils/canvasDisplaySize';
 
 export interface TransitionOverlayCanvasSize {
   width: number;
@@ -74,7 +75,32 @@ function readCachedCanvas(cacheKey: string): HTMLCanvasElement | null {
   return cached.canvas;
 }
 
+/** Share of the canvas width over which content fades out at the left and right edges. */
+const EDGE_FADE = 0.08;
+
+/**
+ * The overlay layer slides sideways inside the transition composition, so its
+ * left or right canvas edge crosses the frame. Content cut off there (a glow
+ * or a ghost reaching the edge) would show as a hard vertical line; fading
+ * the last few percent to transparent keeps every edge soft.
+ */
+function fadeHorizontalEdges(canvas: HTMLCanvasElement): void {
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
+  const fade = context.createLinearGradient(0, 0, canvas.width, 0);
+  fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  fade.addColorStop(EDGE_FADE, 'rgba(0, 0, 0, 1)');
+  fade.addColorStop(1 - EDGE_FADE, 'rgba(0, 0, 0, 1)');
+  fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  context.save();
+  context.globalCompositeOperation = 'destination-in';
+  context.fillStyle = fade;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.restore();
+}
+
 function rememberCanvas(cacheKey: string, canvas: HTMLCanvasElement): void {
+  fadeHorizontalEdges(canvas);
   const pixels = canvas.width * canvas.height;
 
   while (
@@ -398,6 +424,11 @@ export function getTransitionOverlayCanvas({
   outputSize,
 }: TransitionOverlayCanvasInput): HTMLCanvasElement | null {
   const size = normalizeOutputSize(outputSize);
+  // Shown at the requested size (the composition), however small it is drawn.
+  const displaySize = {
+    width: outputSize?.width && outputSize.width > 0 ? outputSize.width : size.width,
+    height: outputSize?.height && outputSize.height > 0 ? outputSize.height : size.height,
+  };
   const centerResolution = pattern === 'light-sweep' ? 240 : 180;
   const roundedCenter = Math.round(centerX * centerResolution) / centerResolution;
   const roundedWidth = Math.round(widthRatio * 1000) / 1000;
@@ -408,6 +439,8 @@ export function getTransitionOverlayCanvas({
     color,
     size.width,
     size.height,
+    Math.round(displaySize.width),
+    Math.round(displaySize.height),
     roundedCenter,
     roundedWidth,
     roundedSoftness,
@@ -416,7 +449,21 @@ export function getTransitionOverlayCanvas({
 
   const cached = readCachedCanvas(cacheKey);
   if (cached) return cached;
+  const canvas = buildOverlayCanvas(pattern, cacheKey, size, color, roundedCenter, roundedWidth, roundedSoftness, roundedAngle);
+  if (canvas) markCanvasDisplaySize(canvas, displaySize);
+  return canvas;
+}
 
+function buildOverlayCanvas(
+  pattern: TransitionOverlayPattern,
+  cacheKey: string,
+  size: TransitionOverlayCanvasSize,
+  color: string,
+  roundedCenter: number,
+  roundedWidth: number,
+  roundedSoftness: number,
+  roundedAngle: number,
+): HTMLCanvasElement | null {
   if (pattern === 'light-sweep') {
     return buildLightSweepCanvas(
       cacheKey,

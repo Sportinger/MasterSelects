@@ -9,8 +9,13 @@ import { getTransitionOpacityReference } from './transitionSourceMap';
  * with `<clipId>:kf:` ids, `transition-effect:` effects and `transition-comp:`
  * masks. Everything else on a linked clip is the user's or the source clip's.
  */
+/**
+ * Generated keyframe ids: `<clip>:kf:…` for the keyframes at the clip's ends,
+ * `<clip>:<clip>:kf:…` for the recipe keyframes inside the clip that
+ * sliceGeneratedKeyframesForSegment keeps with their own id.
+ */
 export function isGeneratedTransitionKeyframeId(clipId: string, keyframeId: string): boolean {
-  return keyframeId.startsWith(`${clipId}:kf:`);
+  return keyframeId.startsWith(`${clipId}:kf:`) || keyframeId.startsWith(`${clipId}:${clipId}:kf:`);
 }
 
 export function isGeneratedTransitionEffect(effect: Effect): boolean {
@@ -53,14 +58,36 @@ function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
+interface GeneratedValueReferences {
+  /** Clip opacities a regenerated opacity keyframe may have been scaled by. */
+  opacity: readonly (number | undefined)[];
+  /** Clip positions a regenerated translate keyframe may have been offset from. */
+  position: readonly ({ x: number; y: number } | undefined)[];
+}
+
+/**
+ * True when a stored position keyframe is what the materializer wrote before
+ * revision 2, which added recipe translate (whole frames) to the clip position
+ * as if it were half frames: base + offset / 2 instead of base + offset.
+ */
+function isLegacyHalfFrameTranslate(existing: Keyframe, regenerated: Keyframe, positions: GeneratedValueReferences['position']): boolean {
+  const axis = existing.property === 'position.x' ? 'x' : existing.property === 'position.y' ? 'y' : null;
+  if (!axis) return false;
+  return positions.some((position) => {
+    const base = position?.[axis];
+    return base !== undefined && sameNumber(base + (existing.value - base) * 2, regenerated.value);
+  });
+}
+
 /**
  * True when a stored generated keyframe is exactly what a template made: the
- * regenerated keyframe, or what the materializer wrote before revision 1,
- * which did not scale recipe opacity by the clip's own opacity yet. Such an
- * old value times the opacity the regenerated value was scaled by (or the
+ * regenerated keyframe, or what an older materializer wrote for it. Before
+ * revision 1 recipe opacity was not scaled by the clip's own opacity yet: such
+ * an old value times the opacity the regenerated value was scaled by (or the
  * opacity stored on the clip, which may be older) gives the regenerated one.
+ * Before revision 2 recipe translate moved half as far (isLegacyHalfFrameTranslate).
  */
-function isUntouchedGeneratedKeyframe(existing: Keyframe, regenerated: Keyframe, opacityReferences: readonly (number | undefined)[]): boolean {
+function isUntouchedGeneratedKeyframe(existing: Keyframe, regenerated: Keyframe, references: GeneratedValueReferences): boolean {
   if (!sameNumber(existing.time, regenerated.time) ||
     (existing.easing ?? 'linear') !== (regenerated.easing ?? 'linear') ||
     (existing.hold === true) !== (regenerated.hold === true) ||
@@ -71,7 +98,8 @@ function isUntouchedGeneratedKeyframe(existing: Keyframe, regenerated: Keyframe,
     return false;
   }
   if (sameNumber(existing.value, regenerated.value)) return true;
-  return existing.property === 'opacity' && opacityReferences.some((opacity) =>
+  if (isLegacyHalfFrameTranslate(existing, regenerated, references.position)) return true;
+  return existing.property === 'opacity' && references.opacity.some((opacity) =>
     sameNumber(existing.value * getTransitionOpacityReference(opacity), regenerated.value));
 }
 
@@ -103,6 +131,15 @@ function upgradeGeneratedItems<T extends { id: string }>(
   ];
 }
 
+function matchesPrevious<T extends { id: string }>(
+  item: T,
+  previous: readonly T[] | undefined,
+  isUntouched: (item: T, previous: T) => boolean,
+): boolean {
+  // Several older revisions may have generated an item with this id.
+  return previous?.some((candidate) => candidate.id === item.id && isUntouched(item, candidate)) ?? false;
+}
+
 /**
  * Template upgrade of one linked clip: the recipe-owned content (generated
  * keyframes, effects, masks, blend windows and render settings) is rebuilt,
@@ -115,16 +152,22 @@ export function upgradeGeneratedClipContent(
   existing: SerializableClip,
   generated: SerializableClip,
   kept: string[],
+  /** Masks and keyframes an older revision generated; stored items equal to them are untouched. */
+  previous?: { masks: readonly ClipMask[]; keyframes: readonly Keyframe[] },
 ): SerializableClip {
   // The regenerated keyframes are scaled by the parent clip's current opacity;
   // the composition clip's stored transform keeps the opacity from when the
   // transition was made, so it alone can be stale.
-  const opacityReferences = [generated.transform?.opacity, existing.transform?.opacity];
+  const references: GeneratedValueReferences = {
+    opacity: [generated.transform?.opacity, existing.transform?.opacity],
+    position: [generated.transform?.position, existing.transform?.position],
+  };
   const keyframes = upgradeGeneratedItems(
     existing.keyframes ?? [],
     generated.keyframes ?? [],
     (keyframe) => isGeneratedTransitionKeyframeId(existing.id, keyframe.id),
-    (keyframe, regenerated) => isUntouchedGeneratedKeyframe(keyframe, regenerated, opacityReferences),
+    (keyframe, regenerated) => isUntouchedGeneratedKeyframe(keyframe, regenerated, references) ||
+      matchesPrevious(keyframe, previous?.keyframes, (stored, old) => isUntouchedGeneratedKeyframe(stored, old, references)),
     findRegeneratedKeyframe,
     kept,
   );
@@ -142,7 +185,7 @@ export function upgradeGeneratedClipContent(
     existing.masks ?? [],
     generated.masks ?? [],
     isGeneratedTransitionMask,
-    (mask, regenerated) => sameJson(mask, regenerated),
+    (mask, regenerated) => sameJson(mask, regenerated) || matchesPrevious(mask, previous?.masks, sameJson),
     findById,
     kept,
   );

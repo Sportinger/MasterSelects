@@ -18,7 +18,7 @@ Click an audio clip. In Properties, open **Effects** and switch to **Audio**: **
 | make it quieter or louder | drag **Level**: from silence (−60 dB) to +18 dB; type up to +64 dB |
 | back to normal | the reset arrow: 0 dB |
 | silence it but keep the level | **Mute** in the Volume card |
-| fade in or out | set two keyframes on **Level** with the diamond; the curve shows on the clip. The yellow handles at the clip corners also fade, but they set **Level** back to 0 dB |
+| fade in or out | set two keyframes on **Level** with the diamond; the curve shows on the clip. The yellow handles at the clip corners also fade, from silence up to the **Level** you set; change **Level** later and the fades follow |
 | keep the pitch when the speed changes | **Keep Pitch** under **Speed Settings** (on by default) |
 
 **Volume** and **Speed Settings** can be switched off with their blue tick like an effect: the values and keyframes stay.

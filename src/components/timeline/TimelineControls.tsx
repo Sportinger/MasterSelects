@@ -35,6 +35,7 @@ import {
   resolveTimelineRecordingRange,
   toggleTimelineAudioRecording,
 } from '../../services/audio/timelineRecordingWorkflow';
+import { CommittedNumberInput } from '../common/CommittedNumberInput';
 
 function formatMasterVolumeDb(value: number): string {
   if (!Number.isFinite(value) || value <= -59.95) return '-inf';
@@ -93,6 +94,7 @@ function TimelineControlsComponent({
   const masterDropdownRef = useRef<HTMLDivElement>(null);
   const masterAudioState = useTimelineStore(state => state.masterAudioState);
   const runAudioExportPreflight = useTimelineStore(state => state.runAudioExportPreflight);
+  const setMasterTargetLufs = useTimelineStore(state => state.setMasterTargetLufs);
   const showFaceRanges = useTimelineStore(state => state.showFaceRanges);
   const toggleFaceRanges = useTimelineStore(state => state.toggleFaceRanges);
   const rulerAnnotationsVisible = useAnnotationStore(state => state.rulerAnnotationsVisible);
@@ -107,7 +109,7 @@ function TimelineControlsComponent({
     volumeDb: 0,
     limiterEnabled: false,
     truePeakCeilingDb: -1,
-    targetLufs: -14,
+    targetLufs: undefined,
     effectStack: [],
     exportPreflight: undefined,
   };
@@ -314,7 +316,7 @@ function TimelineControlsComponent({
       )}
       {showUtilityControls && (
         <>
-      {!compactTimelineToolbar && <div className="timeline-master-audio" ref={masterDropdownRef}>
+      {!compactTimelineToolbar && <div className={`timeline-master-audio${masterDropdownOpen ? ' is-open' : ''}`} ref={masterDropdownRef}>
         <button
           ref={masterTriggerRef}
           aria-expanded={masterDropdownOpen}
@@ -364,24 +366,25 @@ function TimelineControlsComponent({
               </label>
               <label>
                 <span>True Peak</span>
-                <input
-                  type="number"
-                  min="-24"
-                  max="0"
+                <CommittedNumberInput
+                  min={-24}
+                  max={0}
                   step="0.1"
                   value={masterAudio.truePeakCeilingDb}
-                  onChange={(event) => useTimelineStore.getState().setMasterTruePeakCeilingDb(Number(event.currentTarget.value))}
+                  onCommit={(value) => useTimelineStore.getState().setMasterTruePeakCeilingDb(value)}
                 />
               </label>
               <label>
                 <span>Target LUFS</span>
-                <input
-                  type="number"
-                  min="-36"
-                  max="-5"
+                <CommittedNumberInput
+                  min={-36}
+                  max={-5}
                   step="0.5"
-                  value={masterAudio.targetLufs ?? -14}
-                  onChange={(event) => useTimelineStore.getState().setMasterTargetLufs(Number(event.currentTarget.value))}
+                  placeholder="Off"
+                  title="Loudness the export is normalized to. Empty: no loudness target."
+                  value={masterAudio.targetLufs}
+                  onCommit={setMasterTargetLufs}
+                  onClear={() => setMasterTargetLufs(undefined)}
                 />
               </label>
             </div>

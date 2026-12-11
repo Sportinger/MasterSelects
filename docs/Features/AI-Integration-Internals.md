@@ -27,6 +27,7 @@ Model-powered editing through the private hosted-agent kernel and shared public 
 ### Features
 - Interactive chat interface
 - Development and production default to `Codex Direct`: one resumable Codex thread controls the live editor through the complete approved MasterSelects tool surface
+- Direct calls every editor tool as the `chat` caller; its own media-generation tools (`inspectMediaGenerationModel`, `previewMediaGeneration`, `startMediaGeneration`, `getMediaGenerationStatus`) run as kernel operations. Tools the policy keeps from chat (app control such as `clickAppControl` or `probeSameOriginRequest`, local-project tools such as `openLocalProject`, `createLocalProject`, `saveLocalProjectAs`, `saveProject`, and dev-bridge diagnostics) are not on its tool surface, and a request for one returns a failed result naming the policy reason
 - The same Direct conversation and active run remain visible when switching between `/chat` and the editor layout
 - Compact Model menu with exactly `Fast`, `Medium` and `Slow`; all use the Direct workflow, on DeepSeek V4.1 Flash, GPT-5.6 Terra and GPT-5.6 Sol respectively. Slow is the default and Logic is neither shown nor requested by the UI
 - The separate `Story` product workflow remains available from the prompt-path menu

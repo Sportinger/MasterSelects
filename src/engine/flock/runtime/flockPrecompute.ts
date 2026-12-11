@@ -5,6 +5,7 @@ import type { FlockPrecomputeResult } from './flockRuntimeApi';
 import { buildFlockRuntimeStatus } from './flockRuntimeStatus';
 import type { FlockSimulationRuntime } from './FlockSimulationRuntime';
 import { awaitFlockPipelines } from '../gpu/flockPipelineGate';
+import { flockBehaviorKeyframeKey } from './flockKeyframeSignature';
 
 const log = Logger.create('FlockPrecompute');
 const CHUNK_STEPS = 4;
@@ -54,11 +55,24 @@ export async function runFlockPrecompute(
   const persistedSteps = new Set<number>();
   let completed = false;
   let audioChanged = false;
+  let cancelReason: string | null = null;
+  // Keyframes are compared by content: the preview hands in a fresh array every frame (F7).
+  const inputKeyframeKey = flockBehaviorKeyframeKey(program, input.keyframes);
+  let checkedKeyframes = input.keyframes;
+  const cancel = (reason: string) => {
+    if (!job.cancelled) log.info('Flock precompute cancelled', { clipId, reason });
+    cancelReason ??= reason;
+    job.cancelled = true;
+  };
   const inputsCurrent = () => {
-    if (worker.session.isDisposed || registry.latestInputs.get(clipId)?.program?.hashes.behavior !== program.hashes.behavior
-      || registry.latestInputs.get(clipId)?.program?.hashes.topology !== program.hashes.topology
-      || registry.latestInputs.get(clipId)?.keyframes !== input.keyframes) {
-      job.cancelled = true;
+    const latest = registry.latestInputs.get(clipId);
+    if (worker.session.isDisposed) cancel('the simulation session was released');
+    else if (!latest) cancel('the flock clip left the preview');
+    else if (latest.program?.hashes.behavior !== program.hashes.behavior || latest.program?.hashes.topology !== program.hashes.topology) {
+      cancel('the flock graph changed');
+    } else if (latest.keyframes !== checkedKeyframes) {
+      if (flockBehaviorKeyframeKey(program, latest.keyframes) !== inputKeyframeKey) cancel('the flock keyframes changed');
+      else checkedKeyframes = latest.keyframes;
     }
     if (program.assets.audioClips.length
       && registry.host.audioFingerprint(clipId, program.assets.audioClips) !== worker.audioFingerprint) {
@@ -106,7 +120,8 @@ export async function runFlockPrecompute(
       }));
     }
     if (!inputsCurrent()) {
-      return { ok: false, message: audioChanged ? 'Audio input changed; restart precompute.' : 'Precompute cancelled.' };
+      return { ok: false, message: audioChanged ? 'Audio input changed; restart precompute.'
+        : cancelReason ? `Precompute cancelled: ${cancelReason}.` : 'Precompute cancelled.' };
     }
     const steps = worker.session.listCheckpointSteps().filter((step) => step >= startStep - worker.session.checkpointInterval && step <= endStep);
     const preview = registry.entries.get(`${clipId}|preview`);

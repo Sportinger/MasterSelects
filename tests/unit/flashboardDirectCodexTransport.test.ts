@@ -17,6 +17,7 @@ import {
   DIRECT_CODEX_MEDIA_TOOL_DEFINITIONS,
 } from '../../src/services/flashboard/FlashBoardDirectCodexMediaTools';
 import { createDirectCodexTurnToolPolicy } from '../../src/services/flashboard/FlashBoardDirectCodexTurnPolicy';
+import { isDirectChatTool } from '../../src/services/flashboard/FlashBoardDirectToolSurface';
 import {
   buildFlashBoardChatOptimisticMessages,
   buildFlashBoardChatSendPlan,
@@ -206,14 +207,14 @@ describe('FlashBoard Codex Direct path', () => {
     vi.unstubAllGlobals();
   });
 
-  it('publishes every MasterSelects AI tool exactly once as a Codex dynamic tool', () => {
+  it('publishes every MasterSelects AI tool the chat may call exactly once as a Codex dynamic tool', () => {
     const dynamicTools = buildDirectCodexDynamicTools();
     const namespace = dynamicTools[0];
     const namespacedTools = Array.isArray(namespace?.tools) ? namespace.tools : [];
     const expectedNames = [...new Set([
       ...AI_TOOLS,
       ...DIRECT_CODEX_MEDIA_TOOL_DEFINITIONS,
-    ].map((tool) => tool.function.name))].toSorted();
+    ].map((tool) => tool.function.name))].filter(isDirectChatTool).toSorted();
     const actualNames = namespacedTools.map((tool) => String(tool.name)).toSorted();
 
     expect(actualNames).toEqual(expectedNames);
@@ -225,6 +226,8 @@ describe('FlashBoard Codex Direct path', () => {
     expect(actualNames).toContain('inspectMediaGenerationModel');
     expect(actualNames).toContain('startMediaGeneration');
     expect(actualNames).toContain('getMediaGenerationStatus');
+    expect(actualNames).not.toContain('openLocalProject');
+    expect(actualNames).not.toContain('clickAppControl');
     const preview = namespacedTools.find((tool) => tool.name === 'getMediaPreviewFrames');
     const transcription = namespacedTools.find((tool) => tool.name === 'startMediaTranscription');
     expect(preview?.description).toContain('20 evenly distributed frames');

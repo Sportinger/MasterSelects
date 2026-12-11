@@ -72,7 +72,7 @@ An **Adjustment Layer** has no picture of its own. Put a grade, a blur or almost
 
 ## Draw the path of a move
 
-Give a 2D clip two or more position keyframes and select it with the preview in **Edit** mode. Text clips do not show the path yet. The preview draws the path it travels as a dashed line, with one point for each keyframe and two small dots where the clip is one frame before and after the playhead. Select a point to show its handles, which bend the path into a curve.
+Give a 2D clip two or more position keyframes and select it with the preview in **Edit** mode. For a text clip the path hides while you type into it. The preview draws the path it travels as a dashed line, with one point for each keyframe and two small dots where the clip is one frame before and after the playhead. Select a point to show its handles, which bend the path into a curve.
 
 - **Drag a point** to move that keyframe's position.
 - **Drag a handle** to bend the path. Focus a handle and use the arrow keys for 1 pixel, **Shift** for 10.
@@ -81,7 +81,7 @@ Give a 2D clip two or more position keyframes and select it with the preview in 
 The path writes the normal position keyframes, so the [timeline and Graph mode](./Keyframes-Curves.md) show the same move. It hides while the editor plays and for 3D clips and cameras. The overlay button of the preview shows or hides it under **Layers**: [Overlays](./Preview-Overlays.md#what-you-can-show).
 
 <figure class="docs-shot docs-clip">
-<video src="assets/motion/clips/motion-path-arc.mp4" poster="assets/motion/clips/motion-path-arc.webp" width="1280" height="970" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the preview in Edit mode shows the dashed path of an orange star with three position keys over the dancer. The pointer drags the middle point up, then pulls its two handles outwards, and the two straight lines become one arc."></video>
+<video src="assets/motion/clips/motion-path-arc.mp4" poster="assets/motion/clips/motion-path-arc.webp" width="1280" height="970" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the preview in Edit mode shows the dashed path of the title Act One with three position keys over the dancer. The pointer drags the middle point up, then pulls its two handles outwards, and the two straight lines become one arc."></video>
 <figcaption>Drag a point to move the key, pull a handle to bend the path.</figcaption>
 </figure>
 

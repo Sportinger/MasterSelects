@@ -95,7 +95,7 @@ Precompute simulates a source range in a separate session with 0.25 s checkpoint
 - Identity-ordered auxiliary state (the APIC affine matrix) stays in its own GPU buffer and is appended after the canonical particle bytes in the persisted payload; import and adoption validate section sizes.
 - Persistent precompute flushes each checkpoint interval to IndexedDB before advancing, sequentially. A quota failure stops the job and keeps the written prefix without claiming completion. Pruning reads only record keys.
 - GPU retention uses a capacity-dependent budget: at least 16 MiB for small snapshots, up to 256 MiB for several, or one complete snapshot when that alone is larger. Particle, affine and trail bytes all count; capture, import, adoption and budget reductions enforce the same limit.
-- An audio change during precompute cancels the run before mixed analysis state can be persisted or adopted. Export preparation rejects a frame whose audio input changed while awaiting checkpoints or GPU completion, compared against the audio identity captured when preparation began.
+- An audio change during precompute cancels the run before mixed analysis state can be persisted or adopted. A graph or keyframe change cancels it too; keyframes are compared by content (`flockBehaviorKeyframeKey`), never by the array the preview hands in each frame, so a clip without keyframes runs to the end. The status names the reason (`Precompute cancelled: the flock keyframes changed.`). Export preparation rejects a frame whose audio input changed while awaiting checkpoints or GPU completion, compared against the audio identity captured when preparation began.
 
 ### Rendering
 

@@ -15,7 +15,8 @@ export function MediaNoMediaEmptyState({ onContextMenu }: MediaNoMediaEmptyState
         </svg>
       </div>
       <p>No media imported</p>
-      <p className="hint">Drag & drop files or folders here or click Import</p>
+      {/* The header Import button shows only on touch screens (MediaPanel.css), so point at the menu every input has (M16). */}
+      <p className="hint">Drag & drop files or folders here, or right-click for Import Media…</p>
     </div>
   );
 }

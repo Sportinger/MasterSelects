@@ -46,7 +46,7 @@ Click **Saved** while it says Saved, or click the project name, and the window s
 
 ## Help
 
-**Info → Help** holds **Chat with dev**, **Leave note** and **Write issue**. The Info button shows **+1** while a reply from the developer is unread. **Info → Tutorials → Workspace Tour** walks you through the editor.
+**Info → Help** holds **Chat with dev**, **Leave note** and **Write issue**. The Info button shows **+1** while a reply from the developer is unread. **Info → Tutorials → Workspace Tour** walks you through the editor; **All Tutorials...** lists the step-by-step tutorials (Workspace Basics, Panel Layout, Timeline Basics) with your progress.
 
 ## Settings
 

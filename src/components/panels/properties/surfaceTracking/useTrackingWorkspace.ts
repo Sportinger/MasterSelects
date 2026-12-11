@@ -64,7 +64,16 @@ export function useTrackingWorkspace(clipId?: string, assetId?: string) {
   const from = clip?.inPoint ?? assetBounds?.from ?? 0;
   const to = clip ? Math.max(from, (clip.outPoint ?? from) - 1 / fps) : assetBounds?.to ?? from;
   const [range, setRange] = useState({from, to});
-  useEffect(() => { setRange({from, to}); }, [clipId, assetId, track?.id, from, to]);
+  // A new track may start on its own range (+ 3D: playhead ± 2 s). The reset below runs after the track
+  // switch, so a range set right after create() was overwritten with the whole clip (C17).
+  const pendingRange = useRef<{trackId: string; range: {from: number; to: number}} | null>(null);
+  useEffect(() => {
+    const pending = pendingRange.current;
+    // Applied once: later changes of the clip bounds reset the range as for any other track.
+    if (pending && pending.trackId === track?.id) { pendingRange.current = null; setRange(pending.range); return; }
+    pendingRange.current = null;
+    setRange({from, to});
+  }, [clipId, assetId, track?.id, from, to]);
   const sourceFile = clip?.file ?? file?.file;
   const runtimeUrl = clip?.source?.videoElement?.currentSrc || file?.url || '';
   useEffect(() => {
@@ -124,12 +133,13 @@ export function useTrackingWorkspace(clipId?: string, assetId?: string) {
     if (!track || !clipId) return;
     editSurfaceTracks(clipId, 'Edit tracking', list => list.map(t => t.id === track.id ? {...t, ...patch} : t));
   };
-  const create = (kind:'surface'|'object'='surface'): PlanarTrack => {
+  const create = (kind:'surface'|'object'='surface', initialRange?: {from: number; to: number}): PlanarTrack => {
     if (!clipId || !clip) throw new Error('Select a source video clip.');
     const next: PlanarTrack = {id: crypto.randomUUID(), name: `Surface ${tracks.length + 1}`, sourceId: clip.source?.mediaFileId ?? clip.mediaFileId ?? clipId,
       fps, referenceTime: time, referenceQuad: structuredClone(DEFAULT_TRACKING_QUAD), samples: [], occlusions: [], enabled: false,
       color: '#50c8ff', opacity: 1, fill: 0, lineWidth: 2, inset: 0, shape: 'outline', visibleFrom: from, visibleTo: to, fade: 0,
       ...(kind==='object'?{name:`Object ${tracks.length+1}`,enabled:false,object:{referenceContour:structuredClone(DEFAULT_TRACKING_QUAD),detailContour:structuredClone(DEFAULT_TRACKING_QUAD)}}:{})};
+    if (initialRange) { pendingRange.current = {trackId: next.id, range: initialRange}; setRange(initialRange); }
     editSurfaceTracks(clipId, 'Create tracking result', list => [...list, next]);
     useTrackingEditorStore.getState().setEditor({trackId: next.id, draft: next.referenceQuad, contourDraft:null, objectPaddingDraft:null, objectPrompts:[], tool: kind==='object'?'pick-object':'surface'});
     return next;
@@ -210,5 +220,11 @@ export function useTrackingWorkspace(clipId?: string, assetId?: string) {
   return {clip, track, tracks, asset, fps, time, from, to, range, setRange, sample, camera, quad, contour, detailContour, objectPadding, busy, locked, progress, message, setMessage, url,
     select: (id: string) => useTrackingEditorStore.getState().setEditor({trackId: id, assetId: null, draft: null, contourDraft:null, objectPaddingDraft:null, objectPrompts:[], tool: 'inspect'}),
     remove: (id:string) => report(()=>{if(!clipId||busyRef.current||locked)return;deleteSurfaceTrack(clipId,id);if(track?.id===id)useTrackingEditorStore.getState().setEditor({trackId:null,draft:null,contourDraft:null,objectPrompts:[],tool:'inspect'});trackingLivePreview.clear();}),
-    create: () => report(()=>create()), createObject:()=>report(()=>create('object')), update, run, importFile, saveCorrection, publish, cancel: () => controller.current?.abort()};
+    create: () => report(()=>create()),
+    create3d: () => report(()=>{
+      // The playhead may stand outside the clip: clamp it first so the range never turns around.
+      const at = Math.min(to, Math.max(from, time));
+      create('surface', {from: Math.max(from, at - 2), to: Math.min(to, at + 2)});
+    }),
+    createObject:()=>report(()=>create('object')), update, run, importFile, saveCorrection, publish, cancel: () => controller.current?.abort()};
 }

@@ -1407,7 +1407,7 @@ describe('timeline edit operations kernel', () => {
     expect(clipB?.startTime).toBe(10);
   });
 
-  it('keeps requested transition duration without a max cap', () => {
+  it('clamps a requested transition duration to the kind\'s maximum and says so (X16)', () => {
     useTimelineStore.setState({
       tracks: [createMockTrack({ id: 'video-1', type: 'video' })],
       clips: [
@@ -1431,7 +1431,8 @@ describe('timeline edit operations kernel', () => {
 
     const clipB = useTimelineStore.getState().clips.find(clip => clip.id === 'clip-b');
     expect(result.success).toBe(true);
-    expect(clipB?.transitionIn?.duration).toBe(12);
+    expect(clipB?.transitionIn?.duration).toBe(5);
+    expect(result.warnings).toEqual([expect.objectContaining({ code: 'clamped', message: expect.stringContaining('at most 5 s') })]);
     expect(clipB?.startTime).toBe(4);
   });
 
