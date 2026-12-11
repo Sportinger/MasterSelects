@@ -50,7 +50,7 @@ It opens when the editor starts without a project.
 
 **Export .msproj archive...** writes the project into one file to send or keep: [The project archive](#the-project-archive). **Gather project files...** puts the project and every file it uses into one ZIP: [Gather project files](./Gather-Project-Files.md).
 
-**Rename Project...** changes the project's name. The project folder keeps its old name, although the dialog says it changes too.
+**Rename Project...** changes the name the editor shows for the project. Its folder on disk keeps its old name, as the dialog says.
 
 **Clear All Cache & Reload** asks first, then empties the browser's MasterSelects data: settings, the recent list, saved folder access and stored keys. Your projects stay, but folder projects must be picked again afterwards.
 
