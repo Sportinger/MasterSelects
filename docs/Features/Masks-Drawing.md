@@ -2,7 +2,10 @@
 
 How to draw a mask and shape it in the Preview. First steps: [Masks](./Masks.md).
 
-<!-- picture pending: kind=doc-clip-operation; shows=drawing a pen mask around a dancer: four clicks, one click-and-drag that pulls out curve handles, then a click on the first point that closes the path; callouts=; state=a dancer clip selected, Properties → Masks open, no mask yet, dock showing Preview and Properties; caption=1 — Pen Tool. 2 — Click the first point to close the outline. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/masks/clips/masks-pen-draw.mp4" poster="assets/masks/clips/masks-pen-draw.webp" width="1280" height="564" autoplay muted loop playsinline preload="none" aria-label="Screen recording: with the Pen Tool, the pointer clicks four points around the dancer, drags once to pull out curve handles, then clicks the first point and the outline closes"></video>
+<figcaption>1 — Pen Tool. 2 — Click the first point to close the outline.</figcaption>
+</figure>
 
 All drawing happens in the Preview while the **Masks** tab in **Properties** is open. Points can lie outside the picture, in the grey area around it.
 
@@ -20,7 +23,10 @@ The tools sit at the top of the Masks tab.
 
 ## Edit in the Preview
 
-<!-- picture pending: kind=doc-clip-operation; shows=editing a rectangle mask: dragging one corner point, dragging one edge with Shift so it snaps straight, then dragging inside the mask to move all of it; callouts=1 Points, 2 Edges, 3 The whole mask; state=a stage clip selected, Properties → Masks open, one Rectangle Mask, feather 0; caption=1 — Points: drag one. 2 — Edges: Shift keeps one straight. 3 — The whole mask: drag inside to move it. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/masks/clips/masks-rect-edit.mp4" poster="assets/masks/clips/masks-rect-edit.webp" width="1280" height="564" autoplay muted loop playsinline preload="none" aria-label="Screen recording: on a rectangle mask around the dancer, the pointer drags one corner point so one side leans, drags that side with Shift and it stands straight again, then drags inside the mask and the whole mask moves"></video>
+<figcaption>1 — Points: drag one. 2 — Edges: Shift keeps one straight. 3 — The whole mask: drag inside to move it.</figcaption>
+</figure>
 
 **Points** – click a point to select it, drag to move it. Drag one of several selected points to move them all. **Ctrl** (**Cmd** on a Mac) while dragging a point scales the whole shape around its middle; ellipses stay ellipses and rectangles stay rectangles. Add **Shift** to scale only along one direction.
 

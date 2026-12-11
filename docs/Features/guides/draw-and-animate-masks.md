@@ -26,7 +26,10 @@ Put the shot on a track above a dark clip or a background, so you see what the m
 
 Click **Draw Ellipse**, or press **E**, and drag an oval around the performer in the Preview. Outside the oval the clip is now see-through.
 
-<!-- picture pending: kind=doc-clip-operation; shows=dragging an ellipse around the dancer in the Preview; the background shows outside it as soon as the mouse is released; callouts=; state=same project, Masks tab open, Draw Ellipse active; caption=Drag an oval around the performer. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/masks/clips/guide-masks-draw-ellipse.mp4" poster="../assets/masks/clips/guide-masks-draw-ellipse.webp" width="1280" height="564" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer drags an oval around the dancer in the Preview; when it lets go, the dark background shows outside the oval"></video>
+<figcaption>Drag an oval around the performer.</figcaption>
+</figure>
 
 ## 3. Soften the edge
 
