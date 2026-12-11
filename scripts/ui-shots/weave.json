@@ -1,0 +1,138 @@
+{
+ "out": "docs/Features/assets/weave",
+ "shots": [
+  {
+   "name": "weave-effect-presets",
+   "viewport": {
+    "width": 1600,
+    "height": 1000
+   },
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "blank": true,
+      "start": 0,
+      "duration": 8,
+      "name": "Blank"
+     },
+     "as": "blank"
+    },
+    {
+     "tool": "focusNodeGraph",
+     "args": {
+      "clipId": "$blank.clipId"
+     }
+    },
+    {
+     "wait": "role:button:Effect presets",
+     "timeout": 45000
+    },
+    {
+     "click": "role:button:Effect presets"
+    },
+    {
+     "wait": "Weave presets"
+    }
+   ],
+   "crop": "panel:Nodes",
+   "marks": [
+    {
+     "target": "role:button:Effect presets",
+     "label": "Effect presets: opens the library",
+     "from": "below"
+    },
+    {
+     "target": "Weave presets",
+     "label": "Weave presets: the built-in setups"
+    },
+    {
+     "target": "aria:Add Four-Yarn Knit Ring",
+     "label": "Add copy: puts one on the selected clip"
+    },
+    {
+     "target": "Save effect copy",
+     "label": "Save effect copy: keeps your own version",
+     "from": "below"
+    }
+   ],
+   "alt": "The Nodes tab with Effect presets open: Save a copy at the top, the Weave presets section with Four-Yarn Knit Ring, Endless Knit Band, Wave Strands and Jellyfish — Video Reconstruction, each with an Add copy button, and Saved effects below",
+   "caption": "1 — Effect presets: opens the library. 2 — Weave presets: the built-in setups. 3 — Add copy: puts one on the selected clip. 4 — Save effect copy: keeps your own version."
+  },
+  {
+   "name": "weave-jellyfish-card",
+   "viewport": {
+    "width": 1600,
+    "height": 2300
+   },
+   "steps": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "blank": true,
+      "start": 0,
+      "duration": 8,
+      "name": "Blank"
+     },
+     "as": "blank"
+    },
+    {
+     "tool": "focusNodeGraph",
+     "args": {
+      "clipId": "$blank.clipId"
+     }
+    },
+    {
+     "wait": "role:button:Effect presets",
+     "timeout": 45000
+    },
+    {
+     "click": "role:button:Effect presets"
+    },
+    {
+     "click": "aria:Add Jellyfish — Video Reconstruction"
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "click": "panel:Properties >> contains:Effects"
+    },
+    {
+     "wait": "row:Yarn Circulation (turns/s)"
+    }
+   ],
+   "crop": [
+    "panel:Properties >> Transform",
+    "panel:Properties >> contains:This Weave runs its own graph"
+   ],
+   "marks": [
+    {
+     "target": "row:Yarn Circulation (turns/s)",
+     "label": "Yarn Circulation: the yarn's travel through the face"
+    },
+    {
+     "target": "row:Tail Inset",
+     "label": "Tail Inset: draws the loops in"
+    },
+    {
+     "target": "row:Pulse Strength",
+     "label": "Pulse Strength"
+    },
+    {
+     "target": "row:Curl Strength",
+     "label": "Curl Strength"
+    },
+    {
+     "target": "row:Return Length",
+     "label": "Return Length: stretches the loops"
+    }
+   ],
+   "alt": "The Effects tab with the Weave card of the Jellyfish — Video Reconstruction preset: the sections Closed Knit Body, Loose Returns, Tail Shape, Return Curls, Soft Head & Yarn Motion, Return Length, Handmade, Jellyfish Pulse and a second Return Curls, each with its slider rows, and a note under the card that this Weave runs its own graph",
+   "caption": "1 — Yarn Circulation: the yarn's travel through the face. 2 — Tail Inset: draws the loops in. 3 — Pulse Strength. 4 — Curl Strength. 5 — Return Length: stretches the loops.",
+   "layout": "float",
+   "pad": 10,
+   "gutter": 70
+  }
+ ]
+}

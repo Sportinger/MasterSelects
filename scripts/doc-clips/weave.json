@@ -1,0 +1,180 @@
+{
+ "out": "docs/Features/assets/weave",
+ "clips": [
+  {
+   "name": "weave-look-trefoil",
+   "kind": "loop",
+   "at": 3,
+   "setup": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "blank": true,
+      "start": 0,
+      "duration": 8,
+      "name": "Blank"
+     },
+     "as": "blank"
+    },
+    {
+     "tool": "addEffect",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectType": "weave",
+      "params": {
+       "color": "#c8a070"
+      }
+     },
+     "as": "fx"
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "add",
+      "operatorId": "geometry.knot",
+      "nodeId": "knot",
+      "params": {
+       "shape": "trefoil"
+      }
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "connect",
+      "fromNodeId": "knot",
+      "toNodeId": "yarn",
+      "toPortId": "curves"
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "disconnect",
+      "edgeId": "yarn-radius-value-yarn-radius"
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "set",
+      "nodeId": "yarn",
+      "parameter": "radius",
+      "value": 0.05
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "connect",
+      "fromNodeId": "fiber",
+      "toNodeId": "render",
+      "toPortId": "curves"
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "set",
+      "nodeId": "flyaways",
+      "parameter": "density",
+      "value": 8
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "set",
+      "nodeId": "fiber",
+      "parameter": "preset",
+      "value": "wool"
+     }
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "set",
+      "nodeId": "render",
+      "parameter": "antialiasing",
+      "value": "analytic"
+     }
+    }
+   ],
+   "crop": [
+    560,
+    200,
+    800,
+    760
+   ],
+   "width": 800,
+   "layout": "single",
+   "alt": "A trefoil knot of thick tan wool on black: three plies twisted from fine fibres, with stray loops and free ends standing off the yarn",
+   "caption": "One knot, three plies of fibres with flyaways, Wool, Analytic."
+  },
+  {
+   "name": "weave-look-antialiasing",
+   "kind": "loop",
+   "at": 6,
+   "layout": "compare",
+   "setup": [
+    {
+     "tool": "createSolidClip",
+     "args": {
+      "blank": true,
+      "start": 0,
+      "duration": 8,
+      "name": "Blank"
+     },
+     "as": "blank"
+    },
+    {
+     "tool": "addEffect",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectType": "weave",
+      "params": {}
+     },
+     "as": "fx"
+    },
+    {
+     "tool": "editOperatorGraph",
+     "args": {
+      "clipId": "$blank.clipId",
+      "effectId": "$fx.effectId",
+      "action": "set",
+      "nodeId": "render",
+      "parameter": "antialiasing",
+      "value": "analytic"
+     },
+     "part": "analytic"
+    }
+   ],
+   "without": "analytic",
+   "crop": [
+    860,
+    470,
+    140,
+    105
+   ],
+   "width": 960,
+   "alt": "The middle of the default woven sheet at four times its size: left with Hashed antialiasing, the fibre edges jagged and stepped; right with Analytic, the same fibres with smooth edges",
+   "caption": "Left: Hashed. Right: Analytic."
+  }
+ ]
+}

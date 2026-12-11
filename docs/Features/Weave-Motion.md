@@ -2,7 +2,10 @@
 
 These nodes make the threads of a [Weave](./Weave.md) graph move: pull them in one by one, let them wander, send yarn round a closed path, keep them from crossing, or hang them on cloth in the wind. All of them run in the time of the clip, so scrubbing and export show the same frame for the same moment.
 
-<!-- picture pending: kind=doc-clip-loop; shows=the default Woven Cloth weaving itself in on black: warps then wefts pulled in behind a lifted tip, then billowing in the wind; callouts=none; state=Weave effect at its defaults on a black Blank Clip, 6 s from the clip start; caption=Thread Along pulls the threads in, Cloth Sheet and Surface Bind hang them in the wind. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/effects/clips/weave.mp4" poster="assets/effects/clips/weave.webp" width="960" height="540" autoplay muted loop playsinline preload="none" aria-label="The Weave effect at its defaults on black: grey wool threads are pulled in one by one, first the upright warps, then the wefts row by row, until the woven sheet hangs and moves in a light wind"></video>
+<figcaption>Thread Along pulls the threads in, Cloth Sheet and Surface Bind hang them in the wind.</figcaption>
+</figure>
 
 **Tip:** most motion starts from a clock. **Clip Time** gives the seconds since the clip started; multiply it to set a speed, as the Weave effect does for **Weave Speed**.
 

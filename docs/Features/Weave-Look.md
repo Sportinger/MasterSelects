@@ -2,7 +2,12 @@
 
 The last nodes of a [Weave](./Weave.md) graph decide what the threads look like: how thick they are, how many plies and fibres they twist from, which hairs stray off, what material they are made of, and how they are drawn into the 3D scene.
 
-<!-- picture pending: kind=doc-clip-loop; shows=a slowly turning trefoil knot of thick yarn in close-up, three plies twisted from fibres, stray loops and free ends, lit from the upper left with a soft shadow inside the knot; callouts=none; state=Knot (Trefoil) → Yarn Profile (Radius 0.05) → Flyaways (Density 8) → Fiber Material (Wool, Color #c8a070) → Strand Render (Analytic) on a black Blank Clip, camera close; caption=One knot, three plies of fibres with flyaways, Wool, Analytic. -->
+<figure class="docs-shot">
+
+![A trefoil knot of thick tan wool on black: three plies twisted from fine fibres, with stray loops and free ends standing off the yarn](assets/weave/weave-look-trefoil.webp)
+
+<figcaption>One knot, three plies of fibres with flyaways, Wool, Analytic.</figcaption>
+</figure>
 
 The usual chain ends: … → **Yarn Profile** → **Flyaways** → **Fiber Material** → **Strand Render** → **Scene Output**. Only Strand Render is needed: without the others the curves are drawn as single thin strands.
 
@@ -86,7 +91,12 @@ Draws the curves into the shared 3D scene.
 
 Its **Color** input takes a colour per point (red, green and blue from 0 to 1) instead of one colour. With **Curve Info** you can make gradients along the yarn or alternate colours per thread; the colour travels with the yarn and is shared by its plies, fibres and flyaways.
 
-<!-- picture pending: kind=compare; shows=the same woven sheet with Antialiasing Hashed left and Analytic right, enlarged so single fibres are visible; callouts=none; state=Weave effect defaults, paused at 6 s, preview at 100 %, enlarged crop of the sheet's middle; caption=Left: Hashed. Right: Analytic. -->
+<figure class="docs-shot docs-compare">
+
+![The middle of the default woven sheet at four times its size: left with Hashed antialiasing, the fibre edges jagged and stepped; right with Analytic, the same fibres with smooth edges](assets/weave/weave-look-antialiasing.webp)
+
+<figcaption>Left: Hashed. Right: Analytic.</figcaption>
+</figure>
 
 ## Light and shadow
 
