@@ -10,6 +10,7 @@ import { PhoneSheet } from './PhoneSheet';
 import { PhoneSheetIdContext } from './phoneSheetContext';
 import { PHONE_SHEET_REGISTRY, isPhoneSheetId } from './phoneSheetRegistry';
 import { t } from '../../../i18n';
+import { noteCaughtEditRejection } from '../../../services/editRejection';
 
 const log = Logger.create('PhoneSheetHost');
 
@@ -52,8 +53,12 @@ export function PhoneSheetHost() {
   }, [activeSheet, known, showToast, closeSheet]);
 
   const handleError = (error: Error) => {
-    log.error('Sheet failed', { activeSheet, error });
-    showToast(t('Could not open this sheet: {error}', { error: error.message }), 'error');
+    // A read-only tab refusing an edit is expected (3.4.3: the assistant sheet's first write was reported as
+    // "Sheet failed"): the read-only notice says why, and the log keeps a warning instead of an error.
+    if (!noteCaughtEditRejection(error, (message, data) => log.warn(message, { activeSheet, ...(data as object) }))) {
+      log.error(`Sheet failed: ${error.message}`, { activeSheet, error });
+      showToast(t('Could not open this sheet: {error}', { error: t(error.message) }), 'error');
+    }
     closeSheet();
   };
 
