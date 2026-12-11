@@ -17,7 +17,10 @@ Pause playback and **double-click** a caption word in the preview. The word open
 
 The correction goes into the transcript itself: every piece of the same clip shows it, and the word keeps its time. Words in the **Transcript** list under **Properties → Captions** are edited the same way.
 
-<!-- picture pending: kind=doc-clip-operation; shows=double-clicking the word "there" in a paused caption, typing "their", pressing Enter, the caption repainting; callouts=; state=paused on a caption with a misheard word; caption=Double-click a word in the preview, type, Enter. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/text/caption-word-edit.mp4" poster="assets/text/caption-word-edit.webp" width="1280" height="1066" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the caption We sang there songs until the very end. sits over the paused dancer; the pointer double-clicks the word there, a small field opens on it, their is typed, Enter is pressed and the caption repaints as We sang their songs"></video>
+<figcaption>Double-click a word in the preview, type, Enter.</figcaption>
+</figure>
 
 ## Options
 

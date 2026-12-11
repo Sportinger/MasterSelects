@@ -594,31 +594,30 @@
    "start": "preview:0.6,0.5",
    "steps": [
     {
-     "pause": 600
+     "pause": 400
     },
     {
      "dblclick": "preview:0.41,0.814"
     },
     {
-     "pause": 700
+     "pause": 600
     },
     {
      "type": "their"
     },
     {
-     "pause": 500
+     "pause": 400
     },
     {
      "key": "Enter",
      "label": "Enter"
     },
     {
-     "pause": 1500
+     "pause": 1300
     }
    ],
    "alt": "Screen recording: the caption We sang there songs until the very end. sits over the paused dancer; the pointer double-clicks the word there, a small field opens on it, their is typed, Enter is pressed and the caption repaints as We sang their songs",
-   "caption": "Double-click a word in the preview, type, Enter.",
-   "blocked": "Product bug K22: the preview word field selects its whole text again after every keystroke (CaptionWordPreviewEditor focus effect runs on each draft change), so typing their saves only r."
+   "caption": "Double-click a word in the preview, type, Enter."
   },
   {
    "name": "rive-states",
