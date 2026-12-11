@@ -6,7 +6,10 @@ You need a film with a voice clip and a music clip on two audio tracks.
 
 ## 1. Fade the music in and out
 
-<!-- picture pending: kind=doc-clip-operation; shows=the pointer drags the yellow handle at the top left corner of a music clip inward, then the right one; callouts=1 Fade handle, 2 Fade curve; state=music clip on an audio track, Select tool; caption=1 — Fade handle: drag it into the clip. 2 — Fade curve: the level over time. -->
+<figure class="docs-shot docs-clip">
+<video src="../assets/audio/clips/drag-fade-handles.mp4" poster="../assets/audio/clips/drag-fade-handles.webp" width="1280" height="182" autoplay muted loop playsinline preload="none" aria-label="Screen recording: the pointer moves onto a music clip, the yellow fade handles appear in its top corners; it drags the left one into the clip, then the right one, and the fade curves show on the waveform"></video>
+<figcaption>1 — Fade handle: drag it into the clip. 2 — Fade curve: the level over time.</figcaption>
+</figure>
 
 With the Select tool, point at the music clip (zoom in on a short one). A small yellow **Fade handle** shows at each top corner. Drag the left one into the clip for a fade-in, the right one for a fade-out. The **Fade curve** on the clip shows the level over time. The fade runs up to the clip's normal level, so set the level of the music in the next step, with the track.
 
