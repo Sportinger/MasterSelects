@@ -1,0 +1,107 @@
+{
+  "out": "docs/Features/assets/slot-grid",
+  "page": "Slot-Grid.md",
+  "clips": [
+    {
+      "name": "slot-crossfade",
+      "kind": "operation",
+      "setup": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Harbour",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 10
+            }
+          ],
+          "as": "harbour"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$harbour.id"
+          }
+        },
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Street",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 10
+            }
+          ],
+          "as": "street"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$street.id"
+          }
+        },
+        {
+          "place": "neon_rain_street.jpg",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "script": "const m0 = docShot.stores.media.getState(); const main = m0.compositions.find(c => c.name !== 'Harbour' && c.name !== 'Street'); m0.setActiveComposition?.(main.id); for (let i = 0; ; i++) { try { const m = docShot.stores.media.getState(); const by = n => m.compositions.find(c => c.name === n); m.moveSlot(main.id, 0); m.moveSlot(by('Harbour').id, 1); m.moveSlot(by('Street').id, 2); for (const comp of [main, by('Harbour'), by('Street')]) m.updateSlotClipSettings(comp.id, comp.duration ?? 10, { transitionTime: 1 }); break; } catch (error) { if (i > 100 || !/being activated/.test(String(error?.message))) throw error; await new Promise(r => setTimeout(r, 200)); } } const { useSlotGridPanelStore } = await docShot.importApp('/src/stores/slotGridPanelStore.ts'); useSlotGridPanelStore.getState().setSlotPreviewSource('program');"
+        },
+        {
+          "click": "aria:Slot Grid View"
+        },
+        {
+          "wait": "slot:A1"
+        }
+      ],
+      "properties": false,
+      "viewport": {
+        "width": 1600,
+        "height": 900
+      },
+      "panels": [
+        "preview-group",
+        "timeline-group"
+      ],
+      "start": "preview:0.5,0.5",
+      "steps": [
+        {
+          "click": "slot:A1"
+        },
+        {
+          "pause": 1800
+        },
+        {
+          "click": "slot:A2"
+        },
+        {
+          "pause": 1800
+        },
+        {
+          "click": "slot:A4"
+        },
+        {
+          "pause": 1600
+        }
+      ],
+      "alt": "The Slot Grid below the preview: the pointer clicks the first slot of row A and the preview shows the dancer, clicks the second slot and the picture crossfades to the harbour, then clicks an empty slot and the picture fades to black",
+      "caption": "Click a slot to play it, click another in the same row to crossfade, click an empty slot to fade the layer out.",
+      "poster": 2.4
+    }
+  ]
+}

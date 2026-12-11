@@ -1,0 +1,284 @@
+{
+  "out": "docs/Features/assets/slot-grid",
+  "page": "Slot-Grid.md",
+  "shots": [
+    {
+      "name": "slot-grid-view",
+      "viewport": {
+        "width": 1600,
+        "height": 1100
+      },
+      "media": [
+        "dancer_stage_motion.mp4",
+        "harbor_town.jpg",
+        "neon_rain_street.jpg",
+        "opera_house_dolly.mp4",
+        "title_act_one.png",
+        "dancer_stage.jpg"
+      ],
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Harbour",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 10
+            }
+          ],
+          "as": "harbour"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$harbour.id"
+          }
+        },
+        {
+          "place": "harbor_town.jpg",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Street",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 10
+            }
+          ],
+          "as": "street"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$street.id"
+          }
+        },
+        {
+          "place": "neon_rain_street.jpg",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Opera",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 6
+            }
+          ],
+          "as": "opera"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$opera.id"
+          }
+        },
+        {
+          "place": "opera_house_dolly.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Title",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 10
+            }
+          ],
+          "as": "title"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$title.id"
+          }
+        },
+        {
+          "place": "title_act_one.png",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "store": "media",
+          "call": "createComposition",
+          "args": [
+            "Stage",
+            {
+              "width": 1920,
+              "height": 1080,
+              "duration": 10
+            }
+          ],
+          "as": "stage"
+        },
+        {
+          "tool": "openComposition",
+          "args": {
+            "compositionId": "$stage.id"
+          }
+        },
+        {
+          "place": "dancer_stage.jpg",
+          "start": 0,
+          "duration": 10
+        },
+        {
+          "script": "const m0 = docShot.stores.media.getState(); const main = m0.compositions.find(c => ![\"Harbour\", \"Street\", \"Opera\", \"Title\", \"Stage\"].includes(c.name)); for (let i = 0; ; i++) { try { const m = docShot.stores.media.getState(); const by = n => m.compositions.find(c => c.name === n); m.moveSlot(main.id, 0); m.moveSlot(by('Harbour').id, 1); m.moveSlot(by('Street').id, 2); m.moveSlot(by('Opera').id, 12); m.moveSlot(by('Title').id, 13); m.moveSlot(by('Stage').id, 14); break; } catch (error) { if (i > 100 || !/being activated/.test(String(error?.message))) throw error; await new Promise(r => setTimeout(r, 200)); } } const { useSlotGridPanelStore } = await docShot.importApp('/src/stores/slotGridPanelStore.ts'); useSlotGridPanelStore.getState().setSlotPreviewSource('program');"
+        },
+        {
+          "click": "aria:Slot Grid View"
+        },
+        {
+          "wait": "slot:A1"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => /timeline|slot/.test(p.type)) : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'vertical' && !has(n.children[1 - side])) { d.setSplitRatio(n.id, side === 1 ? 0.5 : 1 - 0.5); break; } n = n.children[side]; }"
+        },
+        {
+          "click": "slot:A1"
+        },
+        {
+          "wait": "panel:Properties >> Transport"
+        },
+        {
+          "hover": "@5,5"
+        }
+      ],
+      "crop": "css:.slot-grid-panel",
+      "marks": [
+        {
+          "target": "aria:Show Timeline",
+          "from": "below",
+          "reach": 400,
+          "label": "Slot Grid View"
+        },
+        {
+          "target": "aria:Slot decks",
+          "from": "right",
+          "label": "Deck tabs"
+        },
+        {
+          "target": "aria:Preview in the slot view",
+          "from": "left",
+          "label": "Preview"
+        },
+        {
+          "target": "aria:Layer C opacity",
+          "from": "right",
+          "label": "Layer fader"
+        },
+        {
+          "target": "title:Activate column 6",
+          "from": "below",
+          "label": "Column number"
+        }
+      ],
+      "alt": "The Timeline panel in the Slot Grid view: Deck 1 with three compositions in row A and three in row B, the first slot of row A playing; the bar at the top holds the timeline button, the deck tabs and Preview, the layer faders sit at the left and the column numbers on top",
+      "caption": "1 — Slot Grid View: switches between timeline and grid. 2 — Deck tabs: pages of 4 × 12 slots. 3 — Preview: what the preview shows. 4 — Layer fader: the opacity of its row. 5 — Column number: launches the whole column.",
+      "pad": 0
+    },
+    {
+      "name": "slot-clip-tab",
+      "viewport": {
+        "width": 1600,
+        "height": 1120
+      },
+      "media": [
+        "dancer_stage_motion.mp4",
+        "test_music_chords.mp3"
+      ],
+      "steps": [
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 0,
+          "duration": 6
+        },
+        {
+          "place": "dancer_stage_motion.mp4",
+          "start": 6,
+          "duration": 2
+        },
+        {
+          "place": "test_music_chords.mp3",
+          "start": 0,
+          "duration": 8
+        },
+        {
+          "script": "const m = docShot.stores.media.getState(); const main = m.compositions[0]; for (let i = 0; ; i++) { try { const s = docShot.stores.media.getState(); s.updateComposition(main.id, { duration: 8 }); s.moveSlot(main.id, 0); s.updateSlotClipSettings(main.id, 8, { trimIn: 1, trimOut: 6, endBehavior: 'loop', transitionTime: 1 }); break; } catch (error) { if (i > 100 || !/being activated/.test(String(error?.message))) throw error; await new Promise(r => setTimeout(r, 200)); } }"
+        },
+        {
+          "click": "aria:Slot Grid View"
+        },
+        {
+          "wait": "slot:A1"
+        },
+        {
+          "click": "slot:A1"
+        },
+        {
+          "wait": "panel:Properties >> Transport"
+        },
+        {
+          "script": "const d = docShot.stores.dock.getState(); const has = (n) => n.kind === 'tab-group' ? n.panels.some(p => /timeline|slot/.test(p.type)) : has(n.children[0]) || has(n.children[1]); let n = d.layout.root; while (n && n.kind === 'split') { const side = has(n.children[0]) ? 0 : 1; if (n.direction === 'vertical' && !has(n.children[1 - side])) { d.setSplitRatio(n.id, side === 1 ? 0.9 : 1 - 0.9); break; } n = n.children[side]; }"
+        },
+        {
+          "wait": "panel:Properties >> Knobs"
+        },
+        {
+          "hover": "@5,5"
+        },
+        {
+          "waitGone": "Crossfade in",
+          "timeout": 10000
+        }
+      ],
+      "crop": "panel:Properties",
+      "gutter": 70,
+      "layout": "float",
+      "marks": [
+        {
+          "target": "panel:Properties >> Transport",
+          "label": "Transport"
+        },
+        {
+          "target": "panel:Properties >> Range",
+          "label": "Range"
+        },
+        {
+          "target": "panel:Properties >> End",
+          "label": "End"
+        },
+        {
+          "target": "panel:Properties >> Crossfade",
+          "label": "Crossfade"
+        },
+        {
+          "target": "panel:Properties >> Knobs",
+          "label": "Knobs"
+        }
+      ],
+      "alt": "The Slot Clip tab of the playing slot A1 in Properties: Transport with Restart, Pause and Stop, Range with In at 1 s and Out at 6 s over the composition, End set to Loop, Crossfade at 1.00 s and the Knobs section",
+      "caption": "1 — Transport: launch, pause and stop the slot. 2 — Range: the part of the composition the slot plays. 3 — End: what happens at Out. 4 — Crossfade: the fade time on its layer. 5 — Knobs: the MIDI knobs of this slot."
+    }
+  ]
+}

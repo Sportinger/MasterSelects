@@ -14,7 +14,29 @@ The Slot Grid turns your compositions into cues you launch live. Each slot holds
 
 ## The grid
 
-<!-- picture pending: kind=editor-shot; shows=the Timeline panel switched to the Slot Grid with filled slots in rows A and B, one slot playing; callouts=1 Slot Grid View, 2 Deck tabs, 3 Preview, 4 Layer fader, 5 Column number; state=a project with six short compositions dragged into rows A and B of Deck 1, slot A1 playing, the Timeline panel in the slot view; caption=1 — Slot Grid View: switches between timeline and grid. 2 — Deck tabs: pages of 4 × 12 slots. 3 — Preview: what the preview shows. 4 — Layer fader: the opacity of row A. 5 — Column number: launches the whole column. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Timeline panel in the Slot Grid view: Deck 1 with three compositions in row A and three in row B, the first slot of row A playing; the bar at the top holds the timeline button, the deck tabs and Preview, the layer faders sit at the left and the column numbers on top](assets/slot-grid/slot-grid-view.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 364" aria-hidden="true" focusable="false">
+<defs><marker id="slot-grid-view-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 342 L13 34" marker-end="url(#slot-grid-view-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="342" r="18" /><text x="22" y="342" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M216 22 L132 22" marker-end="url(#slot-grid-view-arrow)" />
+<circle class="docs-shot-number" cx="216" cy="22" r="18" /><text x="216" y="22" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M862 22 L946 22" marker-end="url(#slot-grid-view-arrow)" />
+<circle class="docs-shot-number" cx="862" cy="22" r="18" /><text x="862" y="22" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M112 228 L28 228" marker-end="url(#slot-grid-view-arrow)" />
+<circle class="docs-shot-number" cx="112" cy="228" r="18" /><text x="112" y="228" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M403 138 L403 54" marker-end="url(#slot-grid-view-arrow)" />
+<circle class="docs-shot-number" cx="403" cy="138" r="18" /><text x="403" y="138" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Slot Grid View: switches between timeline and grid. 2 — Deck tabs: pages of 4 × 12 slots. 3 — Preview: what the preview shows. 4 — Layer fader: the opacity of its row. 5 — Column number: launches the whole column.</figcaption>
+</figure>
 
 The four rows are four layers, **A** to **D**. Row **A** is the top layer, **D** the bottom one. Slots of different rows play at the same time, stacked like tracks; slots of the same row replace each other.
 
@@ -52,7 +74,10 @@ Each filled slot shows a small picture of its timeline and, while it plays, its 
 
 When you edit a composition that plays in a slot, the edited version takes over on its layer as soon as it has loaded.
 
-<!-- picture pending: kind=doc-clip-operation; shows=the pointer clicks slot A1, then A2 in the same row, the preview fades from one to the other, then the pointer clicks an empty slot in row A and the layer fades out; callouts=none; state=Slot Grid with three filled slots in row A, crossfade 1 s, Preview set to Slot program, panels Timeline and Preview in the crop; caption=Click a slot to play it, click another in the same row to crossfade, click an empty slot to fade the layer out. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/slot-grid/slot-crossfade.mp4" poster="assets/slot-grid/slot-crossfade.webp" width="1280" height="668" autoplay muted loop playsinline preload="none" aria-label="The Slot Grid below the preview: the pointer clicks the first slot of row A and the preview shows the dancer, clicks the second slot and the picture crossfades to the harbour, then clicks an empty slot and the picture fades to black"></video>
+<figcaption>Click a slot to play it, click another in the same row to crossfade, click an empty slot to fade the layer out.</figcaption>
+</figure>
 
 ### Crossfades
 
@@ -94,7 +119,29 @@ Open the grid once before the show, so the slots read **Wa**. At most eight slot
 
 ## The Slot Clip tab
 
-<!-- picture pending: kind=editor-shot; shows=the Slot Clip tab of a playing slot in Properties; callouts=1 Transport, 2 Range, 3 End, 4 Crossfade, 5 Knobs; state=slot A1 playing and selected, its composition 8 s long with a video and an audio track, In at 1 s, Out at 6 s, End on Loop, Crossfade 1 s, one MIDI knob learned for this slot; caption=1 — Transport: launch, pause and stop the slot. 2 — Range: the part of the composition the slot plays. 3 — End: what happens at Out. 4 — Crossfade: the fade time on its layer. 5 — Knobs: the MIDI knobs of this slot. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Slot Clip tab of the playing slot A1 in Properties: Transport with Restart, Pause and Stop, Range with In at 1 s and Out at 6 s over the composition, End set to Loop, Crossfade at 1.00 s and the Knobs section](assets/slot-grid/slot-clip-tab.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 1357" aria-hidden="true" focusable="false">
+<defs><marker id="slot-clip-tab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M43 265 L127 265" marker-end="url(#slot-clip-tab-arrow)" />
+<circle class="docs-shot-number" cx="43" cy="265" r="18" /><text x="43" y="265" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M43 392 L127 392" marker-end="url(#slot-clip-tab-arrow)" />
+<circle class="docs-shot-number" cx="43" cy="392" r="18" /><text x="43" y="392" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M43 839 L127 839" marker-end="url(#slot-clip-tab-arrow)" />
+<circle class="docs-shot-number" cx="43" cy="839" r="18" /><text x="43" y="839" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M105 1077 L189 1077" marker-end="url(#slot-clip-tab-arrow)" />
+<circle class="docs-shot-number" cx="105" cy="1077" r="18" /><text x="105" y="1077" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M55 1177 L139 1177" marker-end="url(#slot-clip-tab-arrow)" />
+<circle class="docs-shot-number" cx="55" cy="1177" r="18" /><text x="55" y="1177" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — Transport: launch, pause and stop the slot. 2 — Range: the part of the composition the slot plays. 3 — End: what happens at Out. 4 — Crossfade: the fade time on its layer. 5 — Knobs: the MIDI knobs of this slot.</figcaption>
+</figure>
 
 Click a filled slot and Properties shows its **Slot Clip** tab. The settings belong to the composition in the slot and are saved with the project. At the top you see the slot's name (`A3`), whether it is **Active** on its layer or only **Loaded**, and its time.
 
