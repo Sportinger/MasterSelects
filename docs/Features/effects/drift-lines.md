@@ -250,7 +250,7 @@ Drift Lines works in four stages, one folder each in the Nodes tab: **Bands** fi
 ## Technical details
 
 - **Size.** Band Size counts pixels of a frame whose shorter side is 1080: a 4K export, a portrait 1080 × 1920 frame, a lower Preview Quality and the thumbnails show the same bands. A band is never thinner than one pixel of the frame; below 2 px Band Size renders as 2. The card says when either happens.
-- **Time.** The wave follows the timeline time: scrubbing, playback and export give the same frame for the same moment, and a paused picture needs no extra rendering. Speed multiplies that time, so a keyframed Speed makes the wave jump, the further into the clip the more. To start the motion on a cue, keyframe Drift instead.
+- **Time.** The wave follows the timeline time: scrubbing, playback and export give the same frame for the same moment, and a paused picture needs no extra rendering. A keyframed Speed moves the wave by the distance it has travelled, so a Speed ramp speeds the wave up or slows it down smoothly instead of making it jump. To start the motion on a cue, keyframe Drift.
 - **Transparency.** Bands carry their transparency with them, so a cut-out figure keeps clean edges. Where a band slides in from the frame edge, the edge pixels stretch.
 - **Saved projects.** A Drift Lines whose node setup you edited keeps its own recipe: its bands count output pixels and its card hides Angle.
 - **More:** [Effect system](../Effect-System.md#drift-lines) · [Node Catalog](../Node-Catalog.md) · [Styles and presets](../Effects.md#styles-and-presets).

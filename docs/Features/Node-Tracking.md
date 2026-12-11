@@ -32,7 +32,7 @@ The dashed cables show where the curves came from. Playback reads the saved curv
 
 The old bake stays in use until the new one has worked.
 
-**Reuse saved depth:** connect **Saved scene depth** from the Source card to **Depth to mesh**. The next bake skips the slow depth step. If the clip or the tracking has changed since, the bake refuses it.
+**Reuse saved depth:** connect **Saved scene depth** from the Source card to **Depth Mesh**. The next bake skips the slow depth step. If the clip or the tracking has changed since, the bake refuses it.
 
 **Reuse tracking:** connect **Face landmarks** from the Source card to smoothing, anchors or the face mesh.
 

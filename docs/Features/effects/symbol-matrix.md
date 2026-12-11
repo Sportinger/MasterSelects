@@ -60,7 +60,7 @@ Pick one in the **Preset** row of the effect card. It sets all controls at once,
 <figcaption>Symbol Matrix with the Shape Shift preset. 1 — Preset: pick a starting point. 2 — Custom Ramp: the signs, here shapes. 3 — Speed: how often they swap. 4 — Roll: how far they may swap. 5 — Twinkle: how deep they breathe.</figcaption>
 </figure>
 
-The Style menu at the top of the card switches to another look of the same engine and keeps your values and keyframes, for example [Glyph Matrix](./glyph-matrix.md), [Matrix Rain](./matrix.md) or [Retro Matrix](./retro-matrix.md). Twinkle belongs to Symbol Matrix: the other looks keep its value for when you switch back.
+The Style menu at the top of the card switches to another look of the same engine, for example [Glyph Matrix](./glyph-matrix.md), [Matrix Rain](./matrix.md) or [Retro Matrix](./retro-matrix.md); values and keyframes of the controls both looks share are kept, the others start fresh. Twinkle belongs to Symbol Matrix: the other looks keep its value for when you switch back.
 
 ### Grid
 

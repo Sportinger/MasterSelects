@@ -43,7 +43,7 @@ Group: [Analog & Glitch](../Effects-Analog.md) · [How to add an effect](../Effe
 <figcaption>The shift: Displacement² × 0.06 × the wave × the envelope of the ribbon.</figcaption>
 </figure>
 
-Ribbon Scan is one flat node graph. Each ribbon has a phase that runs from top to bottom and scrolls with time; **Ribbon Wave** is the sine of that phase, and **Ribbon Envelope** fades the ribbon in over its first 18 % and out over its last 38 %. The first **Multiply** squares Displacement, so the low half of the control stays subtle, and the **Value** of 0.06 sets the largest shift: 6 % of the frame width. How to open it: [The node setup](../Effects.md#the-node-setup).
+Ribbon Scan is one flat node graph. Each ribbon has a phase that runs from top to bottom and scrolls with time; a **Sine** (labelled Ribbon Wave in the picture) makes the wave from that phase, and a **Multiply** (labelled Ribbon Envelope) fades the ribbon in over its first 18 % and out over its last 38 %. The first **Multiply** squares Displacement, so the low half of the control stays subtle, and the **Value** of 0.06 sets the largest shift: 6 % of the frame width. How to open it: [The node setup](../Effects.md#the-node-setup).
 
 **Remix:** for a shift that grows evenly with the slider, unplug input B of the first **Multiply** and plug a **Value** of 1 into it. Then 0.3 pushes 1.8 % of the width instead of 0.54 %.
 

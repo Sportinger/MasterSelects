@@ -37,7 +37,7 @@ Pick one in the **Preset** row of the effect card. A preset builds a whole swarm
 
 **Violet Filaments** – a violet cloud in clusters that fills about half the frame, with long curved filaments and small wire cubes at their tips, brightest where the points crowd. Rich and slow, for a large projection surface.
 
-Under **More swarms** the menu offers four larger scenes, made for a big frame or a camera move rather than for the default picture: **Vortex** (a swirling shell of points), **Shrimp Pullback** (one large shrimp inside a huge swarm, made for a camera move) and two sculptures, Terracotta and Lilac, which are not swarms but a sheet of colour settling in folds inside a lit box.
+Under **More swarms** the menu offers four larger scenes, made for a big frame or a camera move rather than for the default picture: **Vortex** (a swirling shell of points), **Shrimp Pullback** (one large shrimp inside a huge swarm, made for a camera move) and two sculptures, **Terracotta Sculpture** and **Lilac Sculpture**, which are not swarms but a sheet of colour settling in folds inside a lit box.
 
 ## Controls
 

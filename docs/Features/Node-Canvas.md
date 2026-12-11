@@ -41,7 +41,7 @@ A linked video and audio clip share one graph. Click either of them.
 
 ## The inspector
 
-The narrow handle at the right edge shows or hides the inspector, which holds the settings of the selected card. It starts open and stays the way you left it. While it is hidden, **Catalog**, **Effect presets**, the **Animation** area of a card and **Edit transform curves** open it too. Each Nodes tab remembers its own state. On a phone the inspector is a drawer that starts closed.
+The narrow handle at the right edge shows or hides the inspector, which holds the settings of the selected card. It starts open and stays the way you left it. While it is hidden, **Catalog**, **Effect presets** and the **Animation** area of a card open it too. Each Nodes tab remembers its own state. On a phone the inspector is a drawer that starts closed.
 
 Drag a number to change it. Hold Shift for ten times faster, Ctrl for ten times finer.
 

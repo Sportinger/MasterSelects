@@ -12,7 +12,7 @@ Group: [Text & Glyph](../Effects-Glyph.md) · [How to add an effect](../Effects.
 **Use it for:** a digital world or a computer inside the story · a figure that dissolves into data · an alarm or a system failure, in red.
 
 - **Rain Color** – the colour of the code: green, cyan, red or any other.
-- **Trail** – how long the fading tail behind each falling head is, as a share of the gap to the next drop in its column. At 0 only the heads fall, like single sparks; 0.5 gives the classic streaks; at 1 a tail fades out just as the next head arrives, so the columns are almost always lit. The tail fades from the full colour at the head to nothing at its end. 0 to 1, default 0.5.
+- **Trail** – how long the fading tail behind each falling head is.
 - **Speed** – how fast the drops fall.
 - **Background** – how strongly the figure glows behind the code.
 
@@ -144,7 +144,7 @@ Pick one in the **Preset** row of the effect card. It sets all controls at once,
 <figcaption>Trail from 0 to 1 and back.</figcaption>
 </figure>
 
-**Trail** – how long the fading tail behind each falling head is, as a share of the gap to the next drop in its column. At 0 only the heads fall, like single sparks; 0.5 gives the classic streaks; at 1 a tail reaches the next drop, so the columns are never dark. The tail fades from the full colour at the head to nothing at its end. 0 to 1, default 0.5.
+**Trail** – how long the fading tail behind each falling head is, as a share of the gap to the next drop in its column. At 0 only the heads fall, like single sparks; 0.5 gives the classic streaks; at 1 a tail fades out just as the next head arrives, so the columns are almost always lit. The tail fades from the full colour at the head to nothing at its end. 0 to 1, default 0.5.
 
 <div class="docs-float-end"></div>
 

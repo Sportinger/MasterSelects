@@ -37,7 +37,7 @@ A 3D video or image clip has a gold **3D Scene** group:
 
 ## Gaussian splats
 
-[Splat Exploration](./effects/splat-exploration.md) adds branches for points, particles and a wireframe mesh. Forces and mesh materials are nodes of their own. Open the **Particles** group to change how they move. Ready-made parts are under **Node Groups**: Particle System, Splat Cleanup, Splat Rays and Mesh Overlay.
+[Splat Exploration](./effects/splat-exploration.md) adds branches for points, particles and a wireframe mesh. Forces and mesh materials are nodes of their own. Open the **Particles** group to change how they move. Ready-made parts are under **Node Groups**: Particle System, Cleanup, Rays and Mesh Overlay.
 
 **Byp** on a branch switches it off and saves its computing time.
 

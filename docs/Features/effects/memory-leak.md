@@ -71,7 +71,7 @@ The effect card also has controls of its own that this table does not list.
 
 Memory Leak is a small image graph that turns bytes into pixels. **Memory Window** holds the block of
 memory that Block Width, Offset and Per Frame choose. **Multiply** (1) stretches the picture's
-**UV** (0–1 across and down) to the size of that block in memory pixels, **Floor** snaps it to whole
+**UV** (0–1 across and down) to the size of that block in memory pixels (a **Combine Vector**, labelled Memory Size in the picture), **Floor** snaps it to whole
 memory pixels, and **Decode Byte Pixel** (2) reads the bytes there as a colour, as the Bit Depth
 says. After that a **Mix** lays the result over the clip.
 

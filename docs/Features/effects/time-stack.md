@@ -2,7 +2,7 @@
 
 Shows delayed copies of a moving video clip at once, like a long-exposure photo of a dance. One performer leaves a trail, a smear or a chorus of herself.
 
-Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
+Group: [Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
 
 <figure class="docs-shot docs-clip docs-compare docs-shot--float-left">
 <video src="../assets/effects/clips/time-stack.mp4" poster="../assets/effects/clips/time-stack.webp" width="960" height="462" autoplay muted loop playsinline preload="none" aria-label="The dancer turning on a dark stage, original left and with Time Stack right: fainter and fainter copies of her arms, hair and dress fan out behind her as she turns, like a long-exposure photograph"></video>
@@ -63,7 +63,7 @@ Pick one in the **Preset** row of the effect card. It sets Instances, Time offse
 <figcaption>Time Stack with the Chorus preset. 1 — Preset: pick a starting point. 2 — Instances: how many copies. 3 — Time offset: the time between them. 4 — Decay: how much fainter each older copy gets. 5 — Blend mode: how the copies combine.</figcaption>
 </figure>
 
-The line under the rows sums up the stack: how long it reaches back and how much each older copy keeps. When the clip is shorter than that, the card also says how many copies it can show. Instances and Time offset cannot be keyframed: together they decide which frames Time Stack keeps ready. The presets loop above shows them at work: Long Exposure uses 32 instances 0.04 s apart, Chorus 5 instances 0.5 s apart.
+The line under the rows sums up the stack: how long it reaches back and how much each older copy keeps. When the clip is shorter than that, the card also says how many copies it can show. Instances and Time offset cannot be keyframed: together they decide which frames Time Stack keeps ready. The presets loop above shows them at work: Long Exposure uses 32 instances 0.08 s apart, Chorus 5 instances 0.5 s apart.
 
 **Instances** – how many copies Time Stack layers, the current picture included. 1 shows only the current picture; 4–8 give clearly separate figures, 20 a trail, 32 with a small Time offset a smooth smear. More instances reach further back and need more frames in memory. 1 to 32, default 20.
 
