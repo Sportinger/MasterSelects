@@ -67,7 +67,27 @@ The set of keys you work with, your own changes and your own sets: [Keyboard Sho
 
 ## Appearance
 
-<!-- picture pending: kind=editor-shot; shows=the Appearance page of the settings dialog with the theme cards, the Custom card selected and its Color and Brightness sliders, above them the Text and Readability group; callouts=1 Interface text size, 2 Theme, 3 Custom, 4 Color; state=Edit → Settings... → Appearance open, theme Custom, Color 210, Brightness 15, Interface text size 100 %; caption=1 — Interface text size. 2 — Theme: the colour set of the editor. 3 — Custom: your own colour. 4 — Color: the hue of the Custom theme. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The settings dialog on the Appearance page: Text and Readability with Interface text size at 100 %, Interface font and High readability colors, the Touch group, the theme cards Dark, Light, Midnight, System, Crazy You and Custom with Custom selected, and under Customize the Color and Brightness sliders](assets/settings/settings-appearance.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 619" aria-hidden="true" focusable="false">
+<defs><marker id="settings-appearance-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M27 60 L187 60" marker-end="url(#settings-appearance-arrow)" />
+<circle class="docs-shot-number" cx="27" cy="60" r="18" /><text x="27" y="60" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M27 191 L187 191" marker-end="url(#settings-appearance-arrow)" />
+<circle class="docs-shot-number" cx="27" cy="191" r="18" /><text x="27" y="191" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M528 428 L528 422" marker-end="url(#settings-appearance-arrow)" />
+<circle class="docs-shot-number" cx="528" cy="428" r="18" /><text x="528" y="428" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M27 455 L187 455" marker-end="url(#settings-appearance-arrow)" />
+<circle class="docs-shot-number" cx="27" cy="455" r="18" /><text x="27" y="455" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Interface text size. 2 — Theme: the colour set of the editor. 3 — Custom: your own colour. 4 — Color: the hue of the Custom theme.</figcaption>
+</figure>
 
 **Interface Zoom** – zooming the whole page with Ctrl and the scroll wheel is switched off in the editor, so it does not happen by accident. To zoom anyway, hold Ctrl and scroll inside the box on this page.
 
