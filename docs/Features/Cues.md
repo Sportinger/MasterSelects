@@ -4,7 +4,7 @@ Run a show from the timeline. A **Marker** marks a moment, a **Stop Marker** pau
 
 All of it sits in the right-click menu of a marker. MIDI needs a controller, a browser with Web MIDI, and MIDI switched on (see [MIDI control](./MIDI-Control.md)).
 
-<!-- picture pending: kind=editor-shot; shows=the timeline ruler with three markers, the middle one a stop marker, and the right-click menu of a marker open; callouts=1 Marker, 2 Stop Marker, 3 Learn MIDI Note: Play From Marker; state=a composition with markers at 0 s, 12 s (stop marker) and 30 s, the menu of the 30 s marker open with a learned Play From Marker binding listed; caption=1 — Marker: a moment on the timeline. 2 — Stop Marker: amber glow and a striped line; playback pauses here. 3 — Learn MIDI Note: Play From Marker: the next key you press starts playback here. -->
+<!-- picture pending: kind=editor-shot; shows=the timeline ruler with three markers, the middle one a stop marker, and the right-click menu of a marker open; callouts=1 Marker, 2 Stop Marker, 3 Learn MIDI Note: Play From Marker; state=a composition with markers at 0 s, 12 s (stop marker) and 30 s, the menu of the 30 s marker open with a learned Play From Marker binding listed; caption=1 — Marker: a moment on the timeline. 2 — Stop Marker: S on its head, a striped line; playback pauses here. 3 — Learn MIDI Note: Play From Marker: the next key you press starts playback here. -->
 
 ## Try it
 
@@ -43,7 +43,7 @@ Right-click a marker. **Esc** or a click elsewhere closes the menu.
 
 ### Stop Markers
 
-A stop marker pauses playback when the playhead crosses it, also when you play backwards. Its head shows **S** instead of **M**, it glows amber, and its line is striped. The playhead stops exactly on the marker.
+A stop marker pauses playback when the playhead crosses it, also when you play backwards. Its head shows **S** instead of **M** with a faint amber glow, and its line, which shows when the pointer comes near, is striped. The playhead stops exactly on the marker.
 
 Starting playback on a stop marker plays on past it, so the next cue starts where the last one held.
 
