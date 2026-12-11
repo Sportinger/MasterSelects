@@ -32,9 +32,9 @@ import { chromium } from 'playwright';
 /** Software WebGPU or GL: pictures from it show no real preview, so a run stops instead. */
 const SOFTWARE = /llvmpipe|swiftshader|lavapipe|softpipe|software|microsoft basic/i;
 
-/** Chrome switches of every docs browser (no window: gamescope; no sound: --mute-audio). */
+/** Chrome switches of every docs browser (no window: gamescope; no sound: --mute-audio; English dates and numbers: --lang). */
 export const DOC_SHOT_CHROME_ARGS = Object.freeze([
-  '--mute-audio', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-sync',
+  '--mute-audio', '--lang=en-US', '--no-first-run', '--no-default-browser-check', '--password-store=basic', '--disable-sync',
   '--ozone-platform=x11', '--use-gl=angle', '--use-angle=vulkan',
   '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE', '--enable-unsafe-webgpu', '--ignore-gpu-blocklist',
   '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling',
@@ -251,7 +251,7 @@ export async function answerFolderPicker(context, folder = 'docs-shot') {
 export async function docShotPage({ viewport = { width: 1600, height: 900 }, deviceScaleFactor = 1, name, contextOptions = {}, ...launch } = {}) {
   const shot = await launchDocShotBrowser({ name, window: { width: Math.max(viewport.width, 800), height: Math.max(viewport.height, 600) }, ...launch });
   try {
-    const context = await shot.browser.newContext({ viewport, deviceScaleFactor, acceptDownloads: true, ...contextOptions });
+    const context = await shot.browser.newContext({ viewport, deviceScaleFactor, acceptDownloads: true, locale: 'en-US', ...contextOptions });
     await answerFolderPicker(context, name ?? 'docs-shot');
     const page = await context.newPage();
     return { ...shot, context, page };

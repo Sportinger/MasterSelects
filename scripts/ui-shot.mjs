@@ -8,6 +8,8 @@
 //   name      file name (<out>/<name>.webp); file: a repository path instead
 //   viewport  { width, height } CSS px of the editor (default 1600 × 1000); scale: device px per CSS px (default 2)
 //   project   the project name in the title bar (default "My project")
+//   projects  ["Stage Lights", "Interview"]: make these projects, then start at "Choose project" with them as
+//             recent projects and none open (no media then: steps open or create a project themselves)
 //   media     test media imported first (tests/browser/effect-lab footage or images, by file name)
 //   loading   false: take the picture even while it shows a loading text (default: wait for "Building thumbnails",
 //             "Waiting for preview", "Loading…" in the crop to go, up to loadingTimeout ms, 30000, else stop)
@@ -118,7 +120,7 @@ const markOf = (mark) => (typeof mark === 'string' ? { target: mark } : mark);
 
 async function shoot(browser, shot, failDir) {
   const windowSize = viewportOf(shot);
-  const context = await browser.newContext({ viewport: windowSize, deviceScaleFactor: shot.scale ?? 2, acceptDownloads: true });
+  const context = await browser.newContext({ viewport: windowSize, deviceScaleFactor: shot.scale ?? 2, acceptDownloads: true, locale: 'en-US', timezoneId: 'Europe/Berlin' });
   try {
     await prepareContext(context, 'Projects');
     // Page code that runs before the editor loads (e.g. a browser without WebGPU for its notice).
@@ -126,7 +128,7 @@ async function shoot(browser, shot, failDir) {
     const editor = await context.newPage();
     const errors = [];
     editor.on('pageerror', (error) => errors.push(error.message));
-    const ctx = await openProject(editor, { url, name: shot.name, project: shot.project, media: shot.media ?? [], theme: settings.theme, failDir });
+    const ctx = await openProject(editor, { url, name: shot.name, project: shot.project, projects: shot.projects, media: shot.media ?? [], theme: settings.theme, failDir });
     // Without WebGPU the editor shows a notice and no preview: never a picture of that by accident.
     if (!shot.init) {
       const lost = await editor.evaluate(() => /WebGPU (failed|unavailable|is not working)/.test(document.body.innerText));

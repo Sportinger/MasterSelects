@@ -451,6 +451,48 @@ export async function importMedia(page, ctx, names) {
   throw new Error(`${ctx.name}: not imported in 2 min: ${wanted.filter((name) => !ctx.media[path.basename(name)]).join(', ')}`);
 }
 
+/** New project → name → Continue, past the setup dialog and the walkthrough. */
+async function createProject(page, project) {
+  await page.getByRole('button', { name: /New project/ }).click({ timeout: 60000 });
+  await page.locator('form input').first().fill(project);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) await pause(500);
+  // Without the local API the setup dialog can stay up; the editor behind it works.
+  if (await page.locator('.editor-project-backdrop').count()) {
+    await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-dialog { display: none !important; }' });
+  }
+  await page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 8000 }).catch(() => {});
+}
+
+/**
+ * Reloads the editor with no project open, the way a new browser session starts: the remembered last project
+ * (its folder handle in IndexedDB "fsHandles" under lastProject…, its browser-storage name in localStorage) is
+ * forgotten first, the recent-projects list stays.
+ */
+async function reloadWithoutProject(page) {
+  await page.evaluate(async () => {
+    for (const key of Object.keys(localStorage)) {
+      if (/^ms-(opfs-last-project-name|native-last-project-path)/.test(key)) localStorage.removeItem(key);
+    }
+    await new Promise((resolve, reject) => {
+      const open = indexedDB.open('MASterSelectsDB');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        if (!db.objectStoreNames.contains('fsHandles')) { db.close(); resolve(); return; }
+        const store = db.transaction('fsHandles', 'readwrite').objectStore('fsHandles');
+        const keys = store.getAllKeys();
+        keys.onsuccess = () => {
+          for (const key of keys.result) if (String(key).startsWith('lastProject')) store.delete(key);
+          store.transaction.oncomplete = () => { db.close(); resolve(); };
+        };
+        keys.onerror = () => reject(keys.error);
+      };
+    });
+  });
+  await page.reload();
+}
+
 /** The built editor's theme: its persisted settings, written before the page loads again (no store import there). */
 async function buildTheme(page, theme) {
   const shown = () => page.evaluate(() => document.documentElement.dataset.theme);
@@ -477,21 +519,24 @@ const BUILD_ONLY = ['place', 'tool', 'store', 'module', 'layout', 'login', 'them
 // "contains:" target would also find there).
 export const DOC_SHOT_PROJECT = 'My project';
 
-export async function openProject(page, { url, name = 'Docs shot', project = DOC_SHOT_PROJECT, media = [], theme = docShotSettings().theme, failDir } = {}) {
+export async function openProject(page, { url, name = 'Docs shot', project = DOC_SHOT_PROJECT, projects, media = [], theme = docShotSettings().theme, failDir } = {}) {
   const ctx = { name, url: url.replace(/\/$/, ''), media: {}, vars: {}, last: undefined, failDir, theme };
   await page.goto(`${ctx.url}/editor`);
   // A built editor (vite preview) has no window.aiTools and no /src modules: only the UI drives it (see BUILD_ONLY).
   ctx.build = !(await page.evaluate(() => Boolean(document.querySelector('script[src*="/@vite/client"]'))));
   if (ctx.build) await buildTheme(page, theme);
-  await page.getByRole('button', { name: /New project/ }).click({ timeout: 60000 });
-  await page.locator('form input').first().fill(project);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  for (let attempt = 0; attempt < 20 && await page.locator('.editor-project-backdrop').count(); attempt += 1) await pause(500);
-  // Without the local API the setup dialog can stay up; the editor behind it works.
-  if (await page.locator('.editor-project-backdrop').count()) {
-    await page.addStyleTag({ content: '.editor-project-backdrop, .editor-project-dialog { display: none !important; }' });
+  // `projects`: make these projects one after another, then start at "Choose project" with them as recent
+  // projects and none open (the editor reopens the last project on a reload unless it is forgotten).
+  for (const [index, projectName] of (projects?.length ? projects : [project]).entries()) {
+    if (index > 0) await reloadWithoutProject(page);
+    await createProject(page, projectName);
   }
-  await page.getByRole('button', { name: 'End walkthrough' }).click({ timeout: 8000 }).catch(() => {});
+  if (projects?.length) {
+    if (media.length) throw new Error(`${name}: "media" needs an open project; with "projects" the editor starts at Choose project`);
+    await reloadWithoutProject(page);
+    await page.getByRole('heading', { name: 'Choose project' }).waitFor({ timeout: 30000 });
+    ctx.startScreen = true;
+  }
   if (!ctx.build) {
     await page.waitForFunction(() => typeof window.aiTools?.execute === 'function', null, { timeout: 30000 });
     await applyEditorTheme(page, theme);

@@ -456,7 +456,7 @@ not in the timeline below.
 
 ### Editor pictures (ui-shot)
 
-`scripts/ui-shot.mjs <shot list>` takes every other picture of the editor: a panel, a menu, a dialog, the whole window. Each recipe starts a fresh browser and a throwaway project named *My project* (`project` sets another name), runs its steps up to the state the picture shows, then crops and numbers it. There is one list per page or group of pages, in `scripts/ui-shots/<page>.json`. Each picture is written as WebP (at most 200 KB and 1600 px, 2× pixel density by default) to the list's `out` folder, or to the shot's own `file`. The script prints the `<figure>` to paste, and a check picture with the numbers burnt in, the way the page shows them, under `/tmp/docs-shot-<user>/ui-shot-check/<name>.png`. Look at the check picture before the figure goes into a page.
+`scripts/ui-shot.mjs <shot list>` takes every other picture of the editor: a panel, a menu, a dialog, the whole window. Each recipe starts a fresh browser in English (dates and numbers as in `en-US`) and a throwaway project named *My project* (`project` sets another name), runs its steps up to the state the picture shows, then crops and numbers it. There is one list per page or group of pages, in `scripts/ui-shots/<page>.json`. Each picture is written as WebP (at most 200 KB and 1600 px, 2× pixel density by default) to the list's `out` folder, or to the shot's own `file`. The script prints the `<figure>` to paste, and a check picture with the numbers burnt in, the way the page shows them, under `/tmp/docs-shot-<user>/ui-shot-check/<name>.png`. Look at the check picture before the figure goes into a page.
 
 - **Steps** come from `scripts/docShotSteps.mjs`, which the docs clips share. Its header lists them all:
   - Editor state without the pointer:
@@ -473,6 +473,7 @@ not in the timeline below.
   - Importing dismisses the *Copied into project* notice. `login` reloads the editor's account, so the account menu and the AI panels show the login.
   - A step with `"popup": true` (or a size) waits for the window the editor opens during it, such as the Piano Roll or the Score window. The next steps, the crop and the marks then work in that window, and `{ "window": "main" }` goes back. Editor-state steps always run in the editor.
   - A built editor (`--url` of a `vite preview`) shows what users see, without the dev-only parts, but it has no editor tools. There ui-shot works through the UI alone: `import`, `click`, `drag`, `menu`, `key`, `type`, the waits, and `panel` as a click on the panel's tab. `place`, `tool`, `store`, `module`, `layout`, `login` and `theme` stop with a hint, and the theme comes from the editor's saved settings.
+  - `projects` (a recipe field) creates the named projects one after another, then reloads with none open. The editor then shows *Choose project* with them as recent projects, which the editor otherwise skips by reopening the last project.
   - `init` (a recipe field, not a step) runs page code before the editor loads. For example, it can hide `navigator.gpu` for the notice the editor shows without WebGPU.
 - **Targets** name what the page shows:
   - exact visible text, then the aria-label, title or placeholder of that text
