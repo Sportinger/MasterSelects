@@ -7,7 +7,29 @@ Turn photos or a video of an object into a 3D scan, a Gaussian splat, right in t
 
 ## Try it
 
-<!-- picture pending: kind=editor-shot; shows=the 3D Scan panel in the Gaussian Splat tab with a list of source photos, the three workflow steps on the left and the Gaussian splat training section with the Preset list; callouts=1 Gaussian Splat, 2 + Add photos, 3 Solve camera poses locally, 4 Preset, 5 Start GPU training; state=a project with 40 photos of an object added, camera poses solved, training not started, preset Draft; caption=1 — The Gaussian Splat tab. 2 — + Add photos. 3 — Solve camera poses locally. 4 — Preset. 5 — Start GPU training. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The 3D Scan panel in the Gaussian Splat tab: the three workflow steps on the left, a list of source photos taken from a video clip, camera poses solved, and the Gaussian splat training section with the Preset list on Draft](assets/3d/scan-gaussian-splat.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 581" aria-hidden="true" focusable="false">
+<defs><marker id="scan-gaussian-splat-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 31 L106 31" marker-end="url(#scan-gaussian-splat-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="31" r="18" /><text x="22" y="31" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M555 148 L555 64" marker-end="url(#scan-gaussian-splat-arrow)" />
+<circle class="docs-shot-number" cx="555" cy="148" r="18" /><text x="555" y="148" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M39 116 L123 116" marker-end="url(#scan-gaussian-splat-arrow)" />
+<circle class="docs-shot-number" cx="39" cy="116" r="18" /><text x="39" y="116" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M152 388 L236 388" marker-end="url(#scan-gaussian-splat-arrow)" />
+<circle class="docs-shot-number" cx="152" cy="388" r="18" /><text x="152" y="388" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M282 449 L366 449" marker-end="url(#scan-gaussian-splat-arrow)" />
+<circle class="docs-shot-number" cx="282" cy="449" r="18" /><text x="282" y="449" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — The Gaussian Splat tab. 2 — + Add photos. 3 — Camera poses: solved. 4 — Preset. 5 — Start GPU training.</figcaption>
+</figure>
 
 1. Open **View → Panels → 3D Scan**. The **Gaussian Splat** tab is open.
 2. Drop 30 to 100 photos of an object into the panel, or a video of a slow walk around it. **+ Add photos** opens a file dialog instead.

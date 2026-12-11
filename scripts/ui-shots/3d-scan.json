@@ -1,0 +1,91 @@
+{
+ "out": "docs/Features/assets/3d",
+ "shots": [
+  {
+   "name": "scan-gaussian-splat",
+   "media": [
+    "opera_house_dolly.mp4"
+   ],
+   "steps": [
+    {
+     "place": "opera_house_dolly.mp4",
+     "duration": 6
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "3D Scan"
+    },
+    {
+     "wait": "Gaussian Splat",
+     "timeout": 30000
+    },
+    {
+     "dock": {
+      "top-split": 0.2,
+      "center-right-split": 0.48,
+      "root-split": 0.86
+     }
+    },
+    {
+     "wait": "Use timeline clip"
+    },
+    {
+     "click": "Use timeline clip"
+    },
+    {
+     "wait": "css:.scan-photo-list ~ .scan-train-button:not([disabled])",
+     "timeout": 120000
+    },
+    {
+     "click": "css:.scan-photo-list ~ .scan-train-button"
+    },
+    {
+     "wait": "Gaussian splat training",
+     "timeout": 300000
+    }
+   ],
+   "crop": [
+    "css:.three-d-tools-panel",
+    "tab:3D Scan"
+   ],
+   "layout": "float",
+   "marks": [
+    {
+     "target": "Gaussian Splat",
+     "from": "left",
+     "label": "Gaussian Splat"
+    },
+    {
+     "target": "+ Add photos",
+     "from": "below",
+     "label": "+ Add photos"
+    },
+    {
+     "target": "Camera poses",
+     "from": "left",
+     "label": "Camera poses"
+    },
+    {
+     "target": "css:.scan-preset-row span",
+     "from": "left",
+     "label": "Preset"
+    },
+    {
+     "target": "css:.scan-train-button:last-of-type",
+     "from": "left",
+     "label": "Start GPU training"
+    }
+   ],
+   "alt": "The 3D Scan panel in the Gaussian Splat tab: the three workflow steps on the left, a list of source photos taken from a video clip, camera poses solved, and the Gaussian splat training section with the Preset list on Draft",
+   "caption": "1 — The Gaussian Splat tab. 2 — + Add photos. 3 — Camera poses: solved. 4 — Preset. 5 — Start GPU training.",
+   "gutter": 90
+  }
+ ]
+}

@@ -7,7 +7,29 @@ Find out how the camera moved in a video, then use that motion: a 3D camera that
 
 ## Try it
 
-<!-- picture pending: kind=editor-shot; shows=the 3D Scan panel in the Camera Solve tab after a finished solve: Samples and Resolution, the timeline source, the three steps and the two result boxes Create 3D camera and Stabilize source clip; callouts=1 Camera Solve, 2 Samples, 3 Resolution, 4 Solve selected clip, 5 Add camera track; state=a project with a 10 s hand-held video on the timeline, the clip selected, Samples Balanced, Resolution Balanced, solve finished; caption=1 — The Camera Solve tab. 2 — Samples. 3 — Resolution. 4 — Solve selected clip. 5 — Add camera track. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The 3D Scan panel in the Camera Solve tab after a finished solve of a 6 s dolly shot: Samples and Resolution on Balanced, the timeline source with the three steps, 48 poses, the vertical field of view and the length, and the boxes Create 3D camera and Stabilize source clip](assets/3d/camera-solve-result.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 554" aria-hidden="true" focusable="false">
+<defs><marker id="camera-solve-result-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M320 52 L236 52" marker-end="url(#camera-solve-result-arrow)" />
+<circle class="docs-shot-number" cx="320" cy="52" r="18" /><text x="320" y="52" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M22 105 L106 105" marker-end="url(#camera-solve-result-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="105" r="18" /><text x="22" y="105" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M356 22 L356 91" marker-end="url(#camera-solve-result-arrow)" />
+<circle class="docs-shot-number" cx="356" cy="22" r="18" /><text x="356" y="22" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M405 79 L489 79" marker-end="url(#camera-solve-result-arrow)" />
+<circle class="docs-shot-number" cx="405" cy="79" r="18" /><text x="405" y="79" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M199 297 L283 297" marker-end="url(#camera-solve-result-arrow)" />
+<circle class="docs-shot-number" cx="199" cy="297" r="18" /><text x="199" y="297" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>1 — The Camera Solve tab. 2 — Samples. 3 — Resolution. 4 — Solve selected clip. 5 — Add camera track.</figcaption>
+</figure>
 
 1. Select a video clip on the timeline. Choose a shot where the camera moves through a still scene.
 2. Open **View → Panels → 3D Scan** and click the **Camera Solve** tab.
