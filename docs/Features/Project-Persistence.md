@@ -2,7 +2,27 @@
 
 A project holds your timeline, its settings and the history of every change. MasterSelects saves it by itself, a moment after each change.
 
-<!-- picture pending: kind=editor-shot; shows=the Choose project dialog at the start of the editor; callouts=1 New project, 2 Open existing, 3 Import .msproj, 4 Recent project; state=editor just started in Chrome, no project open, two recent projects (one Folder, one Browser local); caption=1 — New project: an empty timeline. 2 — Open existing: a project folder. 3 — Import .msproj: a project file someone sent you. 4 — Recent project: its place and when you last opened it. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Choose project dialog: New project, Open existing and Import .msproj, and below them the recent projects Interview and Stage Lights, both in a folder.](assets/project/start-dialog.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 311" aria-hidden="true" focusable="false">
+<defs><marker id="start-dialog-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 154 L106 154" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="154" r="18" /><text x="22" y="154" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M553 23 L553 107" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="553" cy="23" r="18" /><text x="553" y="23" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M850 286 L850 202" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="850" cy="286" r="18" /><text x="850" y="286" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M22 247 L106 247" marker-end="url(#start-dialog-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="247" r="18" /><text x="22" y="247" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — New project: an empty timeline. 2 — Open existing: a project folder. 3 — Import .msproj: a project file someone sent you. 4 — Recent project: its place and when you last opened it.</figcaption>
+</figure>
 
 ## Try it: your first project
 
