@@ -2,7 +2,23 @@
 
 A proxy is a light copy of a heavy video. With proxies on, scrubbing and dragging through big camera files stays smooth, and the export still uses the originals.
 
-<!-- picture pending: kind=editor-shot; shows=the editor with a 4K clip on the timeline, the Proxy button switched on and reading "Generating 1/3", the Media panel list with the P badge filling up on one video and a finished P on another; callouts=1 Proxy, 2 P badge; state=project open with three 4K videos imported and on the timeline, Proxy just switched on so the first proxy is being made; caption=1 — Proxy: plays from proxies and makes the missing ones. 2 — P badge: this video has its proxy; it fills up while the proxy is made. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Media panel while proxies are made: the first video has a finished green P, the second a P badge filling up, and the Proxy button in the timeline toolbar below reads Generating 2/3](assets/media/proxy-generating.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 666" aria-hidden="true" focusable="false">
+<defs><marker id="proxy-generating-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M568 644 L485 644" marker-end="url(#proxy-generating-arrow)" />
+<circle class="docs-shot-number" cx="568" cy="644" r="18" /><text x="568" y="644" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M374 136 L290 136" marker-end="url(#proxy-generating-arrow)" />
+<circle class="docs-shot-number" cx="374" cy="136" r="18" /><text x="374" y="136" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Proxy: on, making the second of three proxies. 2 — P badge: fills up while its proxy is made.</figcaption>
+</figure>
 
 **Use it for:** 4K or 6K camera files that stutter · long interviews you scrub through a lot · slow laptops.
 

@@ -30,7 +30,23 @@ The same choice is in **Edit → Settings... → General**, under **Preview Reso
 
 A proxy is a small copy of a video that the editor plays instead of the original. Click **Proxy** in the timeline toolbar. The editor makes a proxy for each video, one after another; the **P badge** next to a video in the Media panel list fills up while it works.
 
-<!-- picture pending: kind=editor-shot; shows=the timeline toolbar with Proxy switched on and reading Generating 2/5, and the Media panel with a P badge filling up; callouts=1 Proxy, 2 P badge; state=a project with five camera clips, proxies being made; caption=1 — Proxy: on, making the second of five proxies. 2 — P badge: fills up while its proxy is made. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Media panel while proxies are made: the first video has a finished green P, the second a P badge filling up, and the Proxy button in the timeline toolbar below reads Generating 2/3](../assets/media/proxy-generating.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 666" aria-hidden="true" focusable="false">
+<defs><marker id="proxy-generating-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M568 644 L485 644" marker-end="url(#proxy-generating-arrow)" />
+<circle class="docs-shot-number" cx="568" cy="644" r="18" /><text x="568" y="644" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M374 136 L290 136" marker-end="url(#proxy-generating-arrow)" />
+<circle class="docs-shot-number" cx="374" cy="136" r="18" /><text x="374" y="136" class="docs-shot-number-text">2</text>
+</svg>
+</div>
+
+<figcaption>1 — Proxy: on, making the second of three proxies. 2 — P badge: fills up while its proxy is made.</figcaption>
+</figure>
 
 This helps most with 4K and H.265 footage. The export always uses the originals. Details: [Proxies](../Proxy-System.md).
 

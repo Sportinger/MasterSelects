@@ -42,8 +42,7 @@
    "caption": "1 — Proxy: on, making the second of three proxies. 2 — P badge: fills up while its proxy is made.",
    "page": "Proxy-System.md",
    "placeholder": "Generating 1/3",
-   "gutter": 60,
-   "blocked": "The filling P badge has no styles: .proxy-fill-badge, .proxy-fill-bg and .proxy-fill-progress lost their CSS in 0f202a6b4 (June 2026), so the Media panel shows plain text \"PP 8%\" instead of a P filling up. Software decoding itself works (M27, 99a726992)."
+   "gutter": 60
   },
   {
    "name": "proxy-scene-cuts",
