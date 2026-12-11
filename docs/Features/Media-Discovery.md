@@ -2,7 +2,29 @@
 
 **Discover** is a panel for finding pictures, videos and sounds you may use: open-licence media from Wikimedia Commons and Openverse, and meme templates. For video and sound it can also download from YouTube, Instagram, TikTok and other sites, through the Native Helper on your computer.
 
-<!-- picture pending: kind=editor-shot; shows=the Discover panel with Image chosen, a search for "harbour" and a grid of result cards from Wikimedia Commons and Openverse; callouts=1 Image, 2 Search, 3 Content filters, 4 Sources, 5 Add to Media; state=Discover docked large, Image, query "harbour", filter All, all four sources on; caption=Discover. 1 — Image: the media type. 2 — Search. 3 — Content filters. 4 — Sources. 5 — Add to Media: on each card. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Discover panel with Image chosen and the search harbour; below the filters and the four sources the first result from Wikimedia Commons, with its author, the licence CC BY-SA 3.0 and an Add to Media button](assets/ai/discover-harbour.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 985" aria-hidden="true" focusable="false">
+<defs><marker id="discover-harbour-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M51 74 L135 74" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="51" cy="74" r="18" /><text x="51" y="74" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M66 166 L150 166" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="66" cy="166" r="18" /><text x="66" y="166" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M25 231 L109 231" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="25" cy="231" r="18" /><text x="25" y="231" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M388 325 L304 325" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="388" cy="325" r="18" /><text x="388" y="325" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M22 896 L106 896" marker-end="url(#discover-harbour-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="896" r="18" /><text x="22" y="896" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>Discover. 1 — Image: the media type. 2 — Search. 3 — Content filters. 4 — Sources. 5 — Add to Media: on each card.</figcaption>
+</figure>
 
 - **Image**, **Video**, **Audio** – what you are looking for.
 - **Search** – a word, or for video and sound a link.

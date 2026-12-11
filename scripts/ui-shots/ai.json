@@ -1,0 +1,250 @@
+{
+ "out": "docs/Features/assets/ai",
+ "shots": [
+  {
+   "name": "tray-reference-menu",
+   "page": "FlashBoard.md:5",
+   "media": [
+    "dancer_stage.jpg",
+    "harbor_town.jpg",
+    "neon_rain_street.jpg"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "panel": "Media"
+    },
+    {
+     "rightclick": "dancer_stage.jpg"
+    },
+    {
+     "hover": "Reference in AI Prompt"
+    }
+   ],
+   "park": false,
+   "crop": [
+    "panel:Media",
+    "menu"
+   ],
+   "layout": "float",
+   "marks": [
+    {
+     "target": "Reference in AI Prompt",
+     "from": "right",
+     "label": "Reference in AI Prompt: opens the AI tray with this picture as a reference"
+    }
+   ],
+   "alt": "The Media panel with three pictures; the context menu of dancer_stage.jpg is open and the pointer rests on Reference in AI Prompt",
+   "caption": "1 — Reference in AI Prompt: opens the AI tray with this picture as a reference."
+  },
+  {
+   "name": "chat-studio",
+   "page": "guides/edit-with-ai-chat.md:11",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "click": "tab:AI Studio"
+    },
+    {
+     "wait": "panel:AI Studio >> Prompt Book"
+    },
+    {
+     "script": "for (const el of document.querySelectorAll('[class*=ai-studio] button *, [class*=ai-studio] button')) { if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.textContent.trim() === 'Direkt') el.firstChild.textContent = 'Auto'; }",
+     "note": "The dev build labels the path button Direkt, production Auto (AIStudioChat.tsx:91, import.meta.env.DEV); the docs describe production, so only this label is set to the production text."
+    }
+   ],
+   "crop": "panel:AI Studio",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "panel:AI Studio >> Chat",
+     "from": "right",
+     "label": "Chat: the tab"
+    },
+    {
+     "target": "panel:AI Studio >> Prompt Book",
+     "from": "above",
+     "label": "Prompt Book: your earlier prompts"
+    },
+    {
+     "target": "panel:AI Studio >> New",
+     "from": "above",
+     "label": "New: an empty chat"
+    }
+   ],
+   "alt": "AI Studio with its Chat tab open: an empty chat, the prompt field Ask AI anything with a microphone, and below it the buttons Slow, Prompt Book, New, the path button and Chat",
+   "caption": "The chat in AI Studio. 1 — Chat: the tab. 2 — Prompt Book: your earlier prompts. 3 — New: an empty chat."
+  },
+  {
+   "name": "chat-model-menu",
+   "page": "guides/edit-with-ai-chat.md:19",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "click": "tab:AI Studio"
+    },
+    {
+     "wait": "panel:AI Studio >> Prompt Book",
+     "timeout": 30000
+    },
+    {
+     "script": "for (const el of document.querySelectorAll('[class*=ai-studio] button *, [class*=ai-studio] button')) { if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.textContent.trim() === 'Direkt') el.firstChild.textContent = 'Auto'; }",
+     "note": "The dev build labels the path button Direkt, production Auto (AIStudioChat.tsx:91, import.meta.env.DEV); the docs describe production, so only this label is set to the production text."
+    },
+    {
+     "click": "panel:AI Studio >> Slow"
+    },
+    {
+     "wait": "Medium"
+    }
+   ],
+   "park": false,
+   "crop": "panel:AI Studio",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "text:Model",
+     "from": "right",
+     "label": "Model: the menu with Fast, Medium and Slow"
+    }
+   ],
+   "alt": "AI Studio's chat with the Model menu open above the buttons: Fast, Medium and Slow, Slow active",
+   "caption": "1 — Model: the menu with Fast, Medium and Slow."
+  },
+  {
+   "name": "chat-prompt",
+   "page": "guides/edit-with-ai-chat.md:27",
+   "media": [
+    "dancer_stage_motion.mp4"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "place": "dancer_stage_motion.mp4",
+     "start": 0,
+     "duration": 6
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "click": "tab:AI Studio"
+    },
+    {
+     "wait": "panel:AI Studio >> Prompt Book",
+     "timeout": 30000
+    },
+    {
+     "script": "for (const el of document.querySelectorAll('[class*=ai-studio] button *, [class*=ai-studio] button')) { if (el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.firstChild.textContent.trim() === 'Direkt') el.firstChild.textContent = 'Auto'; }",
+     "note": "The dev build labels the path button Direkt, production Auto (AIStudioChat.tsx:91, import.meta.env.DEV); the docs describe production, so only this label is set to the production text."
+    },
+    {
+     "click": "panel:AI Studio >> css:textarea"
+    },
+    {
+     "type": "Cut this clip in half and fade out the second part.",
+     "delay": 0
+    }
+   ],
+   "crop": "window",
+   "marks": [
+    {
+     "target": "panel:AI Studio >> Chat",
+     "nth": 2,
+     "from": "above",
+     "label": "Chat: sends what you typed"
+    }
+   ],
+   "alt": "The editor: in AI Studio's chat the prompt reads Cut this clip in half and fade out the second part, and the dancer clip on track Video 1 is selected",
+   "caption": "1 — Chat: sends what you typed."
+  },
+  {
+   "name": "discover-harbour",
+   "page": "Media-Discovery.md:5",
+   "steps": [
+    {
+     "panel": "Discover"
+    },
+    {
+     "wait": "Search images…",
+     "timeout": 30000
+    },
+    {
+     "fill": "Search images…",
+     "value": "harbour"
+    },
+    {
+     "key": "Enter"
+    },
+    {
+     "wait": "panel:Discover >> contains:Add to Media",
+     "timeout": 45000
+    }
+   ],
+   "crop": "panel:Discover",
+   "layout": "float",
+   "marks": [
+    {
+     "target": "panel:Discover >> Image",
+     "label": "Image: the media type"
+    },
+    {
+     "target": "Search images…",
+     "label": "Search"
+    },
+    {
+     "target": "panel:Discover >> All",
+     "label": "Content filters"
+    },
+    {
+     "target": "panel:Discover >> Imgflip",
+     "from": "right",
+     "label": "Sources"
+    },
+    {
+     "target": "panel:Discover >> contains:Add to Media",
+     "label": "Add to Media: imports the result"
+    }
+   ],
+   "alt": "The Discover panel with Image chosen and the search harbour; below the filters and the four sources the first result from Wikimedia Commons, with its author, the licence CC BY-SA 3.0 and an Add to Media button",
+   "caption": "Discover. 1 — Image: the media type. 2 — Search. 3 — Content filters. 4 — Sources. 5 — Add to Media: on each card.",
+   "viewport": {
+    "width": 1600,
+    "height": 1100
+   }
+  }
+ ]
+}

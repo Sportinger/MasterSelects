@@ -2,7 +2,21 @@
 
 The AI tray is the prompt for pictures, videos, speech and music at the bottom of the Media panel. What you generate lands in the Media panel, ready for the timeline.
 
-<!-- picture pending: kind=editor-shot; shows=the Media panel with the context menu of a picture open and Reference in AI Prompt in it; callouts=1 Reference in AI Prompt; state=a project with a few media items, Media panel in Classic view, a picture right-clicked; caption=1 — Reference in AI Prompt: opens the AI tray with this picture as a reference. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![The Media panel with three pictures; the context menu of dancer_stage.jpg is open and the pointer rests on Reference in AI Prompt](assets/ai/tray-reference-menu.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 787" aria-hidden="true" focusable="false">
+<defs><marker id="tray-reference-menu-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M356 277 L272 277" marker-end="url(#tray-reference-menu-arrow)" />
+<circle class="docs-shot-number" cx="356" cy="277" r="18" /><text x="356" y="277" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Reference in AI Prompt: opens the AI tray with this picture as a reference.</figcaption>
+</figure>
 
 - To open it, right-click a picture, video or sound in the Media panel and choose **Reference in AI Prompt**. Or switch the Media panel to **Board view** and click **Generate** in its toolbar.
 - The **–** button at its lower right corner closes it again.
