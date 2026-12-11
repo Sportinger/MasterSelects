@@ -331,6 +331,10 @@ Diagnostics report what happened without hiding or inflating failures. These rul
 
 `CompositionRenderer` video-load errors include `mediaErrorCode` (1 aborted, 2 network, 3 decode, 4 unsupported source, or null), `readyState`, `networkState`, `fileSize`, and `mimeType`, captured before cleanup resets the media element. These fields distinguish browser-reported failure classes; code 4 alone does not prove an unsupported codec, and a decode failure does not prove a corrupt file. No source URL or raw browser error message is added. Events without these fields cannot be classified.
 
+### Worker load failures
+
+A worker that fails before it ever answers is usually a stale build: the browser restored the tab from its cache or kept it open across deploys, and the build's hashed worker file is gone. The worker's owner (`StorageWorkerClient`) hands that failure to `reportWorkerLoadFailure(reason, error)`; callers such as the scratch recovery see `isWorkerLoadFailure(error)` and only warn. The chunk recovery decides: a newer deployed build reloads the tab (`reportChunkLoadRecovery`), otherwise `WorkerLoadRecovery` reports the error, so a real worker crash is never lost.
+
 ### Cancelled clip analysis
 
 An explicitly cancelled clip/face analysis restores its prior analysis state and does not emit `ClipAnalyzer: Analysis failed` when the pending runtime rejects. The cancellation request remains logged. A runtime failure without a cancellation request still sets the error state and produces the error diagnostic; matching an AbortError name alone does not suppress it.

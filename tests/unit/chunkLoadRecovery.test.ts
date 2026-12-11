@@ -177,14 +177,22 @@ describe('chunk load recovery', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
     }
 
+    const recoveryErrors = async () => (await import('../../src/services/logger')).Logger.errors()
+      .filter(entry => entry.module === 'WorkerLoadRecovery');
+
     it('reloads the tab when a newer build was deployed', async () => {
       await workerFailure(page('3.2.6', 'index-new.js'));
       expect(reload).toHaveBeenCalledTimes(1);
+      expect(await recoveryErrors()).toEqual([]);
     });
 
-    it('leaves a real worker error alone when the same build is still deployed', async () => {
+    // Production 3.4.4: "Scratch recovery could not be opened: Project storage worker failed (storage phase:
+    // startup)" from a tab the browser restored from its cache after the build's files were gone. The owner of
+    // the worker now only warns; whether it is a stale deploy or a real failure is decided and reported here.
+    it('reports a real worker error when the same build is still deployed, without reloading', async () => {
       await workerFailure(page('3.2.5', 'index-old.js'));
       expect(reload).not.toHaveBeenCalled();
+      expect((await recoveryErrors()).map(entry => entry.message)).toEqual([expect.stringContaining('no newer build is deployed')]);
     });
 
     it('keeps unsaved edits instead of reloading for a newer build', async () => {

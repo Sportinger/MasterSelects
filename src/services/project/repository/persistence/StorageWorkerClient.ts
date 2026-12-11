@@ -66,7 +66,7 @@ export class StorageWorkerClient {
       const error = new RepositoryError('io', this.failureMessage(event.message || 'Project storage worker failed'));
       // Failing before any answer usually means a deploy removed this build's worker file: the boot
       // recovery reloads the tab when a newer build is live (unsaved edits are kept and announced).
-      if (this.phase === 'startup' && !this.answered) reportWorkerLoadFailure(error.message);
+      if (this.phase === 'startup' && !this.answered) reportWorkerLoadFailure(error.message, error);
       this.fail(error);
     };
     this.worker.onmessageerror = () => this.fail(new RepositoryError('corrupt', this.failureMessage('Project worker response could not be decoded')));
