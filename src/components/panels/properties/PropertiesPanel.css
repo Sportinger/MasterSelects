@@ -1527,6 +1527,16 @@
   color: var(--text-secondary);
 }
 
+.transition-clamp-notice {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--warning, #e0a030) 45%, var(--border-color));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warning, #e0a030) 12%, var(--bg-primary));
+  color: var(--text-primary);
+  font-size: var(--font-xs);
+}
+
 .transition-remove-button {
   align-self: flex-start;
   padding: 6px 10px;

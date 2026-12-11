@@ -14,7 +14,7 @@ function videoClip(id: string, startTime: number): TimelineClip {
   } as unknown as TimelineClip;
 }
 
-describe('TransitionTab planned kinds (X9)', () => {
+describe('TransitionTab planned kinds (X9) and clamp notice (X16)', () => {
   afterEach(() => cleanup());
 
   it('shows planned Dissolve kinds as disabled buttons that say so, and never switches to them', () => {
@@ -22,7 +22,7 @@ describe('TransitionTab planned kinds (X9)', () => {
     const incoming = videoClip('in', 3);
     outgoing.transitionOut = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'in' };
     incoming.transitionIn = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'out' };
-    const apply = vi.fn();
+    const apply = vi.fn(() => ({ success: true, warnings: [] }));
     useTimelineStore.setState({ clips: [outgoing, incoming], applyTimelineEditOperation: apply } as never);
 
     render(<TransitionTab clip={outgoing} edge="out" transitionId="t1" />);
@@ -41,4 +41,20 @@ describe('TransitionTab planned kinds (X9)', () => {
     fireEvent.click(blur);
     expect(apply).toHaveBeenCalledWith(expect.objectContaining({ type: 'transition-update-type', transitionType: 'blur-dissolve' }), expect.anything());
   });
+
+  it('says so when a kind change clamped the length to the new kind\'s maximum (X16)', () => {
+    const outgoing = videoClip('out', 0);
+    const incoming = videoClip('in', 3);
+    outgoing.transitionOut = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'in' };
+    incoming.transitionIn = { id: 't1', type: 'crossfade', duration: 1, linkedClipId: 'out' };
+    const message = 'Blur Dissolve lasts at most 3 s; the requested 4.5 s was set to 3 s.';
+    const apply = vi.fn(() => ({ success: true, warnings: [{ code: 'clamped', message }] }));
+    useTimelineStore.setState({ clips: [outgoing, incoming], applyTimelineEditOperation: apply } as never);
+
+    render(<TransitionTab clip={outgoing} edge="out" transitionId="t1" />);
+    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Blur' }));
+    expect(screen.getByRole('status')).toHaveTextContent(message);
+  });
 });
+

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTimelineStore } from '../../../stores/timeline';
 import { useMediaStore } from '../../../stores/mediaStore';
 import {
@@ -107,6 +107,12 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
   const clips = useTimelineStore(state => state.clips);
   const transitionEditPreview = useTimelineStore(state => state.transitionEditPreview);
   const applyTimelineEditOperation = useTimelineStore(state => state.applyTimelineEditOperation);
+  // Shown when a length change or kind change had to clamp the length (X16).
+  const [clampNotice, setClampNotice] = useState<{ transitionId: string; message: string } | null>(null);
+  const reportClamp = useCallback((id: string | undefined, result: { warnings: readonly { code: string; message: string }[] }) => {
+    const message = result.warnings.find((warning) => warning.code === 'clamped')?.message;
+    setClampNotice(message && id ? { transitionId: id, message } : null);
+  }, []);
   const clearPropertiesSelection = useTimelineStore(state => state.clearPropertiesSelection);
   const mediaFiles = useMediaStore(state => state.files);
   const getMediaDuration = useMemo(() => createTransitionMediaDurationResolver(mediaFiles), [mediaFiles]);
@@ -151,7 +157,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
     if (!transition || !Number.isFinite(nextDuration) || nextDuration <= 0) return;
 
     const operationId = `transition-duration:${transition.id}:${Date.now()}`;
-    applyTimelineEditOperation({
+    const result = applyTimelineEditOperation({
       id: operationId,
       type: 'transition-update-duration',
       transactionId: operationId,
@@ -165,7 +171,8 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
       source: 'ui',
       historyLabel: 'Update transition duration',
     });
-  }, [applyTimelineEditOperation, clip.id, edge, transition, transitionId]);
+    reportClamp(transition.id, result);
+  }, [applyTimelineEditOperation, clip.id, edge, reportClamp, transition, transitionId]);
 
   const updateTransitionType = useCallback((nextType: string) => {
     if (!transition || nextType === transition.type) return;
@@ -174,7 +181,7 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
     if (!nextDefinition) return;
 
     const operationId = `transition-type:${transition.id}:${Date.now()}`;
-    applyTimelineEditOperation({
+    const result = applyTimelineEditOperation({
       id: operationId,
       type: 'transition-update-type',
       transactionId: operationId,
@@ -189,7 +196,8 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
       source: 'ui',
       historyLabel: 'Change transition type',
     });
-  }, [applyTimelineEditOperation, clip.id, edge, transition, transitionId]);
+    reportClamp(transition.id, result);
+  }, [applyTimelineEditOperation, clip.id, edge, reportClamp, transition, transitionId]);
 
   const updateTransitionFamily = useCallback((nextValue: string) => {
     if (!transition) return;
@@ -670,6 +678,10 @@ export function TransitionTab({ clip, edge, transitionId }: TransitionTabProps) 
           edge={edge}
           duration={duration}
         />
+      ) : null}
+
+      {clampNotice && clampNotice.transitionId === transition.id ? (
+        <p className="transition-clamp-notice" role="status">{clampNotice.message}</p>
       ) : null}
 
       <TransitionControlsSections

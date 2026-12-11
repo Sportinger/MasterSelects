@@ -242,42 +242,43 @@ describe('transitionPlanner', () => {
   });
 
   it('allows long transitions beyond clip bodies by holding boundary frames', () => {
+    // Short clips keep the request (3 s) within Crossfade's 5 s maximum (X16).
     const outgoingClip = createMockClip({
       id: 'outgoing',
       startTime: 0,
-      duration: 4,
+      duration: 1,
       inPoint: 0,
-      outPoint: 4,
-      source: { type: 'video', naturalDuration: 4 },
+      outPoint: 1,
+      source: { type: 'video', naturalDuration: 1 },
     });
     const incomingClip = createMockClip({
       id: 'incoming',
-      startTime: 4,
-      duration: 3,
+      startTime: 1,
+      duration: 0.75,
       inPoint: 0,
-      outPoint: 3,
-      source: { type: 'video', naturalDuration: 3 },
+      outPoint: 0.75,
+      source: { type: 'video', naturalDuration: 0.75 },
     });
 
     const plan = planTransition({
       outgoingClip,
       incomingClip,
       transitionType: 'crossfade',
-      requestedDuration: 12,
+      requestedDuration: 3,
       placement: 'center',
       edgePolicy: 'hold',
-      junctionTime: 4,
+      junctionTime: 1,
     });
 
     expect(plan).toMatchObject({
-      resolvedDuration: 12,
-      bodyStart: -2,
-      bodyEnd: 10,
+      resolvedDuration: 3,
+      bodyStart: -0.5,
+      bodyEnd: 2.5,
     });
     expect(plan?.outgoing.coverage).toEqual([
       expect.objectContaining({
         kind: 'hold',
-        startTime: -2,
+        startTime: -0.5,
         endTime: 0,
         sourceStart: 0,
         holdFrame: 'first-frame',
@@ -285,41 +286,41 @@ describe('transitionPlanner', () => {
       expect.objectContaining({
         kind: 'visible',
         startTime: 0,
-        endTime: 4,
+        endTime: 1,
         sourceStart: 0,
-        sourceEnd: 4,
+        sourceEnd: 1,
       }),
       expect.objectContaining({
         kind: 'hold',
-        startTime: 4,
-        endTime: 10,
+        startTime: 1,
+        endTime: 2.5,
         holdFrame: 'last-frame',
       }),
     ]);
-    expect(plan?.outgoing.coverage[2]?.sourceStart).toBeCloseTo(4 - (1 / 120));
+    expect(plan?.outgoing.coverage[2]?.sourceStart).toBeCloseTo(1 - (1 / 120));
     expect(plan?.incoming.coverage).toEqual([
       expect.objectContaining({
         kind: 'hold',
-        startTime: -2,
-        endTime: 4,
+        startTime: -0.5,
+        endTime: 1,
         sourceStart: 0,
         holdFrame: 'first-frame',
       }),
       expect.objectContaining({
         kind: 'visible',
-        startTime: 4,
-        endTime: 7,
+        startTime: 1,
+        endTime: 1.75,
         sourceStart: 0,
-        sourceEnd: 3,
+        sourceEnd: 0.75,
       }),
       expect.objectContaining({
         kind: 'hold',
-        startTime: 7,
-        endTime: 10,
+        startTime: 1.75,
+        endTime: 2.5,
         holdFrame: 'last-frame',
       }),
     ]);
-    expect(plan?.incoming.coverage[2]?.sourceStart).toBeCloseTo(3 - (1 / 120));
+    expect(plan?.incoming.coverage[2]?.sourceStart).toBeCloseTo(0.75 - (1 / 120));
   });
 
   it('refuses planned transition ids that are not runtime-enabled', () => {

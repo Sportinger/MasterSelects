@@ -16,7 +16,8 @@ import type {
   TransitionUpdateParamsOperation,
 } from './transactionTypes';
 import type { TimelineEditWarning } from './types';
-import { DEFAULT_TRANSITION_PLACEMENT, planTransition } from './transitionPlanner';
+import { DEFAULT_TRANSITION_PLACEMENT, getTransitionDurationClampMessage, planTransition } from './transitionPlanner';
+import type { TransitionPlan } from './transitionPlanner';
 
 interface TransitionOperationApplyResult {
   clips: TimelineClip[];
@@ -122,7 +123,7 @@ export function applyTransitionApplyOperation(
     }]);
   }
 
-  return applyTransitionBetweenClips(
+  return withDurationClampWarning(applyTransitionBetweenClips(
     clips,
     operation.clipAId,
     operation.clipBId,
@@ -131,7 +132,7 @@ export function applyTransitionApplyOperation(
     operation.id,
     0,
     operation.params,
-  );
+  ), plan, operation.clipAId);
 }
 
 export function applyTransitionRemoveOperation(
@@ -270,7 +271,7 @@ export function applyTransitionUpdateDurationOperation(
     }]);
   }
 
-  return applyTransitionBetweenClips(
+  return withDurationClampWarning(applyTransitionBetweenClips(
     clips,
     clipAId,
     clipBId,
@@ -279,7 +280,7 @@ export function applyTransitionUpdateDurationOperation(
     transition.id,
     plan.bodyOffset,
     transition.params,
-  );
+  ), plan, clipAId);
 }
 
 export function applyTransitionUpdateOffsetOperation(
@@ -449,7 +450,7 @@ export function applyTransitionUpdateTypeOperation(
     }]);
   }
 
-  return applyTransitionBetweenClips(
+  return withDurationClampWarning(applyTransitionBetweenClips(
     clips,
     clipAId,
     clipBId,
@@ -458,7 +459,7 @@ export function applyTransitionUpdateTypeOperation(
     transition.id,
     plan.bodyOffset,
     operation.params,
-  );
+  ), plan, clipAId);
 }
 
 export function applyTransitionUpdateParamsOperation(
@@ -850,3 +851,15 @@ function unchanged(
 function uniqueIds(ids: readonly string[]): string[] {
   return [...new Set(ids)];
 }
+
+/** Applied with a clamped length: say so in the result instead of shortening silently. */
+function withDurationClampWarning(
+  result: TransitionOperationApplyResult,
+  plan: TransitionPlan,
+  clipId: string,
+): TransitionOperationApplyResult {
+  const message = getTransitionDurationClampMessage(plan);
+  if (!message || result.changedClipIds.length === 0) return result;
+  return { ...result, warnings: [...result.warnings, { code: 'clamped', message, clipId }] };
+}
+

@@ -493,6 +493,15 @@ function getBlockedReason(
   return undefined;
 }
 
+/** A sentence for the user when the plan had to shorten or lengthen the requested duration, else null. */
+export function getTransitionDurationClampMessage(plan: TransitionPlan): string | null {
+  if (Math.abs(plan.resolvedDuration - plan.requestedDuration) <= EPSILON) return null;
+  const seconds = (value: number) => `${Number(value.toFixed(2))} s`;
+  const limit = plan.resolvedDuration < plan.requestedDuration ? 'at most' : 'at least';
+  return `${plan.definition.name} lasts ${limit} ${seconds(plan.resolvedDuration)}; `
+    + `the requested ${seconds(plan.requestedDuration)} was set to ${seconds(plan.resolvedDuration)}.`;
+}
+
 export function planTransition(input: PlanTransitionInput): TransitionPlan | null {
   const definition = getRuntimeTransition(input.transitionType);
   if (!definition) return null;
@@ -500,7 +509,12 @@ export function planTransition(input: PlanTransitionInput): TransitionPlan | nul
 
   const placement = definition.defaultPlacement ?? input.placement ?? DEFAULT_TRANSITION_PLACEMENT;
   const edgePolicy = input.edgePolicy ?? 'hold';
-  const resolvedDuration = Math.max(definition.minDuration, input.requestedDuration);
+  // Every edit path (add, drag, length field, kind change) plans here; the
+  // operations report a clamp through getTransitionDurationClampMessage.
+  const resolvedDuration = Math.min(
+    Math.max(definition.minDuration, definition.maxDuration ?? Number.POSITIVE_INFINITY),
+    Math.max(definition.minDuration, input.requestedDuration),
+  );
   const params = normalizeTransitionParamsForDefinition(definition, input.params);
   const junctionTime = input.junctionTime ?? getClipEnd(input.outgoingClip);
   const bodyOffset = Number.isFinite(input.bodyOffset) ? input.bodyOffset ?? 0 : 0;

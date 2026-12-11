@@ -11,8 +11,13 @@ const log = Logger.create('Transitions');
 const JUNCTION_THRESHOLD_SECONDS = 0.5;
 
 function logFailedTransition(action: string, result: TimelineEditResult): void {
-  if (result.success) return;
-  log.warn(action, { warnings: result.warnings });
+  if (!result.success) {
+    log.warn(action, { warnings: result.warnings });
+    return;
+  }
+  // Applied, but with a length clamped to the kind's limits: say so.
+  const clamped = result.warnings.filter((warning) => warning.code === 'clamped');
+  if (clamped.length > 0) log.warn(clamped.map((warning) => warning.message).join(' '));
 }
 
 export const createTransitionSlice: SliceCreator<TransitionActions> = (_set, get) => ({
