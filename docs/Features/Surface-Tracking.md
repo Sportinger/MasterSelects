@@ -56,7 +56,7 @@ includes the contour in the video and export; it is off by default.
 
 The current Tracking workspace uses project-owned assets shown in the Media panel's grid, list and board. Assets support naming, folders and context actions. Clips reference a shared asset; retained mesh data is stored once in linked project geometry files and survives save/load and undo.
 
-On a source video, use **+ Surface** for a planar solve, **+ 3D** for a short browser-local sparse solve, or import a dense `.msterrain.json` reconstruction. Set corners, reference/range and exclusion areas in the main Preview. Coverage indicators preserve gaps rather than implying a continuous solve.
+On a source video, use **+ Surface** for a planar solve, **+ 3D** for a short browser-local sparse solve (its range starts at the playhead ± 2 s, clamped to the clip), or import a dense `.msterrain.json` reconstruction. Set corners, reference/range and exclusion areas in the main Preview. Coverage indicators preserve gaps rather than implying a continuous solve.
 
 On a normal text, shape, image or nested-composition clip, choose an asset and **Follow position** or **Project onto surface**. Place the attachment in Preview and adjust size, rotation and timing in Tracking. These modes attach composited visual clips; camera, light, model and audio clips are not projection targets. Source transforms and the displayed video's decoded frame time determine the projection in preview, nested compositions and export.
 
