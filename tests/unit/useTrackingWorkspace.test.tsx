@@ -191,6 +191,38 @@ describe('useTrackingWorkspace', () => {
     expect(getTrackingWorkspaceBounds(terrainTrack, 25)).toEqual({from: 1, to: 3.2});
   });
 
+  it('+ 3D starts the new track on playhead ± 2 s, not on the whole clip (C17)', () => {
+    installSourceClip();
+    fakes.timelineState.playheadPosition = 5;
+    vi.spyOn(globalThis.crypto, 'randomUUID')
+      .mockReturnValueOnce('00000000-0000-4000-8000-00000000003d')
+      .mockReturnValueOnce('00000000-0000-4000-8000-0000000000aa');
+    const {result, rerender} = renderHook(() => useTrackingWorkspace('clip-1'));
+    expect(result.current.range).toEqual({from: 0, to: 10 - 1 / 25});
+
+    act(() => result.current.create3d());
+    rerender();
+    expect(result.current.track?.id).toBe('00000000-0000-4000-8000-00000000003d');
+    expect(result.current.range).toEqual({from: 3, to: 7});
+
+    // Switching to another track still shows that track's full range.
+    act(() => result.current.create());
+    rerender();
+    expect(result.current.range).toEqual({from: 0, to: 10 - 1 / 25});
+  });
+
+  it('+ 3D with the playhead past the clip end keeps a forward range inside the clip (review)', () => {
+    installSourceClip();
+    fakes.timelineState.playheadPosition = 18;
+    vi.spyOn(globalThis.crypto, 'randomUUID').mockReturnValueOnce('00000000-0000-4000-8000-0000000000bb');
+    const {result, rerender} = renderHook(() => useTrackingWorkspace('clip-1'));
+    act(() => result.current.create3d());
+    rerender();
+    const end = 10 - 1 / 25;
+    expect(result.current.range.from).toBeCloseTo(end - 2, 6);
+    expect(result.current.range.to).toBeCloseTo(end, 6);
+  });
+
   it('creates and selects a result while allowing external selection to remain authoritative', () => {
     const clip = installSourceClip();
     vi.spyOn(globalThis.crypto, 'randomUUID').mockReturnValue('00000000-0000-4000-8000-000000000001');

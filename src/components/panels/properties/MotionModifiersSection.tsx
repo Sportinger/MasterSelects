@@ -13,6 +13,7 @@ import { endBatch, startBatch } from '../../../stores/historyStore';
 import { useTimelineStore } from '../../../stores/timeline';
 import type { MotionLayerDefinition } from '../../../types/motionDesign';
 import { DraggableNumber } from './shared';
+import { falloffShapeProblem } from '../../../services/motionDesign/modifiers/falloffShapes';
 
 interface MotionModifiersSectionProps {
   clipId: string;
@@ -108,9 +109,13 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
   const [diagnostic, setDiagnostic] = useState<string | null>(null);
   const stack = motion.modifierStack;
   const modifiers = stack?.modifiers ?? [];
+  // Only Rectangle and Ellipse shapes can carry a falloff; any other shape hid every copy without a word (X4).
   const falloffCandidates = clips.filter((candidate) => (
-    candidate.id !== clipId && candidate.motion?.kind === 'shape' && candidate.motion.shape
+    candidate.id !== clipId && falloffShapeProblem(candidate, candidate.id) === null
   ));
+  const falloffProblem = stack?.falloff
+    ? falloffShapeProblem(clips.find((candidate) => candidate.id === stack.falloff?.shapeClipId), stack.falloff.shapeClipId)
+    : null;
 
   const apply = useCallback((
     nextModifiers: MotionModifier[],
@@ -158,7 +163,7 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
     }
     const candidate = falloffCandidates[0];
     if (!candidate) {
-      setDiagnostic('Add another motion-shape clip to use it as a falloff reference.');
+      setDiagnostic('Add a Rectangle or Ellipse shape clip to use it as a falloff reference.');
       return;
     }
     apply(modifiers, {
@@ -266,7 +271,11 @@ export function MotionModifiersSection({ clipId, motion }: MotionModifiersSectio
           <div className="control-row"><label className="prop-label">Shape</label><select aria-label="Falloff shape" value={stack.falloff.shapeClipId} onChange={(event) => {
             const candidate = falloffCandidates.find((item) => item.id === event.target.value);
             if (candidate) apply(modifiers, { ...stack.falloff!, shapeClipId: candidate.id, shapeRevision: candidate.motion?.replicator?.revision ?? 0 });
-          }}>{falloffCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}</select></div>
+          }}>
+            {falloffProblem && <option value={stack.falloff.shapeClipId} disabled>Invalid falloff shape</option>}
+            {falloffCandidates.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+          </select></div>
+          {falloffProblem && <div className="analysis-status error" role="alert" data-testid="motion-falloff-diagnostic">{falloffProblem}</div>}
           <NumericRow label="Feather" value={stack.falloff.feather} onChange={(feather) => apply(modifiers, { ...stack.falloff!, feather })} />
           <label><input type="checkbox" aria-label="Invert falloff" checked={stack.falloff.invert} onChange={(event) => apply(modifiers, { ...stack.falloff!, invert: event.target.checked })} /> Invert</label>
           <label><input type="checkbox" aria-label="Clip falloff" checked={stack.falloff.clip} onChange={(event) => apply(modifiers, { ...stack.falloff!, clip: event.target.checked })} /> Clip</label>

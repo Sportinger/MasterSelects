@@ -68,8 +68,7 @@ function TrackingResultTab({clipId,assetId}:{clipId?:string;assetId?:string}) {
           w.createObject();
         }}>+ Object</button>
         <button disabled={blocked || !w.url} title="Solve a short camera move and coarse surface. Import a reconstruction for detailed geometry." onClick={() => {
-          w.create();
-          w.setRange({from: Math.max(w.from, w.time - 2), to: Math.min(w.to, w.time + 2)});
+          w.create3d();
           editor.setEditor({tool:'surface', view:'video'});
           w.setMessage('');
         }}>+ 3D</button>

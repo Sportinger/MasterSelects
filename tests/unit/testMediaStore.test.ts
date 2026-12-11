@@ -96,7 +96,10 @@ describe.skipIf(!hasRsync)('test media store with an rsync remote (local directo
   it('returns a local hit without generating or touching the remote', async () => {
     const transport = rsyncTransport(remote)
     const first = generator('one')
-    await ensureTestMedia('clips/b.wav', first.generate, { directory: cache, transport, log })
+    const made = await ensureTestMedia('clips/b.wav', first.generate, { directory: cache, transport, log })
+    // The first call uploads in a detached rsync. Without waiting, that upload outlived the test and wrote into
+    // the temp folder while afterEach removed it: ENOTEMPTY in CI under load, and a recreated folder left in /tmp.
+    expect(await made.upload).toBe(true)
     const second = generator('two')
     const media = await ensureTestMedia('clips/b.wav', second.generate, { directory: cache, transport, log })
     expect(media.source).toBe('local')
