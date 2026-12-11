@@ -24,7 +24,27 @@ The layer works on the finished picture of everything below it, in the preview a
 
 The **Adjustment** tab holds the layer's own settings. Effects, Color and Masks have their usual tabs.
 
-<!-- picture pending: kind=editor-shot; shows=an adjustment layer on the top track above two video clips, the picture below it graded cool blue, the Adjustment tab open in Properties; callouts=1 Adjustment Layer, 2 Blend, 3 Opacity, 4 Status; state=two video tracks with harbor_town and dancer_stage, an Adjustment Layer on a third track above both, a cool grade in its Color tab and a Gaussian Blur 4, Properties → Adjustment open; caption=1 — Adjustment Layer on the top track. 2 — Blend. 3 — Opacity. 4 — Status: what renders and what is skipped. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![An adjustment layer on the top track above harbor_town.jpg and dancer_stage_motion.mp4; the harbour in the preview is graded cool blue and softly blurred, and Properties shows the Adjustment tab with Blend Normal, Opacity 100 % and the status Render compatible.](assets/motion/adjustment-layer.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="adjustment-layer-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M478 442 L394 442" marker-end="url(#adjustment-layer-arrow)" />
+<circle class="docs-shot-number" cx="478" cy="442" r="18" /><text x="478" y="442" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M729 75 L813 75" marker-end="url(#adjustment-layer-arrow)" />
+<circle class="docs-shot-number" cx="729" cy="75" r="18" /><text x="729" y="75" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M986 93 L902 93" marker-end="url(#adjustment-layer-arrow)" />
+<circle class="docs-shot-number" cx="986" cy="93" r="18" /><text x="986" y="93" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M729 128 L813 128" marker-end="url(#adjustment-layer-arrow)" />
+<circle class="docs-shot-number" cx="729" cy="128" r="18" /><text x="729" y="128" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Adjustment Layer on the top track. 2 — Blend. 3 — Opacity. 4 — Status: what renders and what is skipped.</figcaption>
+</figure>
 
 **Blend** – how the changed picture mixes with the picture below: **Normal**, **Multiply**, **Screen**, **Overlay** or **Add**. Normal replaces it; Screen or Add on a blurred copy gives a glow. Default Normal.
 
