@@ -1,0 +1,123 @@
+{
+ "out": "docs/Features/assets/documents/clips",
+ "page": "Documents.md",
+ "sources": [
+  "dancer_stage_motion.mp4",
+  "opera_house_dolly.mp4"
+ ],
+ "clips": [
+  {
+   "name": "passage-to-clip",
+   "kind": "operation",
+   "viewport": {
+    "width": 1280,
+    "height": 800
+   },
+   "scale": 1.5,
+   "frame": [
+    "panel:right-group",
+    "clip:dancer_stage_motion.mp4",
+    "clip:opera_house_dolly.mp4"
+   ],
+   "setup": [
+    {
+     "import": "dancer_stage_motion.mp4"
+    },
+    {
+     "import": "opera_house_dolly.mp4"
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:dancer_stage_motion.mp4",
+      "startTime": 2.5,
+      "inPoint": 0,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "tool": "addClipSegment",
+     "args": {
+      "mediaFileId": "$media:opera_house_dolly.mp4",
+      "startTime": 6.5,
+      "inPoint": 0,
+      "outPoint": 4,
+      "visualScaleMode": "fill"
+     }
+    },
+    {
+     "script": "\nconst {useDocumentsStore:D}=await docShot.importApp('/src/stores/documentsStore.ts');\nconst s=()=>D.getState();\nconst id=s().createDocument('Libretto','general');\nconst first=s().documents.find(d=>d.id===id).blocks[0].id;\ns().updateBlock(id,first,'ACT ONE');\ns().setBlockKind(id,first,'heading');\nconst lines=args.lines; let prev=first; const ids=[];\nfor(const t of lines){ prev=s().insertBlock(id,prev,'paragraph',t); ids.push(prev); }\nconst a=(b,st,en)=>({blockId:ids[b],start:st,end:en,quote:lines[b].slice(st,en),status:'resolved'});\nconst sc={blockId:ids[3],start:0,endBlockId:ids[6],end:lines[6].length,quote:lines.slice(3,7).join('\\n'),status:'resolved'};\nconst sceneId=s().addScene(id,sc);\ns().updateScene(id,sceneId,{name:'Act 1 – Garden',location:'Garden',interiorExterior:'exterior',timeOfDay:'Dusk'});\nconst w=lines[4].indexOf(args.cue); s().addLabel(id,a(4,w,w+args.cue.length),'cue','#e5484d');\nconst c=lines[5].indexOf(args.com); s().addComment(id,a(5,c,c+args.com.length),'Slow this down: hold the light here.');\ns().selectDocument(id);\nreturn id;",
+     "args": {
+      "lines": [
+       "A garden at dusk. Lanterns hang in the old pear tree; the gate stands open.",
+       "The CHORUS of gardeners rakes the gravel and sings of the coming frost.",
+       "CHORUS: Cover the roses, bring in the lamps, the night is long.",
+       "MIRA (softly)",
+       "The wind has turned; the lamps will burn till morning.",
+       "She sets the letter on the stone bench and turns away.",
+       "TOMAS enters from the gate, out of breath.",
+       "TOMAS: I ran the whole way. Is it still here?"
+      ],
+      "cue": "the lamps will burn",
+      "com": "sets the letter on the stone bench"
+     }
+    },
+    {
+     "panel": "Notebook"
+    },
+    {
+     "dock": {
+      "root-split": 0.7,
+      "top-split": 0.02,
+      "center-right-split": 0.02
+     }
+    },
+    {
+     "store": "timeline",
+     "call": "setZoom",
+     "args": [
+      95
+     ]
+    },
+    {
+     "pause": 800
+    },
+    {
+     "script": "\nconst pm=document.querySelector('.notebook-editor-mount .ProseMirror');\nconst p=[...pm.querySelectorAll('p,div')].find(e=>e.textContent.startsWith(args.line));\nconst walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT); const t=walker.nextNode();\npm.focus(); const r=document.createRange(); r.setStart(t,0); r.setEnd(t,args.line.length);\nconst s=getSelection(); s.removeAllRanges(); s.addRange(r);\ndocument.dispatchEvent(new Event('selectionchange'));\nawait new Promise(f=>setTimeout(f,400)); return !!document.querySelector('.notebook-floating-actions');",
+     "args": {
+      "line": "TOMAS enters from the gate"
+     }
+    },
+    {
+     "pause": 300
+    }
+   ],
+   "start": "text:Source and save details",
+   "steps": [
+    {
+     "pause": 500
+    },
+    {
+     "click": "css:.notebook-add-menu > summary"
+    },
+    {
+     "pause": 500
+    },
+    {
+     "dragFrom": "text:Drag passage to clip",
+     "to": "clip:opera_house_dolly.mp4:0.5",
+     "ms": 1400,
+     "holdAtEnd": 700
+    },
+    {
+     "pause": 1800
+    }
+   ],
+   "callouts": [],
+   "alt": "Screen recording: in the Notebook a line is selected; the pointer opens the Add menu and drags Drag passage to clip down onto the second clip in the timeline, which lights up, and an annotation with the line appears over the whole clip.",
+   "caption": "Drag a passage onto a clip: it becomes an annotation on that clip.",
+   "poster": 8.6
+  }
+ ]
+}

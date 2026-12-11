@@ -83,7 +83,10 @@ When the text of a mark was deleted, the mark stays and asks to be repaired: sel
 
 Drag a media link from the list below the text onto a track to place its media there. If the link covers part of the file, only that part becomes the clip.
 
-<!-- picture pending: kind=doc-clip-operation; shows=dragging a selected passage from the Notebook onto a clip in the timeline, the clip highlighting, an annotation appearing over the full clip; callouts=; state=Notebook beside the timeline, a passage selected, two clips on a video track; caption=Drag a passage onto a clip: it becomes an annotation on that clip. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/documents/clips/passage-to-clip.mp4" poster="assets/documents/clips/passage-to-clip.webp" width="1280" height="978" autoplay muted loop playsinline preload="none" aria-label="Screen recording: in the Notebook a line is selected; the pointer opens the Add menu and drags Drag passage to clip down onto the second clip in the timeline, which lights up, and an annotation with the line appears over the whole clip."></video>
+<figcaption>Drag a passage onto a clip: it becomes an annotation on that clip.</figcaption>
+</figure>
 
 ## Bring texts in and out
 
