@@ -15,6 +15,11 @@
 //
 // The test tests/unit/docsMediaRecipes.test.ts fails when an asset has no recipe (unless HAND_MADE names
 // it with a reason) or a recipe points to nothing: a missing file or an unknown effect id.
+//
+// A recipe that cannot be taken honestly yet (a product defect, a missing hook) carries "blocked": "<reason,
+// one sentence>" and the page it is for ("page", on the entry or its list; "placeholder": words of that page's
+// picture-pending comment pin the spot). The tools skip it with a line naming the reason (--include-blocked
+// takes it anyway); the test needs no file for it, but a reason, the page and its picture-pending placeholder.
 import fs from 'node:fs';
 import path from 'node:path';
 import { imageSize } from '../docs-site/scripts/lib/media.mjs';
@@ -108,7 +113,8 @@ const posix = (file) => file.split(path.sep).join('/');
 const repoPath = (file, root) => posix(path.relative(root, path.resolve(root, file)));
 const readJson = (root, file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const listJson = (root, dir) => (fs.existsSync(path.join(root, dir))
-  ? fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith('.json')).toSorted().map((name) => `${dir}/${name}`) : []);
+  // A dot file is a tool's scratch list (.live-probe-tmp.json), not a recipe.
+  ? fs.readdirSync(path.join(root, dir)).filter((name) => name.endsWith('.json') && !name.startsWith('.')).toSorted().map((name) => `${dir}/${name}`) : []);
 const groupOf = (file) => path.basename(file, '.json');
 const image = (name, settings) => path.resolve(REPO_ROOT, settings.imageDir, name.endsWith('.jpg') ? name : `${name}.jpg`);
 
@@ -150,7 +156,11 @@ export function parseGraphShot(spec) {
 export function shotListRecipes(kind, file, { root = REPO_ROOT, settings = docShotSettings(), media } = {}) {
   const data = readJson(root, file);
   const group = groupOf(file);
-  const recipe = (fields) => ({ group, file, inputs: [], ...fields, id: `${fields.kind} ${file}#${fields.name}` });
+  const recipe = (fields) => {
+    const entry = fields.spec && typeof fields.spec === 'object' ? fields.spec : {};
+    const blocked = entry.blocked === undefined ? {} : { blocked: entry.blocked, page: entry.page ?? data.page, placeholder: entry.placeholder };
+    return { group, file, inputs: [], ...fields, ...blocked, id: `${fields.kind} ${file}#${fields.name}` };
+  };
   if (kind === 'lab') {
     return [
       ...(data.pairs ?? []).map((entry) => recipe({ kind: 'still', name: entry.name, spec: entry,
@@ -308,7 +318,7 @@ export const hasBasicPage = (root, id) => {
  * What is wrong between the assets and the recipes: assets without a recipe (and not HAND_MADE), recipes whose
  * output is missing or whose effect is not in the registry, and assets two recipes write.
  */
-export function recipeProblems({ recipes, assets, effectIds, exists }) {
+export function recipeProblems({ recipes, assets, effectIds, exists, readPage = (page) => readFeaturePage(page) }) {
   const problems = [];
   const writers = new Map();
   for (const recipe of recipes) for (const output of recipe.outputs) writers.set(output, [...writers.get(output) ?? [], recipe.id]);
@@ -317,12 +327,47 @@ export function recipeProblems({ recipes, assets, effectIds, exists }) {
   }
   for (const [output, ids] of writers) if (ids.length > 1) problems.push(`${output} is written by ${ids.length} recipes: ${ids.join(', ')}`);
   for (const recipe of recipes) {
-    for (const output of recipe.outputs) if (!exists(output)) problems.push(`${recipe.id} points to ${output}, which does not exist: render it (node scripts/docs-media.mjs ${recipe.effects[0] ?? recipe.group}) or remove the recipe`);
+    // A blocked recipe needs no file yet, but a reason and its page's placeholder.
+    if (recipe.blocked !== undefined) problems.push(...blockedProblems(recipe, { exists, readPage }));
+    else for (const output of recipe.outputs) if (!exists(output)) problems.push(`${recipe.id} points to ${output}, which does not exist: render it (node scripts/docs-media.mjs ${recipe.effects[0] ?? recipe.group}) or remove the recipe`);
     for (const id of recipe.effects) if (!effectIds.has(id)) problems.push(`${recipe.id} names effect "${id}", which the registry does not have`);
     for (const input of recipe.inputs) if (String(input).startsWith('missing:')) problems.push(`${recipe.id} reads ${input.slice(8)}, which no media folder has`);
   }
   return problems;
 }
+
+/** The text of a docs page (a name under docs/Features, with or without .md), or undefined. */
+export function readFeaturePage(page, root = REPO_ROOT) {
+  const file = path.join(root, FEATURES, page.endsWith('.md') ? page : `${page}.md`);
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+}
+
+/**
+ * What is wrong with a blocked recipe: no reason, no page, a page that no longer has a picture-pending placeholder
+ * there (the picture was put in, or the placeholder removed), or a page that already shows the missing file.
+ */
+export function blockedProblems(recipe, { exists, readPage }) {
+  const problems = [];
+  const reason = typeof recipe.blocked === 'string' ? recipe.blocked.trim() : '';
+  if (reason.length < 10) problems.push(`${recipe.id} is blocked without a reason: "blocked" needs one sentence saying why it cannot be taken yet`);
+  if (!recipe.page) return [...problems, `${recipe.id} is blocked but names no page: add "page" (the docs page with its placeholder) to the entry or its list`];
+  const text = readPage(recipe.page);
+  if (text === undefined) return [...problems, `${recipe.id} is blocked for page ${recipe.page}, which does not exist under docs/Features`];
+  const pending = [...text.matchAll(/<!--\s*picture pending:([\s\S]*?)-->/gu)].map((match) => match[1]);
+  if (!pending.length) problems.push(`${recipe.id} is blocked, but ${recipe.page} has no picture-pending placeholder left: take the picture or remove "blocked"`);
+  else if (recipe.placeholder && !pending.some((comment) => comment.includes(recipe.placeholder))) {
+    problems.push(`${recipe.id} is blocked, but no picture-pending placeholder of ${recipe.page} contains "${recipe.placeholder}"`);
+  }
+  for (const output of recipe.outputs) {
+    const shown = output.startsWith(`${FEATURES}/`) ? output.slice(FEATURES.length + 1) : output;
+    if (!exists(output) && text.includes(shown)) problems.push(`${recipe.id} is blocked, but ${recipe.page} already shows ${shown}, which does not exist`);
+  }
+  return problems;
+}
+
+/** One line per blocked recipe: its id, what it would write and why it waits. */
+export const blockedLines = (recipes) => recipes.filter((recipe) => recipe.blocked !== undefined)
+  .map((recipe) => `blocked  ${recipe.id} → ${recipe.outputs.join(', ')}: ${recipe.blocked}`);
 
 /**
  * The recipes for these effect ids, picker group ids or shot-list names (all when none) and kinds (all when none).

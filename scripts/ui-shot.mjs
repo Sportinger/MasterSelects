@@ -60,8 +60,14 @@ const shotFile = args.find((arg, index) => !arg.startsWith('--') && !valued.incl
 if (!shotFile) throw new Error('Name a shot list, e.g. scripts/ui-shots/export.json');
 const list = JSON.parse(fs.readFileSync(shotFile, 'utf8'));
 const only = option('--only')?.split(',').map((name) => name.trim()).filter(Boolean);
-const shots = (list.shots ?? []).filter((shot) => !only || only.includes(shot.name));
-const unknown = (only ?? []).filter((name) => !shots.some((shot) => shot.name === name));
+const listed = (list.shots ?? []).filter((shot) => !only || only.includes(shot.name));
+// A blocked shot ("blocked": "<reason>") waits for a product fix: named here, taken only with --include-blocked.
+const includeBlocked = process.argv.includes('--include-blocked');
+for (const shot of listed.filter((entry) => entry.blocked !== undefined)) {
+  console.log(`blocked  ${shot.name}: ${shot.blocked}${includeBlocked ? ' (taken anyway: --include-blocked)' : ' (skipped; --include-blocked takes it anyway)'}`);
+}
+const shots = listed.filter((shot) => includeBlocked || shot.blocked === undefined);
+const unknown = (only ?? []).filter((name) => !listed.some((shot) => shot.name === name));
 if (unknown.length || !shots.length) throw new Error(`No shot named ${unknown.join(', ') || only} in ${shotFile}`);
 if (args.includes('--list')) {
   for (const shot of shots) console.log(`${shot.name} → ${uiShotOutput(list, shot)}`);

@@ -15,7 +15,7 @@ import { catalogText } from '../../src/services/nodeGraph/catalogText';
 import { snapshotRegistry } from '../../scripts/effectDocsCatalog.mjs';
 import { docLogicalPath, docOutput, findMedia } from '../../scripts/docShotSettings.mjs';
 import {
-  HAND_MADE, RECIPE_PENDING, assetFiles, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe,
+  HAND_MADE, RECIPE_PENDING, assetFiles, blockedLines, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe,
 } from '../../scripts/docsMediaRecipes.mjs';
 import { RUNTIME_FOLDERS, adoptable, effectCodeIndex, fingerprintParts, manifestText, readManifest, recipeFingerprint, recipeStatus } from '../../scripts/docsMediaFingerprint.mjs';
 import { oldModules } from '../../scripts/docsMediaVite.mjs';
@@ -242,6 +242,26 @@ describe('docs media recipe helpers', () => {
     expect(ui[0].inputs).toEqual([path.join(root, 'tests/browser/effect-lab/images/harbor_town.jpg'), path.join(root, 'tests/browser/effect-lab/footage/dancer_stage_motion.mp4')]);
     // A media name no folder has is a problem the recipe test reports.
     expect(ui[1].inputs).toEqual(['missing:nowhere.mp4']);
+  });
+
+  it('needs no file for a blocked recipe, but a reason, its page and that page\'s placeholder', () => {
+    write('scripts/ui-shots/blocked.json', JSON.stringify({ page: 'Proxy.md', out: 'docs/Features/assets/proxy', shots: [
+      { name: 'waits', blocked: 'Proxy generation stalls at 0 % on a fresh project (product defect).', placeholder: 'the Proxy panel' },
+      { name: 'no-reason', blocked: '' },
+      { name: 'elsewhere', blocked: 'The capture picker cannot be answered without a window yet.', page: 'Gone.md' }] }));
+    const ui = shotListRecipes('ui', 'scripts/ui-shots/blocked.json', { root: scratch });
+    expect(ui.map((recipe) => [recipe.blocked, recipe.page])).toEqual([
+      ['Proxy generation stalls at 0 % on a fresh project (product defect).', 'Proxy.md'], ['', 'Proxy.md'], ['The capture picker cannot be answered without a window yet.', 'Gone.md']]);
+    const pages: Record<string, string> = { 'Proxy.md': '# Proxy\n<!-- picture pending: kind=editor-shot; shows=the Proxy panel with two clips -->\n' };
+    const problems = (page: Record<string, string>, exists = (file: string) => false) => recipeProblems({ recipes: ui, assets: [], effectIds: new Set(), exists,
+      readPage: (name: string) => page[name] });
+    expect(problems(pages)).toEqual([
+      expect.stringMatching(/^ui scripts\/ui-shots\/blocked\.json#no-reason is blocked without a reason/u),
+      expect.stringMatching(/#elsewhere is blocked for page Gone\.md, which does not exist/u)]);
+    // The placeholder went (the picture was put in) or the page already shows the missing file: the block must go.
+    expect(problems({ 'Proxy.md': '# Proxy\n' })[0]).toMatch(/#waits is blocked, but Proxy\.md has no picture-pending placeholder left/u);
+    expect(problems({ 'Proxy.md': `${pages['Proxy.md']}<img src="assets/proxy/waits.webp">` })[0]).toMatch(/already shows assets\/proxy\/waits\.webp/u);
+    expect(blockedLines(ui)[0]).toBe('blocked  ui scripts/ui-shots/blocked.json#waits → docs/Features/assets/proxy/waits.webp: Proxy generation stalls at 0 % on a fresh project (product defect).');
   });
 
   it('flags an asset without a recipe, a recipe without its file and an unknown effect', () => {
