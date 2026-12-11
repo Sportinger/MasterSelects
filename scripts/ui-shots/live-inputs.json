@@ -1,0 +1,91 @@
+{
+  "out": "docs/Features/assets/live-inputs",
+  "page": "Live-Inputs.md",
+  "chromeArgs": [
+    "--use-fake-device-for-media-stream",
+    "--use-fake-ui-for-media-stream"
+  ],
+  "shots": [
+    {
+      "name": "live-input-camera",
+      "viewport": {
+        "width": 1600,
+        "height": 1000
+      },
+      "steps": [
+        {
+          "script": "const { liveInputRuntime } = await docShot.importApp('/src/services/mediaRuntime/liveInputRuntime.ts'); const id = 'live-' + crypto.randomUUID(); const source = { kind: 'video-device' }; const c = await liveInputRuntime.connect(id, source); docShot.stores.media.getState().createLiveInputItem(id, { ...source, deviceLabel: c.label }, 'Webcam', null);"
+        },
+        {
+          "wait": "media:Webcam"
+        },
+        {
+          "drag": "media:Webcam",
+          "to": "track:Video 1@0"
+        },
+        {
+          "wait": "clip:Webcam:start"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$clip:Webcam"
+            ]
+          }
+        },
+        {
+          "store": "timeline",
+          "call": "setPlayheadPosition",
+          "args": [
+            2
+          ]
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "click": "panel:Properties >> tab:Transform",
+          "optional": true
+        },
+        {
+          "wait": "aria:Live source: fake_device_0"
+        },
+        {
+          "waitPainted": "preview"
+        },
+        {
+          "click": "panel:Properties >> css:.transform-source-name"
+        },
+        {
+          "wait": "Select Live Source"
+        }
+      ],
+      "crop": "window",
+      "marks": [
+        {
+          "target": "panel:Properties >> css:.transform-source-name",
+          "from": "below",
+          "label": "Source"
+        },
+        {
+          "target": "css:#live-input-kind",
+          "from": "left",
+          "label": "Source"
+        },
+        {
+          "target": "css:#live-input-device",
+          "from": "left",
+          "label": "Device"
+        },
+        {
+          "target": "dialog >> Connect",
+          "from": "right",
+          "label": "Connect"
+        }
+      ],
+      "alt": "A camera live input placed on video track 1 and selected: the preview shows the test camera picture, the Source row in the Transform tab names the camera, and the Select Live Source window opened from it shows Source set to Camera or capture device, the Device list and Connect",
+      "caption": "1 — Source: the live source of the clip; click it to choose another. 2 — Source: the kind of source. 3 — Device: which camera. 4 — Connect: switches to the new source."
+    }
+  ]
+}

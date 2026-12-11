@@ -4,7 +4,27 @@ A live input brings a camera, a capture card, a shared screen or the preview its
 
 You need a browser that may use your camera or share your screen; it asks for permission the first time.
 
-<!-- picture pending: kind=editor-shot; shows=a camera live input as a clip on the timeline, its Live Input controls in the Transform tab and the live picture in the preview; callouts=1 Live Input..., 2 Source, 3 Input, 4 Device, 5 Apply & Connect; state=a project with a connected webcam live input in the Media panel, placed on video track 1 and selected, Properties on Transform, the Media panel Add menu open; caption=1 — Live Input...: in the Add menu of the Media panel. 2 — Source: the live source of the clip. 3 — Input: the kind of source. 4 — Device: which camera. 5 — Apply & Connect: switches to the new source. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![A camera live input placed on video track 1 and selected: the preview shows the test camera picture, the Source row in the Transform tab names the camera, and the Select Live Source window opened from it shows Source set to Camera or capture device, the Device list and Connect](assets/live-inputs/live-input-camera.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 636" aria-hidden="true" focusable="false">
+<defs><marker id="live-input-camera-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M894 164 L894 80" marker-end="url(#live-input-camera-arrow)" />
+<circle class="docs-shot-number" cx="894" cy="164" r="18" /><text x="894" y="164" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M311 300 L395 300" marker-end="url(#live-input-camera-arrow)" />
+<circle class="docs-shot-number" cx="311" cy="300" r="18" /><text x="311" y="300" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M311 344 L395 344" marker-end="url(#live-input-camera-arrow)" />
+<circle class="docs-shot-number" cx="311" cy="344" r="18" /><text x="311" y="344" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M697 375 L613 375" marker-end="url(#live-input-camera-arrow)" />
+<circle class="docs-shot-number" cx="697" cy="375" r="18" /><text x="697" y="375" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Source: the live source of the clip; click it to choose another. 2 — Source: the kind of source. 3 — Device: which camera. 4 — Connect: switches to the new source.</figcaption>
+</figure>
 
 ## Try it
 
@@ -35,13 +55,7 @@ You need a browser that may use your camera or share your screen; it asks for pe
 
 Select a live input clip and open **Transform** in Properties. The **Source** row shows the name of the live source; click it to choose another one in **Select Live Source** and press **Connect**. While the source is not connected, the row reads **RECONNECT**: click it to connect again.
 
-Below it, **Live Input** shows **Connected** or **Disconnected** and the same choices as the new-input window:
-
-**Input** – the kind of source: screen, window or tab, a camera, or composition feedback. It shows the input's current kind.
-
-**Device** – the camera, for **Camera or capture device**.
-
-**Apply & Connect** – switches to the chosen source. The change reaches every clip of the same Media panel item, in every composition.
+**Select Live Source** has the same choices as the new-input window, **Source** and **Device**. **Connect** switches to the chosen source. The change reaches every clip of the same Media panel item, in every composition.
 
 Double-clicking a disconnected live input in the Media panel connects it again too.
 
@@ -55,7 +69,10 @@ When a camera is unplugged or you stop sharing, the input becomes disconnected. 
 
 ## Composition feedback
 
-<!-- picture pending: kind=doc-clip-loop; shows=a composition feedback clip scaled to 95 % and rotated by 3°, with a moving text clip, building a spiral of trails; callouts=none; state=a composition with a text clip moving left to right on track 1 and a composition feedback live input on track 2, Scale 95 %, Rotation 3°, Opacity 90 %; caption=Feedback scaled to 95 % and turned by 3°: each frame shows the last one, a little smaller, so the text leaves a spiral. -->
+<figure class="docs-shot docs-clip">
+<video src="assets/live-inputs/composition-feedback.mp4" poster="assets/live-inputs/composition-feedback.webp" width="1280" height="1024" autoplay muted loop playsinline preload="none" aria-label="The preview while the composition plays: the white word ECHO circles around the middle, and behind it the earlier frames trail as smaller, turned copies that fade into a spiral"></video>
+<figcaption>Feedback scaled to 95 % and turned by 3°: each frame shows the last one, a little smaller, so the text leaves a spiral.</figcaption>
+</figure>
 
 A feedback input shows the last frame of the preview inside the next one. It never draws the composition inside itself; it reuses what was just on screen. Scale it a little smaller, turn it a few degrees, fade it or add an effect, and you get trails, tunnels and echoes that build up frame by frame.
 
