@@ -326,11 +326,8 @@ What it can do, with a link to the page for each part. The sidebar of the docume
 | [Android App](./Android-App.md) | The whole editor as an app for Android phones and tablets, offline, with file import and export |
 | [Phone Editor](./Phone-Editor.md) | The touch editor at /m: five strips, fixed centre playhead, swipe, pinch, tap and split; tools a phone cannot use stay greyed out |
 | [App updates](./App-Updates.md) | The glowing brand when a new version is live, and the one-click update that saves first |
-
-<!-- planned:
 | [Settings and appearance](./Settings.md) | The settings sections, themes and Input Display |
 | [iPad and touch](./iPad-And-Touch.md) | Touch gestures and working on an iPad |
--->
 
 ### Help
 <!-- docs-sidebar: collapsed -->
