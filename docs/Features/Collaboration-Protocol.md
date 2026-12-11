@@ -67,15 +67,15 @@ Comments also work in a project that is not shared.
 
 - A comment belongs to the moment of the clip it was made on. It moves along when you move, trim, split or slow down
   that clip. If the moment is no longer in the cut, the comment stays in the list as "Clip removed".
-- Guests change only their own comments. People who edit can also resolve and delete those of others.
+- People with the comment role change only their own comments. People who edit can also resolve and delete those of others.
 - The live picture needs a direct line between the two devices. It never goes through the relay. Comments do.
 
 ## Assistants
 
-This part is built, but not switched on yet on masterselects.com.
-
 Others see the assistant of a person like a person: with an own circle and colour, and marks on the clips it edits.
 Several can work at once. Assistants in one window share its open composition.
+
+This part is built, but not switched on yet on masterselects.com.
 
 The chat has a switch for what the assistant edits. **Live** changes the open composition, as one undo step per
 request. **Suggest** makes a variant, and the History panel then offers its clips to take over one by one. If you go
@@ -185,7 +185,7 @@ Payloads may hold 8 MB of text. An author whose operation is turned down gets `r
 
 ### Presence
 
-`presence` carries a small JSON state per device (up to 16 KB of text). The sequencer passes it on
+`presence` carries a small JSON state per device (up to 14,000 characters; the sequencer accepts 32K once sealed). The sequencer passes it on
 and never stores it; `null` means the device left. A device sends
 `{ tabs: { [tab]: PresenceState } }` (`src/stores/presenceStore.ts`), including the playhead, the view and
 the unfinished edit as an operation. That preview is only shown: it never enters the project, and own
@@ -356,7 +356,7 @@ without internet may have a wrong clock. Someone who has or had a link can still
 - Sharing needs `COLLAB_SHARING=on`; without it the Share button is hidden and invitations are refused.
 - The always-on room needs `COLLAB_CLOUD_ROOMS=on`.
 - Cloud storage of a shared project (part `cloud`, stage 1): see [Cloud storage](#cloud-storage).
-- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show`, `cloud`, `cloud-media` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
+- `COLLAB_FEATURES` switches on further parts, comma separated: `review`, `guests`, `variants`, `assistants` (needs `variants`), `picture`, `network`, `show`, `chat`, `cloud`, `cloud-media` (`src/collab/features.ts`). What is off is listed as "In the works" in the Share dialog, cannot be started, and is not answered when another device asks for it. Without `review` and `guests` the server turns away everyone without an account. Content others made with such a part is still taken over, so that all copies stay equal. Devices keep the last answer for networks without internet. Test: `collabFeatures.test.ts`.
 - Where sharing is on, a card tells each person once that it exists (`SharingAnnouncement.tsx`). It waits for an open project without dialogs, tour, playback or export, and stops moving while something plays. Closing it, or ten seconds on screen, counts as seen: in this browser and, with an account, in KV (`announcement:sharing:<user>`) for all devices.
 
 ### Cloud storage
@@ -583,7 +583,7 @@ this (`readPayload`). The anchor is clip, media and source time (`src/collab/com
 in the cut is computed on reading. Unfinished drawings travel in the presence state.
 
 `/review` (`src/review/`) takes part with an in-memory `CollabClient` and never becomes the ordering device. The
-picture is WebRTC from `programTap` (`pictureLinks.ts`), opened on request, up to 1920 pixels on the long side and
+picture is WebRTC from `programTap` (opened in `programPicture.ts`, carried by `pictureLinks.ts`), opened on request, up to 1920 pixels on the long side and
 30 fps, without TURN servers. Measured on one computer with software rendering: 93 to 444 ms from the edit to the
 changed picture. Two real networks, Safari and Firefox are not measured.
 
