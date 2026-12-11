@@ -462,7 +462,8 @@ enough, and the full suite must not run locally (it rotates the bridge token).
 Never deploy a commit with red CI. Then bump the version, commit it, and deploy
 from that clean checkout with `npm run deploy:pages` only; never run
 `wrangler pages deploy` by hand. The script refuses to deploy unless Security
-Checks are green for HEAD (or HEAD only bumps the version of a green commit),
+Checks are green for HEAD (or HEAD only bumps the version of a green commit)
+and the live kernel accepts the build's tool catalog (`docs/Features/Debugging.md`),
 builds with `npm run build:deploy` (`sourceDirty: false`, exact HEAD), retains
 the last eight deployments' assets (`deploy:retain-assets`), verifies that
 the build starts in a headless browser (`npm run test:build-boot`, also part of
