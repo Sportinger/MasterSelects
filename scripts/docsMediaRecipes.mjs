@@ -143,7 +143,7 @@ const setupEffects = (entry) => [...(entry.setup ?? []), ...(entry.then ?? []), 
 export const uiShotOutput = (list, shot) => shot.file ?? `${list.out ?? DEFAULT_OUT.ui}/${shot.name}.webp`;
 
 /** Media a ui-shot entry reads: its `media` list and the files its steps place or import. */
-const uiShotMedia = (shot) => [...new Set([...(shot.media ?? []), ...(shot.steps ?? []).flatMap((step) => [step.place, step.import].flat().filter((name) => typeof name === 'string'))])];
+const uiShotMedia = (shot) => [...new Set([...(shot.media ?? []), ...(Array.isArray(shot.steps) ? shot.steps : []).flatMap((step) => [step.place, step.import, step.importLinked, step.dropFiles].flat().filter((name) => typeof name === 'string'))])];
 
 /** `<effect>[?query][@name]` of a graph shot. */
 export function parseGraphShot(spec) {
@@ -334,6 +334,44 @@ export function recipeProblems({ recipes, assets, effectIds, exists, readPage = 
     else for (const output of recipe.outputs) if (!exists(output)) problems.push(`${recipe.id} points to ${output}, which does not exist: render it (node scripts/docs-media.mjs ${recipe.effects[0] ?? recipe.group}) or remove the recipe`);
     for (const id of recipe.effects) if (!effectIds.has(id)) problems.push(`${recipe.id} names effect "${id}", which the registry does not have`);
     for (const input of recipe.inputs) if (String(input).startsWith('missing:')) problems.push(`${recipe.id} reads ${input.slice(8)}, which no media folder has`);
+    if (recipe.kind === 'ui') problems.push(...uiShotProblems(recipe.spec).map((problem) => `${recipe.id}: ${problem}`));
+  }
+  return problems;
+}
+
+// What a ui-shot recipe may carry (ui-shot.mjs header). A typo or a wrong value is caught before any browser runs.
+const UI_SHOT_FIELDS = new Set(['name', 'file', 'viewport', 'scale', 'project', 'projects', 'media', 'loading', 'loadingTimeout',
+  'chromeArgs', 'init', 'steps', 'crop', 'pad', 'gutter', 'marks', 'layout', 'park', 'settle', 'maxBytes', 'maxWidth', 'alt',
+  'caption', 'classes', 'blocked', 'page', 'placeholder', 'note']);
+const UI_MARK_FIELDS = new Set(['target', 'from', 'reach', 'label', 'nth']);
+const MARK_SIDES = ['left', 'right', 'below', 'above'];
+const LAYOUTS = ['full', 'float', 'detail'];
+
+/** What is wrong with one ui-shot recipe: unknown fields, a mark side or layout that does not exist, malformed steps. */
+export function uiShotProblems(shot) {
+  const name = shot?.name ?? '(no name)';
+  const problems = [];
+  if (!shot || typeof shot !== 'object' || Array.isArray(shot)) return [`a ui shot must be an object, not ${JSON.stringify(shot)}`];
+  if (typeof shot.name !== 'string' || !shot.name.trim()) problems.push('a ui shot has no "name"');
+  for (const key of Object.keys(shot)) if (!UI_SHOT_FIELDS.has(key)) problems.push(`${name}: unknown field "${key}" (see the header of scripts/ui-shot.mjs)`);
+  if (shot.layout !== undefined && !LAYOUTS.includes(shot.layout)) problems.push(`${name}: layout must be ${LAYOUTS.join(', ')}, not "${shot.layout}"`);
+  if (shot.viewport !== undefined && !(Number(shot.viewport?.width) > 0 && Number(shot.viewport?.height) > 0)) problems.push(`${name}: viewport needs { "width", "height" } in CSS px`);
+  if (shot.steps !== undefined) {
+    if (!Array.isArray(shot.steps)) problems.push(`${name}: steps must be a list`);
+    else shot.steps.forEach((step, index) => {
+      if (!step || typeof step !== 'object' || Array.isArray(step)) problems.push(`${name}: step ${index + 1} must be an object like { "click": "…" }, not ${JSON.stringify(step)}`);
+    });
+  }
+  if (shot.marks !== undefined && !Array.isArray(shot.marks)) problems.push(`${name}: marks must be a list`);
+  for (const [index, mark] of (Array.isArray(shot.marks) ? shot.marks : []).entries()) {
+    const where = `${name}: mark ${index + 1}`;
+    if (typeof mark === 'string') continue;
+    if (!mark || typeof mark !== 'object' || Array.isArray(mark)) { problems.push(`${where} must be a target or { target, from, label }`); continue; }
+    if (typeof mark.target !== 'string' || !mark.target) problems.push(`${where} has no "target"`);
+    for (const key of Object.keys(mark)) if (!UI_MARK_FIELDS.has(key)) problems.push(`${where}: unknown field "${key}" (target, from, reach, label, nth)`);
+    if (mark.from !== undefined && !MARK_SIDES.includes(mark.from)) problems.push(`${where}: from must be ${MARK_SIDES.join(', ')} (or left out), not "${mark.from}"`);
+    if (mark.reach !== undefined && !(Number(mark.reach) > 0)) problems.push(`${where}: reach must be a positive number of CSS px`);
+    if (mark.nth !== undefined && !Number.isInteger(mark.nth)) problems.push(`${where}: nth must be a whole number`);
   }
   return problems;
 }

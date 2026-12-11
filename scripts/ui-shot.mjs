@@ -53,7 +53,7 @@ import { docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mj
 import { locate, openProject, prepareContext, runSteps, StepTargetError, waitLoaded } from './docShotSteps.mjs';
 // Timeline and canvas targets (clip:, track:, ruler@, keyframe:, node:, …) register themselves on import.
 import './docShotCanvasTargets.mjs';
-import { recordShotList, uiShotOutput } from './docsMediaRecipes.mjs';
+import { recordShotList, uiShotOutput, uiShotProblems } from './docsMediaRecipes.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--only', '--url', '--out'];
@@ -72,6 +72,13 @@ for (const shot of listed.filter((entry) => blockedOf(entry) !== undefined)) {
 const shots = listed.filter((shot) => includeBlocked || blockedOf(shot) === undefined);
 const unknown = (only ?? []).filter((name) => !listed.some((shot) => shot.name === name));
 if (unknown.length || !shots.length) throw new Error(`No shot named ${unknown.join(', ') || only} in ${shotFile}`);
+// A typo in a recipe (a mark side, a field name) stops the run here, not after minutes of steps.
+const problems = shots.flatMap((shot) => uiShotProblems(shot));
+if (problems.length) {
+  for (const problem of problems) console.error(`recipe  ${problem}`);
+  console.error(`${shotFile}: ${problems.length} recipe problem${problems.length === 1 ? '' : 's'}; nothing was taken`);
+  process.exit(2);
+}
 if (args.includes('--list')) {
   for (const shot of shots) console.log(`${shot.name} → ${uiShotOutput(list, shot)}`);
   process.exit(0);

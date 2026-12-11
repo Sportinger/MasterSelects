@@ -15,7 +15,7 @@ import { catalogText } from '../../src/services/nodeGraph/catalogText';
 import { snapshotRegistry } from '../../scripts/effectDocsCatalog.mjs';
 import { docLogicalPath, docOutput, findMedia } from '../../scripts/docShotSettings.mjs';
 import {
-  HAND_MADE, RECIPE_PENDING, assetFiles, blockedLines, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe,
+  HAND_MADE, RECIPE_PENDING, assetFiles, blockedLines, collectRecipes, handMadeReason, parseGraphShot, recipeProblems, recordShotList, selectRecipes, shotListRecipes, thumbRecipe, uiShotProblems,
 } from '../../scripts/docsMediaRecipes.mjs';
 import { RUNTIME_FOLDERS, adoptable, effectCodeIndex, fingerprintParts, manifestText, readManifest, recipeFingerprint, recipeStatus } from '../../scripts/docsMediaFingerprint.mjs';
 import { oldModules } from '../../scripts/docsMediaVite.mjs';
@@ -203,6 +203,26 @@ describe('docs media recipe helpers', () => {
     fs.mkdirSync(path.dirname(path.join(scratch, file)), { recursive: true });
     fs.writeFileSync(path.join(scratch, file), text);
   };
+
+  it('catches a wrong ui-shot recipe before a browser runs: mark sides, layouts, field names, steps', () => {
+    expect(uiShotProblems({ name: 'ok', viewport: { width: 1400, height: 900 }, layout: 'float', steps: [{ click: 'Share' }],
+      marks: ['Share', { target: 'Export', from: 'below', label: 'Export', reach: 40, nth: 1 }] })).toEqual([]);
+    const problems = uiShotProblems({ name: 'bad', layuot: 'full', layout: 'wide', steps: ['click Share'],
+      marks: [{ target: 'Export', from: 'top' }, { label: 'no target' }, { target: 'X', form: 'left' }] });
+    expect(problems).toEqual([
+      'bad: unknown field "layuot" (see the header of scripts/ui-shot.mjs)',
+      'bad: layout must be full, float, detail, not "wide"',
+      'bad: step 1 must be an object like { "click": "…" }, not "click Share"',
+      'bad: mark 1: from must be left, right, below, above (or left out), not "top"',
+      'bad: mark 2 has no "target"',
+      'bad: mark 3: unknown field "form" (target, from, reach, label, nth)',
+    ]);
+    // Every ui-shot recipe of the station passes.
+    const lists = fs.readdirSync('scripts/ui-shots').filter((file) => file.endsWith('.json') && !file.startsWith('.'));
+    const all = lists.flatMap((file) => (JSON.parse(fs.readFileSync(path.join('scripts/ui-shots', file), 'utf8')).shots ?? [])
+      .flatMap((shot: object) => uiShotProblems(shot).map((problem) => `${file}: ${problem}`)));
+    expect(all).toEqual([]);
+  });
 
   it('reads every shot-list format as it is (pairs, strips, graph shots, editor shots, clips)', () => {
     write('scripts/effect-lab-shots/demo.json', JSON.stringify({ pairs: [{ name: 'demo', out: 'docs/Features/assets/effects/demo.webp', image: 'harbor_town',

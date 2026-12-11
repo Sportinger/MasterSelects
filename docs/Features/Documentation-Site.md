@@ -490,6 +490,7 @@ not in the timeline below.
   Among several matches, a mark takes the one inside the crop.
 - **Crop:** a target, a list of targets (their union) or `window`. `pad` adds a margin around it. `gutter` adds a plain margin on the left, in the colour of the crop's edge, where the numbers sit. The crop grows so that every number keeps its full arrow.
 - **Marks** are numbered callouts. Each is a target with `label` (for the caption), `from` and `reach`. Without `from`, a number sits on the left, or on the first side with room inside the window. `layout` (`full`, `float` or `detail`) sizes the numbers and sets the figure class.
+- **Recipes are checked first.** Before any browser starts, ui-shot checks every recipe it is about to take: unknown fields, a mark `from` other than `left`, `right`, `below` or `above`, a `layout` other than `full`, `float` or `detail`, and steps that are not objects. Each problem gets one line, and the run takes nothing. The recipe test runs the same check on every list in `scripts/ui-shots`.
 - **Nothing is silent.** A step or mark that finds nothing stops that picture. It prints the text and aria labels of the area searched and saves a screenshot of the page. The other pictures of the list go on, and the exit code reports the failure.
 - Each written picture is recorded in the manifest as kind `ui`. `node scripts/docs-media.mjs --kinds ui` makes them all again, and `--list` shows which file each recipe writes. `--out <folder>` writes to a scratch folder and records nothing.
 
