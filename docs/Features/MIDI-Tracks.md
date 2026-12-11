@@ -51,7 +51,7 @@ A new track is called "MIDI 1", "MIDI 2" and so on, and plays a grand piano. Its
 
 **Glue** – the timeline tool that joins a MIDI clip with the next clip on its track; **Alt**-click glues all clips after it.
 
-Trim a MIDI clip like any clip: the notes stay where they are, and notes you trimmed away come back when you pull the edge out again. A split makes two clips; each note goes to the side where it starts. Right-click a clip and choose **Rename** to name it. MIDI clips may overlap. They follow the tempo of the film ([What follows the tempo](./Tempo-And-Metronome.md#what-follows-the-tempo)).
+Trim a MIDI clip like any clip: the notes stay where they are, and notes you trimmed away come back when you pull the edge out again. A split makes two clips; each note goes to the side where it starts, also the notes trimmed out of view: they come back when you pull that part's edge out. Right-click a clip and choose **Rename** to name it. MIDI clips may overlap. They follow the tempo of the film ([What follows the tempo](./Tempo-And-Metronome.md#what-follows-the-tempo)).
 
 ### Instrument
 
@@ -104,7 +104,6 @@ On a phone the piano roll opens under **Editors › Piano roll**: [Phone Editor]
 ## Limits
 
 - MIDI files (.mid) cannot be imported or exported yet, and notes cannot be recorded from a MIDI keyboard; **R** on a MIDI track does not record.
-- A split throws away notes that were trimmed out of view.
 - MIDI clips sound only at normal speed and forward; scrubbing is silent.
 - The controller lanes (Cutoff, Mod Wheel, Expression, Pitch Bend) change the sound of the **Simple Synth**; the Wavetable Synth ignores them.
 - The Wavetable instruments load from the site the first time. If that fails, the track stays silent without a message.
