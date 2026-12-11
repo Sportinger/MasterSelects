@@ -64,7 +64,25 @@ A preset keeps the settings, the nodes inside and their layout. It does not keep
 
 A Value card can become a slider in the clip's Effects tab, so you can set and keyframe it there without opening the graph. Select the Value card and look at its inspector.
 
-<!-- picture pending: kind=editor-shot; shows=a selected Value card in an effect graph with its inspector, and the same value as a slider in the Effects tab; callouts=1 Effects tab, 2 Exposed name, 3 Slider in the Effects tab; state=image effect with one Value node exposed as "Strength"; caption=Tick Effects tab and the value appears as a slider with its own name -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![A Value card selected in an Empty Effect; its inspector shows the ticked Effects tab box and the name Strength, and the Effects tab shows Strength as a slider under Graph values.](./assets/nodes/expose-value.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 566" aria-hidden="true" focusable="false">
+<defs><marker id="expose-value-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M402 265 L486 265" marker-end="url(#expose-value-arrow)" />
+<circle class="docs-shot-number" cx="402" cy="265" r="18" /><text x="402" y="265" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M402 306 L486 306" marker-end="url(#expose-value-arrow)" />
+<circle class="docs-shot-number" cx="402" cy="306" r="18" /><text x="402" y="306" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M697 287 L781 287" marker-end="url(#expose-value-arrow)" />
+<circle class="docs-shot-number" cx="697" cy="287" r="18" /><text x="697" y="287" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Effects tab: shows the value as a slider in the Effects tab. 2 — Exposed name: the slider's label. 3 — The slider, under Graph values.</figcaption>
+</figure>
 
 **Effects tab** puts the value in the Effects tab as a slider with keyframes. It appears under **Graph values**, or under the name of the node group that holds the card, next to its on/off switch if it has one. The slider keeps the card's range, −30 to 30 unless the effect or an agent set another. Untick it and the slider leaves the Effects tab. In picture and 3D graphs its keyframes go too, and the card keeps the slider's base value (not the animated value at the playhead). In other graphs the keyframes stay and keep animating the card.
 
@@ -76,7 +94,27 @@ Works for Value cards (Float and Integer) in every graph except audio graphs. A 
 
 The catalog lists the nodes, node groups and effects you can use, each with what it does, its inputs and outputs and its settings. Open it with **Catalog** at the top of the Nodes panel; it opens in the inspector beside the graph. Click **Catalog** again to close it.
 
-<!-- picture pending: kind=editor-shot; shows=the Nodes panel with the Catalog open in the inspector, one entry expanded; callouts=1 Catalog, 2 Search field, 3 Graph menu, 4 Technical details; state=search word "blur", graph Image, one entry open with its ports and settings; caption=The catalog shows what a node does, what it takes and what it gives -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The Nodes panel with the node catalog open in the inspector, searched for blur.](./assets/nodes/node-catalog.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 796" aria-hidden="true" focusable="false">
+<defs><marker id="node-catalog-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M159 138 L243 138" marker-end="url(#node-catalog-arrow)" />
+<circle class="docs-shot-number" cx="159" cy="138" r="18" /><text x="159" y="138" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M587 181 L671 181" marker-end="url(#node-catalog-arrow)" />
+<circle class="docs-shot-number" cx="587" cy="181" r="18" /><text x="587" y="181" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M587 232 L671 232" marker-end="url(#node-catalog-arrow)" />
+<circle class="docs-shot-number" cx="587" cy="232" r="18" /><text x="587" y="232" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M587 283 L671 283" marker-end="url(#node-catalog-arrow)" />
+<circle class="docs-shot-number" cx="587" cy="283" r="18" /><text x="587" y="283" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Catalog: opens the catalog in the inspector. 2 — Search field: all words must match. 3 — Graph menu: only what fits one kind of graph. 4 — Technical details: how each node runs.</figcaption>
+</figure>
 
 The search field finds names, descriptions, categories, other words for the same thing and signal types, such as "mask" or "number". With several words, an entry must match all of them. The count below shows how many entries are left.
 

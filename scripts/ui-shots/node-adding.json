@@ -1,0 +1,146 @@
+{
+  "out": "docs/Features/assets/nodes",
+  "shots": [
+    {
+      "name": "expose-value",
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "duration": 5
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "tool": "focusNodeGraph",
+          "args": {
+            "clipId": "$last"
+          }
+        },
+        {
+          "module": "scripts/ui-shots/setup/node-adding-value.mjs"
+        },
+        {
+          "waitPainted": "panel:Nodes",
+          "min": 0.05
+        },
+        {
+          "pause": 2000
+        },
+        {
+          "click": "@662,442"
+        },
+        {
+          "wait": "aria:Exposed value name"
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "script": "const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim().startsWith('Effects')); if (tab && !tab.classList.contains('active')) tab.click(); await new Promise(r => setTimeout(r, 500)); const toggle = document.querySelector('.effect-item .effect-collapse-toggle'); if (toggle && toggle.getAttribute('aria-expanded') === 'false') toggle.click();"
+        },
+        {
+          "wait": "panel:Properties >> Graph values"
+        }
+      ],
+      "crop": [
+        "panel:Nodes",
+        "panel:Properties"
+      ],
+      "marks": [
+        {
+          "target": "aria:Expose value to Effects tab",
+          "label": "Effects tab"
+        },
+        {
+          "target": "aria:Exposed value name",
+          "label": "Exposed name"
+        },
+        {
+          "target": "panel:Properties >> Strength",
+          "label": "Slider in the Effects tab"
+        }
+      ],
+      "alt": "A Value card selected in an Empty Effect; its inspector shows the ticked Effects tab box and the name Strength, and the Effects tab shows Strength as a slider under Graph values.",
+      "caption": "1 — Effects tab: shows the value as a slider in the Effects tab. 2 — Exposed name: the slider's label. 3 — The slider, under Graph values."
+    },
+    {
+      "name": "node-catalog",
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "duration": 5
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$last"
+            ]
+          }
+        },
+        {
+          "tool": "focusNodeGraph",
+          "args": {
+            "clipId": "$last"
+          }
+        },
+        {
+          "wait": "Catalog",
+          "timeout": 20000
+        },
+        {
+          "click": "Catalog"
+        },
+        {
+          "wait": "aria:Search node catalog"
+        },
+        {
+          "fill": "aria:Search node catalog",
+          "value": "blur"
+        },
+        {
+          "wait": "contains:entries"
+        },
+        {
+          "click": "Gaussian Blur"
+        },
+        {
+          "wait": "contains:Graphs:"
+        }
+      ],
+      "crop": "panel:Nodes",
+      "marks": [
+        {
+          "target": "Catalog",
+          "label": "Catalog"
+        },
+        {
+          "target": "aria:Search node catalog",
+          "label": "Search field"
+        },
+        {
+          "target": "aria:Node catalog graph",
+          "label": "Graph menu"
+        },
+        {
+          "target": "Technical details",
+          "label": "Technical details"
+        }
+      ],
+      "alt": "The Nodes panel with the node catalog open in the inspector, searched for blur.",
+      "caption": "1 — Catalog: opens the catalog in the inspector. 2 — Search field: all words must match. 3 — Graph menu: only what fits one kind of graph. 4 — Technical details: how each node runs."
+    }
+  ]
+}
