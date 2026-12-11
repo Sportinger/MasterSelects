@@ -60,7 +60,7 @@ Pick one in the **Preset** row of the effect card. It sets all controls at once,
 <figcaption>Retro Matrix with the Teletype preset. 1 — Preset: pick a starting point. 2 — Cell Size. 3 — Scanlines: the lines of the screen. 4 — Phosphor: the colour of the text. 5 — Speed: how fast it scrolls.</figcaption>
 </figure>
 
-The Style menu at the top of the card switches to another look of the same engine and keeps your values and keyframes, for example [Glyph Matrix](./glyph-matrix.md), [Symbol Matrix](./symbol-matrix.md) or [Matrix Rain](./matrix.md). Phosphor and Scanlines belong to Retro Matrix: the other looks keep their values for when you switch back.
+The Style menu at the top of the card switches to another look of the same engine, for example [Glyph Matrix](./glyph-matrix.md), [Symbol Matrix](./symbol-matrix.md) or [Matrix Rain](./matrix.md); values and keyframes of the controls both looks share are kept, the others start fresh. Phosphor and Scanlines belong to Retro Matrix: the other looks keep their values for when you switch back.
 
 ### Grid
 

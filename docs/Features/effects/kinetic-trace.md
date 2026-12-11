@@ -2,7 +2,7 @@
 
 Leaves fading light streaks behind everything that moves, like a dancer turning under a spotlight. The streaks can take on a colour of their own.
 
-Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
+Group: [Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
 
 <figure class="docs-shot docs-clip docs-compare docs-shot--float-left">
 <video src="../assets/effects/clips/kinetic-trace.mp4" poster="../assets/effects/clips/kinetic-trace.webp" width="960" height="462" autoplay muted loop playsinline preload="none" aria-label="The dancer turning on a dark stage, original left and with Motion Trails right: her arms, hair and skirt leave pale streaks that fade within about a second as she turns"></video>

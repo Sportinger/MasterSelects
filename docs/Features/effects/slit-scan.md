@@ -2,7 +2,7 @@
 
 Shows every part of the frame from a different moment, so movement smears and folds through the picture. The classic slit-scan look of film and photography, and with **3D geometry** a sculpture of time in the 3D scene.
 
-Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
+Group: [Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
 
 <figure class="docs-shot docs-clip docs-compare docs-shot--float-left">
 <video src="../assets/effects/clips/slit-scan.mp4" poster="../assets/effects/clips/slit-scan.webp" width="960" height="500" autoplay muted loop playsinline preload="none" aria-label="The dancer turning on a dark stage, original left and with Slit Scan right: every strip of the picture further right shows a moment further back, so her arms and skirt stretch into pleated, rippling smears and a hand trails behind her"></video>

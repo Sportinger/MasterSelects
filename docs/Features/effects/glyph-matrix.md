@@ -60,7 +60,7 @@ Pick one in the **Preset** row of the effect card. It sets all controls at once,
 <figcaption>Glyph Matrix with the Data Wave preset. 1 — Preset: pick a starting point. 2 — Cell Size. 3 — Background. 4 — Ramp: the characters, here Bars. 5 — Roll: how far they roll through the ramp.</figcaption>
 </figure>
 
-**Style** – switches to another look of the same engine and keeps your values and keyframes, for example [Symbol Matrix](./symbol-matrix.md), [Matrix Rain](./matrix.md) or [Retro Matrix](./retro-matrix.md).
+**Style** – switches to another look of the same engine, for example [Symbol Matrix](./symbol-matrix.md), [Matrix Rain](./matrix.md) or [Retro Matrix](./retro-matrix.md); values and keyframes of the controls both looks share are kept, the others start fresh.
 
 ### Grid
 

@@ -2,7 +2,7 @@
 
 Makes a green or blue screen transparent, so a performer can stand in front of any background. It finds the screen colour by itself, and hair, fine fabric and edges take on the new background instead of a green rim.
 
-Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
+Group: [Keying](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
 
 <figure class="docs-shot docs-compare">
 

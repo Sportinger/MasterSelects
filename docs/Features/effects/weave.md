@@ -364,13 +364,13 @@ The **Qualle** form is a graph of about 160 nodes in nine folders: **Closed Knit
 <figcaption>Inside Jellyfish Pulse (Pulse Rate, Pulse Size), the beat. 1 — Fraction: the place within one pulse. 2 — Cosine: a smooth wave. 3 — Power: a short, sharp contraction. 4 — Multiply: how far each point is pulled in.</figcaption>
 </figure>
 
-**Fraction** – the pulses counted so far (Clip Time times **Pulse Rate**) without their whole part: where the bell is within the current pulse, from 0 to 1. Further down the body the phase starts a little later (**Delay down the Body**), so the contraction runs down the ribbons as a wave.
+**Fraction** – the pulses counted so far (Clip Time times **Pulse Rate**) without their whole part: where the bell is within the current pulse, from 0 to 1. Further down the body the phase starts a little later (a **Multiply**, labelled Delay down the Body in the picture), so the contraction runs down the ribbons as a wave.
 
 **Cosine** – turns that phase into a smooth rise and fall.
 
 **Power** – sharpens the wave into a short contraction followed by a long, slow release, the rhythm of a swimming jellyfish. Its exponent lies outside this picture.
 
-**Multiply** – the beat from Power, weighted by how close a point is to the bell (**Near the Bell**, in the Multiply before it), times **Pulse Size**: how far each point is pulled in. Outside this picture that amount pulls the bell in and stretches the body.
+**Multiply** – the beat from Power, weighted by how close a point is to the bell (a **Ramp**, labelled Near the Bell in the picture, in the Multiply before it), times **Pulse Size**: how far each point is pulled in. Outside this picture that amount pulls the bell in and stretches the body.
 
 ### Inside Return Curls
 

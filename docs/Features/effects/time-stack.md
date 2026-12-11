@@ -2,7 +2,7 @@
 
 Shows delayed copies of a moving video clip at once, like a long-exposure photo of a dance. One performer leaves a trail, a smear or a chorus of herself.
 
-Group: [Keying & Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
+Group: [Time](../Effects-Keying-Time.md) · [How to add an effect](../Effects.md#add-an-effect)
 
 <figure class="docs-shot docs-clip docs-compare docs-shot--float-left">
 <video src="../assets/effects/clips/time-stack.mp4" poster="../assets/effects/clips/time-stack.webp" width="960" height="462" autoplay muted loop playsinline preload="none" aria-label="The dancer turning on a dark stage, original left and with Time Stack right: fainter and fainter copies of her arms, hair and dress fan out behind her as she turns, like a long-exposure photograph"></video>
