@@ -6,7 +6,27 @@ Everything runs in your browser; the video is not uploaded. Open it on a video c
 
 ## Try it: a title on a wall
 
-<!-- picture pending: kind=editor-shot; shows=a street video in the Preview with four tracking corners on a shop sign and a text clip projected onto it, and the Tracking tab with Object & surface, Tracks, + Surface and Use track; callouts=1 Tracking, 2 + Surface, 3 Track →, 4 Project onto surface; state=a street video on V1 and a text clip on V2, the video selected, Properties → Tracking open, one surface track on the sign tracked over three seconds, the text projected onto it; caption=1 — Tracking. 2 — + Surface: four corners around the sign. 3 — Track →. 4 — Project onto surface: the text sticks to the sign. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The opera house video in the Preview with four tracking corners around the stage opening and the text TONIGHT projected into them, and the Tracking tab with the track Surface 1, + Surface, Track → and Project onto surface.](./assets/tracking/surface-tracking-title.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 739" aria-hidden="true" focusable="false">
+<defs><marker id="surface-tracking-title-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M982 134 L982 50" marker-end="url(#surface-tracking-title-arrow)" />
+<circle class="docs-shot-number" cx="982" cy="134" r="18" /><text x="982" y="134" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M663 280 L747 280" marker-end="url(#surface-tracking-title-arrow)" />
+<circle class="docs-shot-number" cx="663" cy="280" r="18" /><text x="663" y="280" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M834 491 L834 527" marker-end="url(#surface-tracking-title-arrow)" />
+<circle class="docs-shot-number" cx="834" cy="491" r="18" /><text x="834" y="491" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M894 717 L894 633" marker-end="url(#surface-tracking-title-arrow)" />
+<circle class="docs-shot-number" cx="894" cy="717" r="18" /><text x="894" y="717" class="docs-shot-number-text">4</text>
+</svg>
+</div>
+
+<figcaption>1 — Tracking. 2 — + Surface: four corners around the stage opening. 3 — Track →. 4 — Project onto surface: the text sticks to the stage opening.</figcaption>
+</figure>
 
 1. Put a video on the timeline and a text clip on the track above it.
 2. Select the video and open **Properties** → **Tracking**.

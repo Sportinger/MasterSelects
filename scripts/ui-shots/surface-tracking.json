@@ -1,0 +1,169 @@
+{
+  "out": "docs/Features/assets/tracking",
+  "shots": [
+    {
+      "name": "surface-tracking-title",
+      "media": [
+        "opera_house_dolly.mp4"
+      ],
+      "viewport": {
+        "width": 1600,
+        "height": 1250
+      },
+      "steps": [
+        {
+          "place": "opera_house_dolly.mp4",
+          "duration": 6
+        },
+        {
+          "tool": "createTrack",
+          "args": {
+            "type": "video"
+          },
+          "as": "v2"
+        },
+        {
+          "tool": "createTextClip",
+          "args": {
+            "text": "TONIGHT",
+            "trackId": "$v2.trackId",
+            "startTime": 0,
+            "duration": 6,
+            "fontSize": 200,
+            "color": "#ffd54a"
+          },
+          "as": "title"
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$clip:opera_house_dolly.mp4"
+            ]
+          }
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 0.5
+          }
+        },
+        {
+          "panel": "Properties"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "for (let t = 0; t < 60; t++) { const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Tracking'); if (tab) { tab.scrollIntoView({ inline: 'nearest' }); tab.click(); break; } await new Promise(r => setTimeout(r, 150)); }"
+        },
+        {
+          "wait": "+ Surface",
+          "timeout": 20000
+        },
+        {
+          "click": "+ Surface"
+        },
+        {
+          "wait": "Track →",
+          "timeout": 20000
+        },
+        {
+          "click": "Track →"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "waitGone": "aria:Tracking progress",
+          "timeout": 180000
+        },
+        {
+          "tool": "setPlayhead",
+          "args": {
+            "time": 2.5
+          }
+        },
+        {
+          "script": "const t = [...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Use track'); if (t.getAttribute('aria-expanded') !== 'true') t.click(); await new Promise(r => setTimeout(r, 300)); [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Project onto surface')?.scrollIntoView({ block: 'center' });"
+        },
+        {
+          "wait": "Project onto surface"
+        },
+        {
+          "click": "Project onto surface"
+        },
+        {
+          "wait": "aria:Clip to attach"
+        },
+        {
+          "script": "const s = document.querySelector('select[aria-label=\"Clip to attach\"]'); const opt = [...s.options].find(o => /TONIGHT/.test(o.textContent)); const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set; set.call(s, opt.value); s.dispatchEvent(new Event('change', { bubbles: true }));"
+        },
+        {
+          "script": "const find = (label) => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === label); const until = async (label) => { for (let t = 0; t < 100; t++) { const b = find(label); if (b && !b.disabled) return b; await new Promise(r => setTimeout(r, 150)); } throw new Error('no enabled button ' + label); }; const c = await until('Connect'); c.scrollIntoView({ block: 'center' }); c.click(); const p = await until('Place in Preview'); p.scrollIntoView({ block: 'center' }); p.click();"
+        },
+        {
+          "pause": 600
+        },
+        {
+          "click": "preview:0.5,0.45"
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "tool": "selectClips",
+          "args": {
+            "clipIds": [
+              "$clip:opera_house_dolly.mp4"
+            ]
+          }
+        },
+        {
+          "pause": 1500
+        },
+        {
+          "script": "for (let t = 0; t < 60; t++) { const tab = [...document.querySelectorAll('.tab-btn')].find(b => b.textContent.trim() === 'Tracking'); if (tab) { tab.scrollIntoView({ inline: 'nearest' }); tab.click(); break; } await new Promise(r => setTimeout(r, 150)); }"
+        },
+        {
+          "wait": "+ Surface",
+          "timeout": 20000
+        },
+        {
+          "script": "const t = [...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Use track'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); await new Promise(r => setTimeout(r, 300)); [...document.querySelectorAll('.inspector-disclosure')].find(b => b.textContent.trim() === 'Object & surface')?.scrollIntoView({ block: 'start' });"
+        },
+        {
+          "wait": "Project onto surface"
+        }
+      ],
+      "crop": [
+        "preview",
+        "panel:Properties"
+      ],
+      "marks": [
+        {
+          "target": "panel:Properties >> text:Tracking",
+          "label": "Tracking",
+          "from": "below"
+        },
+        {
+          "target": "+ Surface",
+          "label": "+ Surface"
+        },
+        {
+          "target": "Track →",
+          "label": "Track →",
+          "from": "above",
+          "reach": 36
+        },
+        {
+          "target": "Project onto surface",
+          "label": "Project onto surface",
+          "from": "below"
+        }
+      ],
+      "alt": "The opera house video in the Preview with four tracking corners around the stage opening and the text TONIGHT projected into them, and the Tracking tab with the track Surface 1, + Surface, Track → and Project onto surface.",
+      "caption": "1 — Tracking. 2 — + Surface: four corners around the stage opening. 3 — Track →. 4 — Project onto surface: the text sticks to the stage opening."
+    }
+  ]
+}
