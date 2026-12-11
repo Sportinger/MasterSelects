@@ -12,7 +12,7 @@ On Windows, macOS and Linux, a current Chrome or Edge is the safe choice. Open *
 
 <div class="docs-shot-stage">
 
-![The Preview panel in Chrome showing a clip of a dancer: the browser draws the picture with WebGPU](assets/help/requirements-ready.webp)
+![The Preview panel in Chrome showing a clip of a dancer: the browser draws the picture with WebGPU](../assets/help/requirements-ready.webp)
 
 <svg class="docs-shot-overlay" viewBox="0 0 590 462" aria-hidden="true" focusable="false">
 <defs><marker id="requirements-ready-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
