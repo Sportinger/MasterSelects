@@ -136,6 +136,9 @@
       "capabilities": "/docs/features/audio-intelligence-internals/#stages",
       "editing-integration": "/docs/features/audio-intelligence-internals/#editing-integration"
     },
+    "/docs/features/audio-mixer/": {
+      "settings--audio": "/docs/features/audio-mixer/#audio-settings"
+    },
     "/docs/features/audio-workstation/": {
       "analysis-efficiency": "/docs/features/audio-workstation/#contracts-and-invariants",
       "audio-workstation": "/docs/features/audio-workstation/",
