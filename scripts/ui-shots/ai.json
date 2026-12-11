@@ -41,6 +41,91 @@
    "caption": "1 — Reference in AI Prompt: opens the AI tray with this picture as a reference."
   },
   {
+   "name": "tray-generate-kling",
+   "page": "FlashBoard.md:28",
+   "media": [
+    "harbor_town.jpg",
+    "neon_rain_street.jpg"
+   ],
+   "steps": [
+    {
+     "login": "dana",
+     "plan": "pro"
+    },
+    {
+     "panel": "Media"
+    },
+    {
+     "rightclick": "neon_rain_street.jpg"
+    },
+    {
+     "click": "Reference in AI Prompt"
+    },
+    {
+     "wait": "css:.fb-model-select-pill"
+    },
+    {
+     "pause": 1200
+    },
+    {
+     "script": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); document.querySelector('.fb-model-select-pill').click(); await sleep(600); document.querySelector('.fb-model-category-tab.category-video').click(); await sleep(600); [...document.querySelectorAll('.fb-model-list button')].find((b) => /^Kling/.test(b.textContent.trim())).click(); await sleep(800);"
+    },
+    {
+     "wait": "Generate - 420 cr"
+    },
+    {
+     "script": "const b = document.querySelector('[title=\"Use as start frame\"]'); if (!b) throw new Error('no start frame button'); b.click(); await new Promise((r) => setTimeout(r, 500));"
+    },
+    {
+     "script": "for (const t of document.querySelectorAll('textarea')) t.spellcheck = false;"
+    },
+    {
+     "fill": "Describe what to generate...",
+     "value": "slow push-in, rain on the window"
+    },
+    {
+     "pause": 600
+    }
+   ],
+   "crop": [
+    "css:.fb-reference-badge",
+    "css:.fb-generate",
+    "Describe what to generate...",
+    "css:.fb-model-select-pill"
+   ],
+   "layout": "detail",
+   "marks": [
+    {
+     "target": "css:.fb-model-select-pill",
+     "from": "below",
+     "label": "Model"
+    },
+    {
+     "target": "css:.fb-prompt-book-pill",
+     "from": "above",
+     "label": "Prompt Book"
+    },
+    {
+     "target": "css:.fb-reference-badge",
+     "from": "above",
+     "label": "IN: the start frame"
+    },
+    {
+     "target": "css:.fb-bubble-wand",
+     "from": "right",
+     "label": "Magic wand"
+    },
+    {
+     "target": "css:.fb-generate",
+     "from": "below",
+     "label": "Generate: starts the job and shows its price"
+    }
+   ],
+   "alt": "The open AI tray at the bottom of the Media panel: Kling chosen, the still neon_rain_street.jpg as start frame card on the left, the prompt slow push-in, rain on the window, the pills Model, Prompt Book, 16:9, 5s, 720p, Sound and Multi-shot, and the button Generate - 420 cr",
+   "caption": "Generate. 1 — Model. 2 — Prompt Book. 3 — IN: the start frame. 4 — Magic wand. 5 — Generate: starts the job and shows its price.",
+   "gutter": 110
+  },
+  {
    "name": "chat-studio",
    "page": "guides/edit-with-ai-chat.md:11",
    "media": [

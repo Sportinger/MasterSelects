@@ -39,7 +39,29 @@ Generating needs credits: from your account or the welcome credits of a guest ([
 
 ### Generate
 
-<!-- picture pending: kind=editor-shot; shows=the open AI tray in Generate mode with Kling selected, one start frame card on the left and the prompt filled in; callouts=1 Model, 2 Prompt Book, 3 IN, 4 Magic wand, 5 Generate; state=tray open on Generate, model Kling, a still from the Media panel dropped on the IN slot, prompt "slow push-in, rain on the window"; caption=Generate. 1 — Model. 2 — Prompt Book. 3 — IN: the start frame. 4 — Magic wand. 5 — Generate: starts the job and shows its price. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The open AI tray at the bottom of the Media panel: Kling chosen, the still neon_rain_street.jpg as start frame card on the left, the prompt slow push-in, rain on the window, the pills Model, Prompt Book, 16:9, 5s, 720p, Sound and Multi-shot, and the button Generate - 420 cr](assets/ai/tray-generate-kling.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 347" aria-hidden="true" focusable="false">
+<defs><marker id="tray-generate-kling-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M169 246 L169 162" marker-end="url(#tray-generate-kling-arrow)" />
+<circle class="docs-shot-number" cx="169" cy="246" r="18" /><text x="169" y="246" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M252 48 L252 132" marker-end="url(#tray-generate-kling-arrow)" />
+<circle class="docs-shot-number" cx="252" cy="48" r="18" /><text x="252" y="48" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M62 23 L62 107" marker-end="url(#tray-generate-kling-arrow)" />
+<circle class="docs-shot-number" cx="62" cy="23" r="18" /><text x="62" y="23" class="docs-shot-number-text">3</text>
+<path class="docs-shot-arrow" d="M588 107 L504 107" marker-end="url(#tray-generate-kling-arrow)" />
+<circle class="docs-shot-number" cx="588" cy="107" r="18" /><text x="588" y="107" class="docs-shot-number-text">4</text>
+<path class="docs-shot-arrow" d="M419 325 L419 241" marker-end="url(#tray-generate-kling-arrow)" />
+<circle class="docs-shot-number" cx="419" cy="325" r="18" /><text x="419" y="325" class="docs-shot-number-text">5</text>
+</svg>
+</div>
+
+<figcaption>Generate. 1 — Model. 2 — Prompt Book. 3 — IN: the start frame. 4 — Magic wand. 5 — Generate: starts the job and shows its price.</figcaption>
+</figure>
 
 **Model** – opens the list of models, sorted into Image, Video, Voice and Music. The model decides what else the bar shows: aspect ratio, length, resolution and the kind of references it accepts. Nano Banana 2 is chosen at first. Every model and what it can do: [Generation models](./AI-Studio-Models.md).
 
