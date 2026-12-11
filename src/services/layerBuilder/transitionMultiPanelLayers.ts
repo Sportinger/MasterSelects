@@ -2,6 +2,7 @@ import type { Layer } from '../../types';
 import type { TransitionPrimitive } from '../../transitions';
 import {
   createTransitionMultiPanelPlan,
+  hash01,
   type TransitionMultiPanelCellPlan,
 } from './transitionMultiPanelPlan';
 
@@ -38,9 +39,15 @@ function addRotationZ(rotation: Layer['rotation'], rotateZ: number): Layer['rota
   };
 }
 
-function puzzleOffset(panel: TransitionMultiPanelCellPlan): { x: number; y: number } {
+/**
+ * Seed 0 keeps the fixed pattern (directions cycle along the diagonals); any
+ * other seed gives each panel its own direction, so the Seed changes the look.
+ */
+function puzzleOffset(panel: TransitionMultiPanelCellPlan, seed: number): { x: number; y: number } {
   const travel = (1 - panel.progress) * 0.22;
-  const direction = (panel.row + panel.column) % 4;
+  const direction = seed === 0
+    ? (panel.row + panel.column) % 4
+    : Math.min(3, Math.floor(hash01(seed, panel.index + 7919) * 4));
   if (direction === 0) return { x: -travel, y: 0 };
   if (direction === 1) return { x: travel, y: 0 };
   if (direction === 2) return { x: 0, y: -travel };
@@ -68,6 +75,7 @@ function shatterOffset(panel: TransitionMultiPanelCellPlan): { x: number; y: num
 function panelMotion(
   primitive: MultiPanelPrimitive,
   panel: TransitionMultiPanelCellPlan,
+  seed: number,
 ): { x: number; y: number; rotateZ: number; opacity: number } {
   if (primitive.motion === 'magnetic') {
     return {
@@ -86,7 +94,7 @@ function panelMotion(
     };
   }
 
-  const offset = puzzleOffset(panel);
+  const offset = puzzleOffset(panel, seed);
   return {
     ...offset,
     rotateZ: 0,
@@ -119,7 +127,7 @@ export function createTransitionMultiPanelLayerStates({
   return panelPlan
     .toSorted((a, b) => a.zIndex - b.zIndex || a.index - b.index)
     .map((panel): TransitionMultiPanelLayerState => {
-      const motion = panelMotion(primitive, panel);
+      const motion = panelMotion(primitive, panel, plannerSeed);
       const opacity = baseLayer.opacity * clamp01(motion.opacity);
       const center = panelCenter(panel);
       const sourceRect = { ...panel.sourceRect };

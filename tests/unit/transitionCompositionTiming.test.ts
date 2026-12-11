@@ -47,14 +47,15 @@ function buildComposition(
   clips = [serializableClip('out', 0), serializableClip('in', 2)],
   /** A stored transition composition for this pair, to run the load upgrade on it. */
   stored?: Composition,
+  params?: Record<string, number>,
 ): Composition {
   const timelineClips = clips.map((clip) => ({
     ...clip,
     file: new File([], `${clip.id}.mp4`),
     source: { type: 'video', mediaFileId: clip.mediaFileId, naturalDuration: clip.naturalDuration },
   }) as TimelineClip);
-  timelineClips[0].transitionOut = { id: 'transition-1', type, duration: 1, linkedClipId: 'in' };
-  timelineClips[1].transitionIn = { id: 'transition-1', type, duration: 1, linkedClipId: 'out' };
+  timelineClips[0].transitionOut = { id: 'transition-1', type, duration: 1, linkedClipId: 'in', ...(params ? { params } : {}) };
+  timelineClips[1].transitionIn = { id: 'transition-1', type, duration: 1, linkedClipId: 'out', ...(params ? { params } : {}) };
   const parent: Composition = {
     id: 'parent', name: 'Parent', type: 'composition', parentId: null, createdAt: 1,
     width: 1920, height: 1080, frameRate: 30, duration: 8, backgroundColor: '#000000',
@@ -369,6 +370,37 @@ describe('transition composition timing', () => {
     const kept = buildComposition('light-sweep', undefined, edited);
     expect(clipById(kept.timelineData!, overlayId).keyframes!.map((keyframe) => keyframe.value)).toContain(editedValue);
     expect(Logger.search('generated items edited inside it were kept')).toHaveLength(1);
+  });
+
+  it('X15: the Seed moves the Water Drop and Swirl center; seed 0 keeps it in the middle', () => {
+    for (const type of ['water-drop', 'swirl']) {
+      const centers = (seed: number) => {
+        const data = buildComposition(type, undefined, undefined, { seed }).timelineData!;
+        return [OUTGOING_ID, INCOMING_ID].map((id) => {
+          const effect = clipById(data, id).effects!.find((candidate) => candidate.id.startsWith('transition-effect:'))!;
+          return [effect.params.centerX, effect.params.centerY];
+        });
+      };
+      expect(centers(0), type).toEqual([[0.5, 0.5], [0.5, 0.5]]);
+      const [outgoing, incoming] = centers(777);
+      expect(outgoing, type).toEqual(incoming);
+      expect(outgoing, type).not.toEqual([0.5, 0.5]);
+      for (const value of outgoing as number[]) expect(Math.abs(value - 0.5), type).toBeLessThanOrEqual(0.12);
+      expect(centers(778), type).not.toEqual(centers(777));
+    }
+  });
+
+  it('X15: the Seed changes Puzzle Push directions and the Magnetic Tiles order; seed 0 keeps the fixed pattern', () => {
+    for (const type of ['puzzle-push', 'magnetic-tiles']) {
+      const panelStarts = (seed: number) => buildComposition(type, undefined, undefined, { seed }).timelineData!.clips
+        .filter((clip) => clip.id.includes('panel'))
+        .map((clip) => (clip.keyframes ?? []).filter((keyframe) => keyframe.property === 'position.x' || keyframe.property === 'position.y')
+          .toSorted((a, b) => a.time - b.time || a.property.localeCompare(b.property)).slice(0, 2).map((keyframe) => keyframe.value));
+      const seed0 = panelStarts(0);
+      expect(seed0.length, type).toBeGreaterThan(0);
+      expect(panelStarts(777), type).not.toEqual(seed0);
+      expect(panelStarts(0), type).toEqual(seed0);
+    }
   });
 });
 

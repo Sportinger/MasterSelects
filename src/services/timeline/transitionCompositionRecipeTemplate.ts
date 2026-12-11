@@ -11,6 +11,7 @@ import { createTransitionMultiPanelLayerStates } from '../layerBuilder/transitio
 import { buildMaskMaterializationFromRecipe } from './transitionCompositionMasks';
 import type { FrameSize } from './transitionCompositionMaskGeometry';
 import { buildOverlayClips } from './transitionCompositionOverlayClips';
+import { hash01 } from '../layerBuilder/transitionMultiPanelPlan';
 import { makeKeyframe, mergeGeneratedKeyframes, sliceGeneratedKeyframesForSegment } from './transitionCompositionKeyframes';
 import {
   buildLinkedMappedClip,
@@ -133,11 +134,28 @@ export function buildTransformKeyframesFromRecipe(
   return keyframes;
 }
 
+/** Largest distance a seed moves a Water Drop or Swirl center from the middle. */
+const SEEDED_CENTER_RANGE = 0.12;
+
+/**
+ * Center of a Water Drop or Swirl distortion. Seed 0 is the middle, as before;
+ * other seeds pick a nearby center, so both clips of a transition share it.
+ */
+export function getDistortionCenter(seed: number): { centerX: number; centerY: number } {
+  if (!Number.isFinite(seed) || seed === 0) return { centerX: 0.5, centerY: 0.5 };
+  return {
+    centerX: 0.5 + (hash01(seed, 1) * 2 - 1) * SEEDED_CENTER_RANGE,
+    centerY: 0.5 + (hash01(seed, 2) * 2 - 1) * SEEDED_CENTER_RANGE,
+  };
+}
+
 export function buildEffectMaterializationFromRecipe(
   recipe: readonly TransitionPrimitive[],
   target: 'outgoing' | 'incoming',
   clipId: string,
   duration: number,
+  /** Transition seed: 0 keeps distortions centered, other seeds move their center a little. */
+  seed = 0,
 ): { effects: Effect[]; keyframes: Keyframe[] } {
   const effects: Effect[] = [];
   const keyframes: Keyframe[] = [];
@@ -161,8 +179,7 @@ export function buildEffectMaterializationFromRecipe(
         params: {
           amount: neutralAmount,
           radius: primitive.distortion === 'swirl' ? 0.72 : 0.92,
-          centerX: 0.5,
-          centerY: 0.5,
+          ...getDistortionCenter(seed),
           // Match the compositor's own swirl/drop distortion: frame-shaped area, clamped edges.
           shape: 'frame',
           edges: 'clamp',
@@ -521,7 +538,7 @@ export function buildTransitionTimelineData(input: {
   const materializeRecipeClip = (clip: SerializableClip, target: 'outgoing' | 'incoming'): SerializableClip => {
     const opacityKeyframes = buildOpacityKeyframesFromRecipe(recipe, target, clip.id, duration, clip.transform.opacity);
     const transformKeyframes = buildTransformKeyframesFromRecipe(recipe, target, clip, duration);
-    const effects = buildEffectMaterializationFromRecipe(recipe, target, clip.id, duration);
+    const effects = buildEffectMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition));
     const masks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'fitted', input.frameSize);
     const legacyMasks = buildMaskMaterializationFromRecipe(recipe, target, clip.id, duration, getTransitionSeed(transition), 'legacy');
     const previousRecipeKeyframes = definition?.previousRecipe ? [
