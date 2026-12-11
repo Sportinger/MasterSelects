@@ -1,0 +1,98 @@
+{
+ "out": "docs/Features/assets/media",
+ "shots": [
+  {
+   "name": "proxy-generating",
+   "media": [
+    "dancer_stage_motion.mp4",
+    "opera_house_dolly.mp4",
+    "black_1080_10s.mp4"
+   ],
+   "steps": [
+    {
+     "place": "dancer_stage_motion.mp4",
+     "duration": 6
+    },
+    {
+     "click": "Proxy"
+    },
+    {
+     "wait": "contains:Generating 2/",
+     "timeout": 120000
+    }
+   ],
+   "crop": "window",
+   "layout": "full",
+   "marks": [
+    {
+     "target": "contains:Generating 2/",
+     "from": "above",
+     "label": "Proxy"
+    },
+    {
+     "target": "css:.media-panel [class*=proxy]",
+     "from": "right",
+     "label": "P badge"
+    }
+   ],
+   "alt": "The editor while proxies are made: the Proxy button in the timeline toolbar reads Generating 2/3, and in the Media panel list the P badge of one video fills up",
+   "caption": "1 — Proxy: on, making the second of three proxies. 2 — P badge: fills up while its proxy is made.",
+   "blocked": "Proxy generation and the scene-cut scan ask only for a hardware decoder (prefer-hardware in src/services/proxyGeneration/mp4Demuxer.ts:339) and fail in the docs browser, which has none.",
+   "page": "Proxy-System.md",
+   "placeholder": "Generating 1/3"
+  },
+  {
+   "name": "proxy-scene-cuts",
+   "media": [
+    "scene_cuts_8shots.mp4"
+   ],
+   "steps": [
+    {
+     "place": "scene_cuts_8shots.mp4",
+     "duration": 12
+    },
+    {
+     "tool": "selectClips",
+     "args": {
+      "clipIds": [
+       "$last"
+      ]
+     }
+    },
+    {
+     "panel": "Properties"
+    },
+    {
+     "scroll": "css:.resolve-order-file"
+    },
+    {
+     "click": "css:.resolve-order-file"
+    },
+    {
+     "wait": "Cuts"
+    },
+    {
+     "click": "Cuts"
+    },
+    {
+     "wait": "contains: cuts",
+     "timeout": 120000
+    }
+   ],
+   "crop": "window",
+   "layout": "full",
+   "marks": [
+    {
+     "target": "contains:cuts",
+     "from": "left",
+     "label": "Cuts"
+    }
+   ],
+   "alt": "A clip cut from a film with eight shots on the timeline, and the Properties Analysis tab with the Cuts action reading 7 cuts",
+   "caption": "1 — Cuts: the scan found the seven cuts of the film.",
+   "blocked": "Proxy generation and the scene-cut scan ask only for a hardware decoder (prefer-hardware in src/services/proxyGeneration/mp4Demuxer.ts:339) and fail in the docs browser, which has none.",
+   "page": "Proxy-System.md",
+   "placeholder": "7 cuts"
+  }
+ ]
+}
