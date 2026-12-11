@@ -64,8 +64,8 @@ Click the transition. **Properties** shows its family as a row of buttons: click
 <defs><marker id="transition-properties-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
 <path class="docs-shot-arrow" d="M22 169 L106 169" marker-end="url(#transition-properties-arrow)" />
 <circle class="docs-shot-number" cx="22" cy="169" r="18" /><text x="22" y="169" class="docs-shot-number-text">1</text>
-<path class="docs-shot-arrow" d="M28 571 L112 571" marker-end="url(#transition-properties-arrow)" />
-<circle class="docs-shot-number" cx="28" cy="571" r="18" /><text x="28" y="571" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M28 473 L112 473" marker-end="url(#transition-properties-arrow)" />
+<circle class="docs-shot-number" cx="28" cy="473" r="18" /><text x="28" y="473" class="docs-shot-number-text">2</text>
 <path class="docs-shot-arrow" d="M28 424 L112 424" marker-end="url(#transition-properties-arrow)" />
 <circle class="docs-shot-number" cx="28" cy="424" r="18" /><text x="28" y="424" class="docs-shot-number-text">3</text>
 </svg>
