@@ -30,19 +30,56 @@ Drag an edge of the transition in the timeline, or drag its middle to move it al
 
 Click the transition. **Properties** shows its family as a row of buttons: click another one, for example **Blur** instead of **Crossfade**. **Effect** at the top switches to a different family altogether, such as from **Dissolve** to **Wipe**.
 
-<!-- picture pending: kind=editor-shot; shows=Properties of a selected dissolve with the Effect select and the Dissolve buttons; callouts=1 Effect, 2 Dissolve, 3 Crossfade; state=a Crossfade on a cut, selected; caption=1 — Effect: another family. 2 — The kinds of this family. 3 — The kind in use. -->
+<figure class="docs-shot docs-shot--float-right">
+
+<div class="docs-shot-stage">
+
+![Properties of a selected Crossfade: the Effect list at the top, the Dissolve buttons with Crossfade active, then Timing with Duration](../assets/transitions/transition-properties.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 590 945" aria-hidden="true" focusable="false">
+<defs><marker id="transition-properties-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 169 L106 169" marker-end="url(#transition-properties-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="169" r="18" /><text x="22" y="169" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M28 571 L112 571" marker-end="url(#transition-properties-arrow)" />
+<circle class="docs-shot-number" cx="28" cy="571" r="18" /><text x="28" y="571" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M28 424 L112 424" marker-end="url(#transition-properties-arrow)" />
+<circle class="docs-shot-number" cx="28" cy="424" r="18" /><text x="28" y="424" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Effect: another family. 2 — The kinds of this family. 3 — The kind in use.</figcaption>
+</figure>
 
 ## 5. Make it your own
 
 **Double-click** the transition. It opens as a small composition with both clips and the transition's keyframes and effects; change anything there. See [Transition compositions](../Transition-Compositions.md).
 
-<!-- picture pending: kind=editor-shot; shows=an opened Blur dissolve composition in its own timeline tab, both clips stacked with opacity keyframes and blur effects; callouts=; state=a Blur dissolve double-clicked; caption=The transition as a composition: both clips and its own keyframes. -->
+<figure class="docs-shot">
+
+![The opened Blur Dissolve composition in its own timeline tab: the outgoing and incoming clip stacked on two tracks with their keyframes, the parent timeline tab beside it](../assets/transitions/transition-composition.webp)
+
+<figcaption>The transition as a composition: both clips and its own keyframes.</figcaption>
+</figure>
 
 ## 6. Take it away
 
 Click the transition and choose **Remove Transition** at the bottom of **Properties**. The cut is hard again. **Ctrl+Z** brings it back.
 
-<!-- picture pending: kind=editor-shot; shows=the bottom of Properties for a selected transition with the Remove Transition button; callouts=; state=a Crossfade selected, Properties scrolled down; caption=Remove Transition makes the cut hard again. -->
+<figure class="docs-shot docs-shot--detail">
+
+<div class="docs-shot-stage">
+
+![The bottom of Properties for a selected Crossfade with the Remove Transition button](../assets/transitions/transition-remove.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 610 997" aria-hidden="true" focusable="false">
+<defs><marker id="transition-remove-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M22 974 L106 974" marker-end="url(#transition-remove-arrow)" />
+<circle class="docs-shot-number" cx="22" cy="974" r="18" /><text x="22" y="974" class="docs-shot-number-text">1</text>
+</svg>
+</div>
+
+<figcaption>1 — Remove Transition makes the cut hard again.</figcaption>
+</figure>
 
 ## Done
 

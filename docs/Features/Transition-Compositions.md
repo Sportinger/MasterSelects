@@ -9,7 +9,12 @@ Every transition can be opened as a small composition: the two clips of the cut 
 3. Inside you see the **Outgoing clip** and the **Incoming clip**, each over the full length of the transition, with the transition's **Generated keyframes**, effects and masks on them.
 4. Move a keyframe, change an effect or add your own. The cut in the parent timeline plays the change straight away.
 
-<!-- picture pending: kind=editor-shot; shows=an opened Blur Dissolve composition: two full-length clips stacked, their opacity keyframes and Gaussian Blur effects visible, the parent timeline tab beside it; callouts=1 Outgoing clip, 2 Incoming clip, 3 Generated keyframes; state=a Blur dissolve between two clips, double-clicked, opacity keyframes shown on both clips; caption=1 — Outgoing clip: the shot before the cut. 2 — Incoming clip: the shot after it. 3 — Generated keyframes: the transition's own moves, ready to change. -->
+<figure class="docs-shot">
+
+![The opened Blur Dissolve composition in its own timeline tab: the outgoing and incoming clip stacked on two tracks with their keyframes, the parent timeline tab beside it](assets/transitions/transition-composition.webp)
+
+<figcaption>The transition as a composition: both clips and its own keyframes.</figcaption>
+</figure>
 
 A transition from an older project first asks whether to upgrade it. **OK** upgrades and opens the new composition; **Cancel** opens the old one unchanged.
 
