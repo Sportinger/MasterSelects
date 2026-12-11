@@ -66,17 +66,18 @@ export interface MidiNoteCutResult {
  * Partition a MIDI clip's notes for a CUT at content time `cut`, producing two
  * INDEPENDENT, self-contained note sets — not two windows onto a shared array.
  *
- * A cut differs from a resize: a resize moves one window over preserved content
- * (so hidden notes can reappear), but a cut splits the clip into two standalone
- * clips, matching every DAW. So here:
+ * A cut splits the clip into two standalone clips, matching every DAW. So here:
  *
- *   - A note is assigned WHOLE by where its START falls (same rule the scheduler
- *     uses via {@link isNoteStartInWindow}), then REBASED to its new clip's
- *     origin: left notes shift by `inPoint`, right notes by `cut`. Notes are
- *     never sliced — a note starting just before the cut stays in the left clip
- *     and simply rings out past the cut, exactly as it did before the split.
- *   - Notes whose start is outside the visible window `[inPoint, outPoint)` are
- *     dropped — they were already silent, and a standalone clip keeps no ghosts.
+ *   - A note is assigned WHOLE by where its START falls relative to the cut
+ *     (same rule the scheduler uses via {@link isNoteStartInWindow}), then
+ *     REBASED to its new clip's origin: left notes shift by `inPoint`, right
+ *     notes by `cut`. Notes are never sliced — a note starting just before the
+ *     cut stays in the left clip and rings out past the cut, as before the split.
+ *   - Notes outside the visible window `[inPoint, outPoint)` are KEPT, still
+ *     hidden: those trimmed away on the left stay before the left clip's window
+ *     (negative content time), those trimmed away on the right stay after the
+ *     right clip's window. Enlarging either part later brings them back, exactly
+ *     as enlarging the uncut clip would have (A17).
  *
  * `makeNote` builds a note for a target clip from a source note plus the rebased
  * `start`/`duration`; the caller supplies it so this stays free of ID generation.
@@ -87,21 +88,19 @@ export function partitionMidiNotesAtCut(
   cut: number,
   makeNote: (source: MidiNote, rebased: { start: number; duration: number }) => MidiNote,
 ): MidiNoteCutResult {
-  const { inPoint, outPoint } = window;
+  const { inPoint } = window;
   const left: MidiNote[] = [];
   const right: MidiNote[] = [];
 
   for (const note of notes) {
-    if (note.start >= inPoint - EPSILON && note.start < cut - EPSILON) {
-      // Starts in the left half: keep the WHOLE note (never sliced), rebased to
-      // the left clip's origin. A note that runs past the cut just rings out, as
-      // it did before the split.
+    if (note.start < cut - EPSILON) {
+      // Starts left of the cut (visible, or trimmed away before inPoint): keep the
+      // WHOLE note, rebased to the left clip's origin.
       left.push(makeNote(note, { start: note.start - inPoint, duration: note.duration }));
-    } else if (note.start >= cut - EPSILON && note.start < outPoint - EPSILON) {
-      // Starts in the right half: keep the whole note, rebased to the right origin.
+    } else {
+      // Starts at or after the cut (visible, or trimmed away after outPoint).
       right.push(makeNote(note, { start: note.start - cut, duration: note.duration }));
     }
-    // else: starts outside the visible window — already silent, dropped.
   }
 
   return { left, right };
@@ -122,9 +121,10 @@ export interface MidiMergeSegment {
  * This is the inverse of {@link partitionMidiNotesAtCut}: every note keeps its
  * ABSOLUTE timeline position. A note's absolute start is `startTime + (start -
  * inPoint)` (the windowed model), so in the merged clip it becomes
- * `absoluteStart - mergedStartTime`. Only notes whose start is inside their
- * source clip's window are taken (same rule as {@link isNoteStartInWindow}), so
- * hidden/out-of-window notes are not resurrected — keeping cut↔glue symmetric.
+ * `absoluteStart - mergedStartTime`. Notes inside their source clip's window are
+ * taken (same rule as {@link isNoteStartInWindow}); a hidden note is kept only
+ * when it lies outside `[mergedStartTime, mergedEndTime)` and so stays hidden —
+ * hidden notes are never resurrected, and cut↔glue stays symmetric.
  * Overlapping clips simply contribute their notes side by side (polyphony).
  *
  * `makeNote` mirrors the partition callback so callers share one note builder.
@@ -133,12 +133,17 @@ export function mergeMidiNotes(
   segments: readonly MidiMergeSegment[],
   mergedStartTime: number,
   makeNote: (source: MidiNote, rebased: { start: number; duration: number }) => MidiNote,
+  mergedEndTime?: number,
 ): MidiNote[] {
   const merged: MidiNote[] = [];
   for (const segment of segments) {
     for (const note of segment.notes) {
-      if (!isNoteStartInWindow(segment, note)) continue;
       const absoluteStart = segment.startTime + (note.start - segment.inPoint);
+      // A hidden note survives only where it stays hidden in the merged clip: before its start or
+      // after its end, so a later enlarge still brings it back (A17). Inside it would turn audible.
+      const staysHidden = mergedEndTime !== undefined
+        && (absoluteStart < mergedStartTime - EPSILON || absoluteStart >= mergedEndTime - EPSILON);
+      if (!isNoteStartInWindow(segment, note) && !staysHidden) continue;
       merged.push(makeNote(note, { start: absoluteStart - mergedStartTime, duration: note.duration }));
     }
   }
