@@ -546,31 +546,67 @@ export function findActiveTransitionPlanForTrack(
   if (!trackClips) return null;
 
   for (const outgoingClip of trackClips) {
-    const transition = outgoingClip.transitionOut;
-    if (!transition) continue;
-
-    const incomingClip = clipsById.get(transition.linkedClipId);
-    if (!incomingClip) continue;
-
-    const junctionTime = getClipEnd(outgoingClip);
-    const plan = planTransition({
-      outgoingClip,
-      incomingClip,
-      transitionType: transition.type,
-      requestedDuration: transition.duration,
-      params: transition.params,
-      placement: input.placement ?? DEFAULT_TRANSITION_PLACEMENT,
-      edgePolicy: input.edgePolicy ?? 'hold',
-      junctionTime,
-      bodyOffset: transition.offset ?? 0,
-      getMediaDuration: input.getMediaDuration,
-    });
-    if (!plan) continue;
-
-    if (input.time >= plan.bodyStart && input.time < plan.bodyEnd) {
-      return { plan, outgoingClip, incomingClip };
+    const active = planOutgoingTransition(outgoingClip, clipsById, input);
+    if (active && input.time >= active.plan.bodyStart && input.time < active.plan.bodyEnd) {
+      return active;
     }
   }
 
   return null;
+}
+
+export interface FindTransitionPlansInRangeInput extends Omit<FindActiveTransitionPlanInput, 'trackId' | 'time'> {
+  /** Half-open range [startTime, endTime) on the clips' timeline. */
+  startTime: number;
+  endTime: number;
+  /** Only transitions whose outgoing clip lies on one of these tracks. */
+  trackIds?: ReadonlySet<string>;
+}
+
+/**
+ * Every transition whose body overlaps [startTime, endTime). Inside a transition both
+ * participants are visible, also where the range does not touch a participant's own span
+ * (a range that starts after the outgoing clip ended, or ends before the incoming one starts).
+ */
+export function findTransitionPlansOverlappingRange(
+  input: FindTransitionPlansInRangeInput,
+): ActiveTransitionPlan[] {
+  const { clipsById, candidatesByTrack } = getTransitionCandidateIndex(input.clips);
+  const plans: ActiveTransitionPlan[] = [];
+  for (const [trackId, trackClips] of candidatesByTrack) {
+    if (input.trackIds && !input.trackIds.has(trackId)) continue;
+    for (const outgoingClip of trackClips) {
+      const active = planOutgoingTransition(outgoingClip, clipsById, input);
+      if (active && active.plan.bodyStart < input.endTime && active.plan.bodyEnd > input.startTime) {
+        plans.push(active);
+      }
+    }
+  }
+  return plans;
+}
+
+function planOutgoingTransition(
+  outgoingClip: TimelineClip,
+  clipsById: ReadonlyMap<string, TimelineClip>,
+  input: Pick<FindActiveTransitionPlanInput, 'placement' | 'edgePolicy' | 'getMediaDuration'>,
+): ActiveTransitionPlan | null {
+  const transition = outgoingClip.transitionOut;
+  if (!transition) return null;
+
+  const incomingClip = clipsById.get(transition.linkedClipId);
+  if (!incomingClip) return null;
+
+  const plan = planTransition({
+    outgoingClip,
+    incomingClip,
+    transitionType: transition.type,
+    requestedDuration: transition.duration,
+    params: transition.params,
+    placement: input.placement ?? DEFAULT_TRANSITION_PLACEMENT,
+    edgePolicy: input.edgePolicy ?? 'hold',
+    junctionTime: getClipEnd(outgoingClip),
+    bodyOffset: transition.offset ?? 0,
+    getMediaDuration: input.getMediaDuration,
+  });
+  return plan ? { plan, outgoingClip, incomingClip } : null;
 }

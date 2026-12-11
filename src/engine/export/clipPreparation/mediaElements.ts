@@ -216,7 +216,7 @@ async function createExportImageElement(
   clip: TimelineClip,
   mediaFile?: MediaFile | null,
   exportRunId?: string
-): Promise<{ imageElement: HTMLImageElement; objectUrl?: string; dedicated: boolean } | null> {
+): Promise<{ imageElement: HTMLImageElement; objectUrl?: string; dedicated: boolean } | { failure: string }> {
   if (clip.source?.imageElement) {
     if (exportRunId) {
       const admissionReport = createClipElementAdmissionReport(exportRunId, clip, mediaFile, {
@@ -226,13 +226,13 @@ async function createExportImageElement(
       });
       const admission = reserveExportImageElement(admissionReport);
       if (!admission.admitted) {
-        log.debug('Export shared image skipped by runtime admission', {
+        log.warn('Export shared image skipped by runtime admission', {
           clipId: clip.id,
           resourceId: admission.resourceId,
           reason: admission.reason,
           rejectedUnits: admission.rejectedUnits.map((entry) => entry.unit),
         });
-        return null;
+        return { failure: `the export runtime budget rejected it (${admission.reason})` };
       }
     }
     return {
@@ -244,7 +244,7 @@ async function createExportImageElement(
   const reusableSrc = clip.source?.imageUrl || mediaFile?.url || '';
   const resolvedFile = reusableSrc ? null : await resolveClipExportFile(clip, mediaFile);
   if (!reusableSrc && !resolvedFile) {
-    return null;
+    return { failure: 'its media file is offline (no file or URL)' };
   }
   const admissionReport = exportRunId
     ? createClipElementAdmissionReport(exportRunId, clip, mediaFile, {
@@ -256,13 +256,13 @@ async function createExportImageElement(
   if (admissionReport) {
     const admission = reserveExportImageElement(admissionReport);
     if (!admission.admitted) {
-      log.debug('Export image skipped by runtime admission', {
+      log.warn('Export image skipped by runtime admission', {
         clipId: clip.id,
         resourceId: admission.resourceId,
         reason: admission.reason,
         rejectedUnits: admission.rejectedUnits.map((entry) => entry.unit),
       });
-      return null;
+      return { failure: `the export runtime budget rejected it (${admission.reason})` };
     }
   }
 
@@ -280,7 +280,7 @@ async function createExportImageElement(
       releaseReservedExportImageElement(admissionReport);
     }
     log.warn(`Failed to prepare export image for ${clip.name}`);
-    return null;
+    return { failure: 'it did not load within 10 s' };
   }
 
   return {
@@ -302,22 +302,40 @@ function collectExportImageClips(clips: TimelineClip[], output: TimelineClip[] =
   return output;
 }
 
+/**
+ * Prepares the image of every image clip in `clips` and their compositions. An image that cannot
+ * be prepared fails the export here, before any frame is encoded, when it is one of `requiredClipIds`
+ * (an image the range shows directly). Images inside compositions may never be visible in the range,
+ * so their failure is only recorded and reported, with this reason, by the frame that needs them.
+ */
 export async function prepareImageClipsForExport(
   clips: TimelineClip[],
   mediaFiles: MediaFile[],
   clipStates: Map<string, ExportClipState>,
-  exportRunId?: string
+  exportRunId?: string,
+  requiredClipIds: ReadonlySet<string> = new Set(),
 ): Promise<void> {
   const imageClips = collectExportImageClips(clips);
   if (imageClips.length === 0) {
     return;
   }
 
+  const requiredFailures: string[] = [];
   await Promise.all(imageClips.map(async (clip) => {
     const mediaFileId = getClipMediaFileId(clip);
     const mediaFile = mediaFileId ? mediaFiles.find(f => f.id === mediaFileId) : null;
     const preparedImage = await createExportImageElement(clip, mediaFile, exportRunId);
-    if (!preparedImage) {
+    if ('failure' in preparedImage) {
+      if (requiredClipIds.has(clip.id)) requiredFailures.push(`image "${clip.name}" could not be prepared: ${preparedImage.failure}`);
+      clipStates.set(clip.id, {
+        ...(clipStates.get(clip.id) ?? {
+          clipId: clip.id,
+          webCodecsPlayer: null,
+          lastSampleIndex: 0,
+          isSequential: false,
+        }),
+        exportImageFailure: preparedImage.failure,
+      });
       return;
     }
 
@@ -333,6 +351,10 @@ export async function prepareImageClipsForExport(
       hasDedicatedExportImageElement: preparedImage.dedicated,
     });
   }));
+  // Every image has settled (and owns its state for cleanup) before the export fails.
+  if (requiredFailures.length > 0) {
+    throw new Error(`Export failed: ${requiredFailures.join('; ')}.`);
+  }
 }
 
 export function getClipWarmupSourceTime(
