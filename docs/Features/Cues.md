@@ -4,7 +4,25 @@ Run a show from the timeline. A **Marker** marks a moment, a **Stop Marker** pau
 
 All of it sits in the right-click menu of a marker. MIDI needs a controller, a browser with Web MIDI, and MIDI switched on (see [MIDI control](./MIDI-Control.md)).
 
-<!-- picture pending: kind=editor-shot; shows=the timeline ruler with three markers, the middle one a stop marker, and the right-click menu of a marker open; callouts=1 Marker, 2 Stop Marker, 3 Learn MIDI Note: Play From Marker; state=a composition with markers at 0 s, 12 s (stop marker) and 30 s, the menu of the 30 s marker open with a learned Play From Marker binding listed; caption=1 — Marker: a moment on the timeline. 2 — Stop Marker: S on its head, a striped line; playback pauses here. 3 — Learn MIDI Note: Play From Marker: the next key you press starts playback here. -->
+<figure class="docs-shot">
+
+<div class="docs-shot-stage">
+
+![The timeline ruler with three markers at 2, 12 and 30 seconds, the middle one a stop marker with S on its head, and the right-click menu of the marker at 30 seconds open with Learn MIDI Note: Play From Marker and its learned note](assets/cues/cue-markers.webp)
+
+<svg class="docs-shot-overlay" viewBox="0 0 1017 336" aria-hidden="true" focusable="false">
+<defs><marker id="cue-markers-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#ffd54a" /></marker></defs>
+<path class="docs-shot-arrow" d="M80 236 L80 152" marker-end="url(#cue-markers-arrow)" />
+<circle class="docs-shot-number" cx="80" cy="236" r="18" /><text x="80" y="236" class="docs-shot-number-text">1</text>
+<path class="docs-shot-arrow" d="M320 236 L320 152" marker-end="url(#cue-markers-arrow)" />
+<circle class="docs-shot-number" cx="320" cy="236" r="18" /><text x="320" y="236" class="docs-shot-number-text">2</text>
+<path class="docs-shot-arrow" d="M673 188 L757 188" marker-end="url(#cue-markers-arrow)" />
+<circle class="docs-shot-number" cx="673" cy="188" r="18" /><text x="673" y="188" class="docs-shot-number-text">3</text>
+</svg>
+</div>
+
+<figcaption>1 — Marker: a moment on the timeline. 2 — Stop Marker: S on its head; playback pauses here. 3 — Learn MIDI Note: Play From Marker: the next key you press starts playback here.</figcaption>
+</figure>
 
 ## Try it
 
