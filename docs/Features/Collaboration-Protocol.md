@@ -452,9 +452,9 @@ stage 2 also the original media. Built: measurement, monthly charge, the switch 
 Part `cloud-media` of `COLLAB_FEATURES`, needs `cloud`; unannounced like it. A project kept in the cloud also keeps the
 media of its devices there, in an R2 bucket per Pages project (binding `COLLAB_MEDIA`: `masterselects-collab-media-preview` and
 `masterselects-collab-media`, both in the EU jurisdiction; without the binding the route answers 404 and nothing goes
-up). On in the preview for every room. In production, while it is tried out, only for rooms paid by an account in the
-secret `CLOUD_MEDIA_ACCOUNTS` (comma-separated account ids, `cloudMediaFor`); for every other room the dialog shows
-nothing of it and the route answers 404 as if the part were off. Editors remember such a 404 for 5 minutes per room,
+up). On for every room in the preview and in production. The optional secret `CLOUD_MEDIA_ACCOUNTS` (comma-separated
+account ids, `cloudMediaFor`) limits it to rooms paid by one of these accounts; production does not set it. With the
+secret set, every other room sees nothing of it in the dialog and the route answers 404 as if the part were off. Editors remember such a 404 for 5 minutes per room,
 so a project without media in the cloud sends no request for every file it misses. The cloud
 acts like one more device of the room: `askAll` asks the devices first and the cloud after them (`cloudSource.ts`).
 
