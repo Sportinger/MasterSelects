@@ -15,7 +15,7 @@ interface ActiveLanguage {
   failure: string | null;
 }
 
-const page = (globalThis as { document?: { documentElement: { lang: string } } }).document;
+const page = (globalThis as { document?: { documentElement?: { lang: string } } }).document;
 
 async function loadActiveLanguage(): Promise<ActiveLanguage> {
   // A worker has no page and no stored setting. It gets English at once: a real wait at the top of a worker
@@ -37,7 +37,8 @@ async function loadActiveLanguage(): Promise<ActiveLanguage> {
 const active = await loadActiveLanguage();
 const translator = createTranslator(active.language, active.catalog);
 
-if (page) page.documentElement.lang = active.language;
+// A test or a worker shim may provide a partial `document`.
+if (page?.documentElement) page.documentElement.lang = active.language;
 
 export const t = translator.t;
 export const tx = translator.tx;
