@@ -2,8 +2,6 @@
 
 You cut a performer out of a shot with a soft oval and let the oval follow them across the stage.
 
-Try it interactively: **Info → Tutorials → Masks & Compositing**.
-
 ## 1. Open the Masks tab
 
 Put the shot on a track above a dark clip or a background, so you see what the mask cuts away. Select the shot and open **Properties** → **Masks**.
@@ -18,7 +16,7 @@ Click **Draw Ellipse**, or press **E**, and drag an oval around the performer in
 
 ## 3. Soften the edge
 
-In the **Edge** group, drag **Feather** to about 60 px. A red band in the Preview shows where the soft edge runs, and fades out when you let go.
+In the **Edge** group, drag **Feather** to about 60 px. A red band in the Preview shows where the soft edge runs, and fades out shortly after you stop.
 
 <!-- picture pending: kind=editor-shot; shows=the dancer inside a soft ellipse, the red feather guide band around the outline, and the Edge group with Feather at 60 px; callouts=1 Feather; state=same project, one Ellipse Mask, Feather being dragged to 60 px; caption=1 — Feather: how soft the edge is. -->
 
@@ -34,7 +32,7 @@ Move the playhead a second or two further. Drag inside the oval in the Preview t
 
 <!-- picture pending: kind=doc-clip-loop; shows=the soft oval following the dancer across the stage, with the mask outline visible; callouts=; state=same project, Mask Path keys every 2 s along the dancer's way, Feather 60 px; caption=Mask Path keys: the oval follows the performer. -->
 
-Each change of the points, the edges or the whole mask makes a key at the playhead. Change the shape too, if the performer turns or comes closer.
+Each time you drag points, edges or the whole mask, a key is set at the playhead. Feather has its own diamond and is not part of these keys. Change the shape too, if the performer turns or comes closer.
 
 ## Change it
 
@@ -45,6 +43,6 @@ Each change of the points, the edges or the whole mask makes a key at the playhe
 | make one side hard and one side soft | click an edge in the Preview and set **Edge Feather** |
 | cut a hole into another mask | add a second mask and choose **Subtract** |
 | remove all keys of the shape | right-click the **Mask Path** diamond |
-| let the editor follow the performer | [Track a person or object](../Surface-Tracking-Objects.md) and create an animated mask |
+| let the editor follow the performer | [Track a person or object](../Surface-Tracking-Objects.md) and create an animated mask; set its **Mask usage** to **Composite + effect input** to cut the clip |
 
 **Go deeper:** [Masks](../Masks.md) · [Draw and edit masks](../Masks-Drawing.md) · [Mask settings](../Masks-Settings.md) · [Keyframes](../Keyframes.md)

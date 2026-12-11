@@ -6,7 +6,7 @@ Several people edit one project at the same time, each on their own computer. Yo
 2. Choose **Copy link** and send the link.
 3. The others open it, type a name and join. They need no account to edit.
 
-Sharing is free. Each person gets a copy of the project, and the copies stay in sync.
+Sharing is free; keeping a project in the cloud costs credits. Each person gets a copy of the project, and the copies stay in sync.
 
 <figure class="docs-shot">
 
@@ -137,9 +137,9 @@ Open the link, best in a current Chrome or Edge on a computer. It also works [on
 
 **In this browser** is the quick way. The copy is gone if you clear the browser's website data.
 **In a folder you choose** is safer for longer work. Files you receive from others are then kept there too, under
-`Shared media`. Browsers that cannot open folders only offer the first way.
+`Shared media`. Browsers that cannot open folders do not show this choice; the copy stays in the browser.
 
-Someone with an account who can edit must have the project open while you join. If you wait for more than 20 seconds, ask them
+Someone with an account who can edit must have the project open while you join, unless the project is kept in the cloud. If you wait for more than 20 seconds, ask them
 to open it.
 
 ## See where the others are
@@ -167,7 +167,7 @@ screen while they drag them. Your own layout, selection and playhead stay yours.
 <figcaption>1 — circle: go where Ben works. 2 — Follow: see what Ben sees. 3 — Hide marks and pointers: a calm screen.</figcaption>
 </figure>
 
-- Click a **circle** to go where that person works.
+- Click a name in the list (**▾**) to go where that person works. A click on a **circle** opens the chat with that person.
 - Open the **arrow** next to the circles and choose **Follow** to watch over someone's shoulder. Click or press a key
   to stop.
 - **Hide marks and pointers** gives you a calm screen.
@@ -448,11 +448,11 @@ When someone writes to you, their circle wobbles and shows a number. **Go there*
 Who is away gets the message as soon as you are both in the project again.
 
 **Dev**, at the right, writes to the developer of MasterSelects instead, not to the people in the project. It is the same
-conversation as **Info**, **Chat with dev**. These messages go through our server and are not end-to-end encrypted.
+conversation as **Info → Help → Chat with dev**. These messages go through our server and are not end-to-end encrypted.
 
 ## On a phone
 
-Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**. If the phone is too slow for
+Open an edit link on the phone to join, or share from the phone: **Settings**, then **Edit together**, then **Share project**. If the phone is too slow for
 the project, choose a computer under **Preview picture**. For watching and commenting, a review link is easier.
 
 Open the link in Chrome or Safari itself. Apps such as Telegram or Instagram open links in a small browser of their own, which
@@ -469,19 +469,20 @@ often cannot keep a project. The join dialog then says so and offers **Copy link
 
 | I want to… | Do this |
 |---|---|
-| invite someone | **Share**, then **Copy link** |
-| let someone only watch | pick **Can view** before you create the link |
+| invite someone | the people button (**Share**), then **Copy link** |
+| let someone only watch | pick **Can view** before you choose **Copy link** |
 | write to someone | click their circle |
 | see what someone is doing | **▾** next to the circles, then the name or **Follow** |
-| remove someone | **Share**, list next to the name, **Remove** |
+| remove someone | the people button (**Share**), list next to the name, **Remove** |
 | find an edit that got lost | **History**, then **Not applied** |
 | export without having the files | **Export**, then **Render on** the other computer |
 
 ## Good to know
 
-- **Someone must be there.** The project lives on your computers, not on a server. To receive new edits, one person who can
+- **Someone must be there.** The project lives on your computers, not on a server, unless a managing person keeps it in the
+  cloud (**Keep in the cloud** in the people dialog, costs credits). Otherwise, to receive new edits, one person who can
   edit and has an account must have it open. Alone, a guest can keep editing; the edits are sent later.
-- **Direct connection.** Original videos, sound and images, the live picture and finished exports only travel directly between two computers.
+- **Direct connection.** Original videos, sound and images, the live picture and finished exports only travel directly between two computers, unless the project keeps its originals in the cloud.
   Some company and mobile networks do not allow that. Being in the same Wi-Fi usually helps.
 - **Relay.** Without a direct connection, edits, previews and smaller 3D models go through our relay. It carries up to
   2 GB per project and month.
