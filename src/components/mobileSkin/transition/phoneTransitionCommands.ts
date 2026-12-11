@@ -74,7 +74,8 @@ export function phoneTransitionUnavailableReason(clips: readonly TimelineClip[],
 }
 
 function warningsText(result: { success: boolean; warnings: Array<{ code: string; message: string }> }): string[] {
-  return result.warnings.filter((warning) => warning.code !== 'no-op').map((warning) => warning.message);
+  // A clamped length is applied; the sheet's timing note says what the editor set.
+  return result.warnings.filter((warning) => warning.code !== 'no-op' && warning.code !== 'clamped').map((warning) => warning.message);
 }
 
 /** Sets one cut to the desired transition through the editor's own operations. Runs inside the caller's transaction. */
@@ -137,7 +138,7 @@ export function applyPhoneTransition(target: PhoneCutTarget, scope: 'cut' | 'tra
 }
 
 export interface PhoneTransitionTimingNote {
-  /** Duration the editor stored (it never goes below the transition's minimum). */
+  /** Duration the editor stored (always within the transition's minimum and maximum). */
   resolvedDuration: number;
   /** Seconds of the transition for which a clip has no more source and its edge frame is held. */
   holdSeconds: number;

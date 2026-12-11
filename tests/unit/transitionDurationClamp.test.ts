@@ -7,6 +7,8 @@ import {
 import { getTransitionDurationClampMessage, planTransition } from '../../src/stores/timeline/editOperations/transitionPlanner';
 import type { TimelineClip } from '../../src/types/timeline';
 import { createMockClip, createMockTrack } from '../helpers/mockData';
+import { useTimelineStore } from '../../src/stores/timeline';
+import { handleAddTransition } from '../../src/services/aiTools/handlers/transitions';
 
 function pair(type: string, duration: number): TimelineClip[] {
   const transition = { id: 'transition-t1', type, duration };
@@ -42,5 +44,26 @@ describe('transition maximum length (X16)', () => {
     expect(result.warnings.map((warning) => warning.code)).toEqual(['clamped']);
     const inRange = applyTransitionUpdateDurationOperation({ ...base, id: 'op', type: 'transition-update-duration', requestedDuration: 2.5 }, pair('flash', 2), tracks);
     expect(inRange.warnings).toEqual([]);
+  });
+});
+
+describe('AI add-transition result (X16)', () => {
+  it('reports the stored length and the clamp instead of the requested length', async () => {
+    const original = useTimelineStore.getState();
+    useTimelineStore.setState({
+      tracks,
+      clips: [
+        createMockClip({ id: 'clip-a', trackId: 'video-1', startTime: 0, duration: 10, inPoint: 0, outPoint: 10 }),
+        createMockClip({ id: 'clip-b', trackId: 'video-1', startTime: 10, duration: 10, inPoint: 0, outPoint: 10 }),
+      ],
+      isExporting: false,
+    });
+    try {
+      const result = await handleAddTransition({ clipAId: 'clip-a', clipBId: 'clip-b', type: 'flash', duration: 10 }, useTimelineStore.getState());
+      expect(result.success).toBe(true);
+      expect(result.data).toMatchObject({ duration: 3, requestedDuration: 10, warnings: [expect.stringContaining('at most 3 s')] });
+    } finally {
+      useTimelineStore.setState({ clips: original.clips, tracks: original.tracks });
+    }
   });
 });
