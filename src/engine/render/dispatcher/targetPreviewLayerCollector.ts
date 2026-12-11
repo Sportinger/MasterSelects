@@ -15,6 +15,7 @@ import {
 import type { RenderDeps } from '../RenderDispatcher';
 import { collectCanvasElementLayer } from '../layerCollector/staticSourceCollectors';
 import { readRuntimeFrameForSource } from '../../../services/mediaRuntime/runtimePlayback';
+import { warnTargetCompositionFeedback } from '../CompositionFeedbackMemory';
 
 const MAX_DRAG_FALLBACK_DRIFT_SECONDS = 0.35;
 const MAX_DRAG_LIVE_IMPORT_DRIFT_SECONDS = 0.35;
@@ -39,6 +40,9 @@ export class TargetPreviewLayerCollector {
     for (let i = layers.length - 1; i >= 0; i--) {
       const layer = layers[i];
       if (!layer?.visible || !layer.source || layer.opacity === 0) continue;
+
+      // Target previews do not keep composition feedback: the Live Input's preview stream stands in, as before.
+      if (layer.source.compositionFeedbackId) warnTargetCompositionFeedback(layer.source.compositionFeedbackId);
 
       if (layer.source.canvasElement && d.textureManager) {
         const canvasLayer = collectCanvasElementLayer(

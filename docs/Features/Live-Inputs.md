@@ -74,7 +74,9 @@ When a camera is unplugged or you stop sharing, the input becomes disconnected. 
 <figcaption>Feedback scaled to 95 % and turned by 3°: each frame shows the last one, a little smaller, so the text leaves a spiral.</figcaption>
 </figure>
 
-A feedback input shows the last frame of the preview inside the next one. It never draws the composition inside itself; it reuses what was just on screen. Scale it a little smaller, turn it a few degrees, fade it or add an effect, and you get trails, tunnels and echoes that build up frame by frame.
+A feedback input shows the frame the composition rendered one frame earlier inside the next one. It never draws the composition inside itself. Scale it a little smaller, turn it a few degrees, fade it or add an effect, and you get trails, tunnels and echoes that build up frame by frame.
+
+Preview playback and export produce the same trail: each composition frame, at the composition's frame rate, feeds the next one. An export starts with an empty trail at its first frame and builds it from its own exported frames, at the export resolution. A seek, a loop jump, a step backwards and an edit of the timeline clear the trail; a paused frame keeps it unchanged. When the preview cannot render every frame during playback, its trail is coarser than the export's.
 
 A feedback input belongs to the composition it was made in and works only on that composition's timeline. To use feedback in another composition, duplicate the Media panel item first; the editor refuses to bind a shared item to feedback while another composition uses it.
 
@@ -90,7 +92,7 @@ A feedback input belongs to the composition it was made in and works only on tha
 - A project saves only what source to use and the input's id; the stream itself, its video element and the feedback canvas stay in the running editor (`liveInputRuntime`) and are never written into project data. Saved device ids come back as settings; the stream is opened again through the reconnect controls.
 - The Media panel shows a connected input through the browser's own video element, so a camera preview keeps its native frame rate without a second stream or decoder. While visible, it also drives the editor's frame requests, so iPad Safari does not drop into a slow idle check.
 - When exactly one unchanged 2D camera or screen input is visible, the preview shows the browser's video directly. Effects, masks, transforms, several visual layers, transparency checks, export and 3D use the GPU compositor. A live 3D plane takes its size from the orientation-aware staging surface, so rotating an iPad updates the plane's shape; when WebKit freezes the old surface after a rotation, the same stream is attached again without asking for camera permission.
-- Composition feedback captures the previous presented preview frame. On Linux it uses the software canvas decision (`prefersSoftwareTimelineCanvas()`) and a 2D mirror capped at 8192 pixels per side ([Linux Mesa GPU](./Linux-Mesa-GPU.md)).
+- The renderer keeps the previous rendered frame itself, one memory per composition, separately for the preview and for an export. Separate preview targets (layer-filtered outputs, panels with their own viewport) and the worker render modes (a developer setting) do not keep this memory: they show the feedback layer from the capture of the main preview canvas and log a notice once. For that capture, Linux uses the software canvas decision (`prefersSoftwareTimelineCanvas()`) and a 2D mirror capped at 8192 pixels per side ([Linux Mesa GPU](./Linux-Mesa-GPU.md)).
 - Code: `src/components/panels/media/LiveInputDialog.tsx`, `src/components/panels/properties/LiveInputTab.tsx`, `src/components/panels/properties/transformTab/SourceSection.tsx`, `src/services/mediaRuntime/liveInputConnection.ts`, `src/services/liveInputTimeline.ts`.
 
 Related: [Screen Capture](./Screen-Capture.md) records a screen into a file · [Media Panel](./Media-Panel.md) · [Export](./Export.md)

@@ -5,6 +5,8 @@ import type { ParallelDecodeManager } from '../../ParallelDecodeManager';
 import { FAST_EXPORT_NEIGHBOUR_TOLERANCE_MULTIPLIER } from '../../parallelDecode/frameLookup';
 import type { BaseLayerPropsLike, ExportClipStateLike } from './contracts';
 import {
+  buildExportCompositionFeedbackSource,
+  type ExportCompositionFeedback,
   getLiveInputExportCanvas,
   getLiveInputExportPresentation,
   isLiveInputClip,
@@ -29,7 +31,11 @@ export function buildVideoLayer(
   parallelDecoder: ParallelDecodeManager | null,
   useParallelDecode: boolean,
   sourceMediaTime?: number,
+  compositionFeedback?: ExportCompositionFeedback | null,
 ): Layer | null {
+  if (compositionFeedback) {
+    return { ...baseLayerProps, source: buildExportCompositionFeedbackSource(compositionFeedback) };
+  }
   if (isLiveInputClip(clip)) {
     const video = requireLiveInputExportVideo(clip);
     const canvas = getLiveInputExportCanvas(clip);
@@ -136,7 +142,11 @@ export function buildNestedVideoLayer(
   parallelDecoder: ParallelDecodeManager | null,
   useParallelDecode: boolean,
   sourceMediaTime?: number,
+  compositionFeedback?: ExportCompositionFeedback | null,
 ): Layer | null {
+  if (compositionFeedback) {
+    return { ...baseLayer, source: buildExportCompositionFeedbackSource(compositionFeedback) };
+  }
   if (isLiveInputClip(nestedClip)) {
     const video = requireLiveInputExportVideo(nestedClip);
     const canvas = getLiveInputExportCanvas(nestedClip);

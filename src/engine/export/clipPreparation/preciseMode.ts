@@ -13,6 +13,7 @@ import {
 import { flags } from '../../featureFlags';
 import { describeUnsupportedProviderPlan, isCodecProviderPlan, selectRuntimeFrameProviderPlan } from '../../../services/mediaRuntime/providerSelection';
 import { isLiveInputClip, requireLiveInputExportVideo } from '../liveInputExport';
+import { getCompositionFeedbackSourceId } from '../../../services/liveInputTimeline';
 
 const log = Logger.create('ClipPreparation');
 
@@ -43,6 +44,10 @@ export async function initializePreciseMode(
     if (preparedVideoClipIds.has(clip.id)) return null;
     preparedVideoClipIds.add(clip.id);
 
+    // Composition feedback draws the previous exported frame: no stream to prepare.
+    if (isLiveInputClip(clip) && getCompositionFeedbackSourceId(clip, (id) => mediaFiles.find((file) => file.id === id))) {
+      return false;
+    }
     if (isLiveInputClip(clip)) {
       const video = requireLiveInputExportVideo(clip);
       if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || video.videoWidth <= 0 || video.videoHeight <= 0) {

@@ -13,6 +13,7 @@ import {
 import {
   resolveLayerBuilderVideoSource,
 } from './layerBuilderVideoSources';
+import { withCompositionFeedbackSource } from './layerBuilderCompositionFeedbackSource';
 import { getFinalOpacity, getLayerSourceMetadata } from './layerBuilderVideoSourceMetadata';
 import { addLayerBuilderMaskProperties, withLayerBuilderMaskProperties } from './layerBuilderLayerPostProcessing';
 import type { TransformCache } from './TransformCache';
@@ -90,7 +91,7 @@ export function buildLayerBuilderVideoLayer(params: BuildTimelineVideoLayerParam
   const mappedAnimation = mappedEvaluation?.mappedAnimation;
   const mediaFile = getMediaFileForClip(ctx, clip);
   const activeComposition = ctx.compositionById.get(ctx.activeCompId);
-  const videoSource = resolveLayerBuilderVideoSource({
+  const videoSource = withCompositionFeedbackSource(ctx, mediaFile, resolveLayerBuilderVideoSource({
     clip,
     ctx,
     targetTime: visualClipTime,
@@ -100,7 +101,7 @@ export function buildLayerBuilderVideoLayer(params: BuildTimelineVideoLayerParam
       clip,
       visualClipTime,
     ),
-  });
+  }));
   if (!videoSource) return null;
 
   const sourceMetadata = getLayerSourceMetadata(

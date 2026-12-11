@@ -30,6 +30,7 @@ import { buildStrandsOverlayLayers } from '../../services/layerBuilder/layerBuil
 import { buildStrandsLayerSources, strandPostProjectionEffects } from '../../services/operators/geometry/strandsLayerSource';
 import { useTimelineStore } from '../../stores/timeline';
 import { ProjectorTrackCollector } from '../../services/projectorTrack/projectorTrackLayers';
+import { resolveExportCompositionFeedback } from './liveInputExport';
 
 const log = Logger.create('ExportLayerBuilder');
 const IDENTITY_EPSILON = 0.000001;
@@ -226,6 +227,7 @@ function buildExportLayerForClip(
       parallelDecoder,
       useParallelDecode,
       sourceMediaTime,
+      resolveExportCompositionFeedback(clip, ctx.mediaFiles, ctx.mediaCompositions),
     );
   }
   // Handle image clips

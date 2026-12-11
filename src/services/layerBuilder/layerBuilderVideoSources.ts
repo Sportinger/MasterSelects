@@ -37,9 +37,9 @@ export interface LayerBuilderVideoSourceDebugInfo {
 export function hasLayerBuilderRenderableVideoSource(
   source: TimelineClip['source'] | undefined,
   clip?: TimelineClip,
-  mediaFile?: Pick<MediaFile, 'id' | 'file' | 'width' | 'height'>,
+  mediaFile?: Pick<MediaFile, 'id' | 'file' | 'width' | 'height' | 'liveInput'>,
 ): boolean {
-  if (clip?.source?.liveInputId) return !!liveInputRuntime.getVideoElement(clip.source.liveInputId);
+  if (clip?.source?.liveInputId) return mediaFile?.liveInput?.kind === 'composition-feedback' || !!liveInputRuntime.getVideoElement(clip.source.liveInputId);
   if (clip?.freeRun) return !!getLayerBuilderVideoElement(clip);
   if (clip && isWorkerGpuOnlyRenderHost() && flags.useFullWebCodecsPlayback) {
     return hasWorkerGpuLayerVideoSource(clip, mediaFile);

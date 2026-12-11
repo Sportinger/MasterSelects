@@ -151,6 +151,8 @@ export interface LayerSource {
   isLiveInput?: boolean;
   /** Runtime-only browser-oriented staging surface for live video inputs. */
   canvasElement?: HTMLCanvasElement;
+  /** Runtime-only: draws the previous rendered output of this composition (Live Input composition feedback). */
+  compositionFeedbackId?: string;
   mediaTime?: number;
   targetMediaTime?: number;
   previewPath?: string;

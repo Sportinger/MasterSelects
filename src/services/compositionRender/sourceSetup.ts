@@ -154,6 +154,7 @@ export function getBaseLayerSource(entry: CompositionClipSourceEntry): LayerSour
       videoElement: entry.videoElement,
       canvasElement: entry.canvasElement,
       isLiveInput: entry.isLiveInput,
+      ...(entry.compositionFeedbackId ? { compositionFeedbackId: entry.compositionFeedbackId } : {}),
       intrinsicWidth: entry.intrinsicWidth,
       intrinsicHeight: entry.intrinsicHeight,
       webCodecsPlayer: entry.webCodecsPlayer,
