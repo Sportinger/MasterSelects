@@ -36,7 +36,9 @@ vi.mock('../../src/services/collab/media/mediaOffer', () => ({
 // The real media store only takes changes through the project's transactions; the uploader only reads `files`.
 vi.mock('../../src/stores/mediaStore', async () => {
   const { create } = await import('zustand');
-  return { useMediaStore: create(() => ({ files: [] as unknown[] })) };
+  const { subscribeWithSelector } = await import('zustand/middleware');
+  // Like the real store: the uploader subscribes with a selector.
+  return { useMediaStore: create(subscribeWithSelector(() => ({ files: [] as unknown[] }))) };
 });
 const { useMediaStore } = await import('../../src/stores/mediaStore');
 const { useCollabStore } = await import('../../src/stores/collabStore');
@@ -476,4 +478,42 @@ describe('no file is left out silently', () => {
     expect(stored.has(await seal.originalName('v-x-two'))).toBe(false);
     vi.restoreAllMocks();
   });
+  it('opens media of a linked folder that were not opened yet, instead of calling them unreadable (project switched, 160 of 221)', async () => {
+    const { deferLinkedMedia } = await import('../../src/services/project/linkedMediaDemand');
+    useMediaStore.setState({ files: [
+      { id: 'x-here', name: 'Here.mov', type: 'video', file: bytes(2000, 5), fileSize: 2000 },
+      { id: 'x-later', name: 'Later.mov', type: 'video', fileSize: 2000 },
+      { id: 'x-locked', name: 'Locked.mov', type: 'video', fileSize: 2000 },
+    ] as never });
+    // Media of a linked folder open on demand; the folder of x-locked still waits for access.
+    const asked: string[] = [];
+    deferLinkedMedia(['x-later', 'x-locked'], async id => {
+      asked.push(id);
+      if (id !== 'x-later') return false;
+      useMediaStore.setState(state => ({ files: (state.files as Array<{ id: string }>).map(file => file.id === id ? { ...file, file: bytes(2000, 6) } : file) }));
+      return true;
+    });
+    await uploadCloudMediaNow();
+    expect(asked.toSorted()).toEqual(['x-later', 'x-locked']);
+    const rows = Object.fromEntries(readCloudUploadFiles().files.map(file => [file.id, file]));
+    expect(rows['x-later']).toMatchObject({ stage: 'done', original: true });
+    expect(rows['x-locked']).toMatchObject({ stage: 'skipped', access: true });
+    deferLinkedMedia([], async () => false);
+  });
+
+  it('looks again on its own when a file becomes readable here, without a click on Allow folder access', async () => {
+    useMediaStore.setState({ files: [{ id: 'x-wait', name: 'Wait.mov', type: 'video', fileSize: 2000 }] as never });
+    lists = 0;
+    const stop = startCloudUpload();
+    try {
+      await vi.waitFor(() => expect(lists).toBe(1), { timeout: 5000 });
+      await vi.waitFor(() => expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'skipped', access: true }), { timeout: 5000 });
+      // Folder access was allowed elsewhere (toolbar, Relink): the file opens and the window follows.
+      useMediaStore.setState({ files: [{ id: 'x-wait', name: 'Wait.mov', type: 'video', fileSize: 2000, file: bytes(2000, 7) }] as never });
+      await vi.waitFor(() => expect(lists).toBe(2), { timeout: 5000 });
+      await vi.waitFor(() => expect(readCloudUploadFiles().files[0]).toMatchObject({ stage: 'done' }), { timeout: 5000 });
+    } finally {
+      stop();
+    }
+  }, 20_000);
 });

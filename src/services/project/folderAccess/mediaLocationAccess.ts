@@ -39,6 +39,11 @@ async function locationsAwaitingAccess(media: MediaLocation, projectFolder: File
  */
 export async function pauseMediaIfAccessLapsed(media: MediaLocation, projectFolder: FileSystemDirectoryHandle | null): Promise<boolean> {
   if (!canPauseMediaAccess(media.id)) return false;
+  // Its media folder is stored and only waits for the prompt (e.g. after a reload): folder access is
+  // missing, the file is not. One Allow for the folder opens every media in it; no relinking.
+  if (media.sourceRootId && await permissionOf(await getMediaSourceRootHandle(media.sourceRootId).catch(() => null)) === 'prompt') {
+    pauseMediaAccess(media.id, !await hasLapsedGrantedLocation()); return true;
+  }
   if (!await locationsAwaitingAccess(media, projectFolder)) return false;
   // Never granted in this session (e.g. a project opened after a browser restart): the reconnect
   // dialog owns that case with its folder search.

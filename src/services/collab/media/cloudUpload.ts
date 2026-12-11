@@ -8,6 +8,7 @@ import { useTimelineStore } from '../../../stores/timeline';
 import { isPhoneSizedTouchDevice, readPhoneEntryEnvironment } from '../../../routing/phoneEntry';
 import { Logger } from '../../logger';
 import { isStandIn } from '../../mediaRuntime/remoteFile';
+import { isLinkedMediaDeferred, requestLinkedMedia } from '../../project/linkedMediaDemand';
 import { readMediaRuntimeState, readTimelineRuntimeState } from '../../timeline/timelineRuntimeCoordinator';
 import type { JsonValue } from '../../project/repository/contracts';
 import { getActiveProject } from '../editorCollab';
@@ -149,6 +150,17 @@ async function nextPiece(roomId: string, progress: () => void): Promise<boolean>
 
 const readableHere = (media: MediaFile): boolean => !!media.file && !isStandIn(media.file) && media.file.size > 0;
 /**
+ * Media of linked folders open on demand (when a clip or the selection uses them). The upload is such a demand:
+ * it opens them first, so a file that is only not opened yet is never reported as unreadable here.
+ */
+async function openDeferredMedia(current: () => boolean): Promise<void> {
+  const waiting = readMediaRuntimeState(useMediaStore).files.filter(media => !media.file && !media.liveInput && isLinkedMediaDeferred(media.id));
+  // The opener runs a few at a time; a file whose folder waits for access stays waiting, the window says so.
+  if (waiting.length && current()) await Promise.all(waiting.map(media => requestLinkedMedia(media.id).catch(() => false)));
+}
+/** Changes when a file is added or removed, or becomes readable here (e.g. after folder access was allowed). */
+const readableCount = (files: readonly MediaFile[]): string => `${files.length}:${files.filter(readableHere).length}`;
+/**
  * The files of this project: those this device has itself (it makes their previews and uploads their originals), and
  * the others with the reason they do not go up from here, so the window never leaves a file out silently.
  */
@@ -287,6 +299,8 @@ export async function uploadCloudMediaNow(): Promise<number> {
       say({ state: 'refused', message: CLOUD_MEDIA_REFUSALS[refused] });
       return AGAIN_MS;
     }
+    await openDeferredMedia(current);
+    if (!current()) return AGAIN_MS;
     const { own: files, others } = projectMedia(), skipped: string[] = [];
     const originalsKept = list.upload.kinds.includes('original');
     beginUploadFiles([...files.map(({ id, name }) => ({ id, name })), ...others], originalsKept);
@@ -387,7 +401,8 @@ export function startCloudUpload(): () => void {
       });
   };
   wake = run;
-  const unsubscribe = useMediaStore.subscribe(state => state.files.length, () => {
+  // A file that becomes readable (folder access allowed, a file reconnected) is looked at now, without a click.
+  const unsubscribe = useMediaStore.subscribe(state => readableCount(state.files), () => {
     if (timer) clearTimeout(timer);
     timer = setTimeout(run, SETTLE_MS);
   });

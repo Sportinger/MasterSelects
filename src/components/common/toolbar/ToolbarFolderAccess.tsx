@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { describeFolderAccessPause, FOLDER_ACCESS_PAUSED_NOTICE, getFolderAccessPause, subscribeFolderAccessPause } from '../../../services/project/folderAccess/folderAccessPause';
+import { describeFolderAccessPause, FOLDER_ACCESS_MISSING_NOTICE, FOLDER_ACCESS_PAUSED_NOTICE, getFolderAccessPause, subscribeFolderAccessPause } from '../../../services/project/folderAccess/folderAccessPause';
 import { resumeFolderAccess } from '../../../services/project/folderAccess/folderAccessResume';
 import { startFolderAccessWatch } from '../../../services/project/folderAccess/folderAccessWatch';
 import { focusStableToolbarControl } from './toolbarFocusFallback';
@@ -29,13 +29,13 @@ export function ToolbarFolderAccess() {
   return (
     <span className="toolbar-write-access toolbar-folder-access" ref={rootRef}>
       <span className="toolbar-write-access-notice" role="status" aria-live="polite" title={detail}>
-        {FOLDER_ACCESS_PAUSED_NOTICE}
+        {state.missing ? FOLDER_ACCESS_MISSING_NOTICE : FOLDER_ACCESS_PAUSED_NOTICE}
       </span>
       <button className="toolbar-write-access-button" type="button" title={detail} aria-disabled={busy}
         onPointerUp={event => event.currentTarget.blur()}
         // The browser prompt needs this click's user activation: resume starts synchronously here.
         onClick={() => { if (!busy) void resumeFolderAccess(); }}>
-        {busy ? t('Allowing…') : t('Re-allow')}
+        {busy ? t('Allowing…') : state.missing ? t('Allow folder access') : t('Re-allow')}
       </button>
     </span>
   );

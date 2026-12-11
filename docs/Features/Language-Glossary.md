@@ -8003,6 +8003,7 @@ Only names are listed, not sentences. A name that is missing here is still shown
 | Flip stem direction | Halsrichtung umkehren |
 | Flock guides | Schwarmführung |
 | focused slot only | nur fokussierter Slot |
+| Folder access missing | Ordnerzugriff fehlt |
 | Font Size | Schriftgröße |
 | Foot L | Fuß L |
 | Foot R | Fuß R |

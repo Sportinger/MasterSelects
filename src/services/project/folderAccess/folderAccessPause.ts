@@ -23,6 +23,8 @@ export interface FolderAccessPauseState {
   phase: FolderAccessPhase;
   /** Why the last Re-allow did not restore everything, for the toolbar tooltip. */
   failure: string | null;
+  /** Only folders this session never had access to wait (e.g. a media folder after a reload): access is missing, nothing lapsed. */
+  missing: boolean;
 }
 
 type PermissionHandle = FileSystemHandle & {
@@ -41,6 +43,8 @@ interface PauseRuntime {
   witnesses: Map<string, Witness>;
   /** A witness reported a lapse although no read or write failed yet. */
   lapsed: boolean;
+  /** Media wait for a stored media folder that was never allowed in this session. */
+  missing: boolean;
   phase: FolderAccessPhase;
   failure: string | null;
   snapshot: FolderAccessPauseState;
@@ -48,22 +52,25 @@ interface PauseRuntime {
 }
 
 const runtime: PauseRuntime = (import.meta.hot?.data?.folderAccessPause as PauseRuntime | undefined) ?? {
-  project: false, media: new Set(), declined: new Set(), witnesses: new Map(), lapsed: false,
+  project: false, media: new Set(), declined: new Set(), witnesses: new Map(), lapsed: false, missing: false,
   phase: 'idle', failure: null, listeners: new Set(),
-  snapshot: { paused: false, project: false, mediaIds: [], phase: 'idle', failure: null },
+  snapshot: { paused: false, project: false, mediaIds: [], phase: 'idle', failure: null, missing: false },
 };
 
 function publish(): void {
   const mediaIds = [...runtime.media];
   const paused = runtime.project || runtime.lapsed || mediaIds.length > 0;
+  // Missing, not paused: nothing this session could read lapsed, only folders it never had wait for the prompt.
+  const missing = paused && runtime.missing && !runtime.project && !runtime.lapsed;
   const previous = runtime.snapshot;
-  if (previous.paused === paused && previous.project === runtime.project && previous.phase === runtime.phase
+  if (previous.paused === paused && previous.project === runtime.project && previous.phase === runtime.phase && previous.missing === missing
     && previous.failure === runtime.failure && previous.mediaIds.join('\n') === mediaIds.join('\n')) return;
-  runtime.snapshot = { paused, project: runtime.project, mediaIds, phase: runtime.phase, failure: runtime.failure };
+  runtime.snapshot = { paused, project: runtime.project, mediaIds, phase: runtime.phase, failure: runtime.failure, missing };
   for (const listener of runtime.listeners) listener();
 }
 
 export const FOLDER_ACCESS_PAUSED_NOTICE = t('Folder access was paused by the browser');
+export const FOLDER_ACCESS_MISSING_NOTICE = t('Folder access missing');
 
 /** Tooltip text for the toolbar state. */
 export function describeFolderAccessPause(state: FolderAccessPauseState): string {
@@ -72,6 +79,7 @@ export function describeFolderAccessPause(state: FolderAccessPauseState): string
   const count = state.mediaIds.length;
   const media = count ? ` ${plural(count, '{count} media waits to open.', '{count} media wait to open.')}` : '';
   const failure = state.failure ? ` ${state.failure}` : '';
+  if (state.missing) return `${t('This browser needs your permission again to read the media folders of this project.')} ${t('Nothing is lost; saved locations stay linked.')}${media} ${t('Allow folder access asks once per folder.')}${failure}`;
   return `${t('Folder access was paused by the browser.')} ${waiting}${media} ${t('Re-allow asks the browser for the same folders again.')}${failure}`;
 }
 
@@ -120,9 +128,12 @@ export function noteFolderAccessFailure(error: unknown): boolean {
 export function isMediaAccessPaused(mediaId: string): boolean { return runtime.media.has(mediaId); }
 /** Whether a failed media open may wait for Re-allow instead of going offline. */
 export function canPauseMediaAccess(mediaId: string): boolean { return !runtime.declined.has(mediaId); }
-export function pauseMediaAccess(mediaId: string): void {
+/** `missing`: it waits for a media folder never allowed in this session, not for a lapse. */
+export function pauseMediaAccess(mediaId: string, missing = false): void {
   if (runtime.media.has(mediaId)) return;
-  log.info('Media waits for folder access instead of going offline', { mediaId });
+  log.info('Media waits for folder access instead of going offline', { mediaId, missing });
+  if (missing && !runtime.media.size) runtime.missing = true;
+  if (!missing) runtime.missing = false;
   runtime.media.add(mediaId); publish();
 }
 
@@ -185,7 +196,7 @@ export function clearProjectFolderAccessPause(): void { runtime.project = false;
 /** Hands the paused media back to their openers; ids that fail again then go to the reconnect dialog. */
 export function takePausedMedia(): string[] {
   const ids = [...runtime.media];
-  runtime.media.clear();
+  runtime.media.clear(); runtime.missing = false;
   for (const id of ids) runtime.declined.add(id);
   publish(); return ids;
 }
@@ -197,7 +208,7 @@ export function noteMediaAccessRestored(mediaId: string): void {
 
 /** A different project (or none) is open: forget this session's locations and pause. */
 export function resetFolderAccessPause(): void {
-  runtime.project = false; runtime.lapsed = false; runtime.media.clear(); runtime.declined.clear();
+  runtime.project = false; runtime.lapsed = false; runtime.missing = false; runtime.media.clear(); runtime.declined.clear();
   runtime.witnesses.clear(); runtime.phase = 'idle'; runtime.failure = null; publish();
 }
 

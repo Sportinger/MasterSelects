@@ -9,6 +9,7 @@ Find what the editor says, try the first answer. Your work stays in the tab unti
 | **Resume “name”** after a browser restart | click it and allow access |
 | a recent project opens a folder dialog | [pick its folder](#the-browser-forgot-the-folder) |
 | **Access paused** | [click Re-allow](#access-paused) |
+| **Folder access missing** | [click Allow folder access](#folder-access-missing) |
 | **Read-only** | [Continue here](#read-only-after-a-move), or **Take over editing** |
 | **Project files missing** | [save it as a new project](#project-files-missing) |
 | **Storage full** | [free space](#storage-full) |
@@ -33,6 +34,12 @@ Another folder is refused with a message, and the entry stays in the list. Cance
 The browser can take back folder access while a project is open, for example after the tab sat in the background. The toolbar then says *Folder access was paused by the browser*, and the status reads **Access paused**. Your edits are kept in the tab and saved in order once access is back.
 
 Click **Re-allow**, the status or Ctrl+S, and accept the browser prompt. If the browser says no, nothing is lost: the edits still wait.
+
+## Folder access missing
+
+Media you linked from a folder outside the project (for example a footage drive) need that folder's access again after a reload or in a new browser session. The toolbar then says *Folder access missing*. The media are not lost and need no relinking.
+
+Click **Allow folder access** and accept the browser prompt once per folder. Every file of that folder opens, and the cloud upload of a shared project goes on by itself.
 
 ## Read-only after a move
 

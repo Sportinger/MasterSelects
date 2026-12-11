@@ -142,6 +142,7 @@ export const servicesTexts: Catalog = {
     'Erlaube den Zugriff auf „{folder}“, damit der Editor prüfen kann, dass das Projekt dort fehlt. Versuch es dann erneut.',
   'Allow access to its old folder, so the editor can check that the project is no longer there. Then try again.':
     'Erlaube den Zugriff auf seinen alten Ordner, damit der Editor prüfen kann, dass das Projekt dort fehlt. Versuch es dann erneut.',
+  'Allow folder access asks once per folder.': '„Ordnerzugriff erlauben“ fragt einmal je Ordner.',
   'Allowing project folder access': 'Erlaube Projektordner-Zugriff',
   'Already in its place.': 'Liegt schon an seinem Platz.',
   'Already in the project folder.': 'Liegt schon im Projektordner.',
@@ -640,6 +641,7 @@ export const servicesTexts: Catalog = {
     'Der Ordnerzugriff ist noch pausiert. Erlaube den Zugriff in der Abfrage des Browsers.',
   'Folder access is unavailable in this browser. Use desktop Chrome or Edge.':
     'Ordnerzugriff ist in diesem Browser nicht möglich. Nutze Chrome oder Edge am Desktop.',
+  'Folder access missing': 'Ordnerzugriff fehlt',
   'Folder access was not granted for "{name}". Retry or use Open existing to reconnect it.':
     'Ordnerzugriff für „{name}“ nicht erlaubt. Versuch es erneut oder verbinde ihn über „Vorhandenes öffnen“ neu.',
   'Folder access was not granted, so this tab cannot write the project.':
@@ -1752,10 +1754,8 @@ export const servicesTexts: Catalog = {
     'Das Original ist noch nicht in der Cloud; der nächste Durchgang versucht es erneut.',
   'The original is on another device; it goes up from there.':
     'Das Original ist auf einem anderen Gerät; es wird von dort hochgeladen.',
-  'The passphrase could not be checked. Try again.':
-    'Schlüsselwort nicht geprüft. Versuch es neu.',
-  'The passphrase could not be saved. Try again.':
-    'Schlüsselwort nicht gespeichert. Versuch es neu.',
+  'The passphrase could not be checked. Try again.': 'Schlüsselwort nicht geprüft. Versuch es neu.',
+  'The passphrase could not be saved. Try again.': 'Schlüsselwort nicht gespeichert. Versuch es neu.',
   'The passphrase is too short.': 'Das Schlüsselwort ist zu kurz.',
   'The payment can only go to someone who manages this project.':
     'Die Zahlung kann nur an jemanden gehen, der dieses Projekt verwaltet.',
@@ -1929,6 +1929,8 @@ export const servicesTexts: Catalog = {
   'This browser does not provide project file storage.': 'Dieser Browser bietet keinen Speicher für Projektdateien.',
   'This browser is missing project-file writing support. Update your browser before creating or saving projects.':
     'Diesem Browser fehlt das Schreiben von Projektdateien. Aktualisiere ihn, bevor du Projekte anlegst oder speicherst.',
+  'This browser needs your permission again to read the media folders of this project.':
+    'Dieser Browser braucht deine Erlaubnis, um die Medienordner dieses Projekts wieder zu lesen.',
   'This browser still refuses its permanent project storage. Save to a folder or download a .msproj archive instead.':
     'Dieser Browser verweigert weiter seinen dauerhaften Projektspeicher. Speichere stattdessen in einen Ordner oder lade ein .msproj-Archiv herunter.',
   'This cable bake is too large; use a shorter clip or fewer cables.':
@@ -2053,8 +2055,7 @@ export const servicesTexts: Catalog = {
     'Zu wenige verlässliche 3D-Kameraposen. Versuch einen kürzeren Bereich mit strukturiertem Boden und Kamerabewegung.',
   'Too many stored projects share this name. Rename the archive file and try again.':
     'Zu viele gespeicherte Projekte heißen so. Benenne die Archivdatei um und versuch es erneut.',
-  'Too many tries. Wait an hour, then try again.':
-    'Zu viele Versuche. Versuch es in einer Stunde neu.',
+  'Too many tries. Wait an hour, then try again.': 'Zu viele Versuche. Versuch es in einer Stunde neu.',
   'Torso': 'Rumpf',
   'Torso passes through {name}.': 'Der Rumpf geht durch {name}.',
   'Track "{name}" is locked.': 'Spur „{name}“ ist gesperrt.',

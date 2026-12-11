@@ -24,6 +24,28 @@ import { revokeMediaFileUrls } from './deleteRuntimeCleanup';
 import { updateTimelineClips } from './timelineClipReload';
 import { isRestoredMediaSourceCompatible } from '../../../../services/project/mediaSourceValidation';
 import { msg } from '../../../../i18n';
+import { getMediaSourceRootHandle, readProjectMediaSourceFile } from '../../../../services/project/mediaSourceRoots';
+
+type PermissionDirectoryHandle = FileSystemDirectoryHandle & {
+  queryPermission?: (descriptor?: { mode?: 'read' | 'readwrite' }) => Promise<PermissionState>;
+  requestPermission?: (descriptor?: { mode?: 'read' | 'readwrite' }) => Promise<PermissionState>;
+};
+
+/**
+ * The file in its linked media folder (sourceRootId + relative path). A folder that waits for the prompt is asked
+ * once: reloads start from a click, and one Allow opens every file of that folder.
+ */
+async function readFromMediaFolder(rootId: string, relativePath: string | undefined): Promise<{ file: File; handle: FileSystemFileHandle } | null> {
+  const root = await getMediaSourceRootHandle(rootId).catch(() => null) as PermissionDirectoryHandle | null;
+  if (!root) return null;
+  try {
+    if (await root.queryPermission?.({ mode: 'read' }) === 'prompt' && await root.requestPermission?.({ mode: 'read' }) !== 'granted') return null;
+  } catch (error) {
+    log.warn('Media folder access was not allowed', error);
+    return null;
+  }
+  return readProjectMediaSourceFile(rootId, relativePath);
+}
 
 function isBlobUrl(value?: string): value is string {
   return typeof value === 'string' && value.startsWith('blob:');
@@ -103,7 +125,17 @@ export const createMediaReloadActions: MediaSliceCreator<Pick<
       }
     }
 
-    // Try 2: Fallback to stored file handle
+    // Try 2: its linked media folder; the folder handle outlives the per-file handle.
+    if (!file && mediaFile.sourceRootId) {
+      const result = await readFromMediaFolder(mediaFile.sourceRootId, mediaFile.sourceRelativePath ?? mediaFile.filePath);
+      if (result?.file.size && await isRestoredMediaSourceCompatible(mediaFile, result.file, result.handle)) {
+        file = result.file;
+        handle = result.handle;
+        log.debug('Got file from linked media folder:', mediaFile.name);
+      }
+    }
+
+    // Try 3: Fallback to stored file handle
     if (!file) {
       const storedHandle = await projectDB.getStoredHandle(`media_${id}`);
       if (storedHandle && 'getFile' in storedHandle) {

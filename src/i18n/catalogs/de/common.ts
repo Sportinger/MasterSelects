@@ -1610,8 +1610,7 @@ export const commonTexts: Catalog = {
   'Unlock': 'Entsperren',
   'Unlock device names': 'Gerätenamen freischalten',
   'Unlock with your passphrase': 'Mit deinem Schlüsselwort entsperren',
-  'Unlock with your passphrase to see and open it':
-    'Zum Sehen und Öffnen mit Schlüsselwort entsperren',
+  'Unlock with your passphrase to see and open it': 'Zum Sehen und Öffnen mit Schlüsselwort entsperren',
   'Unsaved changes': 'Ungespeichert',
   'Untitled edit': 'Unbenannter Schnitt',
   'Up to date': 'Aktuell',
