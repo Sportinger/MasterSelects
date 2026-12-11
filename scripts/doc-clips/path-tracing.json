@@ -140,11 +140,15 @@
    ],
    "without": "pt",
    "alt": "Compare slider of three grey shapes on a grey floor under one small light: on the Raster side the sphere, cube and ring cast no shadows and seem to hover on the floor; on the Path Traced side long soft shadows fall from the sphere and the ring toward the viewer, darkest where they touch the floor",
-   "caption": "Left: Raster. Right: Path Traced, High, after the image is done. One light, the same camera: only the path tracer casts shadows between shapes and the floor.",
+   "caption": "One light, the same camera. Path Traced at High, after the image is done: only the path tracer casts shadows between the shapes and the floor.",
    "frame": [
     "preview:0.15,0.28,0.85,0.95"
    ],
-   "setupTimeoutMs": 1200000
+   "setupTimeoutMs": 1200000,
+   "labels": [
+    "Raster",
+    "Path Traced"
+   ]
   }
  ]
 }

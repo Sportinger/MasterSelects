@@ -2,11 +2,11 @@
 
 Render the 3D scene with real light: soft shadows, light that bounces between surfaces, reflections, depth of field and yarn that glows where light passes through it. It is made above all for [Weave](./Weave.md) knits and fabrics, and works for models, shapes, pictures on planes and the points of a [Flock](./Flock-Clips.md) too. Switch it on per composition; the normal look is **Raster**.
 
-<figure class="docs-shot docs-compare">
+<figure class="docs-shot docs-compare" data-before="Raster" data-after="Path Traced">
 
 ![Compare slider of three grey shapes on a grey floor under one small light: on the Raster side the sphere, cube and ring cast no shadows and seem to hover on the floor; on the Path Traced side long soft shadows fall from the sphere and the ring toward the viewer, darkest where they touch the floor](assets/path-tracing/path-tracing-compare.webp)
 
-<figcaption>Left: Raster. Right: Path Traced, High, after the image is done. One light, the same camera: only the path tracer casts shadows between shapes and the floor.</figcaption>
+<figcaption>One light, the same camera. Path Traced at High, after the image is done: only the path tracer casts shadows between the shapes and the floor.</figcaption>
 </figure>
 
 ## Try it
