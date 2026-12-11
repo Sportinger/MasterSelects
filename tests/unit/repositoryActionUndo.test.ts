@@ -124,6 +124,7 @@ import {
 import { getEditorRepositorySession, installEditorRepositorySession } from '../../src/services/project/repository/transaction/editorMutationRuntime';
 import { createEditorRepositoryActivation } from '../../src/services/project/repository/transaction/editorProjectionActivation';
 import { navigateEditorHistory } from '../../src/services/project/repository/transaction/editorHistory';
+import { isSystemRevisionSource, revisionStepGroupOf } from '../../src/services/project/repository/transaction/historyNavigationPlan';
 import { withRepositoryHydration } from '../../src/services/project/repository/transaction/storeMutationBoundary';
 import {
   getUnscopedEditorWrites,
@@ -144,6 +145,8 @@ import { setMediaDataLevels } from '../../src/services/mediaRuntime/mediaDataLev
 import { startMediaFileWaveformGeneration } from '../../src/stores/mediaStore/helpers/mediaWaveformHelpers';
 import { selectMediaSource } from '../../src/services/project/linkedMediaSources';
 import { placeLiveInputOnTimeline } from '../../src/services/mediaRuntime/liveInputTimelineAdapter';
+import { processImport } from '../../src/stores/mediaStore/helpers/importPipeline';
+import { importPhoneFilesInOrder } from '../../src/components/mobileSkin/media/usePhoneMediaImport';
 import { setSourceAnnotations } from '../../src/services/project/sourceAnnotationCommands';
 import { bakeDepthMedia } from '../../src/services/depthEstimation/bakeDepthMedia';
 import { commitCaptureRecording } from '../../src/services/capture/recording/commitRecording';
@@ -294,6 +297,15 @@ async function openProject() {
     userRevisions: async () => {
       await coordinator.flush();
       return revisions.filter(revision => revision.source !== 'background').map(revision => revision.label);
+    },
+    /** Undo steps: consecutive revisions of one request or async action are one step. */
+    userSteps: async () => {
+      await coordinator.flush();
+      return revisions.filter(revision => !isSystemRevisionSource(revision.source)).reduce<{ label: string; group: string | null }[]>((steps, revision) => {
+        const group = revisionStepGroupOf(revision.source);
+        if (!group || steps.at(-1)?.group !== group) steps.push({ label: revision.label, group });
+        return steps;
+      }, []).map(step => step.label);
     },
   };
 }
@@ -692,6 +704,54 @@ describe('one Undo step per user action in a repository session', () => {
     });
     expect(getUnscopedEditorWrites()).toEqual([]);
     expect(await project.userRevisions()).toHaveLength(revisionsBefore);
+  });
+  it.each([
+    ['one file', ['one.mp4'], (files: File[]) => useMediaStore.getState().importFile(files[0]!, null)],
+    ['several files at once', ['one.mp4', 'two.mp4'], (files: File[]) => useMediaStore.getState().importFiles(files, null)],
+    ['a phone pick of several files', ['one.mp4', 'two.mp4'], (files: File[]) => importPhoneFilesInOrder(files)],
+  ] as const)('imports %s as one Undo step: Undo removes the media, Redo brings them back finished', async (_label, names, run) => {
+    const project = await openProject();
+    resetUnscopedEditorWrites();
+    const stepsBefore = (await project.userSteps()).length;
+    await run(names.map(name => new File(['yy'], name, { type: 'video/mp4' })));
+    await tick();
+    const imported = () => useMediaStore.getState().files.filter(file => (names as readonly string[]).includes(file.name))
+      .map(file => [file.name, file.isImporting ?? false]);
+    expect(imported()).toEqual(names.map(name => [name, false]));
+    expect((await project.userSteps()).slice(stepsBefore), 'Undo steps of the import').toHaveLength(1);
+    expect(getUnscopedEditorWrites()).toEqual([]);
+    await navigateEditorHistory('undo');
+    await tick();
+    expect(imported(), 'one Ctrl+Z takes the whole import back, no placeholder stays').toEqual([]);
+    await navigateEditorHistory('redo');
+    await tick();
+    expect(imported()).toEqual(names.map(name => [name, false]));
+  });
+  it('keeps an import running through an Undo of another edit, and its media enter the project only when it finishes', async () => {
+    const project = await openProject();
+    const stepsBefore = (await project.userSteps()).length;
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const finish = vi.mocked(processImport).getMockImplementation()!;
+    vi.mocked(processImport).mockImplementationOnce(async args => { await gate; return finish(args); });
+    const importing = useMediaStore.getState().importFile(new File(['yy'], 'slow.mp4', { type: 'video/mp4' }), null);
+    await tick();
+    const slow = () => useMediaStore.getState().files.filter(file => file.name === 'slow.mp4').map(file => file.isImporting ?? false);
+    expect(slow()).toEqual([true]);
+    // The placeholder is no Undo step of its own.
+    expect((await project.userSteps()).slice(stepsBefore)).toEqual([]);
+    T().setClipAudioMuted('b', true);
+    await tick();
+    await navigateEditorHistory('undo');
+    await tick();
+    expect(slow(), 'the running import keeps its placeholder').toEqual([true]);
+    release();
+    await importing;
+    await tick();
+    expect(slow()).toEqual([false]);
+    await navigateEditorHistory('undo');
+    await tick();
+    expect(slow()).toEqual([]);
   });
   it('lets the thumbnail job an import started run after the project closed, without an AbortError in its timer', async () => {
     await openProject();

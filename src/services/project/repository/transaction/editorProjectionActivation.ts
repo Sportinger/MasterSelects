@@ -115,6 +115,11 @@ async function activateEditorProjection(projection: RepositoryProjection, previo
     await untilExclusiveTimelineMutationLeaseEnds();
     if (signal.aborted || !isStillInstalled()) throw new RepositoryError('cancelled', 'Project session changed during runtime staging');
     swapped = true;
+    // Imports still running show their placeholder, which no revision holds (the media enter the project when the
+    // import finishes): Undo, Redo and remote edits keep it, so the import goes on. Opening a project drops them.
+    const running = initialOpen ? [] : (mediaStore.getState() as MediaState).files
+      .filter(file => file.isImporting && !nextMedia.files.some(next => next.id === file.id));
+    if (running.length) nextMedia.files = [...nextMedia.files, ...running];
     withRepositoryHydration(() => {
       mediaStore.setState(nextMedia);
       // Undo, Redo and remote edits leave view state alone: tracks of the composition on screen keep their height.

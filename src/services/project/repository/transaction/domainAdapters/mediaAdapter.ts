@@ -64,9 +64,20 @@ export function keepsVerifiedSource(before: MediaItem | null | undefined, after:
   const previous = before.fileHash ?? '', next = after.fileHash ?? '';
   return FINGERPRINT.test(previous) && previous.toLowerCase() === next.toLowerCase();
 }
+/**
+ * The media the project holds: without import placeholders. A placeholder only shows the import while it runs;
+ * the media enter the project when the import finishes, so one import is one revision and one Undo step, and an
+ * Undo takes it back whole instead of leaving a half-imported placeholder. Media already in the project that
+ * re-import (a repair) stay what they are.
+ */
+function projectFiles(files: MediaState['files'], entities: ReadonlyMap<string, EntityDTO>): MediaState['files'] {
+  return files.some(file => file.isImporting)
+    ? files.filter(file => !file.isImporting || entities.has(entityKey('media', 'project', file.id))) : files;
+}
 export function prepareMediaMutation(before: MediaState, patch: Partial<MediaState>, entities: ReadonlyMap<string, EntityDTO>): DomainMutationPlan {
   const plan = emptyPlan(), next = { ...before, ...patch };
-  for (const change of changedItems(before.files, next.files)) {
+  const beforeFiles = projectFiles(before.files, entities), nextFiles = projectFiles(next.files, entities);
+  for (const change of changedItems(beforeFiles, nextFiles)) {
     const key = entityKey('media', 'project', change.id);
     if (change.after) encodedPatch(plan, entities, { media: convertMediaFiles([change.after]) }, [key]);
     else replaceAggregate(plan, entities, key, 'media-aggregate', undefined);
@@ -76,9 +87,9 @@ export function prepareMediaMutation(before: MediaState, patch: Partial<MediaSta
       if (aggregate) aggregate.retainResultBindings = false;
     }
   }
-  if (before.files !== next.files && (before.files.length !== next.files.length || before.files.some((item, i) => item.id !== next.files[i]?.id))) {
-    assertListKnown(entities, entityKey('membership', 'project', 'media'), 'media', 'project', [...before.files, ...next.files].map(item => item.id));
-    membership(plan, entities, 'media', 'project', next.files.map(item => item.id));
+  if (beforeFiles !== nextFiles && (beforeFiles.length !== nextFiles.length || beforeFiles.some((item, i) => item.id !== nextFiles[i]?.id))) {
+    assertListKnown(entities, entityKey('membership', 'project', 'media'), 'media', 'project', [...beforeFiles, ...nextFiles].map(item => item.id));
+    membership(plan, entities, 'media', 'project', nextFiles.map(item => item.id));
   }
   for (const change of changedItems(before.compositions, next.compositions)) compositionPlan(plan, entities, change.before, change.after, change.id);
   if (before.compositions !== next.compositions && (before.compositions.length !== next.compositions.length || before.compositions.some((item, i) => item.id !== next.compositions[i]?.id))) {

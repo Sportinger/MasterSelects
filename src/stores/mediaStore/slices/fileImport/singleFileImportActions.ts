@@ -29,7 +29,7 @@ export const createSingleFileImportActions: MediaSliceCreator<Pick<FileImportAct
   baseGet,
 ) => ({
   importFile: async (file: File, parentId?: string | null, options?: ImportFileOptions) => {
-    const binding = captureEditorAsyncMutation(msg('Import media'));
+    const binding = captureEditorAsyncMutation(msg('Import media'), undefined, { source: options?.undoStep });
     const { set, get } = bindEditorAsyncStore(baseSet, baseGet, binding);
     return withProjectArtifactWriteBatch(async () => {
     const existing = get().files.find((f) =>
