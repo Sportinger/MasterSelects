@@ -33,4 +33,18 @@ describe('docs clip sweep label', () => {
     const whole = sweepLabel({ sweep: { param: 'angle', label: 'Angle', from: -90, to: 90 } }, { width: 480, duration: 3 });
     expect(boxWidth(whole, 0.5)).toBeGreaterThan(boxWidth(whole, 1));
   });
+
+  it.skipIf(!tools)('draws a label with a % unit (one escape too few used to drop the whole label)', () => {
+    const filter = sweepLabel({ sweep: { param: 'opacity', label: 'Opacity', from: 0, to: 100, unit: ' %' } }, { width: 480, duration: 3 });
+    expect(boxWidth(filter, 1)).toBeGreaterThan(40);
+  });
+
+  it.skipIf(!tools)('follows keys [[t, value], …] that a setup animated, held after the last', () => {
+    // 0 → 100 over the first second: "Opacity 0 %" is narrower than "Opacity 100 %", which stays.
+    const filter = sweepLabel({ sweep: { label: 'Opacity', keys: [[0, 0], [1, 100]], unit: ' %' } }, { width: 480, duration: 3 });
+    const start = boxWidth(filter, 0), end = boxWidth(filter, 2.5);
+    expect(start).toBeGreaterThan(40);
+    expect(end).toBeGreaterThan(start + 10);
+    expect(boxWidth(filter, 1.5)).toBe(end);
+  });
 });

@@ -468,7 +468,9 @@ not in the timeline below.
   - Pointer and keyboard steps:
     - `click`, `rightclick`, `dblclick`, `hover` and `drag`. A drag goes from target to target, or moves a slider row to values, and can hold modifier keys.
     - `type`, `fill`, `key`, `scroll` and `menu`.
-  - Waits: `wait` and `waitGone` wait for visible text instead of a fixed pause.
+  - Waits: `wait` and `waitGone` wait for visible text instead of a fixed pause. `waitPainted` waits until an area shows a picture, such as a scope trace or the preview, not an empty canvas.
+  - Importing dismisses the *Copied into project* notice. `login` reloads the editor's account, so the account menu and the AI panels show the login.
+  - `init` (a recipe field, not a step) runs page code before the editor loads. For example, it can hide `navigator.gpu` for the notice the editor shows without WebGPU.
 - **Targets** name what the page shows:
   - exact visible text, then the aria-label, title or placeholder of that text
   - `text:`, `contains:`, `aria:`, `title:`, `role:tab:Export`, `css:`
@@ -480,7 +482,7 @@ not in the timeline below.
 
   Among several matches, a mark takes the one inside the crop.
 - **Crop:** a target, a list of targets (their union) or `window`. `pad` adds a margin around it. `gutter` adds a plain margin on the left, in the colour of the crop's edge, where the numbers sit. The crop grows so that every number keeps its full arrow.
-- **Marks** are numbered callouts. Each is a target with `label` (for the caption), `from` and `reach`. `layout` (`full`, `float` or `detail`) sizes the numbers and sets the figure class.
+- **Marks** are numbered callouts. Each is a target with `label` (for the caption), `from` and `reach`. Without `from`, a number sits on the left, or on the first side with room inside the window. `layout` (`full`, `float` or `detail`) sizes the numbers and sets the figure class.
 - **Nothing is silent.** A step or mark that finds nothing stops that picture. It prints the text and aria labels of the area searched and saves a screenshot of the page. The other pictures of the list go on, and the exit code reports the failure.
 - Each written picture is recorded in the manifest as kind `ui`. `node scripts/docs-media.mjs --kinds ui` makes them all again, and `--list` shows which file each recipe writes. `--out <folder>` writes to a scratch folder and records nothing.
 
@@ -507,38 +509,85 @@ Run it as `nice -n 19 node scripts/ui-shot.mjs scripts/ui-shots/export.json --ur
 
 Which medium a page needs (still, loop or operation clip): [Style guide](#style-guide).
 
-`scripts/doc-clip.mjs <shot file>` makes both kinds in the real editor of the
-checkout, each in a throwaway project of hardware-GPU Chrome, from one JSON shot
-list per docs page (`scripts/doc-clips/analog.json`):
+`scripts/doc-clip.mjs <shot file>` makes every moving docs picture, and the stills that come from an export or a
+compare, in the real editor of the checkout. Each clip gets its own throwaway project in the docs browser. There
+is one JSON shot list per docs page or group of pages, in `scripts/doc-clips/<page>.json`.
 
-- An **effect clip** puts the source video on the timeline, adds the effect with the
-  given parameters and exports the `range` through `debugExport` (the export panel's
-  `FrameExporter`, at the source size and frame rate), for `pair`, `compare` and `split`
-  also once without the effect. ffmpeg builds the layout – `single`, `pair` (original | effect),
-  `compare` (the same without a gap, for a [compare slider](#compare-sliders)),
-  `split` (one picture, original left of a thin line) or `detail` (the frame | a 3×
-  pixel-for-pixel detail at `detail` [x, y]) – and a seamless loop: the last `loop`
-  seconds (default 0.5) fade into the first, so the clip ends on the frame it starts with.
-- A **control clip** is an effect clip with `sweep`: `{ "param", "label", "from", "to", "unit",
-  "decimals" }` keys the parameter from → to → from over the range (a cosine, so it eases at
-  both ends; keys every 0.1 s) and burns the current value in at the bottom left; `"steps": [values]`
-  holds each value for an equal share instead. Its `maxBytes` defaults to 700 KB.
-- A **presets clip** (`"kind": "presets"`) exports the same `range` once per preset the
-  effect declares (read from the registry, a fresh effect each, as the Preset row sets it) and
-  lays them out as a grid (`columns`, default 2 for four; `width` of the whole grid, default
-  960) with each name in a band under its cell, in sync, as one seamless loop.
-- An **operation clip** sets dock split ratios (`dock`), opens Properties → Effects and
-  records the page with Chrome's screencast while `steps` drive the real mouse:
-  `click` or `move` to visible text ("+ Add Effect", "Glitch"), `type`, `drag` the
-  slider of a row label to a value, `pause`. Moves are eased with a slight arc (about
-  0.5–1.2 s); a drawn pointer follows them (Playwright shows no cursor), with a yellow
-  ripple on clicks. The clip shows the named dock groups (`panels`), cropped together, or
-  the union of `frame` boxes (`"row:Band Size"`, `"preview:0.2,0,0.8,1"` for a part of the
-  preview). A step that finds no target stops the script with a screenshot of the page.
+- **Media.** `sources` (a list, per clip or for the whole list) are imported into the Media panel. `source` (one
+  file) is also put on the timeline, filling the frame, for effect and presets clips and for operation clips
+  without a setup. `place` names that file explicitly. Names are looked up in the footage folder of
+  `scripts/docShotSettings.mjs`, so only test material from `tests/browser/effect-lab/` reaches a picture.
+- **Setup** (`setup`) brings the project into the state a clip starts from, before anything is exported or
+  recorded. Every step of [Editor pictures (ui-shot)](#editor-pictures-ui-shot) works here: `place`, `tool`,
+  `store`, `panel`, `script`, `click`, `drag`, `key`, `wait` and the rest. On top of those:
+  - tool arguments also take `"$clip:<name>#2"`, `"$track:<name>"` and `"$effect"` (the last `addEffect`);
+  - `{ "properties": "Masks" }` opens a Properties tab, `{ "zoom": [0, 8] }` fits a time range into the timeline,
+    `{ "maximize": "Color Nodes" }` lets a docked panel fill the window;
+  - `{ "playhead": 2 }`, `{ "select": "$clip:<name>" }`, `{ "store": "snapping", "value": false }`;
+  - `{ "app": "/src/…/module.ts", "call": "<export>", "args": [ … ] }` awaits an app function (depth bake).
+  
+  An entry with `"part": "<name>"` belongs to a named part. A compare leaves that part out of its left side
+  (`"without": "<name>"`).
+- **Kinds:**
+  - **Effect clip** (no `kind`): the placed footage with `effect` and `params`, exported over `range` through
+    `debugExport` (the export panel's `FrameExporter`). `flock: { "preset" }` applies a Flocking preset;
+    `then` holds setup steps after the effect. `pair`, `compare` and `split` export the footage once without
+    the effect too.
+  - **Control clip:** an effect clip with `sweep`. `{ "param", "label", "from", "to", "unit", "decimals" }` keys
+    the parameter from → to → from (a cosine) and burns the value in at the bottom left; `"steps": [values]`
+    holds each value instead. Its `maxBytes` defaults to 700 KB.
+  - **Presets clip** (`"kind": "presets"`): one export per preset of the effect, or per Flocking preset of
+    `flock.presets`, as a labelled grid in sync (`columns`, `width` or `cellWidth`).
+  - **Loop** (`"kind": "loop"`): any project state. `setup` builds it, `range` is exported and laid out like an
+    effect clip. With `pair`, `compare` or `split`, the left side is exported first without the part named in
+    `without`, then that part runs and the right side is exported. `sweep` with `keys: [[t, value], …]` burns in
+    a value the setup animated.
+  - **Variant grid** (`"kind": "variant-grid"`): one fresh project per entry of `variants: [{ "label", "setup" }]`
+    after the common `setup`, exported over the same `range` and laid out as a labelled grid.
+  - **Operation clip** (`"kind": "operation"`): a screen recording with a drawn pointer (below).
+  - **Editor compare** (`"kind": "editor-compare"`): the frame of an operation clip as two screenshots, without
+    and with the part named in `without`, as one [compare slider](#compare-sliders) picture.
+- **Stills:** `at` instead of `range` exports two frames there and writes one WebP (at most 200 KB and 1600 px)
+  instead of a clip. A loop with `"layout": "compare"` and `at` becomes a compare slider picture.
+- **Layouts** of exported clips: `single`, `pair` (original | effect), `compare` (the same without a gap),
+  `split` (one picture, original left of a thin line) or `detail` (the frame | a 3× detail at `detail` [x, y]).
+  `crop` is in pixels of the 1920 × 1080 docs frame. The last `loop` seconds (default 0.5) fade into the first,
+  so the clip ends on the frame it starts with.
 
-Each clip becomes `<name>.mp4` (H.264, yuv420p, BT.709, faststart, no audio; the
-CRF rises until it fits `maxBytes`, 1.5 MB by default, 700 KB for a control clip) and a WebP poster (`poster` seconds into the clip), and the script
-prints the figure:
+**Operation clips.** The page is recorded with Chrome's screencast while `steps` drive the real mouse and
+keyboard. A drawn pointer follows every move with a slight arc and shows a ripple on clicks; held keys and
+pressed combinations appear as key caps at the bottom.
+
+- **Steps:** every step of ui-shot, animated. In addition:
+  - `{ "dragFrom": target, "to": target or [targets], "modifiers": ["Shift"], "button", "holdAtEnd": ms }` presses
+    at a target and glides through each of the others before letting go. A target is looked up again when the
+    pointer reaches it, so a handle that appears on hover is found.
+  - `{ "drag": "<row label>", "to": [12, 40] }` moves a slider row through values.
+  - `{ "key": "Shift+C", "label": "Shift+C" }` shows its key cap; `"label": false` hides it.
+  - `"ms"` sets the length of a move, `"timeoutMs"` the limit of a step (60 s, tool steps 300 s).
+- **Editor targets** (`scripts/docShotCanvasTargets.mjs`, registered for ui-shot too) name project content
+  instead of pixels, so they follow zoom, scroll and layout:
+  - `clip:<name>[#n][:start|end|<0–1>|<s>s]` – a timeline clip, its trim edges or a point in it;
+  - `track:<name>@<s>`, `track-header:<name>`, `ruler@<s>`, `timeline-top@<s>`, `playhead`;
+  - `fade:<clip>:in|out`, `transition:<clip>[:start|end|middle]`, `keyframe:[<clip>:]<property>@<s>`;
+  - `mask:<n>:<point>|inside|handle:<i>:in|out|edge:<i>` on the selected clip;
+  - `slot:A1`, `node:<id or title>`, `media:<file>`.
+
+  Times are seconds on the timeline (`@2.5`); `ruler:3` is the same as `ruler@3`.
+- **Frame:** `panels` names the dock groups shown (`preview-group`, `right-group`, `timeline-group`,
+  `left-group`), cropped together. `frame` takes the union of targets instead (`"row:Band Size"`,
+  `"preview:0.2,0,0.8,1"`, `"panel:Timeline"`, `"clip:a.mp4"`). `viewport`, `scale` (default 2) and `dock`
+  split ratios set the window. `properties` opens a Properties tab first: without a setup it is Effects.
+- **Callouts:** `callouts: [{ "n": 1, "target", "from": s, "to": s, "side": "above" }]` shows numbered badges
+  in docs yellow beside their targets while the recording runs. They follow a target that moves.
+
+**Nothing hangs.** A step or setup entry that finds no target, or does not finish in time, stops that clip. The
+error names the step, prints the text and aria labels of the area searched, and saves a screenshot of the page
+next to the exports. The other clips of the list go on, and the exit code reports the failure.
+
+Each clip becomes `<name>.mp4` (H.264, yuv420p, BT.709, faststart, no audio; the CRF rises until it fits
+`maxBytes`, 1.5 MB by default) and a WebP poster (`poster` seconds into the clip); a still becomes `<name>.webp`.
+The script prints the figure:
 
 ```html
 <figure class="docs-shot docs-clip docs-shot--float-left">
@@ -547,23 +596,44 @@ prints the figure:
 </figure>
 ```
 
-Run `npx vite --port 5192 --strictPort` in the checkout, then
-`node scripts/doc-clip.mjs scripts/doc-clips/analog.json`; `--only
-<name>[,<name>]` remakes these clips, `--keep <folder>` keeps the exports and screencast frames,
-and `--reencode` then encodes the clips again from them without a browser (for
-layout, crop, loop, poster or size changes). The source video
-`dancer_stage_motion.mp4` (6 s) is found in the footage folder of
-`scripts/docShotSettings.mjs`, a small 1080p copy in the repository; `--media <folder>` or
-`DOC_CLIP_MEDIA` picks another folder for one run, such as the full-size original. Effect
-clips render in a 1920 × 1080 frame whatever the footage size, so `crop` and `detail` are
-1080p pixels. The recording browser has no window ([The docs browser](#the-docs-browser)),
-so the real mouse cannot reach it; the script still warns about pointer events it did not
-send. The script also prints the
-screencast frame gaps and how long the page took each pointer move; while the editor
-is busy, a short compositor transition keeps the pointer gliding. The docs site
-(`docs-site/scripts/sync-features.mjs`) gives a clip its site URLs and its poster's
-size, and `docs-site/src/scripts/docsClips.js` plays it only while it is in view;
-under `prefers-reduced-motion` the poster stays, with controls.
+The first recipe drags both trim edges of a clip on the timeline, with a number at each. The second fades a
+clip in over one second and loops the first 2.5 s, with the opacity burnt in:
+
+```json
+{ "out": "docs/Features/assets/clips", "sources": ["opera_house_dolly.mp4", "dancer_stage_motion.mp4"],
+  "clips": [
+  { "name": "trim-edges", "kind": "operation", "panels": ["timeline-group"],
+    "viewport": { "width": 1280, "height": 620 }, "scale": 1.5,
+    "setup": [{ "tool": "addClipSegment", "media": "opera_house_dolly.mp4", "args": { "startTime": 1 } }, { "zoom": [0, 9] }],
+    "start": "track:Video 1@0.4",
+    "steps": [{ "dragFrom": "clip:opera_house_dolly.mp4:start", "to": "track:Video 1@2.2" },
+      { "dragFrom": "clip:opera_house_dolly.mp4:end", "to": "track:Video 1@5.5" }, { "pause": 1200 }],
+    "callouts": [{ "n": 1, "target": "clip:opera_house_dolly.mp4:start", "to": 2.6, "side": "left" },
+      { "n": 2, "target": "clip:opera_house_dolly.mp4:end", "from": 2.6, "side": "right" }] },
+  { "name": "opacity-fade-in", "kind": "loop", "range": [0, 2.5], "loop": 0, "width": 640, "poster": 1.5,
+    "setup": [{ "tool": "addClipSegment", "media": "dancer_stage_motion.mp4", "args": { "outPoint": 3, "visualScaleMode": "fill" } },
+      { "tool": "setKeyframes", "args": { "clipId": "$last", "property": "opacity", "keyframes": [[0, 0], [1, 1]] } }],
+    "sweep": { "label": "Opacity", "keys": [[0, 0], [1, 100]], "unit": " %" } }
+] }
+```
+
+Run it as `nice -n 19 node scripts/doc-clip.mjs scripts/doc-clips/<page>.json --url http://localhost:5196`.
+`--only <name>[,<name>]` remakes only these clips. `--keep <folder>` keeps the exports and screencast frames, and
+`--reencode` then encodes the clips again from them without a browser (for layout, crop, loop, poster or size
+changes). `--media <folder>` or `DOC_CLIP_MEDIA` picks another footage folder for one run.
+
+The recording browser has no window ([The docs browser](#the-docs-browser)), so the real mouse cannot reach it;
+the script still warns about pointer events it did not send. It also prints the screencast frame gaps and how
+long the page took each pointer move. The docs site (`docs-site/scripts/sync-features.mjs`) gives a clip its site
+URLs and its poster's size, and `docs-site/src/scripts/docsClips.js` plays it only while it is in view; under
+`prefers-reduced-motion` the poster stays, with controls.
+
+**Graph pictures from the editor.** Node graphs that are not an effect's default graph (the Color Nodes of a
+clip, a clip's Flocking or Stick Figure graph in the Nodes tab, a graph built by tools) come from the live editor.
+List them under `editor` in a graph shot list: `{ "name", "sources", "place", "setup", "panel": "color-nodes",
+"include", "marks": [{ "target": "node:<id or title>", "from": "left" }], "layout" }`. `scripts/effect-graph-shot.mjs
+--manifest <list> --url http://localhost:5196` opens a throwaway project, runs the setup, presses the canvas' Fit,
+maximizes the `panel`, crops to the cards (and `include`) and numbers the marks. Fields: `scripts/editorGraphShot.mjs`.
 
 ## Redirects
 

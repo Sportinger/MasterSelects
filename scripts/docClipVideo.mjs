@@ -34,14 +34,34 @@ function fontFile() {
   return file;
 }
 // drawtext text: a quoted filter option, so ' : , \ and % are escaped (% opens an expansion).
-const drawtextText = text => String(text).replace(/[\\':,%]/g, match => `\\${match}`);
+// A literal % needs one escape more: drawtext's own option parser takes one backslash, its text expansion the
+// next (with one, "Stray %" drops the whole label).
+const drawtextText = text => String(text).replace(/[\\':,]/g, match => `\\${match}`).replace(/%/g, '\\\\%');
 
 /**
  * The swept value of a control clip at clip time `t` (seconds of the export), as an ffmpeg
  * expression and as a number: `from` → `to` → `from` on a cosine (slow at both ends), one cycle
  * over `duration`, so the loop starts and ends on `from`.
  */
-export function sweepValue({ from, to }, duration) {
+export function sweepValue({ from, to, keys }, duration) {
+  // Keys [[t, value], …] (seconds of the export): the value as the keyframes interpolate it, linearly, held
+  // before the first and after the last (a loop or a clip whose keys the setup made).
+  if (keys?.length) {
+    const sorted = keys.toSorted((a, b) => a[0] - b[0]);
+    const at = t => {
+      if (t <= sorted[0][0]) return sorted[0][1];
+      const next = sorted.findIndex(key => key[0] >= t);
+      if (next < 0) return sorted.at(-1)[1];
+      const [t0, v0] = sorted[next - 1], [t1, v1] = sorted[next];
+      return v0 + (v1 - v0) * (t - t0) / (t1 - t0 || 1);
+    };
+    let expression = String(sorted.at(-1)[1]);
+    for (let index = sorted.length - 1; index > 0; index -= 1) {
+      const [t0, v0] = sorted[index - 1], [t1, v1] = sorted[index];
+      expression = `if(lt(t\\,${t1})\\,${v0}+(${v1 - v0})*(t-${t0})/${t1 - t0 || 1}\\,${expression})`;
+    }
+    return { at, expression: `if(lt(t\\,${sorted[0][0]})\\,${sorted[0][1]}\\,${expression})` };
+  }
   const at = t => from + (to - from) * (0.5 - 0.5 * Math.cos(2 * Math.PI * t / duration));
   return { at, expression: `(${from}+(${to - from})*(0.5-0.5*cos(2*PI*t/${duration})))` };
 }
@@ -162,17 +182,12 @@ export function encodeEffectClip(clip, { effect, original, output, poster }) {
   return { ...encoded, ...probeVideo(output), posterBytes: writePoster(output, poster, clip.poster ?? 0) };
 }
 
-/**
- * Presets grid: `exports` are { file, label }, one export of the same range per preset. Each is
- * cropped (`crop`), scaled to a cell and labelled with the preset name in a band below it; the
- * cells fill `columns` (default 2 for four presets, else up to 3) of a grid `width` px wide
- * (default 960) with `gap` px between them, and the grid loops seamlessly.
- */
-export function encodePresetGrid(clip, { exports, output, poster }) {
+/** The labelled grid of `exports` ({ file, label }) as a filter graph ending in [c]. */
+function gridGraph(clip, exports) {
   const frame = probeVideo(exports[0].file);
   const [x, y, w, h] = clip.crop ?? [0, 0, frame.width, frame.height];
   const columns = clip.columns ?? (exports.length === 4 ? 2 : Math.min(exports.length, 3)), rows = Math.ceil(exports.length / columns);
-  const gap = clip.gap ?? 6, cellWidth = even(((clip.width ?? 960) - gap * (columns - 1)) / columns), cellHeight = even(cellWidth * h / w);
+  const gap = clip.gap ?? 6, cellWidth = even(clip.cellWidth ?? ((clip.width ?? 960) - gap * (columns - 1)) / columns), cellHeight = even(cellWidth * h / w);
   // The names sit on one line height (not their own glyphs' box), so a name with a descender stays level.
   const band = even(cellWidth * 0.11), size = Math.round(band * 0.5), font = fontFile();
   const cells = exports.map(({ label }, index) => `[${index}:v]${toLimited},crop=${w}:${h}:${x}:${y},scale=${cellWidth}:${cellHeight}:flags=lanczos,`
@@ -184,6 +199,17 @@ export function encodePresetGrid(clip, { exports, output, poster }) {
   const placement = inputs.map((_, index) => `${(index % columns) * (cellWidth + gap)}_${Math.floor(index / columns) * (cellHeight + band + gap)}`).join('|');
   const width = columns * cellWidth + (columns - 1) * gap, height = rows * (cellHeight + band) + (rows - 1) * gap;
   const grid = `${[...cells, ...blanks].join(';')};${inputs.join('')}xstack=inputs=${inputs.length}:layout=${placement}:fill=0x111111,crop=${width}:${height}:0:0[c]`;
+  return { grid, frame, width, height };
+}
+
+/**
+ * Presets or variants grid: `exports` are { file, label }, one export of the same range per cell. Each is
+ * cropped (`crop`), scaled to a cell and labelled in a band below it; the cells fill `columns` (default 2 for
+ * four, else up to 3) of a grid `width` px wide (default 960; or `cellWidth` per cell) with `gap` px between
+ * them, and the grid loops seamlessly.
+ */
+export function encodePresetGrid(clip, { exports, output, poster }) {
+  const { grid, frame } = gridGraph(clip, exports);
   const fps = clip.fps ?? Math.round(frame.fps * 1000) / 1000;
   const graph = `${grid};${loopGraph('c', { duration: frame.frames / frame.fps, fps, crossfade: clip.loop ?? 0.5 })}`;
   const encoded = encodeWithinBudget({ inputArgs: exports.flatMap(item => ['-i', item.file]), graph, output, maxBytes: clip.maxBytes ?? 1_500_000, crf: clip.crf });
@@ -205,4 +231,46 @@ export function encodeRecording(clip, { frames, end, crop, output, poster, workD
     + `scale=in_range=full:in_color_matrix=bt601:out_color_matrix=bt709:out_range=limited,format=yuv420p,setsar=1,fps=${clip.fps ?? 30}[v]`;
   const encoded = encodeWithinBudget({ inputArgs: ['-f', 'concat', '-safe', '0', '-i', list], graph, output, maxBytes: clip.maxBytes ?? 1_500_000, crf: clip.crf ?? 22 });
   return { ...encoded, ...probeVideo(output), posterBytes: writePoster(output, poster, clip.poster ?? 0) };
+}
+
+/**
+ * A still WebP of `[v]` of `graph` (one frame, the first of the inputs), at most `maxWidth` px wide and
+ * `maxBytes` (the docs picture budget, 200 KB): the quality drops until it fits.
+ */
+function encodeStill({ inputArgs, graph, output, maxBytes = 200_000, maxWidth = 1600 }) {
+  const limited = `${graph.replace(/\[c\]$/, '[s]')};[s]scale='min(iw,${maxWidth})':-2:flags=lanczos[v]`;
+  for (let quality = 88; ; quality -= 6) {
+    ffmpeg([...inputArgs, '-filter_complex', limited, '-map', '[v]', '-frames:v', '1', '-c:v', 'libwebp', '-quality', String(quality), output]);
+    const size = fs.statSync(output).size;
+    if (size <= maxBytes) return { size, quality, ...probeVideo(output) };
+    if (quality <= 40) throw new Error(`${path.basename(output)}: ${size} bytes at quality ${quality}; crop or shrink the picture.`);
+  }
+}
+// Stills go out as RGB (WebP); exports and screenshots come in as full-range BT.709 video or sRGB PNG.
+const toRgb = 'scale=in_range=full:in_color_matrix=bt709,format=rgb24';
+
+/** A still of an effect or loop clip: the layout of its exports at their first frame (`at` of the recipe), as WebP. */
+export function encodeLayoutStill(clip, { effect, original, output }) {
+  const frame = probeVideo(effect);
+  const layout = layoutGraph({ ...clip, width: clip.width ?? (clip.layout === 'compare' ? 1600 : 960) }, frame);
+  const graph = `${layout.graph.replace(/\[c\]$/, '[l]')};[l]${toRgb}[c]`;
+  return encodeStill({ inputArgs: ['-i', effect, ...(original ? ['-i', original] : [])], graph, output, maxBytes: clip.maxBytes ?? 200_000 });
+}
+
+/** A still grid of variants (`at`): the labelled grid of the exports' first frames, as WebP. */
+export function encodeGridStill(clip, { exports, output }) {
+  const { grid } = gridGraph(clip, exports);
+  return encodeStill({ inputArgs: exports.flatMap(item => ['-i', item.file]), graph: `${grid.replace(/\[c\]$/, '[g]')};[g]${toRgb}[c]`, output, maxBytes: clip.maxBytes ?? 200_000 });
+}
+
+/**
+ * The pair of a docs compare slider from two screenshots of the same size (`left` without, `right` with), cropped
+ * by `crop` [x, y, w, h] (device px of the screenshots) when given: both halves side by side without a gap,
+ * `width` px in all (default 1600, at most the screenshots' own width × 2).
+ */
+export function exportStillPair(clip, { left, right, output }) {
+  const frame = probeVideo(left), [x, y, w, h] = clip.crop ?? [0, 0, frame.width, frame.height];
+  const half = even(Math.min((clip.width ?? 1600) / 2, w)), cellHeight = even(half * h / w);
+  const fit = input => `[${input}:v]format=rgb24,crop=${w}:${h}:${x}:${y},scale=${half}:${cellHeight}:flags=lanczos`;
+  return encodeStill({ inputArgs: ['-i', left, '-i', right], graph: `${fit(0)}[l];${fit(1)}[r];[l][r]hstack[c]`, output, maxBytes: clip.maxBytes ?? 200_000 });
 }

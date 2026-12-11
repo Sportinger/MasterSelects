@@ -49,6 +49,9 @@
 // its overview size: card titles use the canvas' enlarged overview lettering and stay legible.
 // A --manifest run records its shots in scripts/docs-media-manifest.json (scripts/docs-media.mjs runs every
 // recipe and passes a manifest's shots by name with --only).
+// Graphs that are not an effect's default graph (Color Nodes of a clip, a clip's Flocking or Stick Figure graph in
+// the Nodes tab, a graph built by tools) come from the live editor: a manifest's "editor" entries (fields in
+// scripts/editorGraphShot.mjs) are made in a throwaway project after their setup, with --url the editor's Vite.
 // The editor theme comes from scripts/docShotSettings.mjs (dark; DOCS_THEME for one run), as in the
 // editor excerpts. Needs a running Vite of this checkout (`npx vite --port 5176 --strictPort`).
 import fs from 'node:fs';
@@ -58,6 +61,7 @@ import { encodeDocShotWebp } from './docShotWebp.mjs';
 import { calloutOverlay, cropWithCallouts, docsFigure } from './docShotFigure.mjs';
 import { applyEditorTheme, docLogicalPath, docOutput, docShotSettings } from './docShotSettings.mjs';
 import { parseGraphShot, recordShotList } from './docsMediaRecipes.mjs';
+import { editorGraphShots } from './editorGraphShot.mjs';
 
 const args = process.argv.slice(2);
 const valueOptions = new Set(['--url', '--out', '--width', '--max-height', '--scale', '--max-bytes', '--manifest', '--only']);
@@ -69,12 +73,21 @@ const only = option('--only')?.split(',').map(name => name.trim()).filter(Boolea
 const manifestData = manifest ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : {};
 const manifestShots = (manifestData.shots ?? [])
   .filter(spec => !only || only.includes(parseGraphShot(spec).name));
-const unknownShots = (only ?? []).filter(name => !manifestShots.some(spec => parseGraphShot(spec).name === name));
+const editorShots = (manifestData.editor ?? []).filter(entry => !only || only.includes(entry.name));
+const unknownShots = (only ?? []).filter(name => !manifestShots.some(spec => parseGraphShot(spec).name === name) && !editorShots.some(entry => entry.name === name));
 if (unknownShots.length) throw new Error(`No shot named ${unknownShots.join(', ')} in ${manifest}`);
 const shots = [...manifestShots, ...args.filter((arg, index) => !arg.startsWith('--') && !valueOptions.has(args[index - 1]))];
-if (!shots.length) throw new Error('Name at least one shot, e.g. gaussian-blur or "gaussian-blur?focus=vertical-pass@gaussian-vertical".');
+if (!shots.length && !editorShots.length) throw new Error('Name at least one shot, e.g. gaussian-blur or "gaussian-blur?focus=vertical-pass@gaussian-vertical".');
 const url = option('--url', 'http://localhost:5176').replace(/\/$/, '');
 const out = docOutput(option('--out', manifestData.out ?? 'docs/Features/assets/effects/graphs'));
+if (editorShots.length) {
+  // Editor graphs first, each in its own browser and project; the effect graphs below share one page.
+  const done = await editorGraphShots(manifest, { url, out, only: editorShots.map(entry => entry.name),
+    recordShot: (name, file) => recordShotList('graph', manifest, [name], { written: file }) });
+  console.log(JSON.stringify(done, null, 1));
+  if (done.failures.length) process.exitCode = 1;
+  if (!shots.length) process.exit();
+}
 const cssWidth = Number(option('--width', '800'));
 const maxCssHeight = Number(option('--max-height', '900'));
 const scale = Number(option('--scale', '2'));
