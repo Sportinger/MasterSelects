@@ -76,6 +76,10 @@ Video wherever something changes, stills where nothing does.
 | Clips | ≤ 1.5 MB and ≤ 12 s; a control loop ≤ 700 KB and ≤ 8 s |
 | A whole page | pictures and posters about 1 MB together, clips about 5 MB together |
 
+`doc-clip.mjs` checks the 12 s before anything is recorded: a `range` that comes out longer (minus the loop crossfade)
+fails at once, and recorded steps whose pauses and moves add up to more get a warning. The encoded clip is checked
+again and fails over 12 s. A clip that needs the length says why, `"overBudget": "<reason>"`, and only warns.
+
 Clips get the larger share because a reader only loads the ones they scroll to. Aim lower where it costs nothing: Drift Lines, with six loops, carries about 4.4 MB of clips and 0.5 MB of pictures and posters. The tools encode to fit, and the sync warns about any asset or page over its budget. Reshoot only when the UI visibly changed: every reshoot stays in the Git history.
 
 **Before you commit.**

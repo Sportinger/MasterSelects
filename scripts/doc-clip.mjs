@@ -30,6 +30,9 @@
 //                    preset after it; then: setup entries after the effect ("$effect" is its id)
 //   range            [start, end] timeline seconds exported (default: the whole source); at: a still instead
 //   loop             seconds of crossfade from the end into the start (default 0.5; 0: plain cut)
+//   overBudget       why a clip needs more than the docs' clip budget of 12 s. Without it a clip that ends up
+//                    longer fails (a range at once, before any browser; recorded steps after the encode, with a
+//                    warning from their estimated length beforehand)
 //   layout           single (default) | pair (original | effect) | compare (original | effect without a
 //                    gap, for a docs compare slider) | split (original left, effect right of `split`,
 //                    default 0.5) | detail (crop | `zoom`× detail at `detail` [x, y])
@@ -95,6 +98,7 @@ import { recordShotList, shotListParts } from './docsMediaRecipes.mjs';
 import { encodeEffectClip, encodeGridStill, encodeLayoutStill, encodePresetGrid, encodeRecording } from './docClipVideo.mjs';
 import { effectClip, loopClip, openDocProject, presetsClip, variantGrid } from './docClipExport.mjs';
 import { editorCompare, operationClip } from './docClipOperation.mjs';
+import { lengthPrecheck, lengthProblem } from './docClipLength.mjs';
 
 const args = process.argv.slice(2);
 const valued = ['--only', '--url', '--media', '--out', '--keep'];
@@ -192,6 +196,10 @@ function report(clip, result, errors, { reencoded = false } = {}) {
     : `${result.width}x${result.height}, ${result.duration.toFixed(2)} s at ${Math.round(result.fps)} fps, ${result.size} bytes (CRF ${result.crf}); poster ${result.posterBytes} bytes`;
   console.log(`\n${path.relative(process.cwd(), written)}: ${summary}${pageErrors.length ? `; page errors: ${pageErrors.join(' | ')}` : ''}\n`);
   console.log(figure(clip, result));
+  // The docs sync warns about clips over its budget; here that shows when the clip is made, not at the sync.
+  const length = isStill(clip) ? undefined : lengthProblem(clip, kindOf(clip), result.duration);
+  if (length && !length.fail) console.warn(length.message);
+  return length?.fail ? length.message : undefined;
 }
 
 /** Encodes a clip again from what --keep kept; false when nothing usable is kept. */
@@ -218,13 +226,30 @@ const work = keep ? path.resolve(keep) : fs.mkdtempSync(path.join(os.tmpdir(), '
 fs.mkdirSync(work, { recursive: true });
 fs.mkdirSync(out, { recursive: true });
 const failures = [];
+const failIf = (clip, problem) => {
+  if (!problem) return;
+  console.error(`\nFAILED ${clip.name}: ${problem} (the file is written; look at it, then shorten the recipe)\n`);
+  failures.push(clip.name);
+};
+// Lengths first, before any browser: a recipe over the clip budget shows now, not at the docs sync.
+const tooLong = new Set();
+for (const clip of clips) {
+  const check = lengthPrecheck(clip, kindOf(clip));
+  if (!check) continue;
+  if (check.fail) {
+    console.error(`FAILED ${clip.name}: ${check.message}`);
+    failures.push(clip.name);
+    tooLong.add(clip.name);
+  } else console.warn(check.message);
+}
 try {
   // One browser per clip: a fresh project in its own private file system, one GPU device at a time.
   for (const clip of clips) {
     if (reencode) {
       const result = encodeKept(clip);
-      if (result) { report(clip, result, [], { reencoded: true }); continue; }
+      if (result) { failIf(clip, report(clip, result, [], { reencoded: true })); continue; }
     }
+    if (tooLong.has(clip.name)) continue;
     const problem = recipeProblem(clip);
     if (problem) {
       console.error(`\nFAILED ${clip.name}: ${problem}\n`);
@@ -254,7 +279,7 @@ try {
           : kind === 'presets' ? await presetsClip(page, clip, run)
             : kind === 'loop' ? await loopClip(page, clip, run)
               : kind === 'variant-grid' ? await variantGrid(page, clip, run) : await effectClip(page, clip, run);
-      report(clip, result, errors);
+      failIf(clip, report(clip, result, errors));
     } catch (error) {
       // The other clips of the list still run; the run fails at the end.
       console.error(`\nFAILED ${clip.name}: ${error.message.replace(`${clip.name}: `, "")}\n`);
